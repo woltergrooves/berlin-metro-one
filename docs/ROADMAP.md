@@ -626,6 +626,7 @@ E. Street View 2.0 — de echte stad als speelveld (±4 chats, na alle lijnen; b
   2. Doel + kompas: bovenin "Späti … · 140 m ↗" met meedraaiende pijl, minikaart met eigen positie en de weg terug naar het station.
   3. Dichtbij = actie: binnen ±25 m verschijnt "Ga naar binnen / Koop / Werk hier" vanzelf.
   4. Opdrachten op straat: koerierritjes, Pfand zoeken, geruchten over clubs (sluit aan op Fase 23 en 17).
+  * Trial 2 Dec 2026: walkable 3D neighbourhood Kottbusser Tor from OSM (exit choice 3D / Street View) — see `docs/WALK3D-PLAN.md`.
   Overwogen alternatieven: Google Photorealistic 3D Tiles (indrukwekkend maar zwaar op iPhone/iPad en duurder; hooguit voor een paar speciale plekken), eigen OSM-3D-stad (gratis maar algemene gevels), Mapillary (minder dekking).
 
 F. Audio — Fase 46 afronden (±1–2 chats)

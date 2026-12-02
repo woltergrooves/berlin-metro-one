@@ -1,0 +1,529 @@
+// Berlin Life — Walk3D: a walkable 3D neighbourhood (trial, 2 Dec 2026): Kottbusser Tor.
+//
+// The only owner of the walkable 3D streets. Taking the Ausgang at Kottbusser Tor (U1 or U8) now asks:
+// "3D neighbourhood (beta)" or "Street View". In 3D you walk at street level through the real street plan from
+// OpenStreetMap (public/assets/walk/kottbusser-tor.json, made with tools/walk/osm2walk.py — © OpenStreetMap
+// contributors, ODbL): buildings with Berlin façades (Surroundings.buildPack), the NKZ arching over Adalbertstraße,
+// the U1 Hochbahn with its station hall and passing trains, carriageways, kerbs, lamps, benches, trees and the
+// names of real shops and cafés when you are close. The U-Bahn entrances take you back underground:
+// U1 stairs → U1 platform, U8 stairs → U8 platform. "Street View" in the top bar opens Google at the spot you are.
+//
+// The neighbourhood lives in its own area (AREA, far from all line worlds). Player flag: player.__walk3d.
+// Off switch: localStorage 'berlin-walk3d' = '0' (then the exit goes straight to Street View, as before).
+// Console: BerlinWalk3D.status(), .enter('U8' | 'U1'), .leave(), .teleport(x, z).
+import * as THREE from 'three';
+import { Tick } from '../state/Tick.js';
+import { CONFIG } from '../config.js';
+import { buildPack, tintPack, disposePack, osmCredit, Batch } from '../state/Surroundings.js';
+import { U8_STOPS, U8_ALEX_INDEX, stopX } from '../systems/U8FullLineVisual.js';
+
+const AREA = new THREE.Vector3(-3000, 0, -9000);       // origin of the neighbourhood in the game world
+const RADIUS = 0.34;                                     // player radius for collisions (m)
+const CELL = 8;                                          // collision grid (m)
+const LABELS = 10, LABEL_RANGE = 34;                     // shop/café names: how many at once, how near
+const SPOTS = {
+  'kottbusser-tor': {
+    name: 'Kottbusser Tor', pack: 'kottbusser-tor', u1: 'kottbusser-tor', u8: U8_STOPS.findIndex(s => s.name === 'Kottbusser Tor'),
+    arrive: { U1: 'A', U3: 'A', U8: 'E' },
+  },
+};
+const ENTRANCE_NAMES = { U1: 'U1 · U3 · Hochbahn', U8: 'U8 · Wittenau · Hermannstraße' };
+
+let game = null, built = null, packP = null, spot = null, ctx = null, grid = null, ui = null, labels = [], lastTint = 0, idleSince = 0;
+const status = { installed: false, chooser: 0, enters: 0, leaves: 0, streetView: 0, blocked: 0, built: false, buildMs: 0, error: null };
+
+const enabled = () => { try { return localStorage.getItem('berlin-walk3d') !== '0'; } catch { return true; } };
+const C = c => new THREE.Color(c);
+const unpack = (a, from, s = 10) => { const out = []; for (let i = from; i + 1 < a.length; i += 2) out.push([a[i] / s, a[i + 1] / s]); return out; };
+const spotOf = next => next && !next.__walkSkip && Object.values(SPOTS).find(s => s.name === next.name && /U1|U3|U8/.test(next.line || '')) || null;
+
+// ── Pack + building ──────────────────────────────────────────────────────────────────────────────────
+function loadPack(s) {
+  packP ??= fetch(new URL(`/assets/walk/${s.pack}.json`, location.href)).then(r => { if (!r.ok) throw new Error('walk pack ' + r.status); return r.json(); })
+    .catch(e => { packP = null; throw e; });
+  return packP;
+}
+
+function std(name, extra = {}) { return new THREE.MeshStandardMaterial({ name, roughness: 0.9, metalness: 0, ...extra }); }
+
+function build(pack) {
+  const t0 = performance.now();
+  // Buildings, green, trees, road ribbons, the Fernsehturm: shared with the station packs.
+  const base = buildPack(pack, { line: 'U1', steel: '#3d6b4c' });
+  const group = base.group; group.name = 'Walk3D_' + pack.slug; group.position.copy(AREA);
+  const mats = base.mats, geos = base.geos;
+  const add = (b, mat, name) => { const m = b.mesh(mat, name); if (m) { group.add(m); geos.push(m.geometry); } if (!mats.includes(mat)) mats.push(mat); return m; };
+  const UP = new THREE.Vector3(0, 1, 0);
+
+  // Street surfaces (area:highway): carriageway, pavement, traffic islands, cycle lanes.
+  const areas = new Batch(), AC = [C('#46474a'), C('#a29c92'), C('#8f8a80'), C('#9a5a4c')], AY = [0.06, 0.1, 0.11, 0.08];
+  for (const a of pack.areas) { const p = unpack(a, 1); if (p.length >= 3) try { areas.flat(p, AY[a[0]] ?? 0.06, AC[a[0]] || AC[0]); } catch {} }
+  add(areas, std('Walk3D_Areas', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 'Walk3D_Areas');
+
+  // Kerbs (light stone strip) and fences / walls / hedges.
+  const kerbs = new Batch(), bars = new Batch(), KERB = C('#c2bdb3'), BAR = [C('#3c4043'), C('#9a8f80'), C('#4f6b3a')], BH = [1.3, 1.9, 1.4];
+  for (const k of pack.kerbs) { const p = unpack(k, 0); for (let i = 1; i < p.length; i++) kerbs.beam(p[i - 1], p[i], 0, 0.13, 0.26, KERB); }
+  for (const b of pack.barriers) {
+    const p = unpack(b, 1);
+    for (let i = 1; i < p.length; i++) {
+      if (b[0] !== 0) { bars.beam(p[i - 1], p[i], 0, BH[b[0]], b[0] === 2 ? 0.8 : 0.3, BAR[b[0]]); continue; }
+      // Fence: two rails and a post every 2.5 m (see-through, not a dark wall).
+      for (const y of [0.15, 1.15]) bars.beam(p[i - 1], p[i], y, y + 0.05, 0.05, BAR[0]);
+      const [ax, az] = p[i - 1], [bx, bz] = p[i], L = Math.hypot(bx - ax, bz - az); if (L < 0.05) continue;
+      for (let t = 0; t <= L; t += 2.5) bars.box(ax + (bx - ax) * t / L, 0.6, az + (bz - az) * t / L, 0.05, 1.2, 0.05, BAR[0]);
+    }
+  }
+  add(kerbs, std('Walk3D_Kerbs', { vertexColors: true }), 'Walk3D_Kerbs');
+  add(bars, std('Walk3D_Barriers', { vertexColors: true, roughness: 0.8 }), 'Walk3D_Barriers');
+
+  // Undersides of bridging buildings (NKZ over Adalbertstraße, roofs): you see them from below.
+  const unders = new Batch();
+  for (const b of pack.b) { const mh = b[1] / 10; if (mh < 2) continue; const p = unpack(b, 3); try { unders.flat(p, mh, C('#6e6a63')); } catch {} }
+  const um = add(unders, std('Walk3D_Undersides', { vertexColors: true, side: THREE.DoubleSide }), 'Walk3D_Undersides');
+
+  // U1 Hochbahn: steel viaduct along the real line, columns in pairs, the station hall comes from OSM (layer 3).
+  const via = new Batch(), STEEL = C('#3d6b4c'), DARK = C('#2d3a33'), STONE = C('#8b8378'), D = pack.elev, cols = [];
+  const lines = pack.viaduct.map(v => unpack(v, 0));
+  for (const pts of lines) {
+    let acc = 5;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.05) continue;
+      const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), nx = -dz / L, nz = dx / L;
+      const off = (p, o) => [p[0] + nx * o, p[1] + nz * o];
+      for (const o of [-4.1, -1.4, 1.4, 4.1]) via.beam(off(a, o), off(b, o), D - (Math.abs(o) > 2 ? 1.5 : 0.95), D - 0.25, Math.abs(o) > 2 ? 0.45 : 0.3, STEEL);   // main + rail girders
+      via.beam(a, b, D - 0.25, D, 9.2, DARK);                       // deck
+      for (let t = 1.5; t < L; t += 3) { const p = [a[0] + dx * t / L, a[1] + dz * t / L]; via.beam(off(p, -4.1), off(p, 4.1), D - 0.75, D - 0.25, 0.22, DARK); }   // cross girders
+      for (const s of [-1, 1]) via.beam([a[0] + nx * 4.5 * s, a[1] + nz * 4.5 * s], [b[0] + nx * 4.5 * s, b[1] + nz * 4.5 * s], D, D + 1.05, 0.1, STEEL);
+      while (acc < L) {
+        const x = a[0] + dx * acc / L, z = a[1] + dz * acc / L;
+        if (Math.hypot(x, z) < pack.radius + 30) for (const s of [-1, 1]) {
+          const cx = x + nx * 2.7 * s, cz = z + nz * 2.7 * s;
+          via.box(cx, (D - 1.5) / 2, cz, 0.5, D - 1.5, 0.5, STEEL); via.box(cx, 0.35, cz, 0.9, 0.7, 0.9, STONE); cols.push([cx, cz]);
+        }
+        via.beam([x + nx * 3, z + nz * 3], [x - nx * 3, z - nz * 3], D - 1.9, D - 1.5, 0.45, STEEL);
+        acc += 13;
+      }
+      acc -= L;
+    }
+  }
+  add(via, std('Walk3D_Viaduct', { vertexColors: true, roughness: 0.55, metalness: 0.35 }), 'Walk3D_Viaduct');
+
+  // U-Bahn entrances: stair opening with railings (U8, down) or a sign post at the stairs up (U1).
+  const ent = new Batch(), RAIL = C('#2b2f33'), BLUE = C('#1b4b9a'), entrances = [];
+  for (const e of pack.entrances) {
+    const yaw = e.dir ?? 0, ca = Math.cos(yaw), sa = Math.sin(yaw);
+    const L = (x, z) => [e.x + x * ca - z * sa, e.z + x * sa + z * ca];   // local: +x = walk-in direction
+    if (e.line === 'U8') {
+      // Opening 1.8 × 4 m, railings on three sides; you walk in from −x.
+      ent.box(...L(1.7, 0).flatMap((v, i) => i ? [0.125, v] : [v]), 4.2, 0.03, 2.1, C('#1d1f22'), -yaw);       // stair opening
+      for (let k = 0; k < 7; k++) ent.box(...L(0.1 + k * 0.55, 0).flatMap((v, i) => i ? [0.145, v] : [v]), 0.08, 0.01, 2.0, C('#8a8780'), -yaw);   // step edges
+      for (const [ax, az, bx, bz] of [[-0.4, -1.05, 3.8, -1.05], [-0.4, 1.05, 3.8, 1.05], [3.8, -1.05, 3.8, 1.05]]) ent.beam(L(ax, az), L(bx, bz), 0.95, 1.05, 0.06, RAIL);
+      for (const [x, z] of [[-0.4, -1.05], [-0.4, 1.05], [3.8, -1.05], [3.8, 1.05]]) { const [px, pz] = L(x, z); ent.box(px, 0.5, pz, 0.06, 1.0, 0.06, RAIL); }
+    }
+    const [sx, sz] = L(-0.6, e.line === 'U8' ? -1.3 : 0);
+    ent.box(sx, 1.3, sz, 0.09, 2.6, 0.09, RAIL);
+    ent.box(sx, 2.85, sz, 0.7, 0.7, 0.08, BLUE, -yaw + Math.PI / 2);
+    entrances.push({ ...e, yaw, sign: [sx, sz], at: L(e.line === 'U8' ? 1.4 : 0.2, 0) });
+  }
+  add(ent, std('Walk3D_Entrances', { vertexColors: true, roughness: 0.5 }), 'Walk3D_Entrances');
+  // "U" on the signs (one shared texture).
+  const uTex = signTexture('U', '#1b4b9a');
+  const uMat = new THREE.MeshBasicMaterial({ map: uTex, side: THREE.DoubleSide }); mats.push(uMat);
+  const uGeo = new THREE.PlaneGeometry(0.6, 0.6); geos.push(uGeo);
+  const uMesh = new THREE.InstancedMesh(uGeo, uMat, entrances.length * 2), m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+  entrances.forEach((e, i) => { for (const s of [0, 1]) {
+    q.setFromEuler(new THREE.Euler(0, Math.PI / 2 - e.yaw + s * Math.PI, 0));
+    const off = s ? -0.045 : 0.045, ox = Math.cos(e.yaw) * off, oz = Math.sin(e.yaw) * off;
+    m4.compose(new THREE.Vector3(e.sign[0] + ox, 2.85, e.sign[1] + oz), q, new THREE.Vector3(1, 1, 1)); uMesh.setMatrixAt(i * 2 + s, m4);
+  } });
+  uMesh.name = 'Walk3D_USigns'; group.add(uMesh);
+
+  // Street furniture from OSM: lamps, benches, bins, bike stands, traffic lights, hydrants, bus stop poles.
+  const props = buildProps(pack, group, mats, geos);
+
+  // A U1 train on the viaduct now and then.
+  const train = buildTrain(lines); if (train) { group.add(train.mesh); geos.push(...train.geos); mats.push(...train.mats); }
+
+  // Collision: ground-reaching buildings, fences/walls, viaduct columns, U8 railings.
+  grid = new Map();
+  const seg = (a, b) => {
+    const x0 = Math.floor(Math.min(a[0], b[0]) / CELL), x1 = Math.floor(Math.max(a[0], b[0]) / CELL), z0 = Math.floor(Math.min(a[1], b[1]) / CELL), z1 = Math.floor(Math.max(a[1], b[1]) / CELL);
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const k = x + ',' + z; if (!grid.has(k)) grid.set(k, []); grid.get(k).push([a[0], a[1], b[0], b[1]]); }
+  };
+  let segs = 0;
+  for (const b of pack.b) {
+    if (b[1] / 10 > 2.2) continue;   // bridging / roof: you walk underneath
+    const p = unpack(b, 3); for (let i = 0; i < p.length; i++) { seg(p[i], p[(i + 1) % p.length]); segs++; }
+  }
+  for (const b of pack.barriers) { const p = unpack(b, 1); for (let i = 1; i < p.length; i++) { seg(p[i - 1], p[i]); segs++; } }
+  for (const [x, z] of cols) { const r = 0.45; seg([x - r, z - r], [x + r, z - r]); seg([x + r, z - r], [x + r, z + r]); seg([x + r, z + r], [x - r, z + r]); seg([x - r, z + r], [x - r, z - r]); segs += 4; }
+  for (const e of entrances) if (e.line === 'U8') {
+    const ca = Math.cos(e.yaw), sa = Math.sin(e.yaw), L = (x, z) => [e.x + x * ca - z * sa, e.z + x * sa + z * ca];
+    seg(L(-0.4, -1.05), L(3.8, -1.05)); seg(L(-0.4, 1.05), L(3.8, 1.05)); seg(L(3.8, -1.05), L(3.8, 1.05)); segs += 3;
+  }
+  status.buildMs = Math.round(performance.now() - t0); status.segments = segs; status.built = true;
+  return { group, mats, geos, walls: base.walls, far: base.far, entrances, pois: pack.pois, props, train, pack, unders: um };
+}
+
+function signTexture(text, bg) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 64, 64); g.fillStyle = '#fff'; g.font = 'bold 50px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 32, 35);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function buildProps(pack, group, mats, geos) {
+  const by = new Map(); for (const [k, x, z] of pack.props) { if (!by.has(k)) by.set(k, []); by.get(k).push([x / 10, z / 10]); }
+  const out = { lamps: null };
+  const inst = (k, geo, mat, name, place) => {
+    const list = by.get(k); if (!list?.length) return null;
+    const m = new THREE.InstancedMesh(geo, mat, list.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
+    list.forEach(([x, z], i) => { q.setFromEuler(new THREE.Euler(0, place ? place(x, z) : (i * 2.39) % 6.28, 0)); m4.compose(v.set(x, 0, z), q, s); m.setMatrixAt(i, m4); });
+    m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); m.name = name; group.add(m); geos.push(geo); if (!mats.includes(mat)) mats.push(mat); return m;
+  };
+  const merge = parts => { const b = new Batch(); for (const [cx, cy, cz, sx, sy, sz, col] of parts) b.box(cx, cy, cz, sx, sy, sz, C(col)); const m = b.mesh(new THREE.MeshBasicMaterial()); const g = m.geometry; m.material.dispose(); return g; };
+  const dark = std('Walk3D_Props', { vertexColors: true, roughness: 0.6, metalness: 0.3 });
+  // Lamp: Berlin mast with a head; the head glows at night (separate material).
+  inst(0, merge([[0, 2.6, 0, 0.12, 5.2, 0.12, '#3b4146'], [0, 0.25, 0, 0.26, 0.5, 0.26, '#3b4146'], [0.55, 5.15, 0, 1.1, 0.07, 0.07, '#3b4146']]), dark, 'Walk3D_LampPosts');
+  const headMat = new THREE.MeshStandardMaterial({ name: 'Walk3D_LampHeads', color: C('#d9d6cc'), emissive: C('#ffcf8a'), emissiveIntensity: 0, roughness: 0.4 });
+  out.lamps = inst(0, merge([[1.05, 5.02, 0, 0.5, 0.16, 0.3, '#ffffff']]), headMat, 'Walk3D_LampHeads');
+  out.lampMat = headMat;
+  inst(1, merge([[0, 0.45, 0, 1.7, 0.07, 0.42, '#6b4c33'], [0, 0.72, -0.19, 1.7, 0.42, 0.05, '#6b4c33'], [-0.7, 0.22, 0, 0.06, 0.44, 0.4, '#2c2f31'], [0.7, 0.22, 0, 0.06, 0.44, 0.4, '#2c2f31']]), dark, 'Walk3D_Benches');
+  inst(2, merge([[0, 0.45, 0, 0.42, 0.62, 0.42, '#e07f1d'], [0, 0.9, 0, 0.08, 1.8, 0.08, '#3b4146']]), dark, 'Walk3D_Bins');
+  inst(3, merge([[0, 0.4, -0.6, 0.05, 0.8, 0.05, '#7d8286'], [0, 0.4, 0.6, 0.05, 0.8, 0.05, '#7d8286'], [0, 0.8, 0, 0.05, 0.05, 1.25, '#7d8286']]), dark, 'Walk3D_BikeStands');
+  inst(4, merge([[0, 1.6, 0, 0.12, 3.2, 0.12, '#2c2f31'], [0, 3.1, 0.12, 0.3, 0.85, 0.22, '#1f2224']]), dark, 'Walk3D_TrafficLights');
+  inst(5, merge([[0, 0.38, 0, 0.24, 0.76, 0.24, '#b0302a']]), dark, 'Walk3D_Hydrants');
+  inst(6, merge([[0, 1.4, 0, 0.08, 2.8, 0.08, '#c9c2a3'], [0, 2.6, 0, 0.5, 0.5, 0.06, '#f0d13a']]), dark, 'Walk3D_BusStops');
+  return out;
+}
+
+// One yellow U1 (4 small cars) shuttling along the longest viaduct line, stopping at the station.
+function buildTrain(lines) {
+  const pts = lines.reduce((a, b) => (len(b) > len(a) ? b : a), []); if (pts.length < 2) return null;
+  const b = new Batch(), Y = C('#f2c230'), W = C('#2a2f33'), ROOF = C('#c9a22a');
+  for (let k = 0; k < 4; k++) { const x = -k * 13.4; b.box(x, 1.55, 0, 12.8, 2.3, 2.3, Y); b.box(x, 2.78, 0, 12.6, 0.16, 2.1, ROOF); b.box(x, 1.95, 0, 12.0, 0.75, 2.34, W); b.box(x, 0.3, 0, 11, 0.4, 1.8, W); }
+  const mat = std('Walk3D_Train', { vertexColors: true, roughness: 0.5, metalness: 0.15 });
+  const mesh = b.mesh(mat, 'Walk3D_U1Train'); mesh.matrixAutoUpdate = true;
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const total = cum.at(-1);
+  // Station = point of the line nearest to the origin (the U1 stop node).
+  let sAt = 0, bd = 1e9; for (let i = 0; i < pts.length; i++) { const d = Math.hypot(...pts[i]); if (d < bd) { bd = d; sAt = cum[i]; } }
+  return { mesh, geos: [mesh.geometry], mats: [mat], pts, cum, total, station: sAt, t: 0, dir: 1 };
+}
+const len = p => { let s = 0; for (let i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return s; };
+function at(tr, s) {
+  s = Math.max(0, Math.min(tr.total, s)); let i = 1; while (i < tr.cum.length - 1 && tr.cum[i] < s) i++;
+  const a = tr.pts[i - 1], b = tr.pts[i], f = (s - tr.cum[i - 1]) / ((tr.cum[i] - tr.cum[i - 1]) || 1);
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2(b[1] - a[1], b[0] - a[0])];
+}
+// Timetable (loop of 150 s): brake into the station, stand 20 s, pull out; direction alternates every loop.
+function updateTrain(tr, dt) {
+  if (!tr) return;
+  tr.t += dt; const T = 150, A = 40, k = tr.t % T, dir = Math.floor(tr.t / T) % 2 ? -1 : 1, v = 11;
+  const s = k < A ? tr.station - dir * v * (A - k) * (A - k) / (2 * A) : k < A + 20 ? tr.station : tr.station + dir * v * (k - A - 20) * (k - A - 20) / (2 * A);
+  tr.mesh.visible = s > 0 && s < tr.total; tr.s = Math.round(s);
+  if (!tr.mesh.visible) return;
+  const [x, z, a] = at(tr, s);
+  tr.mesh.position.set(x, built.pack.elev + 0.05, z); tr.mesh.rotation.y = -a + (dir < 0 ? Math.PI : 0);
+}
+
+// ── Labels: names of shops/cafés/bars near you (pooled sprites) ─────────────────────────────────────────
+const KIND_COL = { food: '#c0392b', cafe: '#8e5a34', bar: '#6c3483', spaeti: '#1e8449', shop: '#2e5c8a', culture: '#7d6608', other: '#555' };
+function makeLabels(group) {
+  labels = [];
+  for (let i = 0; i < LABELS; i++) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true, fog: true });
+    const s = new THREE.Sprite(mat); s.scale.set(3.2, 0.8, 1); s.visible = false; s.renderOrder = 3; group.add(s);
+    labels.push({ s, c, tex, mat, poi: null });
+  }
+}
+function drawLabel(l, p) {
+  const g = l.c.getContext('2d'); g.clearRect(0, 0, 256, 64);
+  g.fillStyle = 'rgba(16,18,22,.82)'; roundRect(g, 2, 6, 252, 52, 12); g.fill();
+  g.fillStyle = KIND_COL[p.kind] || KIND_COL.other; roundRect(g, 2, 6, 14, 52, 6); g.fill();
+  g.fillStyle = '#fff'; g.font = 'bold 22px Arial'; g.textBaseline = 'middle';
+  let t = p.name; while (g.measureText(t).width > 222 && t.length > 4) t = t.slice(0, -2); if (t !== p.name) t += '…';
+  g.fillText(t, 24, 25); g.font = '15px Arial'; g.fillStyle = '#c9ced4'; g.fillText(p.osm.replace(/_/g, ' '), 24, 46);
+  l.tex.needsUpdate = true; l.poi = p;
+}
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function updateLabels(lx, lz) {
+  if (!built) return;
+  const near = built.pois.map(p => [p, Math.hypot(p.x - lx, p.z - lz)]).filter(([, d]) => d < LABEL_RANGE).sort((a, b) => a[1] - b[1]).slice(0, LABELS).map(([p]) => p);
+  const keep = new Set(near);
+  for (const l of labels) if (l.poi && !keep.has(l.poi)) { l.poi = null; l.s.visible = false; }
+  for (const p of near) {
+    if (labels.some(l => l.poi === p)) continue;
+    const l = labels.find(x => !x.poi); if (!l) break;
+    drawLabel(l, p); l.s.position.set(p.x, 3.4, p.z); l.s.visible = true;
+  }
+  status.labels = labels.filter(l => l.poi).length;
+}
+
+// ── Collision ────────────────────────────────────────────────────────────────────────────────────────
+function cells(x, z) { const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), out = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const s = grid.get((cx + i) + ',' + (cz + j)); if (s) out.push(s); } return out; }
+function crosses(ax, az, bx, bz, s) {
+  const d = (px, pz, qx, qz, rx, rz) => (qx - px) * (rz - pz) - (qz - pz) * (rx - px);
+  const d1 = d(s[0], s[1], s[2], s[3], ax, az), d2 = d(s[0], s[1], s[2], s[3], bx, bz), d3 = d(ax, az, bx, bz, s[0], s[1]), d4 = d(ax, az, bx, bz, s[2], s[3]);
+  return d1 * d2 < 0 && d3 * d4 < 0;
+}
+function resolve(x0, z0, x, z) {
+  for (const list of cells(x, z)) for (const s of list) if (crosses(x0, z0, x, z, s)) return [x0, z0, true];   // never through a wall
+  let hit = false;
+  for (let it = 0; it < 3; it++) {
+    let moved = false;
+    for (const list of cells(x, z)) for (const s of list) {
+      const dx = s[2] - s[0], dz = s[3] - s[1], L2 = dx * dx + dz * dz || 1e-9, t = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / L2));
+      const px = s[0] + dx * t, pz = s[1] + dz * t, ex = x - px, ez = z - pz, d = Math.hypot(ex, ez);
+      if (d < RADIUS) { const k = (RADIUS - d + 1e-4) / (d || 1e-6); x += (d ? ex : -dz) * k; z += (d ? ez : dx) * k; moved = hit = true; }
+    }
+    if (!moved) break;
+  }
+  return [x, z, hit];
+}
+const free = (x, z) => { for (const list of cells(x, z)) for (const s of list) { const dx = s[2] - s[0], dz = s[3] - s[1], L2 = dx * dx + dz * dz || 1e-9, t = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / L2)); if (Math.hypot(x - s[0] - dx * t, z - s[1] - dz * t) < RADIUS + 0.1) return false; } return true; };
+
+// ── Enter / leave ────────────────────────────────────────────────────────────────────────────────────
+function lineOf(next) { return /U8/.test(next?.line || '') && next?.returnKind === 'u8' ? 'U8' : /U3/.test(next?.line || '') ? 'U3' : next?.returnKind === 'u8' ? 'U8' : 'U1'; }
+
+async function enter(next, s = spotOf(next) || SPOTS['kottbusser-tor']) {
+  const p = game.player; if (p.__walk3d) return true;
+  spot = s; ctx = next || { name: s.name, line: 'U8', returnKind: 'u8', index: s.u8 };
+  fade(true, `${s.name} · 3D neighbourhood`);
+  try {
+    const pack = await loadPack(s);
+    if (!built) { built = build(pack); game.scene.add(built.group); makeLabels(built.group); }
+  } catch (e) { status.error = String(e); console.error('[Walk3D]', e); fade(false); game.ui?.notify?.('3D neighbourhood not available · Street View instead'); openStreetView(ctx); return false; }
+  // Off the line / U8 platform: the line runtimes notice we are far away and let go.
+  p.activeTrain = null; p.__u8Active = false; p.__u8Area = false; p.__u8FullStation = null; p.__u8ActiveTrainId = null;
+  p.__openAirStation = false; globalThis.__berlinMetroU8Passenger = false;
+  if (p.__lineTrain) { p.__lineTrain.rider = false; p.__lineTrain = null; p.__lineRide = null; }
+  p.__line = null; p.__lineStation = null; p.__lineOpenAir = false;
+  p.__walk3d = true; built.group.visible = true;
+  const e = built.entrances.find(x => x.ref === s.arrive[lineOf(ctx)]) || built.entrances[0];
+  placeNear(e);
+  status.enters++; status.from = lineOf(ctx); idleSince = 0;
+  showBar(true); fade(false);
+  game.ui?.notify?.(`${s.name} · Ausgang ${e.ref} · 3D neighbourhood (beta)`);
+  return true;
+}
+function placeNear(e) {
+  const p = game.player;
+  // Step out of the entrance (against the walk-in direction), first free spot on a small spiral.
+  const back = e.yaw + Math.PI;
+  for (const d of (e.line === 'U8' ? [2.4, 3.2, 4.2, 5.5, 7] : [3.4, 4.2, 5.5, 7])) for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, Math.PI]) {
+    const a = back + da, x = e.at[0] + Math.cos(a) * d, z = e.at[1] + Math.sin(a) * d;
+    if (free(x, z) && !insideBuilding(x, z)) { setPos(x, z); p.pitch = 0; lookAway(e, x, z); return; }
+  }
+  setPos(e.at[0] - 3, e.at[1]);
+}
+// Face away from the stairs (into the street).
+function lookAway(e, x, z) { const dx = x - e.at[0], dz = z - e.at[1]; game.player.yaw = Math.atan2(-dx, -dz); }
+// Nearest free spot (spiral) — for teleports that land in a building.
+function freeNear(x, z) {
+  if (free(x, z)) return [x, z];
+  for (let d = 1; d < 40; d += 1) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (free(px, pz) && !insideBuilding(px, pz)) return [px, pz]; }
+  return [x, z];
+}
+function insideBuilding(x, z) {
+  for (const b of built.pack.b) {
+    if (b[1] > 22) continue; let c = false;
+    for (let i = 3, j = b.length - 2; i + 1 < b.length; j = i, i += 2) { const xi = b[i] / 10, zi = b[i + 1] / 10, xj = b[j] / 10, zj = b[j + 1] / 10; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; }
+    if (c) return true;
+  }
+  return false;
+}
+function setPos(x, z) { const p = game.player; p.position.set(AREA.x + x, AREA.y + CONFIG.player.eyeHeight, AREA.z + z); }
+const local = () => { const p = game.player.position; return [p.x - AREA.x, p.z - AREA.z]; };
+
+function hide() {
+  const p = game.player; p.__walk3d = false;
+  if (built) { built.group.visible = false; for (const l of labels) { l.poi = null; l.s.visible = false; } }
+  showBar(false); idleSince = performance.now();
+  const c = osmCredit(); if (c) c.style.display = 'none';
+}
+
+/** Back underground: U1 stairs → U1 platform (exit stairs), U8 stairs → U8 platform (exit end). */
+function leave(lineId = status.from || 'U8', e = null) {
+  if (!game.player.__walk3d) return false;
+  hide(); status.leaves++;
+  const p = game.player;
+  if (lineId === 'U8') {
+    const idx = spot?.u8 ?? 18, alex = game.stations.find(s => s.id === 'alexanderplatz');
+    p.__line = null; p.__u8Active = false; p.__u8ActiveTrainId = null; p.__u8FullStation = idx; p.__u8Area = true;
+    p.position.set(stopX(idx) + 20.4, CONFIG.player.eyeHeight - 4, alex.z + 49); p.yaw = Math.PI / 2; p.pitch = 0;
+    for (const s of U8_STOPS) { if (s.id === U8_ALEX_INDEX) continue; const q = game.scene.getObjectByName(`U8:${s.name}`); if (q) q.visible = s.id === idx; }
+  } else {
+    const L = globalThis.BerlinLines?.U1, i = L?.stations?.findIndex(s => s.id === spot?.u1 && !s.shared);
+    if (L?.enter && i >= 0) L.enter(i, { at: 'exit' });
+  }
+  game.ui?.notify?.(`${spot?.name || 'Kottbusser Tor'} · ${lineId}${e ? ' · Eingang ' + e.ref : ''}`);
+  return true;
+}
+
+// Street View from where you stand (the original exit context, so "← U-Bahn" there still brings you back).
+function openStreetView(c = ctx) {
+  const ov = game.__allStreetOverlay; if (!ov?.open) return;
+  const [x, z] = local(), lat = 52.4990137 - z / 110574, lng = 13.4178906 + x / (Math.cos(52.4990137 * Math.PI / 180) * 111320);
+  const heading = ((-game.player.yaw * 180 / Math.PI) % 360 + 360) % 360;
+  if (game.player.__walk3d) hide();
+  status.streetView++;
+  ov.open({ ...c, lat, lng, heading, __walkSkip: true });
+}
+
+// ── Per frame ────────────────────────────────────────────────────────────────────────────────────────
+function inputMove(p, delta) {
+  const f = p.input.moveY, s = p.input.moveX; if (Math.hypot(f, s) < 0.02) return null;
+  const k = CONFIG.player.speed * 1.1 * delta / Math.max(1, Math.hypot(f, s));
+  return [(s * Math.cos(p.yaw) - f * Math.sin(p.yaw)) * k, (-s * Math.sin(p.yaw) - f * Math.cos(p.yaw)) * k];
+}
+function move(p, delta) {
+  const mv = inputMove(p, delta); if (!mv) return;
+  let [x, z] = local();
+  const steps = Math.max(1, Math.ceil(Math.hypot(...mv) / 0.15));
+  for (let i = 0; i < steps; i++) {
+    const nx = x + mv[0] / steps, nz = z + mv[1] / steps;
+    // Entrance: walking into the stairs.
+    for (const e of built.entrances) {
+      const d = Math.hypot(nx - e.at[0], nz - e.at[1]);
+      if (d < (e.line === 'U8' ? 1.1 : 2.0) && Math.hypot(x - e.at[0], z - e.at[1]) > d) { leave(e.line === 'U1' ? 'U1' : 'U8', e); return; }
+    }
+    const [rx, rz, hit] = resolve(x, z, nx, nz); if (hit) status.blocked++;
+    x = Math.max(-built.pack.radius + 4, Math.min(built.pack.radius - 4, rx)); z = Math.max(-built.pack.radius + 4, Math.min(built.pack.radius - 4, rz));
+  }
+  setPos(x, z);
+}
+
+function frame() {
+  const p = game.player;
+  if (!p.__walk3d) {
+    // Disposed after a minute away (memory on iPhone/iPad); rebuilt on the next visit.
+    if (built && idleSince && performance.now() - idleSince > 60000 && !built.group.visible) { disposePack(built); for (const l of labels) { l.tex.dispose(); l.mat.dispose(); } labels = []; built = null; grid = null; status.built = false; }
+    return;
+  }
+  if (!built) return;
+  // Teleported away (GOD menu, phone, save restore)? Then we are no longer walking here.
+  if (Math.abs(p.position.x - AREA.x) > 600 || Math.abs(p.position.z - AREA.z) > 600) { hide(); status.leftByTeleport = (status.leftByTeleport || 0) + 1; return; }
+  const t = performance.now(), dt = Math.min(0.25, (t - (frame.last || t)) / 1000); frame.last = t;
+  updateTrain(built.train, dt);
+  const [x, z] = local(); updateLabels(x, z);
+  const now = performance.now();
+  if (now - lastTint > 500) {
+    lastTint = now;
+    const d = globalThis.BerlinRender?.daylight ?? 1, night = Math.round(Math.max(0, Math.min(1, (0.5 - d) * 2.4)) * 50) / 50;
+    tintPack(built, night, game.scene?.fog?.color, d);
+    if (built.props.lampMat) built.props.lampMat.emissiveIntensity = night * 2.2;
+    const c = osmCredit(); if (c) c.style.display = 'block';
+  }
+}
+
+// ── UI: exit choice, top bar, fade ───────────────────────────────────────────────────────────────────
+const CSS = `
+#walk3dChoice{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(6,8,11,.55);font:600 15px system-ui,-apple-system,Arial}
+#walk3dChoice .box{width:min(340px,88vw);background:#15181d;color:#fff;border-radius:18px;padding:18px 16px 14px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#walk3dChoice h3{margin:0 0 4px;font-size:17px}#walk3dChoice p{margin:0 0 14px;color:#aab2bc;font-weight:500;font-size:13px}
+#walk3dChoice button{display:block;width:100%;margin:8px 0 0;padding:13px 14px;border:0;border-radius:12px;font:700 15px system-ui,-apple-system,Arial;text-align:left;cursor:pointer}
+#walk3dChoice .a{background:#224f86;color:#fff}#walk3dChoice .b{background:#2a2f36;color:#fff}#walk3dChoice .c{background:none;color:#8d96a1;text-align:center;font-weight:600}
+#walk3dChoice small{display:block;font-weight:500;font-size:12px;opacity:.75;margin-top:2px}
+#walk3dBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:30;display:none;gap:6px;align-items:center;background:rgba(16,18,22,.82);color:#fff;border-radius:14px;padding:6px 6px 6px 12px;font:700 13px system-ui,-apple-system,Arial}
+#walk3dBar button{border:0;border-radius:10px;padding:8px 10px;font:700 12px system-ui,-apple-system,Arial;color:#fff;background:#2e343c;cursor:pointer}
+#walk3dBar button.u{background:#224f86}
+#walk3dFade{position:fixed;inset:0;z-index:59;background:#080a0d;color:#fff;display:none;place-items:center;font:700 14px system-ui,-apple-system,Arial;pointer-events:none}`;
+function ensureUi() {
+  if (ui) return ui;
+  const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+  const bar = document.createElement('div'); bar.id = 'walk3dBar';
+  bar.innerHTML = `<span class="t">Kottbusser Tor · 3D</span><button class="sv">Street View</button><button class="u">↓ U-Bahn</button>`;
+  bar.querySelector('.sv').onclick = () => openStreetView();
+  bar.querySelector('.u').onclick = () => leave();
+  for (const ev of ['pointerdown', 'touchstart']) bar.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+  const fadeEl = document.createElement('div'); fadeEl.id = 'walk3dFade';
+  document.body.append(bar, fadeEl);
+  return (ui = { bar, fade: fadeEl });
+}
+function showBar(on) { const u = ensureUi(); u.bar.style.display = on ? 'flex' : 'none'; if (on) u.bar.querySelector('.t').textContent = `${spot?.name || ''} · 3D`; }
+function fade(on, text = '') { const u = ensureUi(); u.fade.style.display = on ? 'grid' : 'none'; u.fade.textContent = text; }
+
+function choose(next, s, open) {
+  ensureUi(); status.chooser++;
+  document.getElementById('walk3dChoice')?.remove();
+  const el = document.createElement('div'); el.id = 'walk3dChoice';
+  el.innerHTML = `<div class="box"><h3>${s.name} · Ausgang</h3><p>How do you want to go outside?</p>
+    <button class="a">3D neighbourhood <small>Walk the real streets around the Kotti · beta</small></button>
+    <button class="b">Street View <small>Google's photos of the street</small></button>
+    <button class="c">Stay in the station</button></div>`;
+  const done = () => el.remove();
+  el.querySelector('.a').onclick = () => { done(); enter(next, s); };
+  el.querySelector('.b').onclick = () => { done(); open({ ...next, __walkSkip: true }); };
+  el.querySelector('.c').onclick = () => { done(); stay(next); };
+  for (const ev of ['pointerdown', 'touchstart']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+  document.body.appendChild(el);
+}
+// "Stay": back where the exit put you (same as returning from Street View).
+function stay(next) {
+  if (next?.returnKind === 'line') { try { next.onReturn?.(); } catch (e) { console.error('[Walk3D] stay', e); } return; }
+  if (next?.returnKind === 'u8') { leaveTo(next.index); }
+}
+function leaveTo(idx) {
+  const p = game.player, alex = game.stations.find(s => s.id === 'alexanderplatz');
+  p.__u8FullStation = idx; p.__u8Area = true; p.position.set(stopX(idx) + 20.4, CONFIG.player.eyeHeight - 4, alex.z + 49); p.yaw = Math.PI / 2;
+}
+
+// ── Install ─────────────────────────────────────────────────────────────────────────────────────────
+function installHooks(g) {
+  const ov = g.__allStreetOverlay, open = ov.open;
+  ov.open = function (next) {
+    const s = enabled() && !g.player.__walk3d ? spotOf(next) : null;
+    if (!s) return open.call(this, next);
+    choose(next, s, n => open.call(ov, n));
+    return Promise.resolve();
+  };
+  const p = g.player, base = p.updateMovement;
+  p.updateMovement = function (delta) { if (this.__walk3d) return move(this, delta); return base.call(this, delta); };
+  const hud = g.ui;
+  if (hud?.updatePlayer) {
+    const hbase = hud.updatePlayer.bind(hud), q = id => document.querySelector(id);
+    hud.updatePlayer = function (player, ...args) {
+      hbase(player, ...args);
+      if (!player?.__walk3d) return;
+      const badge = q('#hud')?.querySelector?.('.station-chip .u-badge');
+      if (badge) { badge.textContent = 'U'; badge.style.background = '#224f86'; badge.style.color = '#fff'; }
+      q('#routeProgress')?.classList?.add('hidden');
+      const n = q('#stationName'), t = q('#trainStatus'), h = q('#hint');
+      if (n) n.textContent = spot?.name || 'Kottbusser Tor';
+      if (t) t.textContent = 'Kreuzberg · 3D neighbourhood (beta)';
+      if (h) h.textContent = 'Walk around the Kotti · blue U signs: U8 stairs down, U1 stairs up to the Hochbahn.';
+    };
+  }
+  const r = g.renderer, render = r.render, sky = new THREE.Color();
+  r.render = function (scene, camera) {
+    if (scene !== g.scene || !g.player.__walk3d) return render.call(this, scene, camera);
+    const bg = scene.background; sky.copy(globalThis.BerlinRender?.sky || sky.setHex(0x9db7c5)); scene.background = sky;
+    try { return render.call(this, scene, camera); } finally { scene.background = bg; }
+  };
+  Tick.frame('Walk3D', { before: frame });
+}
+
+async function install() {
+  for (let i = 0; i < 900; i++) {
+    const g = globalThis.__berlinMetroGame;
+    if (g?.player && g.scene && g.renderer && g.__allStreetOverlay?.open && globalThis.BerlinStreet && globalThis.BerlinLines?.U1) {
+      await Tick.sleep(400, 'boot.Walk3D');   // after StreetScreen has wrapped the overlay: our choice comes first
+      game = g; installHooks(g); status.installed = true; console.info('[Metro] Walk3D ready (Kottbusser Tor)');
+      return;
+    }
+    await Tick.sleep(150, 'boot.Walk3D');
+  }
+}
+install().catch(e => { status.error = String(e); console.error('[Walk3D]', e); });
+
+globalThis.BerlinWalk3D = {
+  status: () => ({ ...status, name: spot?.name || 'Kottbusser Tor', active: !!game?.player?.__walk3d, at: game?.player?.__walk3d ? local().map(v => Math.round(v * 10) / 10) : null,
+    draw: built ? built.group.children.length : 0, entrances: built?.entrances.map(e => e.ref + ':' + e.line) || [] }),
+  enter: (line = 'U8') => enter(line === 'U8' ? { name: 'Kottbusser Tor', line: 'U8', returnKind: 'u8', index: SPOTS['kottbusser-tor'].u8 }
+    : { name: 'Kottbusser Tor', line: 'U1', returnKind: 'line', onReturn: () => { const L = globalThis.BerlinLines.U1; L.enter(L.stations.findIndex(s => s.id === 'kottbusser-tor' && !s.shared), { at: 'exit' }); } }),
+  leave, streetView: () => openStreetView(),
+  teleport: (x, z) => { if (!game?.player?.__walk3d) return null; const q = freeNear(x, z); setPos(...q); return q; },
+  entrances: () => built?.entrances || [],
+};

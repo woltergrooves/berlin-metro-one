@@ -47,7 +47,7 @@ function unpack(arr, from, s) { const pts = []; for (let i = from; i + 1 < arr.l
 function signedArea(p) { let a = 0; for (let i = 0; i < p.length; i++) { const [x1, z1] = p[i === 0 ? p.length - 1 : i - 1], [x2, z2] = p[i]; a += x1 * z2 - x2 * z1; } return a / 2; }
 
 // Eén samengevoegde geometrie per soort: posities, normalen, kleuren en (optioneel) uv.
-class Batch {
+export class Batch {
   constructor(uv = false) { this.p = []; this.n = []; this.c = []; this.uv = uv ? [] : null; }
   tri(a, b, c, col, uva, uvb, uvc, up = null) {
     // Driehoek zo leggen dat de voorkant naar `up` (gewenste normaal) wijst.

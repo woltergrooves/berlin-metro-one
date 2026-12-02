@@ -51,6 +51,7 @@ function daylight() {
 
 function environmentOf(game) {
   const p = game.player || {};
+  if (p.__walk3d) return 'openair';   // walkable 3D neighbourhood (src/street/Walk3D.js)
   if (p.__streetMode) return 'street';
   if (p.activeTrain || p.__u8Active) return 'trein';
   if (p.__line) return p.__lineOpenAir ? 'openair' : 'ondergronds';   // nieuwe lijnen (src/lines/)

@@ -215,6 +215,7 @@ await import('../systems/Phase16Foundations.js');
 await import('../systems/CityClean.js');
 await import('../systems/UiClean.js');
 import('../street/StreetScreen.js').catch(log('StreetScreen'));
+import('../street/Walk3D.js').catch(log('Walk3D'));   // trial: walkable 3D neighbourhood Kottbusser Tor
 await import('../systems/CityEpisodesV1.js');
 await import('../systems/CityFlowV3.js');
 await import('../state/GameState.js'); // Game State 2.0 stap 1: alleen lezen, laadt na alle systemen
