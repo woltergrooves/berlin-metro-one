@@ -43,6 +43,16 @@ Pictures: `build_facades.py`, `build_ground_trees.py`, `build_sky.py`.
   `map.json`, `map_names.json` in this branch. Run it after every new set of tiles.
 - `src/city/CityGrass.js`: blades of grass on the lawns within 15 m.
 
+## Driving, things to do, the way out (22 Dec 2026)
+- `src/city/CityDrive.js`: every parked car and every e-scooter that stands in the street can be used. Scooter: first person, 22 km/h.
+  Car: camera behind it, 58 km/h, pulls out of the bay by itself (`lane`), stops for people, other traffic sees it (`asCar`).
+  Off: `localStorage 'berlin-engine' = '0'` silences the motor. `BerlinWalk3D.drive()`, `.park()`.
+- `src/city/CityPlay.js` (button 🎯): courier with real shops and doors, taxi, five time trials between stations, 63 sights
+  (stars on the map). Save section `sandbox`. `BerlinWalk3D.play()`.
+- `src/street/Crossing.js` instead of the black screen: the last picture dissolves into the new one; you walk up and down the stairs by
+  yourself (`step` in Walk3D). `ahead` loads the street above the platform where you stand and compiles its materials.
+- `src/state/FrameGovernor.js`: lowers the pixel ratio in steps when frames take longer than 22 ms, and raises it again. `BerlinFrames.status()`.
+
 ## Work, home, stories
 Within 220 m of a station `Walk3D` sends `metro-walk-place` (`{ ctx: { name } }`, null when you leave). Kiez Kurier, the flat at
 Rosa-Luxemburg-Platz, city missions, episodes and `BerlinCityDiscovery.where()` listen to it, next to Street View. The **Area** button opens
@@ -51,7 +61,8 @@ the list and map of `StreetScreen` (`BerlinStreet.area(name, lat, lon)`); "Show 
 ## Check
 `node tools/city/shots.mjs` (pictures of the city alone) · `node tools/city/play.mjs <url> <folder>` (out of a station, stairs, choice of
 platform, tram, Späti in the real game) ·
-`node tools/city/play-area.mjs <url> <folder>` (delivery job, home, stories, area guide). Console: `BerlinWalk3D.status() / enter('U8') / goto(lat, lon) / teleport(x, z) / leave()`.
+`node tools/city/play-area.mjs <url> <folder>` (delivery job, home, stories, area guide) ·
+`node tools/city/play-drive.mjs <url> <folder>` (stairs, scooter, car, courier, taxi, sights). Console: `BerlinWalk3D.status() / enter('U8') / goto(lat, lon) / teleport(x, z) / leave()`.
 
 ## Known limits
 Flat terrain; cuttings of the S-Bahn lie at street level · façades follow building period and use, they are not photos · a short fade between

@@ -12,6 +12,7 @@
 //   - kwaliteit: laag / midden / hoog (pixelratio, schaduw), automatisch gekozen, te wijzigen in het GOD-menu.
 //
 // Andere systemen zetten deze dingen niet meer. Omgeving lezen: BerlinRender.status().
+import { FrameGovernor } from './FrameGovernor.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Tick } from './Tick.js';
@@ -69,7 +70,7 @@ const counts = { casters: 0, receivers: 0, scans: 0 };
 
 function applyQuality() {
   const r = game.renderer, prof = PROFILES[quality];
-  r.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, prof.pixelRatio));
+  r.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, prof.pixelRatio) * FrameGovernor.scale);
   r.setSize(globalThis.innerWidth, globalThis.innerHeight, false);
   const wantShadows = !!prof.shadows, wantEnv = prof.env ? envTex : null;
   let recompile = false;
@@ -150,7 +151,7 @@ function sunAndSky(p) {
   u.sunCol.value.setHex(d > 0.5 ? 0xfff2d8 : 0xffb070).multiplyScalar(d > 0.02 ? Math.min(1, 0.35 + d) : 0.12);
   const span = p.__walk3d ? 95 : 55; if (rig.wide !== span) { rig.wide = span; shadowBox(span, 320); _at.set(1e9, 0, 0); }
   // Move the lamp (and renew the shadow) only after a few metres or when the sun has moved: the still stays sharp and cheap.
-  if (_at.distanceTo(pos) > 7 || Math.abs(h - lastSun) > 0.25 || !PROFILES[quality].still) {
+  if (_at.distanceTo(pos) > 7 + (p.__speed || 0) * 1.1 || Math.abs(h - lastSun) > 0.25 || !PROFILES[quality].still) {
     _at.copy(pos); lastSun = h; rig.key.position.copy(pos).addScaledVector(_sun, 120); rig.key.target.position.copy(pos); rig.key.target.updateMatrixWorld(); game.renderer.shadowMap.needsUpdate = true; rig.renew = performance.now() + 900;
   } else if (rig.renew && performance.now() > rig.renew) { rig.renew = performance.now() + 5000; game.renderer.shadowMap.needsUpdate = true; }   // late-loaded buildings
 }
@@ -204,7 +205,7 @@ export const RenderBase = {
     r.toneMapping = THREE.NeutralToneMapping;
     r.toneMappingExposure = 1.0;
     buildRig();
-    applyQuality();
+    applyQuality(); FrameGovernor.start(() => { const p = PROFILES[quality]; game.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, p.pixelRatio) * FrameGovernor.scale); });
     applyEnvironment();
     // Als eerste geregistreerd: dit `before`-deel loopt als laatste vóór de render en heeft dus het laatste woord.
     frameId = Tick.frame('RenderBase', { before: applyEnvironment });

@@ -24,7 +24,7 @@ html.bl-sheet #cityMini,html.bl-map #cityMini,html.bl-map #phoneBtnV2,html.bl-ma
 const LCOL = { U1: '#55a822', U2: '#da421e', U3: '#16683d', U4: '#f0d722', U5: '#7e5330', U6: '#8c6dab', U7: '#528dba', U8: '#224f86', U9: '#f3791d', S5: '#eb7405', S41: '#ad5937', S2: '#007734' }, LNAME = { S5: 'S3 · S5 · S7 · S9', S41: 'Ring S41 · S42', S2: 'S1 · S2 · S25 · S26' };
 
 export class CityMap {
-  /** o: { rail, stations, me() → {x,z,yaw}, minutes(), places() → [{name,x,z,emoji,colour}], marks() → [{name,x,z,emoji}], way() → {rest}|null, target() → {x,z,name}|null, go(x,z,name), stop() } */
+  /** o: { rail, stations, me() → {x,z,yaw}, minutes(), places() → [{name,x,z,emoji,colour}], marks() → [{name,x,z,emoji}], way() → {rest}|null, sights() → [{name,x,z,done}], target() → {x,z,name}|null, go(x,z,name), stop() } */
   constructor(o) {
     Object.assign(this, o); this.img = new Map(); this.s = 0.35; this.cx = this.cz = 0; this.on = false; this.pick = null; this.dirty = true;
     const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
@@ -68,7 +68,7 @@ export class CityMap {
     for (const p of this.marks()) put(p.x, p.z, () => this.icon(g, p.emoji, 9 * dpr, '#f0b400'), true); if (tg) put(tg.x, tg.z, () => this.icon(g, '📍', 9 * dpr, '#2b6fe0'), true);
     const north = -Math.PI / 2 + me.yaw, nr = o - 7 * dpr; g.setTransform(1, 0, 0, 1, o + Math.cos(north) * nr, o + Math.sin(north) * nr); g.fillStyle = '#16191d'; g.beginPath(); g.arc(0, 0, 6.5 * dpr, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `800 ${8.5 * dpr}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', 0, 0.5 * dpr);
     g.setTransform(1, 0, 0, 1, o, o); const gr = g.createRadialGradient(0, 0, 0, 0, 0, 34 * dpr); gr.addColorStop(0, 'rgba(225,35,26,.34)'); gr.addColorStop(1, 'rgba(225,35,26,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 34 * dpr, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55); g.fill(); this.arrow(g, 9 * dpr);
-    const txt = w && tg ? (w.left < 1000 ? `${Math.round(w.left / 10) * 10} m` : `${(w.left / 1000).toFixed(1)} km`) : this.hood(me.x, me.z); if (txt !== this.lt) { this.lt = txt; this.ml.textContent = txt; this.ml.style.display = txt ? '' : 'none'; }
+    const way = w && tg ? (w.left < 1000 ? `${Math.round(w.left / 10) * 10} m` : `${(w.left / 1000).toFixed(1)} km`) : ''; const txt = me.kmh > 1 ? `${me.kmh} km/h${way ? ' · ' + way : ''}` : way || this.hood(me.x, me.z); if (txt !== this.lt) { this.lt = txt; this.ml.textContent = txt; this.ml.style.display = txt ? '' : 'none'; }
   }
   hood(x, z) { if (this._h && Math.hypot(this._h[0] - x, this._h[1] - z) < 60) return this._h[2]; let b = '', bd = 3500; for (const [a, c, r, n] of this.m?.d || []) { if (r > 1) continue; const d = Math.hypot(a - x, c - z) * (r ? 1.25 : 1); if (d < bd) { bd = d; b = n; } } this._h = [x, z, b]; return b; }
 
@@ -88,7 +88,7 @@ export class CityMap {
   }
   tap(px, py) {
     const [w, h] = this.size(), x = this.cx + (px - w / 2) / this.s, z = this.cz + (py - h / 2) / this.s; let b = null, bd = 24 / this.s; for (const p of this.stations.places) { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; b = { st: p, x: p.x, z: p.z, name: p.n }; } }
-    if (this.s > 0.55) for (const p of [...this.marks(), ...this.places()]) { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; b = { x: p.x, z: p.z, name: p.name, sub: p.label || '' }; } }
+    if (this.s > 0.03) for (const p of [...this.marks(), ...(this.sights?.() || []).map(q => ({ ...q, label: q.done ? 'Sight · found' : 'Sight · not found yet' })), ...(this.s > 0.55 ? this.places() : [])]) { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; b = { x: p.x, z: p.z, name: p.name, sub: p.label || '' }; } }
     this.pick = b || (this.s > 0.03 ? { x, z, name: this.streetAt(x, z) || this.hood(x, z) || 'Point on the map', sub: this.hood(x, z) } : null); if (!b && this.s <= 0.03) this.zoom(3, px, py); this.showCard(); this.dirty = true;
   }
   streetAt(x, z) { let b = '', bd = 260; for (const [, a, c, r, n] of this.names?.s || []) { const dx = x - a, dz = z - c; if (Math.abs(dx) > 260 || Math.abs(dz) > 260) continue; const along = Math.abs(dx * Math.cos(r) + dz * Math.sin(r)), side = Math.abs(-dx * Math.sin(r) + dz * Math.cos(r)), d = side * 4 + along; if (d < bd) { bd = d; b = this.names.names[n]; } } return b; }
@@ -120,6 +120,7 @@ export class CityMap {
     for (const [x, z, rk, n] of this.m?.d || []) { if ((rk === 1 && s < 0.05) || (rk === 2 && s < 0.13) || s > 0.6 || !inb(x, z, 60)) continue; g.font = `800 ${rk ? 12 : 14}px ${FONT}`; const t = rk ? n : n.toUpperCase(), a = X(x), b = Y(z); if (free(a, b, g.measureText(t).width / 2 + 4, 8)) text(t, a, b, g.font, '#555b64', 3.5); }
     for (const [x, z, wt, ha, n] of this.m?.p || []) { if (ha * s * s * 1e4 < 5200 || !inb(x, z)) continue; g.font = `italic 600 12px ${FONT}`; const a = X(x), b = Y(z); if (free(a, b, g.measureText(n).width / 2, 7)) text(n, a, b, g.font, wt ? '#2f6f9f' : '#3f7a35'); }
     if (s > 0.16 && this.names) for (const [rk, x, z, a, n] of this.names.s) { if (rk > (s > 0.5 ? 2 : s > 0.3 ? 1 : 0) || !inb(x, z)) continue; const t = this.names.names[n]; g.font = `600 ${s > 0.9 ? 13 : 11}px ${FONT}`; const tw = g.measureText(t).width / 2, u = X(x), v = Y(z), ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a)); if (!free(u, v, tw * ca + 7, tw * sa + 7)) continue; let q = a; if (q > Math.PI / 2) q -= Math.PI; if (q <= -Math.PI / 2) q += Math.PI; g.save(); g.translate(u, v); g.rotate(q); text(t, 0, 0, g.font, '#4a4f57', 3); g.restore(); }
+    if (this.sights) for (const p of this.sights()) if (inb(p.x, p.z)) { const x = X(p.x), y = Y(p.z), q = Math.max(3.4, Math.min(8, 3 + s * 16)); g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, R = i % 2 ? q * 0.45 : q; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * R, y + Math.sin(a) * R); } g.closePath(); g.lineJoin = 'round'; g.lineWidth = 2.6; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = p.done ? '#f0a800' : '#8b919a'; g.fill(); if (s > 0.14) { g.font = `700 11px ${FONT}`; const w2 = g.measureText(p.name).width / 2; if (free(x, y + q + 8, w2, 6)) text(p.name, x, y + q + 8, g.font, p.done ? '#8a6200' : '#4a4f57'); } }
     const pin = (x, z, e, ring) => { g.setTransform(dpr, 0, 0, dpr, X(x) * dpr, Y(z) * dpr); this.icon(g, e, 13, ring); }; for (const p of this.marks()) pin(p.x, p.z, p.emoji, '#f0b400'); if (tg) pin(tg.x, tg.z, '📍', '#2b6fe0'); if (this.pick && this.pick !== tg) pin(this.pick.x, this.pick.z, '📍', '#e1231a');
     const me = this.me(); g.setTransform(dpr, 0, 0, dpr, X(me.x) * dpr, Y(me.z) * dpr); g.fillStyle = 'rgba(225,35,26,.18)'; g.beginPath(); g.arc(0, 0, 20, 0, 7); g.fill(); g.rotate(-me.yaw); this.arrow(g, 12);
   }

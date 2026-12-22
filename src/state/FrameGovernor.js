@@ -1,0 +1,10 @@
+// Berlin Life — FrameGovernor (Dec 2026): keeps the picture smooth. When frames take too long it draws a little less sharp, in small steps,
+// and sharper again when there is room. When drawing less does not help (Low Power Mode is fixed at 30), it leaves the picture alone. RenderBase asks `scale` whenever it sets the pixel ratio.
+const STEPS = [1, 0.9, 0.8, 0.7, 0.62]; let i = 0, last = 0, n = 0, sum = 0, good = 0, apply = null, slow = 0, need = 9, was = 0, capped = false;
+export const FrameGovernor = {
+  get scale() { return STEPS[i]; }, ms: 0, changes: 0,
+  start(fn) { apply = fn; const tick = t => { requestAnimationFrame(tick); const d = t - last; last = t; if (d > 250 || d <= 0 || document.hidden || capped) { n = sum = 0; return; } sum += d; if (++n < 80) return; const ms = this.ms = sum / n; n = sum = 0; if (globalThis.BerlinWalk3D?.map?.()?.on) return;
+    if (ms > 22.5) { good = 0; if (++slow >= 2 && i < STEPS.length - 1) { slow = 0; if (i === 0) was = ms; else if (i === 2 && ms > was * 0.94) { i = 0; capped = true; apply(); return; } i++; need = Math.min(90, need * 2); this.changes++; apply(); } } else { slow = 0; if (ms < 17.8 && i > 0 && ++good >= need) { good = 0; i--; this.changes++; apply(); } } }; requestAnimationFrame(tick); },
+  status() { return { scale: this.scale, ms: +this.ms.toFixed(1), changes: this.changes, capped }; },
+};
+globalThis.BerlinFrames = FrameGovernor;
