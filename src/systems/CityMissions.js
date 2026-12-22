@@ -17,7 +17,7 @@ function open(){
     const done=s.cityMissions?.completed?.includes(mission.id);
     text.textContent=done?'✓ Completed':active?.id===mission.id?mission.stops.map(stop=>`${active.visited.includes(stop)?'✓':'○'} ${stop}`).join('\n')+(mission.busTrips?`\n${active.busIds.length?'✓':'○'} Ride on bus 200`:''):mission.description;
     section.appendChild(text);
-    if(!done && !active)button(section,'Accept job',()=>{acceptCityMission(s,mission.id,g.player.__streetMode?station:null);save(s,g);open();});
+    if(!done && !active)button(section,'Accept job',()=>{acceptCityMission(s,mission.id,g.player.__streetMode||g.player.__walk3d?station:null);save(s,g);open();});
     if(active?.id===mission.id && cityMissionReady(s))button(section,'Collect reward',()=>{const result=claimCityMission(s);if(result.ok){save(s,g);g.ui?.notify?.(`Job completed · +${euro(result.reward)}`);}open();});
     card.appendChild(section);
   }
@@ -30,4 +30,6 @@ document.addEventListener('metro-street-cell',event=>{
   const parent=document.querySelector('#reliableStreetUi');if(!parent || document.querySelector('#cityMissionButtonV1'))return;
   const button=document.createElement('button');button.id='cityMissionButtonV1';button.textContent='📋 JOBS';button.style.cssText='width:100%;margin-top:7px;padding:10px;border:1px solid #ffffff22;border-radius:10px;background:#1c293bea;color:#fff;font-weight:800';button.onclick=open;parent.appendChild(button);
 });
+// Open 3D city (Walk3D): being near a station counts as a visit.
+document.addEventListener('metro-walk-place',event=>{station=event.detail?.ctx?.name||null;const g=game();if(station && g?.metroEconomy && recordMissionVisit(g.metroEconomy,station))save(g.metroEconomy,g);});
 document.addEventListener('metro-surface-arrived',event=>{const g=game();if(g?.metroEconomy && recordMissionBus(g.metroEconomy,event.detail)){save(g.metroEconomy,g);if(document.querySelector('#cityMissionsV1'))open();}});

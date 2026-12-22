@@ -33,9 +33,15 @@ Get the sources (LoD2 atom feed, WFS layers of gdi.berlin.de, TrueDOP WMS, bbbik
 `stations_raw.mjs`, `build_rails.py` → `pack_tiles.py <out> <final>` → commit on `city-tiles`, new sha in `scripts/city-tiles.json`.
 Pictures: `build_facades.py`, `build_ground_trees.py`, `build_sky.py`.
 
+## Work, home, stories
+Within 220 m of a station `Walk3D` sends `metro-walk-place` (`{ ctx: { name } }`, null when you leave). Kiez Kurier, the flat at
+Rosa-Luxemburg-Platz, city missions, episodes and `BerlinCityDiscovery.where()` listen to it, next to Street View. The **Area** button opens
+the list and map of `StreetScreen` (`BerlinStreet.area(name, lat, lon)`); "Show the way" sets the arrow (`BerlinWalk3D.guide(lat, lon, name)`).
+
 ## Check
 `node tools/city/shots.mjs` (pictures of the city alone) · `node tools/city/play.mjs <url> <folder>` (out of a station, stairs, choice of
-platform, tram, Späti in the real game). Console: `BerlinWalk3D.status() / enter('U8') / goto(lat, lon) / teleport(x, z) / leave()`.
+platform, tram, Späti in the real game) ·
+`node tools/city/play-area.mjs <url> <folder>` (delivery job, home, stories, area guide). Console: `BerlinWalk3D.status() / enter('U8') / goto(lat, lon) / teleport(x, z) / leave()`.
 
 ## Known limits
 Flat terrain; cuttings of the S-Bahn lie at street level · façades follow building period and use, they are not photos · a short fade between

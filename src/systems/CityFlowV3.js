@@ -54,7 +54,7 @@ function rep(type,delta){
 }
 function canPay(){const e=bl()?.economy||bl()?.game?.economy;return typeof e?.earn==="function"?e:null}
 function grant(cents,label){const eco=canPay();if(!eco)return false;try{const result=eco.earn(cents,label);return result?.success!==false}catch(e){console.warn("[Berlin] payout error",e);return false}}
-function approve(id){return asId(id)===station()&&!!window.__berlinMetroGame?.player?.__streetMode}
+function approve(id){return asId(id)===station()&&!!(window.__berlinMetroGame?.player?.__streetMode||window.__berlinMetroGame?.player?.__walk3d)}
 const choice=(id,label,detail="")=>({id,label,detail});
 const page=(title,text,actions=[],extras=[])=>({title,text,actions,extras});
 const fmt=m=>{const s=Math.ceil(Math.max(0,m)/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};

@@ -62,14 +62,14 @@ async function enter(next) {
 }
 /** Load the surroundings of a spot and stand there. */
 async function arrive(x, z) {
-  const p = game.player, c = city; underground(p); p.__walk3d = true; c.root.visible = true; inside = p.__walkInside = false; stairY = 0; idleSince = 0; camera(true); setPos(x, z, AREA.y + EYE); showBar(true);
+  const p = game.player, c = city; underground(p); p.__walk3d = true; document.documentElement.classList.add('bl-walk3d'); c.root.visible = true; inside = p.__walkInside = false; stairY = 0; idleSince = 0; camera(true); setPos(x, z, AREA.y + EYE); showBar(true);
   await c.stream.ready; const t0 = performance.now(); while (!c.stream.loaded(x, z, 90)) { c.stream.update(x, z); c.stream.finish(3); if (performance.now() - t0 > 40000) { if (c.stream.nav(x, z) >= 0) break; throw new Error('tiles did not load'); } await new Promise(r => setTimeout(r, 30)); } setTimeout(() => fade(false), 180); spots(x, z);
 }
 const LINES = /^(U\d|S41|S5|S2)$/;
 function lineOf(n) { if (n.returnKind === 'u8') return ['U8', n.index]; if (n.returnKind === 'line') return [n.lineId || n.line, n.stationIndex]; if (n.returnKind === 'alex') return ['U2', 6]; const i = game.stations.findIndex(s => s.id === n.stationId); return ['U2', i]; }
 
 function hide() {
-  const p = game.player; p.__walk3d = false; if (city) { city.root.visible = false; city.life.sleep(); city.rail.sleep(); city.rail.ride = null; } riding = null; inside = p.__walkInside = false; if (room) room.group.visible = false; globalThis.BerlinStreet?.closeShop?.(); showBar(false); camera(false); idleSince = performance.now(); credit(false);
+  const p = game.player; p.__walk3d = false; document.documentElement.classList.remove('bl-walk3d'); target = null; placeNow = null; if (told) document.dispatchEvent(new CustomEvent('metro-walk-place', { detail: { ctx: null } })); told = undefined; if (city) { city.root.visible = false; city.life.sleep(); city.rail.sleep(); city.rail.ride = null; } riding = null; inside = p.__walkInside = false; if (room) room.group.visible = false; globalThis.BerlinStreet?.closeShop?.(); showBar(false); camera(false); idleSince = performance.now(); credit(false);
 }
 /** Down the stairs: onto the platform of this line. */
 function goUnder(line, idx, name) {
@@ -118,7 +118,7 @@ function frame() {
   city.rail.update(dt, x, z, clock.minute, night); if (riding) { const q = ride(p); if (q) [x, z] = q; }
   if (inside) { const lx = x - insideAt[0], lz = z - insideAt[1]; e.set(e.x - insideAt[0], e.y - ROOM.y, e.z - insideAt[1]); const at = room.atCounter(lx, lz); room.update(dt, e, d, at && !!globalThis.BerlinStreet?.shopOpen?.()); action(at ? 'Talk · buy something' : '', () => globalThis.BerlinStreet?.shop?.(shop.spot.station, shop.spot.spot)); return; }
   city.stream.update(x, z); city.life.riding = !!riding; city.life.update(dt, e, clock.minute, night, city.rail.cars); city.stations.update(x, z, night); city.marks.update(x, z, t / 1000); if (!riding) offer(x, z);
-  if (t - lastTint > 700) { lastTint = t; credit(true); if (city.life.day !== clock.dayNumber) city.life.bottles(clock.dayNumber); if (Math.hypot(x - (spots.x ?? 1e9), z - (spots.z ?? 0)) > 120 || spots.n !== city.life.lists.size) { spots.x = x; spots.z = z; spots.n = city.life.lists.size; spots(x, z); link(); } streetName = city.marks.name(x, z) || city.life.street(x, z) || streetName; compass(x, z); }
+  if (t - lastTint > 700) { lastTint = t; credit(true); if (city.life.day !== clock.dayNumber) city.life.bottles(clock.dayNumber); if (Math.hypot(x - (spots.x ?? 1e9), z - (spots.z ?? 0)) > 120 || spots.n !== city.life.lists.size) { spots.x = x; spots.z = z; spots.n = city.life.lists.size; spots(x, z); link(); } streetName = city.marks.name(x, z) || city.life.street(x, z) || streetName; tellPlace(x, z); if (target && Math.hypot(target.x - x, target.z - z) < 11) { game.ui?.notify?.(`You're there · ${target.name}`); target = null; } compass(x, z); }
 }
 function offer(x, z) {
   const L = city.life, b = L.bottleAt(x, z); if (b) return action('♻ Pick up the bottle', () => { const n = L.take(b); globalThis.BerlinStreet?.addPfand?.(n); });
@@ -126,13 +126,18 @@ function offer(x, z) {
   const s = L.shopAt(x, z); if (s?.spot) { shop = s; const sp = s.spot; return action(sp.kind === 'spati' ? `Go in · ${s.name}` : s.name, () => (sp.kind === 'spati' ? goInside() : globalThis.BerlinStreet?.shop?.(sp.station, sp.spot))); } if (s?.kind === 'spaeti') { const near = nearSpati(); if (near) { shop = { ...s, spot: near }; return action(`Go in · ${s.name}`, goInside); } }
   const q = looseSpot(x, z); if (q?.kind === 'spati') { shop = { name: q.name, x: q.x, z: q.z, yaw: game.player.yaw, spot: q }; return action(`Go in · ${q.name}`, goInside); } if (q) return action(/sight|park|culture/.test(q.kind) ? `Look · ${q.name}` : q.name, () => globalThis.BerlinStreet?.shop?.(q.station, q.spot)); action('', null);
 }
+// The station you are close to: jobs, home, missions and stories listen to this (event metro-walk-place).
+let placeNow = null, told = undefined;
+function tellPlace(x, z) { const n = riding ? null : city.stations.nearest(x, z); placeNow = n && n.d < 220 ? n.e.place : null; const k = placeNow?.n || null; if (k === told) return; told = k; document.dispatchEvent(new CustomEvent('metro-walk-place', { detail: { ctx: k ? { name: k } : null } })); }
+function openArea() { if (riding || inside) return; const [x, z] = local(), n = city.stations.nearest(x, z); if (!n || n.d > 650) return game.ui?.notify?.('No area guide here · walk to a station'); const [lat, lon] = latLonOf(x, z); Promise.resolve(globalThis.BerlinStreet?.area?.(n.e.place.n, lat, lon)).then(ok => { if (!ok) game.ui?.notify?.(`No area guide for ${n.e.place.n}`); }); }
+function guide(lat, lon, name) { const [x, z] = cityOf(lat, lon); target = { x, z, name }; game.ui?.notify?.(`${name} · follow the arrow`); compass(...local()); }
 function nearSpati() { for (const L of spotsFor.values()) { const s = L.find(q => q.kind === 'spati'); if (s) return s; } return null; }
 // Riding along: you stand at the front window.
 function ride(p) {
   const q = city.rail.passenger(); if (!q || q.over) { stopRide(q); return null; } if (riding.yaw === null) { p.yaw = q.yaw; p.pitch = 0; } else { let d = q.yaw - riding.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d; } riding.yaw = q.yaw; setPos(q.x, q.z, AREA.y + q.y + EYE - 0.15); riding.q = q;
   action(q.stop && q.h < 1 ? `Get off · ${q.stop}` : '', () => stopRide(q)); if (q.end && q.stop) { game.ui?.notify?.(`${q.stop} · last stop`); stopRide(q); return null; } return [q.x, q.z];
 }
-function stopRide(q) { if (!riding) return; riding = null; city.rail.ride = null; if (!q) return; const [sx, sz] = q.side, S = city.stream; let at = null; for (let r = 2; r < 14 && !at; r += 0.8) { const x = q.x + sx * r, z = q.z + sz * r, n = S.nav(x, z); if ((n === NAV.walk || n === NAV.path || n === NAV.yard) && S.free(x, z)) at = [x, z]; } setPos(...(at || S.freeNear(q.x, q.z))); showBar(true); }
+function stopRide(q) { if (!riding) return; if (q?.line === '200') document.dispatchEvent(new CustomEvent('metro-surface-arrived', { detail: { id: `walk-${Date.now()}`, line: '200' } })); riding = null; city.rail.ride = null; if (!q) return; const [sx, sz] = q.side, S = city.stream; let at = null; for (let r = 2; r < 14 && !at; r += 0.8) { const x = q.x + sx * r, z = q.z + sz * r, n = S.nav(x, z); if ((n === NAV.walk || n === NAV.path || n === NAV.yard) && S.free(x, z)) at = [x, z]; } setPos(...(at || S.freeNear(q.x, q.z))); showBar(true); }
 
 // ── Inside a Späti ──
 let insideAt = [0, 0];
@@ -153,10 +158,11 @@ const CSS = `
 #walk3dBar button{border:0;border-radius:10px;padding:8px 10px;font:700 12px system-ui,-apple-system,Arial;color:#fff;background:#2e343c;cursor:pointer}
 #walk3dBar button.u{background:#224f86}
 #walk3dGo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:31;display:none;border:0;border-radius:14px;padding:13px 20px;min-height:46px;font:800 15px system-ui,-apple-system,Arial;color:#1a1a1a;background:#f0c419;box-shadow:0 6px 22px rgba(0,0,0,.45);cursor:pointer;touch-action:manipulation}
+html.bl-walk3d #jobActionV2,html.bl-walk3d #homeDoor162{position:fixed!important;left:12px!important;top:calc(env(safe-area-inset-top,0px) + 124px)!important;bottom:auto!important;width:min(290px,60vw)!important;z-index:29!important}html.bl-sheet #jobActionV2,html.bl-sheet #homeDoor162{visibility:hidden}
 #walk3dFade{position:fixed;inset:0;z-index:59;background:#080a0d;color:#fff;display:none;place-items:center;font:700 14px system-ui,-apple-system,Arial;pointer-events:none}`;
 function ensureUi() {
   if (ui) return ui; const st = document.createElement('style'); st.textContent = CSS + '#walk3dBar .t{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#walk3dBar .arr{display:inline-block;transition:transform .3s}#walk3dCredit{position:fixed;right:calc(env(safe-area-inset-right,0px) + 6px);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:20;font:500 9px system-ui,Arial;color:#fff;opacity:.6;text-shadow:0 1px 2px #000;pointer-events:none;display:none}'; document.head.appendChild(st);
-  const bar = document.createElement('div'); bar.id = 'walk3dBar'; bar.innerHTML = '<span class="t"></span><button class="u"><span class="arr">↑</span> <span class="n">U-Bahn</span></button>'; bar.querySelector('.u').onclick = () => { const n = city?.stations.nearest(...local()); if (riding) return; if (n && n.d < 14) descend(n.e); else game.ui?.notify?.(n ? `${n.e.place.n} · ${Math.round(n.d)} m · follow the arrow` : 'No station nearby'); };
+  const bar = document.createElement('div'); bar.id = 'walk3dBar'; bar.innerHTML = '<span class="t"></span><button class="u"><span class="arr">↑</span> <span class="n">U-Bahn</span></button><button class="area" aria-label="Area">🗺 Area</button>'; bar.querySelector('.area').onclick = openArea; bar.querySelector('.u').onclick = () => { const n = city?.stations.nearest(...local()); if (riding) return; if (target && !(n && n.d < 14)) { target = null; compass(...local()); return; } if (n && n.d < 14) descend(n.e); else game.ui?.notify?.(n ? `${n.e.place.n} · ${Math.round(n.d)} m · follow the arrow` : 'No station nearby'); };
   const go = document.createElement('button'); go.id = 'walk3dGo'; go.onclick = () => actionFn?.(); const fadeEl = document.createElement('div'); fadeEl.id = 'walk3dFade'; const cr = document.createElement('div'); cr.id = 'walk3dCredit'; cr.textContent = '© OpenStreetMap contributors · Geoportal Berlin'; for (const el of [bar, go]) for (const ev of ['pointerdown', 'touchstart']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true }); document.body.append(bar, go, fadeEl, cr); return (ui = { bar, go, fade: fadeEl, credit: cr });
 }
 let actionText = null, actionFn = null;
@@ -165,7 +171,7 @@ function showBar(on) { const u = ensureUi(); u.bar.style.display = on && !inside
 function fade(on, text = '') { const u = ensureUi(); u.fade.style.display = on ? 'grid' : 'none'; u.fade.textContent = text; }
 function credit(on) { ensureUi().credit.style.display = on ? 'block' : 'none'; }
 function compass(x, z) {
-  const u = ensureUi(); u.bar.querySelector('.t').textContent = riding?.q ? `${riding.q.line} · next: ${riding.q.next.replace(/^(S\+U|S|U) /, '')}` : streetName; const n = target ? { e: target, d: Math.hypot(target.x - x, target.z - z) } : city.stations.nearest(x, z); if (!n) return; const a = Math.atan2(n.e.x - x, -(n.e.z - z)) + game.player.yaw; u.bar.querySelector('.arr').style.transform = `rotate(${a}rad)`; u.bar.querySelector('.n').textContent = `${n.e.s ? 'S' : 'U'} ${n.e.place.n} · ${n.d < 1000 ? Math.round(n.d / 10) * 10 + ' m' : (n.d / 1000).toFixed(1) + ' km'}`;
+  const u = ensureUi(); u.bar.querySelector('.t').textContent = riding?.q ? `${riding.q.line} · next: ${riding.q.next.replace(/^(S\+U|S|U) /, '')}` : streetName; const n = target ? { e: target, d: Math.hypot(target.x - x, target.z - z) } : city.stations.nearest(x, z); if (!n) return; const a = Math.atan2(n.e.x - x, -(n.e.z - z)) + game.player.yaw; u.bar.querySelector('.arr').style.transform = `rotate(${a}rad)`; u.bar.querySelector('.n').textContent = `${target ? '📍 ' + target.name : (n.e.s ? 'S ' : 'U ') + n.e.place.n} · ${n.d < 1000 ? Math.round(n.d / 10) * 10 + ' m' : (n.d / 1000).toFixed(1) + ' km'}`;
 }
 function panel(title, text, opts) {
   ensureUi(); document.getElementById('walk3dChoice')?.remove(); const el = document.createElement('div'); el.id = 'walk3dChoice'; const box = document.createElement('div'); box.className = 'box'; const h = document.createElement('h3'), p = document.createElement('p'); h.textContent = title; p.textContent = text; box.append(h, p); for (const [label, colour, fn] of opts) { const b = document.createElement('button'); b.className = colour ? 'a' : 'c'; b.textContent = label; if (colour) b.style.setProperty('background', colour, 'important'); b.onclick = () => { el.remove(); fn(); }; box.append(b); } el.append(box); for (const ev of ['pointerdown', 'touchstart']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true }); document.body.appendChild(el); return el;
@@ -191,6 +197,7 @@ install().catch(e => { status.error = String(e); console.error('[City]', e); });
 globalThis.BerlinWalk3D = {
   status: () => ({ ...status, name: streetName || status.place || 'Berlin', active: !!game?.player?.__walk3d, at: game?.player?.__walk3d ? local().map(v => Math.round(v * 10) / 10) : null, inside, riding: riding?.q?.line || null, stream: city?.stream.stats, life: city?.life.stats, rail: city?.rail.stats }),
   enter: (line = 'U8', i = 18) => { const p = city?.stations.places?.find(q => q.l.some(l => l[0] === line && l[1] === i)); return enter(line === 'U8' ? { name: U8_STOPS[i]?.name, line, returnKind: 'u8', index: i } : line === 'U2' ? { name: game.stations[i].name, line, returnKind: 'u2', stationId: game.stations[i].id } : { name: globalThis.BerlinLines?.[line]?.stations?.[i]?.name || p?.n, line, lineId: line, returnKind: 'line', stationIndex: i }); },
+  near: () => placeNow?.n || null, area: openArea, guide,
   spots: () => [...spotsFor].map(([n, L]) => [n, L]), leave, streetView: openStreetView, goInside, goOutside, life: () => city?.life, city: () => city, shop: () => shop, link,
   teleport: async (x, z) => { build(); await city.stations.ready; if (!game.player.__walk3d) { ctx = { name: 'Berlin', line: 'U8', returnKind: 'u8', index: 18 }; } fade(true, 'Berlin'); await arrive(x, z); const q = city.stream.freeNear(x, z); setPos(...q); return q; },
   goto: (lat, lon) => globalThis.BerlinWalk3D.teleport(...cityOf(lat, lon)), cityOf, latLonOf, entrances: () => [...(city?.stations.live.keys() || [])].map(e => e.place.n + ' ' + e.ref),

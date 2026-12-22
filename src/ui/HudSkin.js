@@ -32,7 +32,7 @@ const CSS = `
 #walk3dBar{background:none!important;padding:0!important;gap:7px!important}#walk3dBar .t{display:none}
 #routeProgress{top:calc(max(10px,env(safe-area-inset-top)) + 80px)!important;border-radius:4px!important}
 #walk3dBar button{white-space:nowrap;background:var(--sign)!important;color:var(--ink)!important;border-radius:4px!important;min-height:42px;padding:0 13px!important;font:700 14px var(--hudfont)!important;box-shadow:0 0 0 1px #0003,0 3px 10px #0006}
-#walk3dBar button.u::first-letter{color:#1b4b9a}#walk3dBar button.u{box-shadow:inset 0 -4px 0 #1b4b9a,0 3px 10px #0006}
+#walk3dBar button.u::first-letter{color:#1b4b9a}#walk3dBar button.u{max-width:min(250px,56vw);overflow:hidden;text-overflow:ellipsis}#walk3dBar button.u{box-shadow:inset 0 -4px 0 #1b4b9a,0 3px 10px #0006}
 #walk3dGo{border-radius:4px!important;font-family:var(--hudfont)!important}
 #walk3dChoice .box{border-radius:6px!important;background:linear-gradient(180deg,#fbfaf5,#ece9de)!important;color:var(--ink)!important}#walk3dChoice p{color:#555b62!important}#walk3dChoice button{border-radius:4px!important;font-family:var(--hudfont)!important}#walk3dChoice .a{background:#1b4b9a!important}#walk3dChoice .b{background:#22262b!important}#walk3dChoice .c{background:none!important;color:#555b62!important}
 #blCredits{position:relative;z-index:3;margin:14px auto 0;max-width:520px;font:500 12px/1.5 var(--hudfont);color:#c9ced4;text-align:left}#blCredits summary{cursor:pointer;text-align:center;min-height:36px;line-height:36px;font-weight:700;color:#e9e7df}#blCredits div{max-height:32vh;overflow:auto;background:#0008;padding:10px 13px;border-radius:5px}#blCredits a{color:var(--bvg)}

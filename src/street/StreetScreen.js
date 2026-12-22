@@ -50,7 +50,7 @@ const KINDS = {
   market: { label: 'Markt', emoji: '🧺', color: '#c9a23a', group: 'winkel', hours: [9, 18], items: [
     ['obst', 'Obst', 300, '🍎'], ['gemuese', 'Gemüse', 350, '🥕'], ['blumen', 'Blumen', 600, '💐']] },
 };
-const GROUPS = [['alles', 'Alles'], ['eten', 'Food & drink'], ['winkel', 'Shops'], ['uit', 'Going out'], ['zien', 'Sights'], ['werk', 'Work & stories']];
+const GROUPS = [['alles', 'All'], ['eten', 'Food & drink'], ['winkel', 'Shops'], ['uit', 'Going out'], ['zien', 'Sights'], ['werk', 'Work & stories']];
 // Weergavenamen voor spullen uit oudere systemen (zelfde tas).
 const OLD_ITEMS = { mate: ['Club-Mate', '🧉'], wasser: ['Wasser', '💧'], cola: ['Cola', '🥤'], chips: ['Chips', '🥔'], riegel: ['Schokoriegel', '🍫'], kaugummi: ['Kaugummi', '🟢'], delivery_package: ['Parcel (delivery)', '📦'] };
 const ITEM_NAMES = { ...OLD_ITEMS };
@@ -137,7 +137,7 @@ html.bl-street #stationLifeV5,html.bl-street #streetHotspotV3,html.bl-street #bl
 #bls.on{display:block}
 #bls button{font:800 13px system-ui,-apple-system,Arial;border:0;border-radius:12px;color:#fff;min-height:44px;padding:0 14px;pointer-events:auto;touch-action:manipulation;cursor:pointer}
 #bls .bar{position:absolute;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
-html.bl-shop3d #bls-sheet [data-act="list"],html.bl-shop3d #bls-sheet [data-act="look"],html.bl-shop3d #bls-sheet header button:not(.x),html.bl-shop3d #walk3dBar,html.bl-shop3d #walk3dGo{display:none!important}
+html.bl-shop3d #bls-sheet [data-act="list"],html.bl-shop3d #bls-sheet [data-act="look"],html.bl-shop3d #bls-sheet header button:not(.x),html.bl-shop3d #walk3dBar,html.bl-shop3d #walk3dGo,html.bl-area3d #bls-sheet [data-act="look"],html.bl-area3d #walk3dBar,html.bl-area3d #walk3dGo{display:none!important}
 #bls .pill{background:#0d141ce6;border:1px solid #ffffff22;border-radius:13px;padding:7px 10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px #0007}
 #bls .where{display:flex;align-items:center;gap:8px;min-width:0;max-width:52%}
 #bls .where .t{min-width:0}#bls .where b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -257,14 +257,14 @@ function openList() {
     .map(({ p, i, d }) => {
       const k = KINDS[p.kind], open = isOpen(p.kind), stamp = k.stamp && street().stamps[stampKey(p)];
       return `<button class="row${atPlace(i) ? ' here' : ''}" data-i="${i}"><span class="e">${k.emoji}</span><span class="n"><b>${esc(p.name)}</b>` +
-        `<small><span class="dot" style="background:${open ? '#3ccf7a' : '#e05a4f'}"></span>${k.label}${k.hours ? (open ? ' · open' : ' · closed') : ''}${stamp ? ' · ✅ stempel' : ''}</small></span>` +
+        `<small><span class="dot" style="background:${open ? '#3ccf7a' : '#e05a4f'}"></span>${k.label}${k.hours ? (open ? ' · open' : ' · closed') : ''}${stamp ? ' · ✅ stamp' : ''}</small></span>` +
         `<span class="d">${atPlace(i) ? 'here' : `${Math.round(d)} m · ${walkMin(d)} min`}</span></button>`;
     }).join('');
   const work = (filter === 'alles' || filter === 'werk') && eps.length
     ? `<h4>Work & stories</h4>` + eps.map(a => `<button class="row" data-ep="${esc(a.id)}"><span class="e">${a.icon || '💼'}</span><span class="n"><b>${esc(a.name)}</b><small>${esc(a.detail || 'Story')}</small></span><span class="d">›</span></button>`).join('')
     : '';
   const pfandKey = `${norm(ctx?.name)}:${here?.place ?? -1}:${dayNumber()}`;
-  ui.body.innerHTML = `<canvas width="640" height="640"></canvas><div class="credit">${esc(pack?.credit || '')}</div>` +
+  ui.body.innerHTML = `<canvas width="640" height="640"></canvas><div class="credit">${esc((pack?.credit || '').replace('-bijdragers', ' contributors'))}</div>` +
     `<div class="chips">${chips}</div>` +
     (here?.place >= 0 ? `<button class="wide go" data-home="1">🚇 Back to the entrance of ${esc(ctx?.name || 'the stop')} (${walkMin(dist(here, { x: 0, y: 0 }))} min)</button>` : '') +
     (street().pfandSearched[pfandKey] ? '' : `<button class="wide" data-pfand="1"><span>♻ Look for Pfand nearby</span><small class="muted">5 min</small></button>`) +
@@ -284,7 +284,13 @@ async function openShop(name, i) {
   pack = p; packKey = norm(name); ctx = { name, line: 'U8', lat: p.lat, lng: p.lon, walk3d: true }; here = { x: s.x, y: s.y, place: i }; shop3d = true;
   document.documentElement.classList.add('bl-shop3d'); openPlace(i); return true;
 }
-function closeShop() { if (!shop3d) return; shop3d = false; document.documentElement.classList.remove('bl-shop3d'); onClose(); }
+// The area around a station from the walkable city: map, places, work & stories. "Show the way" puts the arrow of Walk3D on the place.
+async function openArea(name, lat, lon) {
+  const p = await loadPack(name); if (!p) return false;
+  pack = p; packKey = norm(name); ctx = { name, line: 'U', lat: p.lat, lng: p.lon, walk3d: true }; here = { x: (lon - p.lon) * 111320 * Math.cos(p.lat * Math.PI / 180), y: (lat - p.lat) * 111320, place: -1 }; filter = 'alles'; shop3d = true;
+  document.documentElement.classList.add('bl-area3d'); openList(); return true;
+}
+function closeShop() { if (!shop3d) return; shop3d = false; document.documentElement.classList.remove('bl-shop3d', 'bl-area3d'); onClose(); }
 function closeSheet() { if (shop3d) return closeShop(); sheetOpen = false; cardIndex = -1; cardEpisode = null; ui?.sheet.classList.remove('on'); document.documentElement.classList.remove('bl-sheet'); }
 
 function drawMap(cv) {
@@ -360,7 +366,7 @@ function openPlace(i) {
   const wiki = wikiUrl(p);
   let actions = '';
   if (!at) {
-    actions = `<button class="wide go" data-act="walk">🚶 Walk there · ${Math.round(d)} m · ${walkMin(d)} min</button>`;
+    actions = `<button class="wide go" data-act="walk">🚶 ${ctx?.walk3d ? 'Show the way' : 'Walk there'} · ${Math.round(d)} m · ${walkMin(d)} min</button>`;
   } else if (k.hours && !open) {
     actions = `<p>🔒 Closed now. Opens ${hoursText(p.kind)}.</p>`;
   } else {
@@ -420,7 +426,7 @@ function buy(p, id) {
 function act(p, i, a, wiki) {
   const k = KINDS[p.kind];
   if (a === 'list') return openList();
-  if (a === 'walk') { walkTo(i); return openPlace(i); }
+  if (a === 'walk') { if (ctx?.walk3d) { closeSheet(); globalThis.BerlinWalk3D?.guide?.(p.lat, p.lon, p.name); return; } walkTo(i); return openPlace(i); }
   if (a === 'look') return closeSheet();
   if (a === 'wiki' && wiki) { window.open(wiki, '_blank', 'noopener'); return; }
   if (a === 'pfand') {
@@ -462,7 +468,7 @@ function searchPfand(key) {
   s.pfandSearched[key] = true; saveStreet(s); passTime(5);
   const e = econ(), r = hash(key) % 100, n = r < 30 ? 0 : r < 75 ? 1 : r < 93 ? 2 : 3;
   if (e && n) { e.pfand = (e.pfand || 0) + n; saveEcon(e); }
-  notify(n ? `♻ ${n} empty bottle${n > 1 ? 'sen' : ''} found` : 'Nothing found. Someone beat you to it.');
+  notify(n ? `♻ ${n} empty bottle${n > 1 ? 's' : ''} found` : 'Nothing found. Someone beat you to it.');
   openList();
 }
 
@@ -535,7 +541,7 @@ async function install() {
 }
 
 export const BerlinStreet = {
-  load: name => loadPack(name), shop: openShop, closeShop, shopOpen: () => shop3d,
+  load: name => loadPack(name), shop: openShop, area: openArea, closeShop, shopOpen: () => shop3d,
   /** Bottles picked up on the street (Walk3D). */
   addPfand: n => { const e = econ(); if (!e) return 0; e.pfand = (e.pfand || 0) + n; saveEcon(e); notify(`♻ ${n} empty bottle${n > 1 ? 's' : ''} · ${e.pfand} in your bag`); return e.pfand; },
   status: () => ({ ...status, open: !!ctx, station: ctx?.name ?? null, places: pack?.places?.length ?? null, here: here ? { ...here } : null, sheet: sheetOpen, card: cardIndex }),

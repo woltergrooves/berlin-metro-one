@@ -8,7 +8,7 @@ const places={
 "gleisdreieck:park":[52.49865,13.37128],"maerkisches-museum:park":[52.5131,13.41415],
 "hausvogteiplatz:gendarmen":[52.51333,13.39306],"stadtmitte:gendarmen":[52.51333,13.39306]};
 const modes={"alexanderplatz:weltzeituhr":"clock","stadtmitte:gendarmen":"square","bernauer-strasse:wall":"wall","olympia-stadion:tour":"sight","eberswalder-strasse:mauerpark":"sight","wittenbergplatz:kadewe":"sight","gleisdreieck:park":"sight","maerkisches-museum:park":"sight","hausvogteiplatz:gendarmen":"sight"};
-const where=()=>{const r=window.BerlinStationRegistry,c=window.BerlinWorldBridge?.snapshot?.();return r?.resolve?.(c?.stationId)||r?.resolve?.(c?.stationName)||r?.current?.()};
+const where=()=>{const r=window.BerlinStationRegistry;if(window.__berlinMetroGame?.player?.__walk3d){const n=window.BerlinWalk3D?.near?.();return n?r?.resolve?.(n)||{id:null,name:n}:null}const c=window.BerlinWorldBridge?.snapshot?.();return r?.resolve?.(c?.stationId)||r?.resolve?.(c?.stationName)||r?.current?.()};
 const activities=()=>{const data=window.BerlinDiscoveryV2;const sid=where()?.id;return[...(data?.data?.[sid]||[]),...(data?.jobs?.[sid]?[{...data.jobs[sid],__job:true}]:[])]};
 const geoPoint=a=>a&&places[a.id]?{lat:places[a.id][0],lng:places[a.id][1]}:null;
 const virtual=()=>{const v=window.BerlinWorldBridge?.snapshot?.()?.streetView;return v?.open&&v.source==="programmable"&&v.positionMode==="live-virtual-position"&&Number.isFinite(v.lat)&&Number.isFinite(v.lng)?{lat:v.lat,lng:v.lng}:null};
