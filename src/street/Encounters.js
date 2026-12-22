@@ -15,7 +15,8 @@ import { readSection, writeSection } from '../state/Store.js';
 import { clock } from '../state/Clock.js';
 import { SCENES as MITTE, QUEUED as QUEUED1 } from '../data/encounters.js';
 import { SCENES_BERLIN, QUEUED_BERLIN } from '../data/encountersBerlin.js';
-import { REGULARS } from '../data/regulars.js';
+import { REGULARS as REGULARS1 } from '../data/regulars.js';
+import { DISTRICT_SCENES, DISTRICT_QUEUED, DISTRICT_REGULARS } from '../districts/index.js';
 import { BUILD } from './EncounterKit.js';
 import { StreetMusic } from '../systems/StreetMusic.js';
 
@@ -24,7 +25,7 @@ export const DISTRICTS = [['Mitte', -250, -250, 1], ['Prenzlauer Berg', 1150, -2
 export const districtOf = (x, z) => { let b = DISTRICTS[0], bd = 1e9; for (const d of DISTRICTS) { const q = Math.hypot(d[1] - x, d[2] - z); if (q < bd) { bd = q; b = d; } } return bd < 9000 ? b : ['Berlin', x, z, 0.15]; };
 export const NAME = [[-40, 'Bad news in the Kiez'], [-12, 'Somebody to watch'], [0, 'A stranger'], [8, 'A familiar face'], [25, 'Known in the Kiez'], [55, 'One of us'], [100, 'Kiezlegende']];
 export const standing = r => { let b = NAME[0][1]; for (const [n, t] of NAME) if (r >= n) b = t; return b; };
-const SCENES = [...MITTE, ...SCENES_BERLIN], QUEUED = { ...QUEUED1, ...QUEUED_BERLIN }, TOWN = 'ABCDEFMSPR-', SPOT = { play: /^(swing|slide|seesaw|tower|spring)$/, pitch: /^(goal|hoop)$/, hut: /^hut$/, pier: /^pier$/, market: /^market$/ };
+const SCENES = [...MITTE, ...SCENES_BERLIN, ...DISTRICT_SCENES], QUEUED = { ...QUEUED1, ...QUEUED_BERLIN, ...DISTRICT_QUEUED }, REGULARS = [...REGULARS1, ...DISTRICT_REGULARS], TOWN = 'ABCDEFMSPR-', SPOT = { play: /^(swing|slide|seesaw|tower|spring)$/, pitch: /^(goal|hoop)$/, hut: /^hut$/, pier: /^pier$/, market: /^market$/ };
 // how much happens by kind of block: the old quarters are never quiet, the forest nearly always
 const LIVELY = { A: 1, B: 0.95, C: 0.9, M: 0.8, F: 0.65, E: 0.7, D: 0.65, S: 0.6, P: 0.8, O: 0.7, K: 0.8, G: 0.45, V: 0.4, I: 0.45, Z: 0.5, L: 0.35, W: 0.4, Y: 0.6, R: 0.4 };
 const GONE = Symbol('gone'), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0], euro = c => `€${(c / 100).toFixed(2)}`, angle = a => Math.atan2(Math.sin(a), Math.cos(a));

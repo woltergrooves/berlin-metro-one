@@ -1,7 +1,9 @@
 // Berlin Life — PlaceTitle: the name of the place you come to, low on the left, for a few seconds: a Kiez when you cross into it, a sight when you
 // stand in front of it. Names: CityMap.hood and SIGHTS (CityPlay.js); lines: src/data/placeLines.js. Shown once per visit, never while you talk or read the map.
-import { KIEZ, SIGHT } from '../data/placeLines.js';
-import { SIGHTS } from '../city/CityPlay.js';
+import { KIEZ as K1, SIGHT as S1 } from '../data/placeLines.js';
+import { DISTRICT_KIEZ, DISTRICT_SIGHT, DISTRICT_MARKS } from '../districts/index.js';
+import { SIGHTS as SIGHTS1 } from '../city/CityPlay.js';
+export const KIEZ = { ...K1, ...DISTRICT_KIEZ }, SIGHT = { ...S1, ...DISTRICT_SIGHT }; const SIGHTS = [...SIGHTS1, ...DISTRICT_MARKS.filter(m => DISTRICT_SIGHT[m.n] && !SIGHTS1.some(s => s.name === m.n)).map(m => ({ name: m.n, x: m.x, z: m.z, r: m.near || 45 }))];
 const CSS = `#placeTitle{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom,0px) + 34px);z-index:24;max-width:min(430px,62vw);color:#fff;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .7s,transform .7s;text-shadow:0 1px 3px #000b,0 0 18px #0008;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
 #placeTitle.on{opacity:1;transform:none}#placeTitle i{display:block;width:34px;height:5px;background:#f0c419;margin-bottom:9px}#placeTitle b{display:block;font-weight:800;font-size:clamp(25px,4.4vw,38px);line-height:1.04;letter-spacing:-.01em}#placeTitle span{display:block;margin-top:6px;font-weight:500;font-size:clamp(14px,1.9vw,17px);line-height:1.3}
 @media (pointer:coarse){#placeTitle{bottom:calc(env(safe-area-inset-bottom,0px) + 232px)}}@media (pointer:coarse) and (max-height:460px){#placeTitle{bottom:auto;top:96px}}html.bl-map #placeTitle,html.bl-inside #placeTitle{opacity:0}`;

@@ -3,8 +3,9 @@
 // Shapes and proportions from published dimensions (heights, diameters); no photos of others used.
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
+import { DISTRICT_SKIP, DISTRICT_MARKS } from '../districts/index.js';
 
-export const SKIP = [[80.5, -156.9, 14, 0], [-2082.1, 301.3, 13, 1], [-3959.7, 454.8, 10, 0], [-8866.2, 1396, 7, 0]];
+export const SKIP = [[80.5, -156.9, 14, 0], [-2082.1, 301.3, 13, 1], [-3959.7, 454.8, 10, 0], [-8866.2, 1396, 7, 0], ...DISTRICT_SKIP];
 const C = c => new THREE.Color(c);
 class Kit {
   constructor() { this.g = []; }
@@ -45,10 +46,11 @@ const LIST = [
       const out = text === 'CUBIX' || text === 'GALERIA' || text === 'park inn' ? this.side(a, b, text) : 1; p.position.set(mx + nx * d * out - 270, y + h * 0.5, mz + nz * d * out + 230); p.rotation.y = Math.atan2(nx * out, nz * out); g.add(p); } },
     side(a, b, text) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], c = { CUBIX: [261, -85], GALERIA: [230, -330], 'park inn': [313, -387.6] }[text]; return -(b[1] - a[1]) * (m[0] - c[0]) + (b[0] - a[0]) * (m[1] - c[1]) > 0 ? 1 : -1; } },
 ];
+const ALL = [...LIST, ...DISTRICT_MARKS];
 export class CityLandmarks {
   constructor(group) { this.group = group; this.live = new Map(); }
   update(x, z, t) {
-    for (const l of LIST) { const d = Math.hypot(l.x - x, l.z - z), g = this.live.get(l); if (!g && d < l.far) { const n = new THREE.Group(); n.name = 'City_' + l.n; n.position.set(l.x, 0, l.z); n.rotation.y = l.yaw || 0; try { l.make(n); } catch (e) { console.error('[City]', l.n, e); } this.group.add(n); this.live.set(l, n); return; } if (g && d > l.far + 600) { g.removeFromParent(); g.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); }); this.live.delete(l); } if (g && l.lights) l.lights.visible = t % 2 < 1; }
+    for (const l of ALL) { const d = Math.hypot(l.x - x, l.z - z), g = this.live.get(l); if (!g && d < l.far) { const n = new THREE.Group(); n.name = 'City_' + l.n; n.position.set(l.x, 0, l.z); n.rotation.y = l.yaw || 0; n.userData.mark = l; try { l.make(n); } catch (e) { console.error('[City]', l.n, e); } this.group.add(n); this.live.set(l, n); return; } if (g && d > l.far + 600) { g.removeFromParent(); g.traverse(o => { o.geometry?.dispose(); if (o.material?.userData?.shared) return; o.material?.map?.dispose(); o.material?.dispose(); }); this.live.delete(l); } if (g && l.lights) l.lights.visible = t % 2 < 1; }
   }
-  name(x, z) { let b = null; for (const l of LIST) if (Math.hypot(l.x - x, l.z - z) < 45) b = l.n; return b; }
+  name(x, z) { let b = null; for (const l of ALL) if (Math.hypot(l.x - x, l.z - z) < (l.near || 45)) b = l.n; return b; }
 }

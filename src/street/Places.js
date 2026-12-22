@@ -6,6 +6,7 @@
 // Kept in the save, section `street`: stamps, visits, clubs. Console: BerlinStreet.status().
 import { Tick } from '../state/Tick.js';
 import { readSection, writeSection } from '../state/Store.js';
+import { DISTRICT_ITEMS } from '../districts/index.js';
 
 const ECON_KEY = 'metro-economy-v2';
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '');
@@ -46,6 +47,7 @@ const KINDS = {
     ['stoff', 'Two metres of cloth', 800, '🧵'], ['oliven', 'Oliven', 400, '🫒'], ['obst', 'Obst', 200, '🍎'], ['gemuese', 'Gemüse', 200, '🥕'], ['platte', 'Schallplatte', 800, '💿'], ['buch', 'Buch', 300, '📕'], ['postkarte', 'Old postcard', 100, '💌'], ['shirt', 'Second-hand shirt', 700, '👕'], ['lampe', 'DDR-Lampe', 2500, '💡'], ['kram', 'Something. Nobody knows what', 200, '🎁'], ['schluessel', 'Box of old keys', 500, '🗝️']] },
 };
 // Names for things from older systems (same bag).
+KINDS.fair.items.push(...DISTRICT_ITEMS);   // whatever the stalls and people of a district sell: buy({ kind: 'fair', name }, id)
 const OLD_ITEMS = { mate: ['Club-Mate', '🧉'], wasser: ['Wasser', '💧'], cola: ['Cola', '🥤'], chips: ['Chips', '🥔'], riegel: ['Schokoriegel', '🍫'], kaugummi: ['Kaugummi', '🟢'], delivery_package: ['Parcel (delivery)', '📦'] };
 const ITEM_NAMES = { ...OLD_ITEMS };
 for (const k of Object.values(KINDS)) for (const [id, n, , e] of k.items || []) ITEM_NAMES[id] ??= [n, e];
