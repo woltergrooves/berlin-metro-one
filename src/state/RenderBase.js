@@ -156,6 +156,7 @@ function applyEnvironment() {
     const d = daylight();
     horizon(_sky, d);
     e = { near: mix(40, 60, d), far: mix(140, 220, d), hemi: mix(0.34, 0.8, d), amb: mix(0.1, 0.08, d), key: mix(0.18, 2.5, d), env: mix(0.2, 0.42, d) };
+    if (!p.__walk3d) { e.hemi = mix(0.85, 0.85, d); e.amb = mix(0.3, 0.1, d); }   // open-air station: the platform lamps are on
     if (fog) fog.color.copy(_sky);
     rig.hemi.color.setHex(0xdfeeff); rig.hemi.groundColor.setHex(0x5a5650);
     rig.key.color.setHex(d > 0.5 ? 0xfff0d8 : d > 0.06 ? 0xffc48a : 0x9fb4ff);

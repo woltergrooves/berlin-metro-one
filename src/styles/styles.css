@@ -91,3 +91,17 @@ button { font: inherit; }
 .boot-card .desk-keys { display: none; margin-top: 6px; }
 @media (hover: hover) and (pointer: fine) { .boot-card .desk-keys { display: block; } }
 body.bl-mouselook .look-label { opacity: 0; }
+
+/* Start screen (22 Dec 2026): a platform behind an enamel station sign. */
+#boot.boot { background: linear-gradient(180deg, #0b0d10aa, #0b0d1066 40%, #0b0d10d9), url('/assets/tex/start.webp') center / cover no-repeat, #0b0d10; }
+#boot .boot-card { background: linear-gradient(180deg, #fbfaf5, #ece9de); color: #17191c; border: 0; border-radius: 6px; box-shadow: 0 0 0 1px #0004, inset 0 0 0 3px #fff9, 0 18px 60px #000a; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+#boot .boot-card h1 { color: #17191c; letter-spacing: -.03em; }
+#boot .boot-card p, #boot .boot-card small { color: #4a4f56; }
+#boot .boot-card .u-badge { border-radius: 4px; }
+#boot #startButton { background: #1b4b9a; color: #fff; border-radius: 4px; border: 0; }
+#boot #blCredits { color: #3b3f45; }
+#boot #blCredits summary { color: #1b4b9a; }
+#boot #blCredits div { background: #0000000d; }
+#boot #blCredits a { color: #1b4b9a; }
+body:has(#boot:not(.hidden)) #p34-dis, body:has(#boot:not(.hidden)) #dfiV1 { display: none !important; }
+@media (max-height: 460px) { #boot .boot-card { padding: 14px 24px; max-height: calc(100dvh - 16px); overflow: auto; } #boot .boot-card h1 { font-size: 32px; margin: 6px 0 2px; } #boot .boot-card p { margin-bottom: 10px; } #boot .boot-card small { margin-top: 8px; } #boot #blCredits { margin-top: 4px; } }

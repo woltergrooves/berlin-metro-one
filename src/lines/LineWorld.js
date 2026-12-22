@@ -8,6 +8,7 @@
 // per frame). Alle statische delen worden per materiaal samengevoegd → weinig draw calls (iPad).
 // Nieuwe groepen krijgen userData.line, zodat oude systemen (removeLegacy e.d.) ze herkennen.
 import * as THREE from 'three';
+import { photo } from '../state/Outdoor.js';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 import { MaterialBase } from '../state/MaterialBase.js';
 
@@ -190,7 +191,7 @@ function mats(line) {
     bench: std('LineBench', '#8a5a34', { roughness: 0.7 }),
     asphalt: std('LineAsphalt', '#3d3e40', { roughness: 0.95 }),
     pavement: std('LinePavement', '#8d8a83', { map: platformTex(), roughness: 0.9 }),
-    tree: std('LineTree', '#4f6f3a', { roughness: 0.9 }),
+    tree: std('LineTree', '#c3cfa6', { roughness: 0.95, map: photo('leaves') }),
     trunk: std('LineTrunk', '#4b3a2b', { roughness: 0.95 }),
     brick: std('LineBrick', '#ffffff', { map: brickTex(), roughness: 0.92 }),
     stone: std('LineStone', '#a39b8c', { map: concreteTex(), roughness: 0.9 }),

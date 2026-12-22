@@ -38,7 +38,7 @@ export class LineCrowd {
     if (!fromStairs && Math.random() < 0.28) {                                      // on a bench
       const cs = this.cs, zc = cs.plat.length === 1 ? 0 : (cs.plat[dir > 0 ? 1 : 0][0] + cs.plat[dir > 0 ? 1 : 0][1]) / 2 + Math.sign(cs.plat[dir > 0 ? 1 : 0][0]) * 0.9;
       const bx = this.st.x + pick(BENCH_X) + pick([-0.62, 0, 0.62]);
-      if (!this.people.some(q => q.w.sit && Math.abs(q.w.pos.x - bx) < 0.5 && Math.abs(q.w.pos.z - zc) < 0.6)) {
+      if (Math.hypot(this.eye.x - bx, this.eye.z - zc) > 2.4 && !this.people.some(q => q.w.sit && Math.abs(q.w.pos.x - bx) < 0.5 && Math.abs(q.w.pos.z - zc) < 0.6)) {
         const f = cs.tracks[dir > 0 ? 1 : 0] > zc ? 1 : -1;
         p.w = new Walker(this.world.root, { x: bx, z: zc - f * 0.02, yaw: f > 0 ? 0 : Math.PI }); p.w.sit = true; p.w.seat = 0.49; p.w.phone = Math.random() < 0.5; p.t = 1e9; this.people.push(p); this.stats.spawned++; return;
       }
