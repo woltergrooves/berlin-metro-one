@@ -11,6 +11,8 @@ import * as THREE from 'three';
 import { photo } from '../state/Outdoor.js';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 import { MaterialBase } from '../state/MaterialBase.js';
+import { trackParts, trackMaterials, sleeperGeometry } from '../state/Track.js';
+import { StationKit, pillarGeometry } from '../state/StationKit.js';
 
 export const HALF = 36;                 // halve perronlengte (m)
 export const EXIT_X = 18;               // uitgangstrap (lokaal x)
@@ -205,14 +207,39 @@ function mats(line) {
 }
 
 // ── Sporen (stations en tussenstukken) ───────────────────────────────────────────────────────────
-function tracks(kit, m, cs, x0, x1) {
-  const len = x1 - x0, cx = (x0 + x1) / 2;
+function tracks(kit, m, cs, x0, x1) {   // 22 Dec 2026: ballast, rail profile and sleepers from Track.js
+  const len = x1 - x0, cx = (x0 + x1) / 2, y = RAIL_Y + 0.18, tm = trackMaterials(), n = Math.max(1, Math.round(len / 0.7));
   for (const tz of cs.tracks) {
-    kit.box(m.bed, len, 0.3, 3.0, cx, RAIL_Y - 0.15, tz);
-    for (const s of [-0.72, 0.72]) kit.box(m.rail, len, 0.12, 0.07, cx, RAIL_Y + 0.12, tz + s);
-    if (!cs.noThird) kit.box(m.rail, len, 0.1, 0.12, cx, RAIL_Y + 0.1, tz + Math.sign(tz || 1) * 1.28);   // stroomrail aan de buitenkant (Fernbahn: geen)
-    for (let x = x0 + 0.35; x < x1; x += 0.75) kit.box(m.sleeper, 0.24, 0.08, 2.1, x, RAIL_Y + 0.02, tz);
+    for (const [mat, g] of trackParts(len, { width: cs.tracks.length > 1 && Math.abs(cs.tracks[0] - cs.tracks[1]) < 4 ? 3.5 : 3.7, third: cs.noThird ? 0 : Math.sign(tz || 1), slab: 0.48 })) { g.translate(cx, y, tz); kit.add(mat, g); }
+    for (let i = 0; i < n; i++) { const g = sleeperGeometry().clone(); g.translate(x0 + (i + 0.5) * len / n, y, tz); kit.add(tm.sleeper, g); }
   }
+}
+
+// ── Stairs, railings, openings (22 Dec 2026: real steps instead of a black patch) ──────────────────────────────
+const STEPS = 15;
+/** Platform slab with openings for the stairs down. holes: [x0, x1, z0, z1]. */
+function platformSlab(kit, m, z0, z1, holes) {
+  const part = (x0, x1, a, b) => { if (x1 - x0 < 0.01 || b - a < 0.01) return; kit.box(m.platform, x1 - x0, 1.05, b - a, (x0 + x1) / 2, -0.525, (a + b) / 2, 2); kit.flat(m.platform, x0, x1, a, b, 0.001, true, 4); };
+  let x = -HALF; for (const h of holes.filter(h => h[2] >= z0 && h[3] <= z1).sort((a, b) => a[0] - b[0])) { part(x, h[0], z0, z1); part(h[0], h[1], z0, h[2]); part(h[0], h[1], h[3], z1); x = h[1]; } part(x, HALF, z0, z1);
+}
+function railing(kit, m, x0, x1, z, y = 0) {
+  const n = Math.max(1, Math.round((x1 - x0) / 1.2)); for (let i = 0; i <= n; i++) kit.box(m.steel, 0.05, 1.02, 0.05, x0 + (x1 - x0) * i / n, y + 0.51, z);
+  const r = new THREE.CylinderGeometry(0.028, 0.028, x1 - x0, 8); r.rotateZ(Math.PI / 2); r.translate((x0 + x1) / 2, y + 1.05, z); kit.add(m.rail, r); kit.box(m.steel, x1 - x0, 0.04, 0.03, (x0 + x1) / 2, y + 0.12, z); kit.box(m.glass, x1 - x0 - 0.05, 0.78, 0.012, (x0 + x1) / 2, y + 0.56, z);
+}
+/** Stairs between x0 and x1, entered at x1 and going towards x0: up (dir 1) or down (dir −1). */
+function stairs(kit, m, x0, x1, zc, dir) {
+  const w = 1.84, run = (x1 - x0) / STEPS, rise = 0.205; for (let i = 0; i < STEPS; i++) {
+    const xc = x1 - (i + 0.5) * run, top = dir > 0 ? (i + 1) * rise : -(i + 1) * rise; if (dir > 0) kit.box(m.stone, run + 0.004, top, w, xc, top / 2, zc, 1.5); else kit.box(m.stone, run + 0.004, 0.32, w, xc, top - 0.16, zc, 1.5);
+    kit.box(m.edge, 0.045, 0.006, w - 0.04, xc + run / 2 - 0.04, top + 0.003, zc);                // light nosing
+  }
+  const L = Math.hypot(x1 - x0, STEPS * rise), ang = Math.atan2(STEPS * rise, x1 - x0) * -dir;
+  for (const s of [-1, 1]) {
+    const r = new THREE.CylinderGeometry(0.026, 0.026, L, 8); r.rotateZ(Math.PI / 2 + ang); r.translate((x0 + x1) / 2, dir * STEPS * rise / 2 + 0.92, zc + s * (w / 2 - (dir > 0 ? -0.02 : 0.08))); kit.add(m.rail, r);
+    if (dir < 0) kit.box(m.concrete, x1 - x0, STEPS * rise + 0.2, 0.08, (x0 + x1) / 2, -(STEPS * rise + 0.2) / 2, zc + s * (w / 2 + 0.03), 2);
+    else for (let i = 0; i <= 5; i++) { const x = x1 - (i / 5) * (x1 - x0); kit.box(m.steel, 0.04, 0.92, 0.04, x, dir * i / 5 * STEPS * rise + 0.46, zc + s * (w / 2 + 0.02)); }
+  }
+  if (dir < 0) { kit.box(m.concrete, 0.1, STEPS * rise + 0.3, w + 0.2, x0 - 0.05, -(STEPS * rise + 0.3) / 2, zc, 2); kit.box(m.lamp, 0.05, 0.08, 1.2, x0 + 0.03, -0.85, zc); }
+  else kit.box(m.lamp, 0.5, 0.05, 1.5, x0 + 0.3, STEPS * rise + 0.68, zc);                       // daylight at the top
 }
 
 // ── Station ──────────────────────────────────────────────────────────────────────────────────────
@@ -220,10 +247,11 @@ function stationKit(line, st, m) {
   const kit = new Kit(), city = new Kit(), cs = crossSection(st.layout), H = HALF, viaduct = st.kind !== 'tunnel';  kit.open = city.open = viaduct;   // viaduct én ingraving: perronkappen
   const rodTop = isVault(st) ? 6.6 : viaduct ? 3.45 : TUNNEL_TOP;
   tracks(kit, m, cs, -H, H);
+  const ez = cs.plat.length === 1 ? 0 : (cs.plat[1][0] + cs.plat[1][1]) / 2, exitDown = st.kind === 'viaduct', holes = [];
+  if (exitDown) holes.push([EXIT_X - 3, EXIT_X + 3, ez - 0.95, ez + 0.95]); if (st.transfer) holes.push([TRANSFER_X - 3, TRANSFER_X + 3, ez - 0.95, ez + 0.95]);
   // Perrons met witte veiligheidslijn en geleidestrook.
   for (const [z0, z1] of cs.plat) {
-    kit.box(m.platform, H * 2, 1.05, z1 - z0, 0, -0.525, (z0 + z1) / 2, 2);
-    kit.flat(m.platform, -H, H, z0, z1, 0.001, true, 4);
+    platformSlab(kit, m, z0, z1, holes);
     for (const ze of [z0, z1]) {
       const edgeToTrack = cs.tracks.some(t => Math.abs(t - ze) < 3.6);
       if (!edgeToTrack) continue;
@@ -232,11 +260,7 @@ function stationKit(line, st, m) {
       kit.box(m.tactile, H * 2, 0.014, 0.3, 0, 0.007, ze + inward * 0.75);
     }
   }
-  // Banken.
-  for (const [z0, z1] of cs.plat) {
-    const zc = cs.plat.length === 1 ? 0 : (z0 + z1) / 2 + Math.sign(z0) * 0.9;
-    for (const x of [-27, -9, 9, 27]) { kit.box(m.bench, 2.1, 0.08, 0.5, x, 0.45, zc); kit.box(m.steel, 0.1, 0.45, 0.4, x - 0.9, 0.22, zc); kit.box(m.steel, 0.1, 0.45, 0.4, x + 0.9, 0.22, zc); }
-  }
+  // Banken, afvalbakken, automaten: StationKit.furnishLine (buildOne).
   // Hang- en wandborden.
   const sign = std('Line_Sign_' + st.id, '#ffffff', { map: signTex(st.name, line.id, line.color, line.sbahn), roughness: 0.6 });
   const signY = viaduct ? 2.75 : 3.0;
@@ -249,20 +273,20 @@ function stationKit(line, st, m) {
   }
   // Uitgang (trap) — U1e maakt hem begaanbaar met Street View.
   const exitMat = std('Line_Exit', '#ffffff', { map: exitSignTex(), roughness: 0.6 });
-  const ez = cs.plat.length === 1 ? 0 : (cs.plat[1][0] + cs.plat[1][1]) / 2;
   // x = 18: tussen de zuilen (raster 9 m vanaf −31,5) van een middenperron.
   if (st.kind === 'cutting') exitUp(kit, m, st, cs, ez, exitMat);   // ingraving: trap omhoog naar de straatbrug
   else {
-    kit.box(m.dark, 6, 0.02, 1.9, EXIT_X, 0.02, ez); // trapgat
-    for (const s of [-1, 1]) kit.box(m.steel, 6, 1.05, 0.06, EXIT_X, 0.52, ez + s * 1.0);
-    kit.box(m.steel, 0.06, 1.05, 2.0, EXIT_X - 3, 0.52, ez);
-    kit.plane(exitMat, 1.6, 0.4, M4(EXIT_X - 3.1, 2.3, ez, -Math.PI / 2));
+    stairs(kit, m, EXIT_X - 3, EXIT_X + 3, ez, exitDown ? -1 : 1);
+    if (exitDown) { for (const s of [-1, 1]) railing(kit, m, EXIT_X - 3, EXIT_X + 3, ez + s * 1.0); kit.box(m.steel, 0.06, 1.05, 2.0, EXIT_X - 3.03, 0.52, ez); }
+    else kit.box(m.concrete, 0.12, TUNNEL_TOP, 1.96, EXIT_X - 3.06, TUNNEL_TOP / 2, ez, 2);
+    kit.plane(exitMat, 1.6, 0.4, M4(EXIT_X - 3.14, 2.3, ez, -Math.PI / 2)); kit.plane(exitMat, 1.6, 0.4, M4(EXIT_X + 3.1, 2.62, ez, Math.PI / 2)); kit.plane(exitMat, 1.6, 0.4, M4(EXIT_X + 3.06, 2.62, ez, -Math.PI / 2));
+    for (const s of [-0.7, 0.7]) kit.box(m.steel, 0.03, rodTop - 2.82, 0.03, EXIT_X + 3.08, (rodTop + 2.82) / 2, ez + s);
   }
   // Overstap (U1c): trapgat aan de andere kant, borden aan beide uiteinden. Erin lopen = overstappen.
   if (st.transfer) {
     const xm = std('Line_Transfer_' + st.line + '_' + st.id, '#ffffff', { map: transferSignTex(st.transfer), roughness: 0.6 });
-    kit.box(m.dark, 6, 0.02, 1.9, TRANSFER_X, 0.021, ez);
-    for (const s of [-1, 1]) kit.box(m.steel, 6, 1.05, 0.06, TRANSFER_X, 0.52, ez + s * 1.0);
+    stairs(kit, m, TRANSFER_X - 3, TRANSFER_X + 3, ez, -1);
+    for (const s of [-1, 1]) railing(kit, m, TRANSFER_X - 3, TRANSFER_X + 3, ez + s * 1.0);
     for (const s of [-1, 1]) {
       kit.plane(xm, 1.9, 0.475, M4(TRANSFER_X + s * 3.1, 2.25, ez, s * Math.PI / 2));
       kit.box(m.steel, 0.04, 1.2, 0.04, TRANSFER_X + s * 3.12, 3.1, ez);
@@ -313,10 +337,11 @@ function tunnelShell(kit, m, st, cs, x0, x1, isStation) {
     // Wandborden met de naam, naar het spoor (eilandperron) of achter het perron (zijperrons).
     const ws = std('Line_WallSign_' + st.id, '#ffffff', { map: wallSignTex(st.name, st.accent), roughness: 0.4 });
     for (const x of [-24, 0, 24]) for (const s of [-1, 1]) kit.plane(ws, 4.2, 0.82, M4(x, 1.85, s * (W - 0.02), s > 0 ? Math.PI : 0));
+    kit.flat(m.concrete, x0, x1, -W, W, RAIL_Y - 0.31, true, 4);
     // Zuilen (eilandperron: middenrij), geklonken staal in accentkleur.
-    if (cs.plat.length === 1 && !isVault(st)) { const col = std('Line_Col_' + st.id, st.accent, { roughness: 0.5, metalness: 0.4 }); for (let x = -HALF + 4.5; x < HALF; x += 9) { kit.box(col, 0.42, TUNNEL_TOP, 0.42, x, TUNNEL_TOP / 2, 0); kit.box(col, 0.9, 0.28, 0.5, x, TUNNEL_TOP - 0.14, 0); } }
+    if (cs.plat.length === 1 && !isVault(st)) { const col = std('Line_Col_' + st.id, st.accent, { roughness: 0.5, metalness: 0.4 }); for (let x = -HALF + 4.5; x < HALF; x += 9) { const steel = /^U[12346]$/.test(st.line || ''), pg = pillarGeometry(steel ? 'steel' : 'block', steel ? 0.44 : 0.6, TUNNEL_TOP).clone(); pg.translate(x, TUNNEL_TOP / 2, 0); kit.add(col, pg); if (steel) kit.box(col, 1.1, 0.12, 0.5, x, TUNNEL_TOP - 0.06, 0); else { kit.box(m.stone, 0.72, 0.14, 0.72, x, 0.07, 0, 1); kit.box(m.stone, 0.72, 0.1, 0.72, x, TUNNEL_TOP - 0.05, 0, 1); } } }
     // TL-buizen.
-    for (let x = x0 + 2; x < x1; x += 4) for (const z of cs.plat.length === 1 ? [-1.8, 1.8] : [-5.2, 5.2]) kit.box(m.lamp, 1.5, 0.06, 0.12, x, TUNNEL_TOP - 0.06, z);
+    for (let x = x0 + 2; x < x1; x += 4) for (const z of cs.plat.length === 1 ? [-1.8, 1.8] : [-5.2, 5.2]) { kit.box(m.lamp, 1.5, 0.05, 0.09, x, TUNNEL_TOP - 0.13, z); kit.box(m.dark, 1.62, 0.06, 0.2, x, TUNNEL_TOP - 0.05, z); }
   } else {
     for (const s of [-1, 1]) kit.wallX(m.concrete, x0, x1, RAIL_Y - 0.3, TUNNEL_TOP, s * W, -s, 4, 4, 0);
     kit.flat(m.concrete, x0, x1, -W, W, TUNNEL_TOP, false, 4);
@@ -1203,6 +1228,7 @@ export class LineWorld {
     // Tijdelijke stadsbebouwing (straat, gevels, bomen) apart: verborgen zodra de OSM-omgeving (U1d) er staat.
     const c = city.build(`${this.line.id}:${kind}:${a.id}:city`); c.userData.lineCity = true; c.visible = this.cityVisible !== false;
     if (c.children.length) g.add(c);
+    if (kind === 'st') try { StationKit.furnishLine(g, a, crossSection(a.layout), isVault(a) ? 6.6 : a.kind === 'tunnel' ? TUNNEL_TOP : 3.4); } catch (e) { console.error('[LineWorld] furniture', e); }
     g.position.x = a.x; g.userData.line = this.line.id; g.userData.lineStation = i;
     this.root.add(g); this.built++;
     (kind === 'st' ? this.stationGroups : this.segmentGroups).set(i, g);

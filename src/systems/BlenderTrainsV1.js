@@ -2,6 +2,7 @@ import { Tick } from '../state/Tick.js';
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
 import { Game } from '../core/Game.js';
+import { dressTrain } from '../state/TrainLook.js';
 
 // Visual-only integration. Original service, boarding, collision and save objects stay authoritative.
 const manifest = {
@@ -36,6 +37,7 @@ function load(line) {
   if (!names.has('BVG_Shell') || [...names].filter(n => /^Door_[pn]_\d_[LR]$/.test(n)).length !== 16) {
    throw new Error(`Invalid ${line} model: missing shell or door nodes`);
   }
+  try { dressTrain(gltf.scene); } catch (e) { console.error('[TrainLook]', e); }
   status.models[line] = { loaded: true, family: manifest[line].family, triangles, meshes: names.size };
   return gltf.scene;
  }).catch(error => {

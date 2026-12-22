@@ -1,12 +1,12 @@
-// Berlin Life — Ambience (22 Dec 2026): the sounds between the samples. Nothing is downloaded.
-//   · your own footsteps, by the distance you walk (stone below ground, softer outside)
+// Berlin Life — Ambience (22 Dec 2026): the sounds between the samples.
+//   · your own footsteps: real recordings (public/assets/sound/steps.mp3, CC0), left/right, at a walking rhythm, with a short station echo
 //   · the hum of a station, the wind and traffic of a street, the drone of a car that passes you
 //   · stop announcements in German with the voice of the device ("Nächste Station: …") on the newer lines (U2: AtmospherePatch, U8: U8AudioV2)
-// Off: localStorage 'berlin-ambience' = '0' (everything here) or 'berlin-announce' = '0' (only the voice).
+// Off: localStorage 'berlin-ambience' = '0' (everything here), 'berlin-steps' = '0' (only the footsteps) or 'berlin-announce' = '0' (only the voice).
 import { Tick } from '../state/Tick.js';
 
 const off = k => { try { return localStorage.getItem(k) === '0'; } catch { return false; } };
-let ctx = null, master = null, hum = null, wind = null, car = null, noiseBuf = null, game = null, lx = null, lz = 0, walked = 0, spoken = '', voice = null;
+let ctx = null, master = null, hum = null, wind = null, car = null, noiseBuf = null, game = null, lx = null, lz = 0, walked = 0, still = 0, speed = 0, spoken = '', voice = null;
 const status = { on: false, steps: 0, announcements: 0, last: '' };
 
 function start() {
@@ -17,11 +17,22 @@ function start() {
   const layer = (type, f, q) => { const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ctx.createGain(); g.gain.value = 0; s.connect(fl).connect(g).connect(master); s.start(0, Math.random() * 3); return { g: g.gain, f: fl.frequency }; };
   hum = layer('lowpass', 210, 0.6); wind = layer('bandpass', 520, 0.4); car = layer('lowpass', 420, 0.8);
   try { if (globalThis.speechSynthesis && !off('berlin-announce')) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch {}   // iOS: unlock the voice inside the tap
-  status.on = true;
+  status.on = true; loadSteps();
 }
-function step(hard) {
-  const t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = (hard ? 1150 : 620) * (0.85 + Math.random() * 0.35); f.Q.value = 0.9;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((hard ? 0.34 : 0.26) * (0.8 + Math.random() * 0.4), t + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, t + (hard ? 0.085 : 0.11)); s.connect(f).connect(g).connect(master); s.start(t, Math.random() * 3.5, 0.16); status.steps++;
+// Ten recorded steps of 0.5 s each in one file: 0-5 stone (left, right, …), 6-9 softer for outside.
+let steps = null, room = null, foot = 0, since = 9;
+async function loadSteps() {
+  if (off('berlin-steps')) return;
+  try { const r = await fetch(new URL('/assets/sound/steps.mp3', location.href)); if (!r.ok) return; const raw = await r.arrayBuffer(); steps = await new Promise((ok, no) => { const q = ctx.decodeAudioData(raw, ok, no); q?.catch?.(no); }); } catch { steps = null; }   // no recording: silence, never a fake
+  const n = ctx.sampleRate * 0.55 | 0, ir = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { y += 0.22 * ((Math.random() * 2 - 1) - y); d[i] = i < ctx.sampleRate * 0.012 ? 0 : y * Math.exp(-i / ctx.sampleRate * 9); } }
+  const conv = ctx.createConvolver(); conv.buffer = ir; room = ctx.createGain(); room.gain.value = 0.55; room.connect(conv).connect(master);
+}
+function step(inside, speed) {
+  if (!steps) return; const t = ctx.currentTime, left = foot++ % 2, set = inside ? 0 : 6, n = inside ? 3 : 2; let k = (Math.random() * n) | 0; if (k === step.last) k = (k + 1) % n; step.last = k;
+  const s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter(); s.buffer = steps; s.playbackRate.value = 0.9 + Math.random() * 0.12; f.type = 'lowpass'; f.frequency.value = 2100 + Math.random() * 900;
+  g.gain.value = (inside ? 0.2 : 0.15) * (0.75 + Math.random() * 0.35) * Math.min(1, 0.6 + speed / 9); s.connect(f).connect(g);
+  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = left ? -0.13 : 0.13; g.connect(p).connect(master); } else g.connect(master);
+  if (inside && room) g.connect(room); s.start(t, (set + k * 2 + left) * 0.5, 0.47); status.steps++;
 }
 function say(text) {
   if (off('berlin-ambience') || off('berlin-announce') || !globalThis.speechSynthesis) return;
@@ -37,7 +48,10 @@ const set = (l, v, k = 0.4) => l.g.setTargetAtTime(v, ctx.currentTime, k);
 function frame() {
   game ||= globalThis.__berlinMetroGame; const p = game?.player; if (!ctx || !p) return; if (ctx.state === 'suspended') { ctx.resume?.(); return; }
   const riding = p.__lineTrain || p.activeTrain || p.__u8Active, x = p.position.x, z = p.position.z, d = lx === null ? 0 : Math.hypot(x - lx, z - lz); lx = x; lz = z;
-  if (!riding && !p.__streetMode && d < 1.2) { walked += d; if (walked > 0.74) { walked = 0; step(!p.__walk3d || !!p.__walkInside); } }
+  // A step for every stretch walked, but never faster than legs can go (the game walks quicker than you would).
+  const now = performance.now(), dt = Math.min(0.1, (now - (frame.t || now)) / 1000); frame.t = now; since += dt; if (riding || p.__streetMode || d > 1.2) { walked = 0; return; }
+  if (d < 0.002) { still += dt; if (still > 0.25) walked = 0.55; return; } still = 0; walked += d; speed += ((dt ? d / dt : 0) - speed) * 0.12;
+  if (walked > 0.78 && since > Math.max(0.4, 0.6 - speed * 0.035)) { walked = since = 0; step(!p.__walk3d || !!p.__walkInside, speed); }
 }
 function slow() {
   const p = game?.player; if (!ctx || !p) return; const silent = p.__streetMode || document.hidden, riding = p.__lineTrain || p.activeTrain || p.__u8Active, outside = (p.__walk3d && !p.__walkInside) || p.__lineOpenAir || p.__openAirStation;

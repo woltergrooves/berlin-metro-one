@@ -23,6 +23,7 @@
 // Werkwijze: één scanronde per 2 s door de scene, verdeeld over frames (max. 1.500 objecten per frame);
 // elk materiaal wordt één keer behandeld (WeakSet). Status: BerlinMaterials.status().
 import * as THREE from 'three';
+import { surfaceFor } from './Surface.js';
 import { Tick } from './Tick.js';
 
 const PER_FRAME = 1500, SCAN_MS = 2000;
@@ -441,6 +442,8 @@ function treat(m, mesh) {
   if (m.name === 'Ceiling' && !m.userData.g3b) {            // G3b-plafonds hebben een eigen stationstextuur
     m.map = ceiling(); m.color.setHex(0xffffff); counts.ceilings++;
   }
+  surfaceFor(m);                                             // 22 Dec 2026: photo surfaces (Surface.js)
+  if ((role === 'tegel' || m.name.startsWith('Line_Wall_') || m.name === 'Ceramic') && m.map && !m.bumpMap) { m.bumpMap = m.map; m.bumpScale = 1.6; }   // joints between the tiles catch the light
   // Lichtbronnen: TL-buizen en ledstrips gloeien.
   if (m.name === 'WarmFluorescent' || m.name === 'Warm_LED') {
     m.emissive.copy(m.color); m.emissiveIntensity = m.name === 'Warm_LED' ? 0.6 : 1.0; counts.emissive++;

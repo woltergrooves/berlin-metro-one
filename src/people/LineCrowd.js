@@ -40,7 +40,7 @@ export class LineCrowd {
       const bx = this.st.x + pick(BENCH_X) + pick([-0.62, 0, 0.62]);
       if (Math.hypot(this.eye.x - bx, this.eye.z - zc) > 2.4 && !this.people.some(q => q.w.sit && Math.abs(q.w.pos.x - bx) < 0.5 && Math.abs(q.w.pos.z - zc) < 0.6)) {
         const f = cs.tracks[dir > 0 ? 1 : 0] > zc ? 1 : -1;
-        p.w = new Walker(this.world.root, { x: bx, z: zc - f * 0.02, yaw: f > 0 ? 0 : Math.PI }); p.w.sit = true; p.w.seat = 0.49; p.w.phone = Math.random() < 0.5; p.t = 1e9; this.people.push(p); this.stats.spawned++; return;
+        p.w = new Walker(this.world.root, { x: bx, z: zc + f * (cs.plat.length === 1 ? 0.56 : 0.06), yaw: f > 0 ? 0 : Math.PI }); p.w.sit = true; p.w.seat = 0.46; p.w.phone = Math.random() < 0.5; p.t = 1e9; this.people.push(p); this.stats.spawned++; return;
       }
     }
     if (fromStairs) { const [x, z] = this.stairs(); p.w = new Walker(this.world.root, { x, z, yaw: 0, speed: rnd(1.05, 1.5) }); p.w.to(s.x, s.z); p.state = 'arrive'; }

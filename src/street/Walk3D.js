@@ -16,6 +16,10 @@ import { Tick } from '../state/Tick.js';
 import { CONFIG } from '../config.js';
 import { groundMaterial } from '../state/Outdoor.js';
 import { StreetLife } from './StreetLife.js';
+import { StreetDress } from './StreetDress.js';
+import { Props } from '../state/Props.js';
+import { surface } from '../state/Surface.js';
+import { pillarGeometry } from '../state/StationKit.js';
 import { SpaetiRoom } from './SpaetiRoom.js';
 import { clock } from '../state/Clock.js';
 import { buildPack, tintPack, disposePack, osmCredit, Batch } from '../state/Surroundings.js';
@@ -55,7 +59,11 @@ function build(pack) { curPack = pack;
   const t0 = performance.now();
   // Buildings, green, trees, road ribbons, the Fernsehturm: shared with the station packs.
   // Heights in this pack are decimetres (buildPack expects metres): without this every house stood ten times too tall.
-  const base = buildPack({ ...pack, b: pack.b.map(b => [b[0] / 10, b[1] / 10, ...b.slice(2)]) }, { line: 'U1', steel: '#4b6356' });
+  // Footpaths end at the kerb: OpenStreetMap draws them on across the carriageway.
+  const lanes = pack.areas.filter(a => a[0] === 0).map(a => unpack(a, 1)), onLane = (x, z) => lanes.some(p => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; }), ways = [];
+  for (const r of pack.r) { if (r[0] >= 30 || r[0] < 0) { ways.push(r); continue; } const p = unpack(r, 1); let cur = []; const end = () => { if (cur.length > 2) ways.push([r[0], ...cur]); cur = []; };
+    for (let i = 1; i < p.length; i++) { const L = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]), n = Math.max(1, Math.ceil(L / 1.5)); for (let k = i === 1 ? 0 : 1; k <= n; k++) { const x = p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k / n, z = p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k / n; if (onLane(x, z)) end(); else if (!cur.length || k === n || k === 0) cur.push(x * 10, z * 10); else { cur.length >= 4 && k > 1 && cur.splice(-2, 2); cur.push(x * 10, z * 10); } } } end(); }
+  const hall = pack.b.filter(b => b[1] > 45 && b[0] > 90), base = buildPack({ ...pack, r: ways, b: pack.b.filter(b => !hall.includes(b)).map(b => [b[0] / 10, b[1] / 10, ...b.slice(2)]) }, { line: 'U1', steel: '#4b6356' });
   const group = base.group; group.name = 'Walk3D_' + pack.slug; group.position.copy(AREA);
   const mats = base.mats, geos = base.geos;
   const add = (b, mat, name) => { const m = b.mesh(mat, name); if (m) { group.add(m); geos.push(m.geometry); } if (!mats.includes(mat)) mats.push(mat); return m; };
@@ -84,7 +92,7 @@ function build(pack) { curPack = pack;
 
   // Undersides of bridging buildings (NKZ over Adalbertstraße, roofs): you see them from below.
   const unders = new Batch();
-  for (const b of pack.b) { const mh = b[1] / 10; if (mh < 2) continue; const p = unpack(b, 3); try { unders.flat(p, mh, C('#6e6a63')); } catch {} }
+  for (const b of pack.b) { const mh = b[1] / 10; if (mh < 2 || hall.includes(b)) continue; const p = unpack(b, 3); try { unders.flat(p, mh, C('#6e6a63')); } catch {} }
   const um = add(unders, std('Walk3D_Undersides', { vertexColors: true, side: THREE.DoubleSide }), 'Walk3D_Undersides');
 
   // U1 Hochbahn: steel viaduct along the real line, columns in pairs, the station hall comes from OSM (layer 3).
@@ -99,12 +107,18 @@ function build(pack) { curPack = pack;
       for (const o of [-4.1, -1.4, 1.4, 4.1]) via.beam(off(a, o), off(b, o), D - (Math.abs(o) > 2 ? 1.5 : 0.95), D - 0.25, Math.abs(o) > 2 ? 0.45 : 0.3, STEEL);   // main + rail girders
       via.beam(a, b, D - 0.25, D, 9.2, DARK);                       // deck
       for (let t = 1.5; t < L; t += 3) { const p = [a[0] + dx * t / L, a[1] + dz * t / L]; via.beam(off(p, -4.1), off(p, 4.1), D - 0.75, D - 0.25, 0.22, DARK); }   // cross girders
-      for (const s of [-1, 1]) via.beam([a[0] + nx * 4.5 * s, a[1] + nz * 4.5 * s], [b[0] + nx * 4.5 * s, b[1] + nz * 4.5 * s], D, D + 1.05, 0.1, STEEL);
+      const near = Math.hypot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) < 220 + L / 2;
+      for (const s of [-1, 1]) {
+        const p = (o, q) => off(q, o * s); via.beam(p(4.1, a), p(4.1, b), D - 1.56, D - 1.5, 0.72, STEEL); via.beam(p(4.1, a), p(4.1, b), D - 0.31, D - 0.25, 0.72, STEEL);   // flanges
+        for (const [y0, y1, t] of [[0, 0.3, 0.1], [0.58, 0.63, 0.05], [0.98, 1.05, 0.08]]) via.beam(p(4.5, a), p(4.5, b), D + y0, D + y1, t, STEEL);
+        for (const r of [0.72, 2.16]) via.beam(p(r, a), p(r, b), D, D + 0.14, 0.07, C('#6f6f6d'));                                                                     // rails
+        if (near) for (let t = 0.65; t < L; t += 1.3) { const q = [a[0] + dx * t / L, a[1] + dz * t / L], w = off(q, 4.36 * s), v = off(q, 4.5 * s), g = [dx / L * 0.035, dz / L * 0.035]; via.beam([w[0] - g[0], w[1] - g[1]], [w[0] + g[0], w[1] + g[1]], D - 1.5, D - 0.31, 0.16, STEEL); via.beam([v[0] - g[0], v[1] - g[1]], [v[0] + g[0], v[1] + g[1]], D, D + 1.0, 0.05, STEEL); }
+      }
       while (acc < L) {
         const x = a[0] + dx * acc / L, z = a[1] + dz * acc / L;
         if (Math.hypot(x, z) < pack.radius + 30) for (const s of [-1, 1]) {
           const cx = x + nx * 2.7 * s, cz = z + nz * 2.7 * s;
-          via.box(cx, (D - 1.5) / 2, cz, 0.5, D - 1.5, 0.5, STEEL); via.box(cx, 0.35, cz, 0.9, 0.7, 0.9, STONE); cols.push([cx, cz]);
+          via.box(cx, 0.3, cz, 0.95, 0.6, 0.95, STONE); via.box(cx, 0.63, cz, 0.78, 0.08, 0.78, STONE); cols.push([cx, cz, Math.atan2(-dz, dx)]);
         }
         via.beam([x + nx * 3, z + nz * 3], [x - nx * 3, z - nz * 3], D - 1.9, D - 1.5, 0.45, STEEL);
         acc += 13;
@@ -112,7 +126,29 @@ function build(pack) { curPack = pack;
       acc -= L;
     }
   }
-  add(via, std('Walk3D_Viaduct', { vertexColors: true, roughness: 0.55, metalness: 0.35 }), 'Walk3D_Viaduct');
+  add(via, surface(std('Walk3D_Viaduct', { vertexColors: true, roughness: 0.55, metalness: 0.35 }), 'paint', { dirt: 0.15 }), 'Walk3D_Viaduct');
+  if (cols.length) { const cg = pillarGeometry('steel', 0.56, D - 1.5 - 0.66, false), cm = surface(std('Walk3D_Columns', { color: STEEL, roughness: 0.45, metalness: 0.1 }), 'paint'), im = new THREE.InstancedMesh(cg, cm, cols.length), M = new THREE.Matrix4(); cols.forEach(([x, z, a], i) => im.setMatrixAt(i, M.makeRotationY(a + Math.PI / 2).setPosition(x, 0.66 + (D - 1.5 - 0.66) / 2, z))); im.name = 'Walk3D_Columns'; im.computeBoundingSphere(); group.add(im); mats.push(cm); }
+
+  // The station hall on the viaduct: steel frames, a window band and a curved pale green roof with a glass ridge, on the real (bent) outline.
+  for (const b of hall) {
+    const q = unpack(b, 3), H = new Batch(), GL = new Batch(), ROOF = C('#93a08c'), FR = C('#4b6356'), PAN = C('#6f8576'), GLASS = C('#26343b'), LAN = C('#b8cbd0');
+    const at = x => { const z = []; for (let i = 0; i < q.length; i++) { const u = q[i], v = q[(i + 1) % q.length]; if ((u[0] > x) !== (v[0] > x)) z.push(u[1] + (v[1] - u[1]) * (x - u[0]) / (v[0] - u[0])); } return z.length > 1 ? [Math.min(...z), Math.max(...z)] : null; };
+    const xs = q.map(p => p[0]), x0 = Math.min(...xs) + 0.4, x1 = Math.max(...xs) - 0.4, N = Math.round((x1 - x0) / 3), S = []; for (let i = 0; i <= N; i++) { const x = x0 + (x1 - x0) * i / N, z = at(x); if (z && z[1] - z[0] > 5) S.push([x, (z[0] + z[1]) / 2, (z[1] - z[0]) / 2]); }
+    const arc = (s, t) => { const a = t * 2 - 1; return [s[0], D + 3.3 + 2.5 * (1 - a * a), s[1] + s[2] * a]; }, V = (x, y, z) => new THREE.Vector3(x, y, z);
+    for (let i = 1; i < S.length; i++) {
+      const u = S[i - 1], v = S[i];
+      for (const s of [-1, 1]) {
+        const w = (o, y, k = 0) => [o[0], D + y, o[1] + s * (o[2] + k)], n = V(0, 0, s);
+        H.quad(w(u, -0.4), w(v, -0.4), w(v, 1.25), w(u, 1.25), PAN, null, n); GL.quad(w(u, 1.25), w(v, 1.25), w(v, 2.95), w(u, 2.95), GLASS, null, n); H.quad(w(u, 2.95), w(v, 2.95), w(v, 3.3), w(u, 3.3), FR, null, n);
+        H.beam([u[0], u[1] + s * u[2]], [v[0], v[1] + s * v[2]], D + 1.18, D + 1.3, 0.14, FR); H.beam([u[0], u[1] + s * (u[2] + 0.12)], [v[0], v[1] + s * (v[2] + 0.12)], D + 3.22, D + 3.36, 0.3, FR);
+        for (const t of [0, 0.5]) { const mx = u[0] + (v[0] - u[0]) * t, mz = u[1] + (v[1] - u[1]) * t + s * (u[2] + (v[2] - u[2]) * t + 0.03); H.box(mx, D + 1.45, mz, t ? 0.07 : 0.2, 3.7, t ? 0.08 : 0.2, FR); }
+      }
+      const K = 12; for (let k = 0; k < K; k++) { const mid = k === 5 || k === 6, a = arc(u, k / K), b2 = arc(v, k / K), c = arc(v, (k + 1) / K), e = arc(u, (k + 1) / K), n = V(0, 1, ((k + 0.5) / K * 2 - 1) * 0.7); if (mid) for (const p of [a, b2, c, e]) p[1] += 0.35; (mid ? GL : H).quad(a, b2, c, e, mid ? LAN : ROOF, null, n); H.quad(a.map((q, j) => j === 1 ? q - 0.06 : q), b2.map((q, j) => j === 1 ? q - 0.06 : q), c.map((q, j) => j === 1 ? q - 0.06 : q), e.map((q, j) => j === 1 ? q - 0.06 : q), C('#6b7a6c'), null, V(0, -1, 0)); }
+      for (const t of [5 / 12, 7 / 12]) { const a = arc(u, t), b2 = arc(v, t); H.quad(a, b2, [b2[0], b2[1] + 0.36, b2[2]], [a[0], a[1] + 0.36, a[2]], FR, null, V(0, 0, t < 0.5 ? -1 : 1)); }
+    }
+    for (const e of [S[0], S.at(-1)]) for (let k = 0; k < 12; k++) { const a = arc(e, k / 12), b2 = arc(e, (k + 1) / 12), y = D + 3.0; H.quad([a[0], y, a[2]], [b2[0], y, b2[2]], b2, a, k % 2 ? PAN : FR, null, V(e === S[0] ? -1 : 1, 0, 0)); }
+    add(H, surface(std('Walk3D_Hall', { vertexColors: true, roughness: 0.5, metalness: 0.15, side: THREE.DoubleSide }), 'paint', { dirt: 0 }), 'Walk3D_Hall'); add(GL, std('Walk3D_HallGlass', { vertexColors: true, roughness: 0.06, metalness: 0.3, envMapIntensity: 1.6, side: THREE.DoubleSide }), 'Walk3D_HallGlass');
+  }
 
   // U-Bahn entrances: stair opening with railings (U8, down) or a sign post at the stairs up (U1).
   const ent = new Batch(), RAIL = C('#2b2f33'), BLUE = C('#1b4b9a'), entrances = [];
@@ -145,7 +181,7 @@ function build(pack) { curPack = pack;
   uMesh.name = 'Walk3D_USigns'; group.add(uMesh);
 
   // Street furniture from OSM: lamps, benches, bins, bike stands, traffic lights, hydrants, bus stop poles.
-  const props = buildProps(pack, group, mats, geos);
+  const props = {};   // street furniture: StreetDress (enter)
 
   // A U1 train on the viaduct now and then.
   const train = buildTrain(lines); if (train) { group.add(train.mesh); geos.push(...train.geos); mats.push(...train.mats); }
@@ -167,7 +203,7 @@ function build(pack) { curPack = pack;
     const ca = Math.cos(e.yaw), sa = Math.sin(e.yaw), L = (x, z) => [e.x + x * ca - z * sa, e.z + x * sa + z * ca];
     seg(L(-0.4, -1.05), L(3.8, -1.05)); seg(L(-0.4, 1.05), L(3.8, 1.05)); seg(L(3.8, -1.05), L(3.8, 1.05)); segs += 3;
   }
-  group.traverse(m => { if (m.isMesh && !/Far|Labels/.test(m.name)) { m.receiveShadow = true; m.castShadow = !/Ground|Green|Water|Roads|Rails|Areas|USigns|LampHeads|LampPools|U1Train/.test(m.name); } });   // sun shadows
+  group.traverse(m => { if (m.isMesh && !/Far|Labels/.test(m.name)) { m.receiveShadow = true; m.castShadow = !/Ground|Green|Water|Roads|Rails|Areas|USigns|LampHeads|LampPools|U1Train|ubahn/.test(m.name); } });   // sun shadows
   status.buildMs = Math.round(performance.now() - t0); status.segments = segs; status.built = true;
   return { seg, group, mats, geos, walls: base.walls, far: base.far, entrances, pois: pack.pois, props, train, pack, unders: um };
 }
@@ -178,47 +214,15 @@ function signTexture(text, bg) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-function buildProps(pack, group, mats, geos) {
-  const by = new Map(); for (const [k, x, z] of pack.props) { if (!by.has(k)) by.set(k, []); by.get(k).push([x / 10, z / 10]); }
-  const out = { lamps: null };
-  const inst = (k, geo, mat, name, place) => {
-    const list = by.get(k); if (!list?.length) return null;
-    const m = new THREE.InstancedMesh(geo, mat, list.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
-    list.forEach(([x, z], i) => { q.setFromEuler(new THREE.Euler(0, place ? place(x, z) : (i * 2.39) % 6.28, 0)); m4.compose(v.set(x, 0, z), q, s); m.setMatrixAt(i, m4); });
-    m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); m.name = name; group.add(m); geos.push(geo); if (!mats.includes(mat)) mats.push(mat); return m;
-  };
-  const merge = parts => { const b = new Batch(); for (const [cx, cy, cz, sx, sy, sz, col] of parts) b.box(cx, cy, cz, sx, sy, sz, C(col)); const m = b.mesh(new THREE.MeshBasicMaterial()); const g = m.geometry; m.material.dispose(); return g; };
-  const dark = std('Walk3D_Props', { vertexColors: true, roughness: 0.6, metalness: 0.3 });
-  // Lamp: Berlin mast with a head; the head glows at night (separate material).
-  inst(0, merge([[0, 2.6, 0, 0.12, 5.2, 0.12, '#3b4146'], [0, 0.25, 0, 0.26, 0.5, 0.26, '#3b4146'], [0.55, 5.15, 0, 1.1, 0.07, 0.07, '#3b4146']]), dark, 'Walk3D_LampPosts');
-  const headMat = new THREE.MeshStandardMaterial({ name: 'Walk3D_LampHeads', color: C('#d9d6cc'), emissive: C('#ffcf8a'), emissiveIntensity: 0, roughness: 0.4 });
-  out.lamps = inst(0, merge([[1.05, 5.02, 0, 0.5, 0.16, 0.3, '#ffffff']]), headMat, 'Walk3D_LampHeads');
-  out.lampMat = headMat;
-  // Pools of light under the lamps (additive, only at night).
-  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), rg = cx.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, 'rgba(255,206,138,.75)'); rg.addColorStop(.4, 'rgba(255,190,110,.28)'); rg.addColorStop(1, 'rgba(255,180,100,0)'); cx.fillStyle = rg; cx.fillRect(0, 0, 64, 64);
-  out.poolMat = new THREE.MeshBasicMaterial({ name: 'Walk3D_LampPools', map: new THREE.CanvasTexture(cv), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 });
-  const pg = new THREE.PlaneGeometry(13, 13); pg.rotateX(-Math.PI / 2); pg.translate(1.05, 0.13, 0); out.pools = inst(0, pg, out.poolMat, 'Walk3D_LampPools'); if (out.pools) { out.pools.renderOrder = 2; out.pools.visible = false; }
-  inst(1, merge([[0, 0.45, 0, 1.7, 0.07, 0.42, '#6b4c33'], [0, 0.72, -0.19, 1.7, 0.42, 0.05, '#6b4c33'], [-0.7, 0.22, 0, 0.06, 0.44, 0.4, '#2c2f31'], [0.7, 0.22, 0, 0.06, 0.44, 0.4, '#2c2f31']]), dark, 'Walk3D_Benches');
-  inst(2, merge([[0, 0.45, 0, 0.42, 0.62, 0.42, '#e07f1d'], [0, 0.9, 0, 0.08, 1.8, 0.08, '#3b4146']]), dark, 'Walk3D_Bins');
-  inst(3, merge([[0, 0.4, -0.6, 0.05, 0.8, 0.05, '#7d8286'], [0, 0.4, 0.6, 0.05, 0.8, 0.05, '#7d8286'], [0, 0.8, 0, 0.05, 0.05, 1.25, '#7d8286']]), dark, 'Walk3D_BikeStands');
-  inst(4, merge([[0, 1.6, 0, 0.12, 3.2, 0.12, '#2c2f31'], [0, 3.1, 0.12, 0.3, 0.85, 0.22, '#1f2224']]), dark, 'Walk3D_TrafficLights');
-  inst(5, merge([[0, 0.38, 0, 0.24, 0.76, 0.24, '#b0302a']]), dark, 'Walk3D_Hydrants');
-  inst(6, merge([[0, 1.4, 0, 0.08, 2.8, 0.08, '#c9c2a3'], [0, 2.6, 0, 0.5, 0.5, 0.06, '#f0d13a']]), dark, 'Walk3D_BusStops');
-  return out;
-}
-
 // One yellow U1 (4 small cars) shuttling along the longest viaduct line, stopping at the station.
 function buildTrain(lines) {
   const pts = lines.reduce((a, b) => (len(b) > len(a) ? b : a), []); if (pts.length < 2) return null;
-  const b = new Batch(), Y = C('#f2c230'), W = C('#2a2f33'), ROOF = C('#c9a22a');
-  for (let k = 0; k < 4; k++) { const x = -k * 13.4; b.box(x, 1.55, 0, 12.8, 2.3, 2.3, Y); b.box(x, 2.78, 0, 12.6, 0.16, 2.1, ROOF); b.box(x, 1.95, 0, 12.0, 0.75, 2.34, W); b.box(x, 0.3, 0, 11, 0.4, 1.8, W); }
-  const mat = std('Walk3D_Train', { vertexColors: true, roughness: 0.5, metalness: 0.15 });
-  const mesh = b.mesh(mat, 'Walk3D_U1Train'); mesh.matrixAutoUpdate = true;
+  const mesh = new THREE.Group(); mesh.name = 'Walk3D_U1Train'; Props.scatter(mesh, 'ubahn', [[-12.5, 0, 0, 0], [-37.6, 0, 0, 0]], { dynamic: true });
   const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
   const total = cum.at(-1);
   // Station = point of the line nearest to the origin (the U1 stop node).
   let sAt = 0, bd = 1e9; for (let i = 0; i < pts.length; i++) { const d = Math.hypot(...pts[i]); if (d < bd) { bd = d; sAt = cum[i]; } }
-  return { mesh, geos: [mesh.geometry], mats: [mat], pts, cum, total, station: sAt, t: 0, dir: 1 };
+  return { mesh, geos: [], mats: [], pts, cum, total, station: sAt, t: 0, dir: 1 };
 }
 const len = p => { let s = 0; for (let i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return s; };
 function at(tr, s) {
@@ -276,6 +280,7 @@ async function enter(next, s = spotOf(next) || SPOTS['kottbusser-tor']) {
       try {
         built.life = new StreetLife({ group: built.group, pack, traffic, free, inside: insideBuilding, spots: places?.places || [], crosses: (a, b, c, d) => { for (const l of cells(a, b)) for (const q of l) if (crosses(a, b, c, d, q)) return true; return false; } });
         built.geos.push(...built.life.geos); built.mats.push(...built.life.mats); for (const [a, b] of built.life.parkedSegs || []) built.seg(a, b); status.labels = built.life.stats.signs;
+        const dr = built.dress = new StreetDress({ group: built.group, pack, life: built.life, free, inside: insideBuilding, seg: built.seg }); built.geos.push(...dr.geos); built.mats.push(...dr.mats); Object.assign(built.props, { lampMat: dr.lampMat, pools: dr.lightPools, poolMat: dr.poolMat }); status.dress = dr.counts(); lastTint = 0;
       } catch (e) { console.error('[Walk3D] street life', e); status.error = String(e); }
       status.lifeMs = Math.round(performance.now() - t0);
     }
@@ -307,7 +312,7 @@ function placeNear(e) {
 function lookAway(e, x, z) { const dx = x - e.at[0], dz = z - e.at[1]; game.player.yaw = Math.atan2(-dx, -dz); }
 // Nearest free spot (spiral) — for teleports that land in a building.
 function freeNear(x, z) {
-  if (free(x, z)) return [x, z];
+  if (free(x, z) && !insideBuilding(x, z)) return [x, z];
   for (let d = 1; d < 40; d += 1) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (free(px, pz) && !insideBuilding(px, pz)) return [px, pz]; }
   return [x, z];
 }
@@ -409,7 +414,7 @@ const _eye = new THREE.Vector3();
 function life(dt, x, z) {
   const d = globalThis.BerlinRender?.daylight ?? 1, night = Math.round(Math.max(0, Math.min(1, (0.5 - d) * 2.4)) * 50) / 50, e = game.camera?.getWorldPosition?.(_eye) || _eye.copy(game.player.position); e.sub(AREA);
   if (inside) { e.sub(ROOM); const at = room.atCounter(x, z); room.update(dt, e, d, at && !!globalThis.BerlinStreet?.shopOpen?.()); action(at ? 'Talk · buy something' : '', () => globalThis.BerlinStreet?.shop?.(spot.name, shop.spot)); return; }
-  built.life?.update(dt, e, clock.minute, night);
+  built.life?.update(dt, e, clock.minute, night); built.dress?.sync(e);
   const s = built.life?.shopAt(x, z) || null; if (s) shop = s;
   action(s ? (s.kind === 'spati' ? `Go in · ${s.name}` : s.name) : '', () => { if (!s) return; if (s.kind === 'spati') goInside(); else globalThis.BerlinStreet?.shop?.(spot.name, s.spot); });
 }

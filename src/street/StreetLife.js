@@ -110,7 +110,7 @@ export class StreetLife {
   }
   /** The shop whose door you are standing at. */
   shopAt(x, z) { let best = null, bd = 3.4; for (const d of this.doors) { const q = Math.hypot(d.x - x, d.z - z); if (q < bd) { bd = q; best = d; } } return best; }
-  update(dt, eye, minutes, night) { this.eye.copy(eye); this.pedestrians(dt, minutes); this.drive(dt); if (night !== this.nightWas) { this.nightWas = night; this.signMat.emissiveIntensity = 0.05 + night * 0.75; this.fleet?.night(night); } }
+  update(dt, eye, minutes, night) { this.eye.copy(eye); this.pedestrians(dt, minutes); this.drive(dt); this.fleet?.sync(this.eye); if (night !== this.nightWas) { this.nightWas = night; this.signMat.emissiveIntensity = 0.05 + night * 0.75; this.fleet?.night(night); } }
   sleep() { for (const p of this.people) p.w.drop(); for (const w of this.pairs) w.drop(); this.people = []; }
   dispose() { this.sleep(); this.signTex?.dispose(); }
 }

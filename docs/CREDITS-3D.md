@@ -19,7 +19,59 @@ All parts come from the MakeHuman community asset packs (https://files.makehuman
 David Hasselhoff: outfit only (jacket with lights, piano scarf — `src/people/HoffOutfit.js`). The face is invented; no photo or likeness is used.
 
 ## Textures (`public/assets/tex/`, built with `tools/gfx/build_textures.py`)
-Poly Haven (CC0): `asphalt_02`, `large_square_pattern_01`, `floor_pattern_02`, `leafy_grass`, `white_plaster_02`. Façades, leaves and clouds are drawn by the script.
+Poly Haven (CC0): `asphalt_02`, `large_square_pattern_01`, `floor_pattern_02`, `leafy_grass`, `white_plaster_02`, `gravel_stones`, `concrete_wall_008`, `green_metal_rust`, `granite_tile_04`, `brick_wall_006`, `wood_planks`, `metal_plate_02`, `bark_brown_02`. Façades, leaves and clouds are drawn by the script.
+
+## Objects and vehicles (`public/assets/props/`, built with `tools/props/`, 22 Dec 2026)
+From the Objaverse collection (models published on Sketchfab by their makers). Changed for the game: scaled, reduced, parts and logos removed, recoloured (BVG yellow, city-cleaning orange, car colours).
+
+| In the game | Model | Maker | Licence |
+|---|---|---|---|
+| `car_hatch` | [Modern Hatchback - Low Poly model](https://sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd) | Daniel Zhabotinsky | CC BY 4.0 |
+| `car_sedan` | [Generic sedan 2010 - Low poly model](https://sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6) | Daniel Zhabotinsky | CC BY 4.0 |
+| `car_wagon` | [Generic USA/EU Station wagon](https://sketchfab.com/3d-models/c14f271c9d414b8e8d25e7cec3bb44f5) | Anserkon | CC BY 4.0 |
+| `car_van` | [D3S MB Vito Panel Van (W447) '15](https://sketchfab.com/3d-models/98d85b403ba0426f84636b575319e4f7) | DANZ | D3S DESIGN® | CC BY 4.0 |
+| `car_old` | [Generic sedan 1983 - Low poly model](https://sketchfab.com/3d-models/eea2763894544966b76463b0923266c0) | Daniel Zhabotinsky | CC BY 4.0 |
+| `car_suv` | [Generic SUV - Low poly model](https://sketchfab.com/3d-models/2866efdfa943484391ef8313768e074d) | Daniel Zhabotinsky | CC BY 4.0 |
+| `bus` | [Generic Town Bus](https://sketchfab.com/3d-models/14fe03d792914d51b6c6250b393c44fd) | own.guest | CC BY 4.0 |
+| `bench_slat` | [Modern Bench 2](https://sketchfab.com/3d-models/118e358d76a642329b51c5cdd2ffc1c6) | Elasta Kristya | CC BY 4.0 |
+| `bench_row` | [Japan Train Station Bench](https://sketchfab.com/3d-models/e23d79c1014a431bb913d15fc395b4f0) | ditovirnantio | CC BY 4.0 |
+| `ticket` | [BWegt Fahrscheinautomat](https://sketchfab.com/3d-models/94a9a30168794b7c96130a0744b89922) | iStanley | CC BY 4.0 |
+| `snack` | [[Stylized] Vending machine](https://sketchfab.com/3d-models/3c6de8d50fbd45909cf2efeb6d636113) | metrosp | CC BY 4.0 |
+| `bin` | [Blue City Trash Can](https://sketchfab.com/3d-models/cb486920d18f4802b1f31bd949530240) | Raphael Escamilla | CC BY 4.0 |
+| `hose` | [Fire Hose Cabinet](https://sketchfab.com/3d-models/befe18817b094900ad2290654f655cb8) | RED2000 | CC BY 4.0 |
+| `signal` | [Subway Traffic Light // GameReady](https://sketchfab.com/3d-models/45468d0083e94b05971ed2c7c47027b6) | Xlay3D | CC BY 4.0 |
+| `bottles` | [Empty beer bottles](https://sketchfab.com/3d-models/c5c009d8f7e6473c8eea32cbf5bab14e) | Ricardo Sanchez | CC BY 4.0 |
+| `bottles2` | [Empty beer bottles](https://sketchfab.com/3d-models/c5c009d8f7e6473c8eea32cbf5bab14e) | Ricardo Sanchez | CC BY 4.0 |
+| `extinguisher` | [Fire Extinguisher](https://sketchfab.com/3d-models/5676b179b3b744c0aaae53a3dcea2300) | Loïc | CC BY 4.0 |
+| `bench_city` | [City Bench](https://sketchfab.com/3d-models/973507d6b4e44265887f8feffa6de13e) | matejbiskup97 | CC BY 4.0 |
+| `shelter` | [Bus stop](https://sketchfab.com/3d-models/f0e7ff79b95d461bb69f5e927b5db062) | Mentalist | CC BY 4.0 |
+| `bike` | [family bike](https://sketchfab.com/3d-models/692d4d1536f647acb6c7f652a99ecca7) | kreems | CC BY 4.0 |
+| `bike_old` | [Bicycle](https://sketchfab.com/3d-models/197dd882a69846e0825e80566996cbba) | TheDrone | CC BY 4.0 |
+| `scooter` | [e scooter](https://sketchfab.com/3d-models/93a1f690e9054236adf53cbf79facb1b) | Art_bor | CC BY 4.0 |
+| `stand` | [Bike Rack](https://sketchfab.com/3d-models/c4aae071cc2543eeb98bcf1a76be40e4) | illustrationlogic | CC BY 4.0 |
+| `wheelie` | [Garbage can - Stylized](https://sketchfab.com/3d-models/7cce16ad3deb472086c9997e01884115) | Uricaro97 | CC BY 4.0 |
+| `dumpster` | [Street dumpster](https://sketchfab.com/3d-models/c0b27fe90dac48aeb44b43fd0fcaf583) | Loïc Norgeot | CC BY 4.0 |
+| `post` | [german mailbox, loveletters only!](https://sketchfab.com/3d-models/5ed61d20ec7d4fc7b03c966d57e48300) | The Latest Shit | CC BY 4.0 |
+| `cabinet` | [german electrical box](https://sketchfab.com/3d-models/02f10719f9aa4a8898a4431408f3162b) | The Latest Shit | CC BY 4.0 |
+| `light_car` | [traffic light + animation](https://sketchfab.com/3d-models/30f361478c8143fbb463dcf9b2a0cb61) | Daniel Brück | CC BY 4.0 |
+| `light_ped` | [Pedestrian Traffic Light](https://sketchfab.com/3d-models/2f720ea69cb2407ba8598c02305ce524) | ASA21 | CC BY 4.0 |
+| `lamp_old` | [Street Lamp](https://sketchfab.com/3d-models/6881aa1e84b047d79860fa9297e05e22) | bez_glaza | CC BY 4.0 |
+| `phone` | [Berlin-international-calls-public-phone-booth](https://sketchfab.com/3d-models/a81d24f5be1a41b28db06d54a606436b) | stromboli-studio | CC BY 4.0 |
+| `parasol` | [White outdoor Umbrella](https://sketchfab.com/3d-models/d6c9705a4f8e421ea473196ab9910088) | Ngo.Phuoc.Truong | CC BY 4.0 |
+| `crate` | [Beer crate](https://sketchfab.com/3d-models/1e1e77108edb45308123a0ec81faf4d3) | 3DDomino | CC BY 4.0 |
+| `fridge` | [Low Poly Gas Station Fridge](https://sketchfab.com/3d-models/f146f66f8bc84829895e05de6895f0dc) | LB_Models | CC BY 4.0 |
+| `doner` | [#SketchfabWeeklyChallenge Food Döner Kebap](https://sketchfab.com/3d-models/cb7d6cae048c4ba4b3d6bae84ab0f723) | Bob | CC BY 4.0 |
+| `goods` | [Convenience Store Shelves](https://sketchfab.com/3d-models/15db5f6f195c4995898af1b0ce431f80) | ellieharrodine | CC BY 4.0 |
+| `counter` | [HL2 inspired Display Cooler](https://sketchfab.com/3d-models/e15d0e48656f4bd8a0efe7fedffd24b4) | Kidney_02 | CC BY 4.0 |
+
+Poly Haven (CC0): `cardboard_box_01`, `exterior_aircon_unit`, `fire_hydrant`, `outdoor_table_chair_set_01`, `planter_box_02`, `plastic_monobloc_chair_01`, `security_camera_02`, `street_lamp_01`, `trashbag`, `water_manhole_cover`. The train on the viaduct (`ubahn`) is the game's own HK model, reduced.
+Track, pillars, stairs, clocks, help points, departure boards, cans and all adverts and packets are made in code; the brands on them are invented.
+
+## Sound (`public/assets/sound/steps.mp3`)
+Footsteps: "Fantozzi's Footsteps" by Fantozzi and "Different steps" by TinyWorlds (both CC0, OpenGameArt), mixed and softened.
+
+## Real buildings at Kottbusser Tor (`tools/walk/lod2walk.py`)
+Geoportal Berlin, 3D-Gebäudemodelle LoD2 (as of March 2026) and TrueDOP 2026 (roof colours only) — Datenlizenz Deutschland Zero 2.0.
 
 ## Map data
 © OpenStreetMap contributors (ODbL), including `kottbusser-tor-traffic.json` (`tools/walk/osm2routes.py`).

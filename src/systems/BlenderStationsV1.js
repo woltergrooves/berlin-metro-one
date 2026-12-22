@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
 import {Game} from '../core/Game.js';
 import {StationProfiles} from '../state/StationProfiles.js';
+import {StationKit} from '../state/StationKit.js';
 import {Surroundings} from '../state/Surroundings.js';
 
 // A visual layer only. The existing floor boundaries, service, interactions and exits remain authoritative.
@@ -26,7 +27,8 @@ function pump(){
    const gltf=await loader.parseAsync(bytes,BASE.href);
    if(!gltf.scene.getObjectByName('Station_Floor')||!gltf.scene.getObjectByName('Station_Accent'))throw new Error('Invalid station mesh');
    gltf.scene.traverse(n=>{if(n.isMesh){n.castShadow=n.receiveShadow=false;n.geometry.computeBoundingSphere();for(const m of(Array.isArray(n.material)?n.material:[n.material]))if(m?.transparent)m.forceSinglePass=true;}});
-   StationProfiles.apply(gltf.scene,task.profile); // G3b: stationsprofiel (wand, zuilen, plafond, lampen, borden)
+   await StationKit.ready();                          // furniture must be there before the template is copied
+   StationProfiles.apply(gltf.scene,task.profile); try{StationKit.furnish(gltf.scene,task.profile)}catch(e){console.error('[StationKit]',task.key,e)} // G3b: stationsprofiel (wand, zuilen, plafond, lampen, borden)
    task.template=gltf.scene;task.state='ready';task.last=performance.now();status.loads++;task.resolve(task.template);
   })().catch(e=>{task.state='failed';task.failedAt=performance.now();status.errors.push(`${task.key}: ${e.message}`);console.warn('[Berlin Life] Original station retained',task.key,e);task.resolve(null)}).finally(()=>{busy--;pump();});
  }

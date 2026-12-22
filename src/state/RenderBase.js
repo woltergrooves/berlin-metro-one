@@ -165,8 +165,7 @@ function applyEnvironment() {
     if (fog) fog.color.setHex(e.fog);
     // Volledig ondergronds (U8, U1-tunnel): geen hemel door tunnelgaten → achtergrond = mistkleur.
     // (Phase12FixV2 zet de achtergrond elke frame op de hemel; dit `before`-deel loopt daarna.)
-    // U2 blijft ongemoeid (daglicht bij trappen naar de straat).
-    if (scene.background?.isColor && (kind === 'u8' || (kind === 'trein' && p?.__u8Active) || (kind === 'ondergronds' && p?.__line))) scene.background.setHex(e.fog);
+    if (scene.background?.isColor && (kind === 'u8' || (kind === 'trein' && p?.__u8Active) || kind === 'ondergronds')) scene.background.setHex(e.fog);
     rig.hemi.color.setHex(e.hemiSky); rig.hemi.groundColor.setHex(e.hemiGround); rig.key.color.setHex(e.keyColor);
   }
   if (fog) { fog.near = e.near; fog.far = e.far; }

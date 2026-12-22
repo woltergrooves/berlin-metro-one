@@ -23,78 +23,50 @@ export class DepartureBoard {
     this.lastKey = '';
 
     this.canvas = document.createElement('canvas');
-    this.canvas.width = 640;
-    this.canvas.height = 260;
+    this.canvas.width = 1024;
+    this.canvas.height = 256;
     this.ctx = this.canvas.getContext('2d');
     this.texture = new THREE.CanvasTexture(this.canvas);
     this.texture.colorSpace = THREE.SRGBColorSpace;
-    this.texture.minFilter = THREE.LinearFilter;
+    this.texture.anisotropy = 4;
 
-    this.frameMaterial = new THREE.MeshLambertMaterial({ color: 0x111315 });
-    this.displayMaterial = new THREE.MeshBasicMaterial({ map: this.texture, side: THREE.DoubleSide });
-
+    // 22 Dec 2026: a slim housing with a display on both sides, like the BVG boards.
+    this.frameMaterial = new THREE.MeshStandardMaterial({ name: 'BoardHousing', color: 0x2b3036, roughness: 0.38, metalness: 0.55 });
+    this.displayMaterial = new THREE.MeshBasicMaterial({ map: this.texture, toneMapped: false });
     this.group = new THREE.Group();
     this.group.position.set(x, y, z);
     parent.add(this.group);
-
-    box(this.group, [4.9, 1.48, 0.16], [0, 0, 0], this.frameMaterial);
-    this.display = new THREE.Mesh(new THREE.PlaneGeometry(4.58, 1.18), this.displayMaterial);
+    box(this.group, [3.5, 0.92, 0.17], [0, 0, 0], this.frameMaterial);
+    box(this.group, [3.56, 0.05, 0.24], [0, 0.48, 0], this.frameMaterial);
+    box(this.group, [3.56, 0.05, 0.24], [0, -0.48, 0], this.frameMaterial);
+    const face = new THREE.PlaneGeometry(3.4, 0.85);
+    this.display = new THREE.Mesh(face, this.displayMaterial);
     this.display.position.z = 0.09 * facing;
     if (facing < 0) this.display.rotation.y = Math.PI;
-    this.group.add(this.display);
-    box(this.group, [0.08, 1.35, 0.08], [-1.9, 1.38, 0], this.frameMaterial);
-    box(this.group, [0.08, 1.35, 0.08], [1.9, 1.38, 0], this.frameMaterial);
+    const back = new THREE.Mesh(face, this.displayMaterial);
+    back.position.z = -0.09 * facing;
+    if (facing > 0) back.rotation.y = Math.PI;
+    this.group.add(this.display, back);
+    for (const s of [-1.3, 1.3]) box(this.group, [0.035, 1.3, 0.035], [s, 1.12, 0], this.frameMaterial);
 
     this.update(true);
   }
 
   update(force = false) {
-    const firstEta = formatEta(this.train.etaToStation(this.station.index));
-    const key = `${firstEta}|${this.train.currentStationIndex}|${this.train.state}`;
+    const eta = this.train.etaToStation(this.station.index), firstEta = formatEta(eta);
+    const mins = !Number.isFinite(eta) ? '' : eta <= 0.9 ? 'now' : eta < 60 ? `${Math.ceil(eta / 5) * 5} s` : `${Math.round(eta / 60)} min`;
+    const key = `${mins}|${this.train.terminusName}|${firstEta === 'JETZT'}`;
     if (!force && key === this.lastKey) return;
     this.lastKey = key;
-
-    const ctx = this.ctx;
-    const w = this.canvas.width;
-    const h = this.canvas.height;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#050607';
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.fillStyle = '#f2c900';
-    ctx.fillRect(0, 0, w, 48);
-    ctx.fillStyle = '#111';
-    ctx.font = '900 25px -apple-system, BlinkMacSystemFont, Arial';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(this.station.name, 18, 24, 600);
-
-    ctx.fillStyle = '#f2c900';
-    ctx.font = '900 31px -apple-system, BlinkMacSystemFont, Arial';
-    ctx.fillText('U2', 22, 108);
-
-    ctx.fillStyle = '#f5d650';
-    ctx.font = '800 33px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillText(this.train.terminusName, 88, 108, 350);
-    ctx.textAlign = 'right';
-    ctx.font = '900 39px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillText(firstEta, 616, 108);
-
-    ctx.strokeStyle = '#4c431e';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(18, 152);
-    ctx.lineTo(622, 152);
-    ctx.stroke();
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#b9a848';
-    ctx.font = '700 21px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillText(`Richtung ${this.train.terminusName}`, 22, 194);
-    ctx.fillStyle = '#756d3e';
-    ctx.font = '650 17px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillText('Testbetrieb · Countdown linked to train', 22, 230);
-
+    const ctx = this.ctx, w = 1024, h = 256, now = mins === 'now';
+    ctx.fillStyle = '#07090b'; ctx.fillRect(0, 0, w, h);
+    ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffb52e'; ctx.textAlign = 'left';
+    ctx.font = '700 84px "Arial Narrow", Arial, sans-serif'; ctx.fillText('U2', 30, 82); ctx.fillText(this.train.terminusName, 170, 82, 590);
+    ctx.textAlign = 'right'; ctx.fillText(now ? '0 min' : mins, 996, 82, 220);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#b87f1c'; ctx.font = '600 50px "Arial Narrow", Arial, sans-serif';
+    ctx.fillText(now ? 'Zug fährt ein · bitte Vorsicht an der Bahnsteigkante' : `${this.station.name} · Richtung ${this.train.terminusName}`, 30, 188, 964);
+    // Dot matrix: thin dark lines over the letters.
+    ctx.fillStyle = 'rgba(0,0,0,.34)'; for (let x = 0; x < w; x += 6) ctx.fillRect(x, 0, 1.6, h); for (let y = 0; y < h; y += 6) ctx.fillRect(0, y, w, 1.6);
     this.texture.needsUpdate = true;
   }
 

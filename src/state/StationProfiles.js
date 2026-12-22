@@ -19,6 +19,7 @@
 //
 // Status: BerlinStationProfiles.status(); per station: BerlinStationProfiles.get('U2', 'stadtmitte').
 import * as THREE from 'three';
+import { pillarGeometry } from './StationKit.js';
 import { MaterialBase } from './MaterialBase.js';
 
 const VERSION = 1;
@@ -169,10 +170,10 @@ function styleColumns(root, group, prof, F, line) {
   const texSpec = { t: COL_TEX[col.s] || 'paint', c: col.c, c2: col.c2, cap: col.cap, corner: col.corner };
   const tex = texSpec.t === 'plain' ? null : MaterialBase.station.column(texSpec);
   const mat = std(COL_MAT[col.s] || 'G3b_Paint', tex ? '#ffffff' : col.c, tex ? { map: tex } : {});
-  const shaft = round ? new THREE.CylinderGeometry(w / 2, w / 2, h, 20, 1, true) : new THREE.BoxGeometry(w, h, w);
-  group.add(inst(shaft, mat, pts.map(p => M4(p.x, h / 2, p.z)), 'G3b_Columns'));
+  const steel = col.s === 'riveted' || col.s === 'iron', shaft = round ? new THREE.CylinderGeometry(w / 2, w / 2, h, 28, 1, true) : pillarGeometry(steel ? 'steel' : 'block', w, h);
+  group.add(inst(shaft, steel ? std('G3b_Paint', col.c, { roughness: 0.42, metalness: 0.15 }) : mat, pts.map(p => M4(p.x, h / 2, p.z)), 'G3b_Columns'));
   // Kapiteel en voet (niet bij gladde moderne zuilen en zwart graniet).
-  if (col.s !== 'plain' && col.s !== 'polished') {
+  if (col.s !== 'plain' && col.s !== 'polished' && !steel) {
     const capMat = std(col.s === 'riveted' || col.s === 'iron' ? 'G3b_Paint' : 'G3b_Stone', col.cap || col.c);
     // Kapiteel + voet in één InstancedMesh (eenheidsblok, geschaald): één draw call minder per station.
     const ms = []; for (const p of pts) { ms.push(M4(p.x, h - 0.1, p.z, 0, w + 0.22, 0.2, w + 0.22)); ms.push(M4(p.x, 0.11, p.z, 0, w + 0.12, 0.22, w + 0.12)); }

@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { Walker } from '../people/Crowd.js';
 import { photo } from '../state/Outdoor.js';
+import { surface } from '../state/Surface.js';
+import { Props } from '../state/Props.js';
 
 const W = 6.2, D = 8, H = 2.9, C = c => new THREE.Color(c);
 const DRINKS = [['#7a4a1c', '#e9b93a'], ['#2f5c33', '#d9d2b8'], ['#6b3a18', '#c8392b'], ['#7a4a1c', '#f2f0e6'], ['#b9c9d2', '#3b7fc4'], ['#2a1a14', '#d8261c'], ['#2f5c33', '#f0c419'], ['#a8c7a0', '#ffffff']];
@@ -13,7 +15,7 @@ export class SpaetiRoom {
     const box = (m, sx, sy, sz, x, y, z) => { const q = new THREE.BoxGeometry(sx, sy, sz); this.geos.push(q); const o = new THREE.Mesh(q, m); o.position.set(x, y, z); g.add(o); return o; };
     const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; this.texs.push(t); return t; };
     const tiles = tex(256, 256, (x, w) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = 176 + ((i * 7 + j * 13) % 5) * 7; x.fillStyle = (i + j) % 2 ? `rgb(${v},${v - 6},${v - 16})` : `rgb(${v - 62},${v - 64},${v - 66})`; x.fillRect(i * 64, j * 64, 64, 64); } x.fillStyle = 'rgba(40,36,30,.5)'; for (let i = 0; i <= 4; i++) { x.fillRect(i * 64 - 1, 0, 2, w); x.fillRect(0, i * 64 - 1, w, 2); } }); tiles.repeat.set(W / 1.6, D / 1.6);
-    const pl = photo('plaster_c').clone(); pl.repeat.set(3, 1.2); this.texs.push(pl); const wall = mat({ color: '#d6cdb8', map: pl }), dark = mat({ color: '#2a2622' }), wood = mat({ color: '#7d5a3a' }), metal = mat({ color: '#9aa0a4', metalness: 0.7, roughness: 0.35 });
+    const pl = photo('plaster_c').clone(); pl.repeat.set(3, 1.2); this.texs.push(pl); const wall = mat({ color: '#d6cdb8', map: pl }), dark = mat({ color: '#2a2622' }), wood = surface(mat({ color: '#8a6440' }), 'planks', { tile: 0.8 }), metal = mat({ color: '#9aa0a4', metalness: 0.7, roughness: 0.35 });
     box(mat({ map: tiles, roughness: 0.35 }), W, 0.1, D, 0, -0.05, 0); box(mat({ color: '#e4dfd2' }), W, 0.1, D, 0, H + 0.05, 0);
     box(wall, 0.1, H, D, -W / 2 - 0.05, H / 2, 0); box(wall, 0.1, H, D, W / 2 + 0.05, H / 2, 0); box(wall, W, H, 0.1, 0, H / 2, -D / 2 - 0.05);
     // Street side: window full of stickers and light, open door.
@@ -39,9 +41,14 @@ export class SpaetiRoom {
     const nq = new THREE.PlaneGeometry(1.7, 0.43); this.geos.push(nq); const nm = new THREE.Mesh(nq, mat({ map: neon, transparent: true }, true)); nm.position.set(-W / 2 + 0.03, 2.55, 1.15); nm.rotation.y = Math.PI / 2; g.add(nm);
     const price = tex(256, 340, (x, w, h) => { x.fillStyle = '#1d2a22'; x.fillRect(0, 0, w, h); x.fillStyle = '#f2ecd8'; x.font = '800 30px Arial'; x.fillText('GETRÄNKE', 20, 44); x.font = '600 22px Arial'; [['Club-Mate', '2,20'], ['Sternburg', '1,30'], ['Wasser', '1,20'], ['Cola', '1,80'], ['Chips', '2,50'], ['Kaugummi', '1,00']].forEach(([a, b], i) => { x.textAlign = 'left'; x.fillText(a, 20, 92 + i * 38); x.textAlign = 'right'; x.fillText(b + ' €', w - 18, 92 + i * 38); x.textAlign = 'left'; }); x.font = '600 16px Arial'; x.fillText('zzgl. Pfand', 20, h - 14); });
     const pq = new THREE.PlaneGeometry(0.75, 1); this.geos.push(pq); const pm = new THREE.Mesh(pq, mat({ map: price })); pm.position.set(2.42, 1.65, D / 2 - 0.05); pm.rotation.y = Math.PI; g.add(pm);
+    // Packets with printed labels (invented brands): six kinds, one instanced mesh each.
+    const BR = [['SPREE', 'Paprika', '#c8281c', '#ffd23f'], ['KNUSPER', 'Salz', '#1f4f9b', '#ffffff'], ['BÄRCHEN', 'Frucht', '#3f8f3a', '#fff3b0'], ['NUDELN', 'Huhn', '#e3b01c', '#7a1c12'], ['KIEZKAFFEE', 'gemahlen', '#4a2c1a', '#e8d2a0'], ['WAFFEL', 'Haselnuss', '#7a3f98', '#ffe1f0']];
+    const wrap = k => tex(256, 320, (x, w, h) => { const [a, b, bg, fg] = BR[k], g = x.createLinearGradient(0, 0, w, 0); x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = fg; x.beginPath(); x.ellipse(w / 2, 206, 78, 62, k * 0.5, 0, 7); x.fill(); x.fillStyle = bg; for (let i = 0; i < 6; i++) { x.beginPath(); x.ellipse(w / 2 - 40 + (i % 3) * 38, 188 + ((i / 3) | 0) * 34, 15, 9, i, 0, 7); x.fill(); } x.fillStyle = fg; x.textAlign = 'center'; x.font = `900 ${a.length > 7 ? 36 : 46}px Arial`; x.fillText(a, w / 2, 78, 232); x.font = '700 26px Arial'; x.fillText(b, w / 2, 116); x.fillRect(0, 0, w, 14); x.fillRect(0, h - 14, w, 14); for (const [p, c] of [[0, 0.28], [0.16, 0], [0.5, 0], [0.62, 0.0], [1, 0.32]]) g.addColorStop(p, `rgba(0,0,0,${c})`); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.16)'; x.fillRect(w * 0.2, 0, 16, h); });
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), s1 = new THREE.Vector3(1, 1, 1);
     const inst = (geo, m, list, col, dy = 0) => { const im = new THREE.InstancedMesh(geo, m, list.length); list.forEach((b, i) => { const k = b[5] || 1; m4.compose(v.set(b[0], b[1] + dy * k, b[2]), q.setFromAxisAngle(Y, b[4] || 0), s1.setScalar(k)); im.setMatrixAt(i, m4); im.setColorAt(i, C(col(b))); }); g.add(im); };
-    inst(bottle, mat({ roughness: 0.15, metalness: 0.05 }), B, b => DRINKS[b[3]][0]); inst(label, mat({ roughness: 0.7 }), B, b => DRINKS[b[3]][1], 0.075); inst(pack, mat({ roughness: 0.45 }), K, b => ['#d8261c', '#f0c419', '#2b6cb0', '#3f9b4a', '#e07b39', '#7a3f98', '#f2f0e6', '#c2185b', '#1f8a8a', '#8d5524', '#274060'][b[3]]);
+    inst(bottle, mat({ roughness: 0.15, metalness: 0.05 }), B, b => DRINKS[b[3]][0]); inst(label, mat({ roughness: 0.7 }), B, b => DRINKS[b[3]][1], 0.075); for (let k = 0; k < 6; k++) { const L = K.filter(b => b[3] % 6 === k); if (L.length) inst(pack, mat({ roughness: k < 3 ? 0.28 : 0.6, map: wrap(k) }), L, () => '#ffffff'); }
+    // Real crates, a display counter with rolls and the döner spit behind it.
+    Props.scatter(g, 'crate', [[1.72, 0, 1.95, 0.1], [1.72, 0.3, 1.95, -0.05], [2.2, 0, 1.95, 0.02]]); Props.scatter(g, 'carton', [[2.5, 0, 3.55, 0.4], [2.45, 0.33, 3.5, 0.1, 0.8]]); Props.scatter(g, 'camera', [[-W / 2 + 0.25, H - 0.4, -D / 2 + 1.1, 0.7]]);
     // Who works here.
     this.keeper = new Walker(g, { x: -2.35, y: 0, z: 1.25, yaw: Math.PI / 2, kind: 'm_hoodie', seed: 61 }); this.guest = new Walker(g, { x: 0.9, y: 0, z: -2.3, yaw: Math.PI, seed: 977 });
     this.blocks = [[-W / 2, -1.36, -0.15, 2.45], [W / 2 - 0.42, W / 2, -2.95, 1.55], [-W / 2, W / 2, -D / 2, -D / 2 + 0.9], [1.45, 2.4, 2.5, 3.0]]; this.t = 0;

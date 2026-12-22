@@ -17,6 +17,7 @@
 //
 // Status: BerlinSurroundings.status().
 import * as THREE from 'three';
+import { surface } from './Surface.js';
 import { Tick } from './Tick.js';
 import { groundMaterial, facadeMaterial, treeGeometry, crownMaterial } from './Outdoor.js';
 
@@ -239,12 +240,9 @@ function build(entry, pack, opts = {}) {
     const target = small ? smalls : walls[kind];
     // Lage gebouwen beginnen een rij ramen hoger in de textuur (geen half-verdiepingen); u-verschuiving voor variatie.
     let u = Math.floor(r() * 8);
-    let cx = 0, cz = 0; for (const [x, z] of p) { cx += x; cz += z; } cx /= p.length; cz /= p.length;
-    for (let i = 0; i < p.length; i++) {
+    for (let i = 0; i < p.length; i++) {   // outward normal: p runs counter-clockwise (signedArea ≥ 0), so this also holds for courtyards and L-shapes
       const [x1, z1] = p[i], [x2, z2] = p[(i + 1) % p.length], L = Math.hypot(x2 - x1, z2 - z1); if (L < 0.05) continue;
       const out = new THREE.Vector3((z2 - z1), 0, -(x2 - x1)).normalize();
-      // Naar buiten = weg van het zwaartepunt (werkt ook bij licht holle veelhoeken).
-      if (out.x * ((x1 + x2) / 2 - cx) + out.z * ((z1 + z2) / 2 - cz) < 0) out.negate();
       if (small) { target.quad([x1, mh, z1], [x2, mh, z2], [x2, h, z2], [x1, h, z1], col, null, out); continue; }
       // Whole windows only: bays and storeys are stretched a little to fit the wall. Row 0 of the sheet (shops, doors)
       // is used at street level only; above the 8th storey the sheet continues at row 1.
@@ -253,7 +251,7 @@ function build(entry, pack, opts = {}) {
       u = (u + Math.ceil(bays)) % 8;
     }
     const roofCol = small ? C('#5d5a55') : C(kind === 'modern' ? '#6f7274' : (r() < 0.6 ? '#5a504a' : '#6a6460'));
-    roofs.flat(p, h, roofCol);
+    if (!pack.roofs || mh > 0.5) roofs.flat(p, h, roofCol);
     counts.buildings++;
   }
   const wallMat = { altbau: facadeMaterial('G4_Facade_Altbau', 'altbau'),
@@ -262,6 +260,11 @@ function build(entry, pack, opts = {}) {
   add(walls.modern, wallMat.modern, 'G4_Buildings_Modern');
   add(smalls, std('G4_Buildings_Small', { vertexColors: true }), 'G4_Buildings_Small');
   add(roofs, std('G4_Roofs', { vertexColors: true, roughness: 0.8 }), 'G4_Roofs');
+  if (pack.roofs) {                                  // surveyed roofs and gables (tools/walk/lod2walk.py)
+    const Q = pack.roofs, P = new Float32Array(Q.t.length * 3), K = new Float32Array(Q.t.length * 3); let i = 0;
+    Q.c.forEach((hex, k) => { const c = C(hex === 'gable' ? '#c4b8a0' : hex); for (let n = 0; n < Q.n[k] * 3; n++, i++) { const v = Q.t[i] * 3; for (let j = 0; j < 3; j++) P[i * 3 + j] = Q.v[v + j] / 100; K[i * 3] = c.r; K[i * 3 + 1] = c.g; K[i * 3 + 2] = c.b; } });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(K, 3)); g.computeVertexNormals(); const m = surface(std('G4_RealRoofs', { vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), 'concrete', { dirt: 0 }), o = new THREE.Mesh(g, m); o.name = 'G4_RealRoofs'; o.userData.g4 = VERSION; group.add(o); geos.push(g); mats.push(m);
+  }
 
   // Bomen: OSM-bomen + verspreid in parken/bos (niet in de spoorstrook, niet op gebouwen ongeveer).
   const trees = [];
@@ -280,7 +283,7 @@ function build(entry, pack, opts = {}) {
   }
   const cap = q === 'laag' ? 260 : 700; while (trees.length > cap) trees.splice(Math.floor(r() * trees.length), 1);
   if (trees.length) {
-    const [trunkG, crownG] = treeGeometry(), trunkM = std('G4_TreeTrunk', { color: C('#5a4c40') }), crownM = crownMaterial();
+    const [trunkG, crownG] = treeGeometry(), trunkM = surface(std('G4_TreeTrunk', { color: C('#7d7164') }), 'bark'), crownM = crownMaterial();
     const trunks = new THREE.InstancedMesh(trunkG, trunkM, trees.length), crowns = new THREE.InstancedMesh(crownG, crownM, trees.length);
     const m4 = new THREE.Matrix4(), qn = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), cc = new THREE.Color();
     trees.forEach(([x, z], i) => {
@@ -296,7 +299,7 @@ function build(entry, pack, opts = {}) {
   }
 
   // Eigen U2-viaduct / talud (recht, zoals het spoor in het spel), over de hele lengte, ook onder het station.
-  const own = new Batch(), style = OWN[pack.slug] || 'girder', top = elev - 0.45;
+  const own = new Batch(), style = OWN[pack.slug] || 'girder', top = elev - 1.18;   // under the ballast (Track.js)
   if (line) { /* eigen spoor: LineWorld */ } else if (style === 'bank') {
     const w0 = 21, w1 = 21 + elev * 3;
     const bankCol = C('#7b7a6c'), grassCol = C('#6a8044');

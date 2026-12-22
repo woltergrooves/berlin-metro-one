@@ -29,6 +29,11 @@ for name, asset, mean, sat, s in [('asphalt', 'asphalt_02', (.36, .36, .37), .6,
     save(neutral(ph(asset, 'Diffuse'), mean, sat).resize((s, s), Image.LANCZOS), name + '_c', 78)
     if name != 'plaster': save(ph(asset, 'nor_gl').resize((s, s), Image.LANCZOS), name + '_n', 78)
 
+# Building surfaces (Surface.js): stored around mid grey, multiplied with the colour of the object.
+for name, asset, sat, s in [('ballast', 'gravel_stones', .35, 512), ('concrete', 'concrete_wall_008', .3, 512), ('paint', 'green_metal_rust', .25, 512), ('granite', 'granite_tile_04', .3, 512), ('brick', 'brick_wall_006', .5, 512), ('planks', 'wood_planks', .5, 512), ('metal', 'metal_plate_02', .2, 512), ('bark', 'bark_brown_02', .5, 256)]:
+    save(neutral(ph(asset, 'Diffuse'), (.5, .5, .5), sat).resize((s, s), Image.LANCZOS), name + '_c', 74); save(ph(asset, 'nor_gl').resize((s, s), Image.LANCZOS), name + '_n', 74)
+if len(sys.argv) > 3 and sys.argv[3] == 'surfaces': sys.exit()
+
 # ── Façades ──────────────────────────────────────────────────────────────────────────────────────────────
 S = 2048; N = 8; CW = S // N; R = random.Random(1888)
 class Sheet:

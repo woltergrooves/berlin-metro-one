@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildTrack } from '../state/Track.js';
 
 export const U8_STOPS = [
   ['Wittenau','Wittenau',0x90a9b7],
@@ -56,10 +57,7 @@ function directionSign(root,dir,next,pos,rot=0){
 }
 
 function trackSegment(group,zc,x1,x2,y=-4){
-  const len=x2-x1,c=(x1+x2)/2;
-  box(group,[len,.18,3.6],[c,y-.38,zc-9.1],BLACK);box(group,[len,.11,.12],[c,y-.16,zc-9.78],RAIL);box(group,[len,.11,.12],[c,y-.16,zc-8.42],RAIL);
-  box(group,[len,.18,3.6],[c,y-.38,zc+9.1],BLACK);box(group,[len,.11,.12],[c,y-.16,zc+8.42],RAIL);box(group,[len,.11,.12],[c,y-.16,zc+9.78],RAIL);
-  for(let x=x1+1;x<x2-1;x+=3.1){box(group,[.22,.08,2.12],[x,y-.29,zc-9.1],SLEEPER);box(group,[.22,.08,2.12],[x,y-.29,zc+9.1],SLEEPER)}
+  for(const side of[-1,1]){const g=buildTrack(x2-x1,{width:4.6,third:side,walls:[],step:.75});g.position.set((x1+x2)/2,y-.6,zc+side*9.1);group.add(g)}
 }
 
 function stationGroup(root,station,zc){
@@ -87,7 +85,7 @@ export function addFullU8Visual(root,station){
     box(g,[Math.abs(b-a)-48,4.8,.22],[(a+b)/2,-1.6,zc-12],DARK);box(g,[Math.abs(b-a)-48,4.8,.22],[(a+b)/2,-1.6,zc+12],DARK);
     for(let x=Math.min(a,b)+30;x<Math.max(a,b)-30;x+=18) box(g,[3,.05,.18],[x,.12,zc-11.72],LIGHT);
     // Tunnel dicht (plafond + bodem): vanaf het perroneinde kijk je in een donkere tunnel i.p.v. de lucht.
-    box(g,[Math.abs(b-a)-48,.3,24.2],[(a+b)/2,.6,zc],DARK);box(g,[Math.abs(b-a)-48,.12,24],[(a+b)/2,-4.62,zc],DARK);
+    box(g,[Math.abs(b-a)-48,.3,24.2],[(a+b)/2,.6,zc],DARK);box(g,[Math.abs(b-a)-48,.12,24],[(a+b)/2,-5.1,zc],DARK);for(const w of[-12,12])box(g,[Math.abs(b-a)-48,1.3,.2],[(a+b)/2,-4.5,zc+w],DARK);
     segments[i]=g;
   }
   root.userData.u8FullLine={groups,segments,zc};return root.userData.u8FullLine;

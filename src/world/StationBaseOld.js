@@ -1,11 +1,9 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { mats } from './materials.js';
+import { buildTrack } from '../state/Track.js';
 
 const BOX_CACHE = new Map();
-const SLEEPER_GEOMETRY = new THREE.BoxGeometry(2.25, 0.08, 0.18);
-const SLEEPER_MATERIAL = new THREE.MeshLambertMaterial({ color: 0x453d35 });
-const RAIL_MATERIAL = new THREE.MeshLambertMaterial({ color: 0x8d9397 });
 function geometry(size) {
   const key = size.join('x');
   if (!BOX_CACHE.has(key)) BOX_CACHE.set(key, new THREE.BoxGeometry(...size));
@@ -43,26 +41,11 @@ function stationSign(parent, root, name, x, z, rotationY) {
 }
 
 
-function createSleepers(parent, x, startZ, endZ, step = 2.25) {
-  const count = Math.max(1, Math.floor((endZ - startZ) / step));
-  const sleepers = new THREE.InstancedMesh(SLEEPER_GEOMETRY, SLEEPER_MATERIAL, count);
-  const dummy = new THREE.Object3D();
-  for (let i = 0; i < count; i += 1) {
-    dummy.position.set(x, -0.34, startZ + i * step);
-    dummy.updateMatrix();
-    sleepers.setMatrixAt(i, dummy.matrix);
-  }
-  sleepers.instanceMatrix.needsUpdate = true;
-  parent.add(sleepers);
-}
-
-function createTrack(parent, x, startZ, endZ) {
-  const length = endZ - startZ;
-  const centerZ = (startZ + endZ) / 2;
-  box(parent, [3.6, 0.20, length], [x, -0.43, centerZ], mats.black);
-  box(parent, [0.12, 0.13, length], [x - 0.68, -0.22, centerZ], RAIL_MATERIAL);
-  box(parent, [0.12, 0.13, length], [x + 0.68, -0.22, centerZ], RAIL_MATERIAL);
-  createSleepers(parent, x, startZ + 1, endZ - 1);
+const TRACK_Y = -0.6;                                          // top of the rail (Track.js)
+function createTrack(parent, x, startZ, endZ, tunnel = false) {
+  const g = buildTrack(endZ - startZ, { third: x > 2.55 ? -1 : 1, walls: tunnel ? [-1.97, 1.97] : [], wallTop: 0.2 });
+  g.position.set(x, TRACK_Y, (startZ + endZ) / 2); g.rotation.y = -Math.PI / 2; parent.add(g);
+  let r = parent; while (r && !r.userData.disposables) r = r.parent; r?.userData.disposables.push(g.userData.dispose);
 }
 
 function createTunnelHalf(parent, station, neighbor, side) {
@@ -78,7 +61,7 @@ function createTunnelHalf(parent, station, neighbor, side) {
     box(parent, [0.25, 4.0, length], [x - 2.05, 1.5, centerZ], mats.darkConcrete);
     box(parent, [0.25, 4.0, length], [x + 2.05, 1.5, centerZ], mats.darkConcrete);
     box(parent, [4.4, 0.25, length], [x, 3.9, centerZ], mats.darkConcrete);
-    createTrack(parent, x, startZ, endZ);
+    createTrack(parent, x, startZ, endZ, true);
   }
 
   for (let z = startZ + 7; z < endZ - 4; z += 20) {
@@ -101,7 +84,7 @@ export function createStationChunk(scene, { station, prevStation = null, nextSta
   box(group, [18.0, 0.35, platformLength], [2.75, 4.2, z], mats.darkConcrete);
 
   createTrack(group, CONFIG.train.tracks.ruhleben, z - 34, z + 34);
-  createTrack(group, CONFIG.train.tracks.pankow, z - 34, z + 34);
+  createTrack(group, CONFIG.train.tracks.pankow, z - 34, z + 34);   // one track for the bare station and the station model
 
   for (let localZ = -27; localZ <= 27; localZ += 9) {
     box(group, [0.48, 4.0, 0.48], [2.55, 1.95, z + localZ], mats.darkConcrete);
