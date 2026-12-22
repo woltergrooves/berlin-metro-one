@@ -8,10 +8,9 @@
 - Car, e-scooter, courier, taxi, time trials, sights
 - Alexanderplatz with modelled façades
 - **Step 1:** Street View and Google are gone. Shops, people, jobs and your flat are places in the 3D city instead of menus (this also covers most of step 8)
-- **Step 2, first half:** the underground sleeps while you are outside; speed test in the game (`?speedtest`). The numbers from the iPhone and iPad decide the rest
+- **Step 2:** the underground sleeps while you are outside; speed test in the game (`?speedtest`); sharper picture on the iPad; WebGPU not needed
 
 ## Part 1 — Finish the base
-2. Smooth on iPhone and iPad: a meter in the game, a fixed round, then targeted work (also decides about WebGPU) — meter done, waiting for the round
 3. Things happen in the street, around Mitte: one system that picks events by place, hour and district
 4. Real terrain height and the sunken S-Bahn
 
