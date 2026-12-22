@@ -10,7 +10,7 @@
 //
 //   People.preload(ids?)          start loading (returns a Promise)
 //   People.spawn({ seed, kind })  → Figure or null while the models are still loading
-//   figure.update(dt, { speed, sit, phone, talk, look }) · figure.release()
+//   figure.update(dt, { speed, sit, phone, talk, look, crank }) · figure.release()
 //   BerlinPeople.status()
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
@@ -182,6 +182,8 @@ export class Figure {
     e3(Q.spine_03, leanF + breathe * 1.6 + 0.07 * P + 0.05 * S, -yaw * 1.0, -roll * 0.6);
     e3(Q.neck_01, leanF * 0.6 + 0.10 * P + this.lookPitch * 0.35, this.lookYaw * 0.4 - yaw * 0.3, 0);
     e3(Q.head, this.lookPitch + (K.talk ? Math.sin(t * 5.1) * 0.02 * K.talk : 0), this.lookYaw, Math.sin(t * 0.5 + this.lean) * 0.03 * I);
+    // On a bike (s.crank = angle of the pedals): the feet follow the pedals, the back leans forward, both hands on the bar
+    const bike = s.crank !== undefined, hipAt = ((s.seat ?? 0.9) + 0.085 * this.scale) / this.scale; if (bike) { e3(Q.spine_01, 0.16, 0, 0); e3(Q.spine_02, 0.26 + breathe, 0, 0); e3(Q.spine_03, 0.3 + breathe, 0, 0); }
     // Legs
     let low = -9;
     for (const [side, o] of [['l', 0], ['r', 0.5]]) {
@@ -190,7 +192,8 @@ export class Figure {
       let hip = rad(curve(HIP, ph + o)) * amp * (1 + 0.25 * run) + relax, knee = rad(curve(KNEE, ph + o)) * (0.35 * W + 0.65 * amp) * (1 + 0.45 * run) + relax * 2 + 0.03;
       let ank = rad(curve(FOOT, ph + o)) * amp;
       hip = ease(hip, rad(83), S); knee = ease(knee, rad(86 + 6 * this.lean * out), S);
-      const splay = out * (0.03 * I + 0.09 * S - 0.01 * W), toe = out * (0.14 - 0.06 * W);
+      if (bike) { const a = s.crank + (side === 'l' ? 0 : Math.PI), fz = (0.17 + 0.165 * Math.sin(a)) / this.scale, fy = hipAt - (0.38 + 0.165 * Math.cos(a)) / this.scale, T = this.thigh, C = this.shin, D = Math.min(T + C - 0.004, Math.hypot(fz, fy)); hip = Math.atan2(fz, fy) + Math.acos(Math.min(1, (T * T + D * D - C * C) / (2 * T * D))); knee = Math.PI - Math.acos(Math.max(-1, (T * T + C * C - D * D) / (2 * T * C))); }
+      const splay = bike ? out * 0.02 : out * (0.03 * I + 0.09 * S - 0.01 * W), toe = out * (0.14 - 0.06 * W);
       e3(_q, -hip, toe * 0.5, splay); Q['thigh_' + side].copy(_q).multiply(this.down['t' + side]);
       e3(_q, -hip + knee, toe * 0.7, splay * 0.4); Q['calf_' + side].copy(_q).multiply(this.down['c' + side]);
       const flat = -hip + knee;                                                  // foot: level when planted, follows the curve when walking
@@ -212,6 +215,7 @@ export class Figure {
       if (K.talk > 0.01 && side === (this.lean > 0 ? 'l' : 'r')) { const g = K.talk * (0.6 + 0.4 * Math.sin(t * 0.9)); ua = ease(ua, -0.38 + 0.12 * Math.sin(t * 2.7), g); el = ease(el, 1.25 + 0.25 * Math.sin(t * 3.4), g); }
       if (K.pose > 0.01) {   // hands on an instrument: left = the neck, right = the strings or the bow
         const j = K.pose, L = side === 'l', v = this.pose === 'violin', st = this.stroke = Math.sin(t * (v ? 3.1 : 8.6)); ua = ease(ua, L ? (v ? -0.8 : -0.5) : (v ? -0.92 - st * 0.16 : -0.02), j); el = ease(el, L ? (v ? 1.62 : 1.5) : (v ? 1.35 - st * 0.3 : 1.25 + st * 0.09), j); inn = ease(inn, L ? (v ? 0.25 : -0.12 + Math.sin(t * 0.8) * 0.08) : (v ? 0.42 : 1.0), j); ab = ease(ab, L ? (v ? 0.25 : 0.32) : (v ? 0.5 : 0.28), j); }
+      if (bike) { ua = -0.85; el = 0.35; ab = 0.1; inn = 0.02; }
       const tw = -1.15 * (1 - hold) - 0.1 * hold + 0.75 * S * (1 - hold);              // thumbs forward, palms to the body
       e3(_q, ua, -yaw * 0.8, out * ab); Q['upperarm_' + side].copy(_q).multiply(this.down['u' + side]);
       e3(_q, ua - el, out * -inn, out * ab * 0.5); _q.multiply(_p.setFromAxisAngle(Y, out * tw * 0.45)); Q['lowerarm_' + side].copy(_q).multiply(this.down['f' + side]);

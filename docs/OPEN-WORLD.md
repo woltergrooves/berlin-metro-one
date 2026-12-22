@@ -136,3 +136,16 @@ right), `skin(line, distance, wall => …)`, an entry in `SKINS` (you walk into 
 ## Animals and car radio (22 Dec 2026)
 - `src/city/CityAnimals.js`: flocks, dogs and the fox come from a hash of place and day (same for everybody). `Beast` is any four-legged animal.
 - `src/systems/CarRadio.js`: `STATIONS` are played note by note from the real clock; "My music" keeps files in IndexedDB on the device.
+
+## Ideas from "Ride a bike through New York" (22 Dec 2026)
+
+Ideas only: no code, text, voice or model was taken over. Also read: `mrdoob/slop-newyork` (MIT), for how a city of that size is put together.
+
+- **Bike** — `CityDrive.js` kind `bike`: every bike that stands in the street. Over the handlebar (`bar2`) or from behind (double tap, V); bell = yellow button or B, people in front step aside; space = hop; rolls on without pedalling. €0.50 + €0.10 a minute.
+- **Riders** — `CityRiders.js`: 3 (phone, iPad) or 6 people on bikes in the traffic, near the kerb. `Figure.update({ crank, seat })` in `People.js` puts the feet on the pedals.
+- **Ground from the air** — `tools/city/build_air.py`: TrueDOP 2024 → `air0.webp` (24 m a pixel) and `m/d<i>_<j>.webp` (3.1 m). Used by `CityFly.js` and by the map filter "Aerial photo" (off by default, `berlin-map-photo`).
+- **Flight by itself** — `CityFly.glide`: map → "Fly there"; the very first time you come outside it starts above the roofs (`berlin-first-look`). The stick takes over, the yellow button skips.
+- **Rooms and curtains** behind the windows upstairs (`flat_`), tags on the walls, mended asphalt with tar, cracks and iron covers, gum on the slabs (`worn`, `gum`): `CityMaterials.js`, not on the low setting.
+- **Place names** — `PlaceTitle.js`, lines in `data/placeLines.js`. **Voices** — `Passing.js`, lines in `data/passing.js`.
+- **Check before every push**: `npx eslint` with only `no-undef` and friends. On 22 Dec a comment in the middle of a line switched off the rest of it and the outdoors stood still for an hour and a half. Never put a comment before code on the same line.
+

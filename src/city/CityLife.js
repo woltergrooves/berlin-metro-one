@@ -7,6 +7,7 @@ import { CityGrass } from './CityGrass.js';
 import { CitySignals } from './CitySignals.js';
 import { CityStreetLife } from './CityStreetLife.js';
 import { CityAnimals } from './CityAnimals.js';
+import { CityRiders } from './CityRiders.js';
 import * as THREE from 'three';
 import { Props } from '../state/Props.js';
 import { surface } from '../state/Surface.js';
@@ -27,7 +28,7 @@ const HEIGHT = { 0: 7.6, 1: 4.7, 2: 3.8, 3: 6.6, 4: 9 };
 export class CityLife {
   constructor(group, stream) {
     Object.assign(this, { group, stream }); this.mobile = People.mobile(); this.geos = []; this.mats = []; this.lists = new Map(); this.pools = {}; this.eye = new THREE.Vector3(); this.people = []; this.cars = []; this.t = 0; this.stats = { people: 0, cars: 0, parked: 0, signs: 0, props: 0 }; this.fixed = []; this.taken = new Set();
-    this.shapes(); this.treesNear(); this.lampLight(); this.signSheet(); this.vehicles(); this.signals = new CitySignals(group); this.street2 = new CityStreetLife(group, this); this.animals = new CityAnimals(group, this); stream.on((e, t) => (e === 'add' ? this.prepare(t) : this.forget(t)));
+    this.shapes(); this.treesNear(); this.lampLight(); this.signSheet(); this.vehicles(); this.signals = new CitySignals(group); this.street2 = new CityStreetLife(group, this); this.animals = new CityAnimals(group, this); this.riders = new CityRiders(group, this); stream.on((e, t) => (e === 'add' ? this.prepare(t) : this.forget(t)));
   }
   std(o) { const m = new THREE.MeshStandardMaterial({ roughness: 0.6, ...o }); m.userData.outdoor = true; this.mats.push(m); return m; }
   // ── Own simple shapes ──
@@ -75,7 +76,7 @@ export class CityLife {
     const g = new THREE.CircleGeometry(0.13, 8).scale(1.25, 1, 1), m = this.glow = new THREE.MeshBasicMaterial({ name: 'City_CarLights', toneMapped: false, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }); m.userData.outdoor = true; this.lights = new THREE.InstancedMesh(g, m, 160); this.lights.frustumCulled = false; const F = new THREE.Color('#fff1d2'), R = new THREE.Color('#ff2a18'); for (let i = 0; i < 160; i++) this.lights.setColorAt(i, i % 4 < 2 ? F : R); this.lights.count = 0; this.group.add(this.lights); this.geos.push(g); this.mats.push(m);
   }
   route(c) {   // add the next edge to the path of a car
-    const N = this.network(), [e, i, dir] = c.edge, end = dir > 0 ? e.p.length - 1 : 0; let j = i; const pts = [], half = e.w ? Math.min(e.w, 16) / 2 : 3, off = e.one ? (e.w > 7 ? (c.seed % 2 ? 1.6 : -1.6) : 0) : Math.max(1.35, Math.min(half * 0.5, half - 3.2 > 1.4 ? half - 3.4 : half * 0.5)); c.vmax = [16, 14, 13.5, 13, 11.5, 7.6, 9, 4.5, 10][e.cls] * (0.85 + (c.seed % 7) * 0.04); c.street = e.name;
+    const N = this.network(), [e, i, dir] = c.edge, end = dir > 0 ? e.p.length - 1 : 0; let j = i; const pts = [], half = e.w ? Math.min(e.w, 16) / 2 : 3; let off = e.one ? (e.w > 7 ? (c.seed % 2 ? 1.6 : -1.6) : 0) : Math.max(1.35, Math.min(half * 0.5, half - 3.2 > 1.4 ? half - 3.4 : half * 0.5)); if (c.bike) off = e.one ? half * 0.45 : Math.max(1.2, Math.min(half - 1.3, 6.5)); c.vmax = [16, 14, 13.5, 13, 11.5, 7.6, 9, 4.5, 10][e.cls] * (0.85 + (c.seed % 7) * 0.04); c.street = e.name;
     while (j !== end) {
       const a = e.p[j], b = e.p[j + dir], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; pts.push([a[0] + nx * off, a[1] + nz * off], [b[0] + nx * off, b[1] + nz * off]); j += dir; const J = N.get(e.ids[j]); if (!J || J.length < 2 && j !== end) continue;
       const opt = []; for (const [f, k] of J) { for (const d of [1, -1]) { if (f.one && d < 0) continue; if (d > 0 ? k >= f.p.length - 1 : k <= 0) continue; const q = f.p[k + d], l = Math.hypot(q[0] - b[0], q[1] - b[1]) || 1, dot = ((q[0] - b[0]) * (b[0] - a[0]) + (q[1] - b[1]) * (b[1] - a[1])) / (l * L); if (dot < -0.75) continue; opt.push([f, k, d, (f.cls <= 4 ? 2.4 : 1) * (dot > 0.8 ? 3 : 1)]); } }
@@ -84,10 +85,10 @@ export class CityLife {
     // cut the corners a little: drop points that jump back
     for (const p of pts) { const l = c.path.at(-1); if (!l || Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.8) c.path.push(p); } if (j === end && c.edge && c.edge[0] === e && c.edge[1] === i) c.edge = null;
   }
-  spawnCar(first) {
+  spawnCar(first, bike = false) {
     const x = this.eye.x, z = this.eye.z, C = []; for (const [t] of this.lists) if (t.d < 260) for (const e of t.edges || []) if (e.cls < 9) { const p = e.p[(e.p.length / 2) | 0], d = Math.hypot(p[0] - x, p[1] - z); if (d < 240 && d > (first ? 14 : 95)) C.push([e, [9, 8, 7, 5, 4, 1, 1.3, 0.3, 2][e.cls] * Math.min(120, e.p.length * 12)]); } if (!C.length) return null;
     let w = Math.random() * C.reduce((s, q) => s + q[1], 0), e = C[0][0]; for (const q of C) { w -= q[1]; if (w <= 0) { e = q[0]; break; } } const dir = e.one || Math.random() < 0.5 ? 1 : -1, i = dir > 0 ? (Math.random() * (e.p.length - 1)) | 0 : 1 + ((Math.random() * (e.p.length - 1)) | 0), seed = (Math.random() * 1e6) | 0, n = CARS[seed % 9], taxi = seed % 11 === 0; const c = { n: taxi ? 'car_wagon' : n, col: taxi ? '#d9c79a' : n === 'car_van' && seed % 3 ? '#eeeeea' : PAINT[seed % 14], seed, edge: [e, i, dir], path: [], k: 0, v: 5, vmax: 9, stuck: 0, h: { len: LEN[taxi ? 'car_wagon' : n] } };
-    this.route(c); if (c.path.length < 2) return null; [c.x, c.z] = c.path[0]; c.a = Math.atan2(c.path[1][1] - c.z, c.path[1][0] - c.x); if (this.stream.nav(c.x, c.z) !== 1 || this.cars.some(o => Math.hypot(o.x - c.x, o.z - c.z) < 11)) return null; return c;
+    if (bike) Object.assign(c, { bike, n: seed % 3 ? 'bike' : 'bike_old', h: { len: 1.8 } }); this.route(c); if (c.path.length < 2) return null; [c.x, c.z] = c.path[0]; c.a = Math.atan2(c.path[1][1] - c.z, c.path[1][0] - c.x); if (this.stream.nav(c.x, c.z) !== 1 || this.cars.some(o => Math.hypot(o.x - c.x, o.z - c.z) < 11)) return null; return c;
   }
   drive(dt, busy, fixed) {
     const want = Math.round((this.mobile ? 24 : 34) * (0.3 + 0.7 * busy)); for (let i = 0; i < 2 && this.cars.length < want; i++) { const c = this.spawnCar(this.t < 4); if (c) this.cars.push(c); }
@@ -157,7 +158,7 @@ export class CityLife {
   }
   // ── Every frame ──
   update(dt, eye, minutes, night, fixed = []) { (this.grass ||= new CityGrass(this.group, this.stream, this.stream.low)).update(eye.x, eye.z);
-    this.eye.copy(eye); this.t += dt; if (!this.sig) { this.sig = true; const M = [], E = []; for (const [t, l] of this.lists) { M.push(...(l.xlsa || [])); E.push(...(t.edges || [])); } this.signals.build(M, E); this.at = null; } this.signals.update(dt, eye.x, eye.z); this.street2.update(dt, this.testMinutes ?? minutes, this.riding); this.animals.update(dt, this.testMinutes ?? minutes, this.riding); const busy = this.pedestrians(dt, minutes); this.drive(dt, busy, fixed); this.drawCars(night); const A = this.at;
+    this.eye.copy(eye); this.t += dt; if (!this.sig) { this.sig = true; const M = [], E = []; for (const [t, l] of this.lists) { M.push(...(l.xlsa || [])); E.push(...(t.edges || [])); } this.signals.build(M, E); this.at = null; } this.signals.update(dt, eye.x, eye.z); this.street2.update(dt, this.testMinutes ?? minutes, this.riding); this.animals.update(dt, this.testMinutes ?? minutes, this.riding); const busy = this.pedestrians(dt, minutes); this.drive(dt, busy, this.riders.update(dt, busy, fixed)); this.drawCars(night); const A = this.at;
     if (!A || Math.hypot(eye.x - A[0], eye.z - A[1]) > 3.5 + (this.speed || 0) * 0.5 || this.ready !== Props.status().sets.length) {
       this.at = [eye.x, eye.z]; this.ready = Props.status().sets.length; const B = {}, lamps = []; let total = 0; for (const [t, L] of this.lists) { if (t.d > 175) continue; for (const n in L) { const r = FAR[n] || 62, r2 = r * r; for (const q of L[n]) { const d = (q[0] - eye.x) ** 2 + (q[2] - eye.z) ** 2; if (d < r2) (B[n] ||= []).push([d, q]); if (d < 22500 && /^xarm|xtop|lamp_old/.test(n)) lamps.push([d, q, n]); } } }
       for (const n in B) { this.pool(n).set(B[n].sort((a, b) => a[0] - b[0]).map(q => q[1])); total += Math.min(B[n].length, MAX[n] || 10); } for (const n in this.pools) if (!B[n]) this.pools[n].set([]); this.stats.props = total; this.syncTrees(); this.syncLamps(lamps.sort((a, b) => a[0] - b[0]).map(q => [q[1], q[2]])); this.syncBottles();
@@ -174,6 +175,6 @@ export class CityLife {
   bottlePool() { const g = new THREE.LatheGeometry([[0, 0], [0.033, 0.002], [0.034, 0.15], [0.016, 0.2], [0.013, 0.25], [0, 0.255]].map(p => new THREE.Vector2(...p)), 9), m = this.std({ name: 'City_Bottle', color: '#5a3a16', roughness: 0.12, metalness: 0.1 }), im = new THREE.InstancedMesh(g, m, 20); im.frustumCulled = false; this.group.add(im); this.geos.push(g); const M = new THREE.Matrix4(); return { set: L => { let k = 0; for (const q of L) for (const s of [0, 1]) im.setMatrixAt(k++, M.makeTranslation(q[0] + s * 0.09, q[1], q[2] + s * 0.05)); im.count = k; im.instanceMatrix.needsUpdate = true; } }; }
   bottleAt(x, z) { return (this.pf || []).find(q => Math.hypot(q[1][0] - x, q[1][2] - z) < 1.7) || null; }
   take(b) { this.taken.add(b[2]); this.syncBottles(); return 1 + ((b[2].length * 7) % 2); }
-  sleep() { this.street2.sleep(); this.animals.sleep(); for (const p of this.people) p.w.drop(); this.people = []; this.cars = []; this.t = 0; }
+  sleep() { this.riders.sleep(); this.street2.sleep(); this.animals.sleep(); for (const p of this.people) p.w.drop(); this.people = []; this.cars = []; this.t = 0; }
 }
 void pick; void HEIGHT;

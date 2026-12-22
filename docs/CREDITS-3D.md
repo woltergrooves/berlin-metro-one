@@ -125,3 +125,7 @@ Field recordings from Radio Aporee ::: Maps on the Internet Archive, shortened, 
 | `door-s` | [Door signal, S-Bahn Warschauer Straße](https://archive.org/details/aporee_66496_76901) | Peter Stets |
 | `s-ride` | [1 minute S-Bahn trip](https://archive.org/details/aporee_15074_17578) | Thijs Geritz |
 | `cafe` | [Terrace Café Maibach](https://archive.org/details/aporee_14805_17267) | Thijs Geritz |
+
+## Aerial photo
+
+Digitale farbige TrueOrthophotos 2024 (DOP20RGBI), Geoportal Berlin, Datenlizenz Deutschland – Zero – Version 2.0. Changed: smaller, a little more contrast, land outside Berlin painted in.

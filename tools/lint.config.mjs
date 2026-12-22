@@ -1,0 +1,3 @@
+// node: npx eslint -c tools/lint.config.mjs src   (npm i --no-save eslint@9 globals). Finds names that do not exist; run before every push.
+import globals from 'globals';
+export default [{ files: ['**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'module', globals: { ...globals.browser, ...globals.worker } }, linterOptions: { reportUnusedDisableDirectives: false }, rules: { 'no-undef': 'error', 'no-const-assign': 'error', 'no-dupe-keys': 'error', 'no-dupe-class-members': 'error', 'no-redeclare': 'error', 'no-unreachable': 'error', 'no-use-before-define': 'off', 'no-func-assign': 'error', 'no-import-assign': 'error', 'no-this-before-super': 'error' } }];
