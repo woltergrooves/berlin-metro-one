@@ -10,7 +10,7 @@ import { ORIGIN } from './CityHouses.js';
 import { sharpen } from './CitySharp.js';
 import { H } from './CityHeights.js';
 import { Cuts } from './CityCuts.js';
-import { U, LOOK3D, setArrays, walls, rails, cutMat, groundMat, treesMat, farMat } from './CityMaterials.js';
+import { U, LOOK3D, setArrays, walls, rails, thingMat, cutMat, groundMat, treesMat, farMat } from './CityMaterials.js';
 
 export const T = 500, CELL = 8, NAV = { yard: 0, road: 1, walk: 2, house: 3, water: 4, green: 5, path: 6 };
 const base = new URL('/assets/city/', location.href).href, key = (i, j) => i * 4096 + j, geoOf = (r, scaleless) => {
@@ -36,7 +36,7 @@ export class CityStream {
     this.x = x; this.z = z; const R = this.near, i0 = Math.floor((x - R) / T), i1 = Math.floor((x + R) / T), j0 = Math.floor((z - R) / T), j1 = Math.floor((z + R) / T), want = [];
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const d = this.dist(i, j, x, z); if (d < R) want.push([d, i, j]); }
     want.sort((a, b) => a[0] - b[0]); for (const [d, i, j] of want) { const k = key(i, j); if (this.tiles.has(k) || this.missing.has(k)) continue; if (this.index && !this.index.t.has(`${i}_${j}`)) { this.missing.add(k); continue; } this.load(i, j, d); }
-    for (const [k, t] of this.tiles) { const d = this.dist(t.i, t.j, x, z); t.d = d; if (d > this.keep) { this.drop(k, t); continue; } if (t.chunks) for (const c of t.chunks) { const dc = Math.max(Math.abs(x - c.x) - 125, Math.abs(z - c.z) - 125, 0); if (c.detail) c.detail.visible = dc < 130; if (c.rail) c.rail.visible = dc < 110; if (c.fence) c.fence.visible = dc < 260; } }
+    for (const [k, t] of this.tiles) { const d = this.dist(t.i, t.j, x, z); t.d = d; if (d > this.keep) { this.drop(k, t); continue; } if (t.chunks) for (const c of t.chunks) { const dc = Math.max(Math.abs(x - c.x) - 125, Math.abs(z - c.z) - 125, 0); if (c.detail) c.detail.visible = dc < 130; if (c.rail) c.rail.visible = dc < 110; if (c.fence) c.fence.visible = dc < 260; if (c.things) c.things.visible = dc < 210; } }
     // skyline
     const F = this.far, a0 = Math.floor((x - F) / 1000), a1 = Math.floor((x + F) / 1000), b0 = Math.floor((z - F) / 1000), b1 = Math.floor((z + F) / 1000);
     for (let i = a0; i <= a1; i++) for (let j = b0; j <= b1; j++) { const k = key(i, j), d = Math.hypot(Math.max(i * 1000 - x, 0, x - i * 1000 - 1000), Math.max(j * 1000 - z, 0, z - j * 1000 - 1000)); if (d < F && !this.kms.has(k)) { if (this.index && !this.index.f.has(`k${i}_${j}`)) { this.kms.set(k, { i, j, m: [] }); continue; } const o = { i, j, m: null }; this.kms.set(k, o); this.post({ far: 1, url: `${base}f2/k${i}_${j}.bct` }, r => this.addFar(o, r), 900 + d); } }
@@ -47,7 +47,7 @@ export class CityStream {
     this.finish(); void view;
   }
   dist(i, j, x, z) { return Math.max(i * T - x, x - i * T - T, j * T - z, z - j * T - T, 0); }
-  load(i, j, d) { const t = { i, j, cx: (i + 0.5) * T, cz: (j + 0.5) * T, d, chunks: null, done: false }; this.tiles.set(key(i, j), t); this.stats.tiles = this.tiles.size; this.post({ url: `${base}t2/${i}_${j}`, detail: !this.low, bitmap: true, skip: SKIP, cuts: this.cuts }, r => this.addTile(t, r), d); }
+  load(i, j, d) { const t = { i, j, cx: (i + 0.5) * T, cz: (j + 0.5) * T, d, chunks: null, done: false }; this.tiles.set(key(i, j), t); this.stats.tiles = this.tiles.size; this.post({ url: `${base}t2/${i}_${j}`, detail: !this.low, bitmap: true, skip: SKIP, cuts: this.cuts, places: `${base}p/${i}_${j}.json` }, r => this.addTile(t, r), d); }
   // ── Workers: nearest job first ──
   post(msg, done, prio) { msg.id = ++this.seq; this.jobs.set(msg.id, { msg, done, prio, sent: false }); this.pump(); }
   pump() { for (const w of this.workers) while (w.busy < 1) { let best = null; for (const j of this.jobs.values()) if (!j.sent && (!best || j.prio < best.prio)) best = j; if (!best) return; best.sent = true; w.busy++; w.postMessage(best.msg); } }
@@ -60,7 +60,7 @@ export class CityStream {
   }
   addTile(t, r) {
     const k = key(t.i, t.j); if (this.tiles.get(k) !== t) return; if (!r) { this.tiles.delete(k); this.missing.add(k); return; }
-    this.stats.loads++; this.stats.ms = r.ms?.[1]; Object.assign(t, { nav: r.nav, meta: r.meta, objects: r.objects, trees: r.trees, cars: r.cars, graph: r.graph, doors: r.doors, rails: r.rails, segs: r.segs }); t.chunks = []; this.queue.push([t, r, 0]);
+    this.stats.loads++; this.stats.ms = r.ms?.[1]; Object.assign(t, { nav: r.nav, meta: r.meta, objects: r.objects, trees: r.trees, cars: r.cars, graph: r.graph, doors: r.doors, rails: r.rails, places: r.places, segs: r.segs }); t.chunks = []; this.queue.push([t, r, 0]);
   }
   /** One piece per frame goes to the graphics card. */
   finish(max = 1) {
@@ -73,7 +73,7 @@ export class CityStream {
         const g = new THREE.PlaneGeometry(T, T, 32, 32).rotateX(-Math.PI / 2); this.mesh(t, g, t.matG, 'City_Ground', 500); this.trees(t, r.trees); t.grid = null; const c = r.cut?.mesh; if (c) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(c.q, 4, true)); g.setAttribute('aS', new THREE.BufferAttribute(c.s, 1)); g.setIndex(new THREE.BufferAttribute(c.i, 1)); g.computeBoundingSphere(); this.mesh(t, g, cutMat(), 'City_Cutting', 0); }
       } else {
         const c = r.chunks[n - 1], o = { x: t.cx + ((n - 1) & 1 ? 125 : -125), z: t.cz + ((n - 1) >> 1 ? 125 : -125) };
-        for (const [name, mat] of [['walls', walls()], ['detail', walls()], ['rail', rails()], ['fence', rails()]]) if (c[name]) { const m = this.mesh(t, geoOf(c[name]), mat, 'City_' + name, 0, 1 / 40, c[name].box); m.castShadow = name !== 'fence'; m.receiveShadow = true; o[name] = m; if (name === 'detail' || name === 'rail') m.visible = false; }
+        for (const [name, mat] of [['walls', walls()], ['detail', walls()], ['rail', rails()], ['fence', rails()], ['things', thingMat()], ['tall', thingMat()]]) if (c[name]) { const m = this.mesh(t, geoOf(c[name]), mat, 'City_' + name, 0, 1 / 40, c[name].box); m.castShadow = name !== 'fence'; m.receiveShadow = true; o[name] = m; if (name === 'detail' || name === 'rail') m.visible = false; }
         if (c.street) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c.street.p, 3)); g.setAttribute('aS', new THREE.BufferAttribute(c.street.k, 1)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(c.street.n * 4).fill(127), 4, true)); g.setIndex(new THREE.BufferAttribute(c.street.i, 1)); g.computeBoundingSphere(); o.street = this.mesh(t, g, t.matS, 'City_Street', 501); }
         t.chunks.push(o);
       }

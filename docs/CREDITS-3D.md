@@ -129,3 +129,7 @@ Field recordings from Radio Aporee ::: Maps on the Internet Archive, shortened, 
 ## Aerial photo
 
 Digitale farbige TrueOrthophotos 2024 (DOP20RGBI), Geoportal Berlin, Datenlizenz Deutschland – Zero – Version 2.0. Changed: smaller, a little more contrast, land outside Berlin painted in.
+
+## Places on the ground
+
+Pitches, playgrounds, garden houses, pools, piers, works of art, memorials, markets, building colours: © OpenStreetMap contributors (ODbL), extract by BBBike. Playgrounds and building structure 2024: Geoportal Berlin, Datenlizenz Deutschland – Zero – Version 2.0. All shapes are our own.

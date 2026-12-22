@@ -149,3 +149,10 @@ Ideas only: no code, text, voice or model was taken over. Also read: `mrdoob/slo
 - **Place names** — `PlaceTitle.js`, lines in `data/placeLines.js`. **Voices** — `Passing.js`, lines in `data/passing.js`.
 - **Check before every push**: `npx eslint` with only `no-undef` and friends. On 22 Dec a comment in the middle of a line switched off the rest of it and the outdoors stood still for an hour and a half. Never put a comment before code on the same line.
 
+## What stands on the ground (23 Dec 2026, roadmap 10 and 11)
+
+- **Data** `tools/city/build_places.py` → `public/assets/city/p/<i>_<j>.json`, one per tile: kind of block per 50 m (Berlin's official map of building structure, letters see `BLOCK`), real façade colours of 19,000 houses, pitches with sport and surface, playgrounds and equipment, garden houses, pools, piers, building sites, markets with their hours, works of art, memorials, Stolpersteine. Needs the OSM extract and the WFS layers in one folder (names at the top of the script).
+- **Drawing** `src/city/PlaceMesh.js` in CityWorker: surfaces join the street mesh (kinds 36–51 in `CityMaterials` `K`), things become `City_Things` (visible to 210 m) and `tall` (cranes). `decorate()` adds what fits the block: washing racks and bins in yards, garden furniture, containers, graves, wood piles. Bushes and fruit trees join the trees of the tile. New thing = one function in `MAKE`.
+- **Doing** `src/city/CityPlaces.js`: gates into closed courtyards (found by itself from the front doors), market stalls, swings and slides (`RIDE` = path of your eyes), a ball at hoops and goals, names of works of art (`sign`), reading Stolpersteine.
+- Playgrounds without mapped equipment get a set that fits their size; the garden decoration is invented. Everything else stands where the sources say.
+

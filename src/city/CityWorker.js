@@ -6,6 +6,7 @@ import earcut from '../vendor/earcut.js';
 import { buildArrays } from './CityTextures.js';
 import { SKINS, front } from './MitteHouses.js';
 import { Cuts, DEEP } from './CityCuts.js';
+import { places } from './PlaceMesh.js';
 import { cutTile } from './CutMesh.js';
 import { buildHouses, GONE, SOLID, LOOK, PLAZA, FOUNTAIN, SITE, NOFENCE, OPEN } from './CityHouses.js';
 
@@ -95,11 +96,14 @@ function above(l, cut) {
   const out = []; let cur = []; const add = (x, z) => { if (cut.depth(x, z) < DEEP) { if (cur.length > 2) out.push(cur); cur = []; } else cur.push(x, z); }; add(l[0], l[1]);
   for (let i = 2; i < l.length; i += 2) { const n = Math.max(1, Math.ceil(Math.hypot(l[i] - l[i - 2], l[i + 1] - l[i - 1]) / 6)); for (let k = 1; k <= n; k++) add(l[i - 2] + (l[i] - l[i - 2]) * k / n, l[i - 1] + (l[i + 1] - l[i - 1]) * k / n); } if (cur.length > 2) out.push(cur); return out;
 }
-function build(T, detail, skip = []) {
+/** The surveyed trees plus the bushes and fruit trees of PlaceMesh. */
+function grown(t, G) { const n = t.g.length, m = G.length / 5; if (!m) return t; const v = new Float32Array((n + m) * 2), r = { v, h: new Float32Array(n + m), c: new Float32Array(n + m), g: new Uint8Array(n + m) }; v.set(t.v); r.h.set(t.h); r.c.set(t.c); r.g.set(t.g); for (let i = 0; i < m; i++) { v[(n + i) * 2] = G[i * 5]; v[(n + i) * 2 + 1] = G[i * 5 + 1]; r.h[n + i] = G[i * 5 + 2] * 5; r.c[n + i] = G[i * 5 + 3] * 10; r.g[n + i] = G[i * 5 + 4]; } return r; }
+function build(T, detail, skip = [], D = null) {
   const out = [], W = [0, 1, 2, 3].map(() => new Buf()), DT = [0, 1, 2, 3].map(() => new Buf(1024)), FE = [0, 1, 2, 3].map(() => new Buf(512)), FD = [0, 1, 2, 3].map(() => new Buf(256)), S = [0, 1, 2, 3].map(() => new Flat()), at = (x, z) => (x > 0 ? 1 : 0) + (z > 0 ? 2 : 0);
   const bs0 = T.get('bs'), st2 = new Uint8Array(bs0.length), bs = bs0, bt = T.get('bt'), br = T.get('br'), bh = T.get('bh'), wn = T.get('wn'), wb = T.get('wb'), wy = T.get('wy'), wv = T.get('wv'), wf = T.get('wf'), nc = wn.length;
   for (let b = 0; b < bs.length; b++) if (bs[b] < 3 && bh[b] > 27 * 20) st2[b] = 3; else if (bs[b] === 7 && bh[b] > 12.5 * 20) st2[b] = 2; else if (bs[b] === 5 && bh[b] < 32 * 20) st2[b] = [5, 11, 5, 4, 5][bt[b] % 5]; else st2[b] = bs[b];
-  const tone = {}, col = b => { if (tone[b]) return tone[b]; const P = PAL[st2[b]]; return P.length ? P[bt[b] % P.length] : [215, 210, 200]; }, segs = [], yard = b => { const s = st2[b]; return s <= 2 || s === 11 ? 12 : s; };
+  const tone = {}, TH = [0, 1, 2, 3].map(() => new Buf(2048)), TL = [0, 1, 2, 3].map(() => new Buf(256)), PANEL = [[214, 178, 92], [186, 104, 78], [122, 146, 168], [142, 160, 120], [226, 220, 206], [198, 148, 88], [168, 92, 88], [206, 200, 188]]; for (let i = 0, c = D?.c || []; i < c.length; i += 2) tone[c[i]] = [parseInt(c[i + 1].slice(0, 2), 16), parseInt(c[i + 1].slice(2, 4), 16), parseInt(c[i + 1].slice(4, 6), 16)];   // the real colour of the house, where somebody has noted it (OpenStreetMap)
+  const col = b => { if (tone[b]) return tone[b]; const P = PAL[st2[b]]; return P.length ? P[bt[b] % P.length] : [215, 210, 200]; }, segs = [], yard = b => { const s = st2[b]; return s <= 2 || s === 11 ? 12 : s; };
   // Buildings that are made by hand (CityLandmarks) stay out
   const X0 = (T.m.i + 0.5) * 500, Z0 = (T.m.j + 0.5) * 500, away = new Uint8Array(bs.length), nav = T.get('nav').slice(); const sk0 = skip.filter(q => Math.abs(q[0] - X0) < 320 && Math.abs(q[1] - Z0) < 320);
   if (sk0.length) { for (let c = 0, o = 0; c < nc; c++) { const x = wv[o * 2] + X0, z = wv[o * 2 + 1] + Z0; for (const q of sk0) { let far = 0; for (let i = 0; i <= wn[c]; i++) far = Math.max(far, Math.hypot(wv[(o + i) * 2] + X0 - q[0], wv[(o + i) * 2 + 1] + Z0 - q[1])); if (Math.hypot(x - q[0], z - q[1]) < q[2] * 1.7 && far < q[2] * 1.8) away[wb[c]] = 1; } o += wn[c] + 1; }
@@ -133,7 +137,7 @@ function build(T, detail, skip = []) {
           for (let k = 0; k < bays; k++) for (let r = g0 ? 1 : 0; r < Math.min(rows, 7); r++) { const c = (k + 0.5) * bw, hw = 0.27 * bw, y = y0 + r * sh; slab(c - hw, c + hw, y + 0.115 * sh, y + 0.165 * sh, 0.2, true); if ((g0 ? r : r + 1) < 6) slab(c - hw - 0.08, c + hw + 0.08, y + 0.865 * sh, y + 0.925 * sh, 0.26, false); }
         }
         if (g0 && rows > 2 && (st === 0 || st === 1 || st === 2 || st === 4) && f === 0 || (st === 3 || st === 4) && g0 && rows > 2) {
-          const dark = [44, 46, 48], pan = st === 0 ? null : st === 4 ? [190, 196, 198] : C.map(v => v * 0.95), step = st === 0 ? 3 + (seed % 3) : 1, first = st === 0 ? (seed >> 3) % step : 0, bayOf = k => ((Math.round(u) + bays - 1 - k) % 8 + 8) % 8;   // the window that is painted behind it
+          const dark = [44, 46, 48], pan = st === 0 ? null : st === 4 ? [190, 196, 198] : st === 3 && hash(seed, 21) < 0.62 ? PANEL[(seed * 5) % 8] : C.map(v => v * 0.95), step = st === 0 ? 3 + (seed % 3) : 1, first = st === 0 ? (seed >> 3) % step : 0, bayOf = k => ((Math.round(u) + bays - 1 - k) % 8 + 8) % 8;   // the window that is painted behind it
           for (let k = first; k < bays; k += step) for (let r = st === 0 ? 1 : 1; r < Math.min(rows, st === 0 ? 5 : 12); r++) { if (st === 0 ? hash(seed + k, 3) > 0.62 : st === 1 ? !/[56]/.test(bayOf(k)) : st === 4 ? !/[1256]/.test(bayOf(k)) || hash(seed, 9) > 0.72 : !/[26]/.test(bayOf(k))) continue; const wide = st === 0 ? 0 : 0.0, s0 = (k + 0.06 - wide) * bw, s1 = (k + 0.94 + wide) * bw, y = y0 + r * sh; if (s1 > L + 0.1) continue; bx(s0, s1, y - 0.06, y + 0.1, 1.15, lt); if (pan) bx(s0, s1, y + 0.1, y + 1.0, 1.15, pan, 16, 1.08); else { bx(s0, s1, y + 1.0, y + 1.06, 1.15, dark, 16, 1.1); const G = FD[at((x0 + x1) / 2, (z0 + z1) / 2)], q = (s, d_) => [x0 + tx * s + nx * d_, z0 + tz * s + nz * d_], rl = (a, b_, n3, w) => { const k = G.v(a[0], y + 0.1, a[1], ...n3, 0, 0, 17, seed, 2, 200, ...dark); G.v(b_[0], y + 0.1, b_[1], ...n3, w / BAY, 0, 17, seed, 2, 200, ...dark); G.v(b_[0], y + 1.0, b_[1], ...n3, w / BAY, 1, 17, seed, 2, 200, ...dark); G.v(a[0], y + 1.0, a[1], ...n3, 0, 1, 17, seed, 2, 200, ...dark); G.i.push(k, k + 1, k + 2, k, k + 2, k + 3); }; rl(q(s0, 1.12), q(s1, 1.12), [nx, 0, nz], s1 - s0); rl(q(s0, 0), q(s0, 1.12), [-tx, 0, -tz], 1.12); rl(q(s1, 0), q(s1, 1.12), [tx, 0, tz], 1.12); } }
         }
       }
@@ -170,6 +174,8 @@ function build(T, detail, skip = []) {
   const kn = T.get('kn'), kv = T.get('kv'); o = 0; for (let k = 0; k < kn.length; k++) { const l = kv.subarray(o * 2, (o + kn[k]) * 2); o += kn[k]; const F = S[at(l[0], l[1])]; F.strip(l, 0, 0, 0, 0.1, 32); F.strip(l, 0, 0.16, 0.1, 0.1, 33); }
   // tram rails in the road
   const rk = T.get('rk'), rn = T.get('rn'), rv = T.get('rv'), rails = []; o = 0; for (let k = 0; k < rk.length; k++) { const l = Array.from(rv.subarray(o * 2, (o + rn[k]) * 2)); o += rn[k]; const y = rk[k] >> 2, t = rk[k] & 3; if (t === 3) { for (const s of [-0.72, 0.72]) S[at(l[0], l[1])].strip(l, s - 0.04, s + 0.04, 0.01, 0.01, 34); } else if (y === 0) for (const l1 of cut ? above(l, cut) : [l]) { const F = S[at(l1[0], l1[1])]; F.strip(l1, -1.7, 1.7, 0, 0, 35); for (const s of [-0.72, 0.72]) F.strip(l1, s - 0.05, s + 0.05, 0.02, 0.02, 34); } rails.push([t, y, l]); }
+  // What stands on the ground: pitches, playgrounds, garden houses, building sites … (PlaceMesh.js)
+  let pl = null; if (D) { const fence = (x0, z0, x1, z1, h, C) => { const L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.3) return; segs.push(x0, z0, x1, z1); const n = Math.ceil(L / 12), nx = -(z1 - z0) / L, nz = (x1 - x0) / L, B = FE[at((x0 + x1) / 2, (z0 + z1) / 2)]; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, p = (q, y, u, v) => B.v(x0 + (x1 - x0) * q, y, z0 + (z1 - z0) * q, nx, 0, nz, u, v, 17, 0, 2, 200, ...C), k = p(a, 0, 0, 0); p(b, 0, L / n / BAY, 0); p(b, h, L / n / BAY, 1); p(a, h, 0, 1); B.i.push(k, k + 1, k + 2, k, k + 2, k + 3); } }; try { pl = places(D, { S: (x, z) => S[at(x, z)], B: (x, z) => TH[at(x, z)], tall: (x, z) => TL[at(x, z)], fence, nav, segs, X0, Z0, detail }); } catch (e) { console.error('[City] places', T.m.i, T.m.j, e); } }
   // Fences and garden walls
   const fk = T.get('fk'), fn = T.get('fn'), fv = T.get('fv'); o = 0;
   for (let k = 0; k < fk.length; k++) {
@@ -190,7 +196,7 @@ function build(T, detail, skip = []) {
   if (alex || cut) { sieve('ov', ['ok', 'oy']); sieve('tv', ['th', 'tc', 'tg']); }
   if (cut) for (let k = 0; k < N * N; k++) if (cut.open[k]) nav[k] = 3;   // nobody walks there
   out.push(nav.buffer, ao.buffer); const take = k => { const a = keep[k] || T.get(k), c = new a.constructor(a); out.push(c.buffer); return c; }, sg = new Float32Array(segs); out.push(sg.buffer);
-  const r = { meta: { p: T.m.p, g: T.m.g, gi: T.m.gi, n: T.m.n, pl: T.m.pl, water: T.m.water }, chunks: [0, 1, 2, 3].map(i => ({ walls: W[i].done(out), detail: DT[i].done(out), rail: FD[i].done(out), fence: FE[i].done(out), street: S[i].done(out) })), nav, ao, segs: sg, rails, objects: { k: take('ok'), v: take('ov'), y: take('oy') }, doors: take('dv'), trees: { v: take('tv'), h: take('th'), c: take('tc'), g: take('tg') }, cars: { v: take('cv'), a: take('ca') }, graph: take('gv') };
+  const r = { meta: { p: T.m.p, g: T.m.g, gi: T.m.gi, n: T.m.n, pl: T.m.pl, water: T.m.water }, chunks: [0, 1, 2, 3].map(i => ({ walls: W[i].done(out), detail: DT[i].done(out), rail: FD[i].done(out), fence: FE[i].done(out), things: TH[i].done(out), tall: TL[i].done(out), street: S[i].done(out) })), nav, ao, segs: sg, rails, places: pl && { spots: pl.spots, more: pl.more }, objects: { k: take('ok'), v: take('ov'), y: take('oy') }, doors: take('dv'), trees: grown({ v: take('tv'), h: take('th'), c: take('tc'), g: take('tg') }, pl?.green || []), cars: { v: take('cv'), a: take('ca') }, graph: take('gv') };
   if (cut) { r.cut = { tex: cut.tex, mesh: cut.mesh }; out.push(cut.tex.buffer); if (cut.mesh) out.push(cut.mesh.p.buffer, cut.mesh.q.buffer, cut.mesh.s.buffer, cut.mesh.i.buffer); }
   return [r, out];
 }
@@ -209,9 +215,9 @@ self.onmessage = async ev => {
   if (ev.data.far) { const { id, url } = ev.data; try { const b = await fetch(url).then(r => { if (!r.ok) throw new Error('far ' + r.status); return r.arrayBuffer(); }).then(gunzip), [r, out] = far(new Tile(b), ev.data.far === 2, ev.data.skip); self.postMessage({ id, far: r }, out); } catch (e) { self.postMessage({ id, error: String(e) }); } return; }
   if (ev.data.houses) { try { const out = [], r = buildHouses(earcut, Buf).map(h => ({ name: h.name, ...h.buf.done(out) })); self.postMessage({ id: ev.data.id, houses: r }, out); } catch (e) { self.postMessage({ id: ev.data.id, error: String(e.stack || e) }); } return; }
   if (ev.data.textures) { try { const r = await buildArrays(ev.data.textures, ev.data.size); self.postMessage({ textures: r }, r.map(a => a.data.buffer)); } catch (e) { self.postMessage({ textures: null, error: String(e) }); } return; }
-  const { id, url, detail, bitmap, skip, cuts } = ev.data; const t0 = performance.now();
+  const { id, url, detail, bitmap, skip, cuts, places: pu } = ev.data; const t0 = performance.now();
   try {
-    const [buf, img] = await Promise.all([fetch(url + '.bct').then(r => { if (!r.ok) throw new Error('tile ' + r.status); return r.arrayBuffer(); }).then(gunzip), bitmap && self.createImageBitmap ? fetch(url + '.webp').then(r => r.blob()).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).catch(() => null) : null]);
-    if (cuts) await Cuts.load(cuts); const t1 = performance.now(), [r, out] = build(new Tile(buf), detail, skip); if (img) { r.cover = img; out.push(img); } r.id = id; r.ms = [Math.round(t1 - t0), Math.round(performance.now() - t1)]; self.postMessage(r, out);
+    const [buf, D, img] = await Promise.all([fetch(url + '.bct').then(r => { if (!r.ok) throw new Error('tile ' + r.status); return r.arrayBuffer(); }).then(gunzip), pu ? fetch(pu).then(r => (r.ok ? r.json() : null)).catch(() => null) : null, bitmap && self.createImageBitmap ? fetch(url + '.webp').then(r => r.blob()).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).catch(() => null) : null]);
+    if (cuts) await Cuts.load(cuts); const t1 = performance.now(), [r, out] = build(new Tile(buf), detail, skip, D); if (img) { r.cover = img; out.push(img); } r.id = id; r.ms = [Math.round(t1 - t0), Math.round(performance.now() - t1)]; self.postMessage(r, out);
   } catch (e) { self.postMessage({ id, error: String(e.stack || e) }); }
 };

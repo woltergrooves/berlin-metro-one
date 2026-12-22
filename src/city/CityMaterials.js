@@ -97,7 +97,10 @@ const K = []; const k = (i, l, t, r, g, b, ro = 0.93) => { K[i] = [l, t, r, g, b
 k(0, 0, 3.2, 2.05, 2, 1.93, .88); k(1, 1, 3, .9, .89, .87); k(2, 2, 1.9, 1.12, 1.1, 1.07, .8); k(3, 3, 1.6, 1.05, 1.02, .99); k(4, 0, 3.2, 1.8, 1.76, 1.7); k(5, 1, 3, .82, .81, .79); k(6, 2, 1.9, 1.02, 1, .97, .85); k(7, 3, 1.6, 1.02, .95, .9);
 k(10, 4, 1.05, 1, .99, .96); k(11, 5, 1.25, .92, .91, .88); k(12, 3, 1.6, 1.02, .98, .94); k(13, 2, 1.35, .9, .88, .85); k(14, 6, 2.0, .84, .79, .71); k(15, 0, 3, 1.5, 1.48, 1.46); k(16, 3, 1.3, 1.25, .82, .74); k(17, 3, 1.6, .95, .93, .9); k(18, 7, 2.2, .95, 1, .9); k(19, 6, 1.8, .62, .6, .56);
 k(30, 0, 9, .1, .14, .13, .07); k(31, 1, 3, 1.75, 1.75, 1.7, .7); k(32, 1, 1.1, .74, .73, .71, .8); k(33, 1, 1.1, 1.12, 1.1, 1.06, .8); k(34, 1, 9, .95, .93, .9, .28); k(35, 6, 1.5, .5, .45, .4);
-const arr = (n, f) => `const ${n[0]} ${n[1]}[36] = ${n[0]}[36](${Array.from({ length: 36 }, (_, i) => f(K[i] || K[0])).join(',')});\n`, F = v => Number(v).toFixed(3);
+// Surfaces of PlaceMesh (SURF): here r, g, b is the colour itself, the picture only gives the grain.
+k(36, 8, 1.1, .56, .45, .30, .97); k(37, 7, 1.7, .082, .155, .042, .95); k(38, 7, .9, .05, .15, .055, .9); k(39, 8, 1.4, .42, .15, .08, .95); k(40, 1, .8, .36, .10, .07, .85); k(41, 1, .8, .07, .16, .31, .85); k(42, 1, 1.6, .16, .16, .165, .9); k(43, 8, .7, .42, .39, .34, .95);
+k(44, 1, 3, .05, .28, .34, .06); k(45, 1, 1.2, .33, .24, .16, .8); k(46, 8, .6, .15, .095, .055, .97); k(47, 8, 1.9, .23, .17, .11, .97); k(48, 1, 1, .7, .7, .68, .8); k(49, 1, .4, .55, .37, .11, .28); k(50, 1, 1, .035, .035, .035, .8); k(51, 1, .5, .29, .085, .065, .9);
+const arr = (n, f) => `const ${n[0]} ${n[1]}[${K.length}] = ${n[0]}[${K.length}](${Array.from({ length: K.length }, (_, i) => f(K[i] || K[0])).join(',')});\n`, F = v => Number(v).toFixed(3);
 const GCOMMON = 'precision highp sampler2DArray; uniform sampler2DArray gndC, gndN; uniform sampler2D aoT; varying vec3 vWp; varying vec2 vQ; vec3 gN; float gR;\n' + HASH;
 // Berlin asphalt: mended squares with a tar edge, cracks, tar snakes, iron covers; chewing gum on the slabs. Fixed to the tile (vQ), up to 40 m away.
 const WORN = `float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1., 0.)), f.x), mix(h1(i + vec2(0., 1.)), h1(i + 1.), f.x), f.y); }
@@ -105,12 +108,18 @@ vec3 worn(vec3 c, vec2 p, float aa, float fd, inout float ro) {
   vec2 ce = floor(p / 9.), lo = (fract(p / 9.) - .5) * 9.; float r = h1(ce + .5), fade = smoothstep(75., 45., fd);
   if (r < .4) { float an = h1(ce + 7.) * 3.1416; lo += (vec2(h1(ce + 1.), h1(ce + 2.)) - .5) * 3.; lo = mat2(cos(an), sin(an), -sin(an), cos(an)) * lo; vec2 e = abs(lo) - vec2(.5 + 2.1 * h1(ce + 3.), .35 + .7 * h1(ce + 4.)); float ed = max(e.x, e.y); c *= mix(1., r < .24 ? .7 : 1.18, (1. - smoothstep(-aa, aa, ed)) * fade); c = mix(c, vec3(.022), (1. - smoothstep(.018, .026 + aa, abs(ed))) * clamp(.05 / aa, 0., 1.) * .7 * fade); }
   if (fd < 34.) { float n = vn(p * .55) * .65 + vn(p * 1.9 + 5.) * .35, near = smoothstep(34., 18., fd); c *= 1. - .6 * near * (1. - smoothstep(.003, .009 + aa * .5, abs(n - .5))) * clamp(.03 / aa, 0., 1.) * smoothstep(.5, .6, vn(p * .07 + 9.));
-    float tar = near * (1. - smoothstep(.016, .02 + aa * .6, abs(vn(p * .4 + 60.) * .7 + vn(p * 1.3 + 20.) * .3 - .5))) * smoothstep(.56, .62, vn(p * .06 + 40.)); c = mix(c, vec3(.02), tar * .8); ro = mix(ro, .42, tar);
+    float tar = near * (1. - smoothstep(.004, .007 + aa * .5, abs(vn(p * .4 + 60.) * .7 + vn(p * 1.3 + 20.) * .3 - .5))) * smoothstep(.6, .66, vn(p * .06 + 40.)); c = mix(c, vec3(.03), tar * .6); ro = mix(ro, .42, tar);
     ce = floor(p / 15.); if (h1(ce + 31.) < .42) { lo = (fract(p / 15.) - .5) * 15. + (vec2(h1(ce + 32.), h1(ce + 33.)) - .5) * 8.; float l = length(lo), k = 1. - smoothstep(.33, .335 + aa, l); if (l < .5) { float w = step(.5, fract(lo.x / .07)) * step(.5, fract(lo.y / .07)), rim = smoothstep(.27, .275 + aa, l) * (1. - smoothstep(.295, .3 + aa, l)); vec3 iron = vec3(.105, .1, .095) * mix(.75 + .7 * w, 1., clamp(aa * 40., 0., 1.)) * (1. - .65 * rim); c = mix(c * (1. - .35 * (1. - smoothstep(.36, .46, l))), iron, k); ro = mix(ro, .46, k); } } }
   return c;
 }
 vec3 gum(vec3 c, vec2 p, float aa, float fd) { vec2 ce = floor(p / .42); float r = h1(ce + 3.); if (r < .17) { float l = length((fract(p / .42) - .5) * .42 + (vec2(h1(ce + 5.), h1(ce + 6.)) - .5) * .26), R = .01 + .018 * h1(ce + 8.); c *= mix(1., r < .1 ? .72 : 1.18, (1. - smoothstep(R, R + .004 + aa, l)) * clamp(R / aa, 0., 1.) * smoothstep(12., 6., fd)); } return c; }
 `;
+/** Everything PlaceMesh.js builds: plain colours with a little wear. */
+export function thingMat() {
+  if (mats.thing) return mats.thing; const m = std('City_Things', { roughness: 0.78, envMapIntensity: 0.8 });
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { gndC: U.gndC }); s.vertexShader = 'attribute vec3 aT; varying vec3 vT, vWp, vWn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvT = pow(aT, vec3(2.2)); vWn = normal; vWp = (modelMatrix * vec4(position, 1.)).xyz;'); s.fragmentShader = 'precision highp sampler2DArray; uniform sampler2DArray gndC; varying vec3 vT, vWp, vWn;\n' + s.fragmentShader.replace('#include <color_fragment>', '{ vec3 a = abs(vWn); vec2 q = a.y > .6 ? vWp.xz : a.x > a.z ? vWp.zy : vWp.xy; float g = texture(gndC, vec3(mod(q, 480.) * .9, 1.)).g / .49; diffuseColor.rgb = vT * mix(1., g, .35) * mix(.8, 1., smoothstep(0., .5, vWp.y - floor(vWp.y / 1000.) * 1000.)); }'); };
+  m.customProgramCacheKey = () => 'city-things'; return (mats.thing = m);
+}
 /** Railway cutting (CutMesh.js): ballast between the tracks, grass and earth on the slopes, concrete at the edge of a bridge. */
 export function cutMat() {
   if (mats.cut) return mats.cut; const m = std('City_Cutting', { roughness: 0.95 });
@@ -141,6 +150,12 @@ export function groundMat(cover, ao, street, cut = null) {   // one per tile: th
           float big = texture(gndC, vec3(q * .021, 1.)).g / .49, mid = texture(gndC, vec3(q.yx * .083 + .3, 8.)).g / .36; c.rgb *= mix(1., big * mix(1., mid, .5), kind < 9.5 ? .55 : .42);
           if (kind > 30.5 && kind < 31.5) c.rgb = mix(vec3(.13), vec3(.46), smoothstep(.45, .8, mid));   // worn paint
           diffuseColor.rgb = c.rgb * vC.rgb; gN = vec3(n.x, n.z, -n.y); gR = vL.z;
+          if (kind > 35.5) {   // pitches, sand, water, wood (PlaceMesh.js)
+            float gr = dot(texture(gndC, vec3(p, vL.x)).rgb, vec3(.3, .55, .15)) / (vL.x > 7.5 ? .36 : vL.x > 6.5 ? .29 : .49), am = kind > 47.5 && kind < 48.5 ? .25 : .8; diffuseColor.rgb = vC.rgb * mix(1., gr, am) * mix(1., mid, .25);
+            if (kind < 37.5 && kind > 36.5) diffuseColor.rgb *= mix(.88, 1.14, smoothstep(.46, .54, abs(fract(q.x / 11.) - .5) * 2.));
+            if (kind > 44.5 && kind < 45.5) { float b = (q.x * .8 + q.y * .6) / .15, w = fwidth(b); diffuseColor.rgb *= (.8 + .4 * h1(vec2(floor(b), 2.))) * mix(1., .35, (1. - smoothstep(.04, .04 + w, abs(fract(b) - .5) * 2. - .9 + .04)) < .5 ? 1. - clamp(w, 0., 1.) : 0.); }
+            if (kind > 43.5 && kind < 44.5) { vec2 r = (textureLod(gndN, vec3(q * .4 + time * .05, 6.), 1.).xy + textureLod(gndN, vec3(q.yx * .27 - time * .04, 6.), 1.).xy - 1.) * .35; gN = normalize(vec3(r.x, 1., r.y)); diffuseColor.rgb *= .85 + .5 * smoothstep(.02, .2, length(r)); }
+          }
 #ifdef DEEP
           { float fd = length(vWp - eye), aa = max(fwidth(vQ.x), fwidth(vQ.y)) + .0015; if (vL.x < .5 && kind < 9.5 && fd < 75.) diffuseColor.rgb = worn(diffuseColor.rgb, vQ, aa, fd, gR); else if (kind > 9.5 && kind < 13.5 && fd < 12.) diffuseColor.rgb = gum(diffuseColor.rgb, vQ, aa, fd); }
 #endif
