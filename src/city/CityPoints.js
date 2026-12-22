@@ -37,9 +37,17 @@ export class CityPoints {
     const S = this.city.stream, ok = (x, z) => { const n = S.nav(x, z); return (n === 2 || n === 6) && S.free(x, z, 0.7); }, clash = (x, z) => { for (const o of this.live.values()) if (Math.hypot(o.x - x, o.z - z) < 2.3) return true; for (const q of this.city.stations.live.keys()) if (Math.hypot(q.x - x, q.z - z) < 3.6 && q !== e) return true; const c = Math.cos(e.dir), s = Math.sin(e.dir), dx = x - e.x, dz = z - e.z, a = dx * c + dz * s, b = -dx * s + dz * c; return a > -3 && a < 8 && Math.abs(b) < e.w / 2 + 1.2; };
     for (let r = r0; r < r0 + 22; r += 1) for (let k = 0; k < 24; k++) { const a = e.dir + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.262, x = e.x + Math.cos(a) * r, z = e.z + Math.sin(a) * r; if (ok(x, z) && !clash(x, z)) return [x, z, Math.atan2(e.x - x, e.z - z)]; } return null;
   }
+  /** A bare piece of wall about 30 m from the entrance, no shop in front: [x, z, yaw] flat against the façade. */
   frontDoor(e) {
-    const S = this.city.stream; let b = null, bd = 1e9; for (const [t] of this.city.life.lists) for (let i = 0; i < t.doors.length; i += 2) { const x = t.doors[i] + t.cx, z = t.doors[i + 1] + t.cz, d = Math.abs(Math.hypot(x - e.x, z - e.z) - 30); if (d > bd || d > 60) continue;   // not found near the station: its tiles are still coming
-      for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, ok = q => { const n = S.nav(x + Math.sin(a) * q, z + Math.cos(a) * q); return n === 2 || n === 6; }; if (ok(1) && ok(1.7) && S.nav(x - Math.sin(a), z - Math.cos(a)) === 3) { b = [x, z, a]; bd = d; break; } } } return b;
+    const S = this.city.stream, side = n => n === 2 || n === 6, shops = this.city.life.lists.keys ? [...this.city.life.lists.keys()].flatMap(t => t.pois || []) : [], hit = (x, z, ox, oz) => { for (let d = 0; d < 3.4; d += 0.06) if (!S.free(x - ox * d, z - oz * d, 0.1)) return d; return 9; };
+    for (const r of [30, 27, 33, 24, 36, 21, 40, 44, 48, 53, 58, 64]) for (let k = 0; k < 40; k++) {
+      const q = k / 40 * Math.PI * 2, x = e.x + Math.sin(q) * r, z = e.z + Math.cos(q) * r; if (!side(S.nav(x, z)) || shops.some(p => Math.hypot(p.x - x, p.z - z) < 4.5)) continue;
+      for (let i = 0; i < 16; i++) {
+        const a = i / 8 * Math.PI, ox = Math.sin(a), oz = Math.cos(a), tx = oz, tz = -ox; if (S.nav(x - ox * 3.6, z - oz * 3.6) !== 3 || !side(S.nav(x + ox * 1.2, z + oz * 1.2))) continue;
+        const m = hit(x, z, ox, oz), p = hit(x + tx * 1.1, z + tz * 1.1, ox, oz), n = hit(x - tx * 1.1, z - tz * 1.1, ox, oz); if (m > 3 || p > 3.4 || n > 3.4 || Math.abs(p - n) > 0.9 || Math.abs((p + n) / 2 - m) > 0.12) continue;
+        const nx = ox * 2.2 - tx * (n - p), nz = oz * 2.2 - tz * (n - p); return [x - ox * m, z - oz * m, Math.atan2(nx, nz)];
+      }
+    } return null;
   }
   add(d) {
     let at = d.x !== undefined ? [d.x, d.z, 0] : null; if (d.door && !this.city.stream.loaded(d.e.x, d.e.z, 95)) return; if (at && !d.bare) at = [...this.city.stream.freeNear(at[0], at[1]), 0]; if (!at) at = d.door ? this.frontDoor(d.e) : this.find(d.e, d.r); if (!at) return; const [x, z, yaw] = at, g = new THREE.Group(), o = { d, g, x, z, yaw };
