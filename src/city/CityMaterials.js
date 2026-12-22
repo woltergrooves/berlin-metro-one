@@ -23,12 +23,13 @@ function wallsMat(holes) {
       .replace('#include <color_fragment>', holes ? `
         { vec2 q = vec2(vU.x * 3., vU.y); float w = fwidth(q.x) * 1.2, bar = abs(fract(q.x / .13) - .5) * .13; float a = vL.x > 17.5 ? step(.86, q.y) + step(abs(q.y - .45), .06) + step(abs(fract(q.x / 1.6) - .5) * 1.6, .035) : 1. - smoothstep(.009, .009 + w, bar); a += step(.955, q.y) + step(q.y, .05); a = max(a, smoothstep(.10, .22, w) * .42);
           if (a < .4) discard; diffuseColor.rgb = vT; fN = vec4(.5, .5, .45, 0.); lit = 0.; }` : `
-        { float L = vL.x; vec2 uv = vU / 8., dx = dFdx(uv), dy = dFdy(uv); if (L < 13. && L != 10.) { float r = floor(vU.y); uv.y = ((r < 1. ? r : 1. + mod(r - 1., 7.)) + vU.y - r) / 8.; } if (L > 18.5) { uv = vU * 1.7 / 8.; L = 16.; }
+        { float L = vL.x; vec2 uv = vU / 8., dx = dFdx(uv), dy = dFdy(uv); bool near = L > 19.5; if (near) L -= 3.; if (L < 13. && L != 10.) { float r = floor(vU.y); uv.y = ((r < 1. ? r : 1. + mod(r - 1., 7.)) + vU.y - r) / 8.; } if (!near && L > 18.5) { uv = vU * 1.7 / 8.; L = 16.; }
           uv.y = 1. - uv.y; vec4 c = textureGrad(facC, vec3(uv, L), dx, dy); fN = textureGrad(facN, vec3(uv, L), dx, dy); vec3 t = vT;
           float roof = step(13.5, L) * step(L, 15.5); c.rgb *= mix(vec3(1.), t * mix(1.5, 1.6, roof), roof > .5 ? 1. : c.a);
           float st = mod(vL.z, 2.); float sh = mix(st > .5 ? .8 : .6, 1., smoothstep(0., st > .5 ? .34 : .8, vG)); c.rgb *= roof > .5 ? 1. : sh; diffuseColor.rgb = c.rgb;
           // one light per window, by house and by hour
-          vec2 cell = vec2(floor(vU.x) + vL.y * 7., floor(vU.y)); float r1 = h1(cell + .5), r2 = h1(cell.yx + 9.1 + vL.y); bool shop = vU.y < 1. && st > .5 && vL.z > 3.5; lit = (shop ? step(.25, r1) * 1.25 : step(1. - night * .42, r1) * (.55 + .5 * r2)) * fN.w * night; litC = mix(vec3(1., .66, .32), vec3(1., .86, .66), r2); if (r2 > .93) litC = vec3(.55, .7, 1.); }`)
+          vec2 cell = vec2(floor(vU.x) + vL.y * 7., floor(vU.y)); float r1 = h1(cell + .5), r2 = h1(cell.yx + 9.1 + vL.y); bool shop = vU.y < 1. && st > .5 && vL.z > 3.5; lit = (shop ? step(.25, r1) * 1.25 : step(1. - night * .42, r1) * (.55 + .5 * r2)) * fN.w * night; litC = mix(vec3(1., .66, .32), vec3(1., .86, .66), r2); if (r2 > .93) litC = vec3(.55, .7, 1.);
+          if (near) { bool sh2 = L < 17.5 && fract(vU.y / 8.) * 8. > 2. && fract(vU.y / 8.) * 8. < 3.; if (sh2) { lit = fN.w * night * (.75 + .35 * r2); litC = vec3(1., .84, .62); } litC *= .16 + 1.5 * dot(c.rgb, vec3(.3, .5, .2)); } if (vL.z > 7.5) { lit = night * 1.5; litC = vec3(1., .9, .72); } }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(fN.z, .04, 1.);')
       .replace('#include <normal_fragment_maps>', holes ? '' : `{ vec3 N = normalize(vWn), T = abs(N.y) > .985 ? vec3(1., 0., 0.) : normalize(abs(N.y) < .02 ? vec3(N.z, 0., -N.x) : vec3(-N.z, 0., N.x)), B = abs(N.y) < .02 ? vec3(0., 1., 0.) : cross(N, T) * (N.y > .985 ? 1. : 1.); vec2 n = (fN.xy * 2. - 1.) * clamp(1.25 - length(vViewPosition) / 130., 0., 1.) * smoothstep(.12, .3, fN.z); normal = normalize((viewMatrix * vec4(normalize(N + T * n.x + B * n.y), 0.)).xyz); }`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += litC * lit * 1.35;')
@@ -71,7 +72,7 @@ export function groundMat(cover, ao, street) {   // one per tile: the pictures d
         n = n * 2. - 1.; gN = vec3(n.x, n.z, -n.y); gR = .95; diffuseColor.rgb = c.rgb * mix(1., a0, .3);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gR;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(normalize(mix(vec3(0., 1., 0.), gN, gR < .1 ? 1. : clamp(1. - length(vViewPosition) / 55., 0., 1.) * .8)), 0.)).xyz);')
-      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= ' + (street ? 'a0.r' : 'a0') + '; if (gR > .1) { reflectedLight.indirectSpecular *= .25; vec3 iD = reflectedLight.indirectDiffuse; reflectedLight.indirectDiffuse = mix(iD, vec3(dot(iD, vec3(.3, .5, .2))) * vec3(1.03, 1., .96), .6) * 1.45; }');
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= ' + (street ? 'a0.r' : 'a0') + '; if (gR > .1) { reflectedLight.indirectSpecular *= .25; vec3 iD = reflectedLight.indirectDiffuse; reflectedLight.indirectDiffuse = mix(iD, vec3(dot(iD, vec3(.3, .5, .2))) * vec3(1.03, 1., .96), .6) * 2.2; }');
   };
   m.customProgramCacheKey = () => 'city-ground' + street; return m;
 }

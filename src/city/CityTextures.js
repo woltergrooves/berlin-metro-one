@@ -1,6 +1,6 @@
 // Berlin Life — CityTextures (Dec 2026): puts the façade sheets and ground photos into texture arrays (one material for the whole city).
-// Runs in the worker where OffscreenCanvas exists, else on the main thread. Files: tools/city/build_facades.py, build_ground_trees.py.
-export const FACADES = 17, GROUNDS = 9;
+// Runs in the worker where OffscreenCanvas exists, else on the main thread. Files: tools/city/build_facades.py, build_facades_near.py (17–20), build_ground_trees.py.
+export const FACADES = 21, GROUNDS = 9;
 const make = n => (typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(n, n) : Object.assign(document.createElement('canvas'), { width: n, height: n }));
 async function image(url) { const b = await fetch(url).then(r => { if (!r.ok) throw new Error('texture ' + url); return r.blob(); }); return createImageBitmap(b); }
 function pixels(img, n, sx = 0, sy = 0, sw = img.width, sh = img.height) { const c = pixels[n] ||= make(n), g = pixels['g' + n] ||= c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, sx, sy, sw, sh, 0, 0, n, n); return g.getImageData(0, 0, n, n).data; }

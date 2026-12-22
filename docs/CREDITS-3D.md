@@ -87,6 +87,8 @@ Geoportal Berlin, 3D-Gebäudemodelle LoD2 (as of March 2026) and TrueDOP 2026 (r
 | Streets outside the survey, shops, entrances, rail, tram and bus lines, water, parks | © OpenStreetMap contributors | ODbL 1.0 |
 | Ground: `asphalt_04`, `concrete_pavement`, `cobblestone_square`, `pavement_04`, `large_square_pattern_01`, `floor_pattern_02`, `gravel_floor_02`, `leafy_grass`, `park_dirt` | Poly Haven | CC0 |
 | Façades: drawn by `build_facades.py` with `white_plaster_02`, `concrete_wall_008`, `brick_wall_006`, `gravel_stones` | Poly Haven | CC0 |
+| Houses around Alexanderplatz (`src/city/CityHouses.js`): outlines and heights | Geoportal Berlin, LoD2 and TrueDOP 2026 | dl-de/zero-2-0 |
+| The same houses: storeys, window rhythm and colours looked up in one panorama of the square (2016, by n8aktiver) and two photos (2024, by 20Jakob09) on Panoramax; no picture is in the game | Panoramax | CC BY-SA 4.0 |
 | Skies: `kloofendal_48d_partly_cloudy_puresky`, `belfast_sunset_puresky` | Poly Haven | CC0 |
 
 The tiles are a database derived from OpenStreetMap and are therefore available under the ODbL as well (branch `city-tiles`).

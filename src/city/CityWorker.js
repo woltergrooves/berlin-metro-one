@@ -4,6 +4,7 @@
 // Coordinates: x east, z south, y up, metres, relative to the middle of the tile. Façade UV: u in bays (3 m), v in storeys.
 import earcut from '../vendor/earcut.js';
 import { buildArrays } from './CityTextures.js';
+import { buildHouses, GONE, SOLID, LOOK, PLAZA, FOUNTAIN, SITE, NOFENCE, OPEN } from './CityHouses.js';
 
 const BAY = 3, LEVEL = 3.4;
 async function gunzip(buf) {
@@ -67,15 +68,28 @@ const PAL = [
   ['#e8d8cc', '#d8c8bc', '#f0e4d8'], ['#c8c4ba', '#b4b0a8', '#d4cec0', '#a8a49a'], ['#ecdcd0', '#dcccc0'], ['#e8dec8', '#dccfb4', '#d0c8b4'], [], [], [], [],
 ].map(l => l.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]));
 
+const inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > z !== p[j][1] > z && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
+const boxed = P => P.map(p => ({ p, b: [Math.min(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[0])), Math.max(...p.map(q => q[1]))] })), GO = boxed(GONE), SO = boxed(SOLID), PL = boxed(PLAZA), NF = boxed(NOFENCE), OP = boxed(OPEN), hits = (L, x, z) => L.some(({ p, b }) => x > b[0] && x < b[2] && z > b[1] && z < b[3] && inside(p, x, z));
+/** Houses of CityHouses: which survey blocks go, what gets another look, what the ground is. */
+function modelled(X0, Z0, wn, wb, wv, away, nav, st2, tone, segs) {
+  const near = q => q.b[0] < X0 + 330 && q.b[2] > X0 - 330 && q.b[1] < Z0 + 330 && q.b[3] > Z0 - 330; if (!GO.some(near) && !LOOK.some(l => Math.hypot(l[0] - X0, l[1] - Z0) < 420)) return false;
+  const n = away.length, sx = new Float64Array(n), sz = new Float64Array(n), sn = new Uint32Array(n); for (let c = 0, o = 0; c < wn.length; c++) { for (let i = 0; i <= wn[c]; i++, o++) { sx[wb[c]] += wv[o * 2]; sz[wb[c]] += wv[o * 2 + 1]; sn[wb[c]]++; } }
+  for (let b = 0; b < n; b++) { if (!sn[b]) continue; const x = sx[b] / sn[b] + X0, z = sz[b] / sn[b] + Z0; if (hits(GO, x, z)) { away[b] = 1; continue; } const l = LOOK.find(q => q[3] >= 0 && Math.hypot(q[0] - x, q[1] - z) < q[2]); if (l) { st2[b] = l[3]; tone[b] = l[4]; } }
+  const each = (L, f) => { for (const q of L) if (near(q)) for (let i = Math.max(0, Math.floor(q.b[1] - Z0 + 250)); i < Math.min(500, q.b[3] - Z0 + 250); i++) for (let j = Math.max(0, Math.floor(q.b[0] - X0 + 250)); j < Math.min(500, q.b[2] - X0 + 250); j++) if (inside(q.p, j + 0.5 + X0 - 250, i + 0.5 + Z0 - 250)) f(i * 500 + j); };
+  each(OP, k => { nav[k] = 2; }); each(PL, k => { if (nav[k] !== 1) nav[k] = 2; }); each(SO, k => { nav[k] = 3; });
+  for (const q of SO) if (near(q)) q.p.forEach((a, i) => { const b = q.p[(i + 1) % q.p.length]; segs.push(a[0] - X0, a[1] - Z0, b[0] - X0, b[1] - Z0); }); for (let i = 0; i < SITE.length - 1; i++) segs.push(SITE[i][0] - X0, SITE[i][1] - Z0, SITE[i + 1][0] - X0, SITE[i + 1][1] - Z0); const [fx, fz, fr] = FOUNTAIN; if (Math.abs(fx - X0) < 270 && Math.abs(fz - Z0) < 270) for (let i = 0; i < 20; i++) { const p = k => [fx - X0 + Math.cos(k / 10 * Math.PI) * (fr - 2.4), fz - Z0 + Math.sin(k / 10 * Math.PI) * (fr - 2.4)]; segs.push(...p(i), ...p(i + 1)); }
+  return true;
+}
 function build(T, detail, skip = []) {
   const out = [], W = [0, 1, 2, 3].map(() => new Buf()), DT = [0, 1, 2, 3].map(() => new Buf(1024)), FE = [0, 1, 2, 3].map(() => new Buf(512)), FD = [0, 1, 2, 3].map(() => new Buf(256)), S = [0, 1, 2, 3].map(() => new Flat()), at = (x, z) => (x > 0 ? 1 : 0) + (z > 0 ? 2 : 0);
   const bs0 = T.get('bs'), st2 = new Uint8Array(bs0.length), bs = bs0, bt = T.get('bt'), br = T.get('br'), bh = T.get('bh'), wn = T.get('wn'), wb = T.get('wb'), wy = T.get('wy'), wv = T.get('wv'), wf = T.get('wf'), nc = wn.length;
   for (let b = 0; b < bs.length; b++) if (bs[b] < 3 && bh[b] > 27 * 20) st2[b] = 3; else if (bs[b] === 7 && bh[b] > 12.5 * 20) st2[b] = 2; else if (bs[b] === 5 && bh[b] < 32 * 20) st2[b] = [5, 11, 5, 4, 5][bt[b] % 5]; else st2[b] = bs[b];
-  const col = b => { const P = PAL[st2[b]]; return P.length ? P[bt[b] % P.length] : [215, 210, 200]; }, segs = [], yard = b => { const s = st2[b]; return s <= 2 || s === 11 ? 12 : s; };
+  const tone = {}, col = b => { if (tone[b]) return tone[b]; const P = PAL[st2[b]]; return P.length ? P[bt[b] % P.length] : [215, 210, 200]; }, segs = [], yard = b => { const s = st2[b]; return s <= 2 || s === 11 ? 12 : s; };
   // Buildings that are made by hand (CityLandmarks) stay out
   const X0 = (T.m.i + 0.5) * 500, Z0 = (T.m.j + 0.5) * 500, away = new Uint8Array(bs.length), nav = T.get('nav').slice(); const sk0 = skip.filter(q => Math.abs(q[0] - X0) < 320 && Math.abs(q[1] - Z0) < 320);
   if (sk0.length) { for (let c = 0, o = 0; c < nc; c++) { const x = wv[o * 2] + X0, z = wv[o * 2 + 1] + Z0; for (const q of sk0) { let far = 0; for (let i = 0; i <= wn[c]; i++) far = Math.max(far, Math.hypot(wv[(o + i) * 2] + X0 - q[0], wv[(o + i) * 2 + 1] + Z0 - q[1])); if (Math.hypot(x - q[0], z - q[1]) < q[2] * 1.7 && far < q[2] * 1.8) away[wb[c]] = 1; } o += wn[c] + 1; }
     for (const [x, z, r, open] of sk0) if (open) for (let i = 0; i < 250000; i++) if (nav[i] === 3 && Math.hypot(i % 500 + X0 - 250 - x, (i / 500 | 0) + Z0 - 250 - z) < r * 1.35) nav[i] = 2; }
+  const alex = modelled(X0, Z0, wn, wb, wv, away, nav, st2, tone, segs);
   // Walls
   for (let c = 0, o = 0, e = 0; c < nc; c++) {
     const n = wn[c], b = wb[c]; if (away[b]) { o += n + 1; e += n; continue; } const y0 = wy[c] / 20, y1 = wy[nc + c] / 20, st = st2[b], seed = bt[b], H = y1 - y0, C = col(b), g0 = y0 < 0.6; let u = (seed * 7) % 8;
@@ -123,6 +137,7 @@ function build(T, detail, skip = []) {
   }
   // ── Street: water, road, paint, kerbs, pavement — painted in this order, everything flat ──
   const wr = T.m.wr || [], wav = T.get('wav'); let o = 0; for (const r of wr) { const R = r.map(n => { const q = Array.from(wav.subarray(o * 2, (o + n) * 2)); o += n; return q; }); S[at(R[0][0], R[0][1])].poly(R, 0, 30); }
+  if (alex) for (const q of PL) { const R = []; for (const [x, z] of q.p) R.push(x - X0, z - Z0); S[at(R[0], R[1])].poly([R], 0, 10); }
   const sk = T.get('sk'), sn = T.get('sn'), sr = T.get('sr'), sv = T.get('sv'), later = []; o = 0; let ri = 0;
   for (let k = 0; k < sk.length; k++) { const R = []; for (let r = 0; r < sn[k]; r++) { const n = sr[ri++]; R.push(Array.from(sv.subarray(o * 2, (o + n) * 2))); o += n; } let mx = 0, mz = 0; const q = R[0]; for (let i = 0; i < q.length; i += 2) { mx += q[i]; mz += q[i + 1]; } const c = at(mx, mz); if (sk[k] < 10 || sk[k] === 19) S[c].poly(R, 0, sk[k]); else later.push([c, R, sk[k]]); }
   const lk = T.get('lk'), ln = T.get('ln'), lv = T.get('lv'); o = 0; for (let k = 0; k < lk.length; k++) { const n = ln[k], l = lv.subarray(o * 2, (o + n) * 2); o += n; const F = S[at(l[0], l[1])], t = lk[k]; if (t === 1) F.paint(l, 0.12, 0.5, 0.25, 31); else if (t === 2) F.paint(l, 0.13, 3, 4.5, 31); else if (t === 3) F.paint(l, 0.5, 1, 0, 31); else if (t === 4) F.paint(l, 0.11, 0.5, 0.35, 31); else F.paint(l, 0.12, 1, 0, 31); }
@@ -134,7 +149,7 @@ function build(T, detail, skip = []) {
   // Fences and garden walls
   const fk = T.get('fk'), fn = T.get('fn'), fv = T.get('fv'); o = 0;
   for (let k = 0; k < fk.length; k++) {
-    const n = fn[k], t = fk[k], h = [1.25, 1.8, 1.4, 1.0][t], w = [0, 0.13, 0.35, 0][t], C = [[58, 62, 60], [196, 186, 170], [64, 88, 44], [120, 124, 126]][t]; for (let i = 0; i < n - 1; i++) { const a = (o + i) * 2, x0 = fv[a], z0 = fv[a + 1], x1 = fv[a + 2], z1 = fv[a + 3], L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.1) continue; segs.push(x0, z0, x1, z1); const nx = -(z1 - z0) / L, nz = (x1 - x0) / L, B = (w ? W : FE)[at(x0, z0)];
+    const n = fn[k], t = fk[k], h = [1.25, 1.8, 1.4, 1.0][t], w = [0, 0.13, 0.35, 0][t], C = [[58, 62, 60], [196, 186, 170], [64, 88, 44], [120, 124, 126]][t]; for (let i = 0; i < n - 1; i++) { const a = (o + i) * 2, x0 = fv[a], z0 = fv[a + 1], x1 = fv[a + 2], z1 = fv[a + 3], L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.1 || alex && (hits(NF, (x0 + x1) / 2 + X0, (z0 + z1) / 2 + Z0) || hits(PL, (x0 + x1) / 2 + X0, (z0 + z1) / 2 + Z0))) continue; segs.push(x0, z0, x1, z1); const nx = -(z1 - z0) / L, nz = (x1 - x0) / L, B = (w ? W : FE)[at(x0, z0)];
       for (const s of w ? [1, -1] : [1]) { const lay = t === 0 ? 17 : t === 3 ? 18 : t === 2 ? 19 : 16, k0 = B.v(x0 + nx * w * s, 0, z0 + nz * w * s, nx * s, 0, nz * s, 0, 0, lay, 7, 2, 60, ...C); B.v(x1 + nx * w * s, 0, z1 + nz * w * s, nx * s, 0, nz * s, L / BAY, 0, lay, 7, 2, 60, ...C); B.v(x1 + nx * w * s, h, z1 + nz * w * s, nx * s, 0, nz * s, L / BAY, t === 1 ? 0.35 : 1, lay, 7, 2, 255, ...C); B.v(x0 + nx * w * s, h, z0 + nz * w * s, nx * s, 0, nz * s, 0, t === 1 ? 0.35 : 1, lay, 7, 2, 255, ...C); if (s > 0) B.i.push(k0, k0 + 2, k0 + 1, k0, k0 + 3, k0 + 2); else B.i.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3); }
       if (w) { const k0 = B.v(x0 + nx * w, h, z0 + nz * w, 0, 1, 0, 0, 0, 16, 7, 2, 255, ...C); B.v(x1 + nx * w, h, z1 + nz * w, 0, 1, 0, 0.06, 0, 16, 7, 2, 255, ...C); B.v(x1 - nx * w, h, z1 - nz * w, 0, 1, 0, 0.06, 0.06, 16, 7, 2, 255, ...C); B.v(x0 - nx * w, h, z0 - nz * w, 0, 1, 0, 0, 0.06, 16, 7, 2, 255, ...C); B.i.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3); } }
     o += n;
@@ -144,15 +159,19 @@ function build(T, detail, skip = []) {
   const blur = (src, r) => { const a = new Float32Array(N * N), b = new Float32Array(N * N), w = 1 / (2 * r + 1); for (let y = 0; y < N; y++) { let s = 0; for (let x = -r; x <= r; x++) s += src[y * N + Math.min(N - 1, Math.max(0, x))]; for (let x = 0; x < N; x++) { a[y * N + x] = s * w; s += src[y * N + Math.min(N - 1, x + r + 1)] - src[y * N + Math.max(0, x - r)]; } } for (let x = 0; x < N; x++) { let s = 0; for (let y = -r; y <= r; y++) s += a[Math.min(N - 1, Math.max(0, y)) * N + x]; for (let y = 0; y < N; y++) { b[y * N + x] = s * w; s += a[Math.min(N - 1, y + r + 1) * N + x] - a[Math.max(0, y - r) * N + x]; } } return b; };
   const b1 = blur(Hh, 2), b2 = blur(blur(Hh, 7), 5), ao = new Uint8Array(N * N * 2); let wat = Hh; const anyW = T.m.water; if (anyW) { for (let i = 0; i < N * N; i++) Hh[i] = nav[i] === 4 ? 1 : 0; wat = blur(Hh, 1); }
   for (let i = 0; i < N * N; i++) { ao[i * 2] = 255 * Math.max(0.42, 1 - 0.42 * b1[i] - 0.5 * b2[i]); ao[i * 2 + 1] = anyW ? wat[i] * 255 : 0; }
-  out.push(nav.buffer, ao.buffer); const take = k => { const a = T.get(k), c = new a.constructor(a); out.push(c.buffer); return c; }, sg = new Float32Array(segs); out.push(sg.buffer);
+  // things and trees that would stand inside a modelled house or the fountain
+  const keep = {}, sieve = (v, list) => { const V = T.get(v), n = V.length / 2, ok = []; for (let i = 0; i < n; i++) { const x = V[i * 2] + X0, z = V[i * 2 + 1] + Z0; if (!hits(SO, x, z) && Math.hypot(x - FOUNTAIN[0], z - FOUNTAIN[1]) > FOUNTAIN[2] + 0.5) ok.push(i); } if (ok.length === n) return; for (const k of [v, ...list]) { const a = T.get(k), w = a.length / n; if (w !== Math.round(w)) return; const c = new a.constructor(ok.length * w); ok.forEach((o, i) => { for (let q = 0; q < w; q++) c[i * w + q] = a[o * w + q]; }); keep[k] = c; } };
+  if (alex) { sieve('ov', ['ok', 'oy']); sieve('tv', ['th', 'tc', 'tg']); }
+  out.push(nav.buffer, ao.buffer); const take = k => { const a = keep[k] || T.get(k), c = new a.constructor(a); out.push(c.buffer); return c; }, sg = new Float32Array(segs); out.push(sg.buffer);
   const r = { meta: { p: T.m.p, g: T.m.g, gi: T.m.gi, n: T.m.n, pl: T.m.pl, water: T.m.water }, chunks: [0, 1, 2, 3].map(i => ({ walls: W[i].done(out), detail: DT[i].done(out), rail: FD[i].done(out), fence: FE[i].done(out), street: S[i].done(out) })), nav, ao, segs: sg, rails, objects: { k: take('ok'), v: take('ov'), y: take('oy') }, doors: take('dv'), trees: { v: take('tv'), h: take('th'), c: take('tc'), g: take('tg') }, cars: { v: take('cv'), a: take('ca') }, graph: take('gv') };
   return [r, out];
 }
 // The skyline: extruded outlines (tools/city/build_far.py) → 4 quarters of a km², positions in quarter metres.
 function far(T, whole, skip = []) {
   const n = T.get('n'), h = T.get('h'), w = T.get('w'), r = T.get('r'), q = T.get('q'), v = T.get('v'), out = [], res = [0, 1, 2, 3].map(() => ({ p: [], q: [], t: [], i: [] })), m = whole ? 40 : 1; let o = 0; const c565 = c => [(c >> 11) << 3, (c >> 5 & 63) << 2, (c & 31) << 3];
+  const ox = whole ? 0 : +String(T.m.i).replace('k', '') * 1000 + 500, oz = whole ? 0 : T.m.j * 1000 + 500, gone = (N, o) => { let x = 0, z = 0; for (let i = 0; i < N; i++) { x += v[(o + i) * 2]; z += v[(o + i) * 2 + 1]; } return hits(GO, x / N * m + ox, z / N * m + oz); };
   for (let k = 0; k < n.length; k++) {
-    const R = res[q[k]], sx = v[o * 2] * m + (whole ? 0 : 0), sz = v[o * 2 + 1] * m; if (whole && skip.some(p => Math.hypot(sx - p[0], sz - p[1]) < p[2] * 1.7)) { o += n[k]; continue; } const H = h[k] / 10 * 4, cw = c565(w[k]), cr = c565(r[k]), N = n[k], P = []; for (let i = 0; i < N; i++, o++) P.push(v[o * 2] * m * 4, v[o * 2 + 1] * m * 4); const V = (x, y, z, a, b, c, t) => { R.p.push(x, y, z, 0); R.q.push(a * 127, b * 127, c * 127, 0); R.t.push(...t, 255); return R.p.length / 4 - 1; };
+    const R = res[q[k]], sx = v[o * 2] * m + (whole ? 0 : 0), sz = v[o * 2 + 1] * m; if (whole && skip.some(p => Math.hypot(sx - p[0], sz - p[1]) < p[2] * 1.7) || gone(n[k], o)) { o += n[k]; continue; } const H = h[k] / 10 * 4, cw = c565(w[k]), cr = c565(r[k]), N = n[k], P = []; for (let i = 0; i < N; i++, o++) P.push(v[o * 2] * m * 4, v[o * 2 + 1] * m * 4); const V = (x, y, z, a, b, c, t) => { R.p.push(x, y, z, 0); R.q.push(a * 127, b * 127, c * 127, 0); R.t.push(...t, 255); return R.p.length / 4 - 1; };
     for (let i = 0; i < N; i++) { const a = i * 2, b = (i + 1) % N * 2, dx = P[b] - P[a], dz = P[b + 1] - P[a + 1], L = Math.hypot(dx, dz); if (L < 1) continue; const nx = dz / L, nz = -dx / L, k0 = V(P[a], 0, P[a + 1], nx, 0, nz, cw); V(P[b], 0, P[b + 1], nx, 0, nz, cw); V(P[b], H, P[b + 1], nx, 0, nz, cw); V(P[a], H, P[a + 1], nx, 0, nz, cw); R.i.push(k0, k0 + 2, k0 + 1, k0, k0 + 3, k0 + 2); }
     const t = earcut(P, null, 2), k0 = R.p.length / 4; for (let i = 0; i < N; i++) V(P[i * 2], H, P[i * 2 + 1], 0, 1, 0, cr); for (let i = 0; i < t.length; i += 3) { const a = t[i], b = t[i + 1], c = t[i + 2], s = (P[b * 2] - P[a * 2]) * (P[c * 2 + 1] - P[a * 2 + 1]) - (P[b * 2 + 1] - P[a * 2 + 1]) * (P[c * 2] - P[a * 2]); if (s < 0) R.i.push(k0 + a, k0 + b, k0 + c); else R.i.push(k0 + a, k0 + c, k0 + b); }
   }
@@ -160,6 +179,7 @@ function far(T, whole, skip = []) {
 }
 self.onmessage = async ev => {
   if (ev.data.far) { const { id, url } = ev.data; try { const b = await fetch(url).then(r => { if (!r.ok) throw new Error('far ' + r.status); return r.arrayBuffer(); }).then(gunzip), [r, out] = far(new Tile(b), ev.data.far === 2, ev.data.skip); self.postMessage({ id, far: r }, out); } catch (e) { self.postMessage({ id, error: String(e) }); } return; }
+  if (ev.data.houses) { try { const out = [], r = buildHouses(earcut, Buf).map(h => ({ name: h.name, ...h.buf.done(out) })); self.postMessage({ id: ev.data.id, houses: r }, out); } catch (e) { self.postMessage({ id: ev.data.id, error: String(e.stack || e) }); } return; }
   if (ev.data.textures) { try { const r = await buildArrays(ev.data.textures, ev.data.size); self.postMessage({ textures: r }, r.map(a => a.data.buffer)); } catch (e) { self.postMessage({ textures: null, error: String(e) }); } return; }
   const { id, url, detail, bitmap, skip } = ev.data; const t0 = performance.now();
   try {

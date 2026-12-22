@@ -6,6 +6,7 @@
 // City metres: x = east − 392000, z = 5820000 − north (UTM 33N). The group moves with the player's own zero point (City.js).
 import * as THREE from 'three';
 import { SKIP } from './CityLandmarks.js';
+import { ORIGIN } from './CityHouses.js';
 import { U, setArrays, walls, rails, groundMat, treesMat, farMat } from './CityMaterials.js';
 
 export const T = 500, CELL = 8, NAV = { yard: 0, road: 1, walk: 2, house: 3, water: 4, green: 5, path: 6 };
@@ -37,6 +38,8 @@ export class CityStream {
     for (let i = a0; i <= a1; i++) for (let j = b0; j <= b1; j++) { const k = key(i, j), d = Math.hypot(Math.max(i * 1000 - x, 0, x - i * 1000 - 1000), Math.max(j * 1000 - z, 0, z - j * 1000 - 1000)); if (d < F && !this.kms.has(k)) { if (this.index && !this.index.f.has(`k${i}_${j}`)) { this.kms.set(k, { i, j, m: [] }); continue; } const o = { i, j, m: null }; this.kms.set(k, o); this.post({ far: 1, url: `${base}f2/k${i}_${j}.bct` }, r => this.addFar(o, r), 900 + d); } }
     for (const [k, o] of this.kms) { if (!o.m) continue; if (Math.abs(o.i * 1000 + 500 - x) > F + 900 || Math.abs(o.j * 1000 + 500 - z) > F + 900) { for (const m of o.m) if (m) { m.removeFromParent(); m.geometry.dispose(); } this.kms.delete(k); if (o.m.length) this.stats.far--; continue; } o.m.forEach((m, q) => { if (m) { const t = this.tiles.get(key(o.i * 2 + (q & 1), o.j * 2 + (q >> 1))); m.visible = !(t && t.done); } }); }
     if (!this.tall && this.tiles.size) { this.tall = true; this.post({ far: 2, url: base + 'f2/tall_0.bct', skip: SKIP }, r => { const g = r[0] && geoOf(r[0]); if (!g) return; this.tallMesh = new THREE.Mesh(g, farMat()); this.tallMesh.scale.setScalar(0.25); this.tallMesh.name = 'City_Tall'; this.tallMesh.frustumCulled = false; this.tallMesh.matrixAutoUpdate = true; this.group.add(this.tallMesh); this.shared.push(g); }, 1e6); }
+    // the modelled houses around Alexanderplatz: one set, seen from far as well
+    if (!this.houses && Math.hypot(x - ORIGIN[0], z - ORIGIN[1]) < 3600) { const g = this.houses = new THREE.Group(); g.name = 'City_Houses'; g.position.set(ORIGIN[0], 0, ORIGIN[1]); this.group.add(g); this.post({ houses: 1 }, r => { if (!r || this.houses !== g) return; for (const h of r.houses) { const m = this.mesh({ root: g }, geoOf(h), walls(), 'City_House_' + h.name, 0, 1 / 40, h.box); m.castShadow = true; } }, 200); }
     this.finish(); void view;
   }
   dist(i, j, x, z) { return Math.max(i * T - x, x - i * T - T, j * T - z, z - j * T - T, 0); }
@@ -85,7 +88,7 @@ export class CityStream {
   drop(k, t) {
     this.tiles.delete(k); this.stats.tiles = this.tiles.size; for (const f of this.listeners) f('drop', t); if (!t.root) return; t.root.removeFromParent(); t.root.traverse(o => o.geometry?.dispose()); t.matG?.dispose(); t.matS?.dispose(); t.ao?.dispose(); t.cov?.dispose();
   }
-  clear() { for (const [k, t] of this.tiles) this.drop(k, t); for (const o of this.kms.values()) for (const m of o.m || []) if (m) { m.removeFromParent(); m.geometry.dispose(); } this.kms.clear(); this.queue.length = 0; for (const j of this.jobs.values()) j.done = () => {}; this.stats.far = 0; }
+  clear() { if (this.houses) { this.houses.removeFromParent(); this.houses.traverse(o => o.geometry?.dispose()); this.houses = null; } for (const [k, t] of this.tiles) this.drop(k, t); for (const o of this.kms.values()) for (const m of o.m || []) if (m) { m.removeFromParent(); m.geometry.dispose(); } this.kms.clear(); this.queue.length = 0; for (const j of this.jobs.values()) j.done = () => {}; this.stats.far = 0; }
   // ── Questions about the ground ──
   tileAt(x, z) { return this.tiles.get(key(Math.floor(x / T), Math.floor(z / T))); }
   nav(x, z) { const t = this.tileAt(x, z); if (!t?.nav) return -1; return t.nav[Math.min(499, Math.floor(z - t.cz + 250)) * 500 + Math.min(499, Math.floor(x - t.cx + 250))]; }

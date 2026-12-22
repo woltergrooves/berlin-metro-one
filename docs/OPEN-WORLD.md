@@ -53,6 +53,19 @@ Pictures: `build_facades.py`, `build_ground_trees.py`, `build_sky.py`.
   yourself (`step` in Walk3D). `ahead` loads the street above the platform where you stand and compiles its materials.
 - `src/state/FrameGovernor.js`: lowers the pixel ratio in steps when frames take longer than 22 ms, and raises it again. `BerlinFrames.status()`.
 
+## Modelled houses: Alexanderplatz (22 Dec 2026)
+- `src/city/CityHouses.js` builds 15 houses and the square with real depth (pillars, floor bands, recessed panes, canopies) on the surveyed
+  outlines in `src/data/alexHouses.js`. One pane strip per storey plus boxes in front of it: all of it is 39,000 triangles, made in the
+  worker in about 60 ms, 15 draw calls. It is one set (`City_Houses`), visible up to 3.6 km, not part of the tiles.
+- `GONE` / `SOLID` / `OPEN` / `LOOK` / `PLAZA` / `NOFENCE` tell CityWorker which survey blocks disappear, where you cannot walk, what gets
+  another façade class, where the paving goes. The skyline leaves the same blocks out.
+- Sheets 17–20 (`tools/city/build_facades_near.py`): panes (one kind per row), stone, smooth panels, brick. In a vertex the kind is layer + 3 (20–23).
+- **Next house:** outline into `alexHouses.js` (LoD2, any ring direction), a `house('Name', () => …)` with `walls`, `shops`, `storeys`, `roof`, and the outline in `SOLID`.
+- Honest limits: rhythm and colours by eye, not measured. 030BLN and The Berlinian are drawn as they may look at the end of 2026 (no photo of the
+  finished façades used); the upper storeys of The Berlinian stand as a bare frame. The band on Haus des Lehrers is our own pattern and the
+  fountain a plain one, because the originals are works of art under copyright.
+- `BerlinWalk3D.goto(52.52114, 13.41313)` = the World Clock.
+
 ## Work, home, stories
 Within 220 m of a station `Walk3D` sends `metro-walk-place` (`{ ctx: { name } }`, null when you leave). Kiez Kurier, the flat at
 Rosa-Luxemburg-Platz, city missions, episodes and `BerlinCityDiscovery.where()` listen to it, next to Street View. The **Area** button opens
