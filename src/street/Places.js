@@ -41,6 +41,9 @@ const KINDS = {
   park:   { label: 'Park', emoji: '🌳', color: '#3b9a4a', group: 'zien', hours: null, rest: 30 },
   market: { label: 'Markt', emoji: '🧺', color: '#c9a23a', group: 'winkel', hours: [9, 18], items: [
     ['obst', 'Obst', 300, '🍎'], ['gemuese', 'Gemüse', 350, '🥕'], ['blumen', 'Blumen', 600, '💐']] },
+  fair:   { label: 'Markt', emoji: '🎪', color: '#c9a23a', group: 'winkel', hours: null, items: [   // stalls of CityFairs.js
+    ['gluehwein', 'Glühwein', 450, '🍷'], ['bratwurst', 'Bratwurst', 450, '🌭'], ['mandeln', 'Gebrannte Mandeln', 500, '🥜'], ['lebkuchen', 'Lebkuchenherz', 600, '💝'], ['kerze', 'Kerze', 900, '🕯️'], ['stern', 'Herrnhuter Stern', 1900, '⭐'], ['bier', 'Bier', 450, '🍺'], ['caipi', 'Caipirinha', 700, '🍹'], ['goezleme', 'Gözleme', 500, '🫓'], ['mais', 'Maiskolben', 350, '🌽'], ['koefte', 'Köfte im Brot', 500, '🥙'], ['limo', 'Limonade', 350, '🍋'],
+    ['stoff', 'Two metres of cloth', 800, '🧵'], ['oliven', 'Oliven', 400, '🫒'], ['obst', 'Obst', 200, '🍎'], ['gemuese', 'Gemüse', 200, '🥕'], ['platte', 'Schallplatte', 800, '💿'], ['buch', 'Buch', 300, '📕'], ['postkarte', 'Old postcard', 100, '💌'], ['shirt', 'Second-hand shirt', 700, '👕'], ['lampe', 'DDR-Lampe', 2500, '💡'], ['kram', 'Something. Nobody knows what', 200, '🎁'], ['schluessel', 'Box of old keys', 500, '🗝️']] },
 };
 // Names for things from older systems (same bag).
 const OLD_ITEMS = { mate: ['Club-Mate', '🧉'], wasser: ['Wasser', '💧'], cola: ['Cola', '🥤'], chips: ['Chips', '🥔'], riegel: ['Schokoriegel', '🍫'], kaugummi: ['Kaugummi', '🟢'], delivery_package: ['Parcel (delivery)', '📦'] };
@@ -158,7 +161,7 @@ function bag() {
 }
 
 export const BerlinStreet = {
-  load: loadPack, at, kind: k => KINDS[k] || null, fromSign, isOpen, outdoors, buy, act, story, stories, bag, closeSheet, sheetOpen: () => !!ui?.el.classList.contains('on'),
+  load: loadPack, at, kind: k => KINDS[k] || null, item: (k, id) => KINDS[k]?.items?.find(q => q[0] === id) || null, fromSign, isOpen, outdoors, buy, act, story, stories, bag, closeSheet, sheetOpen: () => !!ui?.el.classList.contains('on'),
   /** Wallet for the open city: earn(cents), charge(cents, what) → false when there is not enough. */
   earn: c => { const e = econ(); if (!e) return false; e.balanceCents = (e.balanceCents || 0) + c; saveEcon(e); return true; }, charge: pay, balance: () => econ()?.balanceCents || 0, pfand: () => econ()?.pfand || 0,
   /** Bottles picked up on the street (Walk3D). */

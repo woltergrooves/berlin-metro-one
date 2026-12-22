@@ -191,7 +191,7 @@ export class Figure {
       const relax = Math.max(0, sh) * 0.16;
       let hip = rad(curve(HIP, ph + o)) * amp * (1 + 0.25 * run) + relax, knee = rad(curve(KNEE, ph + o)) * (0.35 * W + 0.65 * amp) * (1 + 0.45 * run) + relax * 2 + 0.03;
       let ank = rad(curve(FOOT, ph + o)) * amp;
-      hip = ease(hip, rad(83), S); knee = ease(knee, rad(86 + 6 * this.lean * out), S);
+      const floor = s.seat !== undefined && s.seat < 0.25; hip = ease(hip, rad(floor ? (out * this.lean > 0 ? 118 : 92) : 83), S); knee = ease(knee, rad(floor ? (out * this.lean > 0 ? 96 : 14) : 86 + 6 * this.lean * out), S);   // on the ground: one leg straight, one knee up
       if (bike) { const a = s.crank + (side === 'l' ? 0 : Math.PI), fz = (0.17 + 0.165 * Math.sin(a)) / this.scale, fy = hipAt - (0.38 + 0.165 * Math.cos(a)) / this.scale, T = this.thigh, C = this.shin, D = Math.min(T + C - 0.004, Math.hypot(fz, fy)); hip = Math.atan2(fz, fy) + Math.acos(Math.min(1, (T * T + D * D - C * C) / (2 * T * D))); knee = Math.PI - Math.acos(Math.max(-1, (T * T + C * C - D * D) / (2 * T * C))); }
       const splay = bike ? out * 0.02 : out * (0.03 * I + 0.09 * S - 0.01 * W), toe = out * (0.14 - 0.06 * W);
       e3(_q, -hip, toe * 0.5, splay); Q['thigh_' + side].copy(_q).multiply(this.down['t' + side]);
@@ -251,6 +251,12 @@ export const People = {
     counts.spawned++; counts.live++; return f.dress(seed, plain);
   },
   mobile,
+  /** One person in one pose as a plain shape, for crowds (StillCrowd.js) → { geometry, material } or null while the model is loading. */
+  bake(id, state, seed = 1) {
+    const f = this.spawn({ kind: id, seed }); if (!f) return null; for (let i = 0; i < 60; i++) { f.lookT = 9; f.lookTo = [0, 0]; f.update(0.1, state); } f.root.position.set(0, 0, 0); f.root.rotation.set(0, 0, 0); f.root.updateMatrixWorld(true); const m = f.meshes[1], g0 = m.geometry, P = g0.attributes.position, N = g0.attributes.normal, n = P.count, a = new Float32Array(n * 3), b = new Float32Array(n * 3), v = new THREE.Vector3(), w = new THREE.Vector3(); m.skeleton.update();
+    for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i); w.fromBufferAttribute(N, i).multiplyScalar(0.01).add(v); m.applyBoneTransform(i, v); m.applyBoneTransform(i, w); v.applyMatrix4(m.matrixWorld); w.applyMatrix4(m.matrixWorld).sub(v).normalize(); v.toArray(a, i * 3); w.toArray(b, i * 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.setAttribute('normal', new THREE.BufferAttribute(b, 3)); g.setAttribute('uv', g0.attributes.uv); if (g0.index) g.setIndex(g0.index); const out = { geometry: g, material: m.material }; f.release(); return out;
+  },
   status() { return { ...counts, errors: [...counts.errors], models: [...models].filter(([, e]) => e.ready).map(([k]) => k), materials: mats.size }; },
 };
 globalThis.BerlinPeople = People;

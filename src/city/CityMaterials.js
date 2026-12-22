@@ -6,11 +6,12 @@
 //   trees   far trees (pictures that turn with you)          far  the skyline
 // All have userData.outdoor: MaterialBase leaves them alone. Uniforms shared by all: U (night, time, eye).
 import * as THREE from 'three';
+import '../state/Season.js';   // every material below knows bsW: snow lying, wet, leaves, autumn
 
 const NOON = new THREE.Vector3(0.2, 0.8, 0.5);
 /** Set before the first material is made: windows with depth, rooms behind shop windows, grain on the walls (off on the low setting). */
 export const LOOK3D = { deep: true };
-export const U = { night: { value: 0 }, time: { value: 0 }, eye: { value: new THREE.Vector3() }, treeNear: { value: 55 }, facC: { value: null }, facN: { value: null }, gndC: { value: null }, gndN: { value: null }, treeT: { value: null }, sun: { get value() { return globalThis.BerlinRender?.sun || NOON; } } };
+export const U = { night: { value: 0 }, time: { value: 0 }, eye: { value: new THREE.Vector3() }, treeNear: { value: 55 }, rain: { value: 0 }, facC: { value: null }, facN: { value: null }, gndC: { value: null }, gndN: { value: null }, treeT: { value: null }, bareT: { value: null }, twigT: { value: null }, sun: { get value() { return globalThis.BerlinRender?.sun || NOON; } } };
 const mats = {};
 function array(d, srgb) { const t = new THREE.DataArrayTexture(d.data, d.size, d.size, d.depth); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 6; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; }
 export function setArrays(a) { U.facC.value = array(a[0], true); U.facN.value = array(a[1], false); U.gndC.value = array(a[2], true); U.gndN.value = array(a[3], false); }
@@ -77,7 +78,8 @@ function wallsMat(holes) {
 
           float roof = step(13.5, L) * step(L, 15.5); c.rgb *= mix(vec3(1.), t * mix(1.5, 1.6, roof), roof > .5 ? 1. : c.a); c.rgb = mix(c.rgb, tagC, tagK);
           float st = mod(vL.z, 2.); float sh = mix(st > .5 ? .8 : .6, 1., smoothstep(0., st > .5 ? .34 : .8, vG)); c.rgb *= roof > .5 ? 1. : sh; if (hedge) { vec2 hq = (abs(vWn.y) > .5 ? vWp.xz : vec2(vWp.x + vWp.z, vWp.y)) / 1.3; vec3 lf = texture(gndC, vec3(hq, 7.)).rgb, l2 = texture(gndC, vec3(hq * 2.7 + .3, 7.)).rgb; c.rgb = lf * l2 * 9. * vec3(.62, .8, .5) * mix(.45, 1.1, vG); fN = vec4(texture(gndN, vec3(hq, 7.)).xy, .95, 0.); }
-          diffuseColor.rgb = c.rgb;
+          if (bsW.x > .01) { float up = smoothstep(.3, .62, vWn.y), sn = texture(gndC, vec3(mod(vWp.xz, 480.) * .21, 8.)).g / .36; c.rgb = mix(c.rgb, vec3(.70, .745, .81), up * smoothstep(0., .3, bsW.x * 1.25 - .28 * sn)); fN.z = mix(fN.z, .9, up * bsW.x); }
+          diffuseColor.rgb = c.rgb * mix(1., .8, bsW.y * roof);
           // one light per window, by house and by hour
           vec2 cell = vec2(floor(vU.x) + vL.y * 7., floor(vU.y)); float r1 = h1(cell + .5), r2 = h1(cell.yx + 9.1 + vL.y); bool shop = vU.y < 1. && st > .5 && vL.z > 3.5; lit = (shop && inR > .5 ? 0. : 1.) * (shop ? step(.25, r1) * 1.25 : step(1. - night * .42, r1) * (.55 + .5 * r2)) * fN.w * night; litC = mix(vec3(1., .66, .32), vec3(1., .86, .66), r2); if (r2 > .93) litC = vec3(.55, .7, 1.); litC = mix(litC, litC * aptL * 2.1, aptK);
           if (near) { bool sh2 = L < 17.5 && fract(vU.y / 8.) * 8. > 2. && fract(vU.y / 8.) * 8. < 3.; if (sh2) { lit = fN.w * night * (.75 + .35 * r2); litC = vec3(1., .84, .62); } litC *= .16 + 1.5 * dot(c.rgb, vec3(.3, .5, .2)); } if (vL.z > 7.5) { lit = night * 1.5; litC = vec3(1., .9, .72); } }`)
@@ -108,7 +110,7 @@ vec3 worn(vec3 c, vec2 p, float aa, float fd, inout float ro) {
   vec2 ce = floor(p / 9.), lo = (fract(p / 9.) - .5) * 9.; float r = h1(ce + .5), fade = smoothstep(75., 45., fd);
   if (r < .4) { float an = h1(ce + 7.) * 3.1416; lo += (vec2(h1(ce + 1.), h1(ce + 2.)) - .5) * 3.; lo = mat2(cos(an), sin(an), -sin(an), cos(an)) * lo; vec2 e = abs(lo) - vec2(.5 + 2.1 * h1(ce + 3.), .35 + .7 * h1(ce + 4.)); float ed = max(e.x, e.y); c *= mix(1., r < .24 ? .7 : 1.18, (1. - smoothstep(-aa, aa, ed)) * fade); c = mix(c, vec3(.022), (1. - smoothstep(.018, .026 + aa, abs(ed))) * clamp(.05 / aa, 0., 1.) * .7 * fade); }
   if (fd < 34.) { float n = vn(p * .55) * .65 + vn(p * 1.9 + 5.) * .35, near = smoothstep(34., 18., fd); c *= 1. - .6 * near * (1. - smoothstep(.003, .009 + aa * .5, abs(n - .5))) * clamp(.03 / aa, 0., 1.) * smoothstep(.5, .6, vn(p * .07 + 9.));
-    float tar = near * (1. - smoothstep(.004, .007 + aa * .5, abs(vn(p * .4 + 60.) * .7 + vn(p * 1.3 + 20.) * .3 - .5))) * smoothstep(.6, .66, vn(p * .06 + 40.)); c = mix(c, vec3(.03), tar * .6); ro = mix(ro, .42, tar);
+    float tn = vn(p * .4 + 60.) * .7 + vn(p * 1.3 + 20.) * .3, tw = abs(tn - .5) / max(length(vec2(dFdx(tn), dFdy(tn))), 1e-5) * aa * .8; float tar = near * (1. - smoothstep(.022, .034 + aa, tw)) * smoothstep(.6, .66, vn(p * .06 + 40.)); c = mix(c, vec3(.03), tar * .6); ro = mix(ro, .42, tar);
     ce = floor(p / 15.); if (h1(ce + 31.) < .42) { lo = (fract(p / 15.) - .5) * 15. + (vec2(h1(ce + 32.), h1(ce + 33.)) - .5) * 8.; float l = length(lo), k = 1. - smoothstep(.33, .335 + aa, l); if (l < .5) { float w = step(.5, fract(lo.x / .07)) * step(.5, fract(lo.y / .07)), rim = smoothstep(.27, .275 + aa, l) * (1. - smoothstep(.295, .3 + aa, l)); vec3 iron = vec3(.105, .1, .095) * mix(.75 + .7 * w, 1., clamp(aa * 40., 0., 1.)) * (1. - .65 * rim); c = mix(c * (1. - .35 * (1. - smoothstep(.36, .46, l))), iron, k); ro = mix(ro, .46, k); } } }
   return c;
 }
@@ -136,13 +138,13 @@ export function cutMat() {
 export function groundMat(cover, ao, street, cut = null) {   // one per tile: the pictures differ, the program is shared
   const m = std(street ? 'City_Street' : 'City_Ground', { depthWrite: false });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { gndC: U.gndC, gndN: U.gndN, aoT: { value: ao }, covT: { value: cover }, time: U.time, eye: U.eye, cutT: { value: cut } });
+    Object.assign(s.uniforms, { gndC: U.gndC, gndN: U.gndN, aoT: { value: ao }, covT: { value: cover }, time: U.time, rain: U.rain, night: U.night, eye: U.eye, cutT: { value: cut } });
     s.vertexShader = (street ? 'attribute float aS; flat varying vec4 vC; flat varying vec3 vL;\n' + arr(['vec3', 'KL'], q => `vec3(${F(q[0])},${F(1 / q[1])},${F(q[5])})`) + arr(['vec3', 'KC'], q => `vec3(${F(q[2])},${F(q[3])},${F(q[4])})`) : '') + 'varying vec3 vWp; varying vec2 vQ;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ = position.xz; vWp = (modelMatrix * vec4(position, 1.)).xyz;' + (street ? 'int ki = int(aS + .5); vC = vec4(KC[ki], aS); vL = KL[ki];' : ''));
-    s.fragmentShader = (street && LOOK3D.deep ? '#define DEEP\n' : '') + (cut ? 'uniform sampler2D cutT;\n' : '') + GCOMMON + (street ? WORN : '') + (street ? 'flat varying vec4 vC; flat varying vec3 vL; uniform float time; uniform vec3 eye;\n' : 'uniform sampler2D covT;\n') + s.fragmentShader
+    s.fragmentShader = (street && LOOK3D.deep ? '#define DEEP\n' : '') + (cut ? 'uniform sampler2D cutT;\n' : '') + GCOMMON + (street ? WORN : '') + (street ? 'flat varying vec4 vC; flat varying vec3 vL; uniform float time, rain, night; uniform vec3 eye;\n' : 'uniform sampler2D covT;\n') + s.fragmentShader
       .replace('#include <color_fragment>', street ? `
         vec2 q = vWp.xz; float kind = vC.w; vec2 a0 = texture2D(aoT, vQ / 500. + .5).rg;
         if (kind > 29.5 && kind < 30.5) {   // water lies lower: look down into the basin
-          vec3 d = normalize(vWp - eye); vec2 h = d.xz / max(-d.y, .02) * 1.7; float hl = length(h), wet = texture2D(aoT, (vQ + h) / 500. + .5).g; if (hl > 60.) wet = 1.; float cal = clamp(14. / (hl + 8.), .12, 1.); vec2 w = q + h;
+          vec3 d = normalize(vWp - eye); vec2 h = d.xz / max(-d.y, .02) * .8; float hl = length(h), wet = texture2D(aoT, (vQ + h) / 500. + .5).g; if (hl > 60.) wet = 1.; float cal = clamp(14. / (hl + 8.), .12, 1.); vec2 w = q + h;
           vec2 r = vec2(sin(w.x * 1.3 + time * .9) + sin(w.y * 2.1 - time * 1.1 + w.x * .6), cos(w.y * 1.7 + time * .8) + sin(w.x * 2.6 + time * 1.3)) * .012 + (textureLod(gndN, vec3(w * .11 + time * .012, 6.), 1.).xy - .5) * .16; r *= cal; gN = vec3(r.x, 1., r.y); gR = .07;
           diffuseColor.rgb = vec3(.030, .046, .040); if (wet < .45) { vec4 st = texture(gndC, vec3((q + h * .5) * .5, 2.)); diffuseColor.rgb = st.rgb * .55; gR = .9; gN = vec3(0., 1., 0.); }
         } else {
@@ -160,7 +162,13 @@ export function groundMat(cover, ao, street, cut = null) {   // one per tile: th
           { float fd = length(vWp - eye), aa = max(fwidth(vQ.x), fwidth(vQ.y)) + .0015; if (vL.x < .5 && kind < 9.5 && fd < 75.) diffuseColor.rgb = worn(diffuseColor.rgb, vQ, aa, fd, gR); else if (kind > 9.5 && kind < 13.5 && fd < 12.) diffuseColor.rgb = gum(diffuseColor.rgb, vQ, aa, fd); }
 #endif
         }
-        diffuseColor.rgb *= mix(1., a0.r, .3);` : `
+        diffuseColor.rgb *= mix(1., a0.r, .3);
+        if (kind < 29.5 || kind > 30.5) {
+          float nz = vn(vQ * .23) * .65 + vn(vQ * .9 + 7.) * .35, wt = bsW.y * (kind > 43.5 && kind < 44.5 ? 0. : 1.), flat1 = kind < 13.5 || kind > 35.5 && kind < 43.5 ? 1. : .4;
+          if (wt > .01) { diffuseColor.rgb *= mix(1., .58, wt * (gR > .5 ? 1. : .4)); gR = mix(gR, .34, wt * .85); float pud = smoothstep(.60, .64, nz) * flat1 * smoothstep(.35, .9, wt) * smoothstep(90., 60., length(vWp - eye));
+            if (pud > .5) { gR = .05; vec2 rp = vec2(0.); if (rain > .02 && length(vWp - eye) < 26.) for (int i = 0; i < 2; i++) { vec2 g = vQ * 2.6 + float(i) * 17.3, ce = floor(g); float ph = fract(time * 1.5 + h1(ce + 5.)), r = h1(ce + floor(time * 1.5 + h1(ce + 5.))); if (r < rain * .9) { vec2 l = fract(g) - .5 - (vec2(h1(ce + 2.), h1(ce + 3.)) - .5) * .5; float dd = length(l), w = dd - ph * .42; rp += l / max(dd, .01) * sin(w * 60.) * smoothstep(.08, .0, abs(w)) * (1. - ph) * .22; } } gN = normalize(vec3(rp.x, 1., rp.y)); diffuseColor.rgb *= .55; } }
+          if (bsW.x > .01) { float road = kind < 9.5 ? 1. : 0., walk = kind > 9.5 && kind < 13.5 ? 1. : 0., k = smoothstep(.0, .35, bsW.x * 1.15 - nz * (road > .5 ? 1.95 : walk > .5 ? 1.35 : .25)) * (road > .5 ? .7 : .94); vec3 sc = mix(vec3(.40, .425, .46), vec3(.30, .30, .30), road * .6 + walk * .25) * mix(.88, 1.08, vn(vQ * 5.)); diffuseColor.rgb = mix(diffuseColor.rgb, sc, k); gR = mix(gR, .9, k); gN = normalize(mix(gN, vec3((vn(vQ * 3.) - .5) * .35, 1., (vn(vQ * 3. + 9.) - .5) * .35), k)); }
+        }` : `
         vec2 q = vWp.xz; vec4 cv = texture2D(covT, vec2(vQ.x / 500. + .5, vQ.y / 500. + .5)); float a0 = texture2D(aoT, vQ / 500. + .5).r; vec2 w = vec2(fwidth(cv.r), fwidth(cv.g)) + .06;
         vec3 big = texture(gndC, vec3(q * .019, 7.)).rgb / .30; float grain = texture(gndC, vec3(q * .23, 8.)).g / .36;
         float g = smoothstep(.5 - w.x, .5 + w.x, cv.r + (grain - 1.) * .18), pth = smoothstep(.5 - w.y, .5 + w.y, cv.g), so = smoothstep(.4, .6, cv.b + (grain - 1.) * .2);
@@ -168,11 +176,13 @@ export function groundMat(cover, ao, street, cut = null) {   // one per tile: th
         if (g > .01) { vec4 c2 = texture(gndC, vec3(q / 2.1, 7.)); c2.rgb *= mix(vec3(1.), big, .55) * mix(1., grain, .35) * vec3(2.15, 2.0, 1.75); float dry = smoothstep(.95, 1.35, texture(gndC, vec3(q * .031 + .37, 8.)).g / .36 * mix(1., grain, .3)); c2.rgb = mix(c2.rgb, c2.rgb * vec3(1.5, 1.16, .82), dry * .75); c = mix(c, c2, g); n = mix(n, texture(gndN, vec3(q / 2.1, 7.)).xyz, g); }
         if (so > .01) { c = mix(c, texture(gndC, vec3(q / 2.4, 8.)), so); n = mix(n, texture(gndN, vec3(q / 2.4, 8.)).xyz, so); }
         if (pth > .01) { c = mix(c, texture(gndC, vec3(q / 1.7, 6.)) * vec4(.92, .9, .84, 1.), pth); n = mix(n, texture(gndN, vec3(q / 1.7, 6.)).xyz, pth); }
-        n = n * 2. - 1.; gN = vec3(n.x, n.z, -n.y); gR = .95; diffuseColor.rgb = c.rgb * mix(1., a0, .3);`)
+        n = n * 2. - 1.; gN = vec3(n.x, n.z, -n.y); gR = .95; float bare = 1. - bsW.z; if (g > .01) { float lm = dot(c.rgb, vec3(.3, .6, .1)); c.rgb = mix(c.rgb, lm * vec3(1.22, 1.02, .52), g * (.5 * bare + .25 * bsW.w)); float lf = texture(gndC, vec3(q * .83 + .2, 8.)).g / .36 * texture(gndC, vec3(q * 2.3, 6.)).g / .4; c.rgb = mix(c.rgb, mix(vec3(.30, .15, .035), vec3(.38, .24, .05), fract(lf * 7.)), smoothstep(1.02, 1.3, lf * (.75 + .5 * bsW.w)) * bsW.w * .8); }
+        diffuseColor.rgb = c.rgb * mix(1., a0, .3) * mix(1., .72, bsW.y); gR = mix(gR, .6, bsW.y);
+        if (bsW.x > .01) { float k = smoothstep(.0, .3, bsW.x * 1.2 - grain * .22 - pth * .28); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.40, .425, .465) * mix(.9, 1.08, grain * .5), k); gN = normalize(mix(gN, vec3(gN.x * .5, 1., gN.z * .5), k)); }`)
       .replace('void main() {', cut ? 'void main() { if (texture2D(cutT, vQ / 500. + .5).r > .5) discard;' : 'void main() {')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gR;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(normalize(mix(vec3(0., 1., 0.), gN, gR < .1 ? 1. : clamp(1. - length(vViewPosition) / 55., 0., 1.) * .8)), 0.)).xyz);')
-      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= ' + (street ? 'a0.r' : 'a0') + '; if (gR > .1) { reflectedLight.indirectSpecular *= .25; vec3 iD = reflectedLight.indirectDiffuse; reflectedLight.indirectDiffuse = mix(iD, vec3(dot(iD, vec3(.3, .5, .2))) * vec3(1.03, 1., .96), .6) * 2.2; }');
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= ' + (street ? 'a0.r' : 'a0') + '; ' + (street ? 'if (gR < .1 && vC.w < 29.5 || gR < .1 && vC.w > 30.5) { vec3 vD = normalize(vWp - eye), rW = reflect(vD, normalize(gN)); float az = atan(rW.x, rW.z) * 6., sk = smoothstep(.10, .34, rW.y + .1 * h1(vec2(floor(az), 3.))); float w1 = floor(atan(rW.x, rW.z) * 34. + h1(floor(vQ / 9.)) * 40.); reflectedLight.indirectSpecular = reflectedLight.indirectSpecular * mix(.22, .85, sk) + night * (1. - sk) * step(.62, h1(vec2(w1, 5.))) * smoothstep(.02, .06, rW.y) * mix(vec3(.42, .24, .10), vec3(.40, .34, .26), h1(vec2(w1, 9.))) * (.35 + .65 * h1(vec2(w1, floor(rW.y * 22.)))); } ' : '') + 'if (gR > .1) { reflectedLight.indirectSpecular *= .25; vec3 iD = reflectedLight.indirectDiffuse; reflectedLight.indirectDiffuse = mix(iD, vec3(dot(iD, vec3(.3, .5, .2))) * vec3(1.03, 1., .96), .6) * 2.2; }');
   };
   m.customProgramCacheKey = () => 'city-ground' + street + !!cut + LOOK3D.deep; return m;
 }
@@ -181,22 +191,26 @@ export const walls = () => (mats.walls ||= wallsMat(false)), rails = () => (mats
 // Far trees: one quad each, turned towards you; the near ones are real (CityTrees).
 export function treesMat() {
   if (mats.trees) return mats.trees; const m = new THREE.MeshLambertMaterial({ name: 'City_TreesFar', alphaTest: 0.42, side: THREE.DoubleSide }); m.userData.outdoor = true;
-  if (!U.treeT.value) { const t = U.treeT.value = new THREE.TextureLoader().load(new URL('/assets/city/tex/trees.webp', location.href).href); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 2; }
+  if (!U.bareT.value) { const t = U.bareT.value = new THREE.TextureLoader().load(new URL('/assets/city/tex/trees_bare.webp', location.href).href); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 2; } if (!U.treeT.value) { const t = U.treeT.value = new THREE.TextureLoader().load(new URL('/assets/city/tex/trees.webp', location.href).href); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 2; }
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { treeT: U.treeT, eye: U.eye, treeNear: U.treeNear });
-    s.vertexShader = 'attribute vec4 iA; attribute float iS; uniform vec3 eye; uniform float treeNear; varying vec2 vU; varying float vTn;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', `vec3 wb = (modelMatrix * vec4(iA.x, 0., iA.y, 1.)).xyz; vec2 to = eye.xz - wb.xz; float dd = length(to); to /= max(dd, .01); vec3 objectNormal = normalize(vec3(to.x + to.y * position.x * 1.2, .25 + position.y * .9, to.y - to.x * position.x * 1.2));`)
+    Object.assign(s.uniforms, { treeT: U.treeT, bareT: U.bareT, eye: U.eye, treeNear: U.treeNear });
+    s.vertexShader = 'attribute vec4 iA; attribute float iS; uniform vec3 eye; uniform float treeNear; varying vec2 vU; varying float vTn, vTs, vTy;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', `vec3 wb = (modelMatrix * vec4(iA.x, 0., iA.y, 1.)).xyz; vec2 to = eye.xz - wb.xz; float dd = length(to); to /= max(dd, .01); vec3 objectNormal = normalize(vec3(to.x + to.y * position.x * 1.2, .25 + position.y * .9, to.y - to.x * position.x * 1.2));`)
       .replace('#include <begin_vertex>', `float keep = step(treeNear, dd); float ry = fract(iA.x * 7.31 + iA.y * 3.17); vec3 transformed = vec3(iA.x, -.05, iA.y) + (vec3(to.y, 0., -to.x) * position.x * (ry > .5 ? 1. : -1.) * iA.w * 1.12 + vec3(0., position.y * iA.z, 0.)) * keep;
-        vU = vec2((mod(iS, 4.) + position.x + .5) / 4., 1. - (floor(iS / 4.) + 1. - position.y) / 3.); vTn = .82 + ry * .32;`);
-    s.fragmentShader = 'uniform sampler2D treeT; varying vec2 vU; varying float vTn;\n' + s.fragmentShader.replace('#include <map_fragment>', 'vec4 tc = texture2D(treeT, vU); float tl = dot(tc.rgb, vec3(.3, .6, .1)); diffuseColor = vec4(mix(vec3(tl), tc.rgb, .72) * vTn * .92, tc.a);').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.;');
+        vU = vec2((mod(iS, 4.) + position.x + .5) / 4., 1. - (floor(iS / 4.) + 1. - position.y) / 3.); vTn = .82 + ry * .32; vTs = abs(iS - 6.) < .5 ? 1. : 0.; vTy = position.y;`);
+    s.fragmentShader = 'uniform sampler2D treeT, bareT; varying vec2 vU; varying float vTn, vTs, vTy;\n' + s.fragmentShader.replace('#include <map_fragment>', 'vec4 tc = texture2D(treeT, vU); float tl = dot(tc.rgb, vec3(.3, .6, .1)); diffuseColor = vec4(mix(vec3(tl), tc.rgb, .72) * vTn * .92, tc.a); if (vTs < .5) { vec2 tq = floor(vU * vec2(420., 315.)); float th = fract(sin(dot(tq, vec2(12.99, 78.23))) * 43758.5); diffuseColor.rgb = mix(diffuseColor.rgb, tl * mix(vec3(2.1, 1.25, .3), vec3(1.9, .75, .2), step(.98, vTn)), bsW.w * .85 * step(.25, tc.g * 3.)); if (th > bsW.z * 1.02) { vec4 bt = texture2D(bareT, vU); diffuseColor = vec4(mix(bt.rgb * vTn * 1.5, vec3(.5, .53, .57), bsW.x * .55 * smoothstep(.2, .7, vTy)), bt.a * 1.25); } else diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.45, .48, .53), bsW.x * .7); } else { diffuseColor.rgb = mix(vec3(tl), diffuseColor.rgb, .55) * .72; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.45, .48, .53), bsW.x * .55 * vTy); }').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.;');
   };
   m.customProgramCacheKey = () => 'city-trees'; return (mats.trees = m);
 }
 // Crowns close by: leaf cards, lit as one volume.
 export function crownsMat() {
-  const m = new THREE.MeshLambertMaterial({ name: 'City_Crowns', alphaTest: 0.45, side: THREE.DoubleSide }); m.userData.outdoor = true; const t = m.map = new THREE.TextureLoader().load(new URL('/assets/city/tex/leaves.webp', location.href).href); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  m.onBeforeCompile = s => {
-    s.vertexShader = 'varying vec3 vC;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvC = position;');
-    s.fragmentShader = 'varying vec3 vC;\n' + s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))) * vec3(1.02, 1., .72), diffuseColor.rgb, .58) * 1.3; diffuseColor.rgb *= mix(.5, 1.25, smoothstep(.25, .95, length(vC))) * mix(.62, 1.12, smoothstep(-.8, .7, vC.y));');
+  const m = new THREE.MeshLambertMaterial({ name: 'City_Crowns', alphaTest: 0.45, side: THREE.DoubleSide }); m.userData.outdoor = true; const t = m.map = new THREE.TextureLoader().load(new URL('/assets/city/tex/leaves.webp', location.href).href); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const w = U.twigT.value ||= new THREE.TextureLoader().load(new URL('/assets/city/tex/twigs.webp', location.href).href); w.colorSpace = THREE.SRGBColorSpace; w.anisotropy = 4;
+  m.onBeforeCompile = s => { s.uniforms.twigT = U.twigT;
+    s.vertexShader = 'attribute float aG; flat varying vec3 vL; varying vec3 vC;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvC = position; vec2 li = vec2(float(gl_VertexID / 4), floor(instanceMatrix[3].x * 7.) + 3.); vL = vec3(fract(sin(dot(li, vec2(12.99, 78.23))) * 43758.5), aG, fract(instanceMatrix[3].x * 3.7 + instanceMatrix[3].z * 1.3));');
+    s.fragmentShader = 'uniform sampler2D twigT; flat varying vec3 vL; varying vec3 vC;\n' + s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.;').replace('#include <color_fragment>', `#include <color_fragment>
+diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))) * vec3(1.02, 1., .72), diffuseColor.rgb, .58) * 1.3; diffuseColor.rgb *= mix(.5, 1.25, smoothstep(.25, .95, length(vC))) * mix(.62, 1.12, smoothstep(-.8, .7, vC.y));
+      { float ev = step(5.5, vL.y) * step(vL.y, 6.5), lm = dot(diffuseColor.rgb, vec3(.3, .6, .1)); diffuseColor.rgb = mix(diffuseColor.rgb, lm * mix(vec3(2.3, 1.45, .3), vec3(2.2, .85, .22), smoothstep(.35, .75, vL.z)) * (.8 + .5 * vL.x), bsW.w * (1. - ev) * smoothstep(-.1, .5, bsW.w * 1.4 - vL.x * .6));
+        if (vL.x > bsW.z && ev < .5) { vec4 tw = texture2D(twigT, vL.z > .5 ? vMapUv : vec2(1. - vMapUv.x, vMapUv.y)); diffuseColor = vec4(mix(tw.rgb * (1.7 + .9 * vL.x), vec3(.55, .58, .63), bsW.x * .7 * step(.4, vL.x)), min(1., tw.a * 1.6)); }
+        else diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.55, .58, .64), bsW.x * .7 * smoothstep(-.3, .6, vC.y)); }`);
   };
   m.customProgramCacheKey = () => 'city-crowns'; return m;
 }

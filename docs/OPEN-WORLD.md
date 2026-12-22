@@ -156,3 +156,11 @@ Ideas only: no code, text, voice or model was taken over. Also read: `mrdoob/slo
 - **Doing** `src/city/CityPlaces.js`: gates into closed courtyards (found by itself from the front doors), market stalls, swings and slides (`RIDE` = path of your eyes), a ball at hoops and goals, names of works of art (`sign`), reading Stolpersteine.
 - Playgrounds without mapped equipment get a set that fits their size; the garden decoration is invented. Everything else stands where the sources say.
 
+
+## Who uses the city, and what day it is (roadmap 12 and 13, 23 Dec 2026)
+
+- `src/state/Season.js` is the one place that knows the date, the sun and the weather. The date is the real one, the weather is the real one of this moment (Bright Sky, DWD open data); the game clock only gives the hour and the day of the week. Every material knows `bsW` (snow lying, wet, leaves, autumn). Test: GOD menu → Weather / Date, or `BerlinSeason.set({ date: '05-01', weather: 'snow' })`.
+- Light is an HDRI: the sky dome holds a picture and a map of how much brighter it really was; the same dome is photographed (PMREM) as the light of the whole scene. Rooms and tunnels use two HDRIs of real rooms (`RenderBase.js`, `roomLight`).
+- `src/city/CityUsers.js`: children, footballers, table tennis, benches, gardeners, anglers, picnics, umbrellas. Who walks where: `WHO` and `BUSY` by kind of block.
+- `src/data/encountersBerlin.js`: scenes for the whole city, with `zone` = kind of block.
+- `src/data/fairs.js` + `src/city/CityFairs.js`: Christmas markets, flea markets, Türkischer Markt, 1 May, Karneval der Kulturen, New Year's Eve, karaoke, bathing. `src/people/StillCrowd.js` draws hundreds of people for them.

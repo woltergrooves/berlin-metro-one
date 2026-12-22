@@ -100,6 +100,8 @@ export class CityStream {
     if (t.grid || !t.segs) return t.grid; const G = t.grid = new Map(), S = t.segs; for (let i = 0; i < S.length; i += 4) this.seg(G, [S[i] + t.cx, S[i + 1] + t.cz, S[i + 2] + t.cx, S[i + 3] + t.cz]); return G;
   }
   seg(G, s) { const x0 = Math.floor(Math.min(s[0], s[2]) / CELL), x1 = Math.floor(Math.max(s[0], s[2]) / CELL), z0 = Math.floor(Math.min(s[1], s[3]) / CELL), z1 = Math.floor(Math.max(s[1], s[3]) / CELL); for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const k = (x + 8192) * 16384 + z + 8192; let l = G.get(k); if (!l) G.set(k, l = []); l.push(s); } }
+  /** What kind of block this is, one letter (tools/city/build_places.py, BLOCK), '-' = nobody knows. */
+  kind(x, z) { const t = this.tileAt(x, z), k = t?.places?.k; return k ? k[Math.min(9, Math.floor((z - t.cz + 250) / 50)) * 10 + Math.min(9, Math.floor((x - t.cx + 250) / 50))] || '-' : '-'; }
   /** Extra obstacles (stairs, parked cars …) belong to the tile they stand in. */
   block(x0, z0, x1, z1) { const t = this.tileAt(x0, z0), q = [x0, z0, x1, z1]; if (t && this.gridOf(t)) { this.seg(t.grid, q); return q; } return null; }
   cells(x, z) { const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), out = []; for (const [, t] of this.tiles) { if (!t.segs || this.dist(t.i, t.j, x, z) > 60) continue; const G = this.gridOf(t); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = G.get((cx + i + 8192) * 16384 + cz + j + 8192); if (l) out.push(l); } } return out; }

@@ -18,6 +18,7 @@ import { PostFX } from './PostFX.js';
 import { StationLight } from './StationLight.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { season, weatherOn } from './Season.js';
 import { Tick } from './Tick.js';
 import { clock } from './Clock.js';
 import { SkyDome } from './Outdoor.js';
@@ -56,8 +57,7 @@ const clamp01 = v => Math.max(0, Math.min(1, v));
 const mix = (a, b, t) => a + (b - a) * t;
 
 function daylight() {
-  const h = clock.minute / 60;
-  return clamp01(Math.sin((h - 6) / 12 * Math.PI));
+  return season.light();   // the sun of today in Berlin (Season.js)
 }
 
 function environmentOf(game) {
@@ -137,23 +137,35 @@ function buildRig() {
   pmrem.dispose();
 }
 
+// Under ground and indoors: a real place as light. The Vijzelgracht metro station in Amsterdam for trains and tunnels, a café for the shops (HDRIs of Poly Haven).
+const rooms = {}, asked = {};
+async function roomLight(n) {
+  if (asked[n]) return; asked[n] = true;
+  try {
+    const read = async (f, w, h) => { const b = await createImageBitmap(await (await fetch(new URL(`/assets/city/tex/room_${f}.webp`, location.href))).blob()), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0, w, h); return x.getImageData(0, 0, w, h).data; };
+    const W = 512, H = 256, a = await read(n, W, H), g = await read(n + '_g', W, H), out = new Uint16Array(W * H * 4), lin = Array.from({ length: 256 }, (_, i) => (i / 255) ** 2.2), hf = THREE.DataUtils.toHalfFloat, one = hf(1);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = ((H - 1 - y) * W + x) * 4, o = (y * W + x) * 4, k = 1.7 * 2 ** (g[i] / 255 * 6); out[o] = hf(lin[a[i]] * k); out[o + 1] = hf(lin[a[i + 1]] * k); out[o + 2] = hf(lin[a[i + 2]] * k); out[o + 3] = one; }
+    const t = new THREE.DataTexture(out, W, H, THREE.RGBAFormat, THREE.HalfFloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; pm ??= new THREE.PMREMGenerator(game.renderer); rooms[n] = pm.fromEquirectangular(t).texture; t.dispose();
+  } catch (e) { console.info('[Berlin Life] room light', n, e?.message || e); }
+}
+
 // Outdoors: horizon colour (also the fog), sun by the clock, a sky dome and one still sun shadow of ±55 m around you.
 const _z = new THREE.Color(), _sun = new THREE.Vector3(), _at = new THREE.Vector3(1e9, 0, 0);
 const dusk = d => Math.max(0, 1 - Math.abs(d - 0.16) / 0.2);
-function horizon(out, d) { return out.setHex(0x0c1220).lerp(_c.setHex(0xb9cbd6), Math.min(1, d * 1.35)).lerp(_c.setHex(0xe0a886), dusk(d) * Math.min(1, d * 14) * 0.5); }
+function horizon(out, d) { const g = Math.max(season.grey, season.fog), k = Math.min(1, d * 1.35); return out.setHex(0x0c1220).lerp(_c.setHex(0x2a231d), g * 0.75).lerp(_c.setHex(0xb9cbd6).lerp(_z.setHex(0xa3a9ac), g), k).lerp(_c.setHex(0xe0a886), dusk(d) * Math.min(1, d * 14) * 0.5 * (1 - 0.85 * g)); }
 function shadowBox(r, far) { const c = rig.key.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.far = far; c.updateProjectionMatrix(); game.renderer.shadowMap.needsUpdate = true; }
 // Open city: the sky dome itself, blurred, is the ambient light and what windows and cars reflect. Renewed when the light has changed.
-let skyAt = -1, pm = null, skyScene = null;
+let skyAt = -1, skyRev = -1, pm = null, skyScene = null;
 function skyLight(d) {
-  if (!PROFILES[quality].env || Math.abs(d - skyAt) < 0.07 && rig.skyEnv) return; skyAt = d; pm ??= new THREE.PMREMGenerator(game.renderer);
+  if (!PROFILES[quality].env || Math.abs(d - skyAt) < 0.07 && rig.skyEnv && skyRev === season.rev) return; skyAt = d; skyRev = season.rev; pm ??= new THREE.PMREMGenerator(game.renderer);
   if (!skyScene) { skyScene = new THREE.Scene(); const g = new THREE.Mesh(new THREE.SphereGeometry(290, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshBasicMaterial({ side: THREE.BackSide, toneMapped: false })); skyScene.add(new THREE.Mesh(rig.sky.mesh.geometry, rig.sky.mesh.material), g); skyScene.userData.ground = g.material; }
-  sunAndSky(game.player); const z0 = rig.sky.u.zen.value.clone(); rig.sky.u.zen.value.lerp(_z.setHex(0xa9b4bb), 0.62 * Math.min(1, d * 2)); skyScene.userData.ground.color.setHex(0x6d6a62).multiplyScalar(0.12 + d * 0.75); const old = rig.skyEnv, tm = game.renderer.toneMapping, p0 = rig.sky.mesh.position; void p0; game.renderer.toneMapping = THREE.NoToneMapping; rig.skyEnv = pm.fromScene(skyScene, 0, 0.1, 400, { size: 128 }); rig.sky.u.zen.value.copy(z0); game.renderer.toneMapping = tm; old?.dispose();
+  sunAndSky(game.player); rig.sky.u.hdr.value = 1; const z0 = rig.sky.u.zen.value.clone(); rig.sky.u.zen.value.lerp(_z.setHex(0xa9b4bb), 0.62 * Math.min(1, d * 2)); skyScene.userData.ground.color.setHex(0x6d6a62).multiplyScalar(0.12 + d * 0.75); const old = rig.skyEnv, tm = game.renderer.toneMapping, p0 = rig.sky.mesh.position; void p0; game.renderer.toneMapping = THREE.NoToneMapping; rig.skyEnv = pm.fromScene(skyScene, 0, 0.1, 400, { size: 128 }); rig.sky.u.zen.value.copy(z0); rig.sky.u.hdr.value = 0.3; game.renderer.toneMapping = tm; old?.dispose();
 }
 let lastSun = -9;
 function sunAndSky(p) {
-  const d = daylight(), h = clock.minute / 60, a = d > 0.02 ? (h - 6) / 12 * Math.PI : 1.9, pos = p.position, u = rig.sky.u;
-  _sun.set(Math.cos(a), Math.max(0.2, Math.sin(a) * 0.95), 0.62).normalize();                      // rises in the east (+x), stands in the south (+z)
-  u.city.value = p.__walk3d ? 1 : 0; if (p.__walk3d) { rig.sky.photos(); if (rig.sky.fresh) { rig.sky.fresh = false; skyAt = -1; } }
+  const d = daylight(), h = clock.minute / 60, a = d > 0.02 ? clamp01((h - season.rise) / (season.down - season.rise)) * Math.PI : 1.9, pos = p.position, u = rig.sky.u;
+  { const y = d > 0.02 ? Math.max(0.2, Math.sin(a) * season.high) : 0.5, c = Math.sqrt(1 - y * y), n = Math.hypot(Math.cos(a), 0.62); _sun.set(Math.cos(a) / n * c, y, 0.62 / n * c); }   // rises in the east (+x), stands in the south (+z), low in winter
+  u.city.value = p.__walk3d ? 1 : 0; u.grey.value = Math.max(season.grey, season.fog); if (p.__walk3d) { rig.sky.photos(Math.max(season.grey, season.fog)); if (rig.sky.fresh) { rig.sky.fresh = false; skyAt = -1; } }
   const eye = game.camera?.getWorldPosition?.(rig.sky.mesh.position) || rig.sky.mesh.position.copy(pos); void eye;
   horizon(u.hor.value, d); u.zen.value.setHex(0x050914).lerp(_z.setHex(0x4f7fae), Math.min(1, d * 1.15)); u.sun.value.copy(_sun); u.day.value = d; u.t.value = performance.now() / 1000;
   u.sunCol.value.setHex(d > 0.5 ? 0xfff2d8 : 0xffb070).multiplyScalar(d > 0.02 ? Math.min(1, 0.35 + d) : 0.12);
@@ -174,7 +186,7 @@ function applyEnvironment() {
     horizon(_sky, d);
     e = { near: mix(40, 60, d), far: mix(140, 220, d), hemi: mix(0.34, 0.8, d), amb: mix(0.1, 0.08, d), key: mix(0.18, 2.5, d), env: mix(0.2, 0.42, d) };
     if (!p.__walk3d) { e.hemi = st ? mix(0.42, 0.85, d) : 0.85; e.amb = st ? 0.1 : mix(0.3, 0.1, d); if (prof.env) { skyLight(d); e.env = mix(0.5, 0.72, d); } }   // open-air station: the platform lamps are on
-    else { e.near = mix(120, 320, d); e.far = mix(1100, 2700, d); e.hemi = mix(0.55, 0.95, d); e.amb = mix(0.3, 0.42, d); e.key = mix(0.25, 6.0, d); e.env = mix(0.7, 0.78, d); skyLight(d); if (p.__flyH > 20) { const k = Math.min(1, p.__flyH / 500); e.near *= 1 + k * 3; e.far *= 1 + k * 3.4; } }   // open city: the sky itself (in a shop: its lamps) gives the light
+    else { e.near = mix(120, 320, d); e.far = mix(1100, 2700, d); e.hemi = mix(0.55, 0.95, d); e.amb = mix(0.3, 0.42, d); e.key = mix(0.25, 6.0, d); e.env = mix(0.7, 0.78, d); const g = Math.max(season.grey, season.fog); e.key *= 1 - 0.94 * g; e.env *= 1 + 0.35 * g * d; e.hemi *= 1 + 0.12 * g; if (season.fog > 0.04) { const v = 78 * 10 ** ((1 - season.fog) * 2); e.far = Math.min(e.far, v); e.near = Math.min(e.near, v * 0.05); } const wetAir = Math.max(season.rain, season.snowing); if (wetAir > 0.05) { e.far *= 1 - 0.5 * wetAir; e.near *= 1 - 0.7 * wetAir; } skyLight(d); if (p.__flyH > 20) { const k = Math.min(1, p.__flyH / 500); e.near *= 1 + k * 3; e.far *= 1 + k * 3.4; } }   // open city: the sky itself (in a shop: its lamps) gives the light
     if (fog) fog.color.copy(_sky);
     rig.hemi.color.setHex(0xdfeeff); rig.hemi.groundColor.setHex(0x5a5650);
     rig.key.color.setHex(d > 0.5 ? 0xfff6ea : d > 0.06 ? 0xffc48a : 0x9fb4ff);
@@ -188,7 +200,7 @@ function applyEnvironment() {
   }
   if (fog) { fog.near = e.near; fog.far = e.far; }
   rig.hemi.intensity = e.hemi; rig.amb.intensity = e.amb; rig.key.intensity = e.key;
-  const wantEnv = prof.env ? (st?.env || (kind === 'openair' && rig.skyEnv ? rig.skyEnv.texture : envTex)) : null; if (scene.environment !== wantEnv && scene.environment && wantEnv) scene.environment = wantEnv;
+  weatherOn(!!p?.__walk3d && !p.__walkInside); const wantEnv = prof.env ? (st?.env || (kind === 'openair' && rig.skyEnv ? rig.skyEnv.texture : (kind === 'winkel' ? rooms.cafe : rooms.metro) || envTex)) : null; if (prof.env) roomLight(kind === 'winkel' ? 'cafe' : 'metro'); if (scene.environment !== wantEnv && scene.environment && wantEnv) scene.environment = wantEnv;
   scene.environmentIntensity = e.env * prof.envIntensity;
   const out = kind === 'openair'; rig.sky.mesh.visible = out;
   if (out) { sunAndSky(p); current = kind; return; }

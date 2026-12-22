@@ -13,7 +13,8 @@ import { Kit } from './RoomKit.js';
 import { Bubble, Board } from './Bubble.js';
 import { readSection, writeSection } from '../state/Store.js';
 import { clock } from '../state/Clock.js';
-import { SCENES, QUEUED } from '../data/encounters.js';
+import { SCENES as MITTE, QUEUED as QUEUED1 } from '../data/encounters.js';
+import { SCENES_BERLIN, QUEUED_BERLIN } from '../data/encountersBerlin.js';
 import { REGULARS } from '../data/regulars.js';
 import { BUILD } from './EncounterKit.js';
 import { StreetMusic } from '../systems/StreetMusic.js';
@@ -23,6 +24,9 @@ export const DISTRICTS = [['Mitte', -250, -250, 1], ['Prenzlauer Berg', 1150, -2
 export const districtOf = (x, z) => { let b = DISTRICTS[0], bd = 1e9; for (const d of DISTRICTS) { const q = Math.hypot(d[1] - x, d[2] - z); if (q < bd) { bd = q; b = d; } } return bd < 9000 ? b : ['Berlin', x, z, 0.15]; };
 export const NAME = [[-40, 'Bad news in the Kiez'], [-12, 'Somebody to watch'], [0, 'A stranger'], [8, 'A familiar face'], [25, 'Known in the Kiez'], [55, 'One of us'], [100, 'Kiezlegende']];
 export const standing = r => { let b = NAME[0][1]; for (const [n, t] of NAME) if (r >= n) b = t; return b; };
+const SCENES = [...MITTE, ...SCENES_BERLIN], QUEUED = { ...QUEUED1, ...QUEUED_BERLIN }, TOWN = 'ABCDEFMSPR-', SPOT = { play: /^(swing|slide|seesaw|tower|spring)$/, pitch: /^(goal|hoop)$/, hut: /^hut$/, pier: /^pier$/, market: /^market$/ };
+// how much happens by kind of block: the old quarters are never quiet, the forest nearly always
+const LIVELY = { A: 1, B: 0.95, C: 0.9, M: 0.8, F: 0.65, E: 0.7, D: 0.65, S: 0.6, P: 0.8, O: 0.7, K: 0.8, G: 0.45, V: 0.4, I: 0.45, Z: 0.5, L: 0.35, W: 0.4, Y: 0.6, R: 0.4 };
 const GONE = Symbol('gone'), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0], euro = c => `€${(c / 100).toFixed(2)}`, angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class Encounters {
@@ -43,6 +47,7 @@ export class Encounters {
     const C = [], add = (a, b, w, face) => { if (far(a, b) && ok(a, b) && clear(a, b)) C.push([a, b, w + ahead(a, b) * 0.7 + Math.random() * 0.8, face]); }, wallYaw = (a, b) => { let best = null; for (let k = 0; k < 16; k++) { const q = k * Math.PI / 8; for (let r = 0.8; r < 4; r += 0.4) if (!S.free(a - Math.sin(q) * r, b - Math.cos(q) * r, 0.1)) { if (!best || r < best[0]) best = [r, q]; break; } } return best ? best[1] : Math.atan2(x - a, z - b); };
     for (const kind of kinds) {
       if (kind === 'shop' || /^(cafe|spaeti|bar|food|bakery)$/.test(kind)) { for (const [t] of L.lists) if (t.d < r1) for (const p of t.pois || []) if (kind === 'shop' || p.kind === kind) for (const s of [2.6, -2.6]) add(p.x + Math.sin(p.yaw) * 1.7 + Math.cos(p.yaw) * s, p.z + Math.cos(p.yaw) * 1.7 - Math.sin(p.yaw) * s, 0.6, p.yaw); }
+      else if (SPOT[kind]) { for (const [t] of L.lists) if (t.d < r1) for (const q of t.places?.spots || []) if (SPOT[kind].test(q[0])) for (let i = 0; i < 6; i++) { const a = Math.random() * 6.28, r = rnd(1.8, 4.5); add(q[1] + t.cx + Math.sin(a) * r, q[2] + t.cz + Math.cos(a) * r, 1.4, null); } if (C.length) break; }
       else if (kind === 'station') { for (const e of this.city.stations.entries || []) if (d(e.x, e.z) < r1 + 20) for (let k = 0; k < 6; k++) { const q = Math.random() * 6.28, r = rnd(8, 18); add(e.x + Math.sin(q) * r, e.z + Math.cos(q) * r, 0.5, Math.atan2(e.x - (e.x + Math.sin(q) * r), e.z - (e.z + Math.cos(q) * r))); } }
       else if (/^(stop|bench|stand|litfass)$/.test(kind)) { const n = { stop: ['xbus', 'shelter'], bench: ['bench_city'], stand: ['stand'], litfass: ['xlitfass'] }[kind]; for (const [t, l] of L.lists) if (t.d < r1) for (const k of n) for (const q of l[k] || []) if (far(q[0], q[2])) for (let i = 0; i < 4; i++) { const a = Math.random() * 6.28; add(q[0] + Math.sin(a) * 1.5, q[2] + Math.cos(a) * 1.5, 0.5, a); } }
       else for (let i = 0; i < 60; i++) { const a = Math.random() * 6.28, r = rnd(r0, r1), px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r; if (!ok(px, pz, kind === 'plaza' ? 2.6 : 0.8)) continue; const n = [0, 1, 2, 3, 4, 5, 6, 7].map(k => S.nav(px + Math.sin(k * 0.785) * 5, pz + Math.cos(k * 0.785) * 5)); if (kind === 'plaza' && n.some(v => v === 1 || v === 3 || v < 0)) continue; if (kind === 'green' && !n.includes(5)) continue; if (kind === 'water' && !n.includes(4)) continue; if (kind === 'wall' && !n.includes(3)) continue; add(px, pz, 0, kind === 'plaza' || kind === 'green' ? Math.atan2(x - px, z - pz) : wallYaw(px, pz)); }
@@ -50,7 +55,7 @@ export class Encounters {
     if (!C.length) return null; C.sort((a, b) => b[2] - a[2]); const q = C[0]; return { x: q[0], z: q[1], yaw: q[3] ?? Math.atan2(x - q[0], z - q[1]) };
   }
   // ── What: every scene that fits this hour, day and district ──
-  fits(s, x, z) { const h = clock.minute / 60, [a, b] = s.hours || [0, 24], day = clock.dayNumber, seen = this.save.seen[s.id]; if (!(h >= a && h < b || h + 24 >= a && h + 24 < b)) return false; if (s.days && !s.days.includes(clock.weekday)) return false; if (s.only && !s.only.includes(districtOf(x, z)[0])) return false; if (seen && day - seen[1] < (s.again ?? 2)) return false; if (this.skip?.id === s.id && performance.now() < this.skip.t) return false; return !s.when || s.when(this.save, this); }
+  fits(s, x, z) { const h = clock.minute / 60, [a, b] = s.hours || [0, 24], day = clock.dayNumber, seen = this.save.seen[s.id]; if (!(h >= a && h < b || h + 24 >= a && h + 24 < b)) return false; if (s.days && !s.days.includes(clock.weekday)) return false; if (s.only && !s.only.includes(districtOf(x, z)[0])) return false; if (!(s.zone || TOWN).includes(this.city.stream.kind(x, z)) && !(s.at?.[0] in SPOT && !s.zone?.includes('Y') && s.zone === undefined)) return false; if (seen && day - seen[1] < (s.again ?? 2)) return false; if (this.skip?.id === s.id && performance.now() < this.skip.t) return false; return !s.when || s.when(this.save, this); }
   choice(x, z) { const L = SCENES.filter(s => this.fits(s, x, z)).map(s => [s, (s.w || 1) / (1 + (this.save.seen[s.id]?.[0] || 0) * 0.6)]); L.sort(() => Math.random() - 0.5); let w = Math.random() * L.reduce((a, q) => a + q[1], 0); return L.sort((p, q) => (w -= p[1]) < 0 ? -1 : 1).map(q => q[0]); }
   plan(x, z) {
     const day = clock.dayNumber, S = this.city.stream, h = clock.minute / 60;
@@ -61,7 +66,7 @@ export class Encounters {
     this.save.queue = this.save.queue.filter(q => day <= q.until);
     for (const q of this.save.queue) { const key = 'q:' + q.id; if (this.live.has(key) || day < q.day) continue; const s = QUEUED[q.s]; if (!s || s.hours && !(h >= s.hours[0] && h < s.hours[1])) continue; let at = null; if (q.x !== undefined) { if (Math.hypot(q.x - x, q.z - z) > 85 || !S.loaded(q.x, q.z, 12)) continue; const f = S.freeNear(q.x, q.z); at = { x: f[0], z: f[1], yaw: q.yaw ?? Math.atan2(x - f[0], z - f[1]) }; } else { if (this.walked < 30 || [...this.live.values()].some(o => !o.fixed && !o.done)) continue; at = this.spot(s.at || ['walk'], x, z, 22, 60); if (at) this.walked = 0; } if (at) this.add(key, s, at, { q, fixed: q.x !== undefined }); }
     // something new, every few streets
-    const dens = districtOf(x, z)[3]; if (this.walked < this.need / dens || [...this.live.values()].filter(o => !o.fixed && !o.done).length >= 1 || this.quiet > performance.now()) return;
+    const dens = Math.max(districtOf(x, z)[3] * 0.8, LIVELY[S.kind(x, z)] ?? 0.4); if (this.walked < this.need / dens || [...this.live.values()].filter(o => !o.fixed && !o.done).length >= 1 || this.quiet > performance.now()) return;
     for (const s of this.choice(x, z).slice(0, 5)) { const at = this.spot(s.at || ['walk'], x, z, 24, 72); if (!at) continue; this.add('s:' + s.id, s, at); this.walked = 0; this.need = rnd(55, 110); return; } this.walked = this.need / dens - 12;
   }
   add(key, def, at, more = {}) {

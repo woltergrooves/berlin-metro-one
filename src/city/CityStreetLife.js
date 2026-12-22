@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { Walker } from '../people/Crowd.js';
 import { People } from '../people/People.js';
+import { season } from '../state/Season.js';
 
 const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); }, OTHER = { shop: [10, 20], pharmacy: [8, 19], bank: [9, 16], culture: [10, 18] }, MAXP = 28;
 export class CityStreetLife {
@@ -19,8 +20,8 @@ export class CityStreetLife {
     this.plates.forEach((im, i) => { const n = Math.min(MAXP, L[i].length); for (let k = 0; k < n; k++) { const p = L[i][k], nx = Math.sin(p.yaw), nz = Math.cos(p.yaw), s = Math.min(0.9, (p.sw || 2) * 0.3); M.makeRotationY(p.yaw).setPosition(p.x + nx * 0.2 + nz * s, 1.62, p.z + nz * 0.2 - nx * s); im.setMatrixAt(k, M); } im.count = n; im.instanceMatrix.needsUpdate = true; });
   }
   tables(h) {   // free chairs near you: two at every table, one at (0, ±0.55) of the set
-    const e = this.life.eye, evening = Math.max(0.25, Math.exp(-((h - 20) ** 2) / 9), 0.7 * Math.exp(-((h - 13) ** 2) / 5)), L = []; if (h > 1 && h < 8.5) return L;
-    for (const [t, l] of this.life.lists) { if (t.d > 40) continue; for (const q of l.cafe || []) { const d = Math.hypot(q[0] - e.x, q[2] - e.z); if (d > 38 || hash(q[0], q[2]) > evening) continue; const p = (t.pois || []).find(o => Math.hypot(o.x - q[0], o.z - q[2]) < 3.4); if (p && this.open(p, h) === false) continue; for (const s of hash(q[2], q[0]) > 0.4 ? [1, -1] : [1]) L.push([d, `${q[0].toFixed(1)},${q[2].toFixed(1)},${s}`, q, s]); } }
+    const e = this.life.eye, evening = Math.max(0.25, Math.exp(-((h - 20) ** 2) / 9), 0.7 * Math.exp(-((h - 13) ** 2) / 5)), L = [], warm = season.rain > 0.1 || season.snowing > 0.1 ? 0 : season.temp > 14 ? 1 : season.temp > 6 ? 0.55 : 0.15; if (h > 1 && h < 8.5 || !warm) return L;
+    for (const [t, l] of this.life.lists) { if (t.d > 40) continue; for (const q of l.cafe || []) { const d = Math.hypot(q[0] - e.x, q[2] - e.z); if (d > 38 || hash(q[0], q[2]) > evening * warm) continue; const p = (t.pois || []).find(o => Math.hypot(o.x - q[0], o.z - q[2]) < 3.4); if (p && this.open(p, h) === false) continue; for (const s of hash(q[2], q[0]) > 0.4 ? [1, -1] : [1]) L.push([d, `${q[0].toFixed(1)},${q[2].toFixed(1)},${s}`, q, s]); } }
     return L.sort((a, b) => a[0] - b[0]).slice(0, this.max);
   }
   club(h) { if (!(h >= 22.5 || h < 5)) return null; const e = this.life.eye; for (const [, L] of globalThis.BerlinWalk3D?.spots?.() || []) for (const p of L) if (p.kind === 'club' && Math.hypot(p.x - e.x, p.z - e.z) < 48) return p; return null; }

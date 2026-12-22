@@ -8,6 +8,9 @@ import { CitySignals } from './CitySignals.js';
 import { CityStreetLife } from './CityStreetLife.js';
 import { CityAnimals } from './CityAnimals.js';
 import { CityRiders } from './CityRiders.js';
+import { CityUsers, BUSY, who } from './CityUsers.js';
+import { season } from '../state/Season.js';
+import { CityWeather } from './CityWeather.js';
 import * as THREE from 'three';
 import { Props } from '../state/Props.js';
 import { surface } from '../state/Surface.js';
@@ -28,7 +31,7 @@ const HEIGHT = { 0: 7.6, 1: 4.7, 2: 3.8, 3: 6.6, 4: 9 };
 export class CityLife {
   constructor(group, stream) {
     Object.assign(this, { group, stream }); this.mobile = People.mobile(); this.geos = []; this.mats = []; this.lists = new Map(); this.pools = {}; this.eye = new THREE.Vector3(); this.people = []; this.cars = []; this.t = 0; this.stats = { people: 0, cars: 0, parked: 0, signs: 0, props: 0 }; this.fixed = []; this.taken = new Set();
-    this.shapes(); this.treesNear(); this.lampLight(); this.signSheet(); this.vehicles(); this.signals = new CitySignals(group); this.street2 = new CityStreetLife(group, this); this.animals = new CityAnimals(group, this); this.riders = new CityRiders(group, this); stream.on((e, t) => (e === 'add' ? this.prepare(t) : this.forget(t)));
+    this.shapes(); this.treesNear(); this.lampLight(); this.signSheet(); this.vehicles(); this.signals = new CitySignals(group); this.street2 = new CityStreetLife(group, this); this.animals = new CityAnimals(group, this); this.riders = new CityRiders(group, this); this.users = new CityUsers(group, this); this.weather = new CityWeather(group); stream.on((e, t) => (e === 'add' ? this.prepare(t) : this.forget(t)));
   }
   std(o) { const m = new THREE.MeshStandardMaterial({ roughness: 0.6, ...o }); m.userData.outdoor = true; this.mats.push(m); return m; }
   // ── Own simple shapes ──
@@ -92,6 +95,7 @@ export class CityLife {
     if (bike) Object.assign(c, { bike, n: seed % 3 ? 'bike' : 'bike_old', h: { len: 1.8 } }); this.route(c); if (c.path.length < 2) return null; [c.x, c.z] = c.path[0]; c.a = Math.atan2(c.path[1][1] - c.z, c.path[1][0] - c.x); if (this.stream.nav(c.x, c.z) !== 1 || this.cars.some(o => Math.hypot(o.x - c.x, o.z - c.z) < 11)) return null; return c;
   }
   drive(dt, busy, fixed) {
+    if (this.closed) { this.cars = this.cars.filter(c => Math.hypot(c.x - this.eye.x, c.z - this.eye.z) > 190); this.stats.cars = 0; return; }   // a market or a party on the street
     const want = Math.round((this.mobile ? 24 : 34) * (0.3 + 0.7 * busy)); for (let i = 0; i < 2 && this.cars.length < want; i++) { const c = this.spawnCar(this.t < 4); if (c) this.cars.push(c); }
     const all = this.cars.concat(fixed);
     for (let i = this.cars.length - 1; i >= 0; i--) {
@@ -122,8 +126,8 @@ export class CityLife {
   spawnSpot(min, max) { for (let i = 0; i < 14; i++) { const a = Math.random() * 6.283, d = rnd(min, max), x = this.eye.x + Math.sin(a) * d, z = this.eye.z + Math.cos(a) * d, n = this.stream.nav(x, z); if ((n === 2 || n === 6) && this.stream.free(x, z, 0.5)) return [x, z]; } return null; }
   pedestrians(dt, minutes) {
     const h = ((this.testMinutes ?? minutes) / 60) % 24, off = (globalThis.BerlinClock?.weekday ?? 0) > 4, busy = Math.max(off ? Math.max(h < 6 ? 0.22 : 0.3, 0.85 * Math.exp(-((h - 15) ** 2) / 14)) : rush(h), (off || (globalThis.BerlinClock?.weekday ?? 0) === 4 ? 0.9 : 0.7) * Math.exp(-((h - 21.5) ** 2) / 7));   // weekends start late and go on longer
-    let shops = 0, bars = 0; for (const p of this.signsNear || []) { shops++; if (/bar|food|cafe|culture/.test(p.kind)) bars++; } const night = h > 18 || h < 2, home = this.stationNear < 90 && !off ? Math.exp(-((h - 8.2) ** 2) / 2) + Math.exp(-((h - 17.3) ** 2) / 3) : 0; const want = Math.round((this.mobile ? 19 : 28) * busy * (0.35 + Math.min(0.65, shops / 26)) + (this.mobile ? 5 : 9) * home + (night ? Math.min(this.mobile ? 5 : 8, bars * 0.6) : 0)) + (this.extra || 0);   // commuters by the station, evenings where the bars are
-    if (this.people.length < want) { const q = this.spawnSpot(this.people.length < want - 6 ? 6 : 30, 60); if (q) this.people.push({ w: new Walker(this.group, { x: q[0], y: 0.1, z: q[1], yaw: rnd(0, 6.28), speed: rnd(1.05, 1.6) }), rest: 0 }); }
+    let shops = 0, bars = 0; for (const p of this.signsNear || []) { shops++; if (/bar|food|cafe|culture/.test(p.kind)) bars++; } const night = h > 18 || h < 2, home = this.stationNear < 90 && !off ? Math.exp(-((h - 8.2) ** 2) / 2) + Math.exp(-((h - 17.3) ** 2) / 3) : 0; const kind = this.stream.kind(this.eye.x, this.eye.z), wet = 1 - 0.45 * Math.max(season.rain, season.snowing * 0.6) - (season.temp < 0 ? 0.12 : 0), want = Math.round((this.mobile ? 19 : 28) * busy * (BUSY[kind] ?? 0.9) * wet * (0.35 + Math.min(0.65, shops / 26)) + (this.mobile ? 5 : 9) * home + (night ? Math.min(this.mobile ? 5 : 8, bars * 0.6) : 0)) + (this.extra || 0);   // commuters by the station, evenings where the bars are
+    if (this.people.length < want) { const q = this.spawnSpot(this.people.length < want - 6 ? 6 : 30, 60); if (q) this.people.push({ w: new Walker(this.group, { x: q[0], y: 0.1, z: q[1], yaw: rnd(0, 6.28), speed: rnd(1.05, 1.6) * (season.rain > 0.3 ? 1.2 : 1), kind: who(kind, h) }), rest: 0 }); }
     for (let i = this.people.length - 1; i >= 0; i--) {
       const p = this.people[i], w = p.w; if (p.rest > 0) { p.rest -= dt; if (p.rest <= 0) w.phone = false; } else if (!w.target && !this.step(w)) { w.yaw += 1.6; w.face = w.yaw; if (++p.fail > 6) p.rest = 3; } else p.fail = 0;
       w.update(dt, this.eye, 62); if (!w.target && p.rest <= 0 && Math.random() < 0.02) { p.rest = rnd(3, 12); w.phone = Math.random() < 0.7; } if (w.dist > 68 || this.people.length > want + 4) { w.drop(); this.people.splice(i, 1); }
@@ -132,12 +136,12 @@ export class CityLife {
   }
   // ── Trees with real crowns close by ──
   treesNear() {
-    const [tg] = treeGeometry(), cg = crownGeometry(), n = this.mobile ? 60 : 90, tm = surface(this.std({ name: 'City_Trunks', color: '#7d7164', roughness: 0.95 }), 'bark'), cm = crownsMat(); this.mats.push(cm); this.geos.push(cg); this.tk = new THREE.InstancedMesh(tg, tm, n); this.cr = new THREE.InstancedMesh(cg, cm, n * 2); for (const m of [this.tk, this.cr]) { m.count = 0; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; this.group.add(m); } this.tk.name = 'City_Trunks'; this.cr.name = 'City_Crowns'; for (let i = 0; i < n * 2; i++) this.cr.setColorAt(i, new THREE.Color(1, 1, 1)); this.treeMax = n;
+    const [tg] = treeGeometry(), cg = crownGeometry(), n = this.mobile ? 60 : 90, tm = surface(this.std({ name: 'City_Trunks', color: '#7d7164', roughness: 0.95 }), 'bark'), cm = crownsMat(); this.mats.push(cm); this.geos.push(cg); this.tk = new THREE.InstancedMesh(tg, tm, n); this.cr = new THREE.InstancedMesh(cg, cm, n * 2); for (const m of [this.tk, this.cr]) { m.count = 0; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; this.group.add(m); } cg.setAttribute('aG', this.crG = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 1)); this.tk.name = 'City_Trunks'; this.cr.name = 'City_Crowns'; for (let i = 0; i < n * 2; i++) this.cr.setColorAt(i, new THREE.Color(1, 1, 1)); this.treeMax = n;
   }
   syncTrees() {
     const x = this.eye.x, z = this.eye.z, L = []; for (const [t] of this.lists) if (t.d < 60 && t.treeA) { const a = t.treeA, g = t.trees.g; for (let i = 0; i < g.length; i++) { const px = a[i * 4] + t.cx, pz = a[i * 4 + 1] + t.cz, d = (px - x) ** 2 + (pz - z) ** 2; if (d < 3600) L.push([d, px, pz, a[i * 4 + 2], a[i * 4 + 3], g[i]]); } } L.sort((a, b) => a[0] - b[0]); const n = Math.min(this.treeMax, L.length), far = L.length > n ? Math.sqrt(L[n][0]) : 58; U.treeNear.value = Math.min(56, far); const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), C = new THREE.Color(), TINT = [[0.27, 0.42, 0.62], [0.24, 0.4, 0.66], [0.26, 0.36, 0.56], [0.22, 0.34, 0.74], [0.3, 0.42, 0.52], [0.22, 0.4, 0.78], [0.34, 0.28, 0.46], [0.26, 0.38, 0.68], [0.23, 0.42, 0.7]]; let k = 0, c = 0;
-    for (const [d, px, pz, h, w, g] of L.slice(0, n)) { if (d > U.treeNear.value ** 2) break; const r = hash(px, pz) * 6.28, low = g === 6 ? 0.45 : g === 7 ? 0.14 : 0.27, th = h * low; this.tk.setMatrixAt(k++, M.compose(P.set(px, 0, pz), Q.setFromAxisAngle(Y, r), S.set(Math.max(0.5, h / 13), h / 6.4, Math.max(0.5, h / 13)))); const ch = (h - th) / 2, T = TINT[g] || TINT[0]; for (const [dy, s] of h > 7 && g !== 7 ? [[-0.24, 1], [0.3, 0.8]] : [[0, 1]]) { this.cr.setMatrixAt(c, M.compose(P.set(px + (dy > 0 ? Math.sin(r) * w * 0.07 : 0), th + ch + dy * ch * 1.3, pz), Q.setFromAxisAngle(Y, r + dy * 5), S.set(w * 0.6 * s, ch * (h > 7 && g !== 7 ? 0.86 : 1.15) * s, w * 0.6 * s))); this.cr.setColorAt(c++, C.setHSL(T[0] - 0.045 + hash(pz, px) * 0.035, T[1] * 0.17, T[2] * 0.95 + hash(px, pz) * 0.1)); } }
-    this.tk.count = k; this.cr.count = c; this.tk.instanceMatrix.needsUpdate = this.cr.instanceMatrix.needsUpdate = true; this.cr.instanceColor.needsUpdate = true;
+    for (const [d, px, pz, h, w, g] of L.slice(0, n)) { if (d > U.treeNear.value ** 2) break; const r = hash(px, pz) * 6.28, low = g === 6 ? 0.45 : g === 7 ? 0.14 : 0.27, th = h * low; this.tk.setMatrixAt(k++, M.compose(P.set(px, 0, pz), Q.setFromAxisAngle(Y, r), S.set(Math.max(0.5, h / 13), h / 6.4, Math.max(0.5, h / 13)))); const ch = (h - th) / 2, T = TINT[g] || TINT[0]; for (const [dy, s] of h > 7 && g !== 7 ? [[-0.24, 1], [0.3, 0.8]] : [[0, 1]]) { this.cr.setMatrixAt(c, M.compose(P.set(px + (dy > 0 ? Math.sin(r) * w * 0.07 : 0), th + ch + dy * ch * 1.3, pz), Q.setFromAxisAngle(Y, r + dy * 5), S.set(w * 0.6 * s, ch * (h > 7 && g !== 7 ? 0.86 : 1.15) * s, w * 0.6 * s))); this.crG.array[c] = g; if (g === 8 && season.blossom > 0.15) C.setRGB(1.9, 1.15, 1.5); else C.setHSL(T[0] - 0.045 + hash(pz, px) * 0.035, T[1] * 0.17, T[2] * 0.95 + hash(px, pz) * 0.1); this.cr.setColorAt(c++, C); } }
+    this.tk.count = k; this.cr.count = c; this.tk.instanceMatrix.needsUpdate = this.cr.instanceMatrix.needsUpdate = true; this.cr.instanceColor.needsUpdate = this.crG.needsUpdate = true;
   }
   // ── Light under the lamps ──
   lampLight() {
@@ -159,7 +163,7 @@ export class CityLife {
   }
   // ── Every frame ──
   update(dt, eye, minutes, night, fixed = []) { (this.grass ||= new CityGrass(this.group, this.stream, this.stream.low)).update(eye.x, eye.z);
-    this.eye.copy(eye); this.t += dt; if (!this.sig) { this.sig = true; const M = [], E = []; for (const [t, l] of this.lists) { M.push(...(l.xlsa || [])); E.push(...(t.edges || [])); } this.signals.build(M, E); this.at = null; } this.signals.update(dt, eye.x, eye.z); this.street2.update(dt, this.testMinutes ?? minutes, this.riding); this.animals.update(dt, this.testMinutes ?? minutes, this.riding); const busy = this.pedestrians(dt, minutes); this.drive(dt, busy, this.riders.update(dt, busy, fixed)); this.drawCars(night); const A = this.at;
+    this.eye.copy(eye); this.t += dt; if (!this.sig) { this.sig = true; const M = [], E = []; for (const [t, l] of this.lists) { M.push(...(l.xlsa || [])); E.push(...(t.edges || [])); } this.signals.build(M, E); this.at = null; } this.signals.update(dt, eye.x, eye.z); this.street2.update(dt, this.testMinutes ?? minutes, this.riding); this.animals.update(dt, this.testMinutes ?? minutes, this.riding); this.users.update(dt, this.testMinutes ?? minutes, this.riding); this.weather.update(dt, night, this.riding); const busy = this.pedestrians(dt, minutes); this.drive(dt, busy, this.riders.update(dt, busy, fixed)); this.drawCars(night); const A = this.at;
     if (!A || Math.hypot(eye.x - A[0], eye.z - A[1]) > 3.5 + (this.speed || 0) * 0.5 || this.ready !== Props.status().sets.length) {
       this.at = [eye.x, eye.z]; this.ready = Props.status().sets.length; const B = {}, lamps = []; let total = 0; for (const [t, L] of this.lists) { if (t.d > 175) continue; for (const n in L) { const r = FAR[n] || 62, r2 = r * r; for (const q of L[n]) { const d = (q[0] - eye.x) ** 2 + (q[2] - eye.z) ** 2; if (d < r2) (B[n] ||= []).push([d, q]); if (d < 22500 && /^xarm|xtop|lamp_old/.test(n)) lamps.push([d, q, n]); } } }
       for (const n in B) { this.pool(n).set(B[n].sort((a, b) => a[0] - b[0]).map(q => q[1])); total += Math.min(B[n].length, MAX[n] || 10); } for (const n in this.pools) if (!B[n]) this.pools[n].set([]); this.stats.props = total; this.syncTrees(); this.syncLamps(lamps.sort((a, b) => a[0] - b[0]).map(q => [q[1], q[2]])); this.syncBottles();
@@ -176,6 +180,6 @@ export class CityLife {
   bottlePool() { const g = new THREE.LatheGeometry([[0, 0], [0.033, 0.002], [0.034, 0.15], [0.016, 0.2], [0.013, 0.25], [0, 0.255]].map(p => new THREE.Vector2(...p)), 9), m = this.std({ name: 'City_Bottle', color: '#5a3a16', roughness: 0.12, metalness: 0.1 }), im = new THREE.InstancedMesh(g, m, 20); im.frustumCulled = false; this.group.add(im); this.geos.push(g); const M = new THREE.Matrix4(); return { set: L => { let k = 0; for (const q of L) for (const s of [0, 1]) im.setMatrixAt(k++, M.makeTranslation(q[0] + s * 0.09, q[1], q[2] + s * 0.05)); im.count = k; im.instanceMatrix.needsUpdate = true; } }; }
   bottleAt(x, z) { return (this.pf || []).find(q => Math.hypot(q[1][0] - x, q[1][2] - z) < 1.7) || null; }
   take(b) { this.taken.add(b[2]); this.syncBottles(); return 1 + ((b[2].length * 7) % 2); }
-  sleep() { this.riders.sleep(); this.street2.sleep(); this.animals.sleep(); for (const p of this.people) p.w.drop(); this.people = []; this.cars = []; this.t = 0; }
+  sleep() { this.riders.sleep(); this.users.sleep(); this.weather.sleep(); this.street2.sleep(); this.animals.sleep(); for (const p of this.people) p.w.drop(); this.people = []; this.cars = []; this.t = 0; }
 }
 void pick; void HEIGHT;
