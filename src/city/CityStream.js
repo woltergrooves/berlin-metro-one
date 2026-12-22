@@ -8,7 +8,9 @@ import * as THREE from 'three';
 import { SKIP } from './CityLandmarks.js';
 import { ORIGIN } from './CityHouses.js';
 import { sharpen } from './CitySharp.js';
-import { U, LOOK3D, setArrays, walls, rails, groundMat, treesMat, farMat } from './CityMaterials.js';
+import { H } from './CityHeights.js';
+import { Cuts } from './CityCuts.js';
+import { U, LOOK3D, setArrays, walls, rails, cutMat, groundMat, treesMat, farMat } from './CityMaterials.js';
 
 export const T = 500, CELL = 8, NAV = { yard: 0, road: 1, walk: 2, house: 3, water: 4, green: 5, path: 6 };
 const base = new URL('/assets/city/', location.href).href, key = (i, j) => i * 4096 + j, geoOf = (r, scaleless) => {
@@ -21,6 +23,7 @@ export class CityStream {
     const n = Math.min(2, (navigator.hardwareConcurrency || 2)); this.workers = Array.from({ length: n }, () => { const w = new Worker(new URL('./CityWorker.js', import.meta.url), { type: 'module' }); w.busy = 0; w.onmessage = e => this.receive(w, e.data); w.onerror = e => { console.error('[City] worker', e.message); this.stats.errors++; }; return w; });
     this.ready = new Promise(ok => { this._ok = ok; }); if (!low) this.ready.then(() => setTimeout(() => sharpen(globalThis.__berlinMetroGame?.renderer), 2500)); this.shared = []; this.index = null;
     fetch(base + 'index.json').then(r => (r.ok ? r.json() : null)).then(j => { if (j) this.index = { t: new Set(j.t), f: new Set(j.f) }; }).catch(() => {});
+    this.cuts = H.off ? null : base + 'h/cuts.bin'; this.cutsReady = H.off; if (this.cuts) Cuts.load(this.cuts).then(() => { this.cutsReady = true; H.cut = Cuts.at; });
     this.textures();
   }
   textures() {
@@ -44,7 +47,7 @@ export class CityStream {
     this.finish(); void view;
   }
   dist(i, j, x, z) { return Math.max(i * T - x, x - i * T - T, j * T - z, z - j * T - T, 0); }
-  load(i, j, d) { const t = { i, j, cx: (i + 0.5) * T, cz: (j + 0.5) * T, d, chunks: null, done: false }; this.tiles.set(key(i, j), t); this.stats.tiles = this.tiles.size; this.post({ url: `${base}t2/${i}_${j}`, detail: !this.low, bitmap: true, skip: SKIP }, r => this.addTile(t, r), d); }
+  load(i, j, d) { const t = { i, j, cx: (i + 0.5) * T, cz: (j + 0.5) * T, d, chunks: null, done: false }; this.tiles.set(key(i, j), t); this.stats.tiles = this.tiles.size; this.post({ url: `${base}t2/${i}_${j}`, detail: !this.low, bitmap: true, skip: SKIP, cuts: this.cuts }, r => this.addTile(t, r), d); }
   // ── Workers: nearest job first ──
   post(msg, done, prio) { msg.id = ++this.seq; this.jobs.set(msg.id, { msg, done, prio, sent: false }); this.pump(); }
   pump() { for (const w of this.workers) while (w.busy < 1) { let best = null; for (const j of this.jobs.values()) if (!j.sent && (!best || j.prio < best.prio)) best = j; if (!best) return; best.sent = true; w.busy++; w.postMessage(best.msg); } }
@@ -66,8 +69,8 @@ export class CityStream {
       if (n === 0) {
         const ao = new THREE.DataTexture(r.ao, T, T, THREE.RGFormat); ao.magFilter = ao.minFilter = THREE.LinearFilter; ao.needsUpdate = true; ao.onUpdate = () => { ao.image.data = null; ao.onUpdate = null; }; let cov;
         if (r.cover) { cov = new THREE.Texture(r.cover); cov.flipY = false; cov.generateMipmaps = true; cov.minFilter = THREE.LinearMipmapLinearFilter; cov.anisotropy = 4; cov.needsUpdate = true; cov.onUpdate = () => { r.cover.close?.(); cov.onUpdate = null; }; } else { cov = new THREE.TextureLoader().load(`${base}t2/${t.i}_${t.j}.webp`); cov.flipY = false; }
-        t.ao = ao; t.cov = cov; t.matG = groundMat(cov, ao, false); t.matS = groundMat(cov, ao, true); t.root = new THREE.Group(); t.root.name = `City_${t.i}_${t.j}`; t.root.position.set(t.cx, 0, t.cz); this.group.add(t.root);
-        const g = new THREE.PlaneGeometry(T, T, 32, 32).rotateX(-Math.PI / 2); this.mesh(t, g, t.matG, 'City_Ground', 500); this.trees(t, r.trees); t.grid = null;
+        let cut = null; if (r.cut) { cut = t.cut = new THREE.DataTexture(r.cut.tex, T, T, THREE.RedFormat); cut.magFilter = cut.minFilter = THREE.LinearFilter; cut.unpackAlignment = 1; cut.needsUpdate = true; } t.ao = ao; t.cov = cov; t.matG = groundMat(cov, ao, false, cut); t.matS = groundMat(cov, ao, true, cut); t.root = new THREE.Group(); t.root.name = `City_${t.i}_${t.j}`; t.root.position.set(t.cx, 0, t.cz); this.group.add(t.root);
+        const g = new THREE.PlaneGeometry(T, T, 32, 32).rotateX(-Math.PI / 2); this.mesh(t, g, t.matG, 'City_Ground', 500); this.trees(t, r.trees); t.grid = null; const c = r.cut?.mesh; if (c) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(c.q, 4, true)); g.setAttribute('aS', new THREE.BufferAttribute(c.s, 1)); g.setIndex(new THREE.BufferAttribute(c.i, 1)); g.computeBoundingSphere(); this.mesh(t, g, cutMat(), 'City_Cutting', 0); }
       } else {
         const c = r.chunks[n - 1], o = { x: t.cx + ((n - 1) & 1 ? 125 : -125), z: t.cz + ((n - 1) >> 1 ? 125 : -125) };
         for (const [name, mat] of [['walls', walls()], ['detail', walls()], ['rail', rails()], ['fence', rails()]]) if (c[name]) { const m = this.mesh(t, geoOf(c[name]), mat, 'City_' + name, 0, 1 / 40, c[name].box); m.castShadow = name !== 'fence'; m.receiveShadow = true; o[name] = m; if (name === 'detail' || name === 'rail') m.visible = false; }
@@ -87,7 +90,7 @@ export class CityStream {
     t.treeA = a; this.mesh(t, g, treesMat(), 'City_Trees', 0).receiveShadow = false;
   }
   drop(k, t) {
-    this.tiles.delete(k); this.stats.tiles = this.tiles.size; for (const f of this.listeners) f('drop', t); if (!t.root) return; t.root.removeFromParent(); t.root.traverse(o => o.geometry?.dispose()); t.matG?.dispose(); t.matS?.dispose(); t.ao?.dispose(); t.cov?.dispose();
+    this.tiles.delete(k); this.stats.tiles = this.tiles.size; for (const f of this.listeners) f('drop', t); if (!t.root) return; t.root.removeFromParent(); t.root.traverse(o => o.geometry?.dispose()); t.matG?.dispose(); t.matS?.dispose(); t.ao?.dispose(); t.cov?.dispose(); t.cut?.dispose();
   }
   clear() { if (this.houses) { this.houses.removeFromParent(); this.houses.traverse(o => o.geometry?.dispose()); this.houses = null; } for (const [k, t] of this.tiles) this.drop(k, t); for (const o of this.kms.values()) for (const m of o.m || []) if (m) { m.removeFromParent(); m.geometry.dispose(); } this.kms.clear(); this.queue.length = 0; for (const j of this.jobs.values()) j.done = () => {}; this.stats.far = 0; }
   // ── Questions about the ground ──

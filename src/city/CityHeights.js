@@ -19,7 +19,7 @@ const FN = `
 uniform highp sampler2D chT; uniform highp vec4 chO;   // chO: city metres of the corner of the window (in world metres) · on · height of the zero level
 float cityHeight( vec2 w ) { vec2 g = clamp( ( w - chO.xy ) / ${S.toFixed(1)}, vec2( 0.0 ), vec2( ${(N - 1.001).toFixed(3)} ) ); ivec2 i = ivec2( g ); vec2 f = g - vec2( i ); vec4 t = texelFetch( chT, i, 0 ); return mix( mix( t.x, t.y, f.x ), mix( t.z, t.w, f.x ), f.y ) - chO.w; }
 `;
-const off = (() => { try { return localStorage.getItem('berlin-heights') !== '1'; } catch { return false; } })(), C = THREE.ShaderChunk;
+const off = (() => { try { return localStorage.getItem('berlin-heights') === '0'; } catch { return false; } })(), C = THREE.ShaderChunk;
 if (!off) {
   for (const [n, l] of Object.entries(THREE.ShaderLib)) { if (!l.vertexShader?.includes('#include <project_vertex>') && n !== 'sprite') continue; Object.assign(l.uniforms, { chT: { value: tex }, chO: { value: O } }); }
   const swap = (s, a, b) => { if (!s.includes(a)) throw new Error('CityHeights: ' + a); return s.replace(a, b); };
@@ -54,7 +54,7 @@ function fill(cx, cz) {
 const status = { on: false, fills: 0, ms: 0, zero: 0, error: null };
 let root = null, hill = null, zero = null;
 export const H = {
-  off,
+  off, floor: 0,   // floor: what you ride over lies lower than the street (S-Bahn in a cutting)
   /** Height of the ground (m above sea level) in city metres. */
   at(x, z) { if (!have) return 0; const gx = Math.max(0, Math.min(N - 1.001, (x - X0) / S)), gz = Math.max(0, Math.min(N - 1.001, (z - Z0) / S)), i = Math.floor(gx), j = Math.floor(gz), f = gx - i, g = gz - j, o = (j * N + i) * 4; return (data[o] * (1 - f) + data[o + 1] * f) * (1 - g) + (data[o + 2] * (1 - f) + data[o + 3] * f) * g; },
   /** How far something at this spot of the game world moves up when it is drawn. */
@@ -78,4 +78,4 @@ export const H = {
   follow(x, z) { if (hill) hill.position.set(Math.round(x / 32) * 32, 0, Math.round(z / 32) * 32); },
   dispose() { hill?.geometry.dispose(); hill?.removeFromParent(); hill = null; },
 };
-globalThis.BerlinHeights = { status: () => ({ ...status, have, x0: X0, z0: Z0, files: files.size }), at: H.at, slope: H.slope };
+globalThis.BerlinHeights = { cut: (x, z) => H.cut?.(x, z) ?? 0, status: () => ({ ...status, have, x0: X0, z0: Z0, files: files.size }), at: H.at, slope: H.slope };

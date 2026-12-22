@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { U } from './CityMaterials.js';
 import { photo } from '../state/Outdoor.js';
 import { Batch } from '../state/Surroundings.js';
+import { Cuts } from './CityCuts.js';
 
 const base = new URL('/assets/city/', location.href).href, LEN = 5.6, DEEP = 3.3;
 export class CityStations {
@@ -17,9 +18,9 @@ export class CityStations {
   // ── Platforms above the street: slab, posts and a long roof on the real outline ──
   platforms(t) {
     const B = new Batch(), G = new Batch(), C = h => new THREE.Color(h), CON = C('#a29d92'), STEEL = C('#4b6356'), ROOF = C('#8d978a'), up = new THREE.Vector3(0, 1, 0), dn = new THREE.Vector3(0, -1, 0); for (const p of t.meta.pl || []) {
-      if (!p[0] || p[1]) continue; const q = []; for (let i = 3; i + 1 < p.length; i += 2) q.push([p[i] / 40, p[i + 1] / 40]); if (q.length < 3) continue; let A = 0; q.forEach((a, i) => { const b = q[(i + 1) % q.length]; A += a[0] * b[1] - b[0] * a[1]; }); if (Math.abs(A) / 2 < 60) continue; const y = 6.55, cx = q.reduce((s, a) => s + a[0], 0) / q.length, cz = q.reduce((s, a) => s + a[1], 0) / q.length, big = q.map(([x, z]) => { const d = Math.hypot(x - cx, z - cz) || 1; return [x + (x - cx) / d * 0.8, z + (z - cz) / d * 0.8]; });
+      if (p[1]) continue; const q = []; for (let i = 3; i + 1 < p.length; i += 2) q.push([p[i] / 40, p[i + 1] / 40]); if (q.length < 3) continue; let A = 0; q.forEach((a, i) => { const b = q[(i + 1) % q.length]; A += a[0] * b[1] - b[0] * a[1]; }); if (Math.abs(A) / 2 < 60) continue; const cx = q.reduce((s, a) => s + a[0], 0) / q.length, cz = q.reduce((s, a) => s + a[1], 0) / q.length, deep = p[0] ? 0 : Math.min(0, ...[[cx, cz], ...q].map(a => Cuts.at(a[0] + t.cx, a[1] + t.cz)).sort((a, b) => a - b).slice(1, 2)); if (!p[0] && deep > -1.5) continue; const y = p[0] ? 6.55 : deep + 0.96, big = q.map(([x, z]) => { const d = Math.hypot(x - cx, z - cz) || 1; return [x + (x - cx) / d * 0.8, z + (z - cz) / d * 0.8]; });
       try { B.flat(q, y, CON); B.flat(big, y + 3.7, ROOF); } catch { continue; } const side = (L, y0, y1, c, S = B) => L.forEach((a, i) => { const b = L[(i + 1) % L.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = new THREE.Vector3((b[1] - a[1]) / l * (A > 0 ? 1 : -1), 0, -(b[0] - a[0]) / l * (A > 0 ? 1 : -1)); S.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], c, null, n); }); side(q, y - 0.9, y, CON); side(big, y + 3.35, y + 3.7, STEEL); void up; void dn;
-      q.forEach((a, i) => { const b = q[(i + 1) % q.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 3; s < l - 1; s += 7.5) { const x = a[0] + (b[0] - a[0]) * s / l, z = a[1] + (b[1] - a[1]) * s / l, ix = x + (cx - x) * 0.04, iz = z + (cz - z) * 0.04; B.box(ix, y + 1.85, iz, 0.2, 3.7, 0.2, STEEL); if (this.stream.nav(ix + t.cx, iz + t.cz) !== 1 && s % 15 < 7.5) B.box(ix, (y - 0.9) / 2, iz, 0.45, y - 0.9, 0.45, STEEL); } });
+      q.forEach((a, i) => { const b = q[(i + 1) % q.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 3; s < l - 1; s += 7.5) { const x = a[0] + (b[0] - a[0]) * s / l, z = a[1] + (b[1] - a[1]) * s / l, ix = x + (cx - x) * 0.04, iz = z + (cz - z) * 0.04; B.box(ix, y + 1.85, iz, 0.2, 3.7, 0.2, STEEL); if (this.stream.nav(ix + t.cx, iz + t.cz) !== 1 && s % 15 < 7.5 && p[0]) B.box(ix, (y - 0.9) / 2, iz, 0.45, y - 0.9, 0.45, STEEL); } });
     }
     if (!B.p.length) return; const m = this._pm ||= Object.assign(this.std({ name: 'City_Platform', vertexColors: true, roughness: 0.7, side: THREE.DoubleSide })), o = B.mesh(m, 'City_Platform'); void G; o.castShadow = o.receiveShadow = true; t.root.add(o);
   }

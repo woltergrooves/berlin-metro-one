@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Heights of the open city: DGM1 (Geoportal Berlin, dl-de/zero-2-0) -> public/assets/city/h/<i>_<j>.bin
-usage: build_heights.py <folder with <e>_<n>.bin (tools/city/dgm2.c)> <out folder>
-2 m means -> 4 m -> narrow trenches and dams up to 72 m wide are taken out (railway cuttings, canals, motorway cuttings; the streets run over them on
+usage: build_heights.py <folder with <e>_<n>.bin (tools/city/dgm2.c)> <out folder = public/assets/city/h>
+2 m means -> 4 m -> everything within 24 m of a railway is left out and filled in from both sides -> narrow trenches and dams up to 72 m wide are taken out (railway cuttings, canals, motorway cuttings; the streets run over them on
 bridges) -> blurred (14 m) -> one value every 16 m. A file covers 4 x 4 km: 251 x 251 int16 in cm, second differences along x, deflate.
 City metres: x = east - 392000, z = 5820000 - north. index.json: { step, n, size, files: ["i_j", ...] } with i = floor(x / 4000), j = floor(z / 4000)."""
-import sys, os, glob, json, zlib, numpy as np, cv2
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import glob, json, zlib, numpy as np, cv2
 src, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
 F = {tuple(map(int, os.path.basename(f)[:-4].split('_'))): f for f in glob.glob(src + '/*_*.bin')}
 E0, E1, N0, N1 = min(e for e, _ in F), max(e for e, _ in F) + 2, min(n for _, n in F), max(n for _, n in F) + 2
@@ -20,9 +21,14 @@ def fill(a):   # push-pull: everything outside Berlin gets the height of the nea
     v = P[-1][0]
     for w, m in P[-2::-1]: v = np.where(m > 0, w, cv2.resize(v, (w.shape[1], w.shape[0]), interpolation=cv2.INTER_LINEAR))
     return v
-A = fill(A); R = 9; K = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * R + 1, 2 * R + 1))
+A = fill(A); np.save(src + '/raw4.npy', A.astype(np.float16)); x0, z0 = E0 * 1000 - 392000, 5820000 - N1 * 1000
+from cutlib import tracks
+m = np.zeros(A.shape, np.uint8)
+for kind, p, h in tracks(out + '/..'):
+    if kind != 3: cv2.polylines(m, [np.round(np.stack([(p[:, 0] - x0) / 4 - .5, (p[:, 1] - z0) / 4 - .5], 1) * 16).astype(np.int32)], False, 1, 13, cv2.LINE_8, 4)
+print('railway land', round(m.mean() * W * H * 16 / 1e6, 1), 'km2'); A[m > 0] = np.nan; del m; A = fill(A); R = 9; K = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * R + 1, 2 * R + 1))
 B = cv2.morphologyEx(A, cv2.MORPH_CLOSE, K); B = cv2.morphologyEx(B, cv2.MORPH_OPEN, K); B = cv2.GaussianBlur(B, (0, 0), 3.5)
-np.save(src + '/base4.npy', B.astype(np.float16)); np.save(src + '/raw4.npy', A.astype(np.float16))
+np.save(src + '/base4.npy', B.astype(np.float16))
 x0, z0 = E0 * 1000 - 392000, 5820000 - N1 * 1000                                              # city metres of the north-west corner
 def at(x, z): return cv2.remap(B, ((x - x0) / 4 - 0.5).astype(np.float32), ((z - z0) / 4 - 0.5).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 files = []; total = 0; S, n = 16, 251

@@ -7,10 +7,13 @@ import * as THREE from 'three';
 import { Props } from '../state/Props.js';
 import { surface } from '../state/Surface.js';
 import { Batch } from '../state/Surroundings.js';
+import { Cuts, DEEP } from './CityCuts.js';
 
 const C = c => new THREE.Color(c), base = new URL('/assets/city/', location.href).href, CELL = 250;
 const KIND = { u: { v: 12.5, dwell: 26, gap: 300, cars: 4, len: 16.2, w: 2.45, h: 3.1, y: 0.95, floor: 0.9 }, l: { v: 15, dwell: 34, gap: 420, cars: 4, len: 18.4, w: 3.0, h: 3.6, y: 1.0, floor: 1.0 }, t: { v: 8.6, dwell: 22, gap: 420, cars: 5, len: 8.0, w: 2.4, h: 3.35, y: 0.32, floor: 0.4 }, b: { v: 7.6, dwell: 16, gap: 540, cars: 1, len: 12, w: 2.5, h: 4, y: 0.07, floor: 0.5 } };
 const TRAM_TOP = '#f0d722';
+/** Track at street level: every 8 m the depth of the cutting it lies in. */
+function dig(P) { if (!P.some(p => p[2] < 0.35 && Cuts.at(p[0], p[1]) < 0) && !P.some((p, i) => i && Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) > 16 && Cuts.at((p[0] + P[i - 1][0]) / 2, (p[1] + P[i - 1][1]) / 2) < 0)) return P; const out = [], y = (x, z, h) => (h < 0.35 ? Cuts.at(x, z) || h : h); P.forEach((p, i) => { if (i) { const a = P[i - 1], n = Math.ceil(Math.hypot(p[0] - a[0], p[1] - a[1]) / 8); for (let k = 1; k < n; k++) { const f = k / n, x = a[0] + (p[0] - a[0]) * f, z = a[1] + (p[1] - a[1]) * f; out.push([x, z, y(x, z, a[2] + (p[2] - a[2]) * f)]); } } out.push([p[0], p[1], y(p[0], p[1], p[2])]); }); return out; }
 export class CityRail {
   constructor(group, stream) { Object.assign(this, { group, stream }); this.cells = new Map(); this.built = new Map(); this.lines = null; this.near = []; this.cars = []; this.t = 0; this.stats = { lines: 0, vehicles: 0, spans: 0 }; this.mats = {}; this.load(); }
   async load() {
@@ -42,11 +45,12 @@ export class CityRail {
     const cx = (i + 0.5) * CELL, cz = (j + 0.5) * CELL, S = new Batch(), B = new Batch(), G = new Batch(), RL = new Batch(), STEEL = C('#4b6356'), DARK = C('#2d3a33'), STONE = C('#8b8378'), BRICK = C('#86705f'), CON = C('#a7a298'), GRASS = C('#6f7f4c'), RAIL = C('#8d8a86'), BED = C('#6e675e'), cols = [];
     const run = (batch, a, b, o0, o1, y0a, y0b, y1a, y1b, col, up) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), nx = -dz / L, nz = dx / L, P = (p, o, y) => [p[0] + nx * o, y, p[1] + nz * o]; batch.quad(P(a, o0, y0a), P(b, o0, y0b), P(b, o1, y1b), P(a, o1, y1a), col, null, up(nx, nz)); };
     for (const w of ways) {
-      const pts = w.pts.map(p => [p[0] - cx, p[1] - cz, p[2]]), sub = w.kind === 0, steel = w.cls === 1 && (sub || w.kind === 3), hw = sub ? 1.95 : 2.35; let acc = 4;
+      const pts = (w.kind === 3 ? w.pts : dig(w.pts)).map(p => [p[0] - cx, p[1] - cz, p[2]]), sub = w.kind === 0, steel = w.cls === 1 && (sub || w.kind === 3), hw = sub ? 1.95 : 2.35; let acc = 4;
       for (let k = 1; k < pts.length; k++) {
-        const a = pts[k - 1], b = pts[k], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.2 || Math.max(a[2], b[2]) < 0.35) continue; const V = (x, y, z) => new THREE.Vector3(x, y, z), up = () => V(0, 1, 0), dn = () => V(0, -1, 0), ya = a[2], yb = b[2], T = steel ? S : B;
+        const a = pts[k - 1], b = pts[k], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.2) continue; const low = Math.min(a[2], b[2]) < DEEP; if (!low && Math.max(a[2], b[2]) < 0.35) continue; const V = (x, y, z) => new THREE.Vector3(x, y, z), up = () => V(0, 1, 0), dn = () => V(0, -1, 0), ya = a[2], yb = b[2], T = steel ? S : B;
         for (const r of [-0.72, 0.72]) { run(RL, a, b, r - 0.04, r + 0.04, ya + 0.14, yb + 0.14, ya + 0.14, yb + 0.14, RAIL, up); for (const s of [-1, 1]) run(RL, a, b, r + 0.04 * s, r + 0.04 * s, ya, yb, ya + 0.14, yb + 0.14, RAIL, (x, z) => V(x * s, 0, z * s)); }
         run(steel ? S : G, a, b, -hw, hw, ya, yb, ya, yb, steel ? DARK : BED, up);
+        if (low) continue;   // in a cutting: only the track
         if (w.cls === 1 && !steel && L > 7 && Math.min(ya, yb) > 3.6) {   // Stadtbahn: arcades of brick, a girder where a street or water passes
           const n = Math.max(1, Math.round(L / 9.5)), at = f => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, ya + (yb - ya) * f], ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L; for (let q = 0; q < n; q++) {
             const f0 = q / n, f1 = (q + 1) / n, m = at((f0 + f1) / 2), nv = this.stream.nav(m[0] + cx, m[1] + cz), open = nv === 1 || nv === 4 || nv === 3, A = at(f0), E = at(f1); run(B, A, E, -hw, hw, A[2] - (open ? 0.9 : 0.5), E[2] - (open ? 0.9 : 0.5), A[2] - (open ? 0.9 : 0.5), E[2] - (open ? 0.9 : 0.5), open ? CON : BRICK, dn);
@@ -82,7 +86,7 @@ export class CityRail {
   update(dt, x, z, minutes, night) {
     if (!this.lines) return; this.t += dt; this.night = night; const now = performance.now();
     if (!this.lastNear || now - this.lastNear > 1500) { this.lastNear = now; const R = 520; this.near = this.lines.filter(l => l.box[0] < x + R && l.box[2] > x - R && l.box[1] < z + R && l.box[3] > z - R && l.p.some((p, i) => i % 3 === 0 && Math.abs(p[0] - x) < R + 200 && Math.abs(p[1] - z) < R + 200)); }
-    if (this.cells.size && (!this._b || now - this._b > 120)) { this._b = now; this.build(x, z); }
+    if (this.cells.size && this.stream.cutsReady && (!this._b || now - this._b > 120)) { this._b = now; this.build(x, z); }
     const clock = this.t + 40000, V = []; const h = minutes / 60 % 24, few = h > 0.8 && h < 4.8 ? 3 : 1;
     this.near.forEach(l => {
       if (few > 1 && l.k === 'u') return; const gap = l.K.gap * few, off = this.shift(l, gap); for (let q = Math.floor((clock - off) / gap); q >= 0 && clock - off - q * gap < l.total; q--) { const t = clock - off - q * gap, [s, v, stop] = this.where(l, t); if (s > l.L) continue; const P = this.at(l, s, [0, 0, 0]); if (Math.abs(P[0] - x) > 520 || Math.abs(P[1] - z) > 520) { if (this.ride?.id !== l.ref + l.to + q) continue; } V.push({ id: l.ref + l.to + q, l, s, v, stop, t, P }); }
@@ -91,13 +95,13 @@ export class CityRail {
     for (const o of V) {
       const { l, s } = o, K = l.K; o.pose = o.pose || null;
       for (let c = 0; c < K.cars; c++) {
-        const sc = s - (c + 0.5) * K.len; this.at(l, sc + K.len * 0.36, a); this.at(l, sc - K.len * 0.36, b); if (a[2] < 0 || b[2] < 0 || sc < -K.len) continue; let ax = a[0], az = a[1], bx = b[0], bz = b[1]; const dx = ax - bx, dz = az - bz, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L;
+        const sc = s - (c + 0.5) * K.len; this.at(l, sc + K.len * 0.36, a); this.at(l, sc - K.len * 0.36, b); if (a[2] < 0 || b[2] < 0 || sc < -K.len) continue; if (l.k !== 'b' && l.k !== 't') for (const p of [a, b]) if (p[2] < 0.35) p[2] = Cuts.at(p[0], p[1]) || p[2]; let ax = a[0], az = a[1], bx = b[0], bz = b[1]; const dx = ax - bx, dz = az - bz, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L;
         if (l.k === 'b') { const w = this.lane(o, ax, az, nx, nz); ax += nx * w; az += nz * w; bx += nx * w; bz += nz * w; }
         const mx = (ax + bx) / 2, mz = (az + bz) / 2, y = (a[2] + b[2]) / 2, yaw = -Math.atan2(dz, dx), pitch = Math.atan2(a[2] - b[2], L);
-        if (y < 0.3 && l.k !== 'b' && l.k !== 't') { const n = this.stream.nav(mx, mz); if (n === 3 || n === 1) continue; }   // here the real track runs below the street
+        if (y < 0.3 && y > -0.6 && l.k !== 'b' && l.k !== 't') { const n = this.stream.nav(mx, mz); if (n === 3 || n === 1) continue; }   // here the real track runs below the street
         if (c === 0) o.pose = [mx, y, mz, yaw, dx / L, dz / L]; if (l.k === 'b') { buses.push([mx, K.y, mz, yaw]); this.cars.push({ x: mx, z: mz, a: -yaw, v: o.v, h: { len: 12 }, bus: true }); continue; }
         if (l.k === 't' && c % 2 === 0) this.cars.push({ x: mx, z: mz, a: -yaw, v: o.v, h: { len: 16 }, bus: true });
-        const m = this.model(l.k); if (m.n === undefined) m.n = 0; const i = cnt[l.k]++; if (i < 64) { Q.setFromAxisAngle(Y, yaw).multiply(Q2.setFromAxisAngle(Z, pitch)); m.im.setMatrixAt(i, M.compose(pos.set(mx, y + K.y + (y > 0.3 ? 0.1 : 0), mz), Q, one)); }
+        const m = this.model(l.k); if (m.n === undefined) m.n = 0; const i = cnt[l.k]++; if (i < 64) { Q.setFromAxisAngle(Y, yaw).multiply(Q2.setFromAxisAngle(Z, pitch)); m.im.setMatrixAt(i, M.compose(pos.set(mx, y + K.y + (y > 0.3 || y < DEEP ? 0.1 : 0), mz), Q, one)); }
       }
     }
     for (const k of ['u', 'l', 't']) { const m = this.mats['v' + k]; if (!m) continue; m.im.count = Math.min(64, cnt[k]); m.im.visible = m.im.count > 0; m.im.instanceMatrix.needsUpdate = true; m.mat.emissiveIntensity = 0.04 + night * 0.9; }

@@ -86,12 +86,25 @@ k(10, 4, 1.05, 1, .99, .96); k(11, 5, 1.25, .92, .91, .88); k(12, 3, 1.6, 1.02, 
 k(30, 0, 9, .1, .14, .13, .07); k(31, 1, 3, 1.75, 1.75, 1.7, .7); k(32, 1, 1.1, .74, .73, .71, .8); k(33, 1, 1.1, 1.12, 1.1, 1.06, .8); k(34, 1, 9, .95, .93, .9, .28); k(35, 6, 1.5, .5, .45, .4);
 const arr = (n, f) => `const ${n[0]} ${n[1]}[36] = ${n[0]}[36](${Array.from({ length: 36 }, (_, i) => f(K[i] || K[0])).join(',')});\n`, F = v => Number(v).toFixed(3);
 const GCOMMON = 'precision highp sampler2DArray; uniform sampler2DArray gndC, gndN; uniform sampler2D aoT; varying vec3 vWp; varying vec2 vQ; vec3 gN; float gR;\n' + HASH;
-export function groundMat(cover, ao, street) {   // one per tile: the pictures differ, the program is shared
+/** Railway cutting (CutMesh.js): ballast between the tracks, grass and earth on the slopes, concrete at the edge of a bridge. */
+export function cutMat() {
+  if (mats.cut) return mats.cut; const m = std('City_Cutting', { roughness: 0.95 });
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, { gndC: U.gndC }); s.vertexShader = 'attribute float aS; varying float vS; varying vec3 vWp, vWn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvS = aS; vWn = normal; vWp = (modelMatrix * vec4(position, 1.)).xyz;');
+    s.fragmentShader = 'precision highp sampler2DArray; uniform sampler2DArray gndC; varying float vS; varying vec3 vWp, vWn;\n' + s.fragmentShader.replace('#include <color_fragment>', `
+      { vec2 q = vWp.xz; vec3 n = normalize(vWn); float grain = texture(gndC, vec3(q * .23, 8.)).g / .36, big = texture(gndC, vec3(q * .021, 1.)).g / .49; vec3 c;
+        if (vS > .75) { vec2 w = vS > 1.5 ? q : vec2(abs(n.x) > abs(n.z) ? q.y : q.x, vWp.y); c = texture(gndC, vec3(w / 3., 1.)).rgb * mix(vec3(.95, .92, .86), vec3(.62, .6, .56), smoothstep(.4, 1.1, texture(gndC, vec3(w.x * .35, w.y * .06, 8.)).g / .36)); if (vS > 1.5) c *= .5; }
+        else { vec3 st = texture(gndC, vec3(q / 1.5, 6.)).rgb * vec3(.62, .57, .52), gr = texture(gndC, vec3(q / 2.1, 7.)).rgb * vec3(2., 1.85, 1.6) * mix(1., grain, .35), so = texture(gndC, vec3(q / 2.4, 8.)).rgb; float t = smoothstep(.12, .42, vS + (grain - 1.) * .1); c = mix(mix(gr, so, smoothstep(.95, 1.5, big * grain)), st, t); }
+        diffuseColor.rgb = c * mix(.62, 1., smoothstep(-7., 0., vWp.y)); }`);
+  };
+  m.customProgramCacheKey = () => 'city-cut'; return (mats.cut = m);
+}
+export function groundMat(cover, ao, street, cut = null) {   // one per tile: the pictures differ, the program is shared
   const m = std(street ? 'City_Street' : 'City_Ground', { depthWrite: false });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { gndC: U.gndC, gndN: U.gndN, aoT: { value: ao }, covT: { value: cover }, time: U.time, eye: U.eye });
+    Object.assign(s.uniforms, { gndC: U.gndC, gndN: U.gndN, aoT: { value: ao }, covT: { value: cover }, time: U.time, eye: U.eye, cutT: { value: cut } });
     s.vertexShader = (street ? 'attribute float aS; flat varying vec4 vC; flat varying vec3 vL;\n' + arr(['vec3', 'KL'], q => `vec3(${F(q[0])},${F(1 / q[1])},${F(q[5])})`) + arr(['vec3', 'KC'], q => `vec3(${F(q[2])},${F(q[3])},${F(q[4])})`) : '') + 'varying vec3 vWp; varying vec2 vQ;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ = position.xz; vWp = (modelMatrix * vec4(position, 1.)).xyz;' + (street ? 'int ki = int(aS + .5); vC = vec4(KC[ki], aS); vL = KL[ki];' : ''));
-    s.fragmentShader = GCOMMON + (street ? 'flat varying vec4 vC; flat varying vec3 vL; uniform float time; uniform vec3 eye;\n' : 'uniform sampler2D covT;\n') + s.fragmentShader
+    s.fragmentShader = (cut ? 'uniform sampler2D cutT;\n' : '') + GCOMMON + (street ? 'flat varying vec4 vC; flat varying vec3 vL; uniform float time; uniform vec3 eye;\n' : 'uniform sampler2D covT;\n') + s.fragmentShader
       .replace('#include <color_fragment>', street ? `
         vec2 q = vWp.xz; float kind = vC.w; vec2 a0 = texture2D(aoT, vQ / 500. + .5).rg;
         if (kind > 29.5 && kind < 30.5) {   // water lies lower: look down into the basin
@@ -112,11 +125,12 @@ export function groundMat(cover, ao, street) {   // one per tile: the pictures d
         if (so > .01) { c = mix(c, texture(gndC, vec3(q / 2.4, 8.)), so); n = mix(n, texture(gndN, vec3(q / 2.4, 8.)).xyz, so); }
         if (pth > .01) { c = mix(c, texture(gndC, vec3(q / 1.7, 6.)) * vec4(.92, .9, .84, 1.), pth); n = mix(n, texture(gndN, vec3(q / 1.7, 6.)).xyz, pth); }
         n = n * 2. - 1.; gN = vec3(n.x, n.z, -n.y); gR = .95; diffuseColor.rgb = c.rgb * mix(1., a0, .3);`)
+      .replace('void main() {', cut ? 'void main() { if (texture2D(cutT, vQ / 500. + .5).r > .5) discard;' : 'void main() {')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gR;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(normalize(mix(vec3(0., 1., 0.), gN, gR < .1 ? 1. : clamp(1. - length(vViewPosition) / 55., 0., 1.) * .8)), 0.)).xyz);')
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= ' + (street ? 'a0.r' : 'a0') + '; if (gR > .1) { reflectedLight.indirectSpecular *= .25; vec3 iD = reflectedLight.indirectDiffuse; reflectedLight.indirectDiffuse = mix(iD, vec3(dot(iD, vec3(.3, .5, .2))) * vec3(1.03, 1., .96), .6) * 2.2; }');
   };
-  m.customProgramCacheKey = () => 'city-ground' + street; return m;
+  m.customProgramCacheKey = () => 'city-ground' + street + !!cut; return m;
 }
 export const walls = () => (mats.walls ||= wallsMat(false)), rails = () => (mats.rails ||= wallsMat(true));
 
