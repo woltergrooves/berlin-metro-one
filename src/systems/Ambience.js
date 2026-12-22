@@ -55,7 +55,7 @@ function frame() {
 }
 function slow() {
   const p = game?.player; if (!ctx || !p) return; const silent = document.hidden, riding = p.__lineTrain || p.activeTrain || p.__u8Active, outside = (p.__walk3d && !p.__walkInside) || p.__lineOpenAir || p.__openAirStation;
-  set(hum, silent ? 0 : outside ? 0.03 : riding ? 0.05 : 0.2); set(wind, silent || !outside || riding ? 0 : 0.05 + 0.025 * Math.sin(performance.now() / 5200));
+  const k = Ambience.real ? 0.25 : 1; set(hum, silent ? 0 : (outside ? 0.03 : riding ? 0.05 : 0.2) * k); set(wind, silent || !outside || riding ? 0 : (0.05 + 0.025 * Math.sin(performance.now() / 5200)) * k);   // real recordings (CitySound.js) take over
   let near = 99; const L = p.__walk3d && !p.__walkInside ? globalThis.BerlinWalk3D?.life?.() : null; for (const c of L?.cars || []) near = Math.min(near, Math.hypot(c.x - L.eye.x, c.z - L.eye.z) + (c.v < 1 ? 8 : 0)); set(car, silent ? 0 : Math.min(0.5, 2.2 / Math.max(3.5, near)) * (near < 45 ? 1 : 0), 0.25);
   const r = ride(p); if (r && r.key !== spoken) { spoken = r.key; say(`Nächste Station: ${r.name}.${r.change ? ` Übergang zur ${r.change.replace(/\bS\b/, 'S-Bahn')}.` : ''}${r.end ? ' Endstation. Bitte alle aussteigen.' : ''}`); }
 }

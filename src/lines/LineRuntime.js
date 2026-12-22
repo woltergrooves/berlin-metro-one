@@ -250,7 +250,7 @@ function installAudio() {
         // Kort voor vertrek: het BVG-waarschuwingssignaal.
         const left = (t.timeline.isTerminal ? CONFIG.train.terminalDwellSeconds : CONFIG.train.doorOpenSeconds) - t.timeline.stateTime;
         const key = `${t.currentIndex}`;
-        if (t.state === 'boarding' && !t.timeline.isTerminal && left < 0.72 && d < 48 && warned.get(t) !== key) { warned.set(t, key); this.playSample(this.warning, 0.72); }
+        if (t.state === 'boarding' && !t.timeline.isTerminal && left < (/^S/.test(ID) ? 3.1 : 0.72) && d < 48 && warned.get(t) !== key) { warned.set(t, key); if (!(/^S/.test(ID) && globalThis.BerlinCitySound?.door())) this.playSample(this.warning, 0.72); }
       }
       const moving = Math.min(1, speed / 18), target = near * (0.005 + 0.125 * moving);
       this.ride.volume = clamp(this.ride.volume + (target - this.ride.volume) * 0.2, 0, 1);

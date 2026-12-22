@@ -105,3 +105,23 @@ Colours, tiles, pillars and ceilings were rebuilt in code from written descripti
 
 ## Hills (`public/assets/city/h/`, 22 Dec 2026)
 Geoportal Berlin, digital terrain model DGM1 — dl-de/zero-2-0 (`tools/city/build_heights.py`).
+
+## City sounds (`public/assets/sound/`, 22 Dec 2026)
+Field recordings from Radio Aporee ::: Maps on the Internet Archive, shortened, evened out and made into loops. Public Domain Mark unless noted.
+
+| File | Recording | By |
+|---|---|---|
+| `square` | [Birds and announcements, Station Alexanderplatz](https://archive.org/details/aporee_66411_76782) | Peter Stets |
+| `traffic` | [Peak traffic rhythms, Otto-Braun-Straße](https://archive.org/details/aporee_54353_62175) | Peter Cusack |
+| `lights` | [Waiting to cross, Wollankstraße](https://archive.org/details/aporee_58490_67114) | Peter Cusack |
+| `tram` | [Close tram, Björnsonstraße](https://archive.org/details/aporee_58524_77212) | Peter Cusack |
+| `rumble` | [Train over the bridge, Wollankstraße](https://archive.org/details/aporee_58519_67147) | Peter Cusack |
+| `yard` | [The Hinterhof, Hiddenseer Straße](https://archive.org/details/aporee_47918_54470) | Peter Cusack |
+| `park` | [Dawn chorus, Volkspark Prenzlauer Berg](https://archive.org/details/aporee_63516_73086) | Peter Cusack |
+| `night` | [City roar at night, Fauler See](https://archive.org/details/aporee_66672_77096) | Peter Cusack |
+| `bells` | [12 noon bells, Wollankstraße](https://archive.org/details/aporee_58491_67116) | Peter Cusack |
+| `u-platform` | [U8 platform, Alexanderplatz, 10 pm](https://archive.org/details/aporee_54381_62204) | Peter Cusack, CC BY 3.0 |
+| `s-platform` | [Platform ambience, S-Bahn Wedding](https://archive.org/details/aporee_62802_72250) | Peter Stets |
+| `door-s` | [Door signal, S-Bahn Warschauer Straße](https://archive.org/details/aporee_66496_76901) | Peter Stets |
+| `s-ride` | [1 minute S-Bahn trip](https://archive.org/details/aporee_15074_17578) | Thijs Geritz |
+| `cafe` | [Terrace Café Maibach](https://archive.org/details/aporee_14805_17267) | Thijs Geritz |
