@@ -1,7 +1,7 @@
 // Berlin Life — CityStream (Dec 2026): keeps the part of Berlin around you in memory.
 //
-//   · tiles of 500 m (public/assets/city/t, made with tools/city) come in through two workers (CityWorker.js) and leave again;
-//   · near: everything · middle: houses, streets, trees as pictures · far: the skyline per km² (public/assets/city/f);
+//   · tiles of 500 m (public/assets/city/t2, made with tools/city) come in through two workers (CityWorker.js) and leave again;
+//   · near: everything · middle: houses, streets, trees as pictures · far: the skyline per km² (public/assets/city/f2);
 //   · answers questions about the ground: what do I stand on, is there a wall, where is a free spot.
 // City metres: x = east − 392000, z = 5820000 − north (UTM 33N). The group moves with the player's own zero point (City.js).
 import * as THREE from 'three';
@@ -34,13 +34,13 @@ export class CityStream {
     for (const [k, t] of this.tiles) { const d = this.dist(t.i, t.j, x, z); t.d = d; if (d > this.keep) { this.drop(k, t); continue; } if (t.chunks) for (const c of t.chunks) { const dc = Math.max(Math.abs(x - c.x) - 125, Math.abs(z - c.z) - 125, 0); if (c.detail) c.detail.visible = dc < 130; if (c.rail) c.rail.visible = dc < 110; if (c.fence) c.fence.visible = dc < 260; } }
     // skyline
     const F = this.far, a0 = Math.floor((x - F) / 1000), a1 = Math.floor((x + F) / 1000), b0 = Math.floor((z - F) / 1000), b1 = Math.floor((z + F) / 1000);
-    for (let i = a0; i <= a1; i++) for (let j = b0; j <= b1; j++) { const k = key(i, j), d = Math.hypot(Math.max(i * 1000 - x, 0, x - i * 1000 - 1000), Math.max(j * 1000 - z, 0, z - j * 1000 - 1000)); if (d < F && !this.kms.has(k)) { if (this.index && !this.index.f.has(`k${i}_${j}`)) { this.kms.set(k, { i, j, m: [] }); continue; } const o = { i, j, m: null }; this.kms.set(k, o); this.post({ far: 1, url: `${base}f/k${i}_${j}.bct` }, r => this.addFar(o, r), 900 + d); } }
+    for (let i = a0; i <= a1; i++) for (let j = b0; j <= b1; j++) { const k = key(i, j), d = Math.hypot(Math.max(i * 1000 - x, 0, x - i * 1000 - 1000), Math.max(j * 1000 - z, 0, z - j * 1000 - 1000)); if (d < F && !this.kms.has(k)) { if (this.index && !this.index.f.has(`k${i}_${j}`)) { this.kms.set(k, { i, j, m: [] }); continue; } const o = { i, j, m: null }; this.kms.set(k, o); this.post({ far: 1, url: `${base}f2/k${i}_${j}.bct` }, r => this.addFar(o, r), 900 + d); } }
     for (const [k, o] of this.kms) { if (!o.m) continue; if (Math.abs(o.i * 1000 + 500 - x) > F + 900 || Math.abs(o.j * 1000 + 500 - z) > F + 900) { for (const m of o.m) if (m) { m.removeFromParent(); m.geometry.dispose(); } this.kms.delete(k); if (o.m.length) this.stats.far--; continue; } o.m.forEach((m, q) => { if (m) { const t = this.tiles.get(key(o.i * 2 + (q & 1), o.j * 2 + (q >> 1))); m.visible = !(t && t.done); } }); }
-    if (!this.tall && this.tiles.size) { this.tall = true; this.post({ far: 2, url: base + 'f/tall_0.bct', skip: SKIP }, r => { const g = r[0] && geoOf(r[0]); if (!g) return; this.tallMesh = new THREE.Mesh(g, farMat()); this.tallMesh.scale.setScalar(0.25); this.tallMesh.name = 'City_Tall'; this.tallMesh.frustumCulled = false; this.tallMesh.matrixAutoUpdate = true; this.group.add(this.tallMesh); this.shared.push(g); }, 1e6); }
+    if (!this.tall && this.tiles.size) { this.tall = true; this.post({ far: 2, url: base + 'f2/tall_0.bct', skip: SKIP }, r => { const g = r[0] && geoOf(r[0]); if (!g) return; this.tallMesh = new THREE.Mesh(g, farMat()); this.tallMesh.scale.setScalar(0.25); this.tallMesh.name = 'City_Tall'; this.tallMesh.frustumCulled = false; this.tallMesh.matrixAutoUpdate = true; this.group.add(this.tallMesh); this.shared.push(g); }, 1e6); }
     this.finish(); void view;
   }
   dist(i, j, x, z) { return Math.max(i * T - x, x - i * T - T, j * T - z, z - j * T - T, 0); }
-  load(i, j, d) { const t = { i, j, cx: (i + 0.5) * T, cz: (j + 0.5) * T, d, chunks: null, done: false }; this.tiles.set(key(i, j), t); this.stats.tiles = this.tiles.size; this.post({ url: `${base}t/${i}_${j}`, detail: !this.low, bitmap: true, skip: SKIP }, r => this.addTile(t, r), d); }
+  load(i, j, d) { const t = { i, j, cx: (i + 0.5) * T, cz: (j + 0.5) * T, d, chunks: null, done: false }; this.tiles.set(key(i, j), t); this.stats.tiles = this.tiles.size; this.post({ url: `${base}t2/${i}_${j}`, detail: !this.low, bitmap: true, skip: SKIP }, r => this.addTile(t, r), d); }
   // ── Workers: nearest job first ──
   post(msg, done, prio) { msg.id = ++this.seq; this.jobs.set(msg.id, { msg, done, prio, sent: false }); this.pump(); }
   pump() { for (const w of this.workers) while (w.busy < 1) { let best = null; for (const j of this.jobs.values()) if (!j.sent && (!best || j.prio < best.prio)) best = j; if (!best) return; best.sent = true; w.busy++; w.postMessage(best.msg); } }
@@ -61,7 +61,7 @@ export class CityStream {
       const q = this.queue[0], [t, r, n] = q; if (this.tiles.get(key(t.i, t.j)) !== t) { r.cover?.close?.(); this.queue.shift(); continue; }
       if (n === 0) {
         const ao = new THREE.DataTexture(r.ao, T, T, THREE.RGFormat); ao.magFilter = ao.minFilter = THREE.LinearFilter; ao.needsUpdate = true; ao.onUpdate = () => { ao.image.data = null; ao.onUpdate = null; }; let cov;
-        if (r.cover) { cov = new THREE.Texture(r.cover); cov.flipY = false; cov.generateMipmaps = true; cov.minFilter = THREE.LinearMipmapLinearFilter; cov.anisotropy = 4; cov.needsUpdate = true; cov.onUpdate = () => { r.cover.close?.(); cov.onUpdate = null; }; } else { cov = new THREE.TextureLoader().load(`${base}t/${t.i}_${t.j}.webp`); cov.flipY = false; }
+        if (r.cover) { cov = new THREE.Texture(r.cover); cov.flipY = false; cov.generateMipmaps = true; cov.minFilter = THREE.LinearMipmapLinearFilter; cov.anisotropy = 4; cov.needsUpdate = true; cov.onUpdate = () => { r.cover.close?.(); cov.onUpdate = null; }; } else { cov = new THREE.TextureLoader().load(`${base}t2/${t.i}_${t.j}.webp`); cov.flipY = false; }
         t.ao = ao; t.cov = cov; t.matG = groundMat(cov, ao, false); t.matS = groundMat(cov, ao, true); t.root = new THREE.Group(); t.root.name = `City_${t.i}_${t.j}`; t.root.position.set(t.cx, 0, t.cz); this.group.add(t.root);
         const g = new THREE.PlaneGeometry(T, T, 1, 1).rotateX(-Math.PI / 2); this.mesh(t, g, t.matG, 'City_Ground', 500); this.trees(t, r.trees); t.grid = null;
       } else {

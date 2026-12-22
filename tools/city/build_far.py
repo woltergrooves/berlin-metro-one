@@ -3,7 +3,7 @@
   python3 build_far.py <data folder> <out folder>     (after build_tiles.py)"""
 import sys, os, pickle, collections, numpy as np, shapely
 from multiprocessing import Pool
-A = sys.argv[1:3]; sys.argv = ['x', A[0], A[1]]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+A = sys.argv[1:3]; os.makedirs(A[1], exist_ok=True); sys.argv = ['x', A[0], A[1]]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_tiles import Tile, flat_polys, simpring
 WALL = {0: (205, 188, 160), 1: (205, 192, 165), 2: (206, 202, 190), 3: (200, 198, 190), 4: (222, 218, 208), 5: (176, 182, 186), 6: (170, 150, 136), 7: (222, 210, 188), 8: (160, 112, 94), 9: (185, 180, 170), 10: (150, 108, 92), 11: (216, 204, 180)}
 c565 = lambda c: (int(c[0]) >> 3) << 11 | (int(c[1]) >> 2) << 5 | int(c[2]) >> 3

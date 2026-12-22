@@ -20,7 +20,7 @@ export class CityRail {
       const K = u1('k'), N = u1('n'), O = d2('o'), V = d2('v'), H = u1('h'); let o = 0;
       for (let k = 0; k < K.length; k++) { const pts = []; for (let i = 0; i < N[k]; i++, o++) pts.push([V[o * 2] / 40 + O[k * 2], V[o * 2 + 1] / 40 + O[k * 2 + 1], H[o] / 20]); const w = { kind: K[k] & 3, cls: K[k] >> 2 & 3, side: !!(K[k] & 16), pts }; const c = Math.floor(O[k * 2] / CELL) * 4096 + Math.floor(O[k * 2 + 1] / CELL); (this.cells.get(c) || this.cells.set(c, []).get(c)).push(w); }
       this.lines = lines.map(l => { const p = []; let x = 0, z = 0; for (let i = 0; i < l.x.length; i++) { x += l.x[i]; z += l.z[i]; p.push([x / 10, z / 10, l.h ? l.h[i] / 10 : 0]); } const s = [0]; for (let i = 1; i < p.length; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return this.timetable({ k: l.k, ref: l.r, colour: l.c, to: l.to, p, s, L: s.at(-1), stops: l.s, box: p.reduce((b, q) => [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])], [1e9, 1e9, -1e9, -1e9]) }); });
-      this.stats.lines = this.lines.length;
+      this.lines.forEach((l, i) => { l.i = i; }); this.stats.lines = this.lines.length;
     } catch (e) { console.error('[City] rails', e); }
   }
   // time at which a vehicle passes a point: drive, stand, drive …
@@ -84,8 +84,8 @@ export class CityRail {
     if (!this.lastNear || now - this.lastNear > 1500) { this.lastNear = now; const R = 520; this.near = this.lines.filter(l => l.box[0] < x + R && l.box[2] > x - R && l.box[1] < z + R && l.box[3] > z - R && l.p.some((p, i) => i % 3 === 0 && Math.abs(p[0] - x) < R + 200 && Math.abs(p[1] - z) < R + 200)); }
     if (this.cells.size && (!this._b || now - this._b > 120)) { this._b = now; this.build(x, z); }
     const clock = this.t + 40000, V = []; const h = minutes / 60 % 24, few = h > 0.8 && h < 4.8 ? 3 : 1;
-    this.near.forEach((l, li) => {
-      if (few > 1 && l.k === 'u') return; const gap = l.K.gap * few, off = (li * 97 + l.ref.length * 61) % gap; for (let q = Math.floor((clock - off) / gap); q >= 0 && clock - off - q * gap < l.total; q--) { const t = clock - off - q * gap, [s, v, stop] = this.where(l, t); if (s > l.L) continue; const P = this.at(l, s, [0, 0, 0]); if (Math.abs(P[0] - x) > 520 || Math.abs(P[1] - z) > 520) { if (this.ride?.id !== l.ref + l.to + q) continue; } V.push({ id: l.ref + l.to + q, l, s, v, stop, t, P }); }
+    this.near.forEach(l => {
+      if (few > 1 && l.k === 'u') return; const gap = l.K.gap * few, off = this.shift(l, gap); for (let q = Math.floor((clock - off) / gap); q >= 0 && clock - off - q * gap < l.total; q--) { const t = clock - off - q * gap, [s, v, stop] = this.where(l, t); if (s > l.L) continue; const P = this.at(l, s, [0, 0, 0]); if (Math.abs(P[0] - x) > 520 || Math.abs(P[1] - z) > 520) { if (this.ride?.id !== l.ref + l.to + q) continue; } V.push({ id: l.ref + l.to + q, l, s, v, stop, t, P }); }
     });
     this.vehicles = V; this.stats.vehicles = V.length; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), Q2 = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), pos = new THREE.Vector3(), a = [0, 0, 0], b = [0, 0, 0], buses = []; const cnt = { u: 0, l: 0, t: 0 }; this.cars = [];
     for (const o of V) {
@@ -105,6 +105,13 @@ export class CityRail {
   }
   /** Buses drive on the right half of the carriageway. */
   lane(o, x, z, nx, nz) { const L = (this._lane ||= new Map()); let q = L.get(o.id); if (!q) { if (L.size > 80) L.clear(); L.set(o.id, q = { w: 2, at: 0 }); } if (performance.now() - q.at > 300) { q.at = performance.now(); let r = 0; while (r < 9 && this.stream.nav(x + nx * r, z + nz * r) === 1) r += 0.75; q.goal = Math.max(0, Math.min(3.6, Math.max(r - 3.6, r * 0.42))); } q.w += ((q.goal ?? 2) - q.w) * 0.03; return q.w; }
+  shift(l, gap) { return (l.i * 97 + l.ref.length * 61) % gap; }   // fixed per line: the same train is always at the same place, whoever looks
+  /** For the map: where every vehicle of the chosen kinds is now → [{ l, x, z, id }]. */
+  fleet(minutes, kinds, box) {
+    const out = [], clock = this.t + 40000, h = minutes / 60 % 24, few = h > 0.8 && h < 4.8 ? 3 : 1, P = [0, 0, 0];
+    for (const l of this.lines || []) { if (!kinds.includes(l.k) || (few > 1 && l.k === 'u') || (box && (l.box[0] > box[2] || l.box[2] < box[0] || l.box[1] > box[3] || l.box[3] < box[1]))) continue; const gap = l.K.gap * few, off = this.shift(l, gap); for (let q = Math.floor((clock - off) / gap); q >= 0 && clock - off - q * gap < l.total; q--) { const [s] = this.where(l, clock - off - q * gap); if (s > l.L) continue; this.at(l, s, P); if (box && (P[0] < box[0] || P[0] > box[2] || P[1] < box[1] || P[1] > box[3])) continue; out.push({ l, x: P[0], z: P[1], id: l.ref + l.to + q }); } }
+    return out;
+  }
   // ── Riding along ──
   board(x, z, y = 0) { let best = null, bd = 9; for (const o of this.vehicles || []) { if (!o.pose || o.stop < 0 || Math.abs(o.pose[1] - y) > 3) continue; const K = o.l.K; for (let c = 0; c < K.cars; c++) { const d = Math.hypot(o.pose[0] - o.pose[4] * c * K.len - x, o.pose[2] - o.pose[5] * c * K.len - z); if (d < bd) { bd = d; best = o; } } } return best; }
   start(o) { this.ride = { id: o.id, l: o.l }; }

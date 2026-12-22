@@ -1,4 +1,4 @@
-// Berlin Life — CityWorker (Dec 2026): turns one city tile (public/assets/city/t/<i>_<j>.bct, tools/city/build_tiles.py) into
+// Berlin Life — CityWorker (Dec 2026): turns one city tile (public/assets/city/t2/<i>_<j>.bct, tools/city/build_tiles.py) into
 // ready-made vertex buffers, away from the main thread so that walking stays smooth.
 //   in  { id, url, detail }      out { id, meta, chunks: [4 × { walls, street, detail }], nav, ao, objects … }
 // Coordinates: x east, z south, y up, metres, relative to the middle of the tile. Façade UV: u in bays (3 m), v in storeys.

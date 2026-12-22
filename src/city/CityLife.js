@@ -3,6 +3,7 @@
 //   near trees with leaves and trunks · parked cars on the real parking bays · traffic on the real street network ·
 //   passers-by on the pavement · shop signs with the real names · light under the lamps at night · bottles to pick up.
 // Only what is close is drawn; lists are renewed every few metres. Data per tile: CityStream.js.
+import { CityGrass } from './CityGrass.js';
 import * as THREE from 'three';
 import { Props } from '../state/Props.js';
 import { surface } from '../state/Surface.js';
@@ -150,7 +151,7 @@ export class CityLife {
     const G = this.sg3.geometry; G.setDrawRange(0, q * 6); for (const a of ['position', 'normal', 'uv']) G.attributes[a].needsUpdate = true; this.stats.signs = S.length;
   }
   // ── Every frame ──
-  update(dt, eye, minutes, night, fixed = []) {
+  update(dt, eye, minutes, night, fixed = []) { (this.grass ||= new CityGrass(this.group, this.stream, this.stream.low)).update(eye.x, eye.z);
     this.eye.copy(eye); this.t += dt; const busy = this.pedestrians(dt, minutes); this.drive(dt, busy, fixed); this.drawCars(night); const A = this.at;
     if (!A || Math.hypot(eye.x - A[0], eye.z - A[1]) > 3.5 || this.ready !== Props.status().sets.length) {
       this.at = [eye.x, eye.z]; this.ready = Props.status().sets.length; const B = {}, lamps = []; let total = 0; for (const [t, L] of this.lists) { if (t.d > 175) continue; for (const n in L) { const r = FAR[n] || 62, r2 = r * r; for (const q of L[n]) { const d = (q[0] - eye.x) ** 2 + (q[2] - eye.z) ** 2; if (d < r2) (B[n] ||= []).push([d, q]); if (d < 22500 && /^xarm|xtop|lamp_old/.test(n)) lamps.push([d, q, n]); } } }

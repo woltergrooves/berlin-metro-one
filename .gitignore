@@ -4,5 +4,8 @@ dist
 tools/consolidation/probe3/
 public/assets/city/t
 public/assets/city/f
+public/assets/city/t2
+public/assets/city/f2
+public/assets/city/m
 scripts/.city-*
 __pycache__

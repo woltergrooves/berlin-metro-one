@@ -38,7 +38,7 @@ function wallsMat(holes) {
 }
 // kind → [layer, metres per repeat, r, g, b, roughness]
 const K = []; const k = (i, l, t, r, g, b, ro = 0.93) => { K[i] = [l, t, r, g, b, ro]; };
-k(0, 0, 3.2, 2.05, 2, 1.93, .88); k(1, 1, 3, .9, .89, .87); k(2, 2, 1.9, .82, .81, .8, .8); k(3, 3, 1.6, .8, .78, .76); k(4, 0, 3.2, 1.8, 1.76, 1.7); k(5, 1, 3, .82, .81, .79); k(6, 2, 1.9, .74, .73, .71, .85); k(7, 3, 1.6, .8, .74, .7);
+k(0, 0, 3.2, 2.05, 2, 1.93, .88); k(1, 1, 3, .9, .89, .87); k(2, 2, 1.9, 1.12, 1.1, 1.07, .8); k(3, 3, 1.6, 1.05, 1.02, .99); k(4, 0, 3.2, 1.8, 1.76, 1.7); k(5, 1, 3, .82, .81, .79); k(6, 2, 1.9, 1.02, 1, .97, .85); k(7, 3, 1.6, 1.02, .95, .9);
 k(10, 4, 1.05, 1, .99, .96); k(11, 5, 1.25, .92, .91, .88); k(12, 3, 1.6, 1.02, .98, .94); k(13, 2, 1.35, .9, .88, .85); k(14, 6, 2.0, .84, .79, .71); k(15, 0, 3, 1.5, 1.48, 1.46); k(16, 3, 1.3, 1.25, .82, .74); k(17, 3, 1.6, .95, .93, .9); k(18, 7, 2.2, .95, 1, .9); k(19, 6, 1.8, .62, .6, .56);
 k(30, 0, 9, .1, .14, .13, .07); k(31, 1, 3, 1.75, 1.75, 1.7, .7); k(32, 1, 1.1, .74, .73, .71, .8); k(33, 1, 1.1, 1.12, 1.1, 1.06, .8); k(34, 1, 9, .95, .93, .9, .28); k(35, 6, 1.5, .5, .45, .4);
 const arr = (n, f) => `const ${n[0]} ${n[1]}[36] = ${n[0]}[36](${Array.from({ length: 36 }, (_, i) => f(K[i] || K[0])).join(',')});\n`, F = v => Number(v).toFixed(3);
@@ -65,7 +65,7 @@ export function groundMat(cover, ao, street) {   // one per tile: the pictures d
         vec3 big = texture(gndC, vec3(q * .019, 7.)).rgb / .30; float grain = texture(gndC, vec3(q * .23, 8.)).g / .36;
         float g = smoothstep(.5 - w.x, .5 + w.x, cv.r + (grain - 1.) * .18), pth = smoothstep(.5 - w.y, .5 + w.y, cv.g), so = smoothstep(.4, .6, cv.b + (grain - 1.) * .2);
         vec4 c = texture(gndC, vec3(q / 2.6, 1.)); vec3 n = texture(gndN, vec3(q / 2.6, 1.)).xyz; c.rgb *= vec3(.80, .785, .76);
-        if (g > .01) { vec4 c2 = texture(gndC, vec3(q / 2.1, 7.)); c2.rgb *= mix(vec3(1.), big, .55) * mix(1., grain, .35) * vec3(1.05, 1.08, .95); c = mix(c, c2, g); n = mix(n, texture(gndN, vec3(q / 2.1, 7.)).xyz, g); }
+        if (g > .01) { vec4 c2 = texture(gndC, vec3(q / 2.1, 7.)); c2.rgb *= mix(vec3(1.), big, .55) * mix(1., grain, .35) * vec3(2.15, 2.0, 1.75); float dry = smoothstep(.95, 1.35, texture(gndC, vec3(q * .031 + .37, 8.)).g / .36 * mix(1., grain, .3)); c2.rgb = mix(c2.rgb, c2.rgb * vec3(1.5, 1.16, .82), dry * .75); c = mix(c, c2, g); n = mix(n, texture(gndN, vec3(q / 2.1, 7.)).xyz, g); }
         if (so > .01) { c = mix(c, texture(gndC, vec3(q / 2.4, 8.)), so); n = mix(n, texture(gndN, vec3(q / 2.4, 8.)).xyz, so); }
         if (pth > .01) { c = mix(c, texture(gndC, vec3(q / 1.7, 6.)) * vec4(.92, .9, .84, 1.), pth); n = mix(n, texture(gndN, vec3(q / 1.7, 6.)).xyz, pth); }
         n = n * 2. - 1.; gN = vec3(n.x, n.z, -n.y); gR = .95; diffuseColor.rgb = c.rgb * mix(1., a0, .3);`)

@@ -103,6 +103,14 @@ def rail_y(t):
     if t.get('bridge') and t.get('bridge') != 'no': return 1
     return 2 if t.get('embankment') == 'yes' or lay > 0 else 0
 
+def ground(d):
+    """Winter photo: lawns, gardens and bare soil are brownish or green, paving is grey or bluish. Shadow says little, so it counts less."""
+    f=cv2.GaussianBlur(d,(0,0),.9).astype('f4'); R,G,B=f[...,2],f[...,1],f[...,0]; s=R+G+B+1; ex=(2*G-R-B)/s; rb=(R-B)/s
+    w=np.clip((s-90)/120,.04,1); red=np.clip((rb-.19)/.04,0,1); red=np.maximum(red,np.clip(((R-G)/s-.075)/.02,0,1))
+    v=np.maximum(np.clip((ex-.018)/.02,0,1),np.clip((rb-.028)/.025,0,1))*(1-red)
+    b=lambda a,q:cv2.GaussianBlur(a,(0,0),q); v=b(v*w,2.4)/(b(w,2.4)+1e-6); g=np.clip((v-.42)/.14,0,1)
+    sand=np.clip((rb-.1)/.03,0,1)*np.clip((s-400)/60,0,1)*(1-red); sand=np.clip((b(sand,2)-.45)/.2,0,1)
+    return ((g*(1-sand))*255).astype('u1'),(sand*255).astype('u1')
 def km_job(km):
     t0 = time.time(); e, n = km; X0, Z0 = (e - 392) * 1000.0, (5820 - n - 1) * 1000.0; X1, Z1 = X0 + 1000, Z0 + 1000
     rng = np.random.default_rng(e * 10000 + n); W = int((1000 + 2 * M) * PX); org = np.array([X0 - M, Z0 - M])
@@ -322,6 +330,9 @@ def km_job(km):
     # yards: garden green in open estates, paving in closed blocks
     gt = np.zeros((GW, GW), np.uint8); sel = np.array([0] + [255 if t_ in (3, 9, 10, 11, 21, 22, 23, 24, 25, 27, 36, 37, 46, 47, 53, 54, 55, 56, 57, 59, 72, 73, 13, 12, 44, 45, 49) else 90 if t_ in (7, 8) else 0 for t_, _ in bt[1:]], np.uint8)
     big = cv2.resize(bl[M:M + 1000, M:M + 1000].astype(np.float32), (GW, GW), interpolation=cv2.INTER_NEAREST).astype(int); paint(sel[big], 0)
+    ph = cv2.imread(f'{DATA}/dop/{e}_{n}.jpg')                          # what the aerial photo shows between the houses
+    if ph is not None:
+        for c, m_ in zip((0, 2), ground(ph)): m_ = cv2.resize(m_, (GW, GW), interpolation=cv2.INTER_LINEAR); gc[:, :, c] = np.maximum(gc[:, :, c], m_)
     AC = dict(grass=0, park=0, garden=0, meadow=0, village_green=0, cemetery=0, allotments=0, grassland=0, recreation_ground=0, golf_course=0, dog_park=0, flowerbed=0, greenfield=0, orchard=0, wood=0, forest=0, scrub=0, heath=0, wetland=0, farmland=2, playground=2, sand=2, beach=2, brownfield=2, construction=2, railway=2, pitch=0)
     A = [(g, lu, nm) for g, lu, nm in osm['areas']]; order = sorted(A, key=lambda x: (x[1] in ('water', 'bridge'), -sum(np.ptp(o[:, 0]) * np.ptp(o[:, 1]) for o, _ in x[0]))); woods = []; waters = []
     for g, lu, nm in order:

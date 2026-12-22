@@ -15,7 +15,7 @@
       ]
     },
     {
-      "source": "/assets/city/(t|f)/(.*)",
+      "source": "/assets/city/(t2|f2|m)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -22,16 +22,26 @@ city moves so that the player stays near `AREA` (x −3000, z −14000); it shif
 ## Data
 - `public/assets/city/` in this branch: façades, ground, sky, `stations.json` (195 places, 741 entrances), `lines.json` (177 lines),
   `rails_0.bct`, `index.json`.
-- **Tiles are not in this branch.** 3700 tiles of 500 m (`t/`) and the skyline (`f/`), ±260 MB, live on the orphan branch
+- **Tiles are not in this branch.** 3800 tiles of 500 m (`t2/`), the skyline (`f2/`) and the map (`m/`), ±320 MB, live on the orphan branch
   `city-tiles`. `npm run build` gets them with `scripts/fetch-city.mjs`; the commit is pinned in `scripts/city-tiles.json`.
   A checkout without them: `node scripts/fetch-city.mjs`. Clone the game with `--single-branch --branch fase-1`.
 - Tiles are cached for a week. After a change of the format, rename the folders so that nobody mixes old and new.
 
 ## New tiles (`tools/city/`)
 Get the sources (LoD2 atom feed, WFS layers of gdi.berlin.de, TrueDOP WMS, bbbike OSM extract) → `lod2bin.cpp`, `wfs_pack.py`,
-`alkis_pack.py`, `osm_extract.py`, `osm_shard.py` → `build_tiles.py <data> <out> [km ids|all|ring]` (5–10 s per km²) → `build_far.py`,
-`stations_raw.mjs`, `build_rails.py` → `pack_tiles.py <out> <final>` → commit on `city-tiles`, new sha in `scripts/city-tiles.json`.
+`alkis_pack.py`, `osm_extract.py`, `osm_shard.py` → `build_tiles.py <data> <out> [km ids|all|ring]` (5–10 s per km²; the
+aerial photo decides roof colours and what is lawn, garden or paving: check that `dop/<e>_<n>.jpg` exists) → `build_far.py`,
+`stations_raw.mjs`, `build_rails.py` → `pack_tiles.py <out> <final>` → `build_map.py` → commit on `city-tiles`, new sha in `scripts/city-tiles.json`.
 Pictures: `build_facades.py`, `build_ground_trees.py`, `build_sky.py`.
+
+## Map and way (22 Dec 2026)
+- `src/city/CityMap.js`: round map that turns with you, and the whole city when you tap it (or press M). Drag, pinch, wheel, double tap,
+  search (stations, districts, parks, 7,600 streets), live trains, trams and buses (`CityRail.fleet`), places, parcel and home.
+- `src/city/CityRoute.js`: A* over the walking pictures, up to 6 km; `follow` gives the rest of the way, `Trail` the blue arrows on the
+  ground. Further away: only the direction. `BerlinWalk3D.goTo(x, z, name)`, `.way()`, `.map()`.
+- Pictures from the tiles themselves (`tools/city/build_map.py`): `m/a` 1 m, `m/b` 4 m, `m/r` walking (branch `city-tiles`), `map0.webp`,
+  `map.json`, `map_names.json` in this branch. Run it after every new set of tiles.
+- `src/city/CityGrass.js`: blades of grass on the lawns within 15 m.
 
 ## Work, home, stories
 Within 220 m of a station `Walk3D` sends `metro-walk-place` (`{ ctx: { name } }`, null when you leave). Kiez Kurier, the flat at
