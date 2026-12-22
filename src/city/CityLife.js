@@ -6,6 +6,7 @@
 import { CityGrass } from './CityGrass.js';
 import { CitySignals } from './CitySignals.js';
 import { CityStreetLife } from './CityStreetLife.js';
+import { CityAnimals } from './CityAnimals.js';
 import * as THREE from 'three';
 import { Props } from '../state/Props.js';
 import { surface } from '../state/Surface.js';
@@ -26,7 +27,7 @@ const HEIGHT = { 0: 7.6, 1: 4.7, 2: 3.8, 3: 6.6, 4: 9 };
 export class CityLife {
   constructor(group, stream) {
     Object.assign(this, { group, stream }); this.mobile = People.mobile(); this.geos = []; this.mats = []; this.lists = new Map(); this.pools = {}; this.eye = new THREE.Vector3(); this.people = []; this.cars = []; this.t = 0; this.stats = { people: 0, cars: 0, parked: 0, signs: 0, props: 0 }; this.fixed = []; this.taken = new Set();
-    this.shapes(); this.treesNear(); this.lampLight(); this.signSheet(); this.vehicles(); this.signals = new CitySignals(group); this.street2 = new CityStreetLife(group, this); stream.on((e, t) => (e === 'add' ? this.prepare(t) : this.forget(t)));
+    this.shapes(); this.treesNear(); this.lampLight(); this.signSheet(); this.vehicles(); this.signals = new CitySignals(group); this.street2 = new CityStreetLife(group, this); this.animals = new CityAnimals(group, this); stream.on((e, t) => (e === 'add' ? this.prepare(t) : this.forget(t)));
   }
   std(o) { const m = new THREE.MeshStandardMaterial({ roughness: 0.6, ...o }); m.userData.outdoor = true; this.mats.push(m); return m; }
   // ── Own simple shapes ──
@@ -155,7 +156,7 @@ export class CityLife {
   }
   // ── Every frame ──
   update(dt, eye, minutes, night, fixed = []) { (this.grass ||= new CityGrass(this.group, this.stream, this.stream.low)).update(eye.x, eye.z);
-    this.eye.copy(eye); this.t += dt; if (!this.sig) { this.sig = true; const M = [], E = []; for (const [t, l] of this.lists) { M.push(...(l.xlsa || [])); E.push(...(t.edges || [])); } this.signals.build(M, E); this.at = null; } this.signals.update(dt, eye.x, eye.z); this.street2.update(dt, this.testMinutes ?? minutes, this.riding); const busy = this.pedestrians(dt, minutes); this.drive(dt, busy, fixed); this.drawCars(night); const A = this.at;
+    this.eye.copy(eye); this.t += dt; if (!this.sig) { this.sig = true; const M = [], E = []; for (const [t, l] of this.lists) { M.push(...(l.xlsa || [])); E.push(...(t.edges || [])); } this.signals.build(M, E); this.at = null; } this.signals.update(dt, eye.x, eye.z); this.street2.update(dt, this.testMinutes ?? minutes, this.riding); this.animals.update(dt, this.testMinutes ?? minutes, this.riding); const busy = this.pedestrians(dt, minutes); this.drive(dt, busy, fixed); this.drawCars(night); const A = this.at;
     if (!A || Math.hypot(eye.x - A[0], eye.z - A[1]) > 3.5 + (this.speed || 0) * 0.5 || this.ready !== Props.status().sets.length) {
       this.at = [eye.x, eye.z]; this.ready = Props.status().sets.length; const B = {}, lamps = []; let total = 0; for (const [t, L] of this.lists) { if (t.d > 175) continue; for (const n in L) { const r = FAR[n] || 62, r2 = r * r; for (const q of L[n]) { const d = (q[0] - eye.x) ** 2 + (q[2] - eye.z) ** 2; if (d < r2) (B[n] ||= []).push([d, q]); if (d < 22500 && /^xarm|xtop|lamp_old/.test(n)) lamps.push([d, q, n]); } } }
       for (const n in B) { this.pool(n).set(B[n].sort((a, b) => a[0] - b[0]).map(q => q[1])); total += Math.min(B[n].length, MAX[n] || 10); } for (const n in this.pools) if (!B[n]) this.pools[n].set([]); this.stats.props = total; this.syncTrees(); this.syncLamps(lamps.sort((a, b) => a[0] - b[0]).map(q => [q[1], q[2]])); this.syncBottles();
@@ -172,6 +173,6 @@ export class CityLife {
   bottlePool() { const g = new THREE.LatheGeometry([[0, 0], [0.033, 0.002], [0.034, 0.15], [0.016, 0.2], [0.013, 0.25], [0, 0.255]].map(p => new THREE.Vector2(...p)), 9), m = this.std({ name: 'City_Bottle', color: '#5a3a16', roughness: 0.12, metalness: 0.1 }), im = new THREE.InstancedMesh(g, m, 20); im.frustumCulled = false; this.group.add(im); this.geos.push(g); const M = new THREE.Matrix4(); return { set: L => { let k = 0; for (const q of L) for (const s of [0, 1]) im.setMatrixAt(k++, M.makeTranslation(q[0] + s * 0.09, q[1], q[2] + s * 0.05)); im.count = k; im.instanceMatrix.needsUpdate = true; } }; }
   bottleAt(x, z) { return (this.pf || []).find(q => Math.hypot(q[1][0] - x, q[1][2] - z) < 1.7) || null; }
   take(b) { this.taken.add(b[2]); this.syncBottles(); return 1 + ((b[2].length * 7) % 2); }
-  sleep() { this.street2.sleep(); for (const p of this.people) p.w.drop(); this.people = []; this.cars = []; this.t = 0; }
+  sleep() { this.street2.sleep(); this.animals.sleep(); for (const p of this.people) p.w.drop(); this.people = []; this.cars = []; this.t = 0; }
 }
 void pick; void HEIGHT;

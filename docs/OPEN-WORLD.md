@@ -132,3 +132,7 @@ right), `skin(line, distance, wall => …)`, an entry in `SKINS` (you walk into 
 ## Stations below ground (22 Dec 2026)
 `src/state/StationLight.js` (light of the lamps, picture of the station as reflection) and `src/data/stationLooks.js` + `src/lines/StationLook.js`
 (walls, pillars, ceilings, lamps of 122 stations; `guess: 1` = no description found). U2 and U8: `StationProfiles.js`.
+
+## Animals and car radio (22 Dec 2026)
+- `src/city/CityAnimals.js`: flocks, dogs and the fox come from a hash of place and day (same for everybody). `Beast` is any four-legged animal.
+- `src/systems/CarRadio.js`: `STATIONS` are played note by note from the real clock; "My music" keeps files in IndexedDB on the device.

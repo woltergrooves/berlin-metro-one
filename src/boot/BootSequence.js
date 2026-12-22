@@ -139,7 +139,7 @@ import('../systems/InspectorSpawnFixV4.js').catch(log('Inspector spawn fix V4'))
 import('../systems/HomeBase.js').catch(log('home'));
 import('../systems/DeliveryJobs.js').catch(log('Jobs V2'));
 import('../systems/CleanHudV1.js').catch(log('Clean HUD'));
-import('../systems/Ambience.js').then(() => import('../systems/CitySound.js')).catch(log('Ambience'));   // footsteps, station hum, street, stop announcements (22 Dec 2026)
+import('../systems/Ambience.js').then(() => import('../systems/CitySound.js')).then(() => import('../systems/CarRadio.js')).catch(log('Ambience'));   // footsteps, station hum, street, stop announcements (22 Dec 2026)
 import('../ui/HudSkin.js').catch(log('HUD skin'));   // one look for sign, departure board, hints (22 Dec 2026)
 import('../systems/LegacyJobMigrationV1.js').catch(log('Legacy job migration'));
 import('../systems/HomeUpgradesV1.js').catch(log('Home upgrades V1'));
