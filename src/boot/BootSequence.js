@@ -142,7 +142,6 @@ import('../systems/CleanHudV1.js').catch(log('Clean HUD'));
 import('../systems/Ambience.js').catch(log('Ambience'));   // footsteps, station hum, street, stop announcements (22 Dec 2026)
 import('../ui/HudSkin.js').catch(log('HUD skin'));   // one look for sign, departure board, hints (22 Dec 2026)
 import('../systems/LegacyJobMigrationV1.js').catch(log('Legacy job migration'));
-import('../systems/MissionResultV1.js').catch(log('Mission result'));
 import('../systems/HomeUpgradesV1.js').catch(log('Home upgrades V1'));
 import('../systems/Contacts.js').catch(log('Contacts'));
 import('../systems/Phone.js').catch(log('Phone'));
