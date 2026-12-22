@@ -7,7 +7,7 @@ const CSS = `
 :root{--mini:132px}html.bl-walk3d #cityMini{display:block}html.bl-walk3d #dfiV1{display:none!important}
 #cityMini canvas{width:100%;height:100%;border-radius:50%;display:block}#cityMini b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#1b4b9a;color:#fff;font:700 11px/1 ${FONT};padding:4px 8px;border-radius:9px;white-space:nowrap;max-width:150%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 5px #0006}
 html.bl-walk3d #p34-dis,html.bl-walk3d .p34-dis{top:calc(max(10px,env(safe-area-inset-top)) + var(--mini) + 18px)!important}
-html.bl-sheet #cityMini,html.bl-map #cityMini,html.bl-map #phoneBtnV2,html.bl-map #god3{visibility:hidden!important}
+html.bl-inside #cityMini,html.bl-sheet #cityMini,html.bl-map #cityMini,html.bl-map #phoneBtnV2,html.bl-map #god3{visibility:hidden!important}
 @media (max-width:760px) and (orientation:portrait){:root{--mini:108px}#cityMini{top:calc(max(8px,env(safe-area-inset-top)) + 88px)}html.bl-walk3d #p34-dis,html.bl-walk3d .p34-dis{top:calc(max(8px,env(safe-area-inset-top)) + 214px)!important}}
 @media (max-height:460px){:root{--mini:104px}}
 #cityMap{position:fixed;inset:0;z-index:14000;display:none;background:#ece8de;font:500 14px ${FONT};color:#16191d;user-select:none;-webkit-user-select:none}html.bl-map #cityMap{display:block}

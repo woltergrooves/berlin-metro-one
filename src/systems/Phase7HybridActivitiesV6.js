@@ -111,7 +111,7 @@ import { Tick } from '../state/Tick.js';
   }
   function open(type,id=null){
     const stn=station(),player=window.__berlinMetroGame?.player;
-    if(!stn||!player?.__streetMode)return false;
+    if(!stn||!player?.__walk3d)return false;
     if(type==="clock"&&!city()?.atClock?.())return false;
     if(type==="square"&&!city()?.atLocation?.(SQUARE_ID))return false;
     if(type==="wall"&&!city()?.atLocation?.(WALL_ID))return false;
@@ -121,7 +121,7 @@ import { Tick } from '../state/Tick.js';
     if(!ensure())return false;
     mount();mode=type;activeActivity=id||("city:"+stn.id);activeChallenge=selectChallenge(type,activeActivity);msg="";
     if(type==="shop")stamp(stn.id+":spaeti","Späti · "+stn.name);
-    root.classList.add("open");city()?.close?.();draw();return true;
+    root.classList.add("open");draw();return true;
   }
   function close(){root?.classList.remove("open");mode=null;msg="";activeActivity=null;activeChallenge=null}
   function purchase(id){
@@ -362,7 +362,7 @@ import { Tick } from '../state/Tick.js';
         ${questionUI("answer-historic")}
         <div class="p7-grid"><div class="p7-stat"><b>${solved?"✓":"—"}</b><small>Investigated</small></div><div class="p7-stat"><b>${solved?"+1":"0"}</b><small>Berlin Knowledge</small></div><div class="p7-stat"><b>${attempts}</b><small>Attempts</small></div></div>
         ${msg?`<div class="p7-alert" role="status">${msg}</div>`:""}
-        <button class="p7-finish" data-p7="close">BACK TO STREET VIEW</button>`;
+        <button class="p7-finish" data-p7="close">BACK TO THE STREET</button>`;
     }else if(["explore","sight","social","courier"].includes(mode)){
       const stn=station(),id=activeActivity||"city:"+stn.id;
       const solved=!!p.activitySolved[id],dayKey=stn.id+":"+Math.floor(Number(st()?.clock?.totalMinutes||0)/1440);
@@ -378,7 +378,7 @@ import { Tick } from '../state/Tick.js';
        ${questionUI("city-choice")}
        <div class="p7-grid"><div class="p7-stat"><b>${mode==="courier"?(paid?"✓":"€8.50"):(solved?"✓":"—")}</b><small>${mode==="courier"?"Shift today":"Discovered"}</small></div><div class="p7-stat"><b>${p.activityAttempts[id]||0}</b><small>Choices</small></div></div>
        ${msg?`<div class="p7-alert" role="status">${msg}</div>`:""}
-       <button class="p7-finish" data-p7="close">BACK TO STREET VIEW</button>`;
+       <button class="p7-finish" data-p7="close">BACK TO THE STREET</button>`;
     }
   }
   function isOpen(){return !!root?.classList.contains("open")}
@@ -387,7 +387,7 @@ import { Tick } from '../state/Tick.js';
     if(!el)return null;
     const title=el.textContent||"";
     if(/Späti am Alex/i.test(title))return "shop";
-    // Discovery is for directions; actual Play is only a Street View action.
+    // Discovery is for directions; playing happens at the place itself, in the city.
     // Historic activities are intentionally not opened from this sheet.
     return null;
   }

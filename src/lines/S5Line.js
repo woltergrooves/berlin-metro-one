@@ -1,5 +1,5 @@
 // Berlin Life — S-Bahn Stadtbahn (Fase 45): Westkreuz ⇄ Ostkreuz, 14 stations op het gemetselde viaduct.
-// Deel a (8 nov 2026): stations, hallen, uitgangen + Street View. Deel b: treinen BR 481 (SBahnTrains.js) —
+// Deel a (8 nov 2026): stations, hallen, uitgangen. Deel b: treinen BR 481 (SBahnTrains.js) —
 // S5 met twee treinen per richting, S3/S7/S9 als gasten op hetzelfde spoor, met hun echte eindpunten op film,
 // vertrekbord (4 regels, op tijd gesorteerd) en HUD; af en toe een ICE/RE op de Fernbahnsporen.
 // Overstappen (deel c) en echte omgeving (deel d): zie docs/S-STADTBAHN-PLAN.md.

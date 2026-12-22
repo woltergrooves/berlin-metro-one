@@ -50,7 +50,7 @@ const has=id=>["alexanderplatz:vacatures","hermannplatz:delivery","alexanderplat
 let staged=null,flash="";
 function ensureLocation(id){
  const expected=id.split(":")[0];
- const p=window.__berlinMetroGame?.player;return zone()===expected&&(p?.__streetMode===true||!!p?.__walk3d);
+ const p=window.__berlinMetroGame?.player;return zone()===expected&&!!p?.__walk3d;
 }
 function available(id){
  const a=city()?.activities?.().find(x=>x.id===id),m=life()?.state?.clock?.minute||0,c=life()?.state?.clock?.day;

@@ -6,7 +6,7 @@ function movement(player,delta,config){
   return {x:(strafe*Math.cos(player.yaw)-forward*Math.sin(player.yaw))*scale,z:(-strafe*Math.sin(player.yaw)-forward*Math.cos(player.yaw))*scale};
 }
 export function moveU8Player(player,delta,trains,{config,z0,stopX,alexIndex=14,minZ=42.35,maxZ=55.65}){
-  if(player.__streetMode || player.activeTrain)return false;
+  if(player.activeTrain)return false;
   const m=movement(player,delta,config),eye=config.player.eyeHeight-4;
   if(player.__u8Active){
     const train=trains.find(t=>t.userData.u8.fullId===player.__u8ActiveTrainId);

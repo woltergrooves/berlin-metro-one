@@ -87,7 +87,7 @@ function ticketMachine(game,line){
   }};
   let shown=false;
   return index=>{
-    const next=index!==null && !game.player.__u8Active && !game.player.__streetMode;
+    const next=index!==null && !game.player.__u8Active;
     if(next!==shown){shown=next;group.visible=next;if(next)game.interaction.add(group);else game.interaction.remove(group);}
     if(next)group.position.set(stopX(index)+18,-4,line.zc+3.7);
   };
@@ -108,7 +108,7 @@ export function installU8FullRuntime(game,hud,train,line){
     updateMachine(index);
     for(const t of trains){
       const d=t.userData.u8,rider=!!p.__u8Active && p.__u8ActiveTrainId===d.fullId;
-      if(serviceTime>=.5)d.service.maintain(index,now/1000,{rider,waiting:index!==null && !p.__u8Active && !p.activeTrain && !p.__streetMode});
+      if(serviceTime>=.5)d.service.maintain(index,now/1000,{rider,waiting:index!==null && !p.__u8Active && !p.activeTrain});
       d.service.update(delta,{rider});syncTrain(t);
     }
     if(serviceTime>=.5)serviceTime=0;

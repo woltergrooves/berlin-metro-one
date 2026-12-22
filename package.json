@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Berlin Life (formerly Berlin Metro) – first-person U-Bahn / Street View life simulation",
+  "description": "Berlin Life (formerly Berlin Metro) – first-person life simulation: the U-Bahn and all of Berlin in 3D",
   "scripts": {
     "dev": "vite --host",
     "build": "node scripts/fetch-city.mjs && vite build",

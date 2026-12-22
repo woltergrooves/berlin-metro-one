@@ -229,7 +229,7 @@ function attach(value){
  value.renderer.render=function(scene,camera){
   const now=performance.now();if(now>=nextScan){nextScan=now+500;scan()}keepLateDecorHidden();
   const p=value.player,st=p.currentStation;
-  const outside=!p.__streetMode&&!p.__u8Active&&!Number.isInteger(p.__u8FullStation)&&st&&Math.abs(p.position.z-st.z)<45&&[...records.values()].some(r=>r.line==='U2'&&r.station.id===st.id&&r.profile.openAir);
+  const outside=!p.__u8Active&&!Number.isInteger(p.__u8FullStation)&&st&&Math.abs(p.position.z-st.z)<45&&[...records.values()].some(r=>r.line==='U2'&&r.station.id===st.id&&r.profile.openAir);
   p.__openAirStation=!!outside;
   const background=scene.background,oldFog=outside&&scene.fog?.color.clone();
   const sky=globalThis.BerlinRender?.sky||daySky; // G4: dag/nacht-hemel van RenderBase i.p.v. altijd daglicht

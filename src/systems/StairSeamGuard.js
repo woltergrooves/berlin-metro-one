@@ -1,7 +1,7 @@
 const smooth=t=>t*t*(3-2*t);
 
 export function moveAcrossStairFoot(player,delta,config) {
-  if(player.__streetMode || player.activeTrain || player.__u8Active || player.currentStation?.id!=='alexanderplatz')return false;
+  if(player.activeTrain || player.__u8Active || player.currentStation?.id!=='alexanderplatz')return false;
   // Other U8 stations share Alexanderplatz's coordinate origin.
   if(Number.isInteger(player.__u8FullStation) && player.__u8FullStation!==14)return false;
   const p=player.position,z0=player.currentStation.z,rz=p.z-z0;
@@ -34,7 +34,7 @@ export function installStairSeamGuard(PlayerController,config) {
   const update=prototype.update;
   prototype.update=function(delta){
     const rz=this.position.z-(this.currentStation?.z??0);
-    if(this.__streetMode || this.activeTrain || this.__u8Active || this.currentStation?.id!=='alexanderplatz' || rz<22 || rz>32.5 || this.position.x<.45 || this.position.x>4.65)return update.call(this,delta);
+    if(this.activeTrain || this.__u8Active || this.currentStation?.id!=='alexanderplatz' || rz<22 || rz>32.5 || this.position.x<.45 || this.position.x>4.65)return update.call(this,delta);
     // Resolve the latest movement handler each frame: deferred legacy modules
     // may replace it. Restore it afterward; do not wrap the renderer/game loop.
     const hadOwn=Object.hasOwn(this,'updateMovement'),movement=this.updateMovement;

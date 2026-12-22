@@ -70,8 +70,7 @@ for (const t of Object.values(S2_TRANSFERS)) if (!t.label) t.label = [t, ...(t.a
 /** Sign at the U2/U8 platform end (back to the Nord-Süd-Bahn). */
 export const S2_SIGN = { line: 'S', label: 'S1 S2 S25 S26', color: S_GREEN, towards: 'Nord-Süd-Bahn · Blankenfelde · Teltow · Bernau', hint: 'Übergang Nord-Süd-Bahn' };
 
-// Exit to Street View: fixed street point for the open-air stations (cutting / embankment; there Google often only
-// finds platform panoramas). From OSM: nearest named street. Tunnel stations use their own coordinates.
+// Exit to the street: fixed street point for the open-air stations (cutting / embankment). From OSM: nearest named street. Tunnel stations use their own coordinates.
 const S_EXITS = {
   gesundbrunnen: [52.5502414, 13.3903673],   // Behmstraße (same as the Ring)
   humboldthain: [52.5444955, 13.3790358],    // Wiesenstraße

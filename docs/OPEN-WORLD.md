@@ -1,7 +1,7 @@
 # Open city — all of Berlin, 1:1
 
 Since 22 Dec 2026. Every Ausgang leads into one walkable 3D city; every station stands at its real place and can be entered.
-Street View is only a fallback (`localStorage 'berlin-walk3d' = '0'`, or when the city cannot load).
+There is no other outside: Street View and every Google service left the game on 22 Dec 2026. If the city cannot load you stay on the platform.
 
 ## Coordinates
 City metres: `x = east − 392000`, `z = 5820000 − north` (UTM 33N, EPSG:25833), y up, street = 0 (Berlin is kept flat). The group of the
@@ -66,15 +66,23 @@ Pictures: `build_facades.py`, `build_ground_trees.py`, `build_sky.py`.
   fountain a plain one, because the originals are works of art under copyright.
 - `BerlinWalk3D.goto(52.52114, 13.41313)` = the World Clock.
 
-## Work, home, stories
-Within 220 m of a station `Walk3D` sends `metro-walk-place` (`{ ctx: { name } }`, null when you leave). Kiez Kurier, the flat at
-Rosa-Luxemburg-Platz, city missions, episodes and `BerlinCityDiscovery.where()` listen to it, next to Street View. The **Area** button opens
-the list and map of `StreetScreen` (`BerlinStreet.area(name, lat, lon)`); "Show the way" sets the arrow (`BerlinWalk3D.guide(lat, lon, name)`).
+## Things to do: in the world, not in a menu
+One button (`#walk3dGo`) names what you stand at (outside) or look at (inside). Sheets exist only for a talk and for the bag.
+- **Outside** — `src/city/CityPoints.js`: Miro, Lea and Deniz; Miro's parcel and the person waiting for it; your front door; one poster per job or
+  story of the station; a cargo bike (food runs); start flags (time trials); the puzzles at the World Clock, the Wall and so on. While you drive a car
+  people wave: stop next to them for a taxi ride. Sights, parks, theatres and clubs: `BerlinStreet.outdoors(place)`.
+- **Inside** — every Späti, bakery, café, snack bar, restaurant, supermarket, bar, clothes, book and department shop, market hall, and your flat.
+  `Interior.js` builds the room from the kind (`LOOK`) and the goods of `KINDS` in `Places.js`; `SpaetiRoom.js` is the Späti. `RoomKit.js` holds the
+  models of the goods and `focus()` (what you look at). Shops without a place card come from the shop signs of the tiles (`BerlinStreet.fromSign`).
+- **New goods:** a line in `KINDS.<kind>.items` and a model in `GOODS`. **New kind of shop:** `KINDS`, `LOOK`, and the name in `ROOMS`.
+- **Flat:** rules in `src/systems/HomeBase.js` and `HomeUpgradesV1.js`; bed, wardrobe, Pfand crate, rent letter and furniture are things in the room.
+- Within 220 m of a station `Walk3D` sends `metro-walk-place` (`{ ctx: { name } }`, null when you leave); missions and stories listen to it.
 
 ## Check
+`node tools/city/play-street.mjs <url> <folder> [kinds]` (stairs of U2, U8 and U1, people, parcel, posters, every kind of shop, the flat; fails on any
+request to Google) ·
 `node tools/city/shots.mjs` (pictures of the city alone) · `node tools/city/play.mjs <url> <folder>` (out of a station, stairs, choice of
 platform, tram, Späti in the real game) ·
-`node tools/city/play-area.mjs <url> <folder>` (delivery job, home, stories, area guide) ·
 `node tools/city/play-drive.mjs <url> <folder>` (stairs, scooter, car, courier, taxi, sights). Console: `BerlinWalk3D.status() / enter('U8') / goto(lat, lon) / teleport(x, z) / leave()`.
 
 ## Known limits

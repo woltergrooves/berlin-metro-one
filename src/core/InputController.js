@@ -28,12 +28,10 @@ export class InputController {
   bindDesktop() {
     const MOVE = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
     const typing = (e) => { const t = e.target; return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); };
-    const street = () => !!globalThis.__berlinMetroGame?.player?.__streetMode;
     const visible = (el) => el && !el.classList.contains('hidden') && el.offsetParent !== null && getComputedStyle(el).display !== 'none';
     document.addEventListener('keydown', (e) => {
       if (typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (MOVE[e.code]) {
-        if (street()) return;                     // Street View: Google loopt zelf met de pijltjes
         this.keys.add(MOVE[e.code]); this.applyKeys(); e.preventDefault(); return;
       }
       if (e.repeat) return;

@@ -9,9 +9,9 @@ const currentDay=()=>bl()?.state?.phase16Diary?.number||Math.floor((bl()?.state?
 const deadline=18*60*1000;
 const sectors={
 "alexanderplatz":[{id:"alexanderplatz:express-courier",name:"Rush courier · city route",icon:"🚲",detail:"Three stops with checks, freedom of choice and a real time window",episodeLabel:"JOB"},
-{id:"alexanderplatz:miro-referral",name:"Miro · vervolgcontact",icon:"💬",detail:"Build a long-term relationship and unlock an employer",episodeLabel:"TALK"},
+{id:"alexanderplatz:miro-referral",name:"Miro · follow-up",icon:"💬",detail:"Build a long-term relationship and unlock an employer",episodeLabel:"TALK"},
 {id:"alexanderplatz:tower-operations",name:"Fernsehturm · visitor flow",icon:"🗼",detail:"Run a busy night without leaving visitors behind",episodeLabel:"PLAY"}],
-"rosenthaler-platz":[{id:"rosenthaler-platz:parcel-check",name:"Pakketcontrole · Rosenthaler Platz",icon:"📦",detail:"Check the sealed parcel before you pass it on",episodeLabel:"PICK UP"}],
+"rosenthaler-platz":[{id:"rosenthaler-platz:parcel-check",name:"Parcel check · Rosenthaler Platz",icon:"📦",detail:"Check the sealed parcel before you pass it on",episodeLabel:"PICK UP"}],
 "bernauer-strasse":[{id:"bernauer-strasse:route-handoff",name:"Courier checkpoint · Bernauer Straße",icon:"🚲",detail:"Decide how to continue safely to the last stop",episodeLabel:"CHECKPOINT"},
 {id:"bernauer-strasse:wall-investigation",name:"Wall archive · Bernauer Straße",icon:"🧱",detail:"Reconstruct a historical file without twisting the sources",episodeLabel:"INVESTIGATE"}],
 "eberswalder-strasse":[{id:"eberswalder-strasse:delivery-final",name:"Drop-off point · Eberswalder Straße",icon:"📦",detail:"Check the recipient and complete the U8–U2 courier run",episodeLabel:"DELIVER"}],
@@ -54,7 +54,7 @@ function rep(type,delta){
 }
 function canPay(){const e=bl()?.economy||bl()?.game?.economy;return typeof e?.earn==="function"?e:null}
 function grant(cents,label){const eco=canPay();if(!eco)return false;try{const result=eco.earn(cents,label);return result?.success!==false}catch(e){console.warn("[Berlin] payout error",e);return false}}
-function approve(id){return asId(id)===station()&&!!(window.__berlinMetroGame?.player?.__streetMode||window.__berlinMetroGame?.player?.__walk3d)}
+function approve(id){return asId(id)===station()&&!!(window.__berlinMetroGame?.window.__berlinMetroGame?.player?.__walk3d)}
 const choice=(id,label,detail="")=>({id,label,detail});
 const page=(title,text,actions=[],extras=[])=>({title,text,actions,extras});
 const fmt=m=>{const s=Math.ceil(Math.max(0,m)/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
@@ -254,15 +254,15 @@ function scenarioChoose(id,key){
  ["Score: "+work.score,pass?"Berlin Knowledge +1 · reputation +2":"No reputation bonus",reward?"Paid out: €"+(reward/100):"No financial reward"]);
 }
 function foundation(){
- const c=bl()?.state?.clock,eco=window.BerlinPhase34?.economy,save=window.BerlinSaveGuard?.validate?.()||{},d=window.BerlinDiscoveryV2,sv=window.BerlinStreetView2,
- api=window.BerlinCityDiscovery,ov=window.__berlinMetroGame?.__allStreetOverlay;
+ const c=bl()?.state?.clock,eco=window.BerlinPhase34?.economy,save=window.BerlinSaveGuard?.validate?.()||{},d=window.BerlinDiscoveryV2,
+ api=window.BerlinCityDiscovery;
  return [
  ["Game State & save",!!bl()?.state&&!!window.BerlinSaveSlots&&save.storageAvailable!==false],
  ["Spelklok & kalender",Number.isFinite(c?.minute)&&Number.isInteger(c?.day)&&!!bl()?.state?.phase16Diary],
  ["Money & transactions",Number.isFinite(eco?.cash)&&(eco.bank===null||Number.isFinite(eco?.bank))&&Array.isArray(eco?.tx)],
  ["Discovery & registrations",!!d?.registry&&d.validate?.().ok===true],
- ["Street View (one interface)",!!ov?.root&&!!window.BerlinCleanStreet&&window.BerlinCleanStreet.inspect?.().oldPresent?.length===0],
- ["Virtual proximity",typeof api?.proximity==="function"&&typeof sv?.getPanorama==="function"]
+ ["Open city",!!window.BerlinWalk3D?.status?.().installed],
+ ["Proximity",typeof api?.proximity==="function"]
  ];
 }
 function statusView(){
@@ -302,7 +302,7 @@ function statusChoose(key){
  "Nightlife reputation: "+(bl()?.state?.reputation?.nightlife||0),"Hospitality reputation: "+(bl()?.state?.reputation?.hospitality||0),
  "Current career rank: "+careerRank(p)]);
  if(key==="status-system")return page("Foundation 1–6 · verification",
- "These are basic checks on loaded subsystems. A passing check doesn't replace a mobile test of train rides, Street View and save recovery.",
+ "These are basic checks on loaded subsystems. A passing check doesn't replace a mobile test of train rides, the open city and save recovery.",
  [choice("status-back","Back to overview")],foundation().map(([name,ok])=>(ok?"✓ ":"⚠ ")+name));
  return statusView();
 }

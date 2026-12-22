@@ -74,7 +74,7 @@ function install(game){
       const alex=game.stations.find(s=>s.id==='alexanderplatz');
       const x=stopX(idx),z=alex?.z+49??p.position.z;local.position.set(x,-.5,z);local.intensity=1.55;
       if(u2g)u2g.visible=false;
-    }else if(!p.__streetMode&&p.currentStation){
+    }else if(p.currentStation){
       const g=makeU2Floor(game,p.currentStation);g.visible=true;local.position.set(2.7,3.4,p.currentStation.z);local.intensity=1.05;
     }else local.intensity=.45;
     }});

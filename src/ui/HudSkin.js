@@ -8,7 +8,7 @@ import { Tick } from '../state/Tick.js';
 
 const CSS = `
 :root{--sign:#f6f4ec;--ink:#17191c;--bvg:#f0c419;--amber:#ffb02e;--hudfont:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
-.topbar-left,#audioCreditsMini,#p34-eco,.p34-eco{display:none!important}
+.topbar-left,#audioCreditsMini,#p34-eco,.p34-eco,#p34-dis,.p34-dis{display:none!important}
 #cleanHudV1{width:min(352px,calc(100vw - 24px))!important;font-family:var(--hudfont)!important;color:var(--ink)!important}
 #hudShellV1{background:linear-gradient(180deg,#fbfaf5,#ece9de)!important;border:0!important;border-radius:5px!important;padding:0!important;overflow:hidden;backdrop-filter:none!important;box-shadow:0 0 0 1px #0003,0 3px 14px #0007,inset 0 0 0 2px #fff9,inset 0 -1px 0 3px #0000000d!important}
 #hudShellV1>div:first-child{padding:8px 10px 7px;gap:9px!important}
@@ -59,7 +59,7 @@ Tick.every('hud.skin', 400, () => {
     dfi = document.createElement('div'); dfi.id = 'dfiV1'; document.body.appendChild(dfi);
     hud.querySelector('#hudShellV1>div:nth-child(2)')?.addEventListener('click', () => document.querySelector('#p34-eco,.p34-eco')?.click());   // wallet strip → budget
   }
-  const p = globalThis.__berlinMetroGame?.player, text = p?.__streetMode ? '' : (src?.textContent || '').trim();
+  const p = globalThis.__berlinMetroGame?.player, text = (src?.textContent || '').trim();
   if (text !== last) {
     last = text; dfi.textContent = '';
     for (const part of text.split(' · ').filter(Boolean).slice(0, 4)) { const m = part.match(/^(.*?)\s+(now|—|\d+:\d\d)$/), row = document.createElement('div'), a = document.createElement('span'); a.textContent = m ? m[1] : part; row.appendChild(a); if (m) { const b = document.createElement('span'); b.textContent = m[2] === 'now' ? 'sofort' : m[2]; row.appendChild(b); } dfi.appendChild(row); }

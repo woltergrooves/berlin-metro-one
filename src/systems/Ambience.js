@@ -49,12 +49,12 @@ function frame() {
   game ||= globalThis.__berlinMetroGame; const p = game?.player; if (!ctx || !p) return; if (ctx.state === 'suspended') { ctx.resume?.(); return; }
   const riding = p.__lineTrain || p.activeTrain || p.__u8Active, x = p.position.x, z = p.position.z, d = lx === null ? 0 : Math.hypot(x - lx, z - lz); lx = x; lz = z;
   // A step for every stretch walked, but never faster than legs can go (the game walks quicker than you would).
-  const now = performance.now(), dt = Math.min(0.1, (now - (frame.t || now)) / 1000); frame.t = now; since += dt; if (riding || p.__streetMode || d > 1.2) { walked = 0; return; }
+  const now = performance.now(), dt = Math.min(0.1, (now - (frame.t || now)) / 1000); frame.t = now; since += dt; if (riding || d > 1.2) { walked = 0; return; }
   if (d < 0.002) { still += dt; if (still > 0.25) walked = 0.55; return; } still = 0; walked += d; speed += ((dt ? d / dt : 0) - speed) * 0.12;
   if (walked > 0.78 && since > Math.max(0.4, 0.6 - speed * 0.035)) { walked = since = 0; step(!p.__walk3d || !!p.__walkInside, speed); }
 }
 function slow() {
-  const p = game?.player; if (!ctx || !p) return; const silent = p.__streetMode || document.hidden, riding = p.__lineTrain || p.activeTrain || p.__u8Active, outside = (p.__walk3d && !p.__walkInside) || p.__lineOpenAir || p.__openAirStation;
+  const p = game?.player; if (!ctx || !p) return; const silent = document.hidden, riding = p.__lineTrain || p.activeTrain || p.__u8Active, outside = (p.__walk3d && !p.__walkInside) || p.__lineOpenAir || p.__openAirStation;
   set(hum, silent ? 0 : outside ? 0.03 : riding ? 0.05 : 0.2); set(wind, silent || !outside || riding ? 0 : 0.05 + 0.025 * Math.sin(performance.now() / 5200));
   let near = 99; const L = p.__walk3d && !p.__walkInside ? globalThis.BerlinWalk3D?.life?.() : null; for (const c of L?.cars || []) near = Math.min(near, Math.hypot(c.x - L.eye.x, c.z - L.eye.z) + (c.v < 1 ? 8 : 0)); set(car, silent ? 0 : Math.min(0.5, 2.2 / Math.max(3.5, near)) * (near < 45 ? 1 : 0), 0.25);
   const r = ride(p); if (r && r.key !== spoken) { spoken = r.key; say(`Nächste Station: ${r.name}.${r.change ? ` Übergang zur ${r.change.replace(/\bS\b/, 'S-Bahn')}.` : ''}${r.end ? ' Endstation. Bitte alle aussteigen.' : ''}`); }

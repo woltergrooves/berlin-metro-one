@@ -10,7 +10,7 @@ import { Tick } from './Tick.js';
 //   geld      game.economy.balanceCents · localStorage 'metro-economy-v2'.balanceCents ·
 //             localStorage 'berlin-economy-v4@<slot>' (cash + bank)
 //   tijd      BerlinLife.state.clock (dag + minuut) · __berlinMetroTime.minutes
-//   locatie   game.player.currentStation · Street View-overlay (BerlinCleanStreet)
+//   locatie   game.player.currentStation · open stad (player.__walk3d)
 //   carrière, reputatie   BerlinLife.state
 //   contacten, woning     'metro-economy-v2'
 //   ontdekkingen          'berlin-discovery-v4@<slot>' · BerlinLife.state.discovered
@@ -71,9 +71,8 @@ function readTime() {
 function readLocation() {
   const game = globalThis.__berlinMetroGame;
   const st = game?.player?.currentStation;
-  const street = globalThis.BerlinCleanStreet?.inspect?.();
   return {
-    mode: street?.active ? 'streetview' : 'ubahn',
+    mode: game?.player?.__walk3d ? 'stad' : 'ubahn',
     station: st?.name ?? document.querySelector('#stationName')?.textContent ?? null,
     stationId: st?.id ?? null,
     onTrain: !!(game?.player?.onTrain ?? game?.player?.riding ?? false),

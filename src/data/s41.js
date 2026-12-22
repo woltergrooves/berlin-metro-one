@@ -90,8 +90,7 @@ const S41_TRANSFERS = {
 export const S41_SIGN = { line: 'S', label: 'S41 S42', color: S_GREEN, towards: 'Ringbahn · S41 ↻ · S42 ↺', hint: 'Übergang Ringbahn' };
 for (const t of Object.values(S41_TRANSFERS)) if (!t.label) t.label = [t, ...(t.also || [])].map(b => b.line).join(' · ');
 
-// Uitgang naar Street View: vast straatpunt per station (de halte ligt in de ingraving of op de dijk; daar vindt Google
-// vaak alleen perron-/halpanorama's). Uit OSM: dichtstbijzijnde benoemde straat buiten de sporen. Westkreuz/Ostkreuz:
+// Uitgang naar de straat: vast straatpunt per station (de halte ligt in de ingraving of op de dijk). Uit OSM: dichtstbijzijnde benoemde straat buiten de sporen. Westkreuz/Ostkreuz:
 // dezelfde punten als de Stadtbahn (gecontroleerd 8 nov).
 const S_EXITS = {
   gesundbrunnen: [52.5502414, 13.3903673],        // Behmstraße

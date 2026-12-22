@@ -3,7 +3,7 @@ import { Tick } from '../state/Tick.js';
 //
 // Wat hiervan overbleef in het live spel:
 // - De praatkaartjes van V1 en V2 werden allebei elke 90 ms weggehaald door Phase16StabilityV2
-//   (dat heeft een eigen praatknop). Die kaartjes zijn dus vervallen.
+//   (dat had een eigen praatknop). Die kaartjes zijn dus vervallen.
 // - Het enige zichtbare effect: elke speldag een bericht van ieder contact dat je hebt ontmoet.
 //   Dat gebeurt nu bij een nieuwe dag op de centrale klok, niet meer via een timer van 1,2 s.
 // - "Ontmoet" (met) bepaalt zichtbaarheid; `unlocked` volgt `met` (alleen nog voor oude saves).

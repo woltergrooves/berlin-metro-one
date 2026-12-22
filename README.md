@@ -1,15 +1,15 @@
 # Berlin Life (voorheen Berlin Metro)
 
-First-person 3D-simulatie van Berlijn: reizen met alle negen U-Bahnlijnen (U1–U9) en de S-Bahn Stadtbahn,
-stations verkennen, via Street View naar buiten, werken, geld verdienen en een eigen leven opbouwen.
+First-person 3D-simulatie van Berlijn: reizen met alle U-Bahnlijnen en de S-Bahn, de trap op de open 3D-stad in
+(heel Berlijn, 1 op 1), winkels binnenlopen, werken, geld verdienen en een eigen leven opbouwen.
 Gebouwd met Three.js, bedoeld voor iPhone en iPad (touchbediening).
 
-Live: **https://berlin-metro-one.vercel.app** · roadmap en werkplan: `docs/ROADMAP.md` (Roadmap 3.0) · lijnplannen: `docs/U*-PLAN.md`, `docs/S-STADTBAHN-PLAN.md`.
+Live: **https://berlin-metro-one.vercel.app** · roadmap en werkplan: `docs/ROADMAP.md` (Roadmap 4.0) · lijnplannen: `docs/U*-PLAN.md`, `docs/S-STADTBAHN-PLAN.md`.
 
 Deze repository is de **enige broncodebasis**. Alle code en assets staan hier met lokale imports;
 er wordt niets meer geladen van oude `berlin-metro-*.vercel.app`-adressen.
 
-## Stand (8 november 2026)
+## Stand (22 december 2026)
 
 | Onderdeel | Status |
 |-----------|--------|
@@ -23,11 +23,11 @@ er wordt niets meer geladen van oude `berlin-metro-*.vercel.app`-adressen.
 | U9 | ✅ Osloer Straße ⇄ Rathaus Steglitz, 18 stations |
 | S-Bahn Stadtbahn (Fase 45) | 🟡 deel a: Westkreuz ⇄ Ostkreuz, 14 stations op het boogviaduct met stationshallen, uitgangen naar vaste straatpunten · treinen (b), overstappen (c), omgeving (d) volgen |
 | Overstappen | ✅ tussen alle U-lijnen (trapgat, of keuzevenster bij meerdere lijnen); S-Bahn-overstappen nog dicht |
-| Street View + StreetScreen | ✅ buurtkaart met echte plekken voor 179 haltes · alleen loopbare Google-straatpanorama's |
+| Open stad | ✅ heel Berlijn 1 op 1 in 3D: `docs/OPEN-WORLD.md` · winkels, mensen, werk en je flat staan in de wereld zelf, zonder menu's |
 | Telefoon | ✅ echte smartphone-look: beginscherm met widgets, apps, dock (`PhoneSkin.js`) |
 | GOD-menu | ✅ teleport naar elk station van elke lijn (lijnchips U1–U9 + S5, zoeken) |
 
-Volgende stappen: zie het **werkplan** onderaan `docs/ROADMAP.md` (Stadtbahn treinen/overstappen/omgeving → Ringbahn → Nord-Süd → tram M10 en Bus 100 → audio → Berlin Discovery).
+Volgende stappen: `docs/ROADMAP.md`.
 
 ## Snel starten
 
@@ -69,8 +69,9 @@ src/
                           LineRuntime (createLine), LineTrains (treinen + vertrekborden), LineTransfers,
                           LineSurroundings, GodTeleport, U1Line … U9Line, S5Line
   data/                 ← lijngegevens uit OpenStreetMap (u1.js … u9.js, s5.js)
-  street/StreetScreen.js ← alles boven Street View
-  systems/              ← gameplay-systemen (U8, Street View, economie, gesprekken, telefoon, saves, …)
+  street/                ← Walk3D (buiten lopen), Exits, Places (winkels, portemonnee), Interior + SpaetiRoom + RoomKit (binnen)
+  city/                  ← de open stad: tegels, verkeer, stations, kaart, mensen en dingen op straat (CityPoints)
+  systems/              ← gameplay-systemen (U8, economie, gesprekken, telefoon, saves, …)
   ui/                   ← HUD
   vendor/               ← meegeleverde Three.js-hulpmodules (GLTFLoader, BufferGeometryUtils e.a.)
   styles/styles.css
@@ -79,7 +80,7 @@ public/assets/
   trains/               ← BVG-treinen (HK voor U2/U1, H voor U8)
   actors/, props/       ← NPC's en stationsmeubilair
   surroundings/         ← OSM-pakketten voor de omgeving van bovengrondse stations
-  places/               ← buurtpakketten per halte (179) voor StreetScreen
+  places/               ← buurtpakketten per halte (196) voor `Places.js`
 docs/                   ← ROADMAP (+ werkplan), FASE-1-PLAN, U1…U9-PLAN, S-STADTBAHN-PLAN, TESTRAPPORT, provenance.json
 reference/              ← bevroren referentie: de originele JS uit de oude deployments
 tools/consolidation/    ← testscripts (Playwright) en de lokale devserver
@@ -98,16 +99,17 @@ Nieuwe code hoort bij één eigenaar; oude patches worden niet uitgebreid.
 | uiterlijk per U2/U8-station | `src/state/StationProfiles.js` |
 | 3D-omgeving buitenstations U2 | `src/state/Surroundings.js` |
 | Alexanderplatz: trap, Verteilerebene, gang en trap naar de U8, uitgang | `src/world/AlexanderHub.js` |
-| nieuwe lijnen | `src/lines/` + `src/data/<lijn>.js` (recept: data + `<Lijn>Line.js` met `createLine`, eigen gebied op de z-as, regel in `BootSequence`, `osm2places.py`-lijst, `GodTeleport.js` ORDER/COLORS, `StreetScreen.js` LINE_COLORS, `<lijn>-test.mjs`) |
+| nieuwe lijnen | `src/lines/` + `src/data/<lijn>.js` (recept: data + `<Lijn>Line.js` met `createLine`, eigen gebied op de z-as, regel in `BootSequence`, `osm2places.py`-lijst, `GodTeleport.js` ORDER/COLORS, `<lijn>-test.mjs`) |
 | Stadtbahnviaduct, -bogen en -hallen | `src/lines/LineWorld.js` (`archShell`, `stadtbahnHall`) |
 | treinen en vertrekborden nieuwe lijnen | `src/lines/LineTrains.js` |
 | GOD-teleportmenu | `src/lines/GodTeleport.js` (rest van het GOD-menu: `InspectorGodV3.js` + `GodMenuMobileFixV4.js`) |
 | telefoon: inhoud / tab Stad / uiterlijk | `src/systems/Phone.js` / `CityPhone.js` / `PhoneSkin.js` |
 | overstappen tussen lijnen | `src/lines/LineTransfers.js` |
 | spelerslocatie in de save | Store-sectie `location` |
-| alles boven Street View: HUD, buurt (kaart + echte plekken), kopen, Pfand, stempels, uitgaan, verhalen | `src/street/StreetScreen.js` (stand: Store-sectie `street`; plekken: `public/assets/places/`, gemaakt met `tools/places/osm2places.py`) |
-| Street View zelf (iframe, coördinaten, terugkeer) | `src/systems/StreetCoreClean.js` (`game.__allStreetOverlay`) |
-| betaalde Street View, keuze loopbaar panorama | `src/systems/ProgrammableStreetViewV2.js` (`placeOutdoor`, console `BerlinStreetView2.walkable()`) |
+| wat je op een plek kunt doen, prijzen, Pfand, stempels, portemonnee, tas | `src/street/Places.js` (stand: Store-sectie `street`; plekken: `public/assets/places/`, gemaakt met `tools/places/osm2places.py`) |
+| binnenkant van winkels en de flat | `src/street/Interior.js`, `SpaetiRoom.js`, spullen in `RoomKit.js` |
+| mensen, pakketjes, posters, voordeur op straat | `src/city/CityPoints.js` |
+| uitgangen van U2, U8 en Alexanderplatz | `src/street/Exits.js` (nieuwe lijnen: `LineRuntime.toStreet`) |
 | timers en frame-hooks | `src/state/Tick.js` (geen eigen `setInterval`/`requestAnimationFrame`) |
 
 ### Alexanderplatz (`AlexanderHub.js`)
@@ -121,7 +123,7 @@ wordt verborgen en opnieuw gebouwd:
   terrazzovloer, plafondpanelen, TL-lijnen, glazen balustrade rond het trapgat, winkels en kaartautomaten;
 - één BVG-bordenset uit één textuur-atlas, hoog onder het plafond (niet meer midden in de doorgang);
 - een echte uitgangstrap naar het plein met daglicht, U-Bahn-paal en de Fernsehturm (dag/nacht);
-  bovenaan de hal opent Street View zoals voorheen;
+  bovenaan sta je in de open stad;
 - trappen hebben echte treden; de loophoogte in `PlayerConcoursePatch` is lineair en loopt gelijk met de treden;
 - alles per materiaal samengevoegd: weinig draw calls voor het hele gebied.
 
@@ -138,15 +140,13 @@ De testscripts in `tools/consolidation/` draaien de game headless (Playwright, i
 | `alex-shots.mjs` | Alexanderplatz: blikken langs trap, hal, gang, U8 en uitgang + loopproef |
 | `u1-shots.mjs`, `u1-trains.mjs`, `u1-transfer.mjs` | U1: stations, treinen, overstappen |
 | `u3c-test.mjs`, `u4-test.mjs`, `u5o-test.mjs`, `u6-test.mjs`, `u7b-test.mjs`, `u9-test.mjs` | per lijn: stations, treinen, overstappen, uitgangen (env `SKIP=1` / `NORIDE=1`); oudere scripts verwachten soms nog hekken die inmiddels open zijn |
-| `s5-test.mjs` | S-Bahn Stadtbahn: stations, hallen, dichte overstappen, uitgang + Street View |
+| `s5-test.mjs` | S-Bahn Stadtbahn: stations, hallen, dichte overstappen, uitgang |
 | `god-tp-test.mjs` | GOD-teleportmenu |
 | `phone-test.mjs <url> <map> [toestel]` | telefoon: beginscherm, alle apps, terug, sluiten |
-| `sv-walkable-test.mjs` | loopbare Street View (alleen zinvol op de hoofdlink met echte GPU) |
 | `u8-sight.mjs` | U8: alleen het eigen station zichtbaar |
 | `g2-shots.mjs`, `g3b-shots.mjs`, `g4-shots.mjs` | graphics-stappen |
 
 Lokale server zonder npm: `node tools/consolidation/devserve.mjs <repo> <three.js-map> 4180`.
-Lokaal weigert de betaalde Maps API (`RefererNotAllowedMapError`); dan valt Street View terug op de gratis embed.
 Praktijktests op iPhone/iPad horen bij iedere release.
 
 ## Externe diensten
@@ -154,23 +154,15 @@ Praktijktests op iPhone/iPad horen bij iedere release.
 | Dienst | Waarvoor |
 |--------|----------|
 | `three` (npm, 0.186.1) | 3D-engine |
-| Google Street View (embed, gratis) | buitenwereld |
-| Google Maps JavaScript API (betaald) | programmeerbare Street View — alleen bewust aanzetten (nul-kostenwens) |
 | v6.bvg.transport.rest | BVG-dienstregelinggegevens |
 | nominatim.openstreetmap.org, OpenStreetMap | locaties, lijn- en omgevingsdata |
 | Wikimedia Commons, freesound.org | enkele geluiden/afbeeldingen |
 
-**Google Maps API-sleutel.** `src/systems/ProgrammableStreetViewV2.js` bevat een browsersleutel. Beperk hem
-in Google Cloud Console tot de eigen domeinen (*HTTP referrers*: `berlin-metro-one.vercel.app/*`,
-`berlin-metro-one-wolter1.vercel.app/*`) en tot de Maps JavaScript API. Het GOD-menu toont of Street View
-nu gratis (embed) of betaald draait. **De betaalde API staat standaard aan** (keuze speler 30 okt; loads in de gaten houden via het
-GOD-menu). Uitzetten: `localStorage.setItem('berlin-sv-paid', '0')`. Bij een fout valt hij terug op de embed.
+Er zijn geen betaalde diensten.
 
 ## Bekende punten
 
-- De betaalde Maps API staat standaard aan; een schakelaar in het GOD-menu ontbreekt nog (nu via `localStorage`).
 - Overstappen tussen lijnen is een sprong met fade, nog geen doorlopende gang.
 - Treinen op U5–U9 gebruiken nog het HK-model (echt: Großprofil); de S-Bahn heeft nog geen treinen.
-- In de gratis embed-fallback kan Street View nog op een geüploade 360°-foto zonder pijlen landen.
 - Modules die ook in de oude live game nooit laadden (404 of syntaxfout, o.a. `Phase845V1.js`) zijn
   bewaard in `docs/inactive-in-live-game/`.

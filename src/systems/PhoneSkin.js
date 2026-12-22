@@ -12,6 +12,9 @@ const APPS = [
   { tab: 'contacts', name: 'Chats', icon: '💬', bg: 'linear-gradient(160deg,#5ef08a,#21b85a)', badge: true },
   { tab: 'places', name: 'Places', icon: '📍', bg: 'linear-gradient(160deg,#ff6b6b,#d63031)' },
   { tab: 'city', name: 'City', icon: '🌙', bg: 'linear-gradient(160deg,#6c7cff,#3a3fbf)', city: true },
+  { tab: 'money', name: 'Money', icon: '💳', bg: 'linear-gradient(160deg,#3ecf8e,#0b8f5b)', open: () => globalThis.BerlinPhase34?.openEconomy?.() },
+  { tab: 'work', name: 'Discover', icon: '🔎', bg: 'linear-gradient(160deg,#c58bff,#7a35d6)', open: () => globalThis.BerlinPhase34?.openDiscovery?.() },
+  { tab: 'bag', name: 'Bag', icon: '🎒', bg: 'linear-gradient(160deg,#9aa4b2,#4c5563)', open: () => globalThis.BerlinStreet?.bag?.() },
 ];
 const DOCK = ['contacts', 'map', 'jobs'];   // dock onderin; de rest staat op het beginscherm
 
@@ -116,7 +119,7 @@ function install(game) {
     home.querySelectorAll('.bl-ic').forEach(b => { b.onclick = () => openApp(b.dataset.app); });
   }
   function openApp(tab) {
-    const a = APPS.find(x => x.tab === tab); if (!a) return;
+    const a = APPS.find(x => x.tab === tab); if (!a) return; if (a.open) { m.querySelector('#phoneCloseV2')?.click(); return a.open(); }
     const btn = a.city ? document.querySelector('#phoneCityTabV3') : nav.querySelector(`button[data-tab="${tab}"]`);
     if (a.city && city() && city().parentElement !== app) app.insertBefore(city(), nav);
     btn?.click();   // bestaande tablogica (Phone.js / CityPhone.js)

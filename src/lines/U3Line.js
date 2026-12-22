@@ -1,6 +1,6 @@
 // Berlin Life — U3 (Mijlpaal 2): Krumme Lanke ⇄ Warschauer Straße. Zie docs/U3-PLAN.md.
 // U3a: de eigen tak (13 stations, Krumme Lanke … Augsburger Straße) begaanbaar via het GOD-menu, met
-// open ingravingen in Dahlem/Zehlendorf, tunnelstations en uitgangen naar Street View.
+// open ingravingen in Dahlem/Zehlendorf, tunnelstations en uitgangen naar de straat.
 // U3b: treinen over de hele route (24 haltes) — vanaf Wittenbergplatz over het U1-spoor.
 // Overgang: in het midden van de tunnel Augsburger Straße → Wittenbergplatz. De U3-wereld (z = −3200) en de
 // U1-wereld (z = −2600) hebben hetzelfde x-raster; vanaf x = 262 liggen beide sporen recht op middenperron-ligging

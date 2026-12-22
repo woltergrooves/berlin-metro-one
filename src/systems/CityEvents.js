@@ -22,9 +22,7 @@ export function attachCityEvents({document,getGame,persist}) {
     if(changed)persist(s,game);
     return event;
   }
-  const events=['metro-street-cell','metro-home-changed','metro-job-changed'];
+  const events=['metro-walk-place','metro-job-offer','metro-home-changed','metro-job-changed'];
   for(const event of events)document.addEventListener(event,sync);
-  function beforeAccept(event){if(event.target.closest?.('#acceptJobV2'))sync();}
-  document.addEventListener('click',beforeAccept,true);
-  return {sync,dispose(){for(const event of events)document.removeEventListener(event,sync);document.removeEventListener('click',beforeAccept,true);}};
+  return {sync,dispose(){for(const event of events)document.removeEventListener(event,sync);}};
 }

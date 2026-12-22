@@ -192,7 +192,7 @@ export class FernbahnTraffic {
   /** Eén stap; p = speler, on = speler staat op de Stadtbahn. */
   update(p, on, step = null) {
     const t = performance.now(), dt = step ?? Math.min(0.1, (t - this.last) / 1000); this.last = t;
-    if (!on || p.__streetMode) { this.hide(); return; }
+    if (!on) { this.hide(); return; }
     const a = this.active;
     if (!a) {
       if ((this.next -= dt) > 0) return;

@@ -468,7 +468,7 @@ function ensureCredit() {
 let lastNight = -1;
 function update() {
   if (!game) return;
-  const p = game.player, z = p?.position?.z ?? 0, show = !!(p && !p.__streetMode && (p.__openAirStation || p.activeTrain));
+  const p = game.player, z = p?.position?.z ?? 0, show = !!(p && (p.__openAirStation || p.activeTrain));
   let anyVisible = false, nearest = null;
   // Alleen het dichtstbijzijnde station bouwen en tonen: de pakketten liggen elk in hun eigen (echte) assenstelsel
   // en zouden elkaar anders overlappen, want de stations liggen in het spel dichter bij elkaar dan in het echt.

@@ -1,15 +1,18 @@
-// Berlin Life — SpaetiRoom (22 Dec 2026): the inside of a Späti. Walk around, look at the fridges, buy at the counter.
+// Berlin Life — SpaetiRoom (22 Dec 2026): the inside of a Späti. Walk around, look at the fridges; what you can buy stands on the counter
+// (look at it and tap, see RoomKit.js). Same interface as Interior.js.
 // Local axes: door at z = +4 (street side), counter on the left near the door, fridges along the back wall.
 import * as THREE from 'three';
 import { Walker } from '../people/Crowd.js';
 import { photo } from '../state/Outdoor.js';
 import { surface } from '../state/Surface.js';
 import { Props } from '../state/Props.js';
+import { Kit, display, focus, lift } from './RoomKit.js';
 
 const W = 6.2, D = 8, H = 2.9, C = c => new THREE.Color(c);
 const DRINKS = [['#7a4a1c', '#e9b93a'], ['#2f5c33', '#d9d2b8'], ['#6b3a18', '#c8392b'], ['#7a4a1c', '#f2f0e6'], ['#b9c9d2', '#3b7fc4'], ['#2a1a14', '#d8261c'], ['#2f5c33', '#f0c419'], ['#a8c7a0', '#ffffff']];
 export class SpaetiRoom {
-  constructor() {
+  /** o: { items, buy(id), act(id), pfand() → n } */
+  constructor(o = {}) {
     const g = this.group = new THREE.Group(); g.name = 'SpaetiRoom'; this.geos = []; this.mats = []; this.texs = [];
     const mat = (o, basic) => { const m = basic ? new THREE.MeshBasicMaterial({ toneMapped: false, ...o }) : new THREE.MeshStandardMaterial({ roughness: 0.8, ...o }); m.userData.outdoor = true; this.mats.push(m); return m; };
     const box = (m, sx, sy, sz, x, y, z) => { const q = new THREE.BoxGeometry(sx, sy, sz); this.geos.push(q); const o = new THREE.Mesh(q, m); o.position.set(x, y, z); g.add(o); return o; };
@@ -35,7 +38,7 @@ export class SpaetiRoom {
     for (let c = 0; c < 6; c++) { const x = 1.7 + (c % 2) * 0.44, y = 0.15 + ((c / 2) | 0) * 0.3; box(mat({ color: c % 3 === 1 ? '#c8392b' : '#e2a51c' }), 0.41, 0.28, 0.31, x, y, 2.75); } for (let i = 0; i < 24; i++) B.push([1.53 + (i % 6) * 0.068 + (i >= 12 ? 0.44 : 0), 0.84, 2.65 + ((i / 6) | 0) % 2 * 0.11, 0, 0]);
     // Counter left with till, sweets, lighters and cigarettes behind it.
     box(wood, 0.62, 1.0, 2.5, -1.75, 0.5, 1.15); box(mat({ color: '#d8d2c4', roughness: 0.4 }), 0.74, 0.05, 2.6, -1.75, 1.025, 1.15); box(dark, 0.36, 0.26, 0.32, -1.85, 1.18, 0.5); box(mat({ color: '#8fd0ff' }, true), 0.02, 0.12, 0.2, -1.66, 1.24, 0.5);
-    for (let i = 0; i < 12; i++) K.push([-1.6, 1.13, 0.95 + i * 0.115, i % 11, Math.PI / 2, 0.5]); for (let s = 0; s < 4; s++) { box(wood, 0.24, 0.025, 2.6, -W / 2 + 0.12, 1.25 + s * 0.34, 1.15); for (let i = 0; i < 22; i++) K.push([-W / 2 + 0.13, 1.33 + s * 0.34, 0 + i * 0.112, (i * 3 + s) % 11, Math.PI / 2, 0.55]); }
+    for (let s = 0; s < 4; s++) { box(wood, 0.24, 0.025, 2.6, -W / 2 + 0.12, 1.25 + s * 0.34, 1.15); for (let i = 0; i < 22; i++) K.push([-W / 2 + 0.13, 1.33 + s * 0.34, 0 + i * 0.112, (i * 3 + s) % 11, Math.PI / 2, 0.55]); }
     // Neon sign and price board.
     const neon = tex(512, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.font = 'italic 800 92px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = '#ff2f6d'; x.shadowBlur = 26; x.strokeStyle = '#ff5b8d'; x.lineWidth = 7; x.strokeText('Späti', w / 2, h / 2); x.shadowBlur = 0; x.strokeStyle = '#ffe3ec'; x.lineWidth = 2.5; x.strokeText('Späti', w / 2, h / 2); });
     const nq = new THREE.PlaneGeometry(1.7, 0.43); this.geos.push(nq); const nm = new THREE.Mesh(nq, mat({ map: neon, transparent: true }, true)); nm.position.set(-W / 2 + 0.03, 2.55, 1.15); nm.rotation.y = Math.PI / 2; g.add(nm);
@@ -49,6 +52,7 @@ export class SpaetiRoom {
     inst(bottle, mat({ roughness: 0.15, metalness: 0.05 }), B, b => DRINKS[b[3]][0]); inst(label, mat({ roughness: 0.7 }), B, b => DRINKS[b[3]][1], 0.075); for (let k = 0; k < 6; k++) { const L = K.filter(b => b[3] % 6 === k); if (L.length) inst(pack, mat({ roughness: k < 3 ? 0.28 : 0.6, map: wrap(k) }), L, () => '#ffffff'); }
     // Real crates, a display counter with rolls and the döner spit behind it.
     Props.scatter(g, 'crate', [[1.72, 0, 1.95, 0.1], [1.72, 0.3, 1.95, -0.05], [2.2, 0, 1.95, 0.02]]); Props.scatter(g, 'carton', [[2.5, 0, 3.55, 0.4], [2.45, 0.33, 3.5, 0.1, 0.8]]); Props.scatter(g, 'camera', [[-W / 2 + 0.25, H - 0.4, -D / 2 + 1.1, 0.7]]);
+    const kit = this.kit = new Kit(g); this.spots = display(kit, g, o.items || [], i => [-1.66, 1.05, 0.88 + i * 0.29], Math.PI / 2, id => o.buy(id)); this.spots.push({ x: -1.75, z: 0.3, reach: 2, label: () => { const n = o.pfand?.() || 0; return n ? `♻ Return ${n} empties · €${(n * 0.25).toFixed(2)}` : ''; }, fn: () => o.act('pfand') });
     // Who works here.
     this.keeper = new Walker(g, { x: -2.35, y: 0, z: 1.25, yaw: Math.PI / 2, kind: 'm_hoodie', seed: 61 }); this.guest = new Walker(g, { x: 0.9, y: 0, z: -2.3, yaw: Math.PI, seed: 977 });
     this.blocks = [[-W / 2, -1.36, -0.15, 2.45], [W / 2 - 0.42, W / 2, -2.95, 1.55], [-W / 2, W / 2, -D / 2, -D / 2 + 0.9], [1.45, 2.4, 2.5, 3.0]]; this.t = 0;
@@ -56,11 +60,11 @@ export class SpaetiRoom {
   /** Walk inside: returns the allowed position. */
   resolve(x0, z0, x, z) { const r = 0.26; x = Math.max(-W / 2 + r, Math.min(W / 2 - r, x)); z = Math.max(-D / 2 + r, z); for (const [a, b, c, d] of this.blocks) if (x > a - r && x < b + r && z > c - r && z < d + r) { if (!(x0 > a - r && x0 < b + r)) x = x0; else z = z0; } if (z > D / 2 - 0.3 && !(x > 0.75 && x < 1.65)) z = D / 2 - 0.3; return [x, z]; }
   leaving(x, z) { return z > D / 2 - 0.12 && x > 0.6 && x < 1.8; }
-  atCounter(x, z) { return x < -0.2 && z > -0.6 && z < 2.9; }
-  entry() { return [1.2, D / 2 - 0.9]; }
-  update(dt, eye, daylight, talking) {
-    this.t += dt; this.day.color.setRGB(0.05 + 0.85 * daylight, 0.07 + 0.86 * daylight, 0.13 + 0.82 * daylight); this.keeper.talk = talking; if (!talking && !this.keeper.fig) this.keeper.phone = true; const near = Math.hypot(eye.x + 2.35, eye.z - 1.25) < 3.4; this.keeper.phone = !near; this.keeper.update(dt, eye, 20);
+  entry() { return [1.2, D / 2 - 0.9, 0.9]; }
+  focus(x, z, yaw) { return (this.on = focus(this.spots, x, z, yaw)); }
+  update(dt, eye, daylight) {
+    this.t += dt; lift(this.spots, this.on, dt); this.day.color.setRGB(0.05 + 0.85 * daylight, 0.07 + 0.86 * daylight, 0.13 + 0.82 * daylight); const near = Math.hypot(eye.x + 2.35, eye.z - 1.25) < 3.4; this.keeper.talk = near && Math.sin(this.t * 0.8) > 0.5; this.keeper.phone = !near; this.keeper.update(dt, eye, 20);
     if (!this.guest.target && Math.sin(this.t * 0.21) > 0.995) this.guest.to(this.guest.pos.x > 0 ? -1.2 : 0.9, -2.3 - Math.random() * 0.4); if (!this.guest.target) this.guest.face = Math.PI; this.guest.update(dt, eye, 20);
   }
-  dispose() { this.keeper.drop(); this.guest.drop(); for (const x of [...this.geos, ...this.mats, ...this.texs]) x.dispose(); this.group.removeFromParent(); }
+  dispose() { this.keeper.drop(); this.guest.drop(); this.kit.dispose(); for (const x of [...this.geos, ...this.mats, ...this.texs]) x.dispose(); this.group.removeFromParent(); }
 }

@@ -37,7 +37,7 @@ function snapshot(){
  const checks=window.BerlinPhaseAudit?.inspect?.()||{};
  const save=window.BerlinSaveGuard?.validate?.()||{};
  const cs=now();
- audit={day:calendar()?.number||1,clock:cs,economy:ec,save,station:city()?.where?.()?.name||null,nearby:window.BerlinProximity?.nearby?.()||[],streetMode:window.BerlinStreetView2?.state?.mode||"—",checks:checks.flags||{},models:window.BerlinBuildStatus?.visualPipeline||"unknown"};
+ audit={day:calendar()?.number||1,clock:cs,economy:ec,save,station:city()?.where?.()?.name||null,nearby:window.BerlinProximity?.nearby?.()||[],streetMode:!!window.__berlinMetroGame?.player?.__walk3d,checks:checks.flags||{},models:window.BerlinBuildStatus?.visualPipeline||"unknown"};
  return audit;
 }
 const tile=(label,value)=>'<div class="f16-tile"><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>';
@@ -60,8 +60,8 @@ function render(){
   content+=Object.entries(inventory).filter(([k,v])=>Number.isFinite(v)&&v>0).map(([k,v])=>row(k,v+" items")).join("")||'<p class="f16-note">Nothing collected yet.</p>';
   content+='<p class="f16-note">No rent is charged without an active rental contract.</p>'+button("economy","💳 View full money overview");
  }else if(tab==="places"){
-  content='<div class="f16-grid">'+tile("Station",s.station||"—")+tile("Activities",list.length)+tile("Within 85 m",s.streetMode==="programmable"?s.nearby.length:"—")+'</div>';
-  content+='<p class="f16-note">'+(s.streetMode==="programmable"?"Virtual distance based on the Street View camera.":"Fallback Street View doesn't give a reliable live position; no distances are made up.")+'</p><h3>Activities at this station</h3>';
+  content='<div class="f16-grid">'+tile("Station",s.station||"—")+tile("Activities",list.length)+tile("Within 85 m",s.streetMode?s.nearby.length:"—")+'</div>';
+  content+='<p class="f16-note">'+(s.streetMode?"Distances from where you stand.":"Go outside to see distances.")+'</p><h3>Activities at this station</h3>';
   content+=list.map(a=>row((a.icon||"📍")+" "+a.name,available(a)?"Available":"Closed",city()?.geoPoint?.(a)?'<button class="f16-go" data-action="travel" data-id="'+esc(a.id)+'">Go there</button>':"")).join("")||'<p class="f16-note">No activities registered here yet.</p>';
   content+=button("discovery","🔎 Open Discovery");
  }else{
@@ -70,7 +70,7 @@ function render(){
    ["Kalender",Number.isInteger(c.day)&&c.day>=0&&c.day<=6&&Number.isFinite(c.minute)],
    ["Money system",Number.isFinite(money.cash)&&Number.isFinite(money.bank)],
    ["Discovery",!!city()&&!!window.BerlinDiscoveryV2],
-   ["Street View Bridge",!!window.BerlinStreetView2&&!!window.BerlinWorldBridge],
+   ["Open city",!!window.BerlinWalk3D?.status?.().installed],
    ["Proximity",!!window.BerlinProximity?.nearby]
   ];
   content='<h3>Phase 1–6 · basic checks</h3>'+tests.map(([name,ok])=>row((ok?"✓ ":"⚠ ")+name,ok?"System present":"Check needed")).join("");

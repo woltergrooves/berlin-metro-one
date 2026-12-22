@@ -5,7 +5,7 @@
 // oude U2-beweging de speler en bepaalt deze runtime waar je kunt lopen. Meerijden: player.__lineTrain =
 // de trein, __lineRide = {ox, oz} (plek in de trein). Instappen = door een open deur de trein in lopen;
 // uitstappen = bij een open deur het perron op. Overstappen (U1c): LineTransfers.js. Omgeving (U1d):
-// LineSurroundings.js. Uitgangen (U1e): trap → Street View (StreetScreen). Ligging per station: 'tunnel',
+// LineSurroundings.js. Uitgangen (U1e): trap → de open stad (Walk3D). Ligging per station: 'tunnel',
 // 'viaduct' of 'cutting' (U3: open ingraving, trap omhoog). Zie docs/U1-PLAN.md en docs/U3-PLAN.md.
 import * as THREE from 'three';
 import { Tick } from '../state/Tick.js';
@@ -153,15 +153,11 @@ function move(p, delta) {
   p.position.x = st.x + nx; p.position.z = line.origin.z + nz; p.position.y = line.origin.y + CONFIG.player.eyeHeight;
 }
 
-// Uitgang (U1e): de trap → Street View op de echte haltecoördinaten uit src/data/<lijn>.js.
-// Terug ('← U-Bahn') zet je boven aan de trap op het perron, met je rug naar de trap.
+// Uitgang (U1e): de trap → de open stad (Walk3D), bij de ingang van dit station. Terug sta je boven aan de trap op het perron.
 function toStreet(st) {
-  const ov = game.__allStreetOverlay; if (!ov?.open || game.player.__streetMode) return;
-  status.exits = (status.exits || 0) + 1;
-  const ex = st.exit, lat = ex?.lat ?? st.lat, lng = ex?.lon ?? st.lon;   // eigen straatpunt (S-Bahn: halte ligt op het viaduct)
-  const heading = ex ? (Math.atan2((st.lon - lng) * Math.cos(lat * Math.PI / 180), st.lat - lat) * 180 / Math.PI + 360) % 360 : 0;   // kijk naar het station
-  ov.open({ line: line.id, name: st.name, returnKind: 'line', lineId: line.id, stationIndex: st.index, lat, lng, heading,
-    onReturn: () => { enter(st.index, { at: 'exit' }); status.returns = (status.returns || 0) + 1; } });
+  if (!game.goOutside) return; status.exits = (status.exits || 0) + 1;
+  const ex = st.exit;   // eigen straatpunt (S-Bahn: halte ligt op het viaduct)
+  game.goOutside({ line: line.id, name: st.name, returnKind: 'line', lineId: line.id, stationIndex: st.index, lat: ex?.lat ?? st.lat, lng: ex?.lon ?? st.lon });
 }
 
 // Meerijden: je loopt in de trein (lokale plek ox/oz), de trein neemt je mee. Uitstappen bij een open deur.
@@ -217,7 +213,7 @@ function updateTrains(p, delta) {
 function installMovement() {
   const p = game.player, base = p.updateMovement;
   p.updateMovement = function (delta) {
-    if (onLine(this) && !this.activeTrain && !this.__streetMode) {
+    if (onLine(this) && !this.activeTrain) {
       updateTrains(this, delta);
       return this.__lineTrain ? ride(this, delta) : move(this, delta);
     }
@@ -326,7 +322,7 @@ function installSky() {
   const sky = new THREE.Color();
   r.render = function (scene, camera) {
     const p = game.player;
-    if (scene !== game.scene || !onLine(p) || !p.__lineOpenAir || p.__streetMode) return render.call(this, scene, camera);
+    if (scene !== game.scene || !onLine(p) || !p.__lineOpenAir) return render.call(this, scene, camera);
     const bg = scene.background;
     sky.copy(globalThis.BerlinRender?.sky || sky.setHex(0x9db7c5)); scene.background = sky;
     try { return render.call(this, scene, camera); } finally { scene.background = bg; }
@@ -336,7 +332,7 @@ function installSky() {
 function frame() {
   const p = game.player;
   if (onLine(p)) {
-    // Door iets anders weggeteleporteerd (GOD → U2/U8/andere lijn, Street View-terugkeer)? Dan zijn we niet meer op deze lijn.
+    // Door iets anders weggeteleporteerd (GOD → U2/U8/andere lijn, stad)? Dan zijn we niet meer op deze lijn.
     if (Math.abs(p.position.z - line.origin.z) > 40 || Number.isInteger(p.__u8FullStation) || p.__u8Area || p.activeTrain) clearLine(p);
     else {
       const i = world.indexOf(p.position.x);
@@ -361,7 +357,7 @@ function frame() {
   } else boards?.update(null, [], false);
   deco?.update(p, active);
   const now = performance.now(), dt = Math.min(0.1, (now - crowdAt) / 1000); crowdAt = now;
-  crowd?.update(p, active && !p.__streetMode, active ? relevant() : [], clock.minute, dt);
+  crowd?.update(p, active, active ? relevant() : [], clock.minute, dt);
 }
 
 async function install() {
@@ -415,7 +411,7 @@ async function restoreLocation() {
   const i = stations.findIndex(s => s.id === loc.station && !s.shared); if (i < 0) return;
   globalThis.__berlinLineSaved = `${ID}:${i}`;
   await Tick.sleep(2500, 'boot.' + ID + 'Restore');
-  if (!onLine(game.player) && !game.player.__streetMode) enter(i);
+  if (!onLine(game.player)) enter(i);
   status.restored = stations[i].id;
 }
 

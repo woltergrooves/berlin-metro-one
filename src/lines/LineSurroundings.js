@@ -66,7 +66,7 @@ export class LineSurroundings {
     let show = target && this.built.get(target.id);
     if (!show && target && this.current) show = this.built.get(this.current);
     if (show && target && show.st.id === target.id) this.current = target.id;
-    const open = !!(active && !player?.__streetMode && (player?.__lineOpenAir || best < SHOW_NEAR || player?.__lineTrain));
+    const open = !!(active && (player?.__lineOpenAir || best < SHOW_NEAR || player?.__lineTrain));
     let any = false;
     for (const [id, e] of this.built) { const vis = open && e === show; e.built.group.visible = vis; any ||= vis; if (vis) e.usedAt = now; }
     this.visible = any;

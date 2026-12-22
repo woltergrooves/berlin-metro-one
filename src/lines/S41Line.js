@@ -1,5 +1,5 @@
 // Berlin Life — S-Bahn Ringbahn S41/S42 (Fase 45, roadmap-werkplan B). Deel a (9 nov 2026): 27 stations rond het centrum,
-// rondlopend spoor (`ring`), ingravingen en dijken, uitgangen + Street View.
+// rondlopend spoor (`ring`), ingravingen en dijken, uitgangen.
 // Deel b (9 nov): treinen BR 481 — de S41 rijdt alleen met de klok mee (richting +1), de S42 als tweede lijn alleen
 // tegen de klok in (−1); ze keren nooit (RingTimeline: volgende halte modulo 27, sprong rond de naad Wedding ⇄
 // Gesundbrunnen). Deel c: overstappen; d: echte omgeving. Zie docs/S-RING-PLAN.md.

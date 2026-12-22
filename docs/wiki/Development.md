@@ -2,7 +2,7 @@
 
 - **Repo:** `woltergrooves/berlin-metro-one`, working branch **`fase-1`**
 - **Hosting:** Vercel project `berlin-metro-one`, main link https://berlin-metro-one.vercel.app
-- **Tech:** Three.js (r186), Vite, plain ES modules, the Google Maps JavaScript API (Street View) and OpenStreetMap data for the surroundings
+- **Tech:** Three.js (r186), Vite, plain ES modules, OpenStreetMap and open data of the city of Berlin
 - **Language:** everything in English: in-game text, code comments, docs, wiki and commit messages. German station names and BVG signage (AUSGANG, Zurückbleiben bitte) stay German.
 
 ## Workflow
@@ -27,7 +27,7 @@ Deploying takes four steps:
 | Transfers | `src/lines/LineTransfers.js` |
 | OSM surroundings | `src/state/Surroundings.js`, `src/lines/LineSurroundings.js`, packs in `public/assets/surroundings/` |
 | Light, fog, sky | `src/state/RenderBase.js` |
-| Everything on top of Street View | `src/street/StreetScreen.js` (Street View itself: `StreetCoreClean.js`) |
+| Outside | `src/street/Walk3D.js` + `src/city/`; shops `src/street/Places.js` + `Interior.js`; see `docs/OPEN-WORLD.md` |
 | Phone | `Phone.js` (content), `PhoneSkin.js` (look), `PhoneNetz.js` (BVG app/journey planner) |
 | Route bar | `src/systems/RouteHud.js` |
 | GOD teleport | `src/lines/GodTeleport.js` |
@@ -54,7 +54,7 @@ Headless, the game runs at about 1 frame per second. Use `BerlinLines.<line>.sim
 1. Create `src/data/<line>.js` (stations from an OSM relation) and `<Line>Line.js` using `createLine`.
 2. Give the line its own area on the z axis (the next free spot is z = −8000).
 3. Set up transfers with `transfer.station`, and open the closed transfer stairs on the other lines.
-4. Register the line in these places: a line in BootSequence, `osm2places.py`, `GodTeleport.js` (`ORDER`/`COLORS`) and `StreetScreen.js` (`LINE_COLORS`).
+4. Register the line in these places: a line in BootSequence, `osm2places.py` and `GodTeleport.js` (`ORDER`/`COLORS`).
 5. Write its own test, as a copy of `s41b-test`.
 
 Each line has a detailed plan in `docs/<LINE>-PLAN.md`.

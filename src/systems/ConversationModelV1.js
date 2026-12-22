@@ -14,7 +14,7 @@ export function save(s,game){if(game?.economy)game.economy.balanceCents=s.balanc
 export function addSummary(s,id,text,day,isRead=true){const key=`talk:${id}:${day}:${text}`;if(s.messages.some(m=>m.id===key))return;s.messages.unshift({id:key,from:id,text,day,read:isRead,kind:'conversation-summary',at:Date.now()});s.messages=s.messages.slice(0,40)}
 export function minutes(game){return ((Math.floor(game.phase12State?.minutes??495)%1440)+1440)%1440}
 export function dayPart(game){const h=Math.floor(minutes(game)/60);if(h>=6&&h<11)return 'ochtend';if(h>=11&&h<17)return 'middag';if(h>=17&&h<22)return 'avond';return 'nacht'}
-export function currentStation(){const txt=document.querySelector('#reliableStreetUi #rsPanel')?.textContent||'';for(const name of Object.keys(PEOPLE))if(txt.includes(name))return name;return null}
+export function currentStation(){return globalThis.BerlinWalk3D?.near?.()||null}
 export function offer(s){const o=s.jobs?.offer;if(!o)return 'I\'ll see what\'s there.';return `${o.to}. ${o.line}, about ${o.hops||'?'} stops. ${euro(o.basePay||0)} plus tip.`}
 export function applyEffect(s,p,e,{game,station}={}){
  if(e==='bond')recordDailyBond(s,p.id);

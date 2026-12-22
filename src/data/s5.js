@@ -79,8 +79,7 @@ for (const t of Object.values(S_TRANSFERS)) if (t.line !== 'S') t.label = [t, ..
 export const S5_SIGN = { line: 'S', label: 'S3 S5 S7 S9', color: '#008d4f', towards: 'S3 S5 S7 S9 · Stadtbahn', hint: 'Übergang S-Bahn' };
 
 
-// Uitgang naar Street View (fix 8 nov): de haltecoördinaten liggen op het viaduct; daar vindt Google geen straat of juist
-// perron-/hal-panorama's. Daarom per station een vast straatpunt (Google-straatpanorama met adres en ≥ 2 looprichtingen).
+// Uitgang naar de straat: de haltecoördinaten liggen op het viaduct. Daarom per station een vast straatpunt met adres.
 const S_EXITS = {
   westkreuz: [52.5007742, 13.2812438],          // Halenseestraße
   charlottenburg: [52.5046115, 13.3058661],     // Gervinusstraße

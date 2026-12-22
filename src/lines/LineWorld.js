@@ -271,7 +271,7 @@ function stationKit(line, st, m) {
       for (const dx of [-1.3, 1.3]) kit.box(m.steel, 0.04, rodTop - signY - 0.27, 0.04, x + dx, (signY + 0.27 + rodTop) / 2, zc);
     }
   }
-  // Uitgang (trap) — U1e maakt hem begaanbaar met Street View.
+  // Uitgang (trap) — U1e maakt hem begaanbaar.
   const exitMat = std('Line_Exit', '#ffffff', { map: exitSignTex(), roughness: 0.6 });
   // x = 18: tussen de zuilen (raster 9 m vanaf −31,5) van een middenperron.
   if (st.kind === 'cutting') exitUp(kit, m, st, cs, ez, exitMat);   // ingraving: trap omhoog naar de straatbrug

@@ -8,7 +8,7 @@
 //   - omgevingslicht: een kleine RoomEnvironment (PMREM) als scene.environment, zodat metaal, tegels en
 //     lak echte reflecties en zachte schaduwkanten krijgen (de goedkope vervanger van ambient occlusion);
 //   - één lichtset: hemisfeer + zwak ambient + "plafond"-lamp (DirectionalLight, volgt de speler);
-//   - mist per omgeving: ondergronds, in de trein, open-air station (met dag/nacht), Street View;
+//   - mist per omgeving: ondergronds, in de trein, open-air station (met dag/nacht) en de open stad;
 //   - kwaliteit: laag / midden / hoog (pixelratio, schaduw), automatisch gekozen, te wijzigen in het GOD-menu.
 //
 // Andere systemen zetten deze dingen niet meer. Omgeving lezen: BerlinRender.status().
@@ -40,7 +40,7 @@ const ENV = {
   ondergronds: { fog: 0x14171a, near: 30, far: 105, hemiSky: 0xfff4e4, hemiGround: 0x4a443c, hemi: 0.95, amb: 0.22, key: 1.55, keyColor: 0xfff2dc, env: 0.55 },
   // U8-perron: zelfde mist als ondergronds; de tunnel verdwijnt in het donker (geen buurstations in de verte).
   u8:          { fog: 0x14171a, near: 30, far: 105, hemiSky: 0xfff4e4, hemiGround: 0x4a443c, hemi: 0.95, amb: 0.22, key: 1.55, keyColor: 0xfff2dc, env: 0.55 },
-  winkel:      { fog: 0x1c1a17, near: 20, far: 60, hemiSky: 0xfff8ec, hemiGround: 0x8a7c66, hemi: 1.15, amb: 0.3, key: 0.9, keyColor: 0xfff4e0, env: 0.5 },
+  winkel:      { fog: 0x1c1a17, near: 20, far: 60, hemiSky: 0xfff8ec, hemiGround: 0x8a7c66, hemi: 2.0, amb: 0.95, key: 1.5, keyColor: 0xfff4e0, env: 0.5 },
   trein:       { fog: 0x0e1012, near: 34, far: 115, hemiSky: 0xfff4e4, hemiGround: 0x3c3832, hemi: 0.9,  amb: 0.22, key: 1.3,  keyColor: 0xfff2dc, env: 0.5 },
 };
 const _c = new THREE.Color(), _sky = new THREE.Color();
@@ -56,7 +56,6 @@ function environmentOf(game) {
   const p = game.player || {};
   if (p.__walk3d && p.__walkInside) return 'winkel';     // inside a shop (SpaetiRoom.js)
   if (p.__walk3d) return 'openair';   // walkable 3D neighbourhood (src/street/Walk3D.js)
-  if (p.__streetMode) return 'street';
   if (p.activeTrain || p.__u8Active) return 'trein';
   if (p.__line) return p.__lineOpenAir ? 'openair' : 'ondergronds';   // nieuwe lijnen (src/lines/)
   if (p.__openAirStation) return 'openair';
@@ -160,13 +159,13 @@ function applyEnvironment() {
   const scene = game.scene, fog = scene.fog, p = game.player, kind = environmentOf(game);
   const prof = PROFILES[quality];
   let e;
-  if (kind === 'openair' || kind === 'street') {
+  if (kind === 'openair') {
     // Open-air station: dag/nacht uit de spelklok. Hemel = scene.background (Phase12FixV2 / BlenderStations).
     const d = daylight();
     horizon(_sky, d);
     e = { near: mix(40, 60, d), far: mix(140, 220, d), hemi: mix(0.34, 0.8, d), amb: mix(0.1, 0.08, d), key: mix(0.18, 2.5, d), env: mix(0.2, 0.42, d) };
     if (!p.__walk3d) { e.hemi = mix(0.85, 0.85, d); e.amb = mix(0.3, 0.1, d); }   // open-air station: the platform lamps are on
-    else { e.near = mix(120, 320, d); e.far = mix(1100, 2700, d); e.hemi = mix(0.55, 1.35, d); e.amb = mix(0.3, 0.8, d); e.key = mix(0.25, 5.2, d); e.env = mix(0.7, 0.8, d); skyLight(d); }   // open city: the sky itself gives the light
+    else { e.near = mix(120, 320, d); e.far = mix(1100, 2700, d); e.hemi = mix(0.55, 1.35, d); e.amb = mix(0.3, 0.8, d); e.key = mix(0.25, 5.2, d); e.env = mix(0.7, 0.8, d); skyLight(d); }   // open city: the sky itself (in a shop: its lamps) gives the light
     if (fog) fog.color.copy(_sky);
     rig.hemi.color.setHex(0xdfeeff); rig.hemi.groundColor.setHex(0x5a5650);
     rig.key.color.setHex(d > 0.5 ? 0xfff0d8 : d > 0.06 ? 0xffc48a : 0x9fb4ff);
@@ -182,7 +181,7 @@ function applyEnvironment() {
   rig.hemi.intensity = e.hemi; rig.amb.intensity = e.amb; rig.key.intensity = e.key;
   const wantEnv = prof.env ? (p?.__walk3d && !p.__walkInside && rig.skyEnv ? rig.skyEnv.texture : envTex) : null; if (scene.environment !== wantEnv && scene.environment && wantEnv) scene.environment = wantEnv;
   scene.environmentIntensity = e.env * prof.envIntensity;
-  const out = kind === 'openair' && !p?.__streetMode; rig.sky.mesh.visible = out;
+  const out = kind === 'openair'; rig.sky.mesh.visible = out;
   if (out) { sunAndSky(p); current = kind; return; }
   if (rig.wide) { rig.wide = false; shadowBox(18, 40); }
   // Lamp volgt de speler: bijna loodrecht van boven (zoals plafondverlichting), schaduw valt onder treinen/mensen.
@@ -229,7 +228,7 @@ export const RenderBase = {
       materials: globalThis.BerlinMaterials?.status?.() && (({ converted, tuned }) => ({ converted, tuned }))(globalThis.BerlinMaterials.status()),
       stationProfiles: globalThis.BerlinStationProfiles?.status?.().templates ?? null };
   },
-  // GOD-menu: kwaliteitskeuze onder de Street View-teller.
+  // GOD-menu: kwaliteitskeuze.
   mountGod(panel, tools) {
     if (document.querySelector('#renderQualityGod')) return;
     const d = document.createElement('div');

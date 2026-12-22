@@ -1299,16 +1299,8 @@ export const PAIRS = [
 "District administration and local knowledge."
 ],
 [
-"Dit is de looprichting vanaf je Street View-startpunt, niet een losse pin.",
-"This is the walking direction from your Street View starting point, not a loose pin."
-],
-[
 "Dit overzicht is gekoppeld aan de actieve savegame. Voltooide opdrachten en gesprekken blijven bij je volgende speelsessie beschikbaar.",
 "This overview is linked to the active savegame. Completed jobs and conversations stay available in your next play session."
-],
-[
-"Dit zijn basiscontroles op geladen subsystemen. Een succesvolle controle vervangt geen mobiele test van treinritten, Street View en saveherstel.",
-"These are basic checks on loaded subsystems. A passing check doesn't replace a mobile test of train rides, Street View and save recovery."
 ],
 [
 "Dit zijn basiscontroles, geen bewijs dat alle 3D-functies op elk mobiel apparaat werken.",
@@ -1627,10 +1619,6 @@ export const PAIRS = [
 "PHASE 4 · ACTIVITY DISCOVERY"
 ],
 [
-"Fallback Street View geeft geen betrouwbare live positie door; er worden geen afstanden verzonnen.",
-"Fallback Street View doesn't give a reliable live position; no distances are made up."
-],
-[
 "Fase 11 · live ETA + frequentere dienst actief",
 "Phase 11 · live ETA + more frequent service active"
 ],
@@ -1641,10 +1629,6 @@ export const PAIRS = [
 [
 "Fase 1–6 · basiscontroles",
 "Phase 1–6 · basic checks"
-],
-[
-"Fase 6.1: Street View direct · fase 7.3: perroninformatie",
-"Phase 6.1: Street View direct · phase 7.3: platform information"
 ],
 [
 "Fase 8.1: stationarchitectuur actief",
@@ -1897,10 +1881,6 @@ export const PAIRS = [
 [
 "Goedkope ontbijtstop.",
 "Cheap breakfast stop."
-],
-[
-"Google Maps authenticatie geweigerd",
-"Google Maps authentication refused"
 ],
 [
 "Grafische kwaliteit:",
@@ -3787,10 +3767,6 @@ export const PAIRS = [
 "Look for Pfand"
 ],
 [
-"Phase 16 stabiliteit · Street View + praten gefixt",
-"Phase 16 stability · Street View + talking fixed"
-],
-[
 "Phase 16 · vaste buurtfuncties per station actief",
 "Phase 16 · fixed neighbourhood functions per station active"
 ],
@@ -4183,18 +4159,6 @@ export const PAIRS = [
 "Streets, cafés and neighbourhood content."
 ],
 [
-"Street View (één interface)",
-"Street View (one interface)"
-],
-[
-"Street View V4.1: buitenpunten actief",
-"Street View V4.1: outdoor points active"
-],
-[
-"Street View overlay niet gevonden",
-"Street View overlay not found"
-],
-[
 "Street art en moderne cultuur.",
 "Street art and modern culture."
 ],
@@ -4205,10 +4169,6 @@ export const PAIRS = [
 [
 "TERUG NAAR ALEXANDERPLATZ",
 "BACK TO ALEXANDERPLATZ"
-],
-[
-"TERUG NAAR STREET VIEW",
-"BACK TO STREET VIEW"
 ],
 [
 "THUIS",
@@ -4613,10 +4573,6 @@ export const PAIRS = [
 [
 "Vind de uitgang van Alexanderplatz en ga de stad in.",
 "Find the exit of Alexanderplatz and head into the city."
-],
-[
-"Virtuele afstand op basis van de Street View-camera.",
-"Virtual distance based on the Street View camera."
 ],
 [
 "Virtuele nabijheid",
@@ -5751,14 +5707,6 @@ export const PAIRS = [
 "🌅 New day · day"
 ],
 [
-"🌍 Street View nu:",
-"🌍 Street View now:"
-],
-[
-"🌍 Street View · nog niet geladen",
-"🌍 Street View · not loaded yet"
-],
-[
 "🌙 Nachtklus aangenomen ·",
 "🌙 Night job accepted ·"
 ],
@@ -5841,10 +5789,6 @@ export const PAIRS = [
 [
 "🏪 Werk",
 "🏪 Work"
-],
-[
-"👀 Kijk rond in Street View",
-"👀 Look around in Street View"
 ],
 [
 "👀 Volgend aanbod",

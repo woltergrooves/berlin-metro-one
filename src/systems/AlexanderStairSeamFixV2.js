@@ -11,7 +11,7 @@ function install(game){
   p.__alexStairSeamFixV2=true;
   const base=p.updateMovement.bind(p);
   p.updateMovement=function(delta){
-    if(!this.__streetMode&&!this.activeTrain&&!this.__u8Active&&this.currentStation?.id==='alexanderplatz'){
+    if(!this.activeTrain&&!this.__u8Active&&this.currentStation?.id==='alexanderplatz'){
       const st=this.currentStation;
       const rz=this.position.z-st.z;
       const x=this.position.x;
@@ -40,13 +40,13 @@ function install(game){
   };
   game.stairReturnFixVersion='AlexanderStairSeamFixV2';
   game.ui?.notify?.('Alexanderplatz stair transition V2 active');
-  console.info('[Metro] Alexander stair seam V2 installed after U8 + Street View');
+  console.info('[Metro] Alexander stair seam V2 installed after U8 + exits');
 }
 
 async function boot(){
   for(let i=0;i<600;i++){
     const game=globalThis.__berlinMetroGame;
-    if(game?.player&&game?.stations&&Array.isArray(game.u8Trains)&&game.streetModeVersion==='AllStationStreetViewV4'){
+    if(game?.player&&game?.stations&&Array.isArray(game.u8Trains)&&game.__exits){
       await new Promise(r=>setTimeout(r,80));
       install(game);
       return;

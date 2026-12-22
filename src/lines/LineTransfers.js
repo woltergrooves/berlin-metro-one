@@ -4,7 +4,7 @@
 // het beeld dooft kort uit en je staat op het perron van de andere lijn. Overstappunten:
 //   U1-perron: trapgat bij x = TRANSFER_X (gespiegeld aan de uitgang), zie LineWorld.stationKit.
 //   U2-perron (Wittenbergplatz, Nollendorfplatz, Gleisdreieck): het −z-einde van het perron
-//              (de Street View-uitgang zit aan het +z-einde).
+//              (de uitgang zit aan het +z-einde).
 //   U8-perron (Kottbusser Tor): het westeinde (de uitgang zit aan het oosteinde).
 // Op U2/U8 werkt de overstap op positie (perroneinde + duwen), niet via een bewegingswrapper,
 // zodat de volgorde van de vele oude wrappers niet uitmaakt.
@@ -177,13 +177,13 @@ function buildSigns(pts, info = U1_SIGN) {
 let dwell = 0, hinted = null, lastHit = null;
 function frame(delta) {
   const p = game.player; if (!p) return;
-  const off = p.__line || p.__streetMode || p.activeTrain || p.__u8Active;
+  const off = p.__line || p.activeTrain || p.__u8Active;
   for (const { pt, g } of signs) {
     const near = pt.kind === 'U2' ? !Number.isInteger(p.__u8FullStation) && Math.abs(p.position.z - pt.s.z) < 60 && Math.abs(p.position.y - CONFIG.player.eyeHeight) < 2
       : p.__u8FullStation === pt.index;
-    g.visible = !p.__line && !p.__streetMode && near;
+    g.visible = !p.__line && near;
   }
-  if (chooser && ((!chooserU && !p.__line) || (chooserU && p.__line) || p.__streetMode || p.__lineTrain || p.position.distanceTo(chooserAt) > 5)) { chooser.remove(); chooser = null; }
+  if (chooser && ((!chooserU && !p.__line) || (chooserU && p.__line) || p.__lineTrain || p.position.distanceTo(chooserAt) > 5)) { chooser.remove(); chooser = null; }
   if (off || busy || chooser) { dwell = 0; lastHit = null; return; }
   const pushing = Math.hypot(p.input?.moveX || 0, p.input?.moveY || 0) > 0.02;
   let hit = null, close = null;
@@ -236,6 +236,6 @@ export const LineTransfers = {
   toS2: i => { const a = apis.find(x => x.id === 'S2'); return a ? toU1(i, a) : false; },
   toS41: i => { const a = apis.find(x => x.id === 'S41'); return a ? toU1(i, a) : false; },
   status: () => ({ ...status, lines: apis.map(a => a.id), busy, chooser: !!chooser, points: signs.map(s => `${s.pt.kind}:${s.pt.name}`) }), toU1, toU2, toU8,
-  flags: () => { const p = game.player; return { line: p.__line, street: p.__streetMode, train: !!p.activeTrain, u8a: p.__u8Active, u8area: p.__u8Area, u8: p.__u8FullStation, y: p.position.y, st: p.currentStation?.id }; },
+  flags: () => { const p = game.player; return { line: p.__line, train: !!p.activeTrain, u8a: p.__u8Active, u8area: p.__u8Area, u8: p.__u8FullStation, y: p.position.y, st: p.currentStation?.id }; },
 };
 globalThis.BerlinLines = { ...(globalThis.BerlinLines || {}), Transfers: LineTransfers };

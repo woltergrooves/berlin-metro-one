@@ -5,7 +5,7 @@
 //   • één rij lijnchips U1 … U9 in lijnkleur (met aantal haltes); standaard de lijn waar je nu bent;
 //   • de stations van die lijn in een compact raster, met overstaplijnen als kleine badges en je huidige halte gemarkeerd;
 //   • zoeken = over álle lijnen tegelijk (resultaten met lijnchip);
-//   • daaronder het kopje "Tools" (tijd, geld, tickets, Street View-teller, kwaliteit) — die blokken blijven van hun eigenaar.
+//   • daaronder het kopje "Tools" (tijd, geld, tickets, kwaliteit) — die blokken blijven van hun eigenaar.
 // U2/U8 teleporteren zoals InspectorGodV3 (tp2/tp8); vanaf een nieuwe lijn eerst die lijn verlaten.
 import { Tick } from '../state/Tick.js';
 import { CONFIG } from '../config.js';

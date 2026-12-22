@@ -8,7 +8,7 @@
 //   - één BVG-bordenset (één textuur-atlas): hoog onder het plafond, nooit op ooghoogte;
 //   - tegels, terrazzo, plafondpanelen en TL-lijnen via MaterialBase (U2-kant crème met rood, U8-kant groen,
 //     zoals de echte stations; zelfde kleuren als StationProfiles);
-//   - een echte uitgangstrap met daglicht en de Fernsehturm boven aan de trap; daarna Street View zoals nu.
+//   - een echte uitgangstrap met daglicht en de Fernsehturm boven aan de trap; daarna de open stad.
 // Loopcode blijft bij PlayerConcoursePatch (gebieden en hoogtes ongewijzigd, trappen nu lineair = gelijk
 // met de treden). Alles per materiaal samengevoegd (Kit uit LineWorld) → ±15 draw calls voor het hele gebied.
 //

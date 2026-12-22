@@ -70,4 +70,4 @@ function current(){const raw=document.querySelector('#stationName')?.textContent
 function validate(){const expected=new Set([...U2.map(x=>x[0]),...U8.map(x=>x[0])]),missing=[...expected].filter(x=>!REG.has(x)),activityIds=new Set(),dupeActivities=[];for(const [sid,list] of Object.entries(DATA)){if(!REG.has(sid))missing.push(`DATA:${sid}`);for(const a of list){if(activityIds.has(a.id))dupeActivities.push(a.id);activityIds.add(a.id)}}const badJobs=Object.keys(JOBS).filter(x=>!REG.has(x));return{ok:!missing.length&&!dupeActivities.length&&!badJobs.length,stations:REG.size,u2:U2.length,u8:U8.length,activities:activityIds.size,missing,dupeActivities,badJobs}}
 window.BerlinStationRegistry={version:2,stations:REG,resolve:s=>REG.get(ALIASES.get(norm(s)))||null,current,validate};
 
-window.BerlinDiscoveryV2={version:3,registry:REG,data:DATA,jobs:JOBS,current,validate,open:()=>window.BerlinCleanStreet?.openActivities()};
+window.BerlinDiscoveryV2={version:3,registry:REG,data:DATA,jobs:JOBS,current,validate,open:()=>window.BerlinPhase34?.openDiscovery?.()};
