@@ -10,6 +10,7 @@
 //   LOOK     survey houses that only get another façade class or colour        PLAZA  paving of the square
 // Heights and outlines: LoD2 Berlin 2026; storeys, rhythm and colours looked up in free photos (docs/CREDITS-3D.md), nothing traced or copied from them.
 import { OUTLINE as O } from '../data/alexHouses.js';
+import { buildMitte, LOOK2 } from './MitteHouses.js';
 
 export const ORIGIN = [330, -270];
 const rot = (cx, cz, a, b, deg) => { const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180); return [[-a, -b], [a, -b], [a, b], [-a, b]].map(([x, z]) => [cx + (x * c - z * s) / 2, cz + (x * s + z * c) / 2]); };
@@ -29,7 +30,7 @@ export const PLAZA = [[[229, -268], [296, -329], [322, -345], [350, -310], [404,
 /** [x, z, radius, façade class, colour] */
 export const LOOK = [
   [23.7, -168, 34, 5, [236, 236, 232]], [76, -103, 30, 5, [236, 236, 232]], [113, -178, 18, 5, [236, 236, 232]], [40, -128, 26, 4, [236, 236, 232]],                      // folded halls at the foot of the tower
-  [335, -367, 34, 5, [226, 228, 226]], [440, -42, 40, 5, [120, 110, 108]], [314, -98, 24, 8, [206, 160, 134]]];
+  [335, -367, 34, 5, [226, 228, 226]], [440, -42, 40, 5, [120, 110, 108]], [314, -98, 24, 8, [206, 160, 134]], ...LOOK2];
 
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), GLASS = 20, STONE = 21, PANEL = 22, BRICK = 23, PLAIN = 16, ROOF = 15;
 const PANE = { behrens: 0, office: 1, shop: 2, hotel: 3, dark: 4, sixties: 5, hall: 6, solar: 7 };
@@ -40,7 +41,7 @@ function grow(p, d) { const n = p.length; return p.map((b, i) => { const a = p[(
 function norm(a, b) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; }
 
 export function buildHouses(earcut, Buf) {
-  const out = []; let B, seed = 1, flag = 2; const house = (name, f) => { B = new Buf(2048); seed = (seed * 37 + 11) % 251; f(); out.push({ name, buf: B }); };
+  const out = []; let B, seed = 1, flag = 2; const house = (name, f) => { B = new Buf(2048); flag = 2; seed = (seed * 37 + 11) % 251; try { f(); } catch (e) { console.error('[City] house', name, e); } if (B.n) out.push({ name, buf: B }); };
   // ── One four-sided face; the winding follows the normal ──
   const face = (P, n, uv, kind, c, shade = 235) => {
     const k = P.map((p, i) => B.v(p[0] - ORIGIN[0], p[1], p[2] - ORIGIN[1], n[0], n[1], n[2], uv[i][0], uv[i][1], kind, seed, flag, Array.isArray(shade) ? shade[i] : shade, c[0], c[1], c[2])), a = P[0], b = P[1], d = P[2], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
@@ -175,5 +176,6 @@ export function buildHouses(earcut, Buf) {
     const step = (r0, y0, y1, c, kind = STONE) => { const p = walls(disc(r0), w => w.rect(0, w.L, y0, y1, 0, kind, c)); return p; }; cap(outward(disc(14)), 0.14, STONE, [140, 138, 132]); step(14, 0, 0.14, G); step(11.6, 0.14, 0.62, G); { const o = outward(disc(11.6)), i = outward(disc(10.6)); o.forEach((a, k) => { const b = o[(k + 1) % 40], c = i[(k + 1) % 40], d = i[k]; face([[a[0], 0.62, a[1]], [b[0], 0.62, b[1]], [c[0], 0.62, c[1]], [d[0], 0.62, d[1]]], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], STONE, G); }); } cap(outward(disc(10.6)), 0.46, PANEL, [96, 146, 166]);
     for (const [r, y, c] of [[4.2, 1.1, '#5d8fa3'], [3.2, 2.0, '#88b3ba'], [2.3, 2.9, '#c08a56'], [1.4, 3.8, '#a86c44']]) { step(r * 0.45, 0.4, y - 0.25, hex(c), PLAIN); const lo = outward(disc(r * 0.45)), hi = outward(disc(r)); lo.forEach((a, k) => { const b = lo[(k + 1) % 40], d = hi[(k + 1) % 40], e = hi[k], q = norm(e, d); face([[a[0], y - 0.35, a[1]], [b[0], y - 0.35, b[1]], [d[0], y, d[1]], [e[0], y, e[1]]], [q[0] * 0.5, -0.86, q[1] * 0.5], [[0, 0], [0.3, 0], [0.3, 0.3], [0, 0.3]], PLAIN, hex(c), 170); }); cap(hi, y, PLAIN, hex(c).map(v => Math.min(255, v * 1.15))); }
   });
+  buildMitte({ house, Wall, face, cap, block, storeys, shops, hex, PANE, GLASS, STONE, PANEL, BRICK, PLAIN });
   return out;
 }

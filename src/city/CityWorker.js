@@ -4,6 +4,7 @@
 // Coordinates: x east, z south, y up, metres, relative to the middle of the tile. Façade UV: u in bays (3 m), v in storeys.
 import earcut from '../vendor/earcut.js';
 import { buildArrays } from './CityTextures.js';
+import { SKINS, front } from './MitteHouses.js';
 import { Cuts, DEEP } from './CityCuts.js';
 import { cutTile } from './CutMesh.js';
 import { buildHouses, GONE, SOLID, LOOK, PLAZA, FOUNTAIN, SITE, NOFENCE, OPEN } from './CityHouses.js';
@@ -86,7 +87,7 @@ function modelled(X0, Z0, wn, wb, wv, away, nav, st2, tone, segs) {
   for (let b = 0; b < n; b++) { if (!sn[b]) continue; const x = sx[b] / sn[b] + X0, z = sz[b] / sn[b] + Z0; if (hits(GO, x, z)) { away[b] = 1; continue; } const l = LOOK.find(q => q[3] >= 0 && Math.hypot(q[0] - x, q[1] - z) < q[2]); if (l) { st2[b] = l[3]; tone[b] = l[4]; } }
   const each = (L, f) => { for (const q of L) if (near(q)) for (let i = Math.max(0, Math.floor(q.b[1] - Z0 + 250)); i < Math.min(500, q.b[3] - Z0 + 250); i++) for (let j = Math.max(0, Math.floor(q.b[0] - X0 + 250)); j < Math.min(500, q.b[2] - X0 + 250); j++) if (inside(q.p, j + 0.5 + X0 - 250, i + 0.5 + Z0 - 250)) f(i * 500 + j); };
   each(OP, k => { nav[k] = 2; }); each(PL, k => { if (nav[k] !== 1) nav[k] = 2; }); each(SO, k => { nav[k] = 3; });
-  for (const q of SO) if (near(q)) q.p.forEach((a, i) => { const b = q.p[(i + 1) % q.p.length]; segs.push(a[0] - X0, a[1] - Z0, b[0] - X0, b[1] - Z0); }); for (let i = 0; i < SITE.length - 1; i++) segs.push(SITE[i][0] - X0, SITE[i][1] - Z0, SITE[i + 1][0] - X0, SITE[i + 1][1] - Z0); const [fx, fz, fr] = FOUNTAIN; if (Math.abs(fx - X0) < 270 && Math.abs(fz - Z0) < 270) for (let i = 0; i < 20; i++) { const p = k => [fx - X0 + Math.cos(k / 10 * Math.PI) * (fr - 2.4), fz - Z0 + Math.sin(k / 10 * Math.PI) * (fr - 2.4)]; segs.push(...p(i), ...p(i + 1)); }
+  for (const q of SO) if (near(q)) q.p.forEach((a, i) => { const b = q.p[(i + 1) % q.p.length]; segs.push(a[0] - X0, a[1] - Z0, b[0] - X0, b[1] - Z0); }); for (const [l, d] of SKINS) if (l.some(p => Math.abs(p[0] - X0) < 262 && Math.abs(p[1] - Z0) < 262)) { const q = front(l, d + 0.15); for (let i = 0; i + 1 < q.length; i++) segs.push(q[i][0] - X0, q[i][1] - Z0, q[i + 1][0] - X0, q[i + 1][1] - Z0); } for (let i = 0; i < SITE.length - 1; i++) segs.push(SITE[i][0] - X0, SITE[i][1] - Z0, SITE[i + 1][0] - X0, SITE[i + 1][1] - Z0); const [fx, fz, fr] = FOUNTAIN; if (Math.abs(fx - X0) < 270 && Math.abs(fz - Z0) < 270) for (let i = 0; i < 20; i++) { const p = k => [fx - X0 + Math.cos(k / 10 * Math.PI) * (fr - 2.4), fz - Z0 + Math.sin(k / 10 * Math.PI) * (fr - 2.4)]; segs.push(...p(i), ...p(i + 1)); }
   return true;
 }
 /** The parts of a track that lie at street level. */
