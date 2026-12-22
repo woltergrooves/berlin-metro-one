@@ -1,71 +1,128 @@
-// Berlin Life — CarRadio (22 Dec 2026): the radio in every car and taxi you drive, and in your headphones on the bike or scooter.
-// Live stations of Berlin (23 Dec 2026): the public streams of the broadcasters themselves, straight from them to your device, nothing is stored or
-// sent on. Without a connection the radio hisses. Then four stations of our own and your own music.
-// The stations are worked out note by note while they play (no recordings, no rights): what is on the air follows the real clock, so everybody who
-// tunes in at the same moment hears the same bar. "My music" plays files from your own device; they stay on it (IndexedDB) and are never sent anywhere.
-// Tap the radio = next station. Off with the last stop of the round. Console: BerlinRadio.status(), .tune(i).
+// Berlin Life — CarRadio (22 Dec 2026, new on 23 Dec): the radio in every car and taxi you drive, and in your headphones on the bike or scooter.
+// Live stations of Berlin: the public streams of the broadcasters themselves, straight from them to your device; nothing is stored or passed on.
+// Delay FM is our own (satire, tools/radio): one loop that follows the real clock, so everybody who tunes in at the same moment hears the same.
+// "My music" plays files from your own device; they stay on it (IndexedDB) and are never sent anywhere.
+// Tap the name (or press R) = the wheel: slide to a station and let go. ‹ › = station before and next. Middle of the wheel = off and on.
+// Console: BerlinRadio.status(), .tune(i or name), .open().
 import { Tick } from '../state/Tick.js';
 import { Ambience } from './Ambience.js';
 
-const f = n => 440 * 2 ** ((n - 69) / 12), rnd = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-// chords: [root, third, fifth, seventh]; one per bar
-const STATIONS = [
-  { name: 'Ring FM', freq: '94.1', bpm: 122, swing: 0.08, chords: [[45, 60, 64, 67], [41, 57, 60, 64], [48, 60, 64, 71], [43, 59, 62, 65]], kick: 4, clap: 1, hat: 'off', bass: 'off', stab: [0, 3, 6, 10, 13], pad: 0.5, lead: 0.35 },
-  { name: 'Späti Radio', freq: '89.9', bpm: 84, swing: 0.2, chords: [[38, 60, 65, 69], [43, 59, 65, 69], [36, 59, 64, 67], [45, 60, 64, 67]], kick: 'hop', clap: 1, hat: 'eighth', bass: 'slow', stab: [0, 7], pad: 0.9, lead: 0.5, soft: true },
-  { name: 'Nachtlinie', freq: '101.7', bpm: 134, swing: 0, chords: [[40, 59, 64, 67], [40, 59, 64, 67], [40, 60, 64, 67], [38, 57, 62, 66]], kick: 4, clap: 0.6, hat: 'off', bass: 'roll', stab: [2, 7, 10], pad: 0.25, lead: 0.2, dark: true },
-  { name: 'Welle 87', freq: '87.6', bpm: 112, swing: 0, chords: [[45, 60, 64, 69], [41, 60, 65, 69], [43, 59, 62, 67], [40, 59, 64, 68]], kick: 'rock', clap: 1, hat: 'eighth', bass: 'octave', stab: [0, 4, 8, 12], pad: 0.8, lead: 0.6 },
+// Per group: [name, what you see next to it, stream, two lines in the wheel]. All https, all heard on 23 Dec 2026.
+const RBB = id => `https://dispatcher.rndfnk.com/rbb/${id}/live/mp3/mid`, FLUX = id => `https://streams.fluxfm.de/${id}/mp3-128/audio/`;
+const GROUPS = [
+  ['Berlin', [
+    ['radioeins', '95.8', RBB('radioeins')], ['Fritz', '102.6', RBB('fritz')], ['FluxFM', '100.6', 'https://streams.fluxfm.de/live/mp3-320/audio/'], ['STAR FM', '87.9 · rock', 'https://stream.starfm.de/berlin/mp3-192/iradio'],
+    ['KISS FM', '98.8 · hip-hop', 'https://stream.kissfm.de/kissfm/mp3-128/internetradio/'], ['JAM FM', '93.6 · hip-hop', 'https://stream.jam.fm/jamfm-live/mp3-128/'], ['bigFM', 'hip-hop, pop', 'https://stream.bigfm.de/berlin/mp3-128/'],
+    ['COSMO', '96.3 · world', 'https://dispatcher.rndfnk.com/wdr/cosmo/live/mp3/128/stream.mp3'], ['Metropol FM', '94.8 · Turkish', 'https://metropolfm.streamabc.net/77_8dsw7gc1qgz6_lc0t-mp3-256-6796112'],
+  ]],
+  ['Hits', [
+    ['94,3 rs2', 'pop', 'https://stream.rs2.de/rs2/mp3-128/internetradio/'], ['104.6 RTL', 'pop', 'https://stream.104.6rtl.com/rtl-live/mp3-192/', '104.6|RTL'], ['Energy', '103.4 · pop', 'https://frontend.streamonkey.net/energy-berlin/stream/mp3'], ['105’5 Spreeradio', 'pop', 'https://stream.spreeradio.de/spree-live/mp3-192/', 'Spree-|radio'],
+    ['BB Radio', 'pop', 'https://streambbr.ir-media-tec.com/live/mp3-128/web/play.mp3'], ['Berliner Rundfunk', '91.4 · oldies', 'https://stream.berliner-rundfunk.de/brf/mp3-128/internetradio/', 'Berliner|Rundfunk'], ['rbb 88.8', 'oldies', RBB('rbb888')],
+    ['Antenne Brandenburg', 'oldies', RBB('antennebrandenburg'), 'Antenne|Brandenb.'], ['Radio Paradiso', '98.2 · calm', 'https://streams.paradiso.de/Berlin/mp3-192/radiode/', 'Radio|Paradiso'], ['Radio TEDDY', 'for children', 'https://streamtdy.ir-media-tec.com/live/mp3-128/web/play.mp3', 'Radio|TEDDY'],
+  ]],
+  ['Club', [
+    ['ElektroFlux', 'electronic', FLUX('elektro'), 'Elektro|Flux'], ['Clubsandwich', 'house, disco', FLUX('clubsandwich'), 'Club|sandwich'], ['Chillhop', 'slow beats', FLUX('Chillhop')], ['Berlin Now', 'new music', FLUX('Now'), 'Berlin|Now'],
+    ['Cashmere Radio', 'Wedding', 'https://cashmereradio.out.airtime.pro/cashmereradio_b', 'Cashmere|Radio'], ['Refuge Worldwide', 'Neukölln', 'https://streaming.radio.co/s3699c5e49/listen', 'Refuge|Worldwide'], ['THF Radio', 'Tempelhof', 'https://stream.thfradio.space/live.mp3', 'THF|Radio'],
+    ['88vier', '88.4 · open to all', 'https://ice.rosebud-media.de/88vier'], ['JazzRadio', 'jazz', 'https://stream.jazzradio.net/s/0b114127-f311-4cd5-a820-72ab7a2543ae/radio.mp3', 'Jazz|Radio'],
+  ]],
+  ['Talk', [
+    ['rbb24 Inforadio', '93.1 · news', RBB('inforadio'), 'rbb24|Inforadio'], ['Deutschlandfunk', '97.7 · news', 'https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3', 'Deutsch-|landfunk'], ['Deutschlandfunk Kultur', '89.6 · culture', 'https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3', 'DLF|Kultur'],
+    ['Deutschlandfunk Nova', 'talk, music', 'https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3', 'DLF|Nova'], ['BBC World Service', 'news in English', 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', 'BBC World|Service'], ['radio3', '92.4 · classical', RBB('rbbkultur')],
+    ['Klassik Radio', 'classical', 'https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3', 'Klassik|Radio'], ['Delay FM', 'traffic news, sort of', '/assets/radio/delay.mp3', 'Delay|FM'],
+  ]],
 ];
-// name, frequency in Berlin, stream (all https, checked 22 Dec 2026)
-const LIVE = [
-  ['radioeins', '95.8', 'https://dispatcher.rndfnk.com/rbb/radioeins/live/mp3/mid'], ['Fritz', '102.6', 'https://dispatcher.rndfnk.com/rbb/fritz/live/mp3/mid'], ['FluxFM', '100.6', 'https://streams.fluxfm.de/live/mp3-320/audio/'], ['rbb 88.8', '88.8', 'https://dispatcher.rndfnk.com/rbb/rbb888/live/mp3/mid'],
-  ['rbb24 Inforadio', '93.1', 'https://dispatcher.rndfnk.com/rbb/inforadio/live/mp3/mid'], ['radio3', '92.4', 'https://dispatcher.rndfnk.com/rbb/rbbkultur/live/mp3/mid'], ['KISS FM', '98.8', 'https://stream.kissfm.de/kissfm/mp3-128/internetradio/'], ['JAM FM', '93.6', 'https://stream.jam.fm/jamfm-live/mp3-128/'],
-  ['STAR FM', '87.9', 'https://stream.starfm.de/berlin/mp3-192/iradio'], ['94,3 rs2', '94.3', 'https://stream.rs2.de/rs2/mp3-128/internetradio/'], ['104.6 RTL', '104.6', 'https://stream.104.6rtl.com/rtl-live/mp3-192/'], ['Berliner Rundfunk', '91.4', 'https://stream.berliner-rundfunk.de/brf/mp3-128/internetradio/'], ['Metropol FM', '94.8', 'https://metropolfm.streamabc.net/77_8dsw7gc1qgz6_lc0t-mp3-256-6796112'],
-  ['Deutschlandfunk Kultur', '89.6', 'https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3'], ['Cashmere Radio', '88.4', 'https://cashmereradio.out.airtime.pro/cashmereradio_b'], ['Refuge Worldwide', 'Neukölln', 'https://streaming.radio.co/s3699c5e49/listen'], ['THF Radio', 'Tempelhof', 'https://stream.thfradio.space/live.mp3'],
-];
-const L0 = LIVE.length; let air = null, airAt = -1, waiting = false, lost = false;
-/** A live station: an ordinary audio element, because the browser may not mix a stream of somebody else into its own sound. */
-function playAir(i) {
-  airAt = i; lost = false; if (!air) { air = new Audio(); air.preload = 'none'; air.onplaying = () => { waiting = lost = false; if (g) g.gain.setTargetAtTime(0, Ambience.ctx.currentTime, 0.15); draw(); }; air.onerror = () => { if (airAt < 0 || !air.getAttribute('src')) return; waiting = false; lost = true; draw(); }; air.onstalled = air.onwaiting = () => { if (airAt >= 0) { waiting = true; draw(); } }; }
-  waiting = true; air.src = LIVE[i][2]; air.volume = 0.7; air.play()?.catch?.(e => { if (e?.name === 'NotAllowedError' && airAt === i) addEventListener('pointerdown', () => { if (airAt === i) air.play()?.catch?.(() => {}); }, { once: true, capture: true }); }); draw();
-}
-function stopAir() { if (airAt < 0) return; airAt = -1; waiting = false; air.pause(); air.removeAttribute('src'); air.load(); }
-let g = null, lp = null, noise = null, on = -1, next = 0, timer = null, ui = null, driving = false, mine = [], el = null, track = 0, node = null, db = null;
-const STORE = 'berlin-radio', mineAt = L0 + STATIONS.length, keyOf = i => (i < 0 ? 'off' : i < L0 ? LIVE[i][0] : i < mineAt ? STATIONS[i - L0].name : 'mine'), saved = () => { let k = null; try { k = localStorage.getItem('berlin-radio-station'); } catch { /* private mode */ } if (k === 'off') return -1; for (let i = 0; i <= mineAt; i++) if (keyOf(i) === k) return i; return 0; }, keep = v => { try { localStorage.setItem('berlin-radio-station', keyOf(v)); } catch { /* private mode */ } };
-const count = () => mineAt + (mine.length ? 1 : 0), nameOf = i => (i < 0 ? 'Radio off' : i < L0 ? `${lost ? 'No reception' : waiting ? 'Tuning' : 'LIVE'} · ${LIVE[i][0]}${LIVE[i][0].includes(LIVE[i][1]) || LIVE[i][0].startsWith('94,3') ? '' : ` ${LIVE[i][1]}`}` : i < mineAt ? `${STATIONS[i - L0].name} ${STATIONS[i - L0].freq}` : `My music · ${(mine[track]?.name || '').replace(/\.[a-z0-9]+$/i, '').slice(0, 22)}`);
+const LIST = GROUPS.flatMap(([, s], g) => s.map(q => ({ name: q[0], info: q[1], url: q[2], label: q[3] || q[0].replace(' ', '|'), group: g, own: q[2][0] === '/' })));
+const MINE = LIST.length, MY = GROUPS.length, STORE = 'berlin-radio', KEY = 'berlin-radio-station';
+let on = -1, was = 0, driving = false, mine = [], track = 0, db = null, air = null, state = '', url = '', ui = null, wheel = null, tab = 0, away = 0, hiss = null;
 
 // ── Your own files ──
-const open = () => (db ||= new Promise((ok, no) => { const r = indexedDB.open(STORE, 1); r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'name' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
-async function loadMine() { try { const d = await open(); mine = await new Promise((ok, no) => { const q = d.transaction('files').objectStore('files').getAll(); q.onsuccess = () => ok(q.result || []); q.onerror = () => no(q.error); }); } catch { mine = []; } draw(); }
-async function add(files) { let n = 0; try { const d = await open(); for (const file of files) { if (!/^audio\//.test(file.type) && !/\.(mp3|m4a|aac|wav|flac|ogg|aif+)$/i.test(file.name)) continue; const rec = { name: file.name, blob: file }; await new Promise((ok, no) => { const t = d.transaction('files', 'readwrite'); t.objectStore('files').put(rec); t.oncomplete = ok; t.onerror = () => no(t.error); }); n++; } } catch (e) { console.warn('[Radio]', e); globalThis.__berlinMetroGame?.ui?.notify?.('This device has no room for the files'); } await loadMine(); if (n) { track = 0; tune(mineAt); } }
-function playMine() { const r = mine[track % mine.length]; if (!r) return; el ||= Object.assign(new Audio(), { onended: () => { track = (track + 1) % mine.length; playMine(); draw(); } }); if (el.src) URL.revokeObjectURL(el.src); el.src = URL.createObjectURL(r.blob); el.volume = 0.6; el.play()?.catch?.(() => {}); }
+const store = () => (db ||= new Promise((ok, no) => { const r = indexedDB.open(STORE, 1); r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'name' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+async function loadMine() { try { const d = await store(); mine = await new Promise((ok, no) => { const q = d.transaction('files').objectStore('files').getAll(); q.onsuccess = () => ok(q.result || []); q.onerror = () => no(q.error); }); } catch { mine = []; } draw(); }
+async function add(files) {
+  let first = ''; try { const d = await store(); for (const file of files) { if (!/^audio\//.test(file.type) && !/\.(mp3|m4a|aac|wav|flac|ogg|aif+)$/i.test(file.name)) continue; await new Promise((ok, no) => { const t = d.transaction('files', 'readwrite'); t.objectStore('files').put({ name: file.name, blob: file }); t.oncomplete = ok; t.onerror = () => no(t.error); }); first ||= file.name; } } catch (e) { console.warn('[Radio]', e); globalThis.__berlinMetroGame?.ui?.notify?.('This device has no room for the files'); }
+  await loadMine(); if (first) { track = Math.max(0, mine.findIndex(q => q.name === first)); tune(MINE); }
+}
+const title = i => (mine[i]?.name || '').replace(/\.[a-z0-9]+$/i, '');
 
-// ── The stations ──
-function wire() { const c = Ambience.ctx; if (!c) return false; if (g) return true; g = c.createGain(); g.gain.value = 0; lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 11000; const k = c.createDynamicsCompressor(); k.threshold.value = -18; k.ratio.value = 4; g.connect(lp).connect(k).connect(Ambience.master); noise = c.createBuffer(1, c.sampleRate * 0.4, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return true; }
-function voice(type, n, t, len, v, cut, q = 1, det = 0) { const c = Ambience.ctx, o = c.createOscillator(), a = c.createGain(), b = c.createBiquadFilter(); o.type = type; o.frequency.value = f(n); o.detune.value = det; b.type = 'lowpass'; b.Q.value = q; b.frequency.setValueAtTime(cut, t); b.frequency.setTargetAtTime(cut * 0.35, t, len * 0.4); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(v, t + 0.006); a.gain.setTargetAtTime(0, t + len * 0.55, len * 0.22); o.connect(b).connect(a).connect(node); o.start(t); o.stop(t + len * 2 + 0.05); }
-function hit(t, len, v, type, fr) { const c = Ambience.ctx, s = c.createBufferSource(), a = c.createGain(), b = c.createBiquadFilter(); s.buffer = noise; b.type = type; b.frequency.value = fr; a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(0.0008, t + len); s.connect(b).connect(a).connect(node); s.start(t); s.stop(t + len + 0.02); }
-function kick(t, v) { const c = Ambience.ctx, o = c.createOscillator(), a = c.createGain(); o.frequency.setValueAtTime(135, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.11); a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(a).connect(node); o.start(t); o.stop(t + 0.32); }
-function step16(S, n, t) {   // n = sixteenth since 1970: which bar, which block of eight bars, what plays in it
-  const s = ((n % 16) + 16) % 16, bar = Math.floor(n / 16), block = Math.floor(bar / 8), part = ((block % 6) + 6) % 6, ch = S.chords[((bar % 4) + 4) % 4], L = 60 / S.bpm / 4, drums = part !== 3, full = part > 0, r = rnd(block, S.bpm), soft = S.soft ? 0.7 : 1;
-  if (drums) { if (S.kick === 4 ? s % 4 === 0 : S.kick === 'hop' ? s === 0 || s === 7 || s === 10 : s === 0 || s === 8 || s === 10) kick(t, 0.85 * soft); if (S.clap && (s === 4 || s === 12)) hit(t, S.soft ? 0.16 : 0.13, 0.34 * S.clap * soft, 'bandpass', S.soft ? 1500 : 1900); if (S.hat === 'off' ? s % 4 === 2 : s % 2 === 0) hit(t, S.hat === 'off' ? 0.07 : 0.035, 0.15 * soft, 'highpass', 7800); if (full && s % 2 === 1 && rnd(n % 32, block) > 0.6) hit(t, 0.025, 0.07, 'highpass', 9000); }
-  const b = ch[0]; if (full || part === 0 && bar % 8 > 3) { if (S.bass === 'off' ? s % 4 === 2 || s === 15 && r > 0.5 : S.bass === 'slow' ? s === 0 || s === 6 || s === 11 : S.bass === 'roll' ? s % 4 !== 0 : s % 2 === 0) voice(S.bass === 'slow' ? 'triangle' : 'sawtooth', b - (S.bass === 'octave' && s % 4 === 2 ? 0 : 12), t, L * (S.bass === 'slow' ? 3 : 1.1), S.bass === 'slow' ? 0.5 : 0.3, S.dark ? 260 + 500 * r : 520, 4); }
-  if (S.stab.includes(s) && part !== 1) for (const m of ch.slice(1)) voice(S.soft ? 'triangle' : 'sawtooth', m, t, L * (S.soft ? 5 : 1.6), 0.085, S.dark ? 900 : 1500 + 1800 * r, 2, (m % 3) * 5 - 5);
-  if (s === 0 && (part === 3 || part > 1)) for (const m of ch.slice(1)) voice('sawtooth', m, t, L * 13, 0.045 * S.pad, 800, 0.7, m % 2 ? 7 : -7);
-  if (part >= 4 && rnd(n % 64, block * 7 + 3) < S.lead * 0.45) { const scale = [0, 3, 5, 7, 10], k = scale[Math.floor(rnd(n % 32, block) * 5)]; voice(S.soft ? 'sine' : 'square', 69 + (S.chords[0][0] % 12) - 9 + k, t, L * 1.7, 0.07, 2600, 1); }
+// ── Playing: one ordinary audio element for everything (the browser may not mix a stream of somebody else into its own sound) ──
+function player() {
+  if (air) return air; air = new Audio(); air.preload = 'none';
+  const say = s => () => { if (on >= 0 && air.getAttribute('src')) { state = s; draw(); } };
+  air.onplaying = () => { hush(); say('')(); }; air.onwaiting = air.onstalled = say('Tuning'); air.onerror = say('No reception'); air.onended = () => { if (on === MINE) { track = (track + 1) % mine.length; start(); draw(); } };
+  air.onloadedmetadata = () => { if (LIST[on]?.own && Number.isFinite(air.duration)) try { air.currentTime = (Date.now() / 1000) % air.duration; } catch { /* starts at the beginning */ } };
+  return air;
 }
-function feed() {
-  const c = Ambience.ctx, S = STATIONS[on - L0]; if (!c || !S || c.state !== 'running') return; const L = 60 / S.bpm / 4, wall = Date.now() / 1000, off = c.currentTime - wall; if (!next || next * L + off < c.currentTime - 0.4) next = Math.ceil(wall / L) + 1;
-  while (next * L + off < c.currentTime + 0.45) { step16(S, next, next * L + off + (next % 2 ? S.swing * L : 0)); next++; }
+function stop() { hush(); if (!air) return; air.pause(); air.removeAttribute('src'); air.load(); if (url) { URL.revokeObjectURL(url); url = ''; } }
+function start() {
+  const a = player(), S = LIST[on]; if (url) { URL.revokeObjectURL(url); url = ''; } if (on === MINE) { if (!mine.length) return; url = URL.createObjectURL(mine[track % mine.length].blob); }
+  state = on === MINE ? '' : 'Tuning'; a.loop = !!S?.own; a.src = S ? S.url : url; a.volume = 0.7; if (S) crackle();
+  const mineNow = a.getAttribute('src'); a.play()?.catch?.(e => { if (e?.name === 'NotAllowedError') addEventListener('pointerdown', () => { if (driving && on >= 0 && a.getAttribute('src') === mineNow) a.play()?.catch?.(() => {}); }, { once: true, capture: true }); });
 }
-function silence() { stopAir(); clearInterval(timer); timer = null; if (g) g.gain.setTargetAtTime(0, Ambience.ctx.currentTime, 0.12); if (node) { const n = node; node = null; n.gain.setTargetAtTime(0, Ambience.ctx.currentTime, 0.08); setTimeout(() => n.disconnect(), 900); } el?.pause(); }
-function tune(i) { silence(); on = i >= count() ? -1 : i < -1 ? count() - 1 : i; keep(on); draw(); if (on < 0 || !driving || !wire()) return; if (on === mineAt) return playMine(); if (on < L0) { node = Ambience.ctx.createGain(); node.connect(g); hit(Ambience.ctx.currentTime + 0.01, 0.9, 0.1, 'bandpass', 2400); g.gain.setTargetAtTime(0.3, Ambience.ctx.currentTime, 0.05); return playAir(on); } node = Ambience.ctx.createGain(); hit(Ambience.ctx.currentTime + 0.01, 0.22, 0.12, 'bandpass', 2400); node.connect(g); g.gain.setTargetAtTime(0.42, Ambience.ctx.currentTime + 0.12, 0.12); next = 0; timer = setInterval(feed, 110); feed(); }
+/** The hiss between two stations, until the new one is there. */
+function crackle() {
+  hush(); const c = Ambience.ctx; if (!c || c.state !== 'running') return; const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = 2400; g.gain.setValueAtTime(0.045, c.currentTime); g.gain.setTargetAtTime(0.012, c.currentTime + 0.5, 0.6); s.connect(f).connect(g).connect(Ambience.master); s.start(); hiss = { s, g };
+}
+function hush() { if (!hiss) return; const { s, g } = hiss, t = Ambience.ctx.currentTime; hiss = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.06); s.stop(t + 0.4); }
 
-function draw() {
-  if (!ui) { const st = document.createElement('style'); st.textContent = '#carRadio{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 168px);z-index:31;display:none;gap:6px;align-items:stretch}#carRadio button{border:0;border-radius:4px;min-height:44px;padding:0 12px;background:#16191dee;color:#ffb347;font:700 13px/1.2 "Helvetica Neue",Arial,sans-serif;box-shadow:0 2px 10px #0007;cursor:pointer;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#carRadio .a{color:#fff;min-width:44px;font-size:20px;padding:0}'; document.head.append(st); const d = document.createElement('div'); d.id = 'carRadio'; d.innerHTML = '<button class="a p" aria-label="Station before">‹</button><button class="n"></button><button class="a" aria-label="Add your own music">＋</button><input type="file" accept="audio/*,.mp3,.m4a,.wav,.flac" multiple hidden>'; const inp = d.querySelector('input'); d.querySelector('.n').onclick = () => tune(on + 1); d.querySelector('.p').onclick = () => tune(on < 0 ? count() - 1 : on - 1); d.querySelector('.a:not(.p)').onclick = () => inp.click(); inp.onchange = () => { add([...inp.files]); inp.value = ''; }; for (const ev of ['pointerdown', 'touchstart']) d.addEventListener(ev, e => e.stopPropagation(), { passive: true }); document.body.append(d); ui = d; }
-  ui.style.display = driving ? 'flex' : 'none'; ui.querySelector('.n').textContent = `📻 ${nameOf(on)}`;
+const count = () => MINE + (mine.length ? 1 : 0), keyOf = i => (i < 0 ? 'off' : LIST[i]?.name || 'mine');
+const saved = () => { let k = null; try { k = localStorage.getItem(KEY); } catch { /* private mode */ } if (k === 'off') return -1; if (k === 'mine') return mine.length ? MINE : 0; return Math.max(0, LIST.findIndex(s => s.name === k)); };
+const nameOf = i => (i < 0 ? 'Radio off' : i === MINE ? title(track) : `${LIST[i].name}`);
+function tune(i) {
+  if (typeof i === 'string') i = LIST.findIndex(s => s.name.toLowerCase() === i.toLowerCase()); stop(); on = i >= count() ? 0 : i < -1 ? count() - 1 : i; if (on >= 0) was = on; state = '';
+  try { localStorage.setItem(KEY, keyOf(on)); } catch { /* private mode */ } if (on >= 0 && driving) start(); draw();
 }
-Tick.every('car-radio', 300, () => {
-  const W = globalThis.BerlinWalk3D, p = globalThis.__berlinMetroGame?.player, now = !!p?.__walk3d && !!W?.drive?.()?.kind; if (now === driving) return; driving = now; if (now) { const i = saved(); tune(i > count() - 1 ? 0 : i); } else { silence(); draw(); }
-});
-document.addEventListener('visibilitychange', () => { if (!driving || on < 0) return; if (document.hidden) { el?.pause(); if (on < L0) stopAir(); if (g) g.gain.value = 0; } else if (on === mineAt) el?.play()?.catch?.(() => {}); else tune(on); });
+const step = d => tune(on < 0 ? was : (on + d + count()) % count());
+
+// ── The bar and the wheel ──
+const CSS = `#carRadio{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 168px);z-index:31;display:none;gap:5px}
+#carRadio button,#radioWheel button{border:0;border-radius:4px;min-height:44px;font:700 14px/1.2 var(--hudfont,"Helvetica Neue",Arial,sans-serif);cursor:pointer;touch-action:manipulation}
+#carRadio button{min-width:44px;padding:0 12px;background:#16191dee;color:#fff;box-shadow:0 2px 10px #0007}#carRadio .n{color:#f0d722;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#carRadio .s{font-size:20px;padding:0}
+#radioWheel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;display:none;flex-direction:column;align-items:center;gap:10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--w:min(92vw,60vh,400px)}
+#radioWheel svg{width:var(--w);height:var(--w);touch-action:none;cursor:pointer;filter:drop-shadow(0 6px 22px #000a);display:block}#radioWheel path{fill:#16191de6;stroke:#ffffff2b;stroke-width:1.5}#radioWheel g.on path{fill:#f0d722}#radioWheel g.hot path{fill:#3a4048}#radioWheel g.on.hot path{fill:#ffe94a}
+#radioWheel text{fill:#fff;font:700 15.5px var(--hudfont,"Helvetica Neue",Arial,sans-serif);text-anchor:middle;pointer-events:none}#radioWheel g.on text{fill:#16191d}#radioWheel circle{fill:#0d0f12f2;stroke:#ffffff2b;stroke-width:1.5}#radioWheel .c1{font-size:17px}#radioWheel .c2{font-size:13px;font-weight:500;fill:#c9ced4}
+#radioWheel .tabs{display:flex;gap:5px}#radioWheel .tabs button{padding:0 12px;background:#16191dee;color:#fff}#radioWheel .tabs button.on{background:#f0d722;color:#16191d}
+@media (orientation:landscape) and (max-height:600px){#radioWheel{flex-direction:row;--w:min(56vw,88vh)}#radioWheel .tabs{flex-direction:column}}`;
+const cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s), esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+/** What is in the wheel now: { label, go, on } per slice. */
+function slices() {
+  if (tab < MY) return LIST.map((s, i) => ({ s, i })).filter(q => q.s.group === tab).map(({ s, i }) => ({ name: s.name, info: s.info, label: s.label, on: on === i, go: () => tune(i) }));
+  const from = Math.max(0, Math.min(track - 4, mine.length - 9)), part = mine.slice(from, from + 9);
+  return [...part.map((q, k) => ({ name: title(from + k), info: 'My music', label: cut(title(from + k), 11), on: on === MINE && track === from + k, go: () => { track = from + k; tune(MINE); } })), { name: 'Add music', info: 'from your own device', label: '＋ Add|music', go: () => ui.querySelector('input').click() }];
+}
+function build() {
+  const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
+  ui = document.createElement('div'); ui.id = 'carRadio'; ui.innerHTML = '<button class="s" aria-label="Station before">‹</button><button class="n" aria-label="Choose a station"></button><button class="s" aria-label="Next station">›</button><input type="file" accept="audio/*,.mp3,.m4a,.wav,.flac" multiple hidden>';
+  const [a, n, b] = ui.querySelectorAll('button'), inp = ui.querySelector('input'); a.onclick = () => step(-1); b.onclick = () => step(1); n.onclick = () => open(!isOpen()); inp.onchange = () => { add([...inp.files]); inp.value = ''; };
+  wheel = document.createElement('div'); wheel.id = 'radioWheel'; wheel.innerHTML = `<svg viewBox="-200 -200 400 400" role="listbox" aria-label="Radio stations"></svg><div class="tabs">${[...GROUPS.map(g => g[0]), 'Mine'].map(t => `<button>${t}</button>`).join('')}<button class="x" aria-label="Close">✕</button></div>`;
+  wheel.querySelector('.x').onclick = () => open(false); wheel.querySelectorAll('.tabs button:not(.x)').forEach((t, i) => { t.onclick = () => { tab = i; later(0); paint(-1); }; });
+  const svg = wheel.querySelector('svg'); let held = false, hot = -1;
+  const at = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 400 - 200, y = (e.clientY - r.top) / r.height * 400 - 200, d = Math.hypot(x, y), N = slices().length; return d < 70 ? -2 : d > 235 ? -1 : Math.floor(((Math.atan2(x, -y) / (2 * Math.PI) + 1 + 0.5 / N) % 1) * N); };
+  svg.addEventListener('pointerdown', e => { e.preventDefault(); held = true; try { svg.setPointerCapture(e.pointerId); } catch { /* a pointer that is already gone */ } later(0); paint(hot = at(e)); });
+  svg.addEventListener('pointermove', e => { const h = at(e); if (h !== hot && (held || e.pointerType === 'mouse')) paint(hot = h); });
+  svg.addEventListener('pointerup', e => { if (!held) return; held = false; const h = at(e); hot = -1; if (h === -2) { tune(on < 0 ? was : -1); later(1400); } else if (h >= 0) { slices()[h]?.go(); later(1400); } paint(-1); });
+  svg.addEventListener('pointercancel', () => { held = false; paint(hot = -1); });
+  for (const d of [ui, wheel]) for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) d.addEventListener(ev, e => e.stopPropagation(), { passive: ev !== 'pointerdown' });
+  document.addEventListener('pointerdown', e => { if (isOpen() && e.clientX > innerWidth / 2 && !wheel.contains(e.target) && !ui.contains(e.target) && !e.target.closest?.('button')) open(false); }, { passive: true });
+  document.body.append(ui, wheel);
+}
+const isOpen = () => wheel?.style.display === 'flex';
+function later(ms) { clearTimeout(away); if (ms) away = setTimeout(() => open(false), ms); }
+function open(yes = true) { if (!ui) draw(); later(0); if (yes && !driving) return; if (yes) { tab = on === MINE ? MY : LIST[on < 0 ? was : on]?.group ?? 0; if (document.pointerLockElement) document.exitPointerLock?.(); } wheel.style.display = yes ? 'flex' : 'none'; ui.style.visibility = yes ? 'hidden' : ''; if (yes) paint(-1); }
+function paint(hot) {
+  if (!isOpen()) return; const S = slices(), N = S.length, R = 197, r = 72, p = (a, d) => `${(Math.sin(a) * d).toFixed(1)} ${(-Math.cos(a) * d).toFixed(1)}`, h = S[hot];
+  const say = h ? [h.name, h.info] : hot === -2 ? [on < 0 ? 'Turn on' : 'Turn off', ''] : on < 0 ? ['Radio off', 'tap to turn on'] : [nameOf(on), state || (on === MINE ? 'My music' : LIST[on].info)];
+  wheel.querySelector('svg').innerHTML = S.map((q, i) => {
+    const a = (i - 0.5) / N * 2 * Math.PI, b = (i + 0.5) / N * 2 * Math.PI, m = i / N * 2 * Math.PI, big = N === 1 ? 1 : 0, L = q.label.split('|'), x = Math.sin(m) * 139, y = -Math.cos(m) * 139;
+    const d = big ? `M0 ${-R}A${R} ${R} 0 1 1 -0.1 ${-R}Z` : `M${p(a, r)}L${p(a, R)}A${R} ${R} 0 ${b - a > Math.PI ? 1 : 0} 1 ${p(b, R)}L${p(b, r)}A${r} ${r} 0 ${b - a > Math.PI ? 1 : 0} 0 ${p(a, r)}Z`;
+    return `<g class="${q.on ? 'on ' : ''}${i === hot ? 'hot' : ''}" role="option" aria-label="${esc(q.name)}"><path d="${d}"/>${L.map((t, k) => `<text x="${x.toFixed(1)}" y="${(y + 5 + (k - (L.length - 1) / 2) * 18).toFixed(1)}">${esc(t)}</text>`).join('')}</g>`;
+  }).join('') + `<circle r="66"/><text class="c1" y="0" ${say[0].length > 12 ? 'textLength="116" lengthAdjust="spacingAndGlyphs"' : ''}>${esc(cut(say[0], 18))}</text><text class="c2" y="20">${esc(cut(say[1], 18))}</text>`;
+  wheel.querySelectorAll('.tabs button').forEach((t, i) => t.classList.toggle('on', i === tab));
+}
+function draw() { if (!ui) build(); ui.style.display = driving ? 'flex' : 'none'; if (!driving && isOpen()) open(false); ui.querySelector('.n').textContent = `📻 ${state && on >= 0 ? `${state} · ` : ''}${nameOf(on)}`; paint(-1); }
+
+addEventListener('keydown', e => { if (!driving || e.repeat || e.metaKey || e.ctrlKey || /^(input|textarea)$/i.test(e.target?.tagName)) return; if (e.code === 'KeyR') open(!isOpen()); else if (e.key === 'Escape' && isOpen()) open(false); });
+Tick.every('car-radio', 300, () => { const W = globalThis.BerlinWalk3D, p = globalThis.__berlinMetroGame?.player, now = !!p?.__walk3d && !!W?.drive?.()?.kind; if (now === driving) return; driving = now; if (now) tune(saved()); else { stop(); draw(); } });
+document.addEventListener('visibilitychange', () => { if (!driving || on < 0) return; if (document.hidden) { hush(); if (on === MINE) air?.pause(); else stop(); } else if (on === MINE) air?.play()?.catch?.(() => {}); else tune(on); });
 loadMine();
-globalThis.BerlinRadio = { live: LIVE.map(q => q[0]), status: () => ({ on, name: nameOf(on), driving, mine: mine.length }), tune };
+globalThis.BerlinRadio = { stations: LIST.map(s => s.name), status: () => ({ on, name: nameOf(on), state, driving, mine: mine.length }), tune, open };

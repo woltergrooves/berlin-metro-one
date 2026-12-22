@@ -95,6 +95,7 @@ Geoportal Berlin, 3D-Gebäudemodelle LoD2 (as of March 2026) and TrueDOP 2026 (r
 | Weather of this moment | Deutscher Wetterdienst, through Bright Sky (brightsky.dev) | DWD open data |
 | Official bathing places (`src/data/swim.js`) | Geoportal Berlin, Badestellen | dl-de/zero-2-0 |
 | Live radio in the car: the public streams of the stations themselves (list in `src/systems/CarRadio.js`); nothing is stored or passed on | the broadcasters | – |
+| Delay FM (`public/assets/radio/delay.mp3`): own texts and music, computer-made voices, no real persons | [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache 2.0 |
 
 The tiles are a database derived from OpenStreetMap and are therefore available under the ODbL as well (branch `city-tiles`).
 
