@@ -14,10 +14,14 @@ const v4 = () => ({ x: 0, y: 0, z: 0, w: 0 }), V = { slMin: v4(), slMax: v4(), s
 for (const n of ['standard', 'physical']) for (const [k, value] of Object.entries(V)) THREE.ShaderLib[n].uniforms[k] = { value };
 const C = THREE.ShaderChunk, put = (name, find, by) => { if (!C[name].includes(find)) throw new Error('StationLight: chunk ' + name); C[name] = C[name].replace(find, by); };
 C.envmap_physical_pars_fragment = `
+#ifndef STANDARD
+vec3 slBox( vec3 r ) { return r; }   // the plain (Lambert) materials share this chunk but know nothing about stations: trees, skyline
+#else
 uniform vec4 slMin, slMax, slPos, slRow, slCol; float slShade = 1.0;
 vec3 slWorld() { return cameraPosition + ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz; }
 // Where the reflection meets the walls of the station, seen from the point the picture was taken.
 vec3 slBox( vec3 r ) { if ( slMax.w < 0.5 ) return r; vec3 p = slWorld(), a = ( slMin.xyz - p ) / r, b = ( slMax.xyz - p ) / r, f = max( a, b ); float t = min( min( f.x, f.y ), f.z ); return t > 0.0 ? normalize( p + r * t - slPos.xyz ) : r; }
+#endif
 ` + C.envmap_physical_pars_fragment;
 put('envmap_physical_pars_fragment', 'reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix );', 'reflectVec = slBox( transformDirectionByInverseViewMatrix( reflectVec, viewMatrix ) );');
 C.lights_fragment_begin += `
