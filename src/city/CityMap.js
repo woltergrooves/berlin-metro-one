@@ -69,8 +69,8 @@ export class CityMap {
   ground(g, box, s) {
     const m = this.m; if (!m) return; const draw = (n, x, z, w, h) => { const i = this.pic(n); if (i) g.drawImage(i, x, z, w, h); return !!i; }, over = 0.6 / s;
     const photo = this.on && on('photo'), whole = photo ? 'air0' : 'map0'; if (s < 0.2 || this.on) draw(whole, m.o[0], m.o[1], m.w * 16, m.h * 16);
-    const layer = (k, T, set) => { for (let i = Math.floor(box[0] / T); i <= Math.floor(box[2] / T); i++) for (let j = Math.floor(box[1] / T); j <= Math.floor(box[3] / T); j++) if (set.has(`${i}_${j}`)) draw(`m/${k}${i}_${j}`, i * T, j * T, T + over, T + over); };
-    if (photo) { if (s >= 0.075) layer('d', 4000, m.b); return; } if (s >= 0.1 && s < 1.6) layer('b', 4000, m.b); if (s >= 0.62) layer('a', 1000, m.a);
+    const layer = (k, T, set, at = `m/${k}`) => { for (let i = Math.floor(box[0] / T); i <= Math.floor(box[2] / T); i++) for (let j = Math.floor(box[1] / T); j <= Math.floor(box[3] / T); j++) if (set.has(`${i}_${j}`)) draw(`${at}${i}_${j}`, i * T, j * T, T + over, T + over); };
+    if (photo) { if (s >= 0.075) layer('d', 4000, m.b, 'air/'); return; } if (s >= 0.1 && s < 1.6) layer('b', 4000, m.b); if (s >= 0.62) layer('a', 1000, m.a);
   }
   line(g, p, w, c, dash) { g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.lineJoin = g.lineCap = 'round'; g.lineWidth = w; g.strokeStyle = c; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); }
   /** Sign of a station at (0, 0): blue U, green S, or both. */

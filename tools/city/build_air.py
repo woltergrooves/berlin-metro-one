@@ -1,6 +1,6 @@
 """Berlin from the air: the ground you see when you fly, and the layer "Aerial photo" on the map.
 Source: Digitale farbige TrueOrthophotos 2024 (Geoportal Berlin, dl-de/zero-2-0), WMS truedop_2024. Polite: one request at a time, cached.
-  build_air.py <cache folder>   →  public/assets/city/m/d<i>_<j>.webp (4 km, 3.1 m per pixel) and air0.webp (all of Berlin, 24 m per pixel)
+  build_air.py <cache folder>   →  public/assets/city/air/<i>_<j>.webp (4 km, 3.1 m per pixel) and air0.webp (all of Berlin, 24 m per pixel)
 Outside Berlin the photo is empty: there air0 keeps the colours of the drawn map."""
 import io, json, os, sys, time, urllib.request
 import numpy as np
@@ -31,5 +31,5 @@ for q, k in enumerate(m['b']):
     i, j = map(int, k.split('_')); px, py = round((i * T - m['o'][0]) * s), round((j * T - m['o'][1]) * s); n = round(T * s); small = cv2.resize(b, (n, n), interpolation=cv2.INTER_AREA).astype(np.float32); hole = cv2.resize(empty.astype(np.float32), (n, n), interpolation=cv2.INTER_AREA)[..., None]
     y0, y1, x0, x1 = max(0, py), min(H0, py + n), max(0, px), min(W0, px + n); c = (slice(y0 - py, y1 - py), slice(x0 - px, x1 - px)); big[y0:y1, x0:x1] = small[c] * (1 - hole[c]) + big[y0:y1, x0:x1] * hole[c]
     if empty.any(): f = cv2.resize(big[max(0, py):py + n, max(0, px):px + n], (N, N), interpolation=cv2.INTER_CUBIC); b = np.where(empty[..., None], np.clip(f, 0, 255).astype(np.uint8), b)
-    Image.fromarray(b).save(f'{out}/m/d{k}.webp', quality=58, method=6); print(q, k, os.path.getsize(f'{out}/m/d{k}.webp') >> 10, flush=True)
+    Image.fromarray(b).save(f'{out}/air/{k}.webp', quality=58, method=6); print(q, k, os.path.getsize(f'{out}/air/{k}.webp') >> 10, flush=True)
 Image.fromarray(np.clip(big, 0, 255).astype(np.uint8)).save(f'{out}/air0.webp', quality=74, method=6)

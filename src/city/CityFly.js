@@ -1,7 +1,7 @@
 // Berlin Life — CityFly: god mode, fly freely over the whole city (GOD menu → "Fly over the city", or key F).
 // Stick = fly where you look, faster the higher you are. The yellow button lands you on the ground below. While you fly, the map picture of the
 // whole of Berlin lies under the houses, so that there is ground everywhere, also where no tiles are loaded: the city's own aerial photo of 2024
-// (public/assets/city/air0.webp, m/d<i>_<j>.webp, tools/city/build_air.py). glide(): the flight by itself, to a point on the map.
+// (public/assets/city/air0.webp, air/<i>_<j>.webp, tools/city/build_air.py). glide(): the flight by itself, to a point on the map.
 import * as THREE from 'three';
 import { H, heightUniforms } from './CityHeights.js';
 const base = new URL('/assets/city/', location.href).href, MAX = 1500;
@@ -37,7 +37,7 @@ export class CityFly {
   }
   update(x, z) {
     const st = this.city.stream, want = this.h > 90 ? Math.min(4300, 2600 + this.h * 4) : this.far0; if (Math.abs(want - st.far) > 250) st.far = want;
-    if (this.index) { const T = 4000, need = new Set(); for (let i = Math.floor((x - 2600) / T); i <= Math.floor((x + 2600) / T); i++) for (let j = Math.floor((z - 2600) / T); j <= Math.floor((z + 2600) / T); j++) { const k = `${i}_${j}`; if (!this.index.b.has(k)) continue; need.add(k); if (!this.tiles.has(k)) this.plane(k, `m/d${k}`, i * T, j * T, T, T, -0.7, -15); } for (const [k, t] of this.tiles) if (k !== 'all' && !need.has(k)) { t.removeFromParent(); t.material.uniforms.map.value?.dispose(); t.material.dispose(); t.geometry.dispose(); this.tiles.delete(k); } }
+    if (this.index) { const T = 4000, need = new Set(); for (let i = Math.floor((x - 2600) / T); i <= Math.floor((x + 2600) / T); i++) for (let j = Math.floor((z - 2600) / T); j <= Math.floor((z + 2600) / T); j++) { const k = `${i}_${j}`; if (!this.index.b.has(k)) continue; need.add(k); if (!this.tiles.has(k)) this.plane(k, `air/${k}`, i * T, j * T, T, T, -0.7, -15); } for (const [k, t] of this.tiles) if (k !== 'all' && !need.has(k)) { t.removeFromParent(); t.material.uniforms.map.value?.dispose(); t.material.dispose(); t.geometry.dispose(); this.tiles.delete(k); } }
     const g = globalThis.__berlinMetroGame, fog = g?.scene?.fog, d = globalThis.BerlinRender?.daylight ?? 1; for (const t of this.tiles.values()) { const u = t.material.uniforms; u.day.value = Math.min(1, d * 1.5); if (fog) { u.fogC.value.copy(fog.color); u.fogR.value.set(fog.near, fog.far); } }
   }
 }

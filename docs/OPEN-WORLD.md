@@ -143,7 +143,7 @@ Ideas only: no code, text, voice or model was taken over. Also read: `mrdoob/slo
 
 - **Bike** — `CityDrive.js` kind `bike`: every bike that stands in the street. Over the handlebar (`bar2`) or from behind (double tap, V); bell = yellow button or B, people in front step aside; space = hop; rolls on without pedalling. €0.50 + €0.10 a minute.
 - **Riders** — `CityRiders.js`: 3 (phone, iPad) or 6 people on bikes in the traffic, near the kerb. `Figure.update({ crank, seat })` in `People.js` puts the feet on the pedals.
-- **Ground from the air** — `tools/city/build_air.py`: TrueDOP 2024 → `air0.webp` (24 m a pixel) and `m/d<i>_<j>.webp` (3.1 m). Used by `CityFly.js` and by the map filter "Aerial photo" (off by default, `berlin-map-photo`).
+- **Ground from the air** — `tools/city/build_air.py`: TrueDOP 2024 → `air0.webp` (24 m a pixel) and `air/<i>_<j>.webp` (3.1 m; in this branch, not in `city-tiles`). Used by `CityFly.js` and by the map filter "Aerial photo" (off by default, `berlin-map-photo`).
 - **Flight by itself** — `CityFly.glide`: map → "Fly there"; the very first time you come outside it starts above the roofs (`berlin-first-look`). The stick takes over, the yellow button skips.
 - **Rooms and curtains** behind the windows upstairs (`flat_`), tags on the walls, mended asphalt with tar, cracks and iron covers, gum on the slabs (`worn`, `gum`): `CityMaterials.js`, not on the low setting.
 - **Place names** — `PlaceTitle.js`, lines in `data/placeLines.js`. **Voices** — `Passing.js`, lines in `data/passing.js`.
