@@ -7,7 +7,21 @@
   "headers": [
     {
       "source": "/assets/(.*)\\.gz",
-      "headers": [{ "key": "Content-Type", "value": "application/gzip" }]
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/gzip"
+        }
+      ]
+    },
+    {
+      "source": "/assets/city/(t|f)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=2592000"
+        }
+      ]
     }
   ]
 }

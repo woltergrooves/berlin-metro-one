@@ -81,10 +81,10 @@ export function crownMaterial() {
 // ── Sky ──────────────────────────────────────────────────────────────────────────────────────────────────
 export class SkyDome {
   constructor() {
-    this.u = { zen: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, day: { value: 1 }, t: { value: 0 }, clouds: { value: photo('clouds', false) } };
+    this.u = { zen: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, day: { value: 1 }, t: { value: 0 }, clouds: { value: photo('clouds', false) }, city: { value: 0 }, dayT: { value: null }, duskT: { value: null } };
     const m = new THREE.ShaderMaterial({ name: 'SkyDome', uniforms: this.u, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, toneMapped: false,
       vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: `varying vec3 d; uniform vec3 zen, hor, sun, sunCol; uniform float day, t; uniform sampler2D clouds;
+      fragmentShader: `varying vec3 d; uniform vec3 zen, hor, sun, sunCol; uniform float day, t, city; uniform sampler2D clouds, dayT, duskT;
         float h2(vec2 p){ return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.5); }
         void main(){ vec3 v = normalize(d); float y = max(v.y, 0.);
           vec3 c = mix(hor, zen, pow(smoothstep(0., .75, y), .62)); float s = max(dot(v, sun), 0.);
@@ -94,10 +94,14 @@ export class SkyDome {
           float cov = clamp(b.g * 1.15 - .12, 0., 1.) * smoothstep(.015, .2, y), thin = a.r * .45 * smoothstep(.03, .3, y);
           vec3 lit = mix(hor * 1.02 + sunCol * .1, vec3(1.) * (.12 + .88 * day), .62), dark = mix(zen, hor, .55) * .86;
           c = mix(c, lit, thin); c = mix(c, mix(dark, lit, clamp(b.b * 1.25 + .1 - cov * .35, 0., 1.)), cov * .82);
+          if (city > .5) {   // open city: photographed sky, turned so that its sun stands where the lamp stands
+            float az = (atan(v.z, v.x) - atan(sun.z, sun.x)) / 6.2832, e = 1. - asin(clamp(y, 0., 1.)) / 1.5708, dz = smoothstep(0., .02, y); vec2 dx = vec2(1. / 2048., 0.), dy = vec2(0., 1. / 512.);
+            vec3 A = textureGrad(dayT, vec2(az + .595, 1. - e), dx, dy).rgb, B = textureGrad(duskT, vec2(az + .608, 1. - e), dx, dy).rgb; float dk = smoothstep(.62, .22, day), li = smoothstep(.0, .3, day); vec3 P = mix(A, B * vec3(1.05, .95, .95), dk) * li; c = mix(c, P, li * .96); c = mix(hor, c, mix(1., smoothstep(-.005, .11, y), .85)); cov = max(cov * (1. - li), 0.); }
           if (day < .35 && y > .02) { vec2 g = floor(vec2(atan(v.z, v.x) * 420., v.y * 420.)); float r = h2(g); c += vec3(.8,.85,1.) * step(.9988, r) * (1. - cov) * (1. - day / .35) * smoothstep(.02, .3, y) * (.25 + .6 * h2(g + 3.)); }
           gl_FragColor = vec4(c, 1.);
           #include <colorspace_fragment>
         }` });
+    this.photos = () => { if (this.u.dayT.value) return; for (const n of ['day', 'dusk']) { const q = new THREE.TextureLoader().load(new URL(`/assets/city/tex/sky_${n}.webp`, location.href).href, () => { this.fresh = true; }); q.colorSpace = THREE.SRGBColorSpace; q.wrapS = THREE.RepeatWrapping; q.anisotropy = 2; this.u[n + 'T'].value = q; } };
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 18), m); this.mesh.name = 'SkyDome'; this.mesh.renderOrder = -100; this.mesh.frustumCulled = false; this.mesh.visible = false; this.mesh.userData.outdoor = true;
   }
 }

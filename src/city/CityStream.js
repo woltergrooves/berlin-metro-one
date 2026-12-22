@@ -1,0 +1,112 @@
+// Berlin Life — CityStream (Dec 2026): keeps the part of Berlin around you in memory.
+//
+//   · tiles of 500 m (public/assets/city/t, made with tools/city) come in through two workers (CityWorker.js) and leave again;
+//   · near: everything · middle: houses, streets, trees as pictures · far: the skyline per km² (public/assets/city/f);
+//   · answers questions about the ground: what do I stand on, is there a wall, where is a free spot.
+// City metres: x = east − 392000, z = 5820000 − north (UTM 33N). The group moves with the player's own zero point (City.js).
+import * as THREE from 'three';
+import { SKIP } from './CityLandmarks.js';
+import { U, setArrays, walls, rails, groundMat, treesMat, farMat } from './CityMaterials.js';
+
+export const T = 500, CELL = 8, NAV = { yard: 0, road: 1, walk: 2, house: 3, water: 4, green: 5, path: 6 };
+const base = new URL('/assets/city/', location.href).href, key = (i, j) => i * 4096 + j, geoOf = (r, scaleless) => {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(r.p, r.p instanceof Float32Array && !r.q ? 3 : 4)); if (r.q) g.setAttribute('normal', new THREE.BufferAttribute(r.q, 4, true)); if (r.u) g.setAttribute('aU', new THREE.BufferAttribute(r.u, 2)); if (r.k && r.q) g.setAttribute('aK', new THREE.BufferAttribute(r.k, 4)); if (r.t) g.setAttribute('aT', new THREE.BufferAttribute(r.t, 4, true)); g.setIndex(new THREE.BufferAttribute(r.i, 1)); void scaleless; return g; };
+function free() { this.array = null; }   // vertex data lives on the GPU only
+const _v = new THREE.Vector3();
+export class CityStream {
+  constructor(group, { near = 430, keep = 640, far = 2600, low = false } = {}) {
+    Object.assign(this, { group, near, keep, far, low }); this.tiles = new Map(); this.kms = new Map(); this.missing = new Set(); this.jobs = new Map(); this.seq = 0; this.queue = []; this.stats = { tiles: 0, loads: 0, errors: 0, ms: 0, far: 0 }; this.listeners = [];
+    const n = Math.min(2, (navigator.hardwareConcurrency || 2)); this.workers = Array.from({ length: n }, () => { const w = new Worker(new URL('./CityWorker.js', import.meta.url), { type: 'module' }); w.busy = 0; w.onmessage = e => this.receive(w, e.data); w.onerror = e => { console.error('[City] worker', e.message); this.stats.errors++; }; return w; });
+    this.ready = new Promise(ok => { this._ok = ok; }); this.shared = []; this.index = null;
+    fetch(base + 'index.json').then(r => (r.ok ? r.json() : null)).then(j => { if (j) this.index = { t: new Set(j.t), f: new Set(j.f) }; }).catch(() => {});
+    this.textures();
+  }
+  textures() {
+    const size = this.low ? 512 : 1024, w = this.workers[0]; const main = () => import('./CityTextures.js').then(m => m.buildArrays(base + 'tex/', size)).then(a => { setArrays(a); this._ok(true); }).catch(e => { console.error('[City] textures', e); this.stats.errors++; });
+    if (typeof OffscreenCanvas === 'undefined') return main(); this.onTextures = a => (a ? (setArrays(a), this._ok(true)) : main()); w.postMessage({ textures: base + 'tex/', size });
+  }
+  on(f) { this.listeners.push(f); }
+  // ── Which tiles ──
+  update(x, z, view) {
+    this.x = x; this.z = z; const R = this.near, i0 = Math.floor((x - R) / T), i1 = Math.floor((x + R) / T), j0 = Math.floor((z - R) / T), j1 = Math.floor((z + R) / T), want = [];
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const d = this.dist(i, j, x, z); if (d < R) want.push([d, i, j]); }
+    want.sort((a, b) => a[0] - b[0]); for (const [d, i, j] of want) { const k = key(i, j); if (this.tiles.has(k) || this.missing.has(k)) continue; if (this.index && !this.index.t.has(`${i}_${j}`)) { this.missing.add(k); continue; } this.load(i, j, d); }
+    for (const [k, t] of this.tiles) { const d = this.dist(t.i, t.j, x, z); t.d = d; if (d > this.keep) { this.drop(k, t); continue; } if (t.chunks) for (const c of t.chunks) { const dc = Math.max(Math.abs(x - c.x) - 125, Math.abs(z - c.z) - 125, 0); if (c.detail) c.detail.visible = dc < 130; if (c.rail) c.rail.visible = dc < 110; if (c.fence) c.fence.visible = dc < 260; } }
+    // skyline
+    const F = this.far, a0 = Math.floor((x - F) / 1000), a1 = Math.floor((x + F) / 1000), b0 = Math.floor((z - F) / 1000), b1 = Math.floor((z + F) / 1000);
+    for (let i = a0; i <= a1; i++) for (let j = b0; j <= b1; j++) { const k = key(i, j), d = Math.hypot(Math.max(i * 1000 - x, 0, x - i * 1000 - 1000), Math.max(j * 1000 - z, 0, z - j * 1000 - 1000)); if (d < F && !this.kms.has(k)) { if (this.index && !this.index.f.has(`k${i}_${j}`)) { this.kms.set(k, { i, j, m: [] }); continue; } const o = { i, j, m: null }; this.kms.set(k, o); this.post({ far: 1, url: `${base}f/k${i}_${j}.bct` }, r => this.addFar(o, r), 900 + d); } }
+    for (const [k, o] of this.kms) { if (!o.m) continue; if (Math.abs(o.i * 1000 + 500 - x) > F + 900 || Math.abs(o.j * 1000 + 500 - z) > F + 900) { for (const m of o.m) if (m) { m.removeFromParent(); m.geometry.dispose(); } this.kms.delete(k); if (o.m.length) this.stats.far--; continue; } o.m.forEach((m, q) => { if (m) { const t = this.tiles.get(key(o.i * 2 + (q & 1), o.j * 2 + (q >> 1))); m.visible = !(t && t.done); } }); }
+    if (!this.tall && this.tiles.size) { this.tall = true; this.post({ far: 2, url: base + 'f/tall_0.bct', skip: SKIP }, r => { const g = r[0] && geoOf(r[0]); if (!g) return; this.tallMesh = new THREE.Mesh(g, farMat()); this.tallMesh.scale.setScalar(0.25); this.tallMesh.name = 'City_Tall'; this.tallMesh.frustumCulled = false; this.tallMesh.matrixAutoUpdate = true; this.group.add(this.tallMesh); this.shared.push(g); }, 1e6); }
+    this.finish(); void view;
+  }
+  dist(i, j, x, z) { return Math.max(i * T - x, x - i * T - T, j * T - z, z - j * T - T, 0); }
+  load(i, j, d) { const t = { i, j, cx: (i + 0.5) * T, cz: (j + 0.5) * T, d, chunks: null, done: false }; this.tiles.set(key(i, j), t); this.stats.tiles = this.tiles.size; this.post({ url: `${base}t/${i}_${j}`, detail: !this.low, bitmap: true, skip: SKIP }, r => this.addTile(t, r), d); }
+  // ── Workers: nearest job first ──
+  post(msg, done, prio) { msg.id = ++this.seq; this.jobs.set(msg.id, { msg, done, prio, sent: false }); this.pump(); }
+  pump() { for (const w of this.workers) while (w.busy < 1) { let best = null; for (const j of this.jobs.values()) if (!j.sent && (!best || j.prio < best.prio)) best = j; if (!best) return; best.sent = true; w.busy++; w.postMessage(best.msg); } }
+  receive(w, r) {
+    if ('textures' in r) { this.onTextures?.(r.textures); return; } w.busy--; const j = this.jobs.get(r.id); this.jobs.delete(r.id); this.pump(); if (!j) return;
+    if (r.error) { this.stats.errors++; if (!/ 404/.test(r.error)) console.warn('[City]', j.msg.url, r.error); j.done(null); return; } j.done(r.far || r);
+  }
+  addFar(o, r) {
+    o.m = (r || []).map(q => { if (!q) return null; const m = new THREE.Mesh(geoOf(q), farMat()); m.name = 'City_Far'; m.scale.setScalar(0.25); m.position.set(o.i * 1000 + 500, 0, o.j * 1000 + 500); m.updateMatrix(); m.matrixAutoUpdate = false; this.group.add(m); for (const a of Object.values(m.geometry.attributes)) a.onUpload(free); return m; }); this.stats.far++;
+  }
+  addTile(t, r) {
+    const k = key(t.i, t.j); if (this.tiles.get(k) !== t) return; if (!r) { this.tiles.delete(k); this.missing.add(k); return; }
+    this.stats.loads++; this.stats.ms = r.ms?.[1]; Object.assign(t, { nav: r.nav, meta: r.meta, objects: r.objects, trees: r.trees, cars: r.cars, graph: r.graph, doors: r.doors, rails: r.rails, segs: r.segs }); t.chunks = []; this.queue.push([t, r, 0]);
+  }
+  /** One piece per frame goes to the graphics card. */
+  finish(max = 1) {
+    while (max-- > 0 && this.queue.length) {
+      const q = this.queue[0], [t, r, n] = q; if (this.tiles.get(key(t.i, t.j)) !== t) { r.cover?.close?.(); this.queue.shift(); continue; }
+      if (n === 0) {
+        const ao = new THREE.DataTexture(r.ao, T, T, THREE.RGFormat); ao.magFilter = ao.minFilter = THREE.LinearFilter; ao.needsUpdate = true; ao.onUpdate = () => { ao.image.data = null; ao.onUpdate = null; }; let cov;
+        if (r.cover) { cov = new THREE.Texture(r.cover); cov.flipY = false; cov.generateMipmaps = true; cov.minFilter = THREE.LinearMipmapLinearFilter; cov.anisotropy = 4; cov.needsUpdate = true; cov.onUpdate = () => { r.cover.close?.(); cov.onUpdate = null; }; } else { cov = new THREE.TextureLoader().load(`${base}t/${t.i}_${t.j}.webp`); cov.flipY = false; }
+        t.ao = ao; t.cov = cov; t.matG = groundMat(cov, ao, false); t.matS = groundMat(cov, ao, true); t.root = new THREE.Group(); t.root.name = `City_${t.i}_${t.j}`; t.root.position.set(t.cx, 0, t.cz); this.group.add(t.root);
+        const g = new THREE.PlaneGeometry(T, T, 1, 1).rotateX(-Math.PI / 2); this.mesh(t, g, t.matG, 'City_Ground', 500); this.trees(t, r.trees); t.grid = null;
+      } else {
+        const c = r.chunks[n - 1], o = { x: t.cx + ((n - 1) & 1 ? 125 : -125), z: t.cz + ((n - 1) >> 1 ? 125 : -125) };
+        for (const [name, mat] of [['walls', walls()], ['detail', walls()], ['rail', rails()], ['fence', rails()]]) if (c[name]) { const m = this.mesh(t, geoOf(c[name]), mat, 'City_' + name, 0, 1 / 40, c[name].box); m.castShadow = name !== 'fence'; m.receiveShadow = true; o[name] = m; if (name === 'detail' || name === 'rail') m.visible = false; }
+        if (c.street) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c.street.p, 3)); g.setAttribute('aS', new THREE.BufferAttribute(c.street.k, 1)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(c.street.n * 4).fill(127), 4, true)); g.setIndex(new THREE.BufferAttribute(c.street.i, 1)); g.computeBoundingSphere(); o.street = this.mesh(t, g, t.matS, 'City_Street', 501); }
+        t.chunks.push(o);
+      }
+      if (++q[2] > 4) { this.queue.shift(); t.done = true; for (const f of this.listeners) f('add', t); }
+    }
+  }
+  mesh(t, g, mat, name, order, scale = 1, box = null) {
+    if (box) { g.boundingSphere = new THREE.Sphere(new THREE.Vector3((box[0] + box[3]) / 2, (box[1] + box[4]) / 2, (box[2] + box[5]) / 2).divideScalar(scale), Math.hypot(box[3] - box[0], box[4] - box[1], box[5] - box[2]) / 2 / scale); for (const a of Object.values(g.attributes)) a.onUpload(free); g.index.onUpload(free); }
+    const m = new THREE.Mesh(g, mat); m.name = name; m.renderOrder = order; m.scale.setScalar(scale); m.updateMatrix(); m.matrixAutoUpdate = false; m.receiveShadow = true; t.root.add(m); return m;
+  }
+  trees(t, d) {
+    const n = d.g.length; if (!n) return; const g = new THREE.InstancedBufferGeometry(), a = new Float32Array(n * 4), s = new Uint8Array(d.g); for (let i = 0; i < n; i++) { a[i * 4] = d.v[i * 2]; a[i * 4 + 1] = d.v[i * 2 + 1]; a[i * 4 + 2] = d.h[i] / 5; a[i * 4 + 3] = Math.max(1.6, d.c[i] / 10); }
+    g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('iA', new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute('iS', new THREE.InstancedBufferAttribute(s, 1)); g.instanceCount = n; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 10, 0), 360);
+    t.treeA = a; this.mesh(t, g, treesMat(), 'City_Trees', 0).receiveShadow = false;
+  }
+  drop(k, t) {
+    this.tiles.delete(k); this.stats.tiles = this.tiles.size; for (const f of this.listeners) f('drop', t); if (!t.root) return; t.root.removeFromParent(); t.root.traverse(o => o.geometry?.dispose()); t.matG?.dispose(); t.matS?.dispose(); t.ao?.dispose(); t.cov?.dispose();
+  }
+  clear() { for (const [k, t] of this.tiles) this.drop(k, t); for (const o of this.kms.values()) for (const m of o.m || []) if (m) { m.removeFromParent(); m.geometry.dispose(); } this.kms.clear(); this.queue.length = 0; for (const j of this.jobs.values()) j.done = () => {}; this.stats.far = 0; }
+  // ── Questions about the ground ──
+  tileAt(x, z) { return this.tiles.get(key(Math.floor(x / T), Math.floor(z / T))); }
+  nav(x, z) { const t = this.tileAt(x, z); if (!t?.nav) return -1; return t.nav[Math.min(499, Math.floor(z - t.cz + 250)) * 500 + Math.min(499, Math.floor(x - t.cx + 250))]; }
+  gridOf(t) {
+    if (t.grid || !t.segs) return t.grid; const G = t.grid = new Map(), S = t.segs; for (let i = 0; i < S.length; i += 4) this.seg(G, [S[i] + t.cx, S[i + 1] + t.cz, S[i + 2] + t.cx, S[i + 3] + t.cz]); return G;
+  }
+  seg(G, s) { const x0 = Math.floor(Math.min(s[0], s[2]) / CELL), x1 = Math.floor(Math.max(s[0], s[2]) / CELL), z0 = Math.floor(Math.min(s[1], s[3]) / CELL), z1 = Math.floor(Math.max(s[1], s[3]) / CELL); for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const k = (x + 8192) * 16384 + z + 8192; let l = G.get(k); if (!l) G.set(k, l = []); l.push(s); } }
+  /** Extra obstacles (stairs, parked cars …) belong to the tile they stand in. */
+  block(x0, z0, x1, z1) { const t = this.tileAt(x0, z0); if (t && this.gridOf(t)) this.seg(t.grid, [x0, z0, x1, z1]); }
+  cells(x, z) { const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), out = []; for (const [, t] of this.tiles) { if (!t.segs || this.dist(t.i, t.j, x, z) > 60) continue; const G = this.gridOf(t); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = G.get((cx + i + 8192) * 16384 + cz + j + 8192); if (l) out.push(l); } } return out; }
+  crosses(ax, az, bx, bz, list = this.cells(ax, az)) {
+    const d = (px, pz, qx, qz, rx, rz) => (qx - px) * (rz - pz) - (qz - pz) * (rx - px); for (const l of list) for (const s of l) if (d(s[0], s[1], s[2], s[3], ax, az) * d(s[0], s[1], s[2], s[3], bx, bz) < 0 && d(ax, az, bx, bz, s[0], s[1]) * d(ax, az, bx, bz, s[2], s[3]) < 0) return true; return false;
+  }
+  resolve(x0, z0, x, z, R = 0.34) {
+    const L = this.cells(x, z); if (this.crosses(x0, z0, x, z, L)) return [x0, z0, true]; let hit = false;
+    for (let it = 0; it < 3; it++) { let moved = false; for (const l of L) for (const s of l) { const dx = s[2] - s[0], dz = s[3] - s[1], q = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9))), ex = x - s[0] - dx * q, ez = z - s[1] - dz * q, d = Math.hypot(ex, ez); if (d < R) { const k = (R - d + 1e-4) / (d || 1e-6); x += (d ? ex : -dz) * k; z += (d ? ez : dx) * k; moved = hit = true; } } if (!moved) break; }
+    const n = this.nav(x, z); if (n === NAV.house && this.nav(x0, z0) !== NAV.house || n === NAV.water && this.nav(x0, z0) !== NAV.water) { if (this.inHouse(x, z) || n === NAV.water) return [x0, z0, true]; } return [x, z, hit];
+  }
+  inHouse(x, z) { return this.nav(x, z) === NAV.house && this.nav(x + 1, z) === NAV.house && this.nav(x - 1, z) === NAV.house && this.nav(x, z + 1) === NAV.house && this.nav(x, z - 1) === NAV.house; }
+  free(x, z, r = 0.44) { const n = this.nav(x, z); if (n === NAV.house || n === NAV.water) return false; for (const l of this.cells(x, z)) for (const s of l) { const dx = s[2] - s[0], dz = s[3] - s[1], q = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9))); if (Math.hypot(x - s[0] - dx * q, z - s[1] - dz * q) < r) return false; } return true; }
+  freeNear(x, z, walk = true) { for (const want of walk ? [1, 0] : [0]) for (let d = 0; d < 60; d += d < 8 ? 1 : 2) for (let k = 0; k < (d ? 16 : 1); k++) { const a = k / 16 * Math.PI * 2, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, n = this.nav(px, pz); if ((!want || n === NAV.walk || n === NAV.path) && this.free(px, pz)) return [px, pz]; } return [x, z]; }
+  loaded(x, z, r = 120) { for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const i = Math.floor((x + a) / T), j = Math.floor((z + b) / T), t = this.tiles.get(key(i, j)); if (!t ? !this.missing.has(key(i, j)) : !t.done) return false; } return true; }
+}
+void _v;

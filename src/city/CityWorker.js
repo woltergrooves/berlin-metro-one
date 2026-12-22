@@ -1,0 +1,169 @@
+// Berlin Life — CityWorker (Dec 2026): turns one city tile (public/assets/city/t/<i>_<j>.bct, tools/city/build_tiles.py) into
+// ready-made vertex buffers, away from the main thread so that walking stays smooth.
+//   in  { id, url, detail }      out { id, meta, chunks: [4 × { walls, street, detail }], nav, ao, objects … }
+// Coordinates: x east, z south, y up, metres, relative to the middle of the tile. Façade UV: u in bays (3 m), v in storeys.
+import earcut from '../vendor/earcut.js';
+import { buildArrays } from './CityTextures.js';
+
+const BAY = 3, LEVEL = 3.4;
+async function gunzip(buf) {
+  const u = new Uint8Array(buf); if (u[0] !== 0x1f || u[1] !== 0x8b) return buf;   // some hosts unpack it for us
+  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+class Tile {
+  constructor(buf) { const dv = new DataView(buf), n = dv.getUint32(0, true); this.m = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))); this.b = new Uint8Array(buf, 4 + n); if (this.m.v === 2) { const a = this.get('nav'); for (let i = 500; i < a.length; i++) a[i] ^= a[i - 500]; } }   // v2: each ground row is stored as the difference with the row above
+  get(k) {
+    const s = this.m.s[k]; if (!s) return new Uint8Array(0); const [t, n, o, l] = s, b = this.b.subarray(o, o + l);
+    if (t === 'u1') return b; const h = l >> 1;
+    if (t === 'u2') { const a = new Uint16Array(h); for (let i = 0; i < h; i++) a[i] = b[i] | b[h + i] << 8; return a; }
+    const w = +t[1], a = new Float32Array(n * w); for (let c = 0; c < w; c++) { let v = 0; for (let i = 0, j = c * n; i < n; i++, j++) { v = (v + (b[j] | b[h + j] << 8)) << 16 >> 16; a[i * w + c] = v / 40; } } return a;
+  }
+}
+// ── Growing vertex buffers ──
+// building vertex: pos i16×4 (2.5 cm) · normal i8×4 · uv i16×2 (1/256) · kind u8×4 (layer, seed, flags, height shade) · tint u8×4
+class Buf {
+  constructor(n = 4096) { this.n = 0; this.cap = n; this.p = new Int16Array(n * 4); this.q = new Int8Array(n * 4); this.u = new Int16Array(n * 2); this.k = new Uint8Array(n * 4); this.t = new Uint8Array(n * 4); this.i = []; }
+  grow() { const g = (A, w) => { const a = new A.constructor(this.cap * 2 * w); a.set(A); return a; }; this.p = g(this.p, 4); this.q = g(this.q, 4); this.u = g(this.u, 2); this.k = g(this.k, 4); this.t = g(this.t, 4); this.cap *= 2; }
+  v(x, y, z, nx, ny, nz, u, w, a, b, c, d, r, g, bl) {
+    if (this.n >= this.cap) this.grow(); const i = this.n++, j = i * 4; this.p[j] = Math.round(x * 40); this.p[j + 1] = Math.round(y * 40); this.p[j + 2] = Math.round(z * 40); this.q[j] = nx * 127; this.q[j + 1] = ny * 127; this.q[j + 2] = nz * 127;
+    this.u[i * 2] = Math.max(-32768, Math.min(32767, u * 256)); this.u[i * 2 + 1] = Math.max(-32768, Math.min(32767, w * 256)); this.k[j] = a; this.k[j + 1] = b; this.k[j + 2] = c; this.k[j + 3] = d; this.t[j] = r; this.t[j + 1] = g; this.t[j + 2] = bl; this.t[j + 3] = 255; return i;
+  }
+  done(out) { if (!this.n) return null; const n = this.n, r = { n, p: this.p.slice(0, n * 4), q: this.q.slice(0, n * 4), u: this.u.slice(0, n * 2), k: this.k.slice(0, n * 4), t: this.t.slice(0, n * 4), i: n > 65535 ? new Uint32Array(this.i) : new Uint16Array(this.i) }; let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) { const v = r.p[i * 4 + c]; if (v < lo[c]) lo[c] = v; if (v > hi[c]) hi[c] = v; } r.box = [...lo, ...hi].map(v => v / 40); out.push(r.p.buffer, r.q.buffer, r.u.buffer, r.k.buffer, r.t.buffer, r.i.buffer); return r; }
+}
+// street vertex: pos f32×3 · kind f32 (layer) · uv f32×2
+class Flat {
+  constructor() { this.p = []; this.k = []; this.i = []; }
+  poly(rings, y, kind) {
+    const v = [], h = []; let n = 0; rings.forEach((r, c) => { if (c) h.push(n); for (let i = 0; i < r.length; i++) v.push(r[i]); n += r.length / 2; }); const t = n === 3 ? [0, 1, 2] : earcut(v, h, 2), o = this.k.length;
+    for (let i = 0; i < n; i++) { this.p.push(v[i * 2], y, v[i * 2 + 1]); this.k.push(kind); }
+    for (let i = 0; i < t.length; i += 3) { const a = t[i], b = t[i + 1], c = t[i + 2]; const s = (v[b * 2] - v[a * 2]) * (v[c * 2 + 1] - v[a * 2 + 1]) - (v[b * 2 + 1] - v[a * 2 + 1]) * (v[c * 2] - v[a * 2]); if (s < 0) this.i.push(o + a, o + b, o + c); else this.i.push(o + a, o + c, o + b); }
+  }
+  quad(a, b, c, d, kind) { const o = this.k.length; for (const q of [a, b, c, d]) { this.p.push(...q); this.k.push(kind); } this.i.push(o, o + 1, o + 2, o, o + 2, o + 3); }
+  /** Strip along a line: from offset o0 to o1 to the right. */
+  strip(l, o0, o1, y0, y1, kind) {
+    const n = l.length / 2; if (n < 2) return; const o = this.k.length;
+    for (let i = 0; i < n; i++) {
+      const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); let dx = l[b * 2] - l[a * 2], dz = l[b * 2 + 1] - l[a * 2 + 1]; const L = Math.hypot(dx, dz) || 1; let nx = -dz / L, nz = dx / L, m = 1;
+      if (i > 0 && i < n - 1) { const ex = l[i * 2] - l[a * 2], ez = l[i * 2 + 1] - l[a * 2 + 1], E = Math.hypot(ex, ez) || 1, c = nx * -ez / E + nz * ex / E; m = Math.min(1.6, 1 / Math.max(0.5, c)); }
+      this.p.push(l[i * 2] + nx * o0 * m, y0, l[i * 2 + 1] + nz * o0 * m, l[i * 2] + nx * o1 * m, y1, l[i * 2 + 1] + nz * o1 * m); this.k.push(kind, kind); if (i) this.i.push(o + i * 2 - 2, o + i * 2 - 1, o + i * 2, o + i * 2 - 1, o + i * 2 + 1, o + i * 2);
+    }
+  }
+  /** Painted line, with dashes (on, off) in metres. */
+  paint(l, w, on, off, kind) {
+    if (!off) return this.strip(l, -w / 2, w / 2, 0, 0, kind); let s = 0, cur = [l[0], l[1]], draw = true, left = on;
+    for (let i = 1; i < l.length / 2; i++) { let ax = l[i * 2 - 2], az = l[i * 2 - 1]; const bx = l[i * 2], bz = l[i * 2 + 1]; let L = Math.hypot(bx - ax, bz - az); if (L < 1e-3) continue; const ux = (bx - ax) / L, uz = (bz - az) / L;
+      while (L > left) { ax += ux * left; az += uz * left; L -= left; if (draw) { cur.push(ax, az); this.strip(cur, -w / 2, w / 2, 0, 0, kind); cur = []; } else cur = [ax, az]; draw = !draw; left = draw ? on : off; if (++s > 4000) return; }
+      left -= L; if (draw) cur.push(bx, bz); }
+    if (draw && cur.length >= 4) this.strip(cur, -w / 2, w / 2, 0, 0, kind);
+  }
+  done(out) { if (!this.k.length) return null; const r = { n: this.k.length, p: new Float32Array(this.p), k: new Uint8Array(this.k), i: this.k.length > 65535 ? new Uint32Array(this.i) : new Uint16Array(this.i) }; out.push(r.p.buffer, r.k.buffer, r.i.buffer); return r; }
+}
+const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+// Plaster colours per façade class (sRGB). Every house takes one by its own number.
+const PAL = [
+  ['#d9c8a6', '#cdb48e', '#e3dacb', '#c9a384', '#bdb5a8', '#d6bd92', '#b0aaa0', '#d2c8b6', '#c4ae8a', '#c79f86', '#dcd3c0', '#b8a58c', '#a8b0a4', '#d8b79a', '#cfc6a8', '#e6ddc8'],
+  ['#d6cbb0', '#c8b48e', '#d9d4c8', '#cda98a', '#c3bfae', '#dccba0', '#b9b7aa'], ['#d4d0c4', '#c9c3b0', '#dedbd0', '#c4c8c4', '#d6c7a4', '#cbb9a2'], ['#c6c4bc', '#d6d2c6', '#b9bbb8', '#d2c4a8', '#c8b8a8'],
+  ['#eceae4', '#dcd8cc', '#c9c4ba', '#e4ddcc', '#b7b3ac', '#d8c4a4'], ['#c9cac8', '#b6bbbe', '#d8d6d0', '#a9aca8', '#c8bca8'], ['#c8b8a8', '#b8a898', '#d2c8bc', '#a89c92'], ['#e4dcc8', '#dcccaa', '#ece8dc', '#d8c0a0', '#c8ccc0', '#e0d0b0'],
+  ['#e8d8cc', '#d8c8bc', '#f0e4d8'], ['#c8c4ba', '#b4b0a8', '#d4cec0', '#a8a49a'], ['#ecdcd0', '#dcccc0'], ['#e8dec8', '#dccfb4', '#d0c8b4'], [], [], [], [],
+].map(l => l.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]));
+
+function build(T, detail, skip = []) {
+  const out = [], W = [0, 1, 2, 3].map(() => new Buf()), DT = [0, 1, 2, 3].map(() => new Buf(1024)), FE = [0, 1, 2, 3].map(() => new Buf(512)), FD = [0, 1, 2, 3].map(() => new Buf(256)), S = [0, 1, 2, 3].map(() => new Flat()), at = (x, z) => (x > 0 ? 1 : 0) + (z > 0 ? 2 : 0);
+  const bs0 = T.get('bs'), st2 = new Uint8Array(bs0.length), bs = bs0, bt = T.get('bt'), br = T.get('br'), bh = T.get('bh'), wn = T.get('wn'), wb = T.get('wb'), wy = T.get('wy'), wv = T.get('wv'), wf = T.get('wf'), nc = wn.length;
+  for (let b = 0; b < bs.length; b++) if (bs[b] < 3 && bh[b] > 27 * 20) st2[b] = 3; else if (bs[b] === 7 && bh[b] > 12.5 * 20) st2[b] = 2; else if (bs[b] === 5 && bh[b] < 32 * 20) st2[b] = [5, 11, 5, 4, 5][bt[b] % 5]; else st2[b] = bs[b];
+  const col = b => { const P = PAL[st2[b]]; return P.length ? P[bt[b] % P.length] : [215, 210, 200]; }, segs = [], yard = b => { const s = st2[b]; return s <= 2 || s === 11 ? 12 : s; };
+  // Buildings that are made by hand (CityLandmarks) stay out
+  const X0 = (T.m.i + 0.5) * 500, Z0 = (T.m.j + 0.5) * 500, away = new Uint8Array(bs.length), nav = T.get('nav').slice(); const sk0 = skip.filter(q => Math.abs(q[0] - X0) < 320 && Math.abs(q[1] - Z0) < 320);
+  if (sk0.length) { for (let c = 0, o = 0; c < nc; c++) { const x = wv[o * 2] + X0, z = wv[o * 2 + 1] + Z0; for (const q of sk0) { let far = 0; for (let i = 0; i <= wn[c]; i++) far = Math.max(far, Math.hypot(wv[(o + i) * 2] + X0 - q[0], wv[(o + i) * 2 + 1] + Z0 - q[1])); if (Math.hypot(x - q[0], z - q[1]) < q[2] * 1.7 && far < q[2] * 1.8) away[wb[c]] = 1; } o += wn[c] + 1; }
+    for (const [x, z, r, open] of sk0) if (open) for (let i = 0; i < 250000; i++) if (nav[i] === 3 && Math.hypot(i % 500 + X0 - 250 - x, (i / 500 | 0) + Z0 - 250 - z) < r * 1.35) nav[i] = 2; }
+  // Walls
+  for (let c = 0, o = 0, e = 0; c < nc; c++) {
+    const n = wn[c], b = wb[c]; if (away[b]) { o += n + 1; e += n; continue; } const y0 = wy[c] / 20, y1 = wy[nc + c] / 20, st = st2[b], seed = bt[b], H = y1 - y0, C = col(b), g0 = y0 < 0.6; let u = (seed * 7) % 8;
+    for (let i = 0; i < n; i++, e++, o++) {
+      const x0 = wv[o * 2], z0 = wv[o * 2 + 1], x1 = wv[o * 2 + 2], z1 = wv[o * 2 + 3], L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.05) continue; const nx = -(z1 - z0) / L, nz = (x1 - x0) / L, f = wf[e] === 2 && y0 < y1 * 0.5 && H > 5 ? 1 : wf[e], B = W[at((x0 + x1) / 2, (z0 + z1) / 2)];
+      if (y0 < 2.2) segs.push(x0, z0, x1, z1);
+      let lay = f === 2 ? 13 : f === 1 ? yard(b) : st, bays, rows, v0; if (lay === 5 && H < 4) lay = 2;
+      if (f === 2 || H < 2.1 && lay !== 9 || L < 1.15 && lay !== 5) {      // no window fits: plain plaster of the same colour
+        bays = L / BAY; rows = H / LEVEL; v0 = y0 / LEVEL; const pl = f === 2 && (st < 3 || st === 12) ? 13 : st === 8 || st === 10 || st === 6 ? st : 16, k0 = B.v(x0, y0, z0, nx, 0, nz, u + 0.0, pl === 13 ? v0 : 0.02, pl, seed, 2, g0 ? 0 : 60, ...C), a1 = B.v(x1, y0, z1, nx, 0, nz, u + (pl === 13 ? bays : 0.06), pl === 13 ? v0 : 0.02, pl, seed, 2, g0 ? 0 : 60, ...C), a2 = B.v(x1, y1, z1, nx, 0, nz, u + (pl === 13 ? bays : 0.06), pl === 13 ? v0 + rows : 0.02 + 0.06, pl, seed, 2, 255, ...C), a3 = B.v(x0, y1, z0, nx, 0, nz, u, pl === 13 ? v0 + rows : 0.08, pl, seed, 2, 255, ...C); B.i.push(k0, a2, a1, k0, a3, a2); u = (u + 1) % 8; continue;
+      }
+      bays = Math.max(1, Math.round(L / (lay === 9 ? 3.1 : BAY))); rows = lay === 10 ? H / LEVEL : lay === 9 ? 1 : Math.max(1, Math.round(H / (lay === 6 ? 4.2 : lay === 7 ? 2.9 : LEVEL))); v0 = g0 ? 0 : 1; if (lay === 4 || lay === 1) u = Math.floor(u / 2) * 2;
+      const fl = (f === 0 ? 1 : 0) | (g0 ? 4 : 0), k0 = B.v(x0, y0, z0, nx, 0, nz, u, v0, lay, seed, fl, g0 ? 0 : 60, ...C), a1 = B.v(x1, y0, z1, nx, 0, nz, u + bays, v0, lay, seed, fl, g0 ? 0 : 60, ...C), a2 = B.v(x1, y1, z1, nx, 0, nz, u + bays, v0 + rows, lay, seed, fl, 255, ...C), a3 = B.v(x0, y1, z0, nx, 0, nz, u, v0 + rows, lay, seed, fl, 255, ...C); B.i.push(k0, a2, a1, k0, a3, a2);
+      // Relief close by: cornice, string course, balconies.
+      if (detail && H > 6 && L > 2.5 && (f === 0 || st === 3 || st === 4)) {
+        const D = DT[at((x0 + x1) / 2, (z0 + z1) / 2)], tx = (x1 - x0) / L, tz = (z1 - z0) / L, bx = (s0, s1, ya, yb, d, c2, lay2 = 16, d0 = 0) => {   // box on the wall
+          const q = (s, d_) => [x0 + tx * s + nx * d_, z0 + tz * s + nz * d_], A = q(s0, d0), Bq = q(s1, d0), Cq = q(s1, d), Dq = q(s0, d), F = (a, ya_, b_, yb_, c_, yc, d_, yd, n3) => { const k = D.v(a[0], ya_, a[1], ...n3, 0, 0, lay2, seed, 2, 200, ...c2); D.v(b_[0], yb_, b_[1], ...n3, 0.06, 0, lay2, seed, 2, 200, ...c2); D.v(c_[0], yc, c_[1], ...n3, 0.06, 0.06, lay2, seed, 2, 200, ...c2); D.v(d_[0], yd, d_[1], ...n3, 0, 0.06, lay2, seed, 2, 200, ...c2); D.i.push(k, k + 2, k + 1, k, k + 3, k + 2); };
+          F(Dq, ya, Cq, ya, Cq, yb, Dq, yb, [nx, 0, nz]); F(Dq, yb, Cq, yb, Bq, yb, A, yb, [0, 1, 0]); F(A, ya, Bq, ya, Cq, ya, Dq, ya, [0, -1, 0]); F(A, ya, Dq, ya, Dq, yb, A, yb, [-tx, 0, -tz]); F(Cq, ya, Bq, ya, Bq, yb, Cq, yb, [tx, 0, tz]); };
+        const lt = C.map(v => Math.min(255, v * 1.06 + 6)), sh = H / rows, bw = L / bays;
+        if (f === 0 && (st === 0 || st === 11 || st === 8)) { bx(-0.3, L + 0.3, y1 - 0.75, y1 - 0.32, 0.28, lt); bx(-0.45, L + 0.45, y1 - 0.32, y1 + 0.05, 0.62, lt); if (g0) bx(-0.05, L + 0.05, sh - 0.12, sh + 0.12, 0.2, lt); } else if (f === 0 && st < 5) bx(-0.1, L + 0.1, y1 - 0.2, y1 + 0.08, 0.3, [150, 150, 146]);
+        if (g0 && rows > 2 && (st === 0 || st === 1 || st === 2 || st === 4) && f === 0 || (st === 3 || st === 4) && g0 && rows > 2) {
+          const dark = [44, 46, 48], pan = st === 0 ? null : st === 4 ? [190, 196, 198] : C.map(v => v * 0.95), step = st === 0 ? 3 + (seed % 3) : 4, first = (seed >> 3) % step;
+          for (let k = first; k < bays; k += step) for (let r = st === 0 ? 1 : 1; r < Math.min(rows, st === 0 ? 5 : 12); r++) { if (st === 0 && hash(seed + k, 3) > 0.62 || st !== 0 && hash(seed, 9) > 0.72) continue; const wide = st === 0 ? 0 : 0.0, s0 = (k + 0.06 - wide) * bw, s1 = (k + 0.94 + wide) * bw, y = y0 + r * sh; if (s1 > L + 0.1) continue; bx(s0, s1, y - 0.06, y + 0.1, 1.15, lt); if (pan) bx(s0, s1, y + 0.1, y + 1.0, 1.15, pan, 16, 1.08); else { bx(s0, s1, y + 1.0, y + 1.06, 1.15, dark, 16, 1.1); const G = FD[at((x0 + x1) / 2, (z0 + z1) / 2)], q = (s, d_) => [x0 + tx * s + nx * d_, z0 + tz * s + nz * d_], rl = (a, b_, n3, w) => { const k = G.v(a[0], y + 0.1, a[1], ...n3, 0, 0, 17, seed, 2, 200, ...dark); G.v(b_[0], y + 0.1, b_[1], ...n3, w / BAY, 0, 17, seed, 2, 200, ...dark); G.v(b_[0], y + 1.0, b_[1], ...n3, w / BAY, 1, 17, seed, 2, 200, ...dark); G.v(a[0], y + 1.0, a[1], ...n3, 0, 1, 17, seed, 2, 200, ...dark); G.i.push(k, k + 1, k + 2, k, k + 2, k + 3); }; rl(q(s0, 1.12), q(s1, 1.12), [nx, 0, nz], s1 - s0); rl(q(s0, 0), q(s0, 1.12), [-tx, 0, -tz], 1.12); rl(q(s1, 0), q(s1, 1.12), [tx, 0, tz], 1.12); } }
+        }
+      }
+      u = (u + bays) % 8;
+    }
+    o++;
+  }
+  // Roofs (0), gables (1), undersides (2)
+  const pn = T.get('pn'), pf = T.get('pf'), pb = T.get('pb'), pv = T.get('pv');
+  for (let k = 0, o = 0; k < pn.length; k++) {
+    const n = pn[k], f = pf[k], b = pb[k], V = pv.subarray(o * 3, (o + n) * 3); o += n; if (away[b]) continue; let nx = 0, ny = 0, nz = 0;   // pv holds x, z, y. Newell normal.
+    for (let i = 0; i < n; i++) { const a = i * 3, c = (i + 1) % n * 3, ax = V[a], az = V[a + 1], ay = V[a + 2], cx = V[c], cz = V[c + 1], cy = V[c + 2]; nx += (ay - cy) * (az + cz); ny += (az - cz) * (ax + cx); nz += (ax - cx) * (ay + cy); }
+    let L = Math.hypot(nx, ny, nz); if (L < 0.02) continue; nx /= L; ny /= L; nz /= L; if (f === 0 && ny < 0 || f === 2 && ny > 0) { nx = -nx; ny = -ny; nz = -nz; }
+    const st = st2[b], seed = bt[b], ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz), uv = [], D = ay > ax && ay > az ? 0 : ax > az ? 1 : 2; for (let i = 0; i < n; i++) uv.push(D === 0 ? V[i * 3] : D === 1 ? V[i * 3 + 1] : V[i * 3], D === 0 ? V[i * 3 + 1] : V[i * 3 + 2]);
+    let y0 = 1e9, y1 = -1e9; for (let i = 0; i < n; i++) { y0 = Math.min(y0, V[i * 3 + 2]); y1 = Math.max(y1, V[i * 3 + 2]); } const tall = f === 1 && y1 - y0 > 2.9;
+    const t = n === 3 ? [0, 1, 2] : earcut(uv, null, 2), B = W[at(V[0], V[1])], pitched = f === 0 && ny < 0.985 && ny > 0.3, lay = f === 0 ? (pitched ? 14 : 15) : f === 2 ? 16 : tall ? yard(b) : st <= 2 || st === 12 ? 13 : st === 8 || st === 10 || st === 6 ? st : 16; let C;
+    if (f === 0) { const c = br[b]; C = [(c >> 11) << 3, (c >> 5 & 63) << 2, (c & 31) << 3]; } else if (f === 2) C = [120, 116, 108]; else C = col(b);
+    // roof tiles: rows along the eaves (u along the contour, v up the slope)
+    const hl = Math.hypot(nx, nz), sx = hl > 0.01 ? -nz / hl : 1, sz = hl > 0.01 ? nx / hl : 0, base = B.n;
+    for (let i = 0; i < n; i++) { const x = V[i * 3], z = V[i * 3 + 1], y = V[i * 3 + 2]; let u, v; if (f === 0) { u = (x * sx + z * sz) / 6; v = pitched ? y / Math.max(0.2, hl) / 6 : (z * sx - x * sz) / 6; } else if (tall) { u = (x * nz - z * nx) / BAY + seed % 8; v = 1 + (y - y0) / LEVEL; } else { u = D === 1 ? z / BAY : x / BAY; v = y / LEVEL; if (lay !== 13) { u = (u % 1) * 0.06; v = 0.02 + (v % 1) * 0.06; } } B.v(x, y, z, nx, ny, nz, u, v, lay, seed, 2, 255, ...C); }
+    for (let i = 0; i < t.length; i += 3) { const a = t[i], q = t[i + 1], c = t[i + 2], P = j => [V[j * 3], V[j * 3 + 2], V[j * 3 + 1]], A = P(a), Q = P(q), R = P(c), ux = Q[0] - A[0], uy = Q[1] - A[1], uz = Q[2] - A[2], vx = R[0] - A[0], vy = R[1] - A[1], vz = R[2] - A[2], s = (uy * vz - uz * vy) * nx + (uz * vx - ux * vz) * ny + (ux * vy - uy * vx) * nz; if (s > 0) B.i.push(base + a, base + q, base + c); else B.i.push(base + a, base + c, base + q); }
+    // chimneys on the old roofs
+    if (detail && f === 0 && st < 3 && L > 60 && hash(seed, k) > 0.35) { const DD = DT[at(V[0], V[1])], j = (seed + k) % n, cx = V[j * 3] * 0.35 + V[((j + 2) % n) * 3] * 0.65, cz = V[j * 3 + 1] * 0.35 + V[((j + 2) % n) * 3 + 1] * 0.65, y = V[j * 3 + 2] * 0.35 + V[((j + 2) % n) * 3 + 2] * 0.65, h = 1.7, w = 0.75, d = 0.45, cc = [150, 104, 88]; for (const [qx, qz, r0, r1] of [[1, 0, d, w], [-1, 0, d, w], [0, 1, w, d], [0, -1, w, d]]) { const tx = -qz, tz = qx, k0 = DD.v(cx + qx * w * Math.abs(qx) + qz * 0 + tx * r0, y - 0.8, cz + qz * d + tz * r0, qx, 0, qz, 0, 0, 16, seed, 2, 200, ...cc); DD.v(cx + qx * w - tx * r0, y - 0.8, cz + qz * d - tz * r0, qx, 0, qz, 0.06, 0, 16, seed, 2, 200, ...cc); DD.v(cx + qx * w - tx * r0, y + h, cz + qz * d - tz * r0, qx, 0, qz, 0.06, 0.06, 16, seed, 2, 200, ...cc); DD.v(cx + qx * w + tx * r0, y + h, cz + qz * d + tz * r0, qx, 0, qz, 0, 0.06, 16, seed, 2, 200, ...cc); DD.i.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3); } }
+  }
+  // ── Street: water, road, paint, kerbs, pavement — painted in this order, everything flat ──
+  const wr = T.m.wr || [], wav = T.get('wav'); let o = 0; for (const r of wr) { const R = r.map(n => { const q = Array.from(wav.subarray(o * 2, (o + n) * 2)); o += n; return q; }); S[at(R[0][0], R[0][1])].poly(R, 0, 30); }
+  const sk = T.get('sk'), sn = T.get('sn'), sr = T.get('sr'), sv = T.get('sv'), later = []; o = 0; let ri = 0;
+  for (let k = 0; k < sk.length; k++) { const R = []; for (let r = 0; r < sn[k]; r++) { const n = sr[ri++]; R.push(Array.from(sv.subarray(o * 2, (o + n) * 2))); o += n; } let mx = 0, mz = 0; const q = R[0]; for (let i = 0; i < q.length; i += 2) { mx += q[i]; mz += q[i + 1]; } const c = at(mx, mz); if (sk[k] < 10 || sk[k] === 19) S[c].poly(R, 0, sk[k]); else later.push([c, R, sk[k]]); }
+  const lk = T.get('lk'), ln = T.get('ln'), lv = T.get('lv'); o = 0; for (let k = 0; k < lk.length; k++) { const n = ln[k], l = lv.subarray(o * 2, (o + n) * 2); o += n; const F = S[at(l[0], l[1])], t = lk[k]; if (t === 1) F.paint(l, 0.12, 0.5, 0.25, 31); else if (t === 2) F.paint(l, 0.13, 3, 4.5, 31); else if (t === 3) F.paint(l, 0.5, 1, 0, 31); else if (t === 4) F.paint(l, 0.11, 0.5, 0.35, 31); else F.paint(l, 0.12, 1, 0, 31); }
+  const zn = T.get('zn'), zv = T.get('zv'); o = 0; for (let k = 0; k < zn.length; k++) { const q = Array.from(zv.subarray(o * 2, (o + zn[k]) * 2)); o += zn[k]; S[at(q[0], q[1])].poly([q], 0, 31); }
+  for (const [c, R, k] of later) S[c].poly(R, 0.1, k);
+  const kn = T.get('kn'), kv = T.get('kv'); o = 0; for (let k = 0; k < kn.length; k++) { const l = kv.subarray(o * 2, (o + kn[k]) * 2); o += kn[k]; const F = S[at(l[0], l[1])]; F.strip(l, 0, 0, 0, 0.1, 32); F.strip(l, 0, 0.16, 0.1, 0.1, 33); }
+  // tram rails in the road
+  const rk = T.get('rk'), rn = T.get('rn'), rv = T.get('rv'), rails = []; o = 0; for (let k = 0; k < rk.length; k++) { const l = Array.from(rv.subarray(o * 2, (o + rn[k]) * 2)); o += rn[k]; const y = rk[k] >> 2, t = rk[k] & 3; if (t === 3) { for (const s of [-0.72, 0.72]) S[at(l[0], l[1])].strip(l, s - 0.04, s + 0.04, 0.01, 0.01, 34); } else if (y === 0) { const F = S[at(l[0], l[1])]; F.strip(l, -1.7, 1.7, 0, 0, 35); for (const s of [-0.72, 0.72]) F.strip(l, s - 0.05, s + 0.05, 0.02, 0.02, 34); } rails.push([t, y, l]); }
+  // Fences and garden walls
+  const fk = T.get('fk'), fn = T.get('fn'), fv = T.get('fv'); o = 0;
+  for (let k = 0; k < fk.length; k++) {
+    const n = fn[k], t = fk[k], h = [1.25, 1.8, 1.4, 1.0][t], w = [0, 0.13, 0.35, 0][t], C = [[58, 62, 60], [196, 186, 170], [64, 88, 44], [120, 124, 126]][t]; for (let i = 0; i < n - 1; i++) { const a = (o + i) * 2, x0 = fv[a], z0 = fv[a + 1], x1 = fv[a + 2], z1 = fv[a + 3], L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.1) continue; segs.push(x0, z0, x1, z1); const nx = -(z1 - z0) / L, nz = (x1 - x0) / L, B = (w ? W : FE)[at(x0, z0)];
+      for (const s of w ? [1, -1] : [1]) { const lay = t === 0 ? 17 : t === 3 ? 18 : t === 2 ? 19 : 16, k0 = B.v(x0 + nx * w * s, 0, z0 + nz * w * s, nx * s, 0, nz * s, 0, 0, lay, 7, 2, 60, ...C); B.v(x1 + nx * w * s, 0, z1 + nz * w * s, nx * s, 0, nz * s, L / BAY, 0, lay, 7, 2, 60, ...C); B.v(x1 + nx * w * s, h, z1 + nz * w * s, nx * s, 0, nz * s, L / BAY, t === 1 ? 0.35 : 1, lay, 7, 2, 255, ...C); B.v(x0 + nx * w * s, h, z0 + nz * w * s, nx * s, 0, nz * s, 0, t === 1 ? 0.35 : 1, lay, 7, 2, 255, ...C); if (s > 0) B.i.push(k0, k0 + 2, k0 + 1, k0, k0 + 3, k0 + 2); else B.i.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3); }
+      if (w) { const k0 = B.v(x0 + nx * w, h, z0 + nz * w, 0, 1, 0, 0, 0, 16, 7, 2, 255, ...C); B.v(x1 + nx * w, h, z1 + nz * w, 0, 1, 0, 0.06, 0, 16, 7, 2, 255, ...C); B.v(x1 - nx * w, h, z1 - nz * w, 0, 1, 0, 0.06, 0.06, 16, 7, 2, 255, ...C); B.v(x0 - nx * w, h, z0 - nz * w, 0, 1, 0, 0, 0.06, 16, 7, 2, 255, ...C); B.i.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3); } }
+    o += n;
+  }
+  // ── Shade: how much sky a spot on the street sees (1 m, blurred mass of the houses) + water mask ──
+  const N = 500, Hh = new Float32Array(N * N); for (let i = 0; i < N * N; i++) Hh[i] = nav[i] === 3 ? 1 : 0;
+  const blur = (src, r) => { const a = new Float32Array(N * N), b = new Float32Array(N * N), w = 1 / (2 * r + 1); for (let y = 0; y < N; y++) { let s = 0; for (let x = -r; x <= r; x++) s += src[y * N + Math.min(N - 1, Math.max(0, x))]; for (let x = 0; x < N; x++) { a[y * N + x] = s * w; s += src[y * N + Math.min(N - 1, x + r + 1)] - src[y * N + Math.max(0, x - r)]; } } for (let x = 0; x < N; x++) { let s = 0; for (let y = -r; y <= r; y++) s += a[Math.min(N - 1, Math.max(0, y)) * N + x]; for (let y = 0; y < N; y++) { b[y * N + x] = s * w; s += a[Math.min(N - 1, y + r + 1) * N + x] - a[Math.max(0, y - r) * N + x]; } } return b; };
+  const b1 = blur(Hh, 2), b2 = blur(blur(Hh, 7), 5), ao = new Uint8Array(N * N * 2); let wat = Hh; const anyW = T.m.water; if (anyW) { for (let i = 0; i < N * N; i++) Hh[i] = nav[i] === 4 ? 1 : 0; wat = blur(Hh, 1); }
+  for (let i = 0; i < N * N; i++) { ao[i * 2] = 255 * Math.max(0.42, 1 - 0.42 * b1[i] - 0.5 * b2[i]); ao[i * 2 + 1] = anyW ? wat[i] * 255 : 0; }
+  out.push(nav.buffer, ao.buffer); const take = k => { const a = T.get(k), c = new a.constructor(a); out.push(c.buffer); return c; }, sg = new Float32Array(segs); out.push(sg.buffer);
+  const r = { meta: { p: T.m.p, g: T.m.g, gi: T.m.gi, n: T.m.n, pl: T.m.pl, water: T.m.water }, chunks: [0, 1, 2, 3].map(i => ({ walls: W[i].done(out), detail: DT[i].done(out), rail: FD[i].done(out), fence: FE[i].done(out), street: S[i].done(out) })), nav, ao, segs: sg, rails, objects: { k: take('ok'), v: take('ov'), y: take('oy') }, doors: take('dv'), trees: { v: take('tv'), h: take('th'), c: take('tc'), g: take('tg') }, cars: { v: take('cv'), a: take('ca') }, graph: take('gv') };
+  return [r, out];
+}
+// The skyline: extruded outlines (tools/city/build_far.py) → 4 quarters of a km², positions in quarter metres.
+function far(T, whole, skip = []) {
+  const n = T.get('n'), h = T.get('h'), w = T.get('w'), r = T.get('r'), q = T.get('q'), v = T.get('v'), out = [], res = [0, 1, 2, 3].map(() => ({ p: [], q: [], t: [], i: [] })), m = whole ? 40 : 1; let o = 0; const c565 = c => [(c >> 11) << 3, (c >> 5 & 63) << 2, (c & 31) << 3];
+  for (let k = 0; k < n.length; k++) {
+    const R = res[q[k]], sx = v[o * 2] * m + (whole ? 0 : 0), sz = v[o * 2 + 1] * m; if (whole && skip.some(p => Math.hypot(sx - p[0], sz - p[1]) < p[2] * 1.7)) { o += n[k]; continue; } const H = h[k] / 10 * 4, cw = c565(w[k]), cr = c565(r[k]), N = n[k], P = []; for (let i = 0; i < N; i++, o++) P.push(v[o * 2] * m * 4, v[o * 2 + 1] * m * 4); const V = (x, y, z, a, b, c, t) => { R.p.push(x, y, z, 0); R.q.push(a * 127, b * 127, c * 127, 0); R.t.push(...t, 255); return R.p.length / 4 - 1; };
+    for (let i = 0; i < N; i++) { const a = i * 2, b = (i + 1) % N * 2, dx = P[b] - P[a], dz = P[b + 1] - P[a + 1], L = Math.hypot(dx, dz); if (L < 1) continue; const nx = dz / L, nz = -dx / L, k0 = V(P[a], 0, P[a + 1], nx, 0, nz, cw); V(P[b], 0, P[b + 1], nx, 0, nz, cw); V(P[b], H, P[b + 1], nx, 0, nz, cw); V(P[a], H, P[a + 1], nx, 0, nz, cw); R.i.push(k0, k0 + 2, k0 + 1, k0, k0 + 3, k0 + 2); }
+    const t = earcut(P, null, 2), k0 = R.p.length / 4; for (let i = 0; i < N; i++) V(P[i * 2], H, P[i * 2 + 1], 0, 1, 0, cr); for (let i = 0; i < t.length; i += 3) { const a = t[i], b = t[i + 1], c = t[i + 2], s = (P[b * 2] - P[a * 2]) * (P[c * 2 + 1] - P[a * 2 + 1]) - (P[b * 2 + 1] - P[a * 2 + 1]) * (P[c * 2] - P[a * 2]); if (s < 0) R.i.push(k0 + a, k0 + b, k0 + c); else R.i.push(k0 + a, k0 + c, k0 + b); }
+  }
+  return [res.map(R => { if (!R.p.length) return null; const n = R.p.length / 4, p = whole ? new Float32Array(R.p) : new Int16Array(R.p), x = { n, p, q: new Int8Array(R.q), t: new Uint8Array(R.t), i: n > 65535 ? new Uint32Array(R.i) : new Uint16Array(R.i) }; out.push(x.p.buffer, x.q.buffer, x.t.buffer, x.i.buffer); return x; }), out];
+}
+self.onmessage = async ev => {
+  if (ev.data.far) { const { id, url } = ev.data; try { const b = await fetch(url).then(r => { if (!r.ok) throw new Error('far ' + r.status); return r.arrayBuffer(); }).then(gunzip), [r, out] = far(new Tile(b), ev.data.far === 2, ev.data.skip); self.postMessage({ id, far: r }, out); } catch (e) { self.postMessage({ id, error: String(e) }); } return; }
+  if (ev.data.textures) { try { const r = await buildArrays(ev.data.textures, ev.data.size); self.postMessage({ textures: r }, r.map(a => a.data.buffer)); } catch (e) { self.postMessage({ textures: null, error: String(e) }); } return; }
+  const { id, url, detail, bitmap, skip } = ev.data; const t0 = performance.now();
+  try {
+    const [buf, img] = await Promise.all([fetch(url + '.bct').then(r => { if (!r.ok) throw new Error('tile ' + r.status); return r.arrayBuffer(); }).then(gunzip), bitmap && self.createImageBitmap ? fetch(url + '.webp').then(r => r.blob()).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).catch(() => null) : null]);
+    const t1 = performance.now(), [r, out] = build(new Tile(buf), detail, skip); if (img) { r.cover = img; out.push(img); } r.id = id; r.ms = [Math.round(t1 - t0), Math.round(performance.now() - t1)]; self.postMessage(r, out);
+  } catch (e) { self.postMessage({ id, error: String(e.stack || e) }); }
+};

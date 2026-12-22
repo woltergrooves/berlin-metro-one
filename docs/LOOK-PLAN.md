@@ -1,5 +1,7 @@
 # Look & life (22 Dec 2026)
 
+> 22 Dec 2026: `StreetLife.js` and the Kottbusser Tor pack are replaced by the open city, see `OPEN-WORLD.md`.
+
 One pass over how the game looks, moves and sounds. Owners:
 
 | What | Owner |

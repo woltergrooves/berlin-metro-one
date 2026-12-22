@@ -75,3 +75,18 @@ Geoportal Berlin, 3D-Gebäudemodelle LoD2 (as of March 2026) and TrueDOP 2026 (r
 
 ## Map data
 © OpenStreetMap contributors (ODbL), including `kottbusser-tor-traffic.json` (`tools/walk/osm2routes.py`).
+
+## Open city (`public/assets/city/`, built with `tools/city/`, 22 Dec 2026)
+
+| What | Source | Licence |
+|---|---|---|
+| Buildings, roofs, heights | Geoportal Berlin, 3D building model LoD2 | dl-de/zero-2-0 |
+| Carriageways, pavements, kerbs, markings, street furniture | Geoportal Berlin, Straßenbefahrung 2014 | dl-de/zero-2-0 |
+| Lamps, trees, building ages, building use and storeys | Geoportal Berlin: Öffentliche Beleuchtung, Baumbestand, Gebäudealter, ALKIS | dl-de/zero-2-0 |
+| Roof colour, grass and soil | Geoportal Berlin, TrueDOP 2026 | dl-de/zero-2-0 |
+| Streets outside the survey, shops, entrances, rail, tram and bus lines, water, parks | © OpenStreetMap contributors | ODbL 1.0 |
+| Ground: `asphalt_04`, `concrete_pavement`, `cobblestone_square`, `pavement_04`, `large_square_pattern_01`, `floor_pattern_02`, `gravel_floor_02`, `leafy_grass`, `park_dirt` | Poly Haven | CC0 |
+| Façades: drawn by `build_facades.py` with `white_plaster_02`, `concrete_wall_008`, `brick_wall_006`, `gravel_stones` | Poly Haven | CC0 |
+| Skies: `kloofendal_48d_partly_cloudy_puresky`, `belfast_sunset_puresky` | Poly Haven | CC0 |
+
+The tiles are a database derived from OpenStreetMap and are therefore available under the ODbL as well (branch `city-tiles`).

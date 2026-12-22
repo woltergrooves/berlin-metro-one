@@ -1,0 +1,42 @@
+# Open city — all of Berlin, 1:1
+
+Since 22 Dec 2026. Every Ausgang leads into one walkable 3D city; every station stands at its real place and can be entered.
+Street View is only a fallback (`localStorage 'berlin-walk3d' = '0'`, or when the city cannot load).
+
+## Coordinates
+City metres: `x = east − 392000`, `z = 5820000 − north` (UTM 33N, EPSG:25833), y up, street = 0 (Berlin is kept flat). The group of the
+city moves so that the player stays near `AREA` (x −3000, z −14000); it shifts when he is more than 1400 m away.
+
+## Files
+| File | Job |
+|---|---|
+| `src/street/Walk3D.js` | the only controller: out of / into stations, buttons, riding, Späti, compass |
+| `src/city/CityStream.js` | which tiles are loaded, detail by distance, collisions and ground queries |
+| `src/city/CityWorker.js` | Web Worker: tile → vertex buffers |
+| `src/city/CityMaterials.js`, `CityTextures.js` | façade and ground materials |
+| `src/city/CityLife.js` | street furniture, trees, parked cars, traffic, people, shop signs, lamps, Pfand |
+| `src/city/CityRail.js` | viaducts, U/S-Bahn, trams and buses that you can ride |
+| `src/city/CityStations.js` | entrances, stairs, signs, elevated platforms |
+| `src/city/CityLandmarks.js` | hand-made landmarks (the official model of those is skipped) |
+
+## Data
+- `public/assets/city/` in this branch: façades, ground, sky, `stations.json` (195 places, 741 entrances), `lines.json` (177 lines),
+  `rails_0.bct`, `index.json`.
+- **Tiles are not in this branch.** 3700 tiles of 500 m (`t/`) and the skyline (`f/`), ±260 MB, live on the orphan branch
+  `city-tiles`. `npm run build` gets them with `scripts/fetch-city.mjs`; the commit is pinned in `scripts/city-tiles.json`.
+  A checkout without them: `node scripts/fetch-city.mjs`. Clone the game with `--single-branch --branch fase-1`.
+- Tiles are cached for a week. After a change of the format, rename the folders so that nobody mixes old and new.
+
+## New tiles (`tools/city/`)
+Get the sources (LoD2 atom feed, WFS layers of gdi.berlin.de, TrueDOP WMS, bbbike OSM extract) → `lod2bin.cpp`, `wfs_pack.py`,
+`alkis_pack.py`, `osm_extract.py`, `osm_shard.py` → `build_tiles.py <data> <out> [km ids|all|ring]` (5–10 s per km²) → `build_far.py`,
+`stations_raw.mjs`, `build_rails.py` → `pack_tiles.py <out> <final>` → commit on `city-tiles`, new sha in `scripts/city-tiles.json`.
+Pictures: `build_facades.py`, `build_ground_trees.py`, `build_sky.py`.
+
+## Check
+`node tools/city/shots.mjs` (pictures of the city alone) · `node tools/city/play.mjs <url> <folder>` (out of a station, stairs, choice of
+platform, tram, Späti in the real game). Console: `BerlinWalk3D.status() / enter('U8') / goto(lat, lon) / teleport(x, z) / leave()`.
+
+## Known limits
+Flat terrain; cuttings of the S-Bahn lie at street level · façades follow building period and use, they are not photos · a short fade between
+street and platform · traffic follows the street network but knows no traffic lights · trams and buses follow the real route with fixed intervals.

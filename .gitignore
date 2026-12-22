@@ -2,3 +2,7 @@ node_modules
 dist
 .vercel
 tools/consolidation/probe3/
+public/assets/city/t
+public/assets/city/f
+scripts/.city-*
+__pycache__

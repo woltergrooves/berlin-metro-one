@@ -536,6 +536,8 @@ async function install() {
 
 export const BerlinStreet = {
   load: name => loadPack(name), shop: openShop, closeShop, shopOpen: () => shop3d,
+  /** Bottles picked up on the street (Walk3D). */
+  addPfand: n => { const e = econ(); if (!e) return 0; e.pfand = (e.pfand || 0) + n; saveEcon(e); notify(`♻ ${n} empty bottle${n > 1 ? 's' : ''} · ${e.pfand} in your bag`); return e.pfand; },
   status: () => ({ ...status, open: !!ctx, station: ctx?.name ?? null, places: pack?.places?.length ?? null, here: here ? { ...here } : null, sheet: sheetOpen, card: cardIndex }),
   pack: () => pack, open: () => openList(), go: i => { walkTo(i); openPlace(i); }, place: i => openPlace(i), bag: () => openBag(), home: () => goHome(),
 };

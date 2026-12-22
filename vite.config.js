@@ -6,6 +6,7 @@ import { defineConfig } from 'vite';
 // keeps one output file per source module, so the browser evaluates exactly the same module
 // graph as during development. Target es2022 = iOS Safari 15+ (top-level await).
 export default defineConfig({
+  worker: { format: 'es', rollupOptions: { output: { entryFileNames: 'js/city/[name]-[hash].js' } } },
   build: {
     target: 'es2022',
     outDir: 'dist',

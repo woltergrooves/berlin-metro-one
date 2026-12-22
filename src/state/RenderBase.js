@@ -133,14 +133,22 @@ const _z = new THREE.Color(), _sun = new THREE.Vector3(), _at = new THREE.Vector
 const dusk = d => Math.max(0, 1 - Math.abs(d - 0.16) / 0.2);
 function horizon(out, d) { return out.setHex(0x0c1220).lerp(_c.setHex(0xb9cbd6), Math.min(1, d * 1.35)).lerp(_c.setHex(0xe0a886), dusk(d) * Math.min(1, d * 14) * 0.5); }
 function shadowBox(r, far) { const c = rig.key.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.far = far; c.updateProjectionMatrix(); game.renderer.shadowMap.needsUpdate = true; }
+// Open city: the sky dome itself, blurred, is the ambient light and what windows and cars reflect. Renewed when the light has changed.
+let skyAt = -1, pm = null, skyScene = null;
+function skyLight(d) {
+  if (!PROFILES[quality].env || Math.abs(d - skyAt) < 0.07 && rig.skyEnv) return; skyAt = d; pm ??= new THREE.PMREMGenerator(game.renderer);
+  if (!skyScene) { skyScene = new THREE.Scene(); const g = new THREE.Mesh(new THREE.SphereGeometry(290, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshBasicMaterial({ side: THREE.BackSide, toneMapped: false })); skyScene.add(new THREE.Mesh(rig.sky.mesh.geometry, rig.sky.mesh.material), g); skyScene.userData.ground = g.material; }
+  sunAndSky(game.player); const z0 = rig.sky.u.zen.value.clone(); rig.sky.u.zen.value.lerp(_z.setHex(0xa9b4bb), 0.62 * Math.min(1, d * 2)); skyScene.userData.ground.color.setHex(0x6d6a62).multiplyScalar(0.12 + d * 0.75); const old = rig.skyEnv, tm = game.renderer.toneMapping, p0 = rig.sky.mesh.position; void p0; game.renderer.toneMapping = THREE.NoToneMapping; rig.skyEnv = pm.fromScene(skyScene, 0, 0.1, 400, { size: 128 }); rig.sky.u.zen.value.copy(z0); game.renderer.toneMapping = tm; old?.dispose();
+}
 let lastSun = -9;
 function sunAndSky(p) {
   const d = daylight(), h = clock.minute / 60, a = d > 0.02 ? (h - 6) / 12 * Math.PI : 1.9, pos = p.position, u = rig.sky.u;
   _sun.set(Math.cos(a), Math.max(0.2, Math.sin(a) * 0.95), 0.62).normalize();                      // rises in the east (+x), stands in the south (+z)
+  u.city.value = p.__walk3d ? 1 : 0; if (p.__walk3d) { rig.sky.photos(); if (rig.sky.fresh) { rig.sky.fresh = false; skyAt = -1; } }
   const eye = game.camera?.getWorldPosition?.(rig.sky.mesh.position) || rig.sky.mesh.position.copy(pos); void eye;
   horizon(u.hor.value, d); u.zen.value.setHex(0x050914).lerp(_z.setHex(0x4f7fae), Math.min(1, d * 1.15)); u.sun.value.copy(_sun); u.day.value = d; u.t.value = performance.now() / 1000;
   u.sunCol.value.setHex(d > 0.5 ? 0xfff2d8 : 0xffb070).multiplyScalar(d > 0.02 ? Math.min(1, 0.35 + d) : 0.12);
-  if (!rig.wide) { rig.wide = true; shadowBox(55, 240); _at.set(1e9, 0, 0); }
+  const span = p.__walk3d ? 95 : 55; if (rig.wide !== span) { rig.wide = span; shadowBox(span, 320); _at.set(1e9, 0, 0); }
   // Move the lamp (and renew the shadow) only after a few metres or when the sun has moved: the still stays sharp and cheap.
   if (_at.distanceTo(pos) > 7 || Math.abs(h - lastSun) > 0.25 || !PROFILES[quality].still) {
     _at.copy(pos); lastSun = h; rig.key.position.copy(pos).addScaledVector(_sun, 120); rig.key.target.position.copy(pos); rig.key.target.updateMatrixWorld(); game.renderer.shadowMap.needsUpdate = true; rig.renew = performance.now() + 900;
@@ -157,6 +165,7 @@ function applyEnvironment() {
     horizon(_sky, d);
     e = { near: mix(40, 60, d), far: mix(140, 220, d), hemi: mix(0.34, 0.8, d), amb: mix(0.1, 0.08, d), key: mix(0.18, 2.5, d), env: mix(0.2, 0.42, d) };
     if (!p.__walk3d) { e.hemi = mix(0.85, 0.85, d); e.amb = mix(0.3, 0.1, d); }   // open-air station: the platform lamps are on
+    else { e.near = mix(120, 320, d); e.far = mix(1100, 2700, d); e.hemi = mix(0.55, 1.35, d); e.amb = mix(0.3, 0.8, d); e.key = mix(0.25, 5.2, d); e.env = mix(0.7, 0.8, d); skyLight(d); }   // open city: the sky itself gives the light
     if (fog) fog.color.copy(_sky);
     rig.hemi.color.setHex(0xdfeeff); rig.hemi.groundColor.setHex(0x5a5650);
     rig.key.color.setHex(d > 0.5 ? 0xfff0d8 : d > 0.06 ? 0xffc48a : 0x9fb4ff);
@@ -170,6 +179,7 @@ function applyEnvironment() {
   }
   if (fog) { fog.near = e.near; fog.far = e.far; }
   rig.hemi.intensity = e.hemi; rig.amb.intensity = e.amb; rig.key.intensity = e.key;
+  const wantEnv = prof.env ? (p?.__walk3d && !p.__walkInside && rig.skyEnv ? rig.skyEnv.texture : envTex) : null; if (scene.environment !== wantEnv && scene.environment && wantEnv) scene.environment = wantEnv;
   scene.environmentIntensity = e.env * prof.envIntensity;
   const out = kind === 'openair' && !p?.__streetMode; rig.sky.mesh.visible = out;
   if (out) { sunAndSky(p); current = kind; return; }
