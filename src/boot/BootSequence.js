@@ -21,7 +21,7 @@ if (berlinStartButton) { berlinStartButton.disabled = true; berlinStartButton.te
 await import('../state/EnglishSaveMigration.js').catch(logLife('English save migration'));   // EN-1: old Dutch save texts → English, once
 void import('../systems/BlenderStationsV1.js').catch(e => console.warn('[Berlin Life] Station model failed to load', e));
 void import('../systems/BlenderTrainsV1.js').catch(e => console.warn('[Berlin Life] Train model failed to load', e));
-await import('../systems/BlenderNPCsV1.js').catch(logLife('NPC pipeline'));
+await import('../people/Crowd.js').catch(logLife('People'));   // people: models, movement, crowds (22 Dec 2026)
 await import('../systems/BlenderPropsV1.js').catch(logLife('Prop pipeline'));
 await import('../systems/SafeSaveBootstrapV1.js');
 
@@ -88,7 +88,6 @@ startButton.addEventListener('click', launch, { once: true });
 
 // ── 4. U8-lijn: visuals, reizigers, interieur, borden, deuren, tunnel ───────────────────────
 import('../systems/U8CentralVisual.js').catch(log('central visuals'));
-import('../systems/U8CentralCrowd.js').catch(log('U8 crowds'));
 await import('../systems/U8OuterVisuals.js').catch(log('outer visuals'));
 await import('../systems/U8PassengerFlowV2.js').catch(log('U8 NPC V2'));
 import('../systems/U8InteriorV2.js').catch(log('U8 interior V2'));
@@ -168,7 +167,6 @@ await import('../systems/HighlightExperienceV2.js');
 console.info('[Metro] Clean Street View recovery base: pre-teleport');
 
 // ── 7. Berlin Life-kern: NPC-visuals, carrière, discovery, wereldbrug, Street View 2.0 ──────
-await import('../systems/NpcVisualUpgradeV1.js');
 console.info('[Berlin Life] stable Street View + NPC visual restore v1');
 await import('../systems/BerlinLifeCoreV1.js');
 await import('../systems/BouncerCareerV1.js');
@@ -188,7 +186,6 @@ await import('../systems/HinterhofMoritzplatzV1.js').catch(logLife('Hinterhof re
 console.info('[Berlin Life] Hinterhof relocated to Moritzplatz');
 await import('../systems/ProgrammableStreetViewV2.js').catch(logLife('Street View 2.0'));
 console.info('[Berlin Life] Phase 5 programmable Street View bootstrap loaded');
-await import('../systems/RuntimeCleanupV1.js').catch(logLife('runtime cleanup'));
 window.BerlinBuildStatus = { ...(window.BerlinBuildStatus || {}), currentPhase: 5.3, name: 'Unified Street View cleanup' };
 console.info('[Berlin Life] clean API base + unified Street View overlay');
 

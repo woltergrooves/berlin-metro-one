@@ -1,28 +1,12 @@
 import { Tick } from '../state/Tick.js';
 import * as THREE from 'three';
+import { stubPerson, host } from '../people/Crowd.js';
 
-const G={
-  torso:new THREE.BoxGeometry(.42,.72,.25),
-  head:new THREE.BoxGeometry(.32,.34,.3),
-  leg:new THREE.BoxGeometry(.14,.62,.14),
-  arm:new THREE.BoxGeometry(.12,.58,.12),
-  phone:new THREE.BoxGeometry(.11,.2,.025)
-};
-const MAT=new Map();
-const mat=c=>{if(!MAT.has(c))MAT.set(c,new THREE.MeshLambertMaterial({color:c}));return MAT.get(c)};
-const SKIN=[0xd7a77d,0xc8926d,0xe6b58b,0xa97054].map(mat);
-const PHONE=mat(0x101215);
-const TOP=[0x314d63,0x8b3f39,0x596c45,0x6b536f,0xa06a32,0x3d6665].map(mat);
-const PANTS=[0x252b31,0x3c4146,0x34343a].map(mat);
-const pick=(a,i)=>a[Math.abs(i)%a.length];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-function add(g,geo,m,x,y,z){const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);g.add(q);return q}
 function person(seed=0){
-  const g=new THREE.Group(),top=pick(TOP,seed),pants=pick(PANTS,seed>>1),skin=pick(SKIN,seed>>2);
-  const torso=add(g,G.torso,top,0,1.15,0),head=add(g,G.head,skin,0,1.7,0),ll=add(g,G.leg,pants,-.12,.48,0),rl=add(g,G.leg,pants,.12,.48,0),la=add(g,G.arm,top,-.29,1.16,0),ra=add(g,G.arm,top,.29,1.16,0),phone=add(g,G.phone,PHONE,0,1.16,-.3);
-  phone.visible=false;g.scale.setScalar(.94+(seed%7)*.018);g.userData.__u8NpcV2=true;
-  return {g,torso,head,ll,rl,la,ra,phone,seed,state:'wait',activity:(seed%3===0?'phone':'idle'),phase:seed*.77};
+  const n=stubPerson();n.g.userData.__u8NpcV2=true;
+  host(n,{seed:seed*31+7});return Object.assign(n,{seed,state:'wait',activity:(seed%3===0?'phone':'idle'),phase:seed*.77});
 }
 function pose(n,type='idle'){
   n.torso.position.y=1.15;n.head.position.y=1.7;n.head.rotation.x=0;
@@ -42,7 +26,7 @@ function stationGroup(root,index){return root.children.find(g=>g.userData?.u8Sta
 function isOpen(t){const d=t.userData.u8;return d&&d.door>.82&&(d.fullPhase==='open'||d.fullPhase==='dwell')}
 function doorX(t,slot=0){const ds=t.userData.u8?.doors||[];return ds[slot%Math.max(1,ds.length)]?.dx||0}
 const RIDE_SLOTS=[
-  [-8.6,-.78,'sit'],[-6.3,-.78,'sit'],[-4.0,-.78,'sit'],[-1.7,-.78,'sit'],[.7,-.78,'sit'],[3.0,-.78,'sit'],[5.3,-.78,'sit'],[7.6,-.78,'sit'],
+  [-5.5,-1.16,'sit'],[.45,1.16,'sit'],[5.5,-1.16,'sit'],[-9.9,1.16,'sit'],[-.45,-1.16,'sit'],[-4.7,1.16,'sit'],[9.9,-1.16,'sit'],[4.7,1.16,'sit'],
   [-7.2,.22,'stand'],[-4.8,.28,'stand'],[-2.4,.2,'stand'],[0,.3,'stand'],[2.4,.2,'stand'],[4.8,.28,'stand'],[7.2,.22,'stand'],
   [-6.0,.82,'stand'],[-3.0,.82,'stand'],[3.0,.82,'stand'],[6.0,.82,'stand']
 ];
@@ -52,12 +36,13 @@ function reserveSlot(t,p){
   used.set(idx,p);p.slotIndex=idx;return idx;
 }
 function freeSlot(t,p){const m=t?.userData?.__u8NpcSlots;if(!m)return;if(m.get(p.slotIndex)===p)m.delete(p.slotIndex);p.slotIndex=null}
+const PER_STATION=globalThis.matchMedia?.('(pointer: coarse)').matches?9:13;
 function spawnWaiting(root,zc){
   const pools=new Map();
   for(let i=0;i<24;i++){
     if(i===14)continue;const g=stationGroup(root,i);if(!g)continue;const arr=[];
-    for(let j=0;j<3;j++){
-      const n=person(i*7+j),p=n.g;n.stationIndex=i;n.baseX=g.userData.centerX-10+j*9;n.baseZ=zc+(j%2?3.5:-3.5);p.position.set(n.baseX,-3.91,n.baseZ);g.add(p);pose(n,n.activity==='phone'?'phone':'idle');arr.push(n);
+    for(let j=0;j<PER_STATION;j++){
+      const n=person(i*11+j),p=n.g;n.stationIndex=i;n.baseX=g.userData.centerX-21+j*(42/PER_STATION)+((i*7+j*13)%10)*.22;n.baseZ=zc+(j%2?1:-1)*(2.7+((i*5+j*3)%7)*.16);n.face=(j%2?0:Math.PI)+(((i+j*5)%9)-4)*.14;p.rotation.y=n.face;p.position.set(n.baseX,-3.91,n.baseZ);g.add(p);pose(n,n.activity==='phone'?'phone':'idle');arr.push(n);
     }
     pools.set(i,arr);
   }
@@ -88,8 +73,8 @@ function beginExit(n,t,group){
         const key=`${d.fullId}:${d.currentIndex}:${d.direction}`;if(lastStop.get(d.fullId)===key)return;lastStop.set(d.fullId,key);
         const g=stationGroup(root,d.currentIndex);if(!g)return;
         riders.filter(n=>n.train===t&&n.state==='ride').forEach(n=>n.rideStops--);
-        riders.filter(n=>n.train===t&&n.state==='ride'&&n.rideStops<0).slice(0,2).forEach(n=>beginExit(n,t,g));
-        const waiting=(pools.get(d.currentIndex)||[]).filter(n=>n.state==='wait').slice(0,2);
+        riders.filter(n=>n.train===t&&n.state==='ride'&&n.rideStops<0).slice(0,3).forEach(n=>beginExit(n,t,g));
+        const waiting=(pools.get(d.currentIndex)||[]).filter(n=>n.state==='wait'&&Math.abs(n.baseX-t.position.x)<13).slice(0,4);
         waiting.forEach((n,i)=>beginBoard(n,t,i));
       }
       function loop(now){
@@ -97,18 +82,21 @@ function beginExit(n,t,group){
         for(const arr of pools.values())for(const n of arr){
           const p=n.g;if(!p.visible)continue;
           if(n.state==='wait'){
-            pose(n,n.activity==='phone'?'phone':'idle');p.position.x=n.baseX+Math.sin(now*.00035+n.seed)*.65;p.rotation.y=Math.sin(now*.0002+n.seed)*.2;
+            pose(n,n.activity==='phone'?'phone':'idle');p.position.x=n.baseX;p.rotation.y=n.face;
           }else if(n.state==='board'){
             const t=n.train;if(!t||!isOpen(t)){n.state='wait';n.train=null;continue}
             const side=t.userData.u8.platformSide||1,target=new THREE.Vector3(t.position.x+doorX(t,n.door),-3.91,t.position.z+side*.95);
             if(moveNpc(n,target,dt,1.8)){attachRider(n,t);if(!riders.includes(n))riders.push(n)}
           }else if(n.state==='exit'){
             if(moveNpc(n,n.target,dt,1.6)){n.state='leave';n.target=n.g.position.clone().add(new THREE.Vector3((n.seed%2?1:-1)*8,0,0));}
+          }else if(n.state==='gone'){
+            // Somebody new comes to wait here after a while (unless you are standing right there).
+            if(now>n.back){n.state='wait';n.activity=n.seed%3===0?'phone':'idle';stationGroup(root,n.stationIndex)?.add(p);p.position.set(n.baseX,-3.91,n.baseZ);p.rotation.y=n.face;pose(n)}
           }else if(n.state==='leave'){
-            if(moveNpc(n,n.target,dt,1.2)){n.state='gone';p.visible=false;}
+            if(moveNpc(n,n.target,dt,1.2)){n.state='gone';n.back=now+14000+(n.seed%9)*2500;}
           }
         }
-        for(const n of riders){if(n.state==='ride'&&n.train){const [x,z,kind]=RIDE_SLOTS[n.slotIndex]||RIDE_SLOTS[0];n.g.position.x=x;n.g.position.z=z;n.g.rotation.y=kind==='sit'?(z<0?Math.PI:0):Math.sin(now*.00045+n.seed)*.08;pose(n,kind==='sit'?(n.activity==='phone'?'sitphone':'sit'):(n.activity==='phone'?'phone':'idle'));}}
+        for(const n of riders){if(n.state==='ride'&&n.train){const [x,z,kind]=RIDE_SLOTS[n.slotIndex]||RIDE_SLOTS[0];n.g.position.x=x;n.g.position.z=z;n.g.rotation.y=kind==='sit'?(z<0?0:Math.PI):Math.sin(now*.00045+n.seed)*.08;pose(n,kind==='sit'?(n.activity==='phone'?'sitphone':'sit'):(n.activity==='phone'?'phone':'idle'));}}
         requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);console.info('[Metro] U8 NPC V2 ready · U2 style + reserved slots');return;

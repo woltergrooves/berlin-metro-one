@@ -13,6 +13,8 @@ import { CONFIG } from '../config.js';
 import { LineWorld, HALF, EXIT_X, TRANSFER_X, crossSection } from './LineWorld.js';
 import { installTransfers, fromLine } from './LineTransfers.js';
 import { LineSurroundings } from './LineSurroundings.js';
+import { LineCrowd } from '../people/LineCrowd.js';
+import { clock } from '../state/Clock.js';
 import { readSection, writeSection } from '../state/Store.js';
 import { LineTrain, DepartureBoards, trackZ, platformSide, DOOR_OFFSETS, HALF_LEN, INSIDE_W, ALL_TRAINS, WORLDS, blocked, trackClear } from './LineTrains.js';
 
@@ -35,7 +37,7 @@ const relevant = () => ALL_TRAINS.filter(t => t.zones.some(z => z.id === ID));
 const isGuest = t => t.line.id !== ID && !line.ring;   // Ring: de S42 is een volwaardige tegenrichting
 /** Het station van deze wereld waar de trein nu staat (of null). */
 const localStation = t => { const r = t.stations[t.currentIndex]; return stations.find(s => s.id === r?.id && !s.shared) || null; };
-let game = null, world = null, trains = [], boards = null, surround = null, deco = null;
+let game = null, world = null, trains = [], boards = null, surround = null, deco = null, crowd = null, crowdAt = 0;
 const status = { installed: false, enters: 0, leaves: 0, hud: false, god: false, model: withTrains ? 'laden' : 'geen treinen', boardings: 0, alightings: 0 };
 
 const onLine = p => p?.__line === line.id;
@@ -358,6 +360,8 @@ function frame() {
     boards?.update(p.__lineTrain ? null : stations[p.__lineStation], list, true);
   } else boards?.update(null, [], false);
   deco?.update(p, active);
+  const now = performance.now(), dt = Math.min(0.1, (now - crowdAt) / 1000); crowdAt = now;
+  crowd?.update(p, active && !p.__streetMode, active ? relevant() : [], clock.minute, dt);
 }
 
 async function install() {
@@ -367,6 +371,7 @@ async function install() {
       const flag = '__line' + ID; if (g[flag]) return; g[flag] = true; game = g;
       world = new LineWorld(g.scene, line, stations);
       WORLDS[ID] = { world, line, api: { adopt } };
+      crowd = new LineCrowd(world, line, stations);
       if (surroundings) surround = new LineSurroundings(world, line, stations);
       if (withTrains) {
         // U5 oost: lange lijn → meer treinen per richting, gelijk verdeeld over de route (blokbeveiliging houdt afstand).
@@ -438,7 +443,7 @@ return {
   line, stations, godStations, enter, leave, board, simulate, exit: i => toStreet(stations[i ?? game.player.__lineStation]), surroundings: () => surround?.status() ?? null,
   get trains() { return trains; }, get world() { return world; }, relevant, adopt,
   status: () => ({
-    ...status, onLine: onLine(game?.player), station: game?.player?.__lineStation ?? null, world: world?.status() ?? null,
+    ...status, crowd: crowd?.status() ?? null, onLine: onLine(game?.player), station: game?.player?.__lineStation ?? null, world: world?.status() ?? null,
     riding: game?.player?.__lineTrain?.id ?? null, dfi: boards?.key || null, decor: deco?.status?.() ?? null, line: game?.player?.__line ?? null, surroundings: surround?.status() ?? null,
     trains: relevant().map(t => ({ id: t.id, line: t.line.id, view: t.viewZoneId, track: t.trackZone(t.x).id, dir: t.direction, x: Math.round(t.x), state: t.state, at: t.currentIndex, door: +t.door.toFixed(2), visible: t.group.visible, units: t.units.length })),
   }),

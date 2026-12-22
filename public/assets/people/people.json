@@ -1,0 +1,266 @@
+{
+ "v": 1,
+ "atlas": 768,
+ "tiles": {
+  "head": [
+   0.0,
+   0.0,
+   0.5,
+   0.5
+  ],
+  "top": [
+   0.5,
+   0.0,
+   0.5,
+   0.5
+  ],
+  "bottom": [
+   0.0,
+   0.5,
+   0.5,
+   0.5
+  ],
+  "hair": [
+   0.5,
+   0.5,
+   0.3333333333333333,
+   0.5
+  ],
+  "shoes": [
+   0.8333333333333334,
+   0.5,
+   0.16666666666666666,
+   0.16666666666666666
+  ],
+  "eyes": [
+   0.8333333333333334,
+   0.6666666666666666,
+   0.16666666666666666,
+   0.08333333333333333
+  ],
+  "brows": [
+   0.8333333333333334,
+   0.75,
+   0.16666666666666666,
+   0.08333333333333333
+  ],
+  "hands": [
+   0.8333333333333334,
+   0.8333333333333334,
+   0.16666666666666666,
+   0.16666666666666666
+  ]
+ },
+ "people": {
+  "m_parka": {
+   "id": "m_parka",
+   "g": "male",
+   "age": "young",
+   "h": 1.8,
+   "tris": [
+    6214,
+    1149
+   ],
+   "avg": {
+    "top": 0.1155,
+    "bottom": 0.2149
+   },
+   "fixed": false
+  },
+  "f_sweater": {
+   "id": "f_sweater",
+   "g": "female",
+   "age": "young",
+   "h": 1.7,
+   "tris": [
+    6216,
+    1150
+   ],
+   "avg": {
+    "top": 0.3742,
+    "bottom": 0.1664
+   },
+   "fixed": false
+  },
+  "m_hoodie": {
+   "id": "m_hoodie",
+   "g": "male",
+   "age": "young",
+   "h": 1.79,
+   "tris": [
+    5967,
+    1149
+   ],
+   "avg": {
+    "top": 0.175,
+    "bottom": 0.2977
+   },
+   "fixed": false
+  },
+  "m_shirt": {
+   "id": "m_shirt",
+   "g": "male",
+   "age": "young",
+   "h": 1.74,
+   "tris": [
+    6217,
+    1150
+   ],
+   "avg": {
+    "top": 0.16,
+    "bottom": 0.2334
+   },
+   "fixed": false
+  },
+  "m_suit": {
+   "id": "m_suit",
+   "g": "male",
+   "age": "mid",
+   "h": 1.8,
+   "tris": [
+    6219,
+    1149
+   ],
+   "avg": {
+    "top": 0.1532,
+    "bottom": 0.1476
+   },
+   "fixed": false
+  },
+  "m_old": {
+   "id": "m_old",
+   "g": "male",
+   "age": "old",
+   "h": 1.75,
+   "tris": [
+    5967,
+    1149
+   ],
+   "avg": {
+    "top": 0.5261,
+    "bottom": 0.1298
+   },
+   "fixed": false
+  },
+  "m_club": {
+   "id": "m_club",
+   "g": "male",
+   "age": "young",
+   "h": 1.85,
+   "tris": [
+    6213,
+    1150
+   ],
+   "avg": {
+    "top": 0.1254,
+    "bottom": 0.4118
+   },
+   "fixed": false
+  },
+  "m_staff": {
+   "id": "m_staff",
+   "g": "male",
+   "age": "mid",
+   "h": 1.81,
+   "tris": [
+    6218,
+    1149
+   ],
+   "avg": {
+    "top": 0.4495,
+    "bottom": 0.1234
+   },
+   "fixed": true
+  },
+  "f_long": {
+   "id": "f_long",
+   "g": "female",
+   "age": "young",
+   "h": 1.67,
+   "tris": [
+    6217,
+    1149
+   ],
+   "avg": {
+    "top": 0.1656,
+    "bottom": 0.1664
+   },
+   "fixed": false
+  },
+  "f_stripe": {
+   "id": "f_stripe",
+   "g": "female",
+   "age": "young",
+   "h": 1.73,
+   "tris": [
+    6214,
+    1147
+   ],
+   "avg": {
+    "top": 0.1976,
+    "bottom": 0.1614
+   },
+   "fixed": false
+  },
+  "f_office": {
+   "id": "f_office",
+   "g": "female",
+   "age": "young",
+   "h": 1.66,
+   "tris": [
+    6215,
+    1150
+   ],
+   "avg": {
+    "top": 0.2127,
+    "bottom": 0.1
+   },
+   "fixed": false
+  },
+  "f_old": {
+   "id": "f_old",
+   "g": "female",
+   "age": "old",
+   "h": 1.62,
+   "tris": [
+    6215,
+    1149
+   ],
+   "avg": {
+    "top": 0.2601,
+    "bottom": 0.1298
+   },
+   "fixed": false
+  },
+  "f_club": {
+   "id": "f_club",
+   "g": "female",
+   "age": "young",
+   "h": 1.71,
+   "tris": [
+    6217,
+    1149
+   ],
+   "avg": {
+    "top": 0.175,
+    "bottom": 0.154
+   },
+   "fixed": false
+  },
+  "hoff": {
+   "id": "hoff",
+   "g": "male",
+   "age": "mid",
+   "h": 1.92,
+   "tris": [
+    6218,
+    1098
+   ],
+   "avg": {
+    "top": 0.065,
+    "bottom": 0.2149
+   },
+   "fixed": true
+  }
+ }
+}

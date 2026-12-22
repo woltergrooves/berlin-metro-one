@@ -97,8 +97,8 @@ function markShadows() {
   for (const t of game.u8Trains || []) cast(t.group || t);
   // Reizigers hangen genest in stationsgroepen: één naamronde door de scene (±10k objecten, 1× per 2,5 s).
   const people = [];
-  game.scene.traverse(o => { if (o.name && /^(BlenderNPC_|BlenderHoff|DavidHasselhoff)/.test(o.name)) people.push(o); });
-  for (const o of people) cast(o);
+  game.scene.traverse(o => { if (o.isSkinnedMesh && !o.castShadow) people.push(o); });
+  for (const o of people) { o.castShadow = true; counts.casters++; }
   for (const chunk of game.world?.chunks?.values?.() || []) {
     const root = chunk.structure; if (!root || root.userData.__renderReceive) continue;
     root.userData.__renderReceive = true;

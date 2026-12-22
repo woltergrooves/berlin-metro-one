@@ -87,7 +87,7 @@ function hide(record){
  source.updateWorldMatrix(true,true);
  const pWorld=new THREE.Vector3(),keepAncestor=(node)=>{
   for(let x=node;x&&x!==source;x=x.parent){
-   if(x===record.root||x.name?.startsWith('Blender')||x.name?.startsWith('NPC_')||x.name?.startsWith('Prop_')||x.userData?.interaction||record.keep.has(x)||(record.line==='U2'&&x.userData?.u8FullLine)||x.userData?.blenderTrain)return true;
+   if(x===record.root||x.name?.startsWith('Blender')||x.name?.startsWith('NPC_')||x.name?.startsWith('Prop_')||x.name?.startsWith('Person_')||x.name==='Passenger'||x.userData?.interaction||record.keep.has(x)||(record.line==='U2'&&x.userData?.u8FullLine)||x.userData?.blenderTrain)return true;
    if(x.userData?.u8?.doors||x.userData?.u8InfoV3||x.userData?.u8DepartureBoard)return true;
   }return false;
  };

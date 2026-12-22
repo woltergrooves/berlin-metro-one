@@ -1,0 +1,250 @@
+// Berlin Life — People (22 Dec 2026): the only owner of how human beings look and move.
+//
+// Models: public/assets/people/<id>.glb, built with tools/people/build_people.py from the open MakeHuman system
+// (credits: docs/CREDITS-3D.md). One skinned mesh and one 768 px atlas per person, two levels of detail that share a
+// skeleton. Clothes are re-tinted per passenger in the shader, so a dozen bodies make a varied crowd without more downloads.
+//
+// Movement is computed, not played back: hip/knee/ankle curves of a normal human gait, driven by the distance walked
+// (feet do not slide), the pelvis height follows from the legs, arms and shoulders counter-swing. Standing people shift
+// their weight, breathe and look around; there are poses for sitting, using a phone, hands in the pockets and talking.
+//
+//   People.preload(ids?)          start loading (returns a Promise)
+//   People.spawn({ seed, kind })  → Figure or null while the models are still loading
+//   figure.update(dt, { speed, sit, phone, talk, look }) · figure.release()
+//   BerlinPeople.status()
+import * as THREE from 'three';
+import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+
+const BASE = new URL('/assets/people/', location.href);
+const CROWD = ['m_parka', 'f_sweater', 'm_hoodie', 'f_long', 'm_shirt', 'f_stripe', 'm_suit', 'f_office', 'm_old', 'f_old', 'm_club', 'f_club'];
+const LOD_NEAR = 11;                                   // m: closer than this → full detail
+const TOPS = [null, 0x3d5a73, 0x8b3f39, 0x55683f, 0x6b536f, 0xa86a33, 0x2f3338, 0xc7b48f, 0x3a6b68, 0x7d8288, 0xb8a13a, null];
+const BOTTOMS = [null, null, 0x2b3038, 0x3a4a63, 0x4a443c, 0x55585c, null];
+
+let manifest = null, manifestP = null;
+const models = new Map(), pools = new Map(), mats = new Map();
+const counts = { spawned: 0, live: 0, pooled: 0, errors: [] };
+const loader = new GLTFLoader();
+const rad = d => d * Math.PI / 180;
+
+function loadManifest() {
+  return manifestP ??= fetch(new URL('people.json', BASE)).then(r => { if (!r.ok) throw new Error('people ' + r.status); return r.json(); }).then(j => (manifest = j)).catch(e => { manifestP = null; throw e; });
+}
+function loadModel(id) {
+  if (!models.has(id)) {
+    const entry = { ready: false, scene: null, tex: null };
+    entry.p = loadManifest().then(() => loader.loadAsync(new URL(id + '.glb', BASE).href)).then(g => { prepare(id, entry, g.scene); entry.ready = true; return entry; })
+      .catch(e => { counts.errors.push(id + ': ' + String(e.message || e)); models.delete(id); return null; });
+    models.set(id, entry);
+  }
+  return models.get(id);
+}
+
+// ── Model → template ─────────────────────────────────────────────────────────────────────────────────────
+function prepare(id, entry, scene) {
+  scene.updateMatrixWorld(true);
+  scene.traverse(o => {
+    if (o.isSkinnedMesh) {
+      const lod = /LOD1/.test(o.name) || /LOD1/.test(o.parent?.name || '') ? 1 : 0; o.userData.lod = lod;
+      entry.tex ??= o.material.map; o.frustumCulled = true; o.castShadow = false; o.receiveShadow = false;
+      o.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.15);
+    }
+  });
+  if (entry.tex) { entry.tex.anisotropy = 4; entry.tex.minFilter = THREE.LinearMipmapLinearFilter; }
+  entry.scene = scene; entry.info = manifest.people[id];
+}
+
+// ── Material: one program for everybody, tints as uniforms ───────────────────────────────────────────────
+function material(id, entry, top, bottom) {
+  const key = `${id}|${top}|${bottom}`;
+  if (mats.has(key)) return mats.get(key);
+  const T = manifest.tiles, a = entry.info.avg || {}, U = {
+    uTopTile: { value: new THREE.Vector4(...T.top) }, uBottomTile: { value: new THREE.Vector4(...T.bottom) },
+    uTop: { value: new THREE.Vector4(0, 0, 0, 0) }, uBottom: { value: new THREE.Vector4(0, 0, 0, 0) }, uAvg: { value: new THREE.Vector2(lin(a.top ?? 0.4), lin(a.bottom ?? 0.3)) },
+  };
+  if (top != null) { const c = new THREE.Color(top); U.uTop.value.set(c.r, c.g, c.b, 1); }
+  if (bottom != null) { const c = new THREE.Color(bottom); U.uBottom.value.set(c.r, c.g, c.b, 1); }
+  const m = new THREE.MeshStandardMaterial({ name: 'Person', map: entry.tex, roughness: 0.86, metalness: 0, alphaTest: 0.42, side: THREE.DoubleSide });
+  m.userData.people = true;
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U);
+    s.fragmentShader = 'uniform vec4 uTopTile,uBottomTile,uTop,uBottom; uniform vec2 uAvg;\nbool inTile(vec2 p, vec4 t){return p.x>t.x&&p.y>t.y&&p.x<t.x+t.z&&p.y<t.y+t.w;}\n' + s.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        float pl = dot(diffuseColor.rgb, vec3(.2126,.7152,.0722));
+        if (uTop.a > .5 && inTile(vMapUv, uTopTile)) diffuseColor.rgb = uTop.rgb * clamp(pl / uAvg.x, .12, 2.2);
+        else if (uBottom.a > .5 && inTile(vMapUv, uBottomTile)) diffuseColor.rgb = uBottom.rgb * clamp(pl / uAvg.y, .12, 2.2);`);
+  };
+  m.customProgramCacheKey = () => 'berlin-person';
+  mats.set(key, m); return m;
+}
+const lin = v => Math.max(0.02, Math.pow(v, 2.2));
+
+// ── Contact shadow (one shared texture) ──────────────────────────────────────────────────────────────────
+let blobGeo = null, blobMat = null;
+export function contactShadow(w = 0.95, l = 0.8) {
+  if (!blobMat) {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 2, 32, 32, 31);
+    r.addColorStop(0, 'rgba(0,0,0,.62)'); r.addColorStop(0.45, 'rgba(0,0,0,.34)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c); blobMat = new THREE.MeshBasicMaterial({ name: 'ContactShadow', map: t, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+    blobMat.userData.people = true; blobGeo = new THREE.PlaneGeometry(1, 1); blobGeo.rotateX(-Math.PI / 2);
+  }
+  const m = new THREE.Mesh(blobGeo, blobMat); m.name = 'ContactShadow'; m.scale.set(w, 1, l); m.position.y = 0.02; m.renderOrder = 1; return m;
+}
+let phoneGeo = null, phoneMat = null;
+function phoneMesh() {
+  phoneGeo ??= new THREE.BoxGeometry(0.074, 0.15, 0.009); phoneMat ??= new THREE.MeshStandardMaterial({ name: 'PersonPhone', color: 0x14161a, emissive: 0x6f8fb8, emissiveIntensity: 0.35, roughness: 0.3 });
+  phoneMat.userData.people = true; const m = new THREE.Mesh(phoneGeo, phoneMat); m.visible = false; return m;
+}
+
+// ── Gait (degrees, 0 = heel strike; sagittal plane, normal walking) ─────────────────────────────────────
+const HIP = [28, 27, 23, 17, 11, 5, -1, -6, -10, -12, -10, -4, 5, 15, 23, 29, 32, 32, 30, 28];
+const KNEE = [4, 11, 17, 18, 15, 11, 8, 6, 6, 10, 20, 34, 50, 60, 61, 53, 38, 20, 6, 2];
+const FOOT = [2, -5, -3, 2, 5, 7, 9, 10, 9, 3, -9, -17, -14, -7, -2, 1, 2, 2, 1, 2];   // ankle dorsiflexion (+)
+const curve = (a, p) => { p = (p - Math.floor(p)) * a.length; const i = p | 0, f = p - i, n = a.length, p0 = a[(i + n - 1) % n], p1 = a[i], p2 = a[(i + 1) % n], p3 = a[(i + 2) % n];
+  return p1 + 0.5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0))); };
+
+const NAMES = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head', 'clavicle_l', 'upperarm_l', 'lowerarm_l', 'hand_l', 'clavicle_r', 'upperarm_r', 'lowerarm_r', 'hand_r',
+  'thigh_l', 'calf_l', 'foot_l', 'ball_l', 'thigh_r', 'calf_r', 'foot_r', 'ball_r'];
+const _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
+const Y = new THREE.Vector3(0, 1, 0);
+const ease = (a, b, k) => a + (b - a) * k;
+
+export class Figure {
+  constructor(id, entry) {
+    this.id = id; this.info = entry.info;
+    this.root = new THREE.Group(); this.root.name = 'Person_' + id;
+    this.body = cloneSkinned(entry.scene); this.root.add(this.body);
+    this.meshes = [null, null]; this.bones = {}; this.parentOf = {};
+    this.body.updateMatrixWorld(true);
+    this.body.traverse(o => { if (o.isSkinnedMesh) { this.meshes[o.userData.lod] = o; o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.3); } else if (o.isBone && NAMES.includes(o.name)) this.bones[o.name] = o; });
+    this.meshes[1].visible = false;
+    // Rest data: local rotation, rotation in the axes of the figure, joint positions.
+    const inv = _q.setFromRotationMatrix(this.body.matrixWorld).invert().clone();
+    this.rest = {};
+    for (const n of NAMES) { const b = this.bones[n]; if (!b) continue;
+      const wq = b.getWorldQuaternion(new THREE.Quaternion()).premultiply(inv), wp = this.body.worldToLocal(b.getWorldPosition(new THREE.Vector3()));
+      this.rest[n] = { lq: b.quaternion.clone(), lp: b.position.clone(), wq, iq: wq.clone().invert(), wp }; this.parentOf[n] = NAMES.includes(b.parent?.name) ? b.parent.name : null; }
+    const R = this.rest, dir = (a, b) => _v.copy(R[b].wp).sub(R[a].wp).normalize().clone();
+    this.thigh = R.thigh_l.wp.distanceTo(R.calf_l.wp); this.shin = R.calf_l.wp.distanceTo(R.foot_l.wp); this.ankle = R.foot_l.wp.y; this.hipY = R.thigh_l.wp.y;
+    // Arms: from the modelled A-pose to hanging down.
+    this.down = {};
+    for (const s of ['l', 'r']) {
+      const out = s === 'l' ? Math.sign(R.upperarm_l.wp.x) : Math.sign(R.upperarm_r.wp.x);
+      this.down['u' + s] = new THREE.Quaternion().setFromUnitVectors(dir('upperarm_' + s, 'lowerarm_' + s), new THREE.Vector3(out * 0.13, -1, -0.03).normalize());
+      this.down['f' + s] = new THREE.Quaternion().setFromUnitVectors(dir('lowerarm_' + s, 'hand_' + s), new THREE.Vector3(out * 0.03, -1, 0.05).normalize());
+      this['out' + s] = out;
+      this.down['t' + s] = new THREE.Quaternion().setFromUnitVectors(dir('thigh_' + s, 'calf_' + s), new THREE.Vector3(out * 0.012, -1, 0).normalize());
+      this.down['c' + s] = new THREE.Quaternion().setFromUnitVectors(dir('calf_' + s, 'foot_' + s), new THREE.Vector3(out * 0.012, -1, -0.03).normalize());
+    }
+    this.Q = {}; for (const n of NAMES) this.Q[n] = new THREE.Quaternion();
+    this.shadow = contactShadow(); this.root.add(this.shadow);
+    this.phone = phoneMesh(); this.root.add(this.phone);
+    this.k = { walk: 0, sit: 0, phone: 0, pocket: 0, talk: 0 }; this.phase = 0; this.t = 0; this.lookYaw = 0; this.lookPitch = 0; this.lookT = 0; this.lookTo = [0, 0]; this.lodD = 0;
+  }
+  dress(seed, plain = false) {
+    this.seed = seed; const r = mulberry(seed * 7919 + 13), e = models.get(this.id);
+    let top = null, bottom = null;
+    if (!this.info.fixed && !plain) { top = TOPS[(r() * TOPS.length) | 0]; bottom = BOTTOMS[(r() * BOTTOMS.length) | 0]; }
+    const m = material(this.id, e, top, bottom); for (const x of this.meshes) x.material = m;
+    const s = 0.965 + r() * 0.07; this.scale = s; this.body.scale.setScalar(s);
+    this.phase = r(); this.t = r() * 40; this.sway = 0.7 + r() * 0.6; this.lean = r() < 0.5 ? -1 : 1; this.pockets = r() < (this.info.g === 'male' ? 0.4 : 0.2);
+    for (const k in this.k) this.k[k] = 0; this.shadow.visible = true; this.root.visible = true; this.phone.visible = false; return this;
+  }
+  /** Set the total rotation (from the modelled pose, in figure axes) of a bone. */
+  apply(n) {
+    const R = this.rest[n]; if (!R) return; const par = this.parentOf[n];
+    _p.identity(); if (par) _p.copy(this.Q[par]).invert();
+    _q.copy(_p).multiply(this.Q[n]);                                            // relative to the parent, still in figure axes
+    this.bones[n].quaternion.copy(R.lq).multiply(_p.copy(R.iq).multiply(_q).multiply(R.wq));
+  }
+  update(dt, s = {}) {
+    dt = Math.min(0.1, dt); this.t += dt;
+    const K = this.k, f = 1 - Math.exp(-dt * 9), speed = s.speed || 0;
+    K.walk = ease(K.walk, speed > 0.06 ? 1 : 0, 1 - Math.exp(-dt * 7)); K.sit = ease(K.sit, s.sit ? 1 : 0, f); K.phone = ease(K.phone, s.phone ? 1 : 0, 1 - Math.exp(-dt * 5));
+    K.pocket = ease(K.pocket, this.pockets && !s.phone && !s.talk && !s.sit ? 1 : 0, 1 - Math.exp(-dt * 4)); K.talk = ease(K.talk, s.talk ? 1 : 0, 1 - Math.exp(-dt * 5));
+    if (s.lod !== undefined) { const far = s.lod > LOD_NEAR ? 1 : 0; if (this.meshes[far].visible !== true) { this.meshes[far].visible = true; this.meshes[1 - far].visible = false; } }
+    const t = this.t, W = K.walk * (1 - K.sit), S = K.sit, P = K.phone, I = (1 - W) * (1 - S), Q = this.Q;
+    const v = Math.max(speed, 0.3), stride = 1.38 * Math.sqrt(Math.min(2.4, v) / 1.3) * (this.info.h / 1.72), amp = Math.min(1.35, Math.sqrt(v / 1.3)) * W;
+    if (speed > 0.02) this.phase += speed * dt / stride;
+    const ph = this.phase, run = Math.max(0, Math.min(1, (speed - 1.9) / 1.2));
+    // Look around: a new target now and then; down at the phone; or at a given direction.
+    if ((this.lookT -= dt) < 0) { this.lookT = 1.4 + Math.random() * 4; this.lookTo = Math.random() < 0.4 ? [0, 0] : [(Math.random() - 0.5) * 1.3, (Math.random() - 0.4) * 0.22]; }
+    let ly = this.lookTo[0] * (1 - 0.75 * W) * (1 - P), lp = this.lookTo[1] * (1 - W) + 0.52 * P;
+    if (s.look !== undefined && s.look !== null) { ly = Math.max(-1.1, Math.min(1.1, s.look)); lp = 0.03; }
+    const kl = 1 - Math.exp(-dt * 3.2); this.lookYaw = ease(this.lookYaw, ly, kl); this.lookPitch = ease(this.lookPitch, lp, kl);
+    const c2 = Math.cos(ph * Math.PI * 2), breathe = Math.sin(t * 1.5) * 0.012, shift = Math.sin(t * 0.33 * this.sway + this.lean) * I;
+    // Pelvis and spine
+    const yaw = 0.09 * amp * c2, roll = 0.03 * amp * Math.sin(ph * Math.PI * 2) + 0.035 * shift, leanF = 0.035 * W + 0.16 * run + 0.05 * P * (1 - S) + 0.02;
+    e3(Q.pelvis, -0.06 * S + 0.02 * W, yaw, roll);
+    e3(Q.spine_01, leanF * 0.5 - 0.05 * S, yaw * 0.4, -roll * 0.3);
+    e3(Q.spine_02, leanF + breathe + 0.02 * S, -yaw * 0.3, -roll * 0.5);
+    e3(Q.spine_03, leanF + breathe * 1.6 + 0.07 * P + 0.05 * S, -yaw * 1.0, -roll * 0.6);
+    e3(Q.neck_01, leanF * 0.6 + 0.10 * P + this.lookPitch * 0.35, this.lookYaw * 0.4 - yaw * 0.3, 0);
+    e3(Q.head, this.lookPitch + (K.talk ? Math.sin(t * 5.1) * 0.02 * K.talk : 0), this.lookYaw, Math.sin(t * 0.5 + this.lean) * 0.03 * I);
+    // Legs
+    let low = -9;
+    for (const [side, o] of [['l', 0], ['r', 0.5]]) {
+      const out = side === 'l' ? this.outl : this.outr, sh = out * shift;       // weight on one leg, the other relaxed
+      const relax = Math.max(0, sh) * 0.16;
+      let hip = rad(curve(HIP, ph + o)) * amp * (1 + 0.25 * run) + relax, knee = rad(curve(KNEE, ph + o)) * (0.35 * W + 0.65 * amp) * (1 + 0.45 * run) + relax * 2 + 0.03;
+      let ank = rad(curve(FOOT, ph + o)) * amp;
+      hip = ease(hip, rad(83), S); knee = ease(knee, rad(86 + 6 * this.lean * out), S);
+      const splay = out * (0.03 * I + 0.09 * S - 0.01 * W), toe = out * (0.14 - 0.06 * W);
+      e3(_q, -hip, toe * 0.5, splay); Q['thigh_' + side].copy(_q).multiply(this.down['t' + side]);
+      e3(_q, -hip + knee, toe * 0.7, splay * 0.4); Q['calf_' + side].copy(_q).multiply(this.down['c' + side]);
+      const flat = -hip + knee;                                                  // foot: level when planted, follows the curve when walking
+      e3(Q['foot_' + side], ease(0, Math.max(-0.5, Math.min(0.7, flat - ank)) * 0.62, W), toe, 0);
+      e3(Q['ball_' + side], 0, toe, 0);
+      const y = -this.thigh * Math.cos(hip) - this.shin * Math.cos(knee - hip);
+      const need = -y; if (need > low) low = need;
+    }
+    // Pelvis height: the longest leg touches the ground; sitting: seat height.
+    const standY = low + this.ankle - this.hipY, seat = (s.seat ?? 0.44) / this.scale + 0.085 - this.hipY;
+    this.dy = ease(standY, seat, S);
+    // Arms
+    for (const side of ['l', 'r']) {
+      const o = side === 'l' ? 0.5 : 0, out = side === 'l' ? this.outl : this.outr, sw = Math.cos((ph + o) * Math.PI * 2);
+      const swing = -sw * 0.36 * amp * (1 - 0.85 * K.pocket), hold = side === 'r' ? P : P * (this.lean > 0 ? 0.85 : 0), rest = 1 - hold;
+      let ua = swing * rest - 0.05 * I + 0.1 * K.pocket, el = (0.16 + 0.16 * W + 0.12 * Math.max(0, -sw) * amp + 1.15 * run) * rest + 0.42 * K.pocket * rest, ab = 0.02 + 0.1 * K.pocket + 0.02 * breathe, inn = 0.15 * K.pocket;
+      if (S) { ua = ease(ua, -0.42, S * rest); el = ease(el, 0.95, S * rest); inn = ease(inn, 0.3, S * rest); }
+      ua = ease(ua, -0.5 - 0.1 * S, hold); el = ease(el, 1.62, hold); inn = ease(inn, side === 'r' ? 0.42 : 0.5, hold);
+      if (K.talk > 0.01 && side === (this.lean > 0 ? 'l' : 'r')) { const g = K.talk * (0.6 + 0.4 * Math.sin(t * 0.9)); ua = ease(ua, -0.38 + 0.12 * Math.sin(t * 2.7), g); el = ease(el, 1.25 + 0.25 * Math.sin(t * 3.4), g); }
+      const tw = -1.15 * (1 - hold) - 0.1 * hold + 0.75 * S * (1 - hold);              // thumbs forward, palms to the body
+      e3(_q, ua, -yaw * 0.8, out * ab); Q['upperarm_' + side].copy(_q).multiply(this.down['u' + side]);
+      e3(_q, ua - el, out * -inn, out * ab * 0.5); _q.multiply(_p.setFromAxisAngle(Y, out * tw * 0.45)); Q['lowerarm_' + side].copy(_q).multiply(this.down['f' + side]);
+      e3(_q, ua - el - 0.06 + 0.35 * hold, out * -inn * 1.1, 0); _q.multiply(_p.setFromAxisAngle(Y, out * tw)); Q['hand_' + side].copy(_q).multiply(this.down['f' + side]);
+      e3(Q['clavicle_' + side], 0, Q.spine_03.y * 1.6, 0); Q['clavicle_' + side].copy(Q.spine_03);
+    }
+    for (const n of NAMES) this.apply(n);
+    const pel = this.bones.pelvis, R = this.rest.pelvis;
+    // Pelvis position in the axes of its parent (Root bone may be rotated: go through world axes of the figure).
+    _w.set(-0.018 * Math.sin(ph * Math.PI * 2) * amp + 0.03 * shift, this.dy, -0.02 * S);
+    if (!this.toParent) { const par = pel.parent; this.toParent = new THREE.Matrix4().copy(par.matrixWorld).invert().multiply(this.body.matrixWorld); this.toParent.setPosition(0, 0, 0); }
+    pel.position.copy(R.lp).add(_w.applyMatrix4(this.toParent));
+    this.shadow.scale.set(ease(0.95, 1.05, S), 1, ease(0.72 + 0.45 * W, 1.1, S));
+    // Phone in the right hand
+    const showPhone = P > 0.6; if (this.phone.visible !== showPhone) this.phone.visible = showPhone;
+    if (showPhone) { this.bones.hand_r.updateWorldMatrix(true, false); this.root.worldToLocal(this.phone.position.setFromMatrixPosition(this.bones.hand_r.matrixWorld)); this.phone.position.y += 0.05; this.phone.position.z += 0.07; this.phone.position.x -= this.outr * 0.03; this.phone.rotation.set(-0.75, 0, 0); }
+  }
+  release() { this.root.removeFromParent(); const p = pools.get(this.id) || []; if (p.length < 6) { p.push(this); counts.pooled++; } else this.meshes.forEach(m => m.skeleton.dispose?.()); pools.set(this.id, p); counts.live--; }
+}
+function e3(q, x, y, z) { _e.set(x, y, z); q.setFromEuler(_e); return q; }
+function mulberry(a) { a = a >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+const mobile = () => globalThis.matchMedia?.('(pointer: coarse)').matches || /iPad|iPhone|iPod/i.test(navigator.userAgent);
+export const People = {
+  CROWD,
+  preload(ids = CROWD) { return Promise.all(ids.map(i => loadModel(i).p)); },
+  /** A person; kind = a fixed id ('m_staff', 'hoff', …) or nothing for a random passer-by (stable per seed). */
+  spawn({ seed = (Math.random() * 1e6) | 0, kind = null, plain = false } = {}) {
+    let id = kind;
+    if (!id) { const ready = CROWD.filter(i => models.get(i)?.ready); if (!ready.length) { this.preload(CROWD); return null; } id = CROWD[seed % CROWD.length]; if (!models.get(id)?.ready) { loadModel(id); id = ready[seed % ready.length]; } }
+    const e = loadModel(id); if (!e.ready) return null;
+    const pool = pools.get(id); let f = pool?.pop(); if (f) counts.pooled--; else f = new Figure(id, e);
+    counts.spawned++; counts.live++; return f.dress(seed, plain);
+  },
+  mobile,
+  status() { return { ...counts, errors: [...counts.errors], models: [...models].filter(([, e]) => e.ready).map(([k]) => k), materials: mats.size }; },
+};
+globalThis.BerlinPeople = People;
