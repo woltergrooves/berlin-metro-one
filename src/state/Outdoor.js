@@ -96,7 +96,7 @@ export class SkyDome {
           c = mix(c, lit, thin); c = mix(c, mix(dark, lit, clamp(b.b * 1.25 + .1 - cov * .35, 0., 1.)), cov * .82);
           if (city > .5) {   // open city: photographed sky, turned so that its sun stands where the lamp stands
             float az = (atan(v.z, v.x) - atan(sun.z, sun.x)) / 6.2832, e = 1. - asin(clamp(y, 0., 1.)) / 1.5708, dz = smoothstep(0., .02, y); vec2 dx = vec2(1. / 2048., 0.), dy = vec2(0., 1. / 512.);
-            vec3 A = textureGrad(dayT, vec2(az + .595, 1. - e), dx, dy).rgb, B = textureGrad(duskT, vec2(az + .608, 1. - e), dx, dy).rgb; float dk = smoothstep(.62, .22, day), li = smoothstep(.0, .3, day); vec3 P = mix(A, B * vec3(1.05, .95, .95), dk) * li; c = mix(c, P, li * .96); c = mix(hor, c, mix(1., smoothstep(-.005, .11, y), .85)); cov = max(cov * (1. - li), 0.); }
+            vec3 A = textureGrad(dayT, vec2(az + .595, 1. - e), dx, dy).rgb, B = textureGrad(duskT, vec2(az + .608, 1. - e), dx, dy).rgb; A = mix(vec3(dot(A, vec3(.25, .6, .15))), A, 1.18) * vec3(.88, 1.1, 1.14) * 1.12; float dk = smoothstep(.62, .22, day), li = smoothstep(.0, .3, day); vec3 P = mix(A, B * vec3(1.05, .95, .95), dk) * li; c = mix(c, P, li * .96); c = mix(hor, c, mix(1., smoothstep(-.005, .11, y), .85)); cov = max(cov * (1. - li), 0.); }
           if (day < .35 && y > .02) { vec2 g = floor(vec2(atan(v.z, v.x) * 420., v.y * 420.)); float r = h2(g); c += vec3(.8,.85,1.) * step(.9988, r) * (1. - cov) * (1. - day / .35) * smoothstep(.02, .3, y) * (.25 + .6 * h2(g + 3.)); }
           gl_FragColor = vec4(c, 1.);
           #include <colorspace_fragment>

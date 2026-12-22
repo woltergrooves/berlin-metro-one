@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import { SKIP } from './CityLandmarks.js';
 import { ORIGIN } from './CityHouses.js';
-import { U, setArrays, walls, rails, groundMat, treesMat, farMat } from './CityMaterials.js';
+import { sharpen } from './CitySharp.js';
+import { U, LOOK3D, setArrays, walls, rails, groundMat, treesMat, farMat } from './CityMaterials.js';
 
 export const T = 500, CELL = 8, NAV = { yard: 0, road: 1, walk: 2, house: 3, water: 4, green: 5, path: 6 };
 const base = new URL('/assets/city/', location.href).href, key = (i, j) => i * 4096 + j, geoOf = (r, scaleless) => {
@@ -16,9 +17,9 @@ function free() { this.array = null; }   // vertex data lives on the GPU only
 const _v = new THREE.Vector3();
 export class CityStream {
   constructor(group, { near = 430, keep = 640, far = 2600, low = false } = {}) {
-    Object.assign(this, { group, near, keep, far, low }); this.tiles = new Map(); this.kms = new Map(); this.missing = new Set(); this.jobs = new Map(); this.seq = 0; this.queue = []; this.stats = { tiles: 0, loads: 0, errors: 0, ms: 0, far: 0 }; this.listeners = [];
+    Object.assign(this, { group, near, keep, far, low }); LOOK3D.deep = !low; this.tiles = new Map(); this.kms = new Map(); this.missing = new Set(); this.jobs = new Map(); this.seq = 0; this.queue = []; this.stats = { tiles: 0, loads: 0, errors: 0, ms: 0, far: 0 }; this.listeners = [];
     const n = Math.min(2, (navigator.hardwareConcurrency || 2)); this.workers = Array.from({ length: n }, () => { const w = new Worker(new URL('./CityWorker.js', import.meta.url), { type: 'module' }); w.busy = 0; w.onmessage = e => this.receive(w, e.data); w.onerror = e => { console.error('[City] worker', e.message); this.stats.errors++; }; return w; });
-    this.ready = new Promise(ok => { this._ok = ok; }); this.shared = []; this.index = null;
+    this.ready = new Promise(ok => { this._ok = ok; }); if (!low) this.ready.then(() => setTimeout(() => sharpen(globalThis.__berlinMetroGame?.renderer), 2500)); this.shared = []; this.index = null;
     fetch(base + 'index.json').then(r => (r.ok ? r.json() : null)).then(j => { if (j) this.index = { t: new Set(j.t), f: new Set(j.f) }; }).catch(() => {});
     this.textures();
   }

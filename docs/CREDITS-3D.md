@@ -92,3 +92,6 @@ Geoportal Berlin, 3D-Gebäudemodelle LoD2 (as of March 2026) and TrueDOP 2026 (r
 | Skies: `kloofendal_48d_partly_cloudy_puresky`, `belfast_sunset_puresky` | Poly Haven | CC0 |
 
 The tiles are a database derived from OpenStreetMap and are therefore available under the ODbL as well (branch `city-tiles`).
+
+## Tools in the game (22 Dec 2026)
+Basis Universal transcoder (`public/assets/basis/`), Binomial LLC, Apache 2.0, as shipped with three.js.

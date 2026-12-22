@@ -13,6 +13,7 @@
 //
 // Andere systemen zetten deze dingen niet meer. Omgeving lezen: BerlinRender.status().
 import { FrameGovernor } from './FrameGovernor.js';
+import { PostFX } from './PostFX.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Tick } from './Tick.js';
@@ -24,6 +25,7 @@ export const PROFILES = {
   laag:   { label: 'Low',   pixelRatio: 1.0,  shadows: false, env: false, envIntensity: 0 },
   midden: { label: 'Medium', pixelRatio: 1.35, shadows: true, still: true, shadowSize: 2048, env: true,  envIntensity: 1.0 },
   hoog:   { label: 'High',   pixelRatio: 1.5,  shadows: true,  env: true,  envIntensity: 1.0, shadowSize: 2048 },
+  ultra:  { label: 'Ultra',  pixelRatio: 1.7,  shadows: true, still: true, env: true, envIntensity: 1.0, shadowSize: 4096, post: true },   // PostFX.js: only when you choose it
 };
 
 const isMobile = () => (globalThis.matchMedia?.('(pointer: coarse)').matches) || /iPad|iPhone|iPod/i.test(navigator.userAgent);
@@ -73,7 +75,7 @@ const counts = { casters: 0, receivers: 0, scans: 0 };
 
 function applyQuality() {
   const r = game.renderer, prof = PROFILES[quality];
-  r.setPixelRatio(sharpness(prof));
+  r.setPixelRatio(sharpness(prof)); PostFX.set(!!prof.post);
   r.setSize(globalThis.innerWidth, globalThis.innerHeight, false);
   const wantShadows = !!prof.shadows, wantEnv = prof.env ? envTex : null;
   let recompile = false;
@@ -153,7 +155,7 @@ function sunAndSky(p) {
   const eye = game.camera?.getWorldPosition?.(rig.sky.mesh.position) || rig.sky.mesh.position.copy(pos); void eye;
   horizon(u.hor.value, d); u.zen.value.setHex(0x050914).lerp(_z.setHex(0x4f7fae), Math.min(1, d * 1.15)); u.sun.value.copy(_sun); u.day.value = d; u.t.value = performance.now() / 1000;
   u.sunCol.value.setHex(d > 0.5 ? 0xfff2d8 : 0xffb070).multiplyScalar(d > 0.02 ? Math.min(1, 0.35 + d) : 0.12);
-  const span = p.__walk3d ? 95 : 55; if (rig.wide !== span) { rig.wide = span; shadowBox(span, 320); _at.set(1e9, 0, 0); }
+  const span = p.__walk3d ? (p.__flyH > 60 ? 420 : p.__flyH > 25 ? 200 : 95) : 55; if (rig.wide !== span) { rig.wide = span; shadowBox(span, 320); _at.set(1e9, 0, 0); }
   // Move the lamp (and renew the shadow) only after a few metres or when the sun has moved: the still stays sharp and cheap.
   if (_at.distanceTo(pos) > 7 + (p.__speed || 0) * 1.1 || Math.abs(h - lastSun) > 0.25 || !PROFILES[quality].still) {
     _at.copy(pos); lastSun = h; rig.key.position.copy(pos).addScaledVector(_sun, 120); rig.key.target.position.copy(pos); rig.key.target.updateMatrixWorld(); game.renderer.shadowMap.needsUpdate = true; rig.renew = performance.now() + 900;
@@ -170,10 +172,10 @@ function applyEnvironment() {
     horizon(_sky, d);
     e = { near: mix(40, 60, d), far: mix(140, 220, d), hemi: mix(0.34, 0.8, d), amb: mix(0.1, 0.08, d), key: mix(0.18, 2.5, d), env: mix(0.2, 0.42, d) };
     if (!p.__walk3d) { e.hemi = mix(0.85, 0.85, d); e.amb = mix(0.3, 0.1, d); }   // open-air station: the platform lamps are on
-    else { e.near = mix(120, 320, d); e.far = mix(1100, 2700, d); e.hemi = mix(0.55, 1.35, d); e.amb = mix(0.3, 0.8, d); e.key = mix(0.25, 5.2, d); e.env = mix(0.7, 0.8, d); skyLight(d); }   // open city: the sky itself (in a shop: its lamps) gives the light
+    else { e.near = mix(120, 320, d); e.far = mix(1100, 2700, d); e.hemi = mix(0.55, 0.95, d); e.amb = mix(0.3, 0.42, d); e.key = mix(0.25, 6.0, d); e.env = mix(0.7, 0.78, d); skyLight(d); if (p.__flyH > 20) { const k = Math.min(1, p.__flyH / 500); e.near *= 1 + k * 3; e.far *= 1 + k * 3.4; } }   // open city: the sky itself (in a shop: its lamps) gives the light
     if (fog) fog.color.copy(_sky);
     rig.hemi.color.setHex(0xdfeeff); rig.hemi.groundColor.setHex(0x5a5650);
-    rig.key.color.setHex(d > 0.5 ? 0xfff0d8 : d > 0.06 ? 0xffc48a : 0x9fb4ff);
+    rig.key.color.setHex(d > 0.5 ? 0xfff6ea : d > 0.06 ? 0xffc48a : 0x9fb4ff);
   } else {
     e = ENV[kind];
     if (fog) fog.color.setHex(e.fog);
@@ -217,6 +219,8 @@ export const RenderBase = {
   get quality() { return quality; },
   /** Daglicht 0 (nacht) … 1 (middag) uit de spelklok; hemelkleur buiten (G4: verlichte ramen, verre silhouetten). */
   get daylight() { return daylight(); },
+  /** Direction of the sun (or moon) in the world. */
+  get sun() { return _sun; },
   get sky() { return horizon(_sky, daylight()); },
   setQuality(q) {
     if (!PROFILES[q] || !game) return false;
@@ -241,14 +245,14 @@ export const RenderBase = {
     d.style.cssText = 'margin:6px 10px;padding:8px 10px;border-radius:10px;background:#ffffff12;border:1px solid #ffffff22;color:#fff;font:700 12px Arial;line-height:1.45;display:block;text-align:left';
     const draw = () => {
       const s = RenderBase.status();
-      d.innerHTML = `<div style="display:block">🎨 Graphics quality${s.auto ? ' (automatisch)' : ''}</div>` +
+      d.innerHTML = `<div style="display:block">🎨 Graphics quality${s.auto ? ' (automatic)' : ''}</div>` +
         `<div style="display:flex;gap:6px;margin-top:6px">${Object.entries(PROFILES).map(([k, v]) =>
           `<button data-q="${k}" style="flex:1;min-height:36px;border-radius:8px;border:1px solid #ffffff33;font:700 12px Arial;background:${k === s.quality ? '#ffcf5c' : '#ffffff18'};color:${k === s.quality ? '#111' : '#fff'}">${v.label}</button>`).join('')}</div>` +
         `<button data-speed style="width:100%;min-height:36px;margin-top:6px;border-radius:8px;border:1px solid #ffffff33;font:700 12px Arial;background:#ffffff18;color:#fff">⏱ Speed test · 2 minutes</button>` +
-        `<div style="display:block;font-weight:400;opacity:.8;margin-top:4px">Pixelratio ${s.pixelRatio?.toFixed(2)} · shadows ${s.shadows ? 'aan' : 'uit'} · surroundings: ${s.environment}</div>` +
+        `<div style="display:block;font-weight:400;opacity:.8;margin-top:4px">Pixelratio ${s.pixelRatio?.toFixed(2)} · shadows ${s.shadows ? 'on' : 'off'} · surroundings: ${s.environment}</div>` +
         `<div style="display:block;font-weight:400;opacity:.8">Materials (G3a): ${s.materials ? `${s.materials.converted} converted to PBR, ${s.materials.tuned} tuned${s.quality === 'laag' ? ' · low: Lambert stays' : ''}` : '—'}</div>` +
         `<div style="display:block;font-weight:400;opacity:.8">Stationsprofielen (G3b): ${(() => { const p = globalThis.BerlinStationProfiles?.status?.(); return p ? `${p.profiles} stations · ${p.templates} geladen${p.failed ? ` · ${p.failed} skipped` : ''}` : '—'; })()}</div>` +
-        `<div style="display:block;font-weight:400;opacity:.8">Open-air station surroundings (G4): ${(() => { const g = globalThis.BerlinSurroundings?.status?.(); return g ? `${g.packs} packs · loaded: ${g.loaded.join(', ') || 'geen'}${g.failed ? ` · ${g.failed} errors` : ''} · © OpenStreetMap contributors` : '—'; })()}</div>`;
+        `<div style="display:block;font-weight:400;opacity:.8">Open-air station surroundings (G4): ${(() => { const g = globalThis.BerlinSurroundings?.status?.(); return g ? `${g.packs} packs · loaded: ${g.loaded.join(', ') || 'none'}${g.failed ? ` · ${g.failed} errors` : ''} · © OpenStreetMap contributors` : '—'; })()}</div>`;
       d.querySelector('button[data-speed]').onclick = ev => { ev.stopPropagation(); panel.classList.remove('on'); globalThis.BerlinSpeedTest?.open(); };
       d.querySelectorAll('button[data-q]').forEach(b => { b.onclick = ev => { ev.stopPropagation(); RenderBase.setQuality(b.dataset.q); draw(); game.ui?.notify?.(`Graphics quality: ${PROFILES[b.dataset.q].label}`); }; });
     };
