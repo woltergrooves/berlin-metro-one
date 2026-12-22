@@ -4,7 +4,7 @@ Since 22 Dec 2026. Every Ausgang leads into one walkable 3D city; every station 
 There is no other outside: Street View and every Google service left the game on 22 Dec 2026. If the city cannot load you stay on the platform.
 
 ## Coordinates
-City metres: `x = east − 392000`, `z = 5820000 − north` (UTM 33N, EPSG:25833), y up, street = 0 (Berlin is kept flat). The group of the
+City metres: `x = east − 392000`, `z = 5820000 − north` (UTM 33N, EPSG:25833), y up, street = 0. All logic is flat; the hills are added when it is drawn (see Hills). The group of the
 city moves so that the player stays near `AREA` (x −3000, z −14000); it shifts when he is more than 1400 m away.
 
 ## Files
@@ -101,5 +101,34 @@ platform, tram, Späti in the real game) ·
 `node tools/city/play-drive.mjs <url> <folder>` (stairs, scooter, car, courier, taxi, sights). Console: `BerlinWalk3D.status() / enter('U8') / goto(lat, lon) / teleport(x, z) / leave()`.
 
 ## Known limits
-Flat terrain; cuttings of the S-Bahn lie at street level · façades follow building period and use, they are not photos · a short fade between
+The motorway next to the Ring lies at street level, not in its cutting · façades follow building period and use, they are not photos · a short fade between
 street and platform · traffic follows the street network but knows no traffic lights · trams and buses follow the real route with fixed intervals.
+
+## Hills and railway cuttings (22 Dec 2026)
+- `src/city/CityHeights.js` (`H`): every vertex moves up by the height of the ground at its own spot, in three.js' shader chunks `project_vertex` and
+  `worldpos_vertex` (so all materials and the sun shadow). Nothing else knows about hills: positions, collisions and distances stay flat. The camera
+  goes up in the render hook of `Walk3D.js` (`H.begin` / `H.end`). A material with its own vertex shader must use `<common>` and call `cityHeight`
+  (see `CityFly.js`). It has to be imported before the first material is compiled (`RenderBase.js` does that). No side of a triangle on the ground may
+  be longer than 24 m (`Flat.cut` in CityWorker). Off: `localStorage 'berlin-heights' = '0'`.
+- Data: `h/<i>_<j>.bin` + `h/index.json` from DGM1: `dgm2.c` → `tools/city/build_heights.py` (railway land is left out and filled in from both sides).
+- `h/cuts.bin` (`tools/city/build_cuts.py`): depth of tracks below the street. `CityCuts.js` reads it, `CutMesh.js` (worker) opens the ground, makes slopes,
+  walls, undersides of bridges and a fence; `CityRail.js` puts tracks and trains down there, `CityStations.js` the platforms.
+
+## Modelled houses: around Mitte (22 Dec 2026)
+`src/city/MitteHouses.js`: the survey house stays, a new front (`SKINS`) stands 0.45 m before its walls. New one: a line in survey order (outside on the
+right), `skin(line, distance, wall => …)`, an entry in `SKINS` (you walk into it) and in `LOOK2` (no balconies on the house behind it).
+
+## Sound (22 Dec 2026)
+`src/systems/CitySound.js`: loops and single sounds in `public/assets/sound/`, chosen four times a second from what is around you. Sources: CREDITS-3D.md.
+
+## Traffic lights and the hour (22 Dec 2026)
+- `src/city/CitySignals.js`: surveyed masts → crossings with a clock of 56 s. Cars ask `gap`, people `against`. Buses and trams do not stop yet.
+- `src/city/CityStreetLife.js`: guests on terraces, the queue at a club, OFFEN / GESCHLOSSEN. How many people walk: `pedestrians` in `CityLife.js`.
+
+## Events, finds, map (22 Dec 2026)
+- `src/street/Encounters.js` + `src/data/encounters.js`, `regulars.js`: a new scene is one entry in `SCENES`. `src/street/Finds.js` + `src/data/finds.js`.
+- `src/city/MapLines.js`: all lines on the map; filter in `CityMap.js` (`berlin-map-off`). `CitySharp.js`: sharper façades. `PostFX.js`: Ultra. `CityFly.js`: flying.
+
+## Stations below ground (22 Dec 2026)
+`src/state/StationLight.js` (light of the lamps, picture of the station as reflection) and `src/data/stationLooks.js` + `src/lines/StationLook.js`
+(walls, pillars, ceilings, lamps of 122 stations; `guess: 1` = no description found). U2 and U8: `StationProfiles.js`.

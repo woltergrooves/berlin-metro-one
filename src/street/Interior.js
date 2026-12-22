@@ -8,6 +8,7 @@ import { surface } from '../state/Surface.js';
 import { Props } from '../state/Props.js';
 import { Kit, display, goods, focus, lift } from './RoomKit.js';
 import { board } from './Finds.js';
+import { StreetMusic } from '../systems/StreetMusic.js';
 
 const H = 3;
 const LOOK = {   // wall, floor, counter, accent, sign colour, people behind and in front of the counter
@@ -23,17 +24,19 @@ const LOOK = {   // wall, floor, counter, accent, sign colour, people behind and
   market:     { wall: '#d8d3c2', floor: 'tile', top: '#a57a45', front: '#3f7a3a', ink: '#2c5a2a', keeper: 'm_parka', shelf: 'crate' },
   flat:       { wall: '#ddd3bf', floor: 'wood' },
 };
+// Every shop its own colours: chosen by its name, so it looks the same each time you come back.
+const WALLS = { cafe: ['#cfd6c8', '#d9c3a4', '#a9bcc0', '#e6ded0', '#c98f78', '#8fa08a'], restaurant: ['#c9a98a', '#8c4f43', '#d8cbb0', '#6f8078', '#b98a5a'], bar: ['#5a3a3f', '#2f4a4c', '#3f3a55', '#6a3b2a', '#37422f'], bakery: ['#f0e2c4', '#e8cfa8', '#dfe3d4', '#f2d9c8'], imbiss: ['#f1ebdd', '#dfe8ea', '#f3dfb8', '#e3efdc'], books: ['#c7bfa6', '#8d9c8f', '#b48a6a', '#d6cdb8'], clothes: ['#d9d2c6', '#c5cdd2', '#e2d3cc', '#b9bfae'], mall: ['#ece7de', '#e1e6ea'], super: ['#e6e8e4', '#e9e6da'], market: ['#d8d3c2', '#cdd8c4'] }, WOOD = ['#a9794c', '#8a5c38', '#b98f60', '#6f4a30', '#9c7f63'];
 const seedOf = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 99991; return h; };
 
 export class Interior {
   /** o: { kind, name, items: [[id, name, price]], info: KINDS entry, buy(id), act(id) → bool, pfand() → n, home, upgrades } */
   constructor(o) {
-    Object.assign(this, o); this.group = new THREE.Group(); this.group.name = 'Interior'; this.kit = new Kit(this.group); this.W = 6.6; this.D = o.kind === 'flat' ? 7.4 : 8; this.spots = []; this.blocks = []; this.people = []; this.t = 0; this.look = LOOK[o.kind] || LOOK.cafe; this.seed = seedOf(o.name || 'x');
+    Object.assign(this, o); this.group = new THREE.Group(); this.group.name = 'Interior'; this.kit = new Kit(this.group); this.W = 6.6; this.D = o.kind === 'flat' ? 7.4 : 8; this.spots = []; this.blocks = []; this.people = []; this.t = 0; this.seed = seedOf(o.name || 'x'); this.look = { ...(LOOK[o.kind] || LOOK.cafe) }; { const w = WALLS[o.kind]; if (w) this.look.wall = w[this.seed % w.length]; }
     const g = this.fixed = new THREE.Group(); this.group.add(g); this.shell(g); if (o.kind === 'flat') this.flat(g); else this.shop(g); this.kit.bake(g);
   }
   shell(g) {
     const { kit: k, W, D, look: L } = this, wood = c => surface(k.mat({ color: c }), 'planks', { tile: 1 });
-    const floor = L.floor === 'wood' ? wood('#a9794c') : k.mat({ roughness: 0.4, map: (() => { const t = k.tex(256, 256, (x, w) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = 188 + ((i * 7 + j * 13) % 5) * 6; x.fillStyle = `rgb(${v},${v - 5},${v - 14})`; x.fillRect(i * 64, j * 64, 64, 64); } x.fillStyle = 'rgba(70,64,56,.55)'; for (let i = 0; i <= 4; i++) { x.fillRect(i * 64 - 1, 0, 2, w); x.fillRect(0, i * 64 - 1, w, 2); } }); t.repeat.set(W / 1.6, D / 1.6); return t; })() });
+    const floor = L.floor === 'wood' ? wood(this.kind === 'flat' ? '#a9794c' : WOOD[(this.seed >> 3) % WOOD.length]) : k.mat({ roughness: 0.4, map: (() => { const t = k.tex(256, 256, (x, w) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = 188 + ((i * 7 + j * 13) % 5) * 6; x.fillStyle = `rgb(${v},${v - 5},${v - 14})`; x.fillRect(i * 64, j * 64, 64, 64); } x.fillStyle = 'rgba(70,64,56,.55)'; for (let i = 0; i <= 4; i++) { x.fillRect(i * 64 - 1, 0, 2, w); x.fillRect(0, i * 64 - 1, w, 2); } }); t.repeat.set(W / 1.6, D / 1.6); return t; })() });
     const wall = k.mat({ color: L.wall, roughness: 0.92 }), trim = k.c('#f1ece0', 0.6); this.trim = trim; this.wall = wall; this.wood = wood;
     k.box(floor, W, 0.1, D, 0, -0.05, 0, g); k.box(k.c('#ece7da'), W, 0.1, D, 0, H + 0.05, 0, g); k.box(wall, 0.1, H, D, -W / 2 - 0.05, H / 2, 0, g); k.box(wall, 0.1, H, D, W / 2 + 0.05, H / 2, 0, g); k.box(wall, W, H, 0.1, 0, H / 2, -D / 2 - 0.05, g);
     // Street side: a big window left, the door right.
@@ -42,7 +45,7 @@ export class Interior {
     for (const x of [0.7, 1.72]) k.box(trim, 0.07, 2.2, 0.12, x, 1.1, z, g); k.box(trim, 1.1, 0.07, 0.12, 1.2, 2.22, z, g); for (const x of [-2.9, -1.6, -0.3]) k.box(trim, 0.06, 1.72, 0.1, x, 1.55, z, g); for (const y of [0.7, 2.4]) k.box(trim, 2.66, 0.07, 0.14, -1.6, y, z, g);
     const dado = k.c(new THREE.Color(L.wall).lerp(new THREE.Color(L.front || '#7d6a4c'), this.kind === 'flat' ? 0.18 : 0.5).getStyle(), 0.7); for (const s of [-1, 1]) { k.box(dado, 0.02, 1.05, D, s * (W / 2 - 0.01), 0.525, 0, g); k.box(trim, 0.035, 0.05, D, s * (W / 2 - 0.017), 1.07, 0, g); } if (this.kind === 'flat') { k.box(dado, W, 1.05, 0.02, 0, 0.525, -D / 2 + 0.01, g); k.box(trim, W, 0.05, 0.035, 0, 1.07, -D / 2 + 0.017, g); }
     for (const s of [-1, 1]) k.box(trim, 0.03, 0.11, D, s * (W / 2 - 0.015), 0.055, 0, g); k.box(trim, W, 0.11, 0.03, 0, 0.055, -D / 2 + 0.015, g);
-    const lamp = k.mat({ color: L.dim ? '#ffbf7a' : '#fff4dc' }, true); for (const [x, zz] of this.kind === 'flat' ? [[0, 0]] : [[-1.7, 1.2], [1.4, 1.2], [-1.7, -0.9], [1.4, -0.9]]) { k.box(k.c('#22252a'), 0.02, 0.5, 0.02, x, H - 0.25, zz, g); k.mesh(new THREE.CylinderGeometry(0.06, 0.2, 0.17, 20, 1, true), k.mat({ color: L.front || '#c9b48c', side: THREE.DoubleSide }), x, H - 0.56, zz, g); k.mesh(new THREE.SphereGeometry(0.07, 14, 10), lamp, x, H - 0.62, zz, g); }
+    const lamp = k.mat({ color: L.dim ? '#ffbf7a' : '#fff4dc' }, true); for (const [x, zz] of this.kind === 'flat' ? [[0, 0]] : [[-1.7, 1.2], [1.4, 1.2], [-1.7, -0.9], [1.4, -0.9]]) { const st = this.kind === 'flat' ? 0 : (this.seed >> 2) % 3; k.box(k.c('#22252a'), 0.02, 0.5, 0.02, x, H - 0.25, zz, g); if (st === 1) k.mesh(new THREE.SphereGeometry(0.16, 20, 14), lamp, x, H - 0.62, zz, g); else if (st === 2) { k.box(k.c('#22252a'), 1.3, 0.05, 0.09, x, H - 0.5, zz, g); k.box(lamp, 1.22, 0.02, 0.06, x, H - 0.535, zz, g); } else { k.mesh(new THREE.CylinderGeometry(0.06, 0.2, 0.17, 20, 1, true), k.mat({ color: L.front || '#c9b48c', side: THREE.DoubleSide }), x, H - 0.56, zz, g); k.mesh(new THREE.SphereGeometry(0.07, 14, 10), lamp, x, H - 0.62, zz, g); } }
   }
   // ── Shops ──
   shop(g) {
@@ -57,6 +60,24 @@ export class Interior {
     this.keeper = new Walker(this.group, { x: 0.9 - (this.seed % 5) * 0.3, y: 0, z: z - 0.85, yaw: 0, kind: L.keeper, seed: 40 + this.seed }); this.people.push(this.keeper);
     if (this.info?.pfand) this.automat(g);
     for (const s of [-1, 1]) Props.scatter(this.group, 'planter', [[s * (W / 2 - 0.4), 0, D / 2 - 0.45, 0, 0.7]]);
+    try { this.decor(g); } catch (e) { console.error('[Berlin Life] room', e); }
+  }
+  /** What makes one shop differ from the next: pictures, a clock that runs, a board with today's special, a coat rack, music in the bar. */
+  decor(g) {
+    const { kit: k, W, D, look: L, seed: S } = this, r = i => { const v = Math.sin((S + 1) * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); }, INK = ['#c8391f', '#1d4e89', '#e8b72e', '#23614a', '#22252a', '#7a2e6b', '#d98a4a', '#5d8a9a'];
+    if (!L.shelf) for (const s of [-1, 1]) for (let i = 0, z = -0.55; z < 3; i++) {   // a row of frames on both long walls
+      const w = 0.42 + r(i * 3 + s) * 0.5, h = 0.42 + r(i * 5 + s + 9) * 0.36, a = INK[(r(i + s * 7) * 8) | 0], b = INK[(r(i * 2 + s * 11 + 4) * 8) | 0], kind = (r(i + s * 13 + 2) * 4) | 0; z += w / 2; if (z + w / 2 > 3.2) break;
+      const t = k.tex(256, Math.round(256 * h / w), (x, X, Y) => { x.fillStyle = '#efe9da'; x.fillRect(0, 0, X, Y); x.fillStyle = a; if (kind === 0) { for (let q = 0; q < 6; q++) { x.globalAlpha = 0.35 + 0.12 * q; x.fillRect(18 + q * 38, Y * (0.2 + 0.5 * r(q + i)), 32, Y); } } else if (kind === 1) { x.fillRect(14, 14, X - 28, Y - 28); x.fillStyle = b; x.beginPath(); x.arc(X * (0.35 + 0.3 * r(i)), Y * 0.45, Y * 0.24, 0, 7); x.fill(); } else if (kind === 2) { x.globalAlpha = 0.25; x.fillRect(12, 12, X - 24, Y * 0.62); x.globalAlpha = 1; x.fillStyle = '#2a2d31'; for (let q = 0; q < 14; q++) { const n = Y * (0.12 + 0.2 * r(q + i * 9)); x.fillRect(12 + q * (X - 24) / 14, Y * 0.86 - n, (X - 24) / 14 + 1, n); } x.fillRect(X * 0.62, Y * 0.2, 4, Y * 0.66); x.beginPath(); x.arc(X * 0.62 + 2, Y * 0.36, 9, 0, 7); x.fill(); } else { x.lineWidth = 9; x.strokeStyle = a; for (let q = 0; q < 5; q++) { x.beginPath(); x.arc(X / 2, Y * 0.55, 14 + q * 20, Math.PI * r(q), Math.PI * (1 + r(q + 3))); x.stroke(); } } x.globalAlpha = 1; });
+      const X = s * (W / 2 - 0.03), y = 1.72 + (r(i + 20) - 0.5) * 0.16; k.box(k.c(S % 2 ? '#2a2622' : '#b08a52', 0.5), 0.025, h + 0.06, w + 0.06, X, y, z, g); k.panel(w, h, t, X - s * 0.016, y, z, -s * Math.PI / 2, g); z += w / 2 + 0.14 + r(i + 30) * 0.3;
+    }
+    if (/cafe|bar|restaurant|imbiss|bakery/.test(this.kind)) {   // today on the board, standing by the door
+      const M = { cafe: ['Apfelkuchen', 'Käsekuchen', 'Flat White', 'Zimtschnecke', 'Birnentarte'], bar: ['Berliner Weisse', 'Moscow Mule', 'Pils vom Fass', 'Whisky Sour', 'Radler'], restaurant: ['Königsberger Klopse', 'Kürbissuppe', 'Linseneintopf', 'Käsespätzle', 'Schnitzel'], imbiss: ['Currywurst', 'Halloumi', 'Falafelteller', 'Dürüm', 'Pommes'], bakery: ['Franzbrötchen', 'Roggenbrot', 'Schrippen', 'Streuselkuchen', 'Dinkelbrot'] }[this.kind], t = k.tex(256, 384, (x, X, Y) => { x.fillStyle = '#1d2422'; x.fillRect(0, 0, X, Y); x.fillStyle = '#f2ecd8'; x.textAlign = 'center'; x.font = 'italic 700 46px Georgia, serif'; x.fillText('Heute', X / 2, 70); x.fillRect(60, 92, X - 120, 3); x.font = '600 29px Georgia, serif'; for (let i = 0; i < 3; i++) x.fillText(M[(S + i * 2) % 5], X / 2, 160 + i * 66, X - 24); });
+      const p = k.panel(0.5, 0.75, t, 2.55, 0.52, D / 2 - 1.15, Math.PI - 0.5, this.group); p.rotation.x = -0.12; k.box(this.wood('#7a5232'), 0.56, 0.84, 0.03, 2.55, 0.5, D / 2 - 1.12, this.group).rotation.y = -0.5;
+    }
+    { const x = -W / 2 + 0.62, y = 2.32, z = -D / 2 + 0.05, o = new THREE.Group(); o.position.set(x, y, z); this.group.add(o); const c = k.mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 32), k.c('#f6f3ea', 0.5), 0, 0, 0, o); c.rotation.x = Math.PI / 2; k.mesh(new THREE.TorusGeometry(0.172, 0.014, 8, 36), k.c(S % 3 ? '#22252a' : '#b5893f', 0.35, 0.4), 0, 0, 0.012, o); for (let i = 0; i < 12; i++) { const m = k.box(k.c('#22252a'), 0.008, i % 3 ? 0.018 : 0.032, 0.004, Math.sin(i * Math.PI / 6) * 0.142, Math.cos(i * Math.PI / 6) * 0.142, 0.017, o); m.rotation.z = -i * Math.PI / 6; }
+      this.hands = [[0.085, 0.014], [0.128, 0.009]].map(([l, w]) => { const h = new THREE.Group(); h.position.z = 0.022; o.add(h); k.box(k.c('#22252a'), w, l, 0.005, 0, l / 2 - 0.015, 0, h); return h; }); }
+    if (L.floor === 'wood' && !L.shelf) { const x = -W / 2 + 0.16, z = -0.86, m = k.c('#3a2a1e', 0.6), C = ['#2f4a63', '#7b3a32', '#3f4a3a', '#22262b', '#b08a5a']; k.box(m, 0.03, 0.08, 0.9, x - 0.12, 1.62, z + 0.05, g); for (let i = 0; i < 4; i++) { k.box(k.c('#b5893f', 0.35, 0.7), 0.07, 0.02, 0.02, x - 0.08, 1.6, z - 0.28 + i * 0.22, g); if (r(i + 50) > 0.35) { const o = k.box(k.c(C[(i + S) % 5], 0.95), 0.14, 0.78 + 0.1 * r(i), 0.17, x, 1.16, z - 0.28 + i * 0.22, g); o.rotation.z = 0.04; } } }
+    if (this.kind === 'bar' || this.kind === 'cafe' && S % 2) { this.music = new StreetMusic(); this.song = this.kind === 'bar' ? 'blues' : 'waltz'; }
   }
   /** The wall behind the counter. */
   behind(g, what) {
@@ -83,11 +104,11 @@ export class Interior {
   }
   /** Tables with guests; one chair is free. */
   tables(n) {
-    const { kit: k } = this, P = [[-2.3, 0.35], [-2.3, 2.45], [2.35, 0.2], [-0.35, 2.75]].slice(0, n), top = this.wood('#7a5232'), leg = k.c('#24272b', 0.4, 0.5), hi = this.kind === 'imbiss', free = this.seed % Math.max(1, n), kinds = ['f_long', 'm_parka', 'f_office', 'm_shirt', 'f_club', 'm_old'];
+    const { kit: k } = this, P = [[-2.3, 0.35], [-2.3, 2.45], [2.35, 0.2], [-0.35, 2.75]].slice(0, n), top = this.wood('#7a5232'), leg = k.c('#24272b', 0.4, 0.5), hi = this.kind === 'imbiss', free = this.seed % Math.max(1, n), hr = (globalThis.BerlinClock?.minute ?? 720) / 60, quiet = this.kind === 'bar' ? hr > 5 && hr < 20 : this.kind === 'restaurant' ? hr < 12 || hr > 14.5 && hr < 18 : hr < 8.5 || hr > 18, kinds = ['f_long', 'm_parka', 'f_office', 'm_shirt', 'f_club', 'm_old'];
     P.forEach(([x, z], i) => {
       const g = this.fixed, y = hi ? 1.05 : 0.74; k.mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.035, 26), top, x, y, z, g); k.mesh(new THREE.CylinderGeometry(0.03, 0.03, y, 10), leg, x, y / 2, z, g); k.mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.03, 20), leg, x, 0.015, z, g); this.blocks.push([x - 0.34, x + 0.34, z - 0.34, z + 0.34]);
       if (hi) { const w = new Walker(this.group, { x: x + 0.62, y: 0, z: z + 0.1, yaw: -Math.PI / 2, kind: kinds[(i + this.seed) % 6], seed: 300 + i + this.seed }); w.face = w.yaw; this.people.push(w); return; }
-      for (const s of [-1, 1]) { const cz = z + s * 0.62; k.box(top, 0.4, 0.035, 0.4, x, 0.45, cz, g); k.box(top, 0.4, 0.4, 0.03, x, 0.76, cz + s * 0.19, g); for (const a of [-1, 1]) for (const b of [-1, 1]) k.box(leg, 0.025, 0.45, 0.025, x + a * 0.17, 0.225, cz + b * 0.17, g); if (i === free && s > 0) continue; if ((this.seed + i * 3 + s) % 5 === 0) continue; const w = new Walker(this.group, { x, y: 0, z: cz, yaw: s > 0 ? Math.PI : 0, kind: kinds[(i * 2 + s + this.seed + 7) % 6], seed: 300 + i * 2 + s + this.seed }); w.sit = true; w.seat = 0.47; w.still = true; w.talk = (i + s) % 2 === 0; this.people.push(w); const q = goods(k, this.kind === 'bar' ? 'bier' : 'cappuccino'); q.position.set(x + 0.08, y + 0.02, z + s * 0.17); this.group.add(q); }
+      for (const s of [-1, 1]) { const cz = z + s * 0.62; k.box(top, 0.4, 0.035, 0.4, x, 0.45, cz, g); k.box(top, 0.4, 0.4, 0.03, x, 0.76, cz + s * 0.19, g); for (const a of [-1, 1]) for (const b of [-1, 1]) k.box(leg, 0.025, 0.45, 0.025, x + a * 0.17, 0.225, cz + b * 0.17, g); if (i === free && s > 0) continue; if ((this.seed + i * 3 + s) % 5 === 0 || quiet && (this.seed + i + s) % 3) continue; const w = new Walker(this.group, { x, y: 0, z: cz, yaw: s > 0 ? Math.PI : 0, kind: kinds[(i * 2 + s + this.seed + 7) % 6], seed: 300 + i * 2 + s + this.seed }); w.sit = true; w.seat = 0.47; w.still = true; w.talk = (i + s) % 2 === 0; this.people.push(w); const q = goods(k, this.kind === 'bar' ? 'bier' : 'cappuccino'); q.position.set(x + 0.08, y + 0.02, z + s * 0.17); this.group.add(q); }
       if (i === free) { const m = this.info; this.spots.push({ x, z: z + 0.5, reach: 1.7, label: () => (m?.meal ? `🍽️ Eat here · €${(m.meal.cost / 100).toFixed(2)}` : m?.sit ? `Sit down · ${m.sit} min` : ''), fn: () => this.act(m.meal ? 'meal' : 'sit') }); }
     });
   }
@@ -120,9 +141,10 @@ export class Interior {
   resolve(x0, z0, x, z) { const r = 0.26, { W, D } = this; x = Math.max(-W / 2 + r, Math.min(W / 2 - r, x)); z = Math.max(-D / 2 + r, z); for (const [a, b, c, d] of this.blocks) if (x > a - r && x < b + r && z > c - r && z < d + r) { if (!(x0 > a - r && x0 < b + r)) x = x0; else z = z0; } if (z > D / 2 - 0.3 && !(x > 0.75 && x < 1.65)) z = D / 2 - 0.3; return [x, z]; }
   focus(x, z, yaw) { return (this.on = focus(this.spots, x, z, yaw)); }
   update(dt, eye, daylight) {
+    if (this.hands) { const m = globalThis.BerlinClock?.minute ?? 0; this.hands[0].rotation.z = -(m / 720) * Math.PI * 2; this.hands[1].rotation.z = -(m / 60) * Math.PI * 2; } if (this.music && this.t > 0.8) { this.music.play(this.song); this.music.place(7, 0.6); }
     this.t += dt; this.day.color.setRGB(0.05 + 0.85 * daylight, 0.07 + 0.86 * daylight, 0.13 + 0.82 * daylight); lift(this.spots, this.on, dt); for (const s of this.sync || []) s(); for (const q of this.tags || []) { const p = q.parent.position; q.rotation.y = Math.atan2(eye.x - p.x, eye.z - p.z); }
     const k = this.keeper; if (k) { const near = Math.hypot(eye.x - k.pos.x, eye.z - k.pos.z) < 3; k.phone = !near; k.talk = near && Math.sin(this.t * 0.8) > 0.4; } for (const w of this.people) w.update(dt, eye, 20);
   }
-  dispose() { for (const w of this.people) w.drop(); this.kit.dispose(); this.group.removeFromParent(); }
+  dispose() { this.music?.stop(); for (const w of this.people) w.drop(); this.kit.dispose(); this.group.removeFromParent(); }
 }
 function lathePts() { return new THREE.LatheGeometry([[0, 0], [0.036, 0], [0.038, 0.17], [0.014, 0.23], [0.013, 0.3], [0, 0.3]].map(q => new THREE.Vector2(...q)), 10); }

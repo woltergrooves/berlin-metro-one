@@ -9,16 +9,15 @@
 - Alexanderplatz with modelled façades
 - **Step 1:** Street View and Google are gone. Shops, people, jobs and your flat are places in the 3D city instead of menus (this also covers most of step 8)
 - **Step 2:** the underground sleeps while you are outside; speed test in the game (`?speedtest`); sharper picture on the iPad; WebGPU not needed
-
-## Part 1 — Finish the base
-3. Things happen in the street, around Mitte: one system that picks events by place, hour and district
-4. Real terrain height and the sunken S-Bahn
+- **Step 3:** things happen in the street around Mitte: 18 scenes, seven people who remember you, photos, graffiti and yards to find
+- **Step 4:** the real hills under the whole city; railway cuttings with slopes, tracks, trains and bridges
+- **Step 5:** Hackescher Markt, Hackesche Höfe, Volksbühne, the Babylon block, Karl-Liebknecht-Haus, the long slab north of Alexanderplatz
+- **Step 6:** real field recordings of Berlin outside and on the platforms
+- **Step 7:** working traffic lights, crowds by hour and weekday, guests on the terraces, a queue at the club, OFFEN / GESCHLOSSEN
+- **Step 8:** every shop its own colours, pictures, lamps, a clock that runs, music in the bar
+- In between: sharper façades, Ultra setting, flying, map with all lines and a filter, light and looks of 122 stations
 
 ## Part 2 — Mitte complete (the model district)
-5. Looks: Hackescher Markt, Rosa-Luxemburg-Platz, the edge of Alexanderplatz
-6. Sound: announcements, trains, trams, traffic, squares, cafés
-7. Street life: traffic lights, crowds per hour, opening hours
-8. Inside: finishing touches on the rooms
 9. First weeks in Berlin: arrival, first wage, first rent, with Miro, Deniz and Lea
 
 ## Part 3 — All of Berlin filled by rules
