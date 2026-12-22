@@ -3,6 +3,7 @@
 //   · U-Bahn and S-Bahn trains where the lines run above ground, trams and buses on their real routes (lines.json).
 // Vehicles follow a timetable: where one is depends on the clock only, so they also exist when nobody looks.
 // You can get on a tram, bus or train that stands at a stop, ride along through the city and get off at a stop.
+import { special } from '../state/SpecialDay.js';
 import * as THREE from 'three';
 import { Props } from '../state/Props.js';
 import { surface } from '../state/Surface.js';
@@ -89,7 +90,7 @@ export class CityRail {
     if (this.cells.size && this.stream.cutsReady && (!this._b || now - this._b > 120)) { this._b = now; this.build(x, z); }
     const clock = this.t + 40000, V = []; const h = minutes / 60 % 24, few = h > 0.8 && h < 4.8 ? 3 : 1;
     this.near.forEach(l => {
-      if (few > 1 && l.k === 'u') return; const gap = l.K.gap * few, off = this.shift(l, gap); for (let q = Math.floor((clock - off) / gap); q >= 0 && clock - off - q * gap < l.total; q--) { const t = clock - off - q * gap, [s, v, stop] = this.where(l, t); if (s > l.L) continue; const P = this.at(l, s, [0, 0, 0]); if (Math.abs(P[0] - x) > 520 || Math.abs(P[1] - z) > 520) { if (this.ride?.id !== l.ref + l.to + q) continue; } V.push({ id: l.ref + l.to + q, l, s, v, stop, t, P }); }
+      if (few > 1 && l.k === 'u' || !special.runs(l.k) && this.ride?.l !== l) return; const gap = l.K.gap * few, off = this.shift(l, gap); for (let q = Math.floor((clock - off) / gap); q >= 0 && clock - off - q * gap < l.total; q--) { const t = clock - off - q * gap, [s, v, stop] = this.where(l, t); if (s > l.L) continue; const P = this.at(l, s, [0, 0, 0]); if (Math.abs(P[0] - x) > 520 || Math.abs(P[1] - z) > 520) { if (this.ride?.id !== l.ref + l.to + q) continue; } V.push({ id: l.ref + l.to + q, l, s, v, stop, t, P }); }
     });
     this.vehicles = V; this.stats.vehicles = V.length; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), Q2 = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), pos = new THREE.Vector3(), a = [0, 0, 0], b = [0, 0, 0], buses = []; const cnt = { u: 0, l: 0, t: 0 }; this.cars = [];
     for (const o of V) {
@@ -113,7 +114,7 @@ export class CityRail {
   /** For the map: where every vehicle of the chosen kinds is now → [{ l, x, z, id }]. */
   fleet(minutes, kinds, box) {
     const out = [], clock = this.t + 40000, h = minutes / 60 % 24, few = h > 0.8 && h < 4.8 ? 3 : 1, P = [0, 0, 0];
-    for (const l of this.lines || []) { if (!kinds.includes(l.k) || (few > 1 && l.k === 'u') || (box && (l.box[0] > box[2] || l.box[2] < box[0] || l.box[1] > box[3] || l.box[3] < box[1]))) continue; const gap = l.K.gap * few, off = this.shift(l, gap); for (let q = Math.floor((clock - off) / gap); q >= 0 && clock - off - q * gap < l.total; q--) { const [s] = this.where(l, clock - off - q * gap); if (s > l.L) continue; this.at(l, s, P); if (box && (P[0] < box[0] || P[0] > box[2] || P[1] < box[1] || P[1] > box[3])) continue; out.push({ l, x: P[0], z: P[1], id: l.ref + l.to + q }); } }
+    for (const l of this.lines || []) { if (!kinds.includes(l.k) || !special.runs(l.k) || (few > 1 && l.k === 'u') || (box && (l.box[0] > box[2] || l.box[2] < box[0] || l.box[1] > box[3] || l.box[3] < box[1]))) continue; const gap = l.K.gap * few, off = this.shift(l, gap); for (let q = Math.floor((clock - off) / gap); q >= 0 && clock - off - q * gap < l.total; q--) { const [s] = this.where(l, clock - off - q * gap); if (s > l.L) continue; this.at(l, s, P); if (box && (P[0] < box[0] || P[0] > box[2] || P[1] < box[1] || P[1] > box[3])) continue; out.push({ l, x: P[0], z: P[1], id: l.ref + l.to + q }); } }
     return out;
   }
   // ── Riding along ──

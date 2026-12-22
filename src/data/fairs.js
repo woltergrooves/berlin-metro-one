@@ -2,6 +2,7 @@
 //   on(s, wd)  s = Season.js (s.md = month * 100 + day, the real date), wd = day of the week in the game (0 = Monday) · hours [from, to] on the game clock
 //   x, z city metres · r how far the stalls go · a direction of the rows · rows / cols how many · or line [x1, z1, x2, z2] along a street, both sides
 //   mix  kinds of stall (STALLS) · centre  what stands in the middle: tree, wheel, pyramid, stage · crowd  how busy
+import { special } from '../state/SpecialDay.js';
 import { easter } from '../state/Season.js';
 const advent = s => { const y = s.year, c = new Date(Date.UTC(y, 11, 25)), d = new Date(c); d.setUTCDate(25 - ((c.getUTCDay() || 7) + 21)); return d; };   // first Sunday of Advent
 const xmas = (until = 1226) => s => s.month === 11 ? s.today >= new Date(+advent(s) - 6 * 864e5) : s.month === 12 && s.md <= until, whit = s => Math.abs(s.today - easter(49)) < 1.5 * 864e5, sunday = (s, wd) => wd === 6, weekend = (s, wd) => wd > 4;
@@ -25,6 +26,7 @@ export const FAIRS = [
   { id: 'mai', name: 'Erster Mai in Kreuzberg', on: s => s.md === 501, hours: [12, 26], x: 552, z: 1837, r: 95, a: 0.8, kind: 'fest', centre: 'stage', crowd: 2 },
   { id: 'mai2', name: 'Erster Mai · Mariannenplatz', on: s => s.md === 501, hours: [12, 24], x: 1049, z: 1792, r: 80, a: 0.5, kind: 'fest', centre: 'stage', crowd: 1.6 },
   { id: 'kdk', name: 'Karneval der Kulturen', on: whit, hours: [11, 24], x: -1128, z: 2545, r: 90, a: 0.2, kind: 'fest', centre: 'stage', crowd: 2 },
+  { id: 'marathon', name: 'Berlin-Marathon · the finish', on: () => special.id === 'marathon', hours: [9, 17], line: [-2160, 309, -2620, 346], w: 10, kind: 'fest', crowd: 2 },
   { id: 'silvester', name: 'Silvester am Brandenburger Tor', on: s => s.md === 1231, hours: [18, 27], line: [-2160, 309, -2620, 346], w: 10, kind: 'fest', crowd: 2 },
   { id: 'karaoke', name: 'Bearpit Karaoke', on: (s, wd) => wd === 6 && s.month > 3 && s.month < 11 && s.rain < 0.1, hours: [15, 20], x: -380, z: -2668, kind: 'karaoke', crowd: 2 },
 ];

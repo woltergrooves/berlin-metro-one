@@ -1,6 +1,7 @@
 // Berlin Life — CityPlay (Dec 2026): things to do in the open city. No menu: a cargo bike at the station starts a food run, a flag starts a
 // time trial (CityPoints.js), and people wave at you when you drive a car. Courier and taxi work with real places and streets, time trials past
 // real stations, and sixty sights to find. Money goes through BerlinStreet (wallet), progress is kept in the save (section `sandbox`).
+import { special } from '../state/SpecialDay.js';
 import * as THREE from 'three';
 import { Walker } from '../people/Crowd.js';
 import { readSection, writeSection } from '../state/Store.js';
@@ -27,7 +28,7 @@ export class CityPlay {
   }
   store() { this.save.sights = [...this.found]; writeSection('sandbox', this.save); }
   rank() { let r = RANK[0]; for (const q of RANK) if (this.save.points >= q[0]) r = q; return r; }
-  earn(cents, points, text) { const a = this.rank()[1]; globalThis.BerlinStreet?.earn?.(cents); this.save.points += points; this.store(); this.notify(`${text} · +${euro(cents)}`); const b = this.rank()[1]; if (a !== b) setTimeout(() => this.notify(`⭐ New rank: ${b}`), 2600); }
+  earn(cents, points, text) { cents = Math.round(cents * special.pay / 10) * 10; const a = this.rank()[1]; globalThis.BerlinStreet?.earn?.(cents); this.save.points += points; this.store(); this.notify(`${text} · +${euro(cents)}`); const b = this.rank()[1]; if (a !== b) setTimeout(() => this.notify(`⭐ New rank: ${b}`), 2600); }
   light(x, z, r = 1.5, colour = '#2f7bff', h = 16) { const b = this.beam; b.visible = x !== null; if (x === null) return; b.position.set(x, 0, z); b.scale.set(r, h, r); b.material.color.set(colour); }
   aim(x, z, name, r, colour) { this.light(x, z, r, colour); this.go(x, z, name); }
   /** Starts of the time trials: [{ r, x, z, best }]. */

@@ -164,3 +164,7 @@ Ideas only: no code, text, voice or model was taken over. Also read: `mrdoob/slo
 - `src/city/CityUsers.js`: children, footballers, table tennis, benches, gardeners, anglers, picnics, umbrellas. Who walks where: `WHO` and `BUSY` by kind of block.
 - `src/data/encountersBerlin.js`: scenes for the whole city, with `zone` = kind of block.
 - `src/data/fairs.js` + `src/city/CityFairs.js`: Christmas markets, flea markets, Türkischer Markt, 1 May, Karneval der Kulturen, New Year's Eve, karaoke, bathing. `src/people/StillCrowd.js` draws hundreds of people for them.
+- `src/state/SpecialDay.js` + `src/city/CityDays.js`: BVG strike (3:00–14:00, S-Bahn runs), blackout in one old district, snow chaos, marathon. From the date; to try: `BerlinSpecial.test('strike')` or the button Day in the GOD menu.
+- `src/city/CityRoofs.js`: doors in about one courtyard in three; the deck lies on the real roof (height from a small picture taken from above, because the triangles only live on the graphics card). `perch` in Walk3D keeps you up there. Save section `roofs`.
+- `src/city/CityToday.js`: one task a day, the same for everybody; elsewhere in the game `BerlinToday?.count('roof')` and so on. Save section `today`. `src/city/CityLost.js`: the Zufallstaxi; your own money is kept in the save section `lost`.
+- `tools/city/build_shopkinds.py`: key `s` in the place files = what kind of shop it is (Overture Maps).

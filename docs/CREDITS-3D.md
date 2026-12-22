@@ -138,3 +138,7 @@ Digitale farbige TrueOrthophotos 2024 (DOP20RGBI), Geoportal Berlin, Datenlizenz
 ## Places on the ground
 
 Pitches, playgrounds, garden houses, pools, piers, works of art, memorials, markets, building colours: © OpenStreetMap contributors (ODbL), extract by BBBike. Playgrounds and building structure 2024: Geoportal Berlin, Datenlizenz Deutschland – Zero – Version 2.0. All shapes are our own.
+
+## What kind of shop it is
+
+Where OpenStreetMap only says "shop" or "food", the kind comes from Overture Maps places, release 2026-12-16.0 (© Overture Maps Foundation, overturemaps.org; data by Meta and Microsoft, CDLA-Permissive-2.0, and Foursquare, Apache 2.0). Only the kind was taken over, for 3,091 shops; names and places stay those of OpenStreetMap.

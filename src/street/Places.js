@@ -135,7 +135,7 @@ function outdoors(p) {
 }
 // Shop signs of the city tiles have their own kinds.
 const fast = /d[oö]ner|kebab|kebap|imbiss|burger|pizza|curry|wurst|falafel|grill|asia|mcdonald|subway|kfc|pommes|gem[uü]se|bistro|wok|sushi/i;
-function fromSign(s) { const kind = { spaeti: 'spati', super: 'super', bakery: 'bakery', cafe: 'cafe', bar: 'bar' }[s.kind] || (s.kind === 'food' ? (fast.test(s.name) ? 'imbiss' : 'restaurant') : s.kind === 'shop' ? (/buch|book|platte|record|vinyl|comic/i.test(s.name) ? 'books' : /mode|fashion|vintage|second|kleid|wear|schuh|shoe|humana|jeans/i.test(s.name) ? 'clothes' : null) : null); return kind; }
+function fromSign(s) { if (/^(clothes|books|mall|imbiss|restaurant)$/.test(s.what)) return s.what; const kind = { spaeti: 'spati', super: 'super', bakery: 'bakery', cafe: 'cafe', bar: 'bar' }[s.kind] || (s.kind === 'food' ? (fast.test(s.name) ? 'imbiss' : 'restaurant') : s.kind === 'shop' ? (/buch|book|platte|record|vinyl|comic/i.test(s.name) ? 'books' : /mode|fashion|vintage|second|kleid|wear|schuh|shoe|humana|jeans/i.test(s.name) ? 'clothes' : null) : null); return kind; }
 
 // ── Talks and the bag: the only sheet ──
 const CSS = `#bls-sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:33000;display:none;width:min(560px,100vw);max-height:78dvh;box-sizing:border-box;flex-direction:column;background:linear-gradient(180deg,#fbfaf5,#ece9de);color:#17191c;border-radius:8px 8px 0 0;box-shadow:0 -8px 40px #000a;font:500 15px/1.45 "Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}#bls-sheet.on{display:flex}@media(min-width:680px){#bls-sheet{bottom:24px;border-radius:8px}}
