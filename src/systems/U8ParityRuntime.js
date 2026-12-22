@@ -103,7 +103,7 @@ export function installU8FullRuntime(game,hud,train,line){
   game.u8Trains=trains;
   globalThis.__berlinMetroU8Trains=trains;globalThis.__berlinMetroU8Train=train;
   let last=performance.now(),serviceTime=0;
-  Tick.frame('U8ParityRuntime',{before(){const now=performance.now(),delta=Math.min(.05,Math.max(0,(now-last)/1000));last=now;serviceTime+=delta;
+  Tick.frame('U8ParityRuntime',{under:true,before(){const now=performance.now(),delta=Math.min(.05,Math.max(0,(now-last)/1000));last=now;serviceTime+=delta;
     const p=game.player,index=stationIndex(p);
     updateMachine(index);
     for(const t of trains){

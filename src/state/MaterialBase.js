@@ -463,7 +463,7 @@ function treatMesh(o) {
 
 // Scan verdeeld over frames: eigen stapel, zodat een ronde over meerdere frames kan lopen.
 let stack = null, frameId = null;
-function startScan() { if (!stack) { stack = [game.scene]; counts.scans++; } }
+function startScan() { if (!stack) { stack = [Tick.away || game.scene]; counts.scans++; } }
 function step() {
   if (!stack) return;
   let n = 0;

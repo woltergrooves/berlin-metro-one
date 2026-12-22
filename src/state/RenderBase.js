@@ -120,6 +120,7 @@ function buildRig() {
   rig.key.shadow.bias = -0.0006; rig.key.shadow.normalBias = 0.03;
   scene.add(rig.hemi, rig.amb, rig.key, rig.key.target);
   rig.sky = new SkyDome(); scene.add(rig.sky.mesh);
+  for (const o of [rig.hemi, rig.amb, rig.key, rig.key.target, rig.sky.mesh]) o.userData.outside = true;   // drawn in the open city as well (Walk3D)
   // Omgevingslicht: klein (lage resolutie volstaat voor ruwe materialen), één keer gemaakt.
   const pmrem = new THREE.PMREMGenerator(game.renderer);
   const room = new RoomEnvironment();
@@ -239,10 +240,12 @@ export const RenderBase = {
       d.innerHTML = `<div style="display:block">🎨 Graphics quality${s.auto ? ' (automatisch)' : ''}</div>` +
         `<div style="display:flex;gap:6px;margin-top:6px">${Object.entries(PROFILES).map(([k, v]) =>
           `<button data-q="${k}" style="flex:1;min-height:36px;border-radius:8px;border:1px solid #ffffff33;font:700 12px Arial;background:${k === s.quality ? '#ffcf5c' : '#ffffff18'};color:${k === s.quality ? '#111' : '#fff'}">${v.label}</button>`).join('')}</div>` +
+        `<button data-speed style="width:100%;min-height:36px;margin-top:6px;border-radius:8px;border:1px solid #ffffff33;font:700 12px Arial;background:#ffffff18;color:#fff">⏱ Speed test · 2 minutes</button>` +
         `<div style="display:block;font-weight:400;opacity:.8;margin-top:4px">Pixelratio ${s.pixelRatio?.toFixed(2)} · shadows ${s.shadows ? 'aan' : 'uit'} · surroundings: ${s.environment}</div>` +
         `<div style="display:block;font-weight:400;opacity:.8">Materials (G3a): ${s.materials ? `${s.materials.converted} converted to PBR, ${s.materials.tuned} tuned${s.quality === 'laag' ? ' · low: Lambert stays' : ''}` : '—'}</div>` +
         `<div style="display:block;font-weight:400;opacity:.8">Stationsprofielen (G3b): ${(() => { const p = globalThis.BerlinStationProfiles?.status?.(); return p ? `${p.profiles} stations · ${p.templates} geladen${p.failed ? ` · ${p.failed} skipped` : ''}` : '—'; })()}</div>` +
         `<div style="display:block;font-weight:400;opacity:.8">Open-air station surroundings (G4): ${(() => { const g = globalThis.BerlinSurroundings?.status?.(); return g ? `${g.packs} packs · loaded: ${g.loaded.join(', ') || 'geen'}${g.failed ? ` · ${g.failed} errors` : ''} · © OpenStreetMap contributors` : '—'; })()}</div>`;
+      d.querySelector('button[data-speed]').onclick = ev => { ev.stopPropagation(); panel.classList.remove('on'); globalThis.BerlinSpeedTest?.open(); };
       d.querySelectorAll('button[data-q]').forEach(b => { b.onclick = ev => { ev.stopPropagation(); RenderBase.setQuality(b.dataset.q); draw(); game.ui?.notify?.(`Graphics quality: ${PROFILES[b.dataset.q].label}`); }; });
     };
     tools.parentNode.insertBefore(d, tools);

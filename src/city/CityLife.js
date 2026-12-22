@@ -115,7 +115,7 @@ export class CityLife {
   }
   spawnSpot(min, max) { for (let i = 0; i < 14; i++) { const a = Math.random() * 6.283, d = rnd(min, max), x = this.eye.x + Math.sin(a) * d, z = this.eye.z + Math.cos(a) * d, n = this.stream.nav(x, z); if ((n === 2 || n === 6) && this.stream.free(x, z, 0.5)) return [x, z]; } return null; }
   pedestrians(dt, minutes) {
-    const h = (minutes / 60) % 24, busy = Math.max(rush(h), 0.75 * Math.exp(-((h - 21.5) ** 2) / 7)); let shops = 0; for (const p of this.signsNear || []) shops++; const want = Math.round((this.mobile ? 19 : 28) * busy * (0.35 + Math.min(0.65, shops / 26)));
+    const h = ((this.testMinutes ?? minutes) / 60) % 24, busy = Math.max(rush(h), 0.75 * Math.exp(-((h - 21.5) ** 2) / 7)); let shops = 0; for (const p of this.signsNear || []) shops++; const want = Math.round((this.mobile ? 19 : 28) * busy * (0.35 + Math.min(0.65, shops / 26))) + (this.extra || 0);
     if (this.people.length < want) { const q = this.spawnSpot(this.people.length < want - 6 ? 6 : 30, 60); if (q) this.people.push({ w: new Walker(this.group, { x: q[0], y: 0.1, z: q[1], yaw: rnd(0, 6.28), speed: rnd(1.05, 1.6) }), rest: 0 }); }
     for (let i = this.people.length - 1; i >= 0; i--) {
       const p = this.people[i], w = p.w; if (p.rest > 0) { p.rest -= dt; if (p.rest <= 0) w.phone = false; } else if (!w.target && !this.step(w)) { w.yaw += 1.6; w.face = w.yaw; if (++p.fail > 6) p.rest = 3; } else p.fail = 0;

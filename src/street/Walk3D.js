@@ -72,14 +72,14 @@ async function enter(next) {
 /** Load the surroundings of a spot and stand there. */
 async function arrive(x, z, hold = false) {
   auto = null; if (drive?.kind) { drive.drop(); resetCam(); }
-  const p = game.player, c = city; underground(p); p.__walk3d = true; document.documentElement.classList.add('bl-walk3d'); c.root.visible = true; inside = p.__walkInside = false; stairY = 0; idleSince = 0; camera(true); setPos(x, z, AREA.y + EYE); showBar(true);
+  const p = game.player, c = city; underground(p); p.__walk3d = true; Tick.away = c.root; document.documentElement.classList.add('bl-walk3d'); c.root.visible = true; inside = p.__walkInside = false; stairY = 0; idleSince = 0; camera(true); setPos(x, z, AREA.y + EYE); showBar(true);
   await c.stream.ready; const t0 = performance.now(); while (!c.stream.loaded(x, z, 90)) { c.stream.update(x, z); c.stream.finish(3); if (performance.now() - t0 > 40000) { if (c.stream.nav(x, z) >= 0) break; throw new Error('tiles did not load'); } await new Promise(r => setTimeout(r, 30)); } if (!hold) setTimeout(() => fade(false), 60); spots(x, z);
 }
 const LINES = /^(U\d|S41|S5|S2)$/;
 function lineOf(n) { if (n.returnKind === 'u8') return ['U8', n.index]; if (n.returnKind === 'line') return [n.lineId || n.line, n.stationIndex]; if (n.returnKind === 'alex') return ['U2', 6]; const i = game.stations.findIndex(s => s.id === n.stationId); return ['U2', i]; }
 
 function hide() {
-  const p = game.player; p.__walk3d = false; document.documentElement.classList.remove('bl-walk3d', 'bl-inside'); target = null; way = null; wayRun++; trail?.set(null); map?.close(); auto = null; if (drive?.kind) { drive.drop(); resetCam(); } p.__speed = 0; play?.sleep(); points?.sleep(); placeNow = null; if (told) document.dispatchEvent(new CustomEvent('metro-walk-place', { detail: { ctx: null } })); told = undefined; if (city) { city.root.visible = false; city.life.sleep(); city.rail.sleep(); city.rail.ride = null; } riding = null; inside = p.__walkInside = false; if (room) room.group.visible = false; globalThis.BerlinStreet?.closeSheet?.(); showBar(false); camera(false); idleSince = performance.now(); credit(false);
+  const p = game.player; p.__walk3d = false; Tick.away = null; document.documentElement.classList.remove('bl-walk3d', 'bl-inside'); target = null; way = null; wayRun++; trail?.set(null); map?.close(); auto = null; if (drive?.kind) { drive.drop(); resetCam(); } p.__speed = 0; play?.sleep(); points?.sleep(); placeNow = null; if (told) document.dispatchEvent(new CustomEvent('metro-walk-place', { detail: { ctx: null } })); told = undefined; if (city) { city.root.visible = false; city.life.sleep(); city.rail.sleep(); city.rail.ride = null; } riding = null; inside = p.__walkInside = false; if (room) room.group.visible = false; globalThis.BerlinStreet?.closeSheet?.(); showBar(false); camera(false); idleSince = performance.now(); credit(false);
 }
 /** Down the stairs: onto the platform of this line. */
 function goUnder(line, idx, name) {
@@ -100,6 +100,13 @@ function descend(e) {
   if (descend.busy) return; const L = linesOf(e); if (L.length === 1) { descend.busy = true; fade(true, e.place.n); setTimeout(() => { goUnder(L[0][0], L[0][1], e.place.n); descend.busy = false; setTimeout(() => fade(false), 250); }, 120); return; }
   descend.busy = true; const el = panel(`${e.place.n}`, 'Which platform?', [...L.map(l => [{ S41: 'S41 · S42 Ring', S5: 'S3 · S5 · S7 · S9', S2: 'S1 · S2 · S25 · S26' }[l[0]] || l[0], globalThis.BerlinLines?.[l[0]]?.line?.color || { U2: '#da421e', U8: '#224f86' }[l[0]] || '#17803f', () => { fade(true, e.place.n); setTimeout(() => { goUnder(l[0], l[1], e.place.n); descend.busy = false; setTimeout(() => fade(false), 250); }, 100); }]), ['Stay outside', null, () => { const [x, z] = local(), b = e.dir + Math.PI; stairY = 0; setPos(...city.stream.freeNear(e.x + Math.cos(b) * 2.4, e.z + Math.sin(b) * 2.4)); game.player.yaw = Math.atan2(-Math.cos(b), -Math.sin(b)); setTimeout(() => { descend.busy = false; }, 400); void x; void z; }]]); void el;
 }
+// Where you are, to come back to later (SpeedTest). null while you ride or drive.
+function origin() {
+  const p = game.player; if (p.__walk3d) { if (riding || inside || drive?.kind || auto) return null; const [x, z] = local(); return { x, z, yaw: p.yaw }; } if (p.__lineTrain || p.activeTrain || p.__u8Active) return null;
+  const pos = p.position.clone(), yaw = p.yaw, i = Number.isInteger(p.__u8FullStation) ? p.__u8FullStation : null, at = p.__line ? [p.__line, p.__lineStation] : i !== null ? ['U8', i] : ['U2', Math.max(0, game.stations.indexOf(p.currentStation))]; return { under: at, pos, yaw };
+}
+async function restore(o) { if (!o) return; if (!o.under) { await globalThis.BerlinWalk3D.teleport(o.x, o.z); setPos(o.x, o.z); game.player.yaw = o.yaw; return; } goUnder(o.under[0], o.under[1], placeOf(o.under)); if (o.under[0] === 'U2' && !game.player.__line) game.player.position.copy(o.pos); game.player.yaw = o.yaw; }
+const placeOf = ([l, i]) => (l === 'U2' ? game.stations[i]?.name : city?.stations.places?.find(q => q.l.some(k => k[0] === l && k[1] === i))?.n) || '';
 function leave(line = null) { if (!game.player.__walk3d) return false; const n = city.stations.nearest(...local()); if (!n) return false; const l = n.e.place.l.find(q => q[0] === line) || n.e.place.l[0]; return goUnder(l[0], l[1], n.e.place.n); }
 
 // ── Camera: the city needs a longer view than a platform ──
@@ -158,7 +165,7 @@ function offer(x, z) {
 function signPlace(s) { if (s.place === undefined) { const kind = globalThis.BerlinStreet?.fromSign(s); if (!kind) s.place = null; else { const [lat, lon] = latLonOf(s.x, s.z); s.place = { name: s.name, kind, lat, lon }; } } return s.place; }
 // The station you are close to: jobs, home, missions and stories listen to this (event metro-walk-place).
 let placeNow = null, told = undefined;
-function tellPlace(x, z) { const n = riding ? null : city.stations.nearest(x, z); placeNow = n && n.d < 220 ? n.e.place : null; const k = placeNow?.n || null; if (k === told) return; told = k; document.dispatchEvent(new CustomEvent('metro-walk-place', { detail: { ctx: k ? { name: k } : null } })); }
+function tellPlace(x, z) { if (globalThis.BerlinSpeedTest?.on) return; const n = riding ? null : city.stations.nearest(x, z); placeNow = n && n.d < 220 ? n.e.place : null; const k = placeNow?.n || null; if (k === told) return; told = k; document.dispatchEvent(new CustomEvent('metro-walk-place', { detail: { ctx: k ? { name: k } : null } })); }
 // The way to a place: along the streets when it can be walked, else only a direction.
 let way = null, trail = null, wayRun = 0, wayAt = 0;
 async function goTo(tx, tz, name) { target = { x: tx, z: tz, name }; way = null; const run = ++wayRun; if (trail) trail.set(null); compass(...local()); await reroute(run); if (run !== wayRun) return; game.ui?.notify?.(way ? `${name} · ${way.left < 1000 ? Math.round(way.left / 10) * 10 + ' m' : (way.left / 1000).toFixed(1) + ' km'} · follow the blue arrows` : `${name} · far away · follow the arrow or take the U-Bahn`); }
@@ -193,6 +200,7 @@ function goOutside() { fade(true, ''); inside = game.player.__walkInside = false
 
 // ── Screen ──
 const CSS = `
+html.bl-walk3d *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #walk3dChoice{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(6,8,11,.55);font:600 15px system-ui,-apple-system,Arial}
 #walk3dChoice .box{width:min(340px,88vw);background:#15181d;color:#fff;border-radius:18px;padding:18px 16px 14px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 #walk3dChoice h3{margin:0 0 4px;font-size:17px}#walk3dChoice p{margin:0 0 14px;color:#aab2bc;font-weight:500;font-size:13px}
@@ -225,10 +233,11 @@ function panel(title, text, opts) {
 function installHooks(g) {
   g.goOutside = enter;
   const p = g.player, move0 = p.updateMovement; p.updateMovement = function (delta) { if (this.__walk3d) return move(this, delta); return move0.call(this, delta); };
-  const hud = g.ui; if (hud?.updatePlayer) { const h0 = hud.updatePlayer.bind(hud), q = id => document.querySelector(id); hud.updatePlayer = function (player, ...args) {
+  const hud = g.ui; if (hud?.updatePlayer) { const h0 = hud.updatePlayer.bind(hud), q = id => document.querySelector(id); let hudAt = 0, hudKey = ''; hud.updatePlayer = function (player, ...args) {
+    if (player?.__walk3d) { const t = performance.now(), k = `${inside}|${riding?.q?.stop}|${riding?.q?.next}|${streetName}`; if (k === hudKey && t - hudAt < 500) return; hudKey = k; hudAt = t; }   // every text change makes the browser lay out the page again
     h0(player, ...args); if (!player?.__walk3d) return; const badge = q('#hud')?.querySelector?.('.station-chip .u-badge'); if (badge) { badge.textContent = riding?.q?.line || 'B'; badge.style.background = '#224f86'; badge.style.color = '#fff'; } q('#routeProgress')?.classList?.add('hidden');
     const n = q('#stationName'), t = q('#trainStatus'), h = q('#hint'); if (n) n.textContent = inside ? shop?.name : riding?.q ? `${riding.q.line} · ${riding.q.stop || riding.q.next}` : streetName || 'Berlin'; if (t) t.textContent = inside ? (shop?.p.kind === 'flat' ? 'Rosa-Luxemburg-Platz' : globalThis.BerlinStreet?.kind(shop?.p.kind)?.label || '') : riding ? 'Riding through the city' : status.place ? `Outside · Berlin` : 'Outside · Berlin'; if (h) h.textContent = inside ? (shop?.p.kind === 'flat' ? 'Look at something to use it · the door takes you back outside.' : shop?.p.kind === 'restaurant' ? 'Sit down at the free chair to eat · the door takes you back outside.' : 'Look at something on the counter to buy it · the door takes you back outside.') : riding ? 'Look around · get off at any stop.' : 'Walk anywhere · blue U and green S signs lead down to the trains · step up to a tram or bus at a stop to get on.'; }; }
-  const r = g.renderer, render = r.render, sky = new THREE.Color(); r.render = function (scene, camera) { if (scene === g.scene && map?.on) return; if (scene !== g.scene || !g.player.__walk3d) return render.call(this, scene, camera); if (drive?.kind) { const n = performance.now(); drive.camera(camera, city.root.position, Math.min(0.1, (n - (drive.ct || 0)) / 1000)); drive.ct = n; camera.updateMatrixWorld(); } const bg = scene.background; sky.copy(globalThis.BerlinRender?.sky || sky.setHex(0x9db7c5)); scene.background = sky; try { return render.call(this, scene, camera); } finally { scene.background = bg; } };
+  const r = g.renderer, render = r.render, sky = new THREE.Color(); r.render = function (scene, camera) { if (scene === g.scene && map?.on) return; if (scene !== g.scene || !g.player.__walk3d) return render.call(this, scene, camera); if (drive?.kind) { const n = performance.now(); drive.camera(camera, city.root.position, Math.min(0.1, (n - (drive.ct || 0)) / 1000)); drive.ct = n; camera.updateMatrixWorld(); } const bg = scene.background; sky.copy(globalThis.BerlinRender?.sky || sky.setHex(0x9db7c5)); scene.background = sky; const all = scene.children; scene.children = all.filter(o => o === city?.root || o.userData.outside); try { return g.drawDirect(scene, camera); } finally { scene.children = all; scene.background = bg; } };   // only the city: 14,000 objects of the underground stay out of it
   Tick.frame('Walk3D', { before: frame });
 }
 async function install() {
@@ -243,5 +252,6 @@ globalThis.BerlinWalk3D = {
   here: () => { if (!game?.player?.__walk3d || !city) return null; const [lat, lng] = latLonOf(...local()); return { lat, lng }; },
   spots: () => [...spotsFor].map(([n, L]) => [n, L]), leave, goInside, goOutside, life: () => city?.life, city: () => city, shop: () => shop, link,
   teleport: async (x, z) => { build(); await city.stations.ready; if (!game.player.__walk3d) { ctx = { name: 'Berlin', line: 'U8', returnKind: 'u8', index: 18 }; } fade(true, 'Berlin'); await arrive(x, z); const q = city.stream.freeNear(x, z); setPos(...q); return q; },
+  origin, restore, routeOf: route, place: (x, z, yaw) => { setPos(x, z); game.player.yaw = yaw; game.player.pitch = 0; },
   goto: (lat, lon) => globalThis.BerlinWalk3D.teleport(...cityOf(lat, lon)), cityOf, latLonOf, entrances: () => [...(city?.stations.live.keys() || [])].map(e => e.place.n + ' ' + e.ref),
 };

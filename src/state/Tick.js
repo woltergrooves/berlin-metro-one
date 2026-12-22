@@ -50,6 +50,7 @@ const now = () => performance.now();
 const hidden = () => typeof document !== 'undefined' && document.hidden;
 
 function runnable(task) { return task.background || !hidden(); }
+function asleep(x) { return x.under && away !== null; }
 
 function arm() {
   let at = Infinity;
@@ -62,6 +63,7 @@ function arm() {
 }
 
 function call(task) {
+  if (asleep(task)) return undefined;
   const t0 = now();
   let result;
   try { result = task.fn(); } catch (e) {
@@ -95,13 +97,13 @@ function finish(id, task, reason) {
   if (reason === 'time-out' && task.onTimeout) { try { task.onTimeout(); } catch (e) { console.error(`[Berlin Tick] ${task.name}`, e); } }
 }
 
-function add(kind, name, ms, fn, { background = false, timeoutMs = null, onTimeout = null } = {}) {
+function add(kind, name, ms, fn, { background = false, timeoutMs = null, onTimeout = null, under = false } = {}) {
   if (typeof fn !== 'function') throw new TypeError(`[Berlin Tick] ${name}: not a function`);
   const every = Math.max(1, Number(ms) || 0);
   const id = nextId++;
   const t = now();
   tasks.set(id, {
-    kind, name: String(name || 'naamloos'), every, fn, background,
+    kind, name: String(name || 'naamloos'), every, fn, background, under,
     next: t + every, deadline: timeoutMs === null ? null : t + timeoutMs, onTimeout,
     runs: 0, errors: 0, busyMs: 0, since: t,
   });
@@ -117,14 +119,18 @@ if (typeof document !== 'undefined') {
   });
 }
 
-const frameHooks = [];    // in registratievolgorde (= oude installatievolgorde)
-let frameCount = 0, frameDirty = false;
+// Out in the open city (Walk3D) the underground sleeps: tasks and frame hooks marked { under: true } are skipped, and scans
+// that go through the whole scene start at `Tick.away` (the group of the city) instead of at the 14,000 objects below it.
+let away = null;
 
-function frame(name, { before = null, after = null } = {}) {
+const frameHooks = [];    // in registratievolgorde (= oude installatievolgorde)
+let frameCount = 0, frameDirty = false, frameMs = 0;
+
+function frame(name, { before = null, after = null, under = false } = {}) {
   if (before !== null && typeof before !== 'function') throw new TypeError(`[Berlin Tick] ${name}: before is not a function`);
   if (after !== null && typeof after !== 'function') throw new TypeError(`[Berlin Tick] ${name}: after is not a function`);
   const id = nextId++;
-  frameHooks.push({ id, name: String(name || 'naamloos'), before, after, dead: false, runs: 0, errors: 0, busyMs: 0 });
+  frameHooks.push({ id, name: String(name || 'naamloos'), before, after, under, dead: false, runs: 0, errors: 0, busyMs: 0 });
   return id;
 }
 
@@ -138,12 +144,13 @@ function hook(h, fn) {
 }
 
 function runFrame(core) {
-  frameCount++;
+  frameCount++; const t0 = now();
   const n = frameHooks.length;                       // hooks die tijdens dit frame bijkomen: pas volgend frame
-  for (let i = n - 1; i >= 0; i--) { const h = frameHooks[i]; if (!h.dead && h.before) hook(h, h.before); }
+  for (let i = n - 1; i >= 0; i--) { const h = frameHooks[i]; if (!h.dead && h.before && !asleep(h)) hook(h, h.before); }
   const r = core();                                  // fout in de kern: zoals vroeger, frame stopt
-  for (let i = 0; i < n; i++) { const h = frameHooks[i]; if (!h.dead) { if (h.after) hook(h, h.after); h.runs++; } }
+  for (let i = 0; i < n; i++) { const h = frameHooks[i]; if (!h.dead && !asleep(h)) { if (h.after) hook(h, h.after); h.runs++; } }
   if (frameDirty) { frameDirty = false; for (let i = frameHooks.length - 1; i >= 0; i--) if (frameHooks[i].dead) frameHooks.splice(i, 1); }
+  frameMs += now() - t0;
   return r;
 }
 
@@ -159,7 +166,7 @@ function sleep(ms, name = 'slaap') {
 export const Tick = {
   version: 'Tick 3 · phase 1 step 7 part 3',
   /** Herhaal fn elke ms (pauzeert bij verborgen tabblad, tenzij background). */
-  every: (name, ms, fn, opts = {}) => add('every', name, ms, fn, { background: !!opts.background }),
+  every: (name, ms, fn, opts = {}) => add('every', name, ms, fn, { background: !!opts.background, under: !!opts.under }),
   /** Roep fn elke ms aan tot die iets waars teruggeeft of timeoutMs verstrijkt. */
   until: (name, ms, fn, timeoutMs = null, onTimeout = null) => add('until', name, ms, fn, { background: true, timeoutMs, onTimeout }),
   /** Wacht minstens ms (opstart-wachtlussen); alle slapers delen één raster en wekbeurt. */
@@ -175,6 +182,10 @@ export const Tick = {
     const h = frameHooks.find(x => x.id === id);
     if (h) { h.dead = true; frameDirty = true; }
   },
+  /** The group of the open city while you are outside, else null (set by Walk3D). */
+  get away() { return away; }, set away(root) { away = root || null; },
+  /** Busy time so far per frame hook and task, for the speed test (SpeedTest.js). */
+  busy() { const o = {}; for (const h of frameHooks) o[h.name] = (o[h.name] || 0) + h.busyMs; for (const t of tasks.values()) o['· ' + t.name] = (o['· ' + t.name] || 0) + t.busyMs; return o; },
   /** Overzicht van de frame-hooks, in uitvoervolgorde van de before-delen. */
   frames() {
     return frameHooks.filter(h => !h.dead).map((h, i) => ({
@@ -189,7 +200,7 @@ export const Tick = {
       avgMs: t.runs ? Math.round((t.busyMs / t.runs) * 100) / 100 : 0, paused: !runnable(t),
     }));
   },
-  get stats() { return { tasks: tasks.size, wakeups, armed: handle !== null, frameHooks: frameHooks.filter(h => !h.dead).length, frames: frameCount }; },
+  get stats() { return { tasks: tasks.size, wakeups, armed: handle !== null, frameHooks: frameHooks.filter(h => !h.dead).length, frames: frameCount, frameMs }; },
 };
 globalThis.BerlinTick = Tick;
 export default Tick;

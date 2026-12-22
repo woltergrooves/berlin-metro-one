@@ -27,6 +27,9 @@ export class Game {
     const mobile = window.matchMedia?.('(pointer: coarse)').matches || /iPad|iPhone|iPod/i.test(navigator.userAgent);
     this.camera = new THREE.PerspectiveCamera(68, 1, 0.05, 390);
     this.renderer = new THREE.WebGLRenderer({ antialias: !mobile, powerPreference: 'high-performance' });
+    // Asking the graphics card for shader messages makes it wait at every new material. Only when looking for a fault.
+    this.renderer.debug.checkShaderErrors = (() => { try { return localStorage.getItem('berlin-shader-log') === '1'; } catch { return false; } })();
+    this.drawDirect = this.renderer.render.bind(this.renderer);   // without the station and train layers that wrap render() later on
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? CONFIG.render.mobilePixelRatio : CONFIG.render.desktopPixelRatio));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -152,6 +155,13 @@ export class Game {
 
   loop() {
     const delta = Math.min(this.clock.getDelta(), 0.05);
+    if (this.player.__walk3d) {   // out in the city: trains, platforms and their objects stand still until you come back down
+      if (this.interaction.focused) this.interaction.setFocused(null);
+      this.player.update(delta);
+      if (!this.player.__walk3d) return this.renderer.render(this.scene, this.camera);
+      this.ui.updatePlayer(this.player, this.trains, this.stations);
+      return this.renderer.render(this.scene, this.camera);
+    }
     for (const train of this.trains) {
       train.update(delta, { allowRecycle: this.player.activeTrain !== train });
     }

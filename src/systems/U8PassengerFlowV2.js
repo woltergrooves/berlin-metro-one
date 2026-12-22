@@ -78,7 +78,7 @@ function beginExit(n,t,group){
         waiting.forEach((n,i)=>beginBoard(n,t,i));
       }
       function loop(now){
-        const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;if(now-lastClean>900){removeLegacy(root);lastClean=now}for(const t of trains)onDwell(t);
+        const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;if(Tick.away){requestAnimationFrame(loop);return}if(now-lastClean>900){removeLegacy(root);lastClean=now}for(const t of trains)onDwell(t);
         for(const arr of pools.values())for(const n of arr){
           const p=n.g;if(!p.visible)continue;
           if(n.state==='wait'){

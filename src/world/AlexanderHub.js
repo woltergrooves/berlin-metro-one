@@ -532,7 +532,7 @@ WorldStreamer.prototype.load = function alexanderHubLoad(index) {
   }
   return result;
 };
-Tick.every('alexHub', 1500, tick);
+Tick.every('alexHub', 1500, tick, { under: true });
 
 globalThis.BerlinAlexHub = {
   status() { return { built: state.built, hidden: state.hidden.size, drawCalls: state.group?.children.length ?? 0, attached: !!state.group?.parent, showOld: state.showOld }; },

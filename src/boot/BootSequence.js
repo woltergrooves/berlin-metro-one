@@ -195,6 +195,7 @@ await import('../systems/Phase16Foundations.js');
 // ── 10. Stadssystemen en centrale Game State (laatste) ─────────────────────────────────────
 await import('../systems/CityClean.js');
 import('../street/Places.js').catch(log('Places'));    // winkels, bezienswaardigheden, portemonnee, tas
+import('../systems/SpeedTest.js').catch(log('SpeedTest'));   // measures the city on this device (?speedtest)
 import('../street/Walk3D.js').catch(log('Walk3D'));   // de open stad: alles boven de grond
 await import('../systems/CityEpisodesV1.js');
 await import('../systems/CityFlowV3.js');

@@ -78,6 +78,19 @@ One button (`#walk3dGo`) names what you stand at (outside) or look at (inside). 
 - **Flat:** rules in `src/systems/HomeBase.js` and `HomeUpgradesV1.js`; bed, wardrobe, Pfand crate, rent letter and furniture are things in the room.
 - Within 220 m of a station `Walk3D` sends `metro-walk-place` (`{ ctx: { name } }`, null when you leave); missions and stories listen to it.
 
+## Speed (22 Dec 2026)
+- **The underground sleeps while you are outside.** Stations, platforms and trains are ±14,000 objects; the city is ±1,000. `Tick.away` (the group of the
+  city, set by Walk3D in `arrive`, cleared in `hide`) switches it: frame hooks and tasks marked `{ under: true }` are skipped, `Game.loop` leaves out
+  trains, platforms and their objects, scans of the scene start at the city, and Walk3D draws with `game.drawDirect` and only the things in the scene that
+  are the city or have `userData.outside` (lights, sky). Anything new that must be seen outside goes under `city.root`.
+- Work per picture in our own code went from 15.9 to 6.3 ms at Kottbusser Tor and from 17.3 to 8.9 ms at Alexanderplatz (cloud computer, so only the
+  proportion counts; it says nothing about the graphics card).
+- Text on the screen changes at most twice a second outside, nothing blurs the picture behind it (`backdrop-filter`), and the graphics card is no longer
+  asked for shader messages (`localStorage 'berlin-shader-log' = '1'` brings them back).
+- **Speed test:** `src/systems/SpeedTest.js`. Link with `?speedtest`, or GOD menu → Speed test. A fixed round (three walks, one drive), then more and more
+  people, things, triangles and sharpness until it is no longer smooth. The result is a text to copy; `localStorage 'berlin-speedtest'` keeps the last one.
+  `CityLife.extra` (more people) and `.testMinutes` (crowd of 17:30) exist for this.
+
 ## Check
 `node tools/city/play-street.mjs <url> <folder> [kinds]` (stairs of U2, U8 and U1, people, parcel, posters, every kind of shop, the flat; fails on any
 request to Google) ·
