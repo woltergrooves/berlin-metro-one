@@ -1,0 +1,42 @@
+// Berlin Life — MapLines: the U-Bahn, S-Bahn and tram lines on the map (CityMap.js), like on a network plan (22 Dec 2026).
+// Lines that share a track run side by side in their own colours; every line carries its number. Worked out once from the timetable lines
+// (CityRail.js): points every 40 m, and for each point which lines are next to it. The first of them (the leader) gives the direction, so nothing crosses.
+export const COL = { U1: '#55a822', U2: '#da421e', U3: '#16683d', U4: '#f0d722', U5: '#7e5330', U6: '#8c6dab', U7: '#528dba', U8: '#224f86', U9: '#f3791d', S1: '#da6ba2', S15: '#da6ba2', S2: '#007734', S25: '#007734', S26: '#007734', S3: '#0066ad', S41: '#ad5937', S42: '#cb6418', S45: '#cd9c53', S46: '#cd9c53', S47: '#cd9c53', S5: '#eb7405', S7: '#816da6', S75: '#816da6', S8: '#66aa22', S85: '#66aa22', S9: '#992746' };
+const STEP = 40, NEAR = 42, sortRef = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+
+export class MapLines {
+  constructor(lines) {
+    const pick = new Map(); for (const l of lines) if (l.k !== 'b') { const id = l.k + l.ref, o = pick.get(id); if (!o || l.L > o.L) pick.set(id, l); }
+    this.all = [...pick.values()].sort((a, b) => (a.k === b.k ? sortRef(a.ref, b.ref) : a.k === 'u' ? -1 : b.k === 'u' ? 1 : a.k === 'l' ? -1 : 1)).map(l => { const x = [], z = [], n = Math.max(2, Math.round(l.L / STEP) + 1); let i = 0; for (let k = 0; k < n; k++) { const s = Math.min(l.L, k * l.L / (n - 1)); while (i < l.s.length - 2 && l.s[i + 1] < s) i++; const f = Math.min(1, Math.max(0, (s - l.s[i]) / (l.s[i + 1] - l.s[i] || 1))), a = l.p[i], b = l.p[i + 1]; x.push(a[0] + (b[0] - a[0]) * f); z.push(a[1] + (b[1] - a[1]) * f); } return { k: l.k, ref: l.ref, to: l.to, col: l.k === 't' ? '#c8102e' : COL[l.ref] || l.colour || '#17803f', x, z, n, box: l.box }; });
+    for (const kind of ['u', 'l', 't']) this.bundle(this.all.filter(l => l.k === kind));
+  }
+  bundle(L) {
+    const G = new Map(), C = 60, key = (a, b) => a * 100003 + b; L.forEach((l, i) => { for (let k = 0; k < l.n; k++) { const q = key(Math.floor(l.x[k] / C), Math.floor(l.z[k] / C)); let c = G.get(q); if (!c) G.set(q, c = []); c.push(i, k); } });
+    const dir = (l, k) => { const a = Math.max(0, k - 2), b = Math.min(l.n - 1, k + 2), dx = l.x[b] - l.x[a], dz = l.z[b] - l.z[a], d = Math.hypot(dx, dz) || 1; return [dx / d, dz / d]; };
+    L.forEach((l, i) => {
+      const ox = new Float32Array(l.n), oz = new Float32Array(l.n); l.with = new Array(l.n);
+      for (let k = 0; k < l.n; k++) {
+        const x = l.x[k], z = l.z[k], [dx, dz] = dir(l, k), best = new Map([[i, [0, k]]]), a = Math.floor(x / C), b = Math.floor(z / C); for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) { const c = G.get(key(a + p, b + q)); if (c) for (let j = 0; j < c.length; j += 2) { const o = c[j]; if (o === i) continue; const m = c[j + 1], d = Math.hypot(L[o].x[m] - x, L[o].z[m] - z); if (d > NEAR || best.has(o) && best.get(o)[0] <= d) continue; const e = dir(L[o], m); if (Math.abs(e[0] * dx + e[1] * dz) < 0.86) continue; best.set(o, [d, m]); } }
+        const ids = [...best.keys()].sort((p, q) => p - q), lead = ids[0], [ux, uz] = dir(L[lead], best.get(lead)[1]), slot = ids.indexOf(i) - (ids.length - 1) / 2; ox[k] = -uz * slot; oz[k] = ux * slot; l.with[k] = ids.length > 1 ? ids.map(q => L[q].ref) : null;
+      }
+      // soft changes where a line joins or leaves
+      l.ox = new Float32Array(l.n); l.oz = new Float32Array(l.n); for (let k = 0; k < l.n; k++) { let a = 0, b = 0, n = 0; for (let q = Math.max(0, k - 5); q <= Math.min(l.n - 1, k + 5); q++) { a += ox[q]; b += oz[q]; n++; } l.ox[k] = a / n; l.oz[k] = b / n; }
+    });
+  }
+  /** Does this line pass (x, z)? */
+  near(ref, x, z, d = 170) { const l = this.all.find(q => q.ref === ref); if (!l) return false; for (let k = 0; k < l.n; k += 2) if (Math.abs(l.x[k] - x) < d && Math.abs(l.z[k] - z) < d) return true; return false; }
+  seen(l, box) { return !(l.box[0] > box[2] || l.box[2] < box[0] || l.box[1] > box[3] || l.box[3] < box[1]); }
+  /** g has the map transform (metres). px = pixels per metre, w = width of a line in pixels, only = the one line to show clearly. */
+  draw(g, box, px, w, { trams = false, only = null } = {}) {
+    const m = 60 / px + 80, B = [box[0] - m, box[1] - m, box[2] + m, box[3] + m], jump = Math.max(1, Math.min(8, Math.floor(5 / (px * STEP)))), L = this.all.filter(l => (l.k !== 't' || trams) && this.seen(l, B)); g.lineJoin = g.lineCap = 'round';
+    const path = (l, gap) => { g.beginPath(); let on = false; for (let k = 0; k < l.n; k += k + jump < l.n || k === l.n - 1 ? jump : l.n - 1 - k) { const x = l.x[k] + l.ox[k] * gap, z = l.z[k] + l.oz[k] * gap; if (x < B[0] || x > B[2] || z < B[1] || z > B[3]) { on = false; continue; } on ? g.lineTo(x, z) : g.moveTo(x, z); on = true; } };
+    const T = l => l.k === 't', wide = l => (T(l) ? w * 0.45 : w) * (l.ref === only ? 1.5 : 1), gap = l => (T(l) ? 0 : w * 1.12) / px, faint = l => only && l.ref !== only; const order = [...L].sort((a, b) => T(b) - T(a) || (a.ref === only) - (b.ref === only));
+    for (const l of order) { if (faint(l)) continue; path(l, gap(l)); g.lineWidth = (wide(l) + (T(l) ? 1.6 : 3)) / px; g.strokeStyle = '#fff'; g.stroke(); } for (const l of order) { path(l, gap(l)); g.globalAlpha = faint(l) ? 0.22 : 1; g.lineWidth = wide(l) / px; g.strokeStyle = l.col; g.stroke(); } g.globalAlpha = 1;
+  }
+  /** The numbers along the lines. at(x, z) → screen point; free(x, y, halfW, halfH) → is there room. */
+  badges(g, box, px, w, at, free, { trams = false, only = null, every = 250, size = 11, font = 'Arial' } = {}) {
+    const gap = w * 1.12 / px, W = [], pad = size * 0.42; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${size}px ${font}`;
+    this.all.forEach((l, i) => { if (l.k === 't' && !trams || only && l.ref !== only || !this.seen(l, box)) return; const need = every / (px * STEP); let run = need * (0.45 + (i % 5) * 0.13); for (let k = 0; k < l.n; k++) { const x = l.x[k], z = l.z[k]; if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) continue; if (++run < need && k && k !== l.n - 1) continue; const t = l.k === 't' && l.with[k]; if (t && t[0] !== l.ref) continue; const text = t ? (t.length > 4 ? t.slice(0, 4).join(' ') + ' …' : t.join(' ')) : l.ref, [a, b] = at(x + (l.k === 't' ? 0 : l.ox[k] * gap), z + (l.k === 't' ? 0 : l.oz[k] * gap)), hw = g.measureText(text).width / 2 + pad; if (!free(a, b, hw + 2, size * 0.75 + 2)) continue; run = 0; W.push([l, text, a, b, hw]); } });
+    for (const [l, text, a, b, hw] of W) { const h = size * 0.75; g.beginPath(); g.roundRect ? g.roundRect(a - hw, b - h, hw * 2, h * 2, l.k === 'l' ? h : 3) : g.rect(a - hw, b - h, hw * 2, h * 2); g.fillStyle = l.col; g.strokeStyle = '#fff'; g.lineWidth = size * 0.28; g.stroke(); g.fill(); g.fillStyle = l.ref === 'U4' ? '#16191d' : '#fff'; g.fillText(text, a, b + size * 0.06); }
+  }
+}

@@ -150,9 +150,11 @@ function story(id, view) {
   ui.body.querySelectorAll('[data-o]').forEach(b => { b.onclick = () => { let next = null; try { next = ep.choose(id, b.dataset.o); } catch (e) { console.error(e); } story(id, next || undefined); }; }); ui.body.querySelector('.end').onclick = closeSheet; return true;
 }
 const stories = () => { try { return (globalThis.BerlinCityDiscovery?.activities?.() || []).filter(a => globalThis.BerlinCityEpisodes?.has?.(a.id) && !a.id.endsWith(':city-status')); } catch { return []; } };
+/** Your name in the Kiez, who you know there and what you found (Encounters.js, Finds.js). */
+function found() { const L = globalThis.BerlinStreetLife, F = globalThis.BerlinFinds; if (!L || !F) return ''; const w = L.known(); return `<h4>In the Kiez</h4><div class="r"><i>🤝</i><span>${esc(L.status().name)}<div class="muted">${w.length ? `You know ${esc(w.join(', '))}` : 'Nobody knows your name yet.'}</div></span></div>${[['photo', '📷', 'Old photos'], ['graffiti', '🎨', 'Graffiti'], ['yard', '🚪', 'Courtyards']].map(([k, e, n]) => `<div class="r"><i>${e}</i><span>${n}</span><b>${F.count(k)} / ${F.total(k)}</b></div>`).join('')}`; }
 function bag() {
   const s = econ(), items = Object.entries(s?.surfaceItems || {}).filter(([, n]) => n > 0), stamps = Object.values(street().stamps);
-  sheet('Bag', `<div class="muted">${euro(s?.balanceCents)} · ${s?.pfand || 0} empties for Pfand</div>${items.map(([id, n]) => { const [name, e] = ITEM_NAMES[id] || [id.replaceAll('_', ' '), '📦']; return `<div class="r"><i>${e}</i><span>${esc(name)}</span><b>${n}</b></div>`; }).join('') || '<p class="muted">Nothing in it yet.</p>'}<h4>Berlin Stamps · ${stamps.length}</h4>${stamps.slice(-40).reverse().map(x => `<div class="r"><i>📸</i><span>${esc(x.name)}<div class="muted">${esc(x.station || '')} · day ${x.day}</div></span></div>`).join('') || '<p class="muted">Collect them at the sights.</p>'}`);
+  sheet('Bag', `<div class="muted">${euro(s?.balanceCents)} · ${s?.pfand || 0} empties for Pfand</div>${items.map(([id, n]) => { const [name, e] = ITEM_NAMES[id] || [id.replaceAll('_', ' '), '📦']; return `<div class="r"><i>${e}</i><span>${esc(name)}</span><b>${n}</b></div>`; }).join('') || '<p class="muted">Nothing in it yet.</p>'}${found()}<h4>Berlin Stamps · ${stamps.length}</h4>${stamps.slice(-40).reverse().map(x => `<div class="r"><i>📸</i><span>${esc(x.name)}<div class="muted">${esc(x.station || '')} · day ${x.day}</div></span></div>`).join('') || '<p class="muted">Collect them at the sights.</p>'}`);
 }
 
 export const BerlinStreet = {

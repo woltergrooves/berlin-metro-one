@@ -95,3 +95,7 @@ The tiles are a database derived from OpenStreetMap and are therefore available 
 
 ## Tools in the game (22 Dec 2026)
 Basis Universal transcoder (`public/assets/basis/`), Binomial LLC, Apache 2.0, as shipped with three.js.
+
+## Encounters and finds (22 Dec 2026)
+Old photos (`public/assets/finds/`): Photochrom prints of Berlin, c. 1890–1900, Detroit Publishing Co. / Photoglob Zürich, Library of Congress, Prints and Photographs Division, Photochrom Prints Collection — no known restrictions on publication. Cropped and made smaller.
+Graffiti (`src/street/GraffitiArt.js`) and street props (`src/street/EncounterKit.js`): own work. Street music (`src/systems/StreetMusic.js`): worked out in code, own patterns; the violin plays the start of the prelude BWV 1007 by J. S. Bach (public domain).

@@ -7,6 +7,7 @@ import { Walker } from '../people/Crowd.js';
 import { surface } from '../state/Surface.js';
 import { Props } from '../state/Props.js';
 import { Kit, display, goods, focus, lift } from './RoomKit.js';
+import { board } from './Finds.js';
 
 const H = 3;
 const LOOK = {   // wall, floor, counter, accent, sign colour, people behind and in front of the counter
@@ -110,6 +111,8 @@ export class Interior {
     up('shelf', -W / 2 + 0.2, 0.55, a => { k.box(wood, 0.34, 1.5, 0.04, 0, 0.75, -0.6, a); k.box(wood, 0.34, 1.5, 0.04, 0, 0.75, 0.6, a); for (let i = 0; i < 4; i++) { k.box(wood, 0.34, 0.03, 1.2, 0, 0.1 + i * 0.45, 0, a); if (i < 3) for (let j = 0; j < 9; j++) k.box(k.c(['#7a2f2a', '#2f4a63', '#c9b27a', '#3f5a3c'][(i + j) % 4]), 0.2, 0.26, 0.05, 0, 0.245 + i * 0.45, -0.5 + j * 0.06, a); } }, null, null, 0.24);
     up('turntable', W / 2 - 0.3, 1.75, a => { k.box(wood, 0.5, 0.6, 0.9, 0, 0.3, 0, a); k.box(k.c('#24272b', 0.4), 0.38, 0.08, 0.46, 0, 0.64, 0, a); k.mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.012, 30), k.c('#0c0d0f', 0.2), 0, 0.69, -0.03, a); k.mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.014, 20), k.c('#e4572e'), 0, 0.692, -0.03, a); }, () => 'Play a record', () => this.say('🎵 A record plays softly through the Altbau.'), 0.45);
     up('desk', -1.55, D / 2 - 0.42, a => { k.box(wood, 1.3, 0.04, 0.6, 0, 0.74, 0, a); for (const s of [-1, 1]) k.box(wood, 0.05, 0.73, 0.55, s * 0.6, 0.365, 0, a); k.box(k.c('#aeb4ba', 0.3, 0.6), 0.36, 0.015, 0.25, 0, 0.77, 0.02, a); const q = k.box(k.mat({ color: '#9fd0ff' }, true), 0.34, 0.22, 0.01, 0, 0.89, 0.15, a); q.rotation.x = 0.2; }, () => 'Look up the next job', () => this.say(`💻 ${U.nextJob()}`), 0.5);
+    // What you found in the city (src/street/Finds.js)
+    const cork = new THREE.Group(); cork.position.set(-W / 2 + 0.03, 1.62, 2.12); cork.rotation.y = Math.PI / 2; this.group.add(cork); try { board(k, cork, 1.75, 1.15); } catch (e) { console.error('[Berlin Life] board', e); } S(-W / 2 + 0.3, 2.12, () => { const F = globalThis.BerlinFinds; return F ? `📌 ${F.count('photo')} photos · ${F.count('graffiti')} pieces · ${F.count('yard')} yards` : ''; }, () => { const F = globalThis.BerlinFinds, h = F?.hint(['photo', 'graffiti', 'yard'][(this.hint = ((this.hint ?? -1) + 1) % 3)]); this.say(h ? `Still missing: ${h.name}` : 'This wall is complete.'); }, 2.2);
     S(bx + 0.55, bz + 1.0, () => (U.has('bed') ? '' : `Buy a good bed · ${eur(U.defs.find(q => q.id === 'bed').price)}`), () => U.buy('bed'), 1.5);
   }
   entry() { return [1.2, this.D / 2 - 0.9, 0.3]; }

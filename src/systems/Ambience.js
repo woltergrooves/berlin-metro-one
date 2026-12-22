@@ -63,3 +63,5 @@ for (const ev of ['pointerdown', 'touchend', 'keydown']) document.addEventListen
 document.querySelector('#startButton')?.addEventListener('click', start);
 Tick.frame('Ambience', { after: frame }); Tick.every('ambience', 250, slow);
 globalThis.BerlinAmbience = { status: () => ({ ...status, state: ctx?.state || 'off', voice: voice?.name || null }), say };
+/** For other sound makers (StreetMusic.js): one audio context and one volume for everything here. */
+export const Ambience = { get ctx() { return ctx; }, get master() { return master; } };

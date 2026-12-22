@@ -140,7 +140,7 @@ export class Figure {
     this.Q = {}; for (const n of NAMES) this.Q[n] = new THREE.Quaternion();
     this.shadow = contactShadow(); this.root.add(this.shadow);
     this.phone = phoneMesh(); this.root.add(this.phone);
-    this.k = { walk: 0, sit: 0, phone: 0, pocket: 0, talk: 0 }; this.phase = 0; this.t = 0; this.lookYaw = 0; this.lookPitch = 0; this.lookT = 0; this.lookTo = [0, 0]; this.lodD = 0;
+    this.k = { walk: 0, sit: 0, phone: 0, pocket: 0, talk: 0, pose: 0 }; this.pose = null; this.phase = 0; this.t = 0; this.lookYaw = 0; this.lookPitch = 0; this.lookT = 0; this.lookTo = [0, 0]; this.lodD = 0;
   }
   dress(seed, plain = false) {
     this.seed = seed; const r = mulberry(seed * 7919 + 13), e = models.get(this.id);
@@ -162,7 +162,7 @@ export class Figure {
     dt = Math.min(0.1, dt); this.t += dt;
     const K = this.k, f = 1 - Math.exp(-dt * 9), speed = s.speed || 0;
     K.walk = ease(K.walk, speed > 0.06 ? 1 : 0, 1 - Math.exp(-dt * 7)); K.sit = ease(K.sit, s.sit ? 1 : 0, f); K.phone = ease(K.phone, s.phone ? 1 : 0, 1 - Math.exp(-dt * 5));
-    K.pocket = ease(K.pocket, this.pockets && !s.phone && !s.talk && !s.sit ? 1 : 0, 1 - Math.exp(-dt * 4)); K.talk = ease(K.talk, s.talk ? 1 : 0, 1 - Math.exp(-dt * 5));
+    if (s.pose) this.pose = s.pose; K.pose = ease(K.pose, s.pose ? 1 : 0, 1 - Math.exp(-dt * 6)); K.pocket = ease(K.pocket, this.pockets && !s.phone && !s.talk && !s.sit && !s.pose ? 1 : 0, 1 - Math.exp(-dt * 4)); K.talk = ease(K.talk, s.talk ? 1 : 0, 1 - Math.exp(-dt * 5));
     if (s.lod !== undefined) { const far = s.lod > LOD_NEAR ? 1 : 0; if (this.meshes[far].visible !== true) { this.meshes[far].visible = true; this.meshes[1 - far].visible = false; } }
     const t = this.t, W = K.walk * (1 - K.sit), S = K.sit, P = K.phone, I = (1 - W) * (1 - S), Q = this.Q;
     const v = Math.max(speed, 0.3), stride = 1.38 * Math.sqrt(Math.min(2.4, v) / 1.3) * (this.info.h / 1.72), amp = Math.min(1.35, Math.sqrt(v / 1.3)) * W;
@@ -210,6 +210,8 @@ export class Figure {
       if (S) { ua = ease(ua, -0.42, S * rest); el = ease(el, 0.95, S * rest); inn = ease(inn, 0.3, S * rest); }
       ua = ease(ua, -0.5 - 0.1 * S, hold); el = ease(el, 1.62, hold); inn = ease(inn, side === 'r' ? 0.42 : 0.5, hold);
       if (K.talk > 0.01 && side === (this.lean > 0 ? 'l' : 'r')) { const g = K.talk * (0.6 + 0.4 * Math.sin(t * 0.9)); ua = ease(ua, -0.38 + 0.12 * Math.sin(t * 2.7), g); el = ease(el, 1.25 + 0.25 * Math.sin(t * 3.4), g); }
+      if (K.pose > 0.01) {   // hands on an instrument: left = the neck, right = the strings or the bow
+        const j = K.pose, L = side === 'l', v = this.pose === 'violin', st = this.stroke = Math.sin(t * (v ? 3.1 : 8.6)); ua = ease(ua, L ? (v ? -0.8 : -0.5) : (v ? -0.92 - st * 0.16 : -0.02), j); el = ease(el, L ? (v ? 1.62 : 1.5) : (v ? 1.35 - st * 0.3 : 1.25 + st * 0.09), j); inn = ease(inn, L ? (v ? 0.25 : -0.12 + Math.sin(t * 0.8) * 0.08) : (v ? 0.42 : 1.0), j); ab = ease(ab, L ? (v ? 0.25 : 0.32) : (v ? 0.5 : 0.28), j); }
       const tw = -1.15 * (1 - hold) - 0.1 * hold + 0.75 * S * (1 - hold);              // thumbs forward, palms to the body
       e3(_q, ua, -yaw * 0.8, out * ab); Q['upperarm_' + side].copy(_q).multiply(this.down['u' + side]);
       e3(_q, ua - el, out * -inn, out * ab * 0.5); _q.multiply(_p.setFromAxisAngle(Y, out * tw * 0.45)); Q['lowerarm_' + side].copy(_q).multiply(this.down['f' + side]);
