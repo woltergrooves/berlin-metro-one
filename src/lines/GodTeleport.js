@@ -57,12 +57,12 @@ function teleport(id, i) {
   resetU8(p);
   if (id === 'U2') {
     const s = game.stations[i];
-    p.position.set(2.75, CONFIG.player.eyeHeight, s.z); p.yaw = p.pitch = 0;
+    p.position.set(2.75, CONFIG.player.eyeHeight, s.z + 4.5); p.yaw = p.pitch = 0;
     game.world?.update?.(s.z);
     game.ui?.notify?.(`GOD → U2 ${s.name}`);
   } else {
     const a = game.stations.find(s => s.id === 'alexanderplatz');
-    p.position.set(stopX(i), CONFIG.player.eyeHeight - 4, a.z + 49); p.__u8FullStation = i; p.__u8Area = true; p.yaw = p.pitch = 0;
+    p.position.set(stopX(i) + 4, CONFIG.player.eyeHeight - 4, a.z + 49); p.__u8FullStation = i; p.__u8Area = true; p.yaw = p.pitch = 0;
     for (const s of U8_STOPS) { if (s.id === U8_ALEX_INDEX) continue; const q = game.scene.getObjectByName(`U8:${s.name}`); if (q) q.visible = s.id === i; }
     game.ui?.notify?.(`GOD → U8 ${U8_STOPS[i].name}`);
   }

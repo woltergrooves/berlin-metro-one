@@ -124,7 +124,7 @@ function install(parent,line,station,profile,template,mixed=false){
  if(line==='U2'){root.position.set(2.55,0,station.z);root.rotation.y=-Math.PI/2}else root.position.set(cx,-4,zc);
  const signs=signage(root,profile);const keep=new Set();
  if(line==='U2')for(const board of game.world.chunks.get(station.index)?.boards||[])keep.add(board.group);
- const record={parent,visualSource:mixed?parent.parent:parent,line,station,profile,root,mixed,cx,zc,hidden:new Map(),keep,signs,asset:assets.get(`${line}:${profile.id}`)};
+ const record={parent,visualSource:mixed?parent.parent:parent,line,station,profile,root,mixed,cx,zc,hidden:new Map(),keep,signs,asset:assets.get(`${line}:${profile.id}`)||{refs:0}};
  parent.add(root);records.set(parent,record);record.asset.refs++;
  if(line==='U2'&&profile.openAir)Surroundings.register(game,root,parent,station,profile); // G4: 3D-omgeving buitenstation
  // BVG departure boards are functional, not legacy station shells. Lower them

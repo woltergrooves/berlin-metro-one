@@ -12,8 +12,10 @@
 //   - kwaliteit: laag / midden / hoog (pixelratio, schaduw), automatisch gekozen, te wijzigen in het GOD-menu.
 //
 // Andere systemen zetten deze dingen niet meer. Omgeving lezen: BerlinRender.status().
+import '../city/CityHeights.js';
 import { FrameGovernor } from './FrameGovernor.js';
 import { PostFX } from './PostFX.js';
+import { StationLight } from './StationLight.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Tick } from './Tick.js';
@@ -165,19 +167,19 @@ function sunAndSky(p) {
 function applyEnvironment() {
   const scene = game.scene, fog = scene.fog, p = game.player, kind = environmentOf(game);
   const prof = PROFILES[quality];
-  let e;
+  let e; const st = prof.env ? StationLight.update(game, daylight()) : null;
   if (kind === 'openair') {
     // Open-air station: dag/nacht uit de spelklok. Hemel = scene.background (Phase12FixV2 / BlenderStations).
     const d = daylight();
     horizon(_sky, d);
     e = { near: mix(40, 60, d), far: mix(140, 220, d), hemi: mix(0.34, 0.8, d), amb: mix(0.1, 0.08, d), key: mix(0.18, 2.5, d), env: mix(0.2, 0.42, d) };
-    if (!p.__walk3d) { e.hemi = mix(0.85, 0.85, d); e.amb = mix(0.3, 0.1, d); }   // open-air station: the platform lamps are on
+    if (!p.__walk3d) { e.hemi = st ? mix(0.42, 0.85, d) : 0.85; e.amb = st ? 0.1 : mix(0.3, 0.1, d); if (prof.env) { skyLight(d); e.env = mix(0.5, 0.72, d); } }   // open-air station: the platform lamps are on
     else { e.near = mix(120, 320, d); e.far = mix(1100, 2700, d); e.hemi = mix(0.55, 0.95, d); e.amb = mix(0.3, 0.42, d); e.key = mix(0.25, 6.0, d); e.env = mix(0.7, 0.78, d); skyLight(d); if (p.__flyH > 20) { const k = Math.min(1, p.__flyH / 500); e.near *= 1 + k * 3; e.far *= 1 + k * 3.4; } }   // open city: the sky itself (in a shop: its lamps) gives the light
     if (fog) fog.color.copy(_sky);
     rig.hemi.color.setHex(0xdfeeff); rig.hemi.groundColor.setHex(0x5a5650);
     rig.key.color.setHex(d > 0.5 ? 0xfff6ea : d > 0.06 ? 0xffc48a : 0x9fb4ff);
   } else {
-    e = ENV[kind];
+    e = ENV[kind]; if (st) e = { ...e, hemi: st.env ? 0.16 : 0.5, amb: st.env ? 0.03 : 0.1, key: 0.42, env: st.env ? 1 : 0.4 };   // the lamps of the station do the work (StationLight.js)
     if (fog) fog.color.setHex(e.fog);
     // Volledig ondergronds (U8, U1-tunnel): geen hemel door tunnelgaten → achtergrond = mistkleur.
     // (Phase12FixV2 zet de achtergrond elke frame op de hemel; dit `before`-deel loopt daarna.)
@@ -186,7 +188,7 @@ function applyEnvironment() {
   }
   if (fog) { fog.near = e.near; fog.far = e.far; }
   rig.hemi.intensity = e.hemi; rig.amb.intensity = e.amb; rig.key.intensity = e.key;
-  const wantEnv = prof.env ? (p?.__walk3d && !p.__walkInside && rig.skyEnv ? rig.skyEnv.texture : envTex) : null; if (scene.environment !== wantEnv && scene.environment && wantEnv) scene.environment = wantEnv;
+  const wantEnv = prof.env ? (st?.env || (kind === 'openair' && rig.skyEnv ? rig.skyEnv.texture : envTex)) : null; if (scene.environment !== wantEnv && scene.environment && wantEnv) scene.environment = wantEnv;
   scene.environmentIntensity = e.env * prof.envIntensity;
   const out = kind === 'openair'; rig.sky.mesh.visible = out;
   if (out) { sunAndSky(p); current = kind; return; }

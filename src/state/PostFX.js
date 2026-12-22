@@ -5,10 +5,11 @@
 //   finish              tone mapping, contrast adaptive sharpening (the picture may be drawn smaller and still look crisp), a hint of vignette
 // Nothing here runs on the other settings. A browser has no access to ray tracing cores or DLSS; this is what does work on an iPad.
 import * as THREE from 'three';
+import { H } from '../city/CityHeights.js';
 
 const VERT = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }', quad = new THREE.PlaneGeometry(2, 2), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), scene = new THREE.Scene(), mesh = new THREE.Mesh(quad); mesh.frustumCulled = false; scene.add(mesh);
 const mat = (name, uniforms, fragmentShader) => new THREE.ShaderMaterial({ name, uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, v]) => [k, { value: v }])), vertexShader: VERT, fragmentShader, depthTest: false, depthWrite: false, toneMapped: false });
-let S = null; const size = new THREE.Vector2(), status = { on: false, frames: 0, w: 0, h: 0, error: null };
+let S = null; const _n = new THREE.Vector3(), size = new THREE.Vector2(), status = { on: false, frames: 0, w: 0, h: 0, error: null };
 function make(r) {
   const half = r.extensions.has('EXT_color_buffer_half_float') || r.extensions.has('EXT_color_buffer_float'), type = half ? THREE.HalfFloatType : THREE.UnsignedByteType, o = { type, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
   const main = new THREE.WebGLRenderTarget(4, 4, { type, samples: 4, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); main.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
@@ -39,7 +40,7 @@ export const PostFX = {
   render(r, draw, world, camera) {
     try {
       S ||= make(r); r.getDrawingBufferSize(size); fit(size.x, size.y); const old = r.getRenderTarget(), auto = r.shadowMap.autoUpdate; r.setRenderTarget(S.main); draw(world, camera); const calls = { ...r.info.render }, night = 1 - Math.min(1, (globalThis.BerlinRender?.daylight ?? 1) * 2.4), pass = (m, to) => { mesh.material = m; r.setRenderTarget(to); r.shadowMap.autoUpdate = false; draw(scene, cam); };
-      const t = Math.tan(camera.fov * Math.PI / 360), A = S.aoM.uniforms; A.nf.value.set(camera.near, camera.far); A.px.value.set(1 / size.x, 1 / size.y); A.pr.value.set(t * camera.aspect, t); { const m = camera.matrixWorldInverse.elements; A.gp.value.set(m[4], m[5], m[6], Math.max(0.3, camera.matrixWorld.elements[13] - 0.06)); } pass(S.aoM, S.ao[0]); S.blurM.uniforms.t.value = S.ao[0].texture; S.blurM.uniforms.px.value.set(2 / size.x, 2 / size.y); pass(S.blurM, S.ao[1]);
+      const t = Math.tan(camera.fov * Math.PI / 360), A = S.aoM.uniforms; A.nf.value.set(camera.near, camera.far); A.px.value.set(1 / size.x, 1 / size.y); A.pr.value.set(t * camera.aspect, t); { const c = camera.matrixWorld.elements, [sx, sz] = H.tilt(c[12], c[14]), l = Math.hypot(sx, 1, sz), n = _n.set(-sx / l, 1 / l, -sz / l).transformDirection(camera.matrixWorldInverse); A.gp.value.set(n.x, n.y, n.z, Math.max(0.3, (c[13] - H.world(c[12], c[14]) - 0.06) / l)); } pass(S.aoM, S.ao[0]); S.blurM.uniforms.t.value = S.ao[0].texture; S.blurM.uniforms.px.value.set(2 / size.x, 2 / size.y); pass(S.blurM, S.ao[1]);
       S.downM.uniforms.t.value = S.main.texture; S.downM.uniforms.px.value.set(1 / size.x, 1 / size.y); S.downM.uniforms.th.value = 0.75 + (1 - night) * 0.75; pass(S.downM, S.gl[0]); const G = S.gaussM.uniforms, blur = (a, b, w, h) => { G.t.value = a.texture; G.dir.value.set(1 / w, 0); pass(S.gaussM, b); };
       const B = S.gl[0], C = S.gl[2]; blur(B, S.gl[1], B.width, 1e9); G.t.value = S.gl[1].texture; G.dir.value.set(0, 1 / B.height); pass(S.gaussM, B); S.gaussM.uniforms.t.value = B.texture; blur(B, C, C.width, 1e9); G.t.value = C.texture; G.dir.value.set(0, 1 / C.height); pass(S.gaussM, S.gl[3]);
       const F = S.endM.uniforms; F.px.value.set(1 / size.x, 1 / size.y); F.g1.value = B.texture; F.g2.value = S.gl[3].texture; F.glow.value = 0.1 + night * 0.42; pass(S.endM, old); r.shadowMap.autoUpdate = auto; Object.assign(r.info.render, calls); status.frames++; return true;

@@ -215,7 +215,7 @@ function rgbOf(hex) { const n = parseInt(String(hex).replace('#', ''), 16); retu
 function css(hex, f = 1, a = 1) { const [r, g, b] = rgbOf(hex).map(v => Math.max(0, Math.min(255, Math.round(v * f)))); return a < 1 ? `rgba(${r},${g},${b},${a})` : `rgb(${r},${g},${b})`; }
 
 // Tegelvlak tekenen in een rechthoek (px). pattern bepaalt maat en verband; m2px = pixels per meter.
-const TILE = { square: [0.15, 0.15], rect: [0.24, 0.12], vrect: [0.12, 0.24], large: [0.6, 0.3], brick: [0.25, 0.065],
+const TILE = { square: [0.15, 0.15], rect: [0.24, 0.12], bond: [0.24, 0.12], vrect: [0.12, 0.24], large: [0.6, 0.3], brick: [0.25, 0.065],
   mosaic: [0.05, 0.05], panel: [1.2, 0.8], marble: [1.0, 1.25], diagonal: [0.2, 0.2], relief: [0.4, 0.4], plain: [0, 0] };
 function tileField(ctx, x0, y0, w, h, sx, sy, spec, rnd) {
   const pat = spec.t || 'square', base = spec.c, g = spec.g || null;
@@ -237,11 +237,11 @@ function tileField(ctx, x0, y0, w, h, sx, sy, spec, rnd) {
   }
   let row = 0;
   for (let y = y0 + h; y > y0 - ph; y -= ph, row++) {          // van onder naar boven: hele tegels op vloerhoogte
-    const off = (pat === 'brick' || pat === 'rect' && spec.bond) && row % 2 ? pw / 2 : 0;
+    const off = (pat === 'brick' || pat === 'bond') && row % 2 ? pw / 2 : 0;
     for (let x = x0 - off; x < x0 + w; x += pw) {
       ctx.fillStyle = grout; ctx.fillRect(x, y - ph, pw, ph);
       let col = base;
-      if (spec.c2 && pat === 'mosaic' && rnd() < (spec.mix ?? 0.25)) col = spec.c2;
+      if (spec.c2 && pat === 'mosaic' && rnd() < (spec.mix ?? 0.25)) col = spec.c2; if (spec.mixc && rnd() < (spec.mix ?? 0.3)) col = spec.mixc[(rnd() * spec.mixc.length) | 0];
       const f = 1 + (rnd() - 0.5) * 2 * jit;
       ctx.fillStyle = css(col, f); ctx.fillRect(x + gp, y - ph + gp, pw - gp, ph - gp);
       if (pat !== 'brick' && pat !== 'mosaic' && pw > 6) {      // glazuur: lichte bovenrand
@@ -266,7 +266,7 @@ function tileField(ctx, x0, y0, w, h, sx, sy, spec, rnd) {
 }
 // Wand: W meter breed (herhaalt langs het spoor), van y0 tot y0+H hoog (canvas boven = plafond).
 function wallTexture(spec) {
-  return cached('wall', spec, () => canvasTex(512, 512, (ctx, w, h) => {
+  return cached('wall', spec, () => canvasTex(spec.hi ? 1024 : 512, spec.hi ? 1024 : 512, (ctx, w, h) => {
     const W = spec.W || 3, H = spec.H || 4.4, Y0 = spec.y0 ?? -0.2, sx = w / W, sy = h / H;
     const py = y => h - (y - Y0) * sy, rnd = rngOf(seedOf(JSON.stringify(spec)));
     tileField(ctx, 0, 0, w, h, sx, sy, spec, rnd);
@@ -293,6 +293,16 @@ function wallTexture(spec) {
       const gr = ctx.createLinearGradient(0, fy, 0, fy + fh); gr.addColorStop(0, '#f4f8fb'); gr.addColorStop(1, '#c9d9e6');
       ctx.fillStyle = gr; ctx.fillRect(fx, fy, fw, fh);
       ctx.fillStyle = css(m.c, 0.8); for (let i = 1; i < 3; i++) ctx.fillRect(fx + fw * i / 3 - 2, fy, 4, fh);
+    }
+    if (m?.k === 'weave') {                                     // Wilmersdorfer Straße, Richard-Wagner-Platz, Mierendorffplatz: small tiles that step up and down
+      const t = 0.1, nx = Math.round(W / t), A = 0.75, C = 1.95; for (let i = 0; i < nx; i++) for (let j = 0; j < 31; j++) { const y = 0.45 + j * t, u = Math.abs(((i + 0.5) / nx * 3) % 1 - 0.5) * 2, d = Math.abs(y + 0.05 - C) + u * A, k = Math.floor(d / 0.26); if (d > 1.72) continue; ctx.fillStyle = css(m.cs[k % m.cs.length], 0.92 + rnd() * 0.16); ctx.fillRect(i * w / nx + 1, py(y + t) + 1, w / nx - 2, t * sy - 2); }
+    }
+    if (m?.k === 'gears') {                                     // Rohrdamm: gear wheels, rods and pipes of a machine hall
+      const gear = (x, y, R, n, c) => { const X = x * sx, Y = py(y), r = R * sx; ctx.fillStyle = css(c); ctx.beginPath(); for (let i = 0; i < n * 4; i++) { const a = i / (n * 4) * Math.PI * 2, q = i % 4 < 2 ? r : r * 0.86; ctx[i ? 'lineTo' : 'moveTo'](X + Math.cos(a) * q, Y + Math.sin(a) * q); } ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = css(c, 0.72); ctx.beginPath(); ctx.arc(X, Y, r * 0.66, 0, 7); ctx.fill(); ctx.fillStyle = css(c, 1.1); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; ctx.save(); ctx.translate(X, Y); ctx.rotate(a); ctx.fillRect(0, -r * 0.07, r * 0.7, r * 0.14); ctx.restore(); } ctx.beginPath(); ctx.arc(X, Y, r * 0.2, 0, 7); ctx.fill(); ctx.fillStyle = '#2a2824'; ctx.beginPath(); ctx.arc(X, Y, r * 0.09, 0, 7); ctx.fill(); };
+      ctx.fillStyle = css(m.cs[1], 0.8); for (const y of [0.75, 3.15]) { ctx.fillRect(0, py(y + 0.07), w, 0.14 * sy); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(0, py(y + 0.05), w, 0.03 * sy); ctx.fillStyle = css(m.cs[1], 0.8); } gear(0.78, 1.7, 0.7, 18, m.cs[0]); gear(1.98, 2.35, 0.56, 14, m.cs[1]); gear(2.3, 1.18, 0.42, 11, m.cs[2]); gear(1.42, 0.98, 0.26, 9, m.cs[1]);
+    }
+    if (m?.k === 'vine') {                                      // Rüdesheimer Platz: wine
+      const X = w / 2; ctx.strokeStyle = css(m.c, 0.8); ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(X, py(0.95)); ctx.bezierCurveTo(X - 60, py(1.5), X + 70, py(2.0), X, py(2.7)); ctx.stroke(); for (let i = 0; i < 9; i++) { const y = py(1.1 + i * 0.19), d = i % 2 ? 1 : -1, x = X + d * (40 + (i * 13) % 30); ctx.fillStyle = css(m.c, 0.8 + rnd() * 0.4); ctx.beginPath(); ctx.ellipse(x, y, 26, 20, d * 0.4, 0, 7); ctx.fill(); if (i % 3 === 1) for (let k = 0; k < 9; k++) { ctx.fillStyle = css(m.c2, 0.8 + rnd() * 0.5); ctx.beginPath(); ctx.arc(x + d * 30 + (k % 3 - 1) * 13, y + ((k / 3) | 0) * 13, 8, 0, 7); ctx.fill(); } }
     }
     if (m?.k === 'trees') {                                     // mozaïekboom (Franz-Neumann-Platz)
       const cx = w / 2, top = py(3.4), trunkTop = py(2.2), bottom = py(spec.dado?.h ?? 0.3);
@@ -360,7 +370,7 @@ function ceilingTexture(spec) {
 // Zuilen: één textuur per zijvlak (BoxGeometry/Cylinder-UV 0..1). Types: paint (geklonken staal),
 // tiles, marble, granite, polished (zwart graniet), brick, mosaic (ornament), plain.
 function columnTexture(spec) {
-  return cached('col', spec, () => canvasTex(128, 512, (ctx, w, h) => {
+  return cached('col', spec, () => canvasTex(/granite|mosaicfield|alu|polished/.test(spec.t) ? 512 : 256, 1024, (ctx, w, h) => {
     const c = spec.c, t = spec.t || 'paint', rnd = rngOf(seedOf(t + c));
     ctx.fillStyle = css(c); ctx.fillRect(0, 0, w, h);
     if (t === 'paint') {                                        // klinknagels langs de randen en naadbanden
@@ -377,6 +387,12 @@ function columnTexture(spec) {
       ctx.putImageData(d, 0, 0);
       if (t === 'marble') { ctx.lineWidth = 1.3; for (let i = 0; i < 12; i++) { ctx.strokeStyle = css(c, 1.5, 0.45); ctx.beginPath(); let x = rnd() * w, y = rnd() * h; ctx.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (rnd() - 0.5) * 40; y += rnd() * 60; ctx.lineTo(x, y); } ctx.stroke(); } }
       if (t === 'polished') { const gr = ctx.createLinearGradient(0, 0, w, 0); gr.addColorStop(0.2, 'rgba(255,255,255,0)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.18)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h); }
+    } else if (t === 'mosaicfield') {                           // small glass mosaic in shades of one colour
+      tileField(ctx, 0, 0, w, h, w / 0.6, h / 3.8, { t: 'mosaic', c, mixc: spec.c2 ? [spec.c2] : null, mix: 0.3, jit: 0.16 }, rnd);
+    } else if (t === 'alu') {                                   // brushed aluminium in sheets
+      for (let x = 0; x < w; x++) { ctx.fillStyle = `rgba(${rnd() > 0.5 ? 255 : 0},${rnd() > 0.5 ? 255 : 0},255,${rnd() * 0.05})`; ctx.fillStyle = rnd() > 0.5 ? `rgba(255,255,255,${rnd() * 0.12})` : `rgba(0,0,0,${rnd() * 0.08})`; ctx.fillRect(x, 0, 1, h); } ctx.fillStyle = 'rgba(0,0,0,.4)'; for (const f of [0.34, 0.67]) ctx.fillRect(0, h * f, w, 2); ctx.fillRect(0, 0, 2, h);
+    } else if (t === 'stripes') {                               // Altstadt Spandau
+      for (let i = 0; i < 9; i++) { ctx.fillStyle = css(i % 2 ? spec.c2 : c, 0.95 + rnd() * 0.1); ctx.fillRect(0, i * h / 9, w, h / 9 - 2); }
     } else if (t === 'mosaic') {                                // ornamentpaneel met boog (Residenzstraße)
       tileField(ctx, 0, 0, w, h, w / 0.6, h / 3.8, { t: 'mosaic', c, c2: spec.c2, mix: 0.2 }, rnd);
       ctx.fillStyle = css(spec.c3 || '#e8dcb4'); ctx.beginPath(); ctx.moveTo(18, h - 40); ctx.lineTo(18, 150); ctx.arc(w / 2, 150, w / 2 - 18, Math.PI, 0); ctx.lineTo(w - 18, h - 40); ctx.fill();

@@ -99,3 +99,9 @@ Basis Universal transcoder (`public/assets/basis/`), Binomial LLC, Apache 2.0, a
 ## Encounters and finds (22 Dec 2026)
 Old photos (`public/assets/finds/`): Photochrom prints of Berlin, c. 1890–1900, Detroit Publishing Co. / Photoglob Zürich, Library of Congress, Prints and Photographs Division, Photochrom Prints Collection — no known restrictions on publication. Cropped and made smaller.
 Graffiti (`src/street/GraffitiArt.js`) and street props (`src/street/EncounterKit.js`): own work. Street music (`src/systems/StreetMusic.js`): worked out in code, own patterns; the violin plays the start of the prelude BWV 1007 by J. S. Bach (public domain).
+
+## Look of the stations (`src/data/stationLooks.js`, 22 Dec 2026)
+Colours, tiles, pillars and ceilings were rebuilt in code from written descriptions: berliner-untergrundbahn.de and the German Wikipedia articles on the stations. No photo or text of these sites is in the game.
+
+## Hills (`public/assets/city/h/`, 22 Dec 2026)
+Geoportal Berlin, digital terrain model DGM1 — dl-de/zero-2-0 (`tools/city/build_heights.py`).

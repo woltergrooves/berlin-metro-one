@@ -2,6 +2,7 @@
 // Stick = fly where you look, faster the higher you are. The yellow button lands you on the ground below. While you fly, the map picture of the
 // whole of Berlin lies under the houses, so that there is ground everywhere, also where no tiles are loaded (public/assets/city/map0.webp, m/b).
 import * as THREE from 'three';
+import { H, heightUniforms } from './CityHeights.js';
 const base = new URL('/assets/city/', location.href).href, MAX = 1500;
 export class CityFly {
   constructor(city) { this.city = city; this.on = false; this.h = 0; this.v = 0; this.tiles = new Map(); this.group = new THREE.Group(); this.group.name = 'City_FlyGround'; this.group.visible = false; city.root.add(this.group); this.index = null; }
@@ -9,14 +10,14 @@ export class CityFly {
   stop() { this.on = false; this.h = 0; this.group.visible = false; for (const t of this.tiles.values()) { t.removeFromParent(); t.material.uniforms.map.value?.dispose(); t.material.dispose(); } this.tiles.clear(); this.city.stream.far = this.far0 ?? this.city.stream.far; }
   async load() { this.far0 ??= this.city.stream.far; if (!this.index) { const j = await fetch(base + 'map.json').then(r => r.json()).catch(() => null); if (!j) return; this.index = { o: j.o, w: j.w, h: j.h, b: new Set(j.b) }; } if (this.on && !this.tiles.has('all')) { const m = this.index; this.plane('all', 'map0', m.o[0], m.o[1], m.w * 16, m.h * 16, -1.2, 480); } }
   plane(key, file, x, z, w, h, y, order) {
-    const m = new THREE.ShaderMaterial({ name: 'City_FlyGround', depthWrite: false, uniforms: { map: { value: null }, day: { value: 1 }, fogC: { value: new THREE.Color() }, fogR: { value: new THREE.Vector2(1, 2) } },
-      vertexShader: 'varying vec2 u; varying float d; void main(){ u = uv; vec4 p = modelViewMatrix * vec4(position, 1.); d = -p.z; gl_Position = projectionMatrix * p; }',
+    const m = new THREE.ShaderMaterial({ name: 'City_FlyGround', depthWrite: false, uniforms: { ...heightUniforms, map: { value: null }, day: { value: 1 }, fogC: { value: new THREE.Color() }, fogR: { value: new THREE.Vector2(1, 2) } },
+      vertexShader: '#include <common>\nvarying vec2 u; varying float d; void main(){ u = uv; vec4 p = modelViewMatrix * vec4(position, 1.); ' + (H.off ? '' : 'if (chO.z > .5) p.xyz += viewMatrix[1].xyz * cityHeight((modelMatrix * vec4(position, 1.)).xz); ') + 'd = -p.z; gl_Position = projectionMatrix * p; }',
       fragmentShader: `uniform sampler2D map; uniform float day; uniform vec3 fogC; uniform vec2 fogR; varying vec2 u; varying float d; void main(){ vec3 c = texture2D(map, u).rgb; float g = clamp((c.g - max(c.r, c.b)) * 7., 0., 1.), w = clamp((c.b - c.r) * 6., 0., 1.), l = dot(c, vec3(.3, .6, .1));
         vec3 o = mix(vec3(.34, .33, .31) * (.55 + .5 * smoothstep(1., .72, l)), vec3(.15, .2, .085) * (.7 + l * .5), g); o = mix(o, vec3(.045, .085, .1), w); o *= .06 + .94 * day; gl_FragColor = vec4(mix(o, fogC, smoothstep(fogR.x, fogR.y, d)), 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         }` }); m.userData.outdoor = true;
-    const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2), m); o.position.set(x + w / 2, y, z + h / 2); o.renderOrder = order; o.visible = false; o.name = 'City_FlyGround'; this.group.add(o); this.tiles.set(key, o);
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h, ...(w > 5000 ? [150, 130] : [62, 62])).rotateX(-Math.PI / 2), m); o.position.set(x + w / 2, y, z + h / 2); o.renderOrder = order; o.visible = false; o.name = 'City_FlyGround'; this.group.add(o); this.tiles.set(key, o);
     new THREE.TextureLoader().load(`${base}${file}.webp`, t => { if (this.tiles.get(key) !== o) return t.dispose(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m.uniforms.map.value = t; o.visible = true; });
   }
   /** One frame: → [x, z]; this.h = height above the street. */

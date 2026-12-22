@@ -35,14 +35,14 @@ const LINE_COLOR = { U2: '#da421e', U8: '#224f86' };
 const P = {
   // ── U2 (Pankow → Ruhleben) ──
   'U2:pankow': { wall: { c: '#eef0ec', t: 'large', dado: { c: '#2b3f7a', h: 1.1 }, bands: [['#2b3f7a', 3.95, 0.22]] }, col: { s: 'tiled', c: '#f1f1ec', cap: '#2b3f7a' }, ceil: { t: 'flat', c: '#ece9e0' }, lamps: 'tubes', sign: 'white' },
-  'U2:vinetastrasse': { wall: { c: '#e2d2a2', t: 'square', dado: { c: '#3c3a36', h: 0.75 }, bands: [['#a8352c', 2.05, 0.06]] }, col: { s: 'riveted', c: '#b3342b' }, ceil: { t: 'flat', c: '#e9e6dc' }, lamps: 'tubes', sign: 'black' },
+  'U2:vinetastrasse': { wall: { c: '#dccfa6', t: 'vrect', dado: { c: '#cbbb8c', h: 0.6, t: 'diagonal' } }, col: { s: 'riveted', c: '#b3342b' }, ceil: { t: 'flat', c: '#e9e6dc' }, lamps: 'tubes', sign: 'black' },
   'U2:schoenhauser-allee': { open: { steel: '#3f5c4c', roof: '#41574b', rt: 'steel', panels: { c: '#4c6a58', win: 'rect' } }, lamps: 'tubes', sign: 'white' },
   'U2:eberswalder-strasse': { open: { steel: '#2f4a3e', roof: '#30463b', rt: 'steel', panels: { c: '#3e6650', win: 'arched' } }, lamps: 'tubes', sign: 'white' },
   'U2:senefelderplatz': { wall: { c: '#5e6974', t: 'diagonal', g: '#3a434c', c2: '#8c99a6', dado: { c: '#3d454d', h: 0.7, t: 'rect' } }, col: { s: 'iron', c: '#1f2b48' }, ceil: { t: 'kappen', c: '#d9d8d2', beam: '#2a3550' }, lamps: 'tubes', sign: 'black' },
   'U2:rosa-luxemburg-platz': { wall: { c: '#e6c13f', t: 'square', dado: { c: '#3a3832', h: 0.7 }, bands: [['#2b2b2b', 3.9, 0.08]] }, col: { s: 'riveted', c: '#1c1e21' }, ceil: { t: 'kappen', c: '#e2dfd5', beam: '#26282b' }, lamps: 'tubes', sign: 'black' },
-  'U2:alexanderplatz': { wall: { c: '#e4e2db', t: 'rect', W: 3, frames: { c: '#a8352d', y0: 0.55, y1: 3.2, lw: 0.07 }, bands: [['#a8352d', 3.75, 0.1]] }, col: { s: 'riveted', c: '#8e2a25' }, ceil: { t: 'kappen', c: '#e6e0d2', beam: '#8e2a25' }, lamps: 'tubes', sign: 'red' },
+  'U2:alexanderplatz': { wall: { c: '#e4e2db', t: 'rect', W: 3, frames: { c: '#a8352d', y0: 0.55, y1: 3.2, lw: 0.07 }, bands: [['#a8352d', 3.75, 0.1]] }, col: { s: 'riveted', c: '#8e2a25' }, ceil: { t: 'kappen', c: '#e6e0d2', beam: '#8e2a25' }, lamps: 'tubes', sign: 'redbg' },
   'U2:klosterstrasse': { wall: { c: '#e3d6a4', t: 'square', W: 6, dado: { c: '#7a6a45', h: 0.5 }, bands: [['#2f5aa0', 3.62, 0.12], ['#d9a93a', 3.47, 0.06]], motif: { k: 'gallery' } }, col: { s: 'tiled', c: '#dcc681', cap: '#b0904a' }, ceil: { t: 'kappen', c: '#ece5cc', beam: '#c7b17a' }, lamps: 'tubes', sign: 'black' },
-  'U2:maerkisches-museum': { wall: { c: '#ebe8de', t: 'rect', W: 7, bands: [['#486b45', 0.6, 0.08]], motif: { k: 'gallery', frame: '#2f2a24' } }, col: { s: 'none' }, ceil: { t: 'flat', c: '#ebe8de' }, lamps: 'tubes', sign: 'black' },
+  'U2:maerkisches-museum': { wall: { c: '#efeee8', t: 'bond', bands: [['#3f7f4f', 0.6, 0.1], ['#3f7f4f', 3.3, 0.1]], motif: { k: 'gallery', frame: '#3f7f4f' } }, col: { s: 'none' }, ceil: { t: 'vault', c: '#efeee8' }, lamps: 'tubes', sign: 'black' },
   'U2:spittelmarkt': { wall: { c: '#f1f1ec', t: 'rect', W: 4.5, dado: { c: '#43464a', h: 0.6, t: 'brick' }, motif: { k: 'window', c: '#2f57a6' } }, col: { s: 'riveted', c: '#24387e' }, ceil: { t: 'kappen', c: '#eeeeea', beam: '#d8d8d2' }, lamps: 'tubes', sign: 'blue' },
   'U2:hausvogteiplatz': { wall: { c: '#b8b9b3', t: 'square', dado: { c: '#5a5b57', h: 0.7 }, bands: [['#d5b72e', 2.1, 0.07]] }, col: { s: 'riveted', c: '#3c4541' }, ceil: { t: 'kappen', c: '#c9c8c0', beam: '#3c4541' }, lamps: 'tubes', sign: 'black' },
   'U2:stadtmitte': { wall: { c: '#e7d59c', t: 'square', dado: { c: '#5c5240', h: 0.6 }, bands: [['#b0302a', 2.0, 0.06]] }, col: { s: 'riveted', c: '#b0302a' }, ceil: { t: 'kappen', c: '#efe7cf', beam: '#b0302a' }, lamps: 'tubes', sign: 'black' },
@@ -72,22 +72,22 @@ const P = {
   'U8:residenzstrasse': { wall: { c: '#b8c79e', t: 'rect' }, col: { s: 'mosaic', c: '#c97a3a', c2: '#4f8a3c' }, ceil: { t: 'coffered', c: '#dfe2c8', beam: '#c9cfaa' }, lamps: 'globe', sign: 'black' },
   'U8:franz-neumann-platz': { wall: { c: '#eef0ea', t: 'square', W: 4, dado: { c: '#2f5a3f', h: 0.25 } }, /* bomen: zitten al in het Blender-model */ col: { s: 'tiled', c: '#d9b53a', cap: '#1f2420' }, ceil: { t: 'coved', c: '#eceee8' }, lamps: 'globe', sign: 'black' },
   'U8:osloer-strasse': { wall: { c: '#c7322b', t: 'large', W: 3.2 }, /* vlaggen: zitten al in het Blender-model */ col: { s: 'plain', c: '#f0efe9' }, ceil: { t: 'flat', c: '#f2f1ec' }, lamps: 'tubes', sign: 'white' },
-  'U8:pankstrasse': { wall: { c: '#4a4440', t: 'relief' }, col: { s: 'plain', c: '#5a524c' }, ceil: { t: 'slats', c: '#6b4a36' }, lamps: 'tubes', sign: 'relief' },
-  'U8:gesundbrunnen': { wall: { c: '#6aa58e', t: 'square' }, col: { s: 'riveted', c: '#4f9a76' }, ceil: { t: 'beams', c: '#e9ece6', beam: '#4f9a76' }, lamps: 'disc', sign: 'black' },
-  'U8:voltastrasse': { wall: { c: '#bdd7b5', t: 'rect' }, col: { s: 'doric', c: '#8d8f87' }, ceil: { t: 'flat', c: '#e2e6dc' }, lamps: 'globe', sign: 'black' },
-  'U8:bernauer-strasse': { wall: { c: '#ecece6', t: 'rect', dado: { c: '#3a3a38', h: 0.5 } }, col: { s: 'polished', c: '#121416' }, ceil: { t: 'flat', c: '#ecebe5' }, lamps: 'tubes', sign: 'black' },
-  'U8:rosenthaler-platz': { wall: { c: '#d77a26', t: 'rect', dado: { c: '#2f3546', h: 0.55 } }, col: { s: 'tiled', c: '#d27a2a' }, ceil: { t: 'coved', c: '#e4e3dc' }, lamps: 'globe', sign: 'black' },
-  'U8:weinmeisterstrasse': { wall: { c: '#7f98b8', t: 'square' }, col: { s: 'tiled', c: '#cfd5dc' }, ceil: { t: 'coved', c: '#e6e6e2' }, lamps: 'globe', sign: 'black' },
-  'U8:alexanderplatz': { wall: { c: '#5e9c88', t: 'rect', dado: { c: '#2f4d44', h: 0.5 } }, col: { s: 'riveted', c: '#2f4a42' }, ceil: { t: 'flat', c: '#e8e9e4' }, lamps: 'globe', sign: 'black' },
-  'U8:jannowitzbrucke': { wall: { c: '#dcc540', t: 'rect' }, col: { s: 'riveted', c: '#d6b42a' }, ceil: { t: 'flat', c: '#ecebe3' }, lamps: 'globe', sign: 'white' },
-  'U8:heinrich-heine-strasse': { wall: { c: '#d8d2cc', t: 'rect', bands: [['#6e4a63', 0.6, 0.1], ['#6e4a63', 3.4, 0.1]] }, col: { s: 'riveted', c: '#6e4a63' }, ceil: { t: 'coved', c: '#e5e2de' }, lamps: 'tubes', sign: 'black' },
-  'U8:moritzplatz': { wall: { c: '#c9d8cd', t: 'rect' }, col: { s: 'tiled', c: '#eef0ea' }, ceil: { t: 'coved', c: '#e6e6df' }, lamps: 'tubes', sign: 'black' },
+  'U8:pankstrasse': { wall: { c: '#5f4638', t: 'relief' }, col: { s: 'plain', c: '#b4b9bc' }, ceil: { t: 'slats', c: '#d2a52c' }, lamps: 'tubes', sign: 'redbg' },
+  'U8:gesundbrunnen': { wall: { c: '#5fa88c', t: 'bond', mixc: ['#4f9f9c', '#74b594'], mix: 0.35 }, col: { s: 'riveted', c: '#4f9a76' }, ceil: { t: 'beams', c: '#e9ece6', beam: '#4f9a76' }, lamps: 'disc', sign: 'black' },
+  'U8:voltastrasse': { wall: { c: '#b4d4a8', t: 'square' }, col: { s: 'tiled', c: '#b4d4a8' }, ceil: { t: 'coved', c: '#e2e6dc' }, lamps: 'globe', sign: 'black' },
+  'U8:bernauer-strasse': { wall: { c: '#e3d8bd', t: 'square' }, col: { s: 'polished', c: '#121416' }, ceil: { t: 'flat', c: '#ecebe5' }, lamps: 'tubes', sign: 'black' },
+  'U8:rosenthaler-platz': { wall: { c: '#d2692c', t: 'square', jit: 0.08 }, col: { s: 'tiled', c: '#d2692c' }, ceil: { t: 'coved', c: '#e4e3dc' }, lamps: 'globe', sign: 'black' },
+  'U8:weinmeisterstrasse': { wall: { c: '#2f62b0', t: 'square', jit: 0.08 }, col: { s: 'tiled', c: '#2f62b0' }, ceil: { t: 'coved', c: '#e6e6e2' }, lamps: 'globe', sign: 'black' },
+  'U8:alexanderplatz': { wall: { c: '#4f9c97', t: 'bond', mixc: ['#3f86a0', '#62ada0'], mix: 0.4, dado: { c: '#2f5f74', h: 0.5, t: 'bond' } }, col: { s: 'riveted', c: '#2f5a5a' }, ceil: { t: 'flat', c: '#e8e9e4' }, lamps: 'globe', sign: 'black' },
+  'U8:jannowitzbrucke': { wall: { c: '#e2cf3f', t: 'bond', jit: 0.07 }, col: { s: 'riveted', c: '#5b6469' }, ceil: { t: 'flat', c: '#ecebe3' }, lamps: 'globe', sign: 'black' },
+  'U8:heinrich-heine-strasse': { wall: { c: '#cdbfc6', t: 'square', jit: 0.07, bands: [['#6e4a63', 0.55, 0.16], ['#6e4a63', 3.4, 0.16]] }, col: { s: 'riveted', c: '#6e4a63' }, ceil: { t: 'coved', c: '#e5e2de' }, lamps: 'tubes', sign: 'black' },
+  'U8:moritzplatz': { wall: { c: '#b9d6b4', t: 'square', jit: 0.07 }, col: { s: 'tiled', c: '#b9d6b4' }, ceil: { t: 'coved', c: '#e6e6df' }, lamps: 'tubes', sign: 'black' },
   'U8:kottbusser-tor': { wall: { c: '#dddcd5', t: 'rect', dado: { c: '#3d4043', h: 0.7 } }, col: { s: 'tiled', c: '#e4e3dd' }, ceil: { t: 'coved', c: '#e6e4dc' }, lamps: 'tubes', sign: 'black' },
-  'U8:schonleinstrasse': { wall: { c: '#a9c4a6', t: 'rect' }, col: { s: 'tiled', c: '#6f9b7c' }, ceil: { t: 'coved', c: '#e3e6dc' }, lamps: 'tubes', sign: 'black' },
-  'U8:hermannplatz': { wall: { c: '#dcdcd6', t: 'rect', dado: { c: '#55554f', h: 0.5 }, bands: [['#d9b52a', 3.2, 0.2]] }, col: { s: 'tiled', c: '#d9b52a', w: 0.95 }, ceil: { t: 'flat', c: '#efeee8' }, lamps: 'globe', sign: 'black' },
-  'U8:boddinstrasse': { wall: { c: '#eaecea', t: 'rect', dado: { c: '#3d4146', h: 0.75 }, bands: [['#2152ad', 0.85, 0.14]] }, col: { s: 'tiled', c: '#e8e8e4' }, ceil: { t: 'coved', c: '#e6e4dc' }, lamps: 'tubes', sign: 'black' },
-  'U8:leinestrasse': { wall: { c: '#a9d3bd', t: 'rect', dado: { c: '#2a3340', h: 0.55 } }, col: { s: 'tiled', c: '#93cbb0' }, ceil: { t: 'coved', c: '#e7ebe6' }, lamps: 'tubes', sign: 'black' },
-  'U8:hermannstrasse': { wall: { c: '#86c7bb', t: 'large', dado: { c: '#3b4446', h: 0.6 } }, col: { s: 'tiled', c: '#8ac9bd' }, ceil: { t: 'coved', c: '#ecefeb' }, lamps: 'disc', sign: 'white' },
+  'U8:schonleinstrasse': { wall: { c: '#d3d5cd', t: 'bond', mixc: ['#cdd8c6', '#d9cfc2', '#dccfcd'], mix: 0.5, bands: [['#3f7f4f', 0.55, 0.14], ['#3f7f4f', 3.4, 0.14]] }, col: { s: 'tiled', c: '#4f8f62' }, ceil: { t: 'coved', c: '#e3e6dc' }, lamps: 'tubes', sign: 'black' },
+  'U8:hermannplatz': { wall: { c: '#cfd0cb', t: 'bond', bands: [['#d9b52a', 0.55, 0.16], ['#d9b52a', 3.4, 0.16]] }, col: { s: 'tiled', c: '#d9b52a', w: 0.95 }, ceil: { t: 'flat', c: '#efeee8' }, lamps: 'globe', sign: 'black' },
+  'U8:boddinstrasse': { wall: { c: '#d8dbdb', t: 'bond', bands: [['#1f4fb0', 0.55, 0.18], ['#1f4fb0', 3.4, 0.18]] }, col: { s: 'tiled', c: '#1f4fb0' }, ceil: { t: 'kappen', c: '#e6e4dc', beam: '#d6d4ca' }, lamps: 'tubes', sign: 'black' },
+  'U8:leinestrasse': { wall: { c: '#b2d8bb', t: 'square', jit: 0.06 }, col: { s: 'tiled', c: '#b2d8bb' }, ceil: { t: 'coved', c: '#e7ebe6' }, lamps: 'tubes', sign: 'black' },
+  'U8:hermannstrasse': { wall: { c: '#5fbab0', t: 'large', dado: { c: '#1d2123', h: 0.6 }, bands: [['#f0f1ee', 3.2, 0.3]] }, col: { s: 'tiled', c: '#5fbab0', cap: '#1d2123' }, ceil: { t: 'coved', c: '#ecefeb' }, lamps: 'disc', sign: 'white' },
 };
 
 // Maatvoering van de Blender-sjablonen (gemeten uit de GLB's, oktober 2026).
@@ -137,8 +137,8 @@ function columnsOf(root) {
 function styleWall(root, prof, F) {
   const wall = meshByName(root, 'Station_Wall'), m = matOf(wall, 'Ceramic');
   if (!wall || !m || !prof.wall) return;
-  const spec = { W: 3, H: 4.4, y0: -0.2, ...prof.wall };
-  m.map = MaterialBase.station.wall(spec); m.color.setHex(0xffffff); m.userData.g3b = 'wall'; m.needsUpdate = true;
+  const spec = { W: 3, H: 4.4, y0: -0.2, hi: 1, ...prof.wall };
+  m.map = MaterialBase.station.wall(spec); m.bumpMap = m.map; m.bumpScale = spec.t === 'plain' ? 0.3 : 1.1; m.color.setHex(0xffffff); m.userData.g3b = 'wall'; m.needsUpdate = true;
   // UV: langs het spoor u = x / W, omhoog v = (y - y0) / H. Zijvlakken (zuilen in de wandmesh) op z.
   const g = wall.geometry, pos = g.attributes.position, nrm = g.attributes.normal, uv = new Float32Array(pos.count * 2);
   for (let i = 0; i < pos.count; i++) {
@@ -313,7 +313,7 @@ export const StationProfiles = {
     const p = P[`${meta.line}:${meta.slug}`] || {}, s = p.sign || (meta.line === 'U8' ? 'black' : 'white');
     return { black: { bg: '#141414', fg: '#f4f1e8', bar: null, border: '#d8d4c8' }, white: { bg: '#f4f2ec', fg: '#141414', bar: LINE_COLOR[meta.line], border: null },
       blue: { bg: '#1f3f8f', fg: '#ffffff', bar: null, border: '#e9edf5' }, relief: { bg: '#2e2a28', fg: '#ebe6dd', bar: null, border: null },
-      red: { bg: '#f4f2ec', fg: '#141414', bar: null, border: '#a8352d' } }[s] || { bg: '#f4f2ec', fg: '#141414', bar: '#' + meta.accent };
+      red: { bg: '#f4f2ec', fg: '#141414', bar: null, border: '#a8352d' }, redbg: { bg: '#b3261e', fg: '#ffffff', bar: null, border: null } }[s] || { bg: '#f4f2ec', fg: '#141414', bar: '#' + meta.accent };
   },
   /** Eén keer per geladen sjabloon (BlenderStationsV1): profiel toepassen. Fouten laten het station staan. */
   apply(template, meta) {

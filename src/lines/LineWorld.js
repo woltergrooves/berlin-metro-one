@@ -7,6 +7,7 @@
 // Gestreamd: alleen het station van de speler ±1 en de stukken ertussen bestaan (max. één bouwstap
 // per frame). Alle statische delen worden per materiaal samengevoegd → weinig draw calls (iPad).
 // Nieuwe groepen krijgen userData.line, zodat oude systemen (removeLegacy e.d.) ze herkennen.
+import { buildLook, lookOf, topOf } from './StationLook.js';
 import * as THREE from 'three';
 import { photo } from '../state/Outdoor.js';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
@@ -245,7 +246,7 @@ function stairs(kit, m, x0, x1, zc, dir) {
 // ── Station ──────────────────────────────────────────────────────────────────────────────────────
 function stationKit(line, st, m) {
   const kit = new Kit(), city = new Kit(), cs = crossSection(st.layout), H = HALF, viaduct = st.kind !== 'tunnel';  kit.open = city.open = viaduct;   // viaduct én ingraving: perronkappen
-  const rodTop = isVault(st) ? 6.6 : viaduct ? 3.45 : TUNNEL_TOP;
+  const rodTop = topOf(st) ?? (isVault(st) ? 6.6 : viaduct ? 3.45 : TUNNEL_TOP);
   tracks(kit, m, cs, -H, H);
   const ez = cs.plat.length === 1 ? 0 : (cs.plat[1][0] + cs.plat[1][1]) / 2, exitDown = st.kind === 'viaduct', holes = [];
   if (exitDown) holes.push([EXIT_X - 3, EXIT_X + 3, ez - 0.95, ez + 0.95]); if (st.transfer) holes.push([TRANSFER_X - 3, TRANSFER_X + 3, ez - 0.95, ez + 0.95]);
@@ -313,27 +314,34 @@ function stationKit(line, st, m) {
   return { kit, city };
 }
 
+/** Windows, photographs and murals on the walls (st.profile). */
+function pictures(kit, st, W, x0, x1) {
+  if (st.profile?.kind === 'park') {   // U4 Rathaus Schöneberg: grote ramen naar het park, aan beide kanten
+    const win = std('Line_ParkWindow', '#ffffff', { map: parkWindowTex(), emissive: '#ffffff', emissiveMap: parkWindowTex(), emissiveIntensity: 0.55, roughness: 0.25 });
+    for (let x = x0 + 4; x + 6 <= x1 - 4; x += 7) for (const s of [-1, 1]) kit.plane(win, 6.2, 2.5, M4(x + 3, 2.25, s * (W - 0.04), s > 0 ? Math.PI : 0));
+  }
+  if (st.profile?.kind === 'photos') {   // U5 Brandenburger Tor: historische foto's (sepia) tussen de naamborden
+    const ph = std('Line_Photos', '#ffffff', { map: photoWallTex(), roughness: 0.5 });
+    for (const x of [-36, -12, 12, 36]) for (const s of [-1, 1]) kit.plane(ph, 14, 1.9, M4(x, 2.55, s * (W - 0.03), s > 0 ? Math.PI : 0));
+  }
+  if (st.profile?.kind === 'murals') {   // U5 Magdalenenstraße / Tierpark: wandschilderingen tussen de naamborden
+    const mu = std('Line_Mural_' + st.profile.style, '#ffffff', { map: muralTex(st.profile.style), roughness: 0.6 });
+    for (const x of [-36, -12, 12, 36]) for (const s of [-1, 1]) kit.plane(mu, 14, 2.2, M4(x, 2.6, s * (W - 0.03), s > 0 ? Math.PI : 0));
+  }
+}
+
 function tunnelShell(kit, m, st, cs, x0, x1, isStation) {
-  const W = cs.wall;
-  if (isStation) {
+  const W = cs.wall, look = isStation && lookOf(st);
+  if (look) {
+    buildLook(kit, m, st, cs, x0, x1, TUNNEL_TOP, RAIL_Y); if (look.ceil.t === 'stars') vault(kit, m, st, W, x0, x1); if (look.wall.pic) pictures(kit, st, W, x0, x1); kit.flat(m.concrete, x0, x1, -W, W, RAIL_Y - 0.31, true, 4);
+  } else if (isStation) {
     const spec = { W: 3, H: 4.4, y0: -0.2, c: st.wall, t: 'square', dado: { c: st.accent, h: 0.7 }, bands: [[st.accent, 2.15, 0.07]] };
     const wall = std('Line_Wall_' + st.id, '#ffffff', { map: MaterialBase.station.wall(spec), roughness: 0.35 });
     for (const s of [-1, 1]) kit.wallX(wall, x0, x1, RAIL_Y - 0.3, TUNNEL_TOP, s * W, -s);
     const ceil = std('Ceiling', '#ffffff', { map: MaterialBase.station.ceiling({ t: 'flat', c: '#e9e6dc' }), roughness: 0.9 });
     ceil.userData.g3b = 'ceiling';
     if (isVault(st)) vault(kit, m, st, W, x0, x1); else kit.flat(ceil, x0, x1, -W, W, TUNNEL_TOP, false, 3);
-    if (st.profile?.kind === 'park') {   // U4 Rathaus Schöneberg: grote ramen naar het park, aan beide kanten
-      const win = std('Line_ParkWindow', '#ffffff', { map: parkWindowTex(), emissive: '#ffffff', emissiveMap: parkWindowTex(), emissiveIntensity: 0.55, roughness: 0.25 });
-      for (let x = x0 + 4; x + 6 <= x1 - 4; x += 7) for (const s of [-1, 1]) kit.plane(win, 6.2, 2.5, M4(x + 3, 2.25, s * (W - 0.04), s > 0 ? Math.PI : 0));
-    }
-    if (st.profile?.kind === 'photos') {   // U5 Brandenburger Tor: historische foto's (sepia) tussen de naamborden
-      const ph = std('Line_Photos', '#ffffff', { map: photoWallTex(), roughness: 0.5 });
-      for (const x of [-36, -12, 12, 36]) for (const s of [-1, 1]) kit.plane(ph, 14, 1.9, M4(x, 2.55, s * (W - 0.03), s > 0 ? Math.PI : 0));
-    }
-    if (st.profile?.kind === 'murals') {   // U5 Magdalenenstraße / Tierpark: wandschilderingen tussen de naamborden
-      const mu = std('Line_Mural_' + st.profile.style, '#ffffff', { map: muralTex(st.profile.style), roughness: 0.6 });
-      for (const x of [-36, -12, 12, 36]) for (const s of [-1, 1]) kit.plane(mu, 14, 2.2, M4(x, 2.6, s * (W - 0.03), s > 0 ? Math.PI : 0));
-    }
+    pictures(kit, st, W, x0, x1);
     // Wandborden met de naam, naar het spoor (eilandperron) of achter het perron (zijperrons).
     const ws = std('Line_WallSign_' + st.id, '#ffffff', { map: wallSignTex(st.name, st.accent), roughness: 0.4 });
     for (const x of [-24, 0, 24]) for (const s of [-1, 1]) kit.plane(ws, 4.2, 0.82, M4(x, 1.85, s * (W - 0.02), s > 0 ? Math.PI : 0));
@@ -1228,7 +1236,7 @@ export class LineWorld {
     // Tijdelijke stadsbebouwing (straat, gevels, bomen) apart: verborgen zodra de OSM-omgeving (U1d) er staat.
     const c = city.build(`${this.line.id}:${kind}:${a.id}:city`); c.userData.lineCity = true; c.visible = this.cityVisible !== false;
     if (c.children.length) g.add(c);
-    if (kind === 'st') try { StationKit.furnishLine(g, a, crossSection(a.layout), isVault(a) ? 6.6 : a.kind === 'tunnel' ? TUNNEL_TOP : 3.4); } catch (e) { console.error('[LineWorld] furniture', e); }
+    if (kind === 'st') try { StationKit.furnishLine(g, a, crossSection(a.layout), topOf(a) ?? (isVault(a) ? 6.6 : a.kind === 'tunnel' ? TUNNEL_TOP : 3.4)); } catch (e) { console.error('[LineWorld] furniture', e); }
     g.position.x = a.x; g.userData.line = this.line.id; g.userData.lineStation = i;
     this.root.add(g); this.built++;
     (kind === 'st' ? this.stationGroups : this.segmentGroups).set(i, g);

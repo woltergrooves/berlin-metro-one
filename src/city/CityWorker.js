@@ -57,7 +57,14 @@ class Flat {
       left -= L; if (draw) cur.push(bx, bz); }
     if (draw && cur.length >= 4) this.strip(cur, -w / 2, w / 2, 0, 0, kind);
   }
-  done(out) { if (!this.k.length) return null; const r = { n: this.k.length, p: new Float32Array(this.p), k: new Uint8Array(this.k), i: this.k.length > 65535 ? new Uint32Array(this.i) : new Uint16Array(this.i) }; out.push(r.p.buffer, r.k.buffer, r.i.buffer); return r; }
+  /** The ground follows the hills (CityHeights.js), so no side may be longer than 24 m. Always the longest side first, in the middle: neighbours split alike. */
+  cut(max = 24) {
+    const P = this.p, K = this.k, out = [], mid = new Map(), M2 = max * max, d = (a, b) => (P[a * 3] - P[b * 3]) ** 2 + (P[a * 3 + 2] - P[b * 3 + 2]) ** 2, half = (a, b) => { const k = a < b ? a * 1e7 + b : b * 1e7 + a; let m = mid.get(k); if (m === undefined) { m = K.length; for (let c = 0; c < 3; c++) P.push((P[a * 3 + c] + P[b * 3 + c]) / 2); K.push(K[a]); mid.set(k, m); } return m; };
+    const st = this.i; while (st.length) { const c = st.pop(), b = st.pop(), a = st.pop(), x = d(a, b), y = d(b, c), z = d(c, a); if (x <= M2 && y <= M2 && z <= M2) out.push(a, b, c); else if (x >= y && x >= z) { const m = half(a, b); st.push(a, m, c, m, b, c); } else if (y >= z) { const m = half(b, c); st.push(a, b, m, a, m, c); } else { const m = half(c, a); st.push(a, b, m, m, b, c); } }
+    // popping turned the order round, and the order is what lies on top
+    const r = new Array(out.length); for (let i = 0; i < out.length; i += 3) { const j = out.length - 3 - i; r[j] = out[i]; r[j + 1] = out[i + 1]; r[j + 2] = out[i + 2]; } this.i = r;
+  }
+  done(out) { if (!this.k.length) return null; this.cut(); const r = { n: this.k.length, p: new Float32Array(this.p), k: new Uint8Array(this.k), i: this.k.length > 65535 ? new Uint32Array(this.i) : new Uint16Array(this.i) }; out.push(r.p.buffer, r.k.buffer, r.i.buffer); return r; }
 }
 const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 // Plaster colours per façade class (sRGB). Every house takes one by its own number.
