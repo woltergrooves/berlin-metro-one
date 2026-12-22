@@ -137,6 +137,7 @@ html.bl-street #stationLifeV5,html.bl-street #streetHotspotV3,html.bl-street #bl
 #bls.on{display:block}
 #bls button{font:800 13px system-ui,-apple-system,Arial;border:0;border-radius:12px;color:#fff;min-height:44px;padding:0 14px;pointer-events:auto;touch-action:manipulation;cursor:pointer}
 #bls .bar{position:absolute;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+html.bl-shop3d #bls-sheet [data-act="list"],html.bl-shop3d #bls-sheet [data-act="look"],html.bl-shop3d #bls-sheet header button:not(.x),html.bl-shop3d #walk3dBar,html.bl-shop3d #walk3dGo{display:none!important}
 #bls .pill{background:#0d141ce6;border:1px solid #ffffff22;border-radius:13px;padding:7px 10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px #0007}
 #bls .where{display:flex;align-items:center;gap:8px;min-width:0;max-width:52%}
 #bls .where .t{min-width:0}#bls .where b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -276,7 +277,15 @@ function openList() {
   drawMap(ui.body.querySelector('canvas'));
 }
 function showSheet() { ui.sheet.classList.add('on'); document.documentElement.classList.add('bl-sheet'); ui.body.scrollTop = 0; }
-function closeSheet() { sheetOpen = false; cardIndex = -1; cardEpisode = null; ui?.sheet.classList.remove('on'); document.documentElement.classList.remove('bl-sheet'); }
+// Shops in the walkable 3D streets (Walk3D.js): the same card, without Street View behind it.
+let shop3d = false;
+async function openShop(name, i) {
+  const p = await loadPack(name); if (!p?.places?.[i]) return false; const s = p.places[i];
+  pack = p; packKey = norm(name); ctx = { name, line: 'U8', lat: p.lat, lng: p.lon, walk3d: true }; here = { x: s.x, y: s.y, place: i }; shop3d = true;
+  document.documentElement.classList.add('bl-shop3d'); openPlace(i); return true;
+}
+function closeShop() { if (!shop3d) return; shop3d = false; document.documentElement.classList.remove('bl-shop3d'); onClose(); }
+function closeSheet() { if (shop3d) return closeShop(); sheetOpen = false; cardIndex = -1; cardEpisode = null; ui?.sheet.classList.remove('on'); document.documentElement.classList.remove('bl-sheet'); }
 
 function drawMap(cv) {
   if (!cv) return;
@@ -514,7 +523,7 @@ async function install() {
       globalThis.BerlinCleanStreet = { version: 2, openActivities: () => openList(), closeActivities: closeSheet, inspect: () => ({ active: ui.root.classList.contains('on') }) };
       Tick.every('street.screen', 500, () => {
         const on = !!game.player.__streetMode && ov.root.style.display !== 'none';
-        if (!on && ui.root.classList.contains('on')) onClose();
+        if (!on && ui.root.classList.contains('on') && !shop3d) onClose();
         if (on) { if (!ui.root.classList.contains('on')) onOpen(ov.context); renderHud(); }
       });
       status.installed = true;
@@ -526,6 +535,7 @@ async function install() {
 }
 
 export const BerlinStreet = {
+  load: name => loadPack(name), shop: openShop, closeShop, shopOpen: () => shop3d,
   status: () => ({ ...status, open: !!ctx, station: ctx?.name ?? null, places: pack?.places?.length ?? null, here: here ? { ...here } : null, sheet: sheetOpen, card: cardIndex }),
   pack: () => pack, open: () => openList(), go: i => { walkTo(i); openPlace(i); }, place: i => openPlace(i), bag: () => openBag(), home: () => goHome(),
 };

@@ -16,12 +16,13 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Tick } from './Tick.js';
 import { clock } from './Clock.js';
+import { SkyDome } from './Outdoor.js';
 
 const STORE_KEY = 'berlinLife.quality';
 export const PROFILES = {
   laag:   { label: 'Low',   pixelRatio: 1.0,  shadows: false, env: false, envIntensity: 0 },
-  midden: { label: 'Medium', pixelRatio: 1.2,  shadows: false, env: true,  envIntensity: 1.0 },
-  hoog:   { label: 'High',   pixelRatio: 1.5,  shadows: true,  env: true,  envIntensity: 1.0, shadowSize: 1024 },
+  midden: { label: 'Medium', pixelRatio: 1.35, shadows: true, still: true, shadowSize: 2048, env: true,  envIntensity: 1.0 },
+  hoog:   { label: 'High',   pixelRatio: 1.5,  shadows: true,  env: true,  envIntensity: 1.0, shadowSize: 2048 },
 };
 
 const isMobile = () => (globalThis.matchMedia?.('(pointer: coarse)').matches) || /iPad|iPhone|iPod/i.test(navigator.userAgent);
@@ -38,6 +39,7 @@ const ENV = {
   ondergronds: { fog: 0x14171a, near: 30, far: 105, hemiSky: 0xfff4e4, hemiGround: 0x4a443c, hemi: 0.95, amb: 0.22, key: 1.55, keyColor: 0xfff2dc, env: 0.55 },
   // U8-perron: zelfde mist als ondergronds; de tunnel verdwijnt in het donker (geen buurstations in de verte).
   u8:          { fog: 0x14171a, near: 30, far: 105, hemiSky: 0xfff4e4, hemiGround: 0x4a443c, hemi: 0.95, amb: 0.22, key: 1.55, keyColor: 0xfff2dc, env: 0.55 },
+  winkel:      { fog: 0x1c1a17, near: 20, far: 60, hemiSky: 0xfff8ec, hemiGround: 0x8a7c66, hemi: 1.15, amb: 0.3, key: 0.9, keyColor: 0xfff4e0, env: 0.5 },
   trein:       { fog: 0x0e1012, near: 34, far: 115, hemiSky: 0xfff4e4, hemiGround: 0x3c3832, hemi: 0.9,  amb: 0.22, key: 1.3,  keyColor: 0xfff2dc, env: 0.5 },
 };
 const _c = new THREE.Color(), _sky = new THREE.Color();
@@ -51,6 +53,7 @@ function daylight() {
 
 function environmentOf(game) {
   const p = game.player || {};
+  if (p.__walk3d && p.__walkInside) return 'winkel';     // inside a shop (SpaetiRoom.js)
   if (p.__walk3d) return 'openair';   // walkable 3D neighbourhood (src/street/Walk3D.js)
   if (p.__streetMode) return 'street';
   if (p.activeTrain || p.__u8Active) return 'trein';
@@ -72,7 +75,7 @@ function applyQuality() {
   let recompile = false;
   if (r.shadowMap.enabled !== wantShadows) {
     r.shadowMap.enabled = wantShadows;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.type = THREE.PCFShadowMap;
     rig.key.castShadow = wantShadows;
     recompile = true;
   }
@@ -83,6 +86,8 @@ function applyQuality() {
   if (wantShadows) {
     const s = prof.shadowSize || 1024;
     if (rig.key.shadow.mapSize.x !== s) { rig.key.shadow.mapSize.set(s, s); rig.key.shadow.map?.dispose(); rig.key.shadow.map = null; }
+    r.shadowMap.autoUpdate = !prof.still; r.shadowMap.needsUpdate = true;   // 'midden': the sun shadow is a still, renewed when you move
+    if (prof.still) { if (casterTask) { Tick.cancel(casterTask); casterTask = null; } return; }
     if (!casterTask) casterTask = Tick.every('render.shadow-casters', 2500, markShadows);
     markShadows();
   } else if (casterTask) { Tick.cancel(casterTask); casterTask = null; }
@@ -114,12 +119,32 @@ function buildRig() {
   const sc = rig.key.shadow.camera; sc.left = -18; sc.right = 18; sc.top = 18; sc.bottom = -18; sc.near = 0.5; sc.far = 40;
   rig.key.shadow.bias = -0.0006; rig.key.shadow.normalBias = 0.03;
   scene.add(rig.hemi, rig.amb, rig.key, rig.key.target);
+  rig.sky = new SkyDome(); scene.add(rig.sky.mesh);
   // Omgevingslicht: klein (lage resolutie volstaat voor ruwe materialen), één keer gemaakt.
   const pmrem = new THREE.PMREMGenerator(game.renderer);
   const room = new RoomEnvironment();
   envTex = pmrem.fromScene(room, 0.04).texture;
   room.traverse(o => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
   pmrem.dispose();
+}
+
+// Outdoors: horizon colour (also the fog), sun by the clock, a sky dome and one still sun shadow of ±55 m around you.
+const _z = new THREE.Color(), _sun = new THREE.Vector3(), _at = new THREE.Vector3(1e9, 0, 0);
+const dusk = d => Math.max(0, 1 - Math.abs(d - 0.16) / 0.2);
+function horizon(out, d) { return out.setHex(0x0c1220).lerp(_c.setHex(0xb9cbd6), Math.min(1, d * 1.35)).lerp(_c.setHex(0xe0a886), dusk(d) * Math.min(1, d * 14) * 0.5); }
+function shadowBox(r, far) { const c = rig.key.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.far = far; c.updateProjectionMatrix(); game.renderer.shadowMap.needsUpdate = true; }
+let lastSun = -9;
+function sunAndSky(p) {
+  const d = daylight(), h = clock.minute / 60, a = d > 0.02 ? (h - 6) / 12 * Math.PI : 1.9, pos = p.position, u = rig.sky.u;
+  _sun.set(Math.cos(a), Math.max(0.2, Math.sin(a) * 0.95), 0.62).normalize();                      // rises in the east (+x), stands in the south (+z)
+  const eye = game.camera?.getWorldPosition?.(rig.sky.mesh.position) || rig.sky.mesh.position.copy(pos); void eye;
+  horizon(u.hor.value, d); u.zen.value.setHex(0x050914).lerp(_z.setHex(0x4f7fae), Math.min(1, d * 1.15)); u.sun.value.copy(_sun); u.day.value = d; u.t.value = performance.now() / 1000;
+  u.sunCol.value.setHex(d > 0.5 ? 0xfff2d8 : 0xffb070).multiplyScalar(d > 0.02 ? Math.min(1, 0.35 + d) : 0.12);
+  if (!rig.wide) { rig.wide = true; shadowBox(55, 240); _at.set(1e9, 0, 0); }
+  // Move the lamp (and renew the shadow) only after a few metres or when the sun has moved: the still stays sharp and cheap.
+  if (_at.distanceTo(pos) > 7 || Math.abs(h - lastSun) > 0.25 || !PROFILES[quality].still) {
+    _at.copy(pos); lastSun = h; rig.key.position.copy(pos).addScaledVector(_sun, 120); rig.key.target.position.copy(pos); rig.key.target.updateMatrixWorld(); game.renderer.shadowMap.needsUpdate = true; rig.renew = performance.now() + 900;
+  } else if (rig.renew && performance.now() > rig.renew) { rig.renew = performance.now() + 5000; game.renderer.shadowMap.needsUpdate = true; }   // late-loaded buildings
 }
 
 function applyEnvironment() {
@@ -129,11 +154,11 @@ function applyEnvironment() {
   if (kind === 'openair' || kind === 'street') {
     // Open-air station: dag/nacht uit de spelklok. Hemel = scene.background (Phase12FixV2 / BlenderStations).
     const d = daylight();
-    _sky.setHex(0x9db7c5).lerp(_c.setHex(0x0b1018), 1 - d);
-    e = { near: mix(40, 60, d), far: mix(140, 220, d), hemi: mix(0.35, 1.25, d), amb: mix(0.12, 0.2, d), key: mix(0.15, 2.1, d), env: mix(0.25, 0.9, d) };
+    horizon(_sky, d);
+    e = { near: mix(40, 60, d), far: mix(140, 220, d), hemi: mix(0.34, 0.8, d), amb: mix(0.1, 0.08, d), key: mix(0.18, 2.5, d), env: mix(0.2, 0.42, d) };
     if (fog) fog.color.copy(_sky);
     rig.hemi.color.setHex(0xdfeeff); rig.hemi.groundColor.setHex(0x5a5650);
-    rig.key.color.setHex(d > 0.2 ? 0xfff0d8 : 0x9fb4ff);
+    rig.key.color.setHex(d > 0.5 ? 0xfff0d8 : d > 0.06 ? 0xffc48a : 0x9fb4ff);
   } else {
     e = ENV[kind];
     if (fog) fog.color.setHex(e.fog);
@@ -146,6 +171,9 @@ function applyEnvironment() {
   if (fog) { fog.near = e.near; fog.far = e.far; }
   rig.hemi.intensity = e.hemi; rig.amb.intensity = e.amb; rig.key.intensity = e.key;
   scene.environmentIntensity = e.env * prof.envIntensity;
+  const out = kind === 'openair' && !p?.__streetMode; rig.sky.mesh.visible = out;
+  if (out) { sunAndSky(p); current = kind; return; }
+  if (rig.wide) { rig.wide = false; shadowBox(18, 40); }
   // Lamp volgt de speler: bijna loodrecht van boven (zoals plafondverlichting), schaduw valt onder treinen/mensen.
   const pos = p?.position;
   if (pos) {
@@ -174,7 +202,7 @@ export const RenderBase = {
   get quality() { return quality; },
   /** Daglicht 0 (nacht) … 1 (middag) uit de spelklok; hemelkleur buiten (G4: verlichte ramen, verre silhouetten). */
   get daylight() { return daylight(); },
-  get sky() { return _sky.setHex(0x9db7c5).lerp(_c.setHex(0x0b1018), 1 - daylight()); },
+  get sky() { return horizon(_sky, daylight()); },
   setQuality(q) {
     if (!PROFILES[q] || !game) return false;
     quality = q;

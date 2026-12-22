@@ -423,6 +423,7 @@ function applyRole(m, role) {
 
 function treat(m, mesh) {
   if (done.has(m)) return true;
+  if (m.userData.outdoor || m.userData.people || m.userData.g4) { done.add(m); return true; }   // own values (Outdoor.js, People.js, Surroundings.js)
   if (m.isMeshLambertMaterial) {
     if (quality() === 'laag') return false;      // later opnieuw proberen (na kwaliteitswissel)
     toStandard(m); counts.converted++;

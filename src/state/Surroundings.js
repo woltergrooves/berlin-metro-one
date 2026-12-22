@@ -18,6 +18,7 @@
 // Status: BerlinSurroundings.status().
 import * as THREE from 'three';
 import { Tick } from './Tick.js';
+import { groundMaterial, facadeMaterial, treeGeometry, crownMaterial } from './Outdoor.js';
 
 const VERSION = 1;
 const BASE = new URL('/assets/surroundings/', location.href);
@@ -107,40 +108,6 @@ export class Batch {
     const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = m.receiveShadow = false; m.userData.g4 = VERSION; m.matrixAutoUpdate = false; m.updateMatrix();
     return m;
   }
-}
-
-// ── Gevels: procedurele textuur (één keer gemaakt, gedeeld door alle stations) ─────────────────────────
-const tex = {};
-function facadeTextures(kind) {
-  if (tex[kind]) return tex[kind];
-  const S = 512, cw = S / 8, ch = S / 8, r = rng('facade' + kind);
-  const base = document.createElement('canvas'); base.width = base.height = S;
-  const glow = document.createElement('canvas'); glow.width = glow.height = S;
-  const b = base.getContext('2d'), e = glow.getContext('2d');
-  b.fillStyle = '#ffffff'; b.fillRect(0, 0, S, S); e.fillStyle = '#000'; e.fillRect(0, 0, S, S);
-  for (let fy = 0; fy < 8; fy++) {
-    const y0 = S - (fy + 1) * ch;                                   // v=0 onderaan = begane grond
-    if (kind === 'altbau') {
-      b.fillStyle = '#e6e3de'; b.fillRect(0, y0 + ch - 5, S, 5);   // lijst tussen verdiepingen
-      if (fy === 0) { b.fillStyle = '#cfcac2'; b.fillRect(0, y0, S, ch); }
-    } else { b.fillStyle = '#d9dcdc'; b.fillRect(0, y0 + ch - 9, S, 9); }
-    for (let bx = 0; bx < 8; bx++) {
-      let x, y, w, h;
-      if (kind === 'altbau') {
-        w = cw * 0.42; h = ch * (fy === 0 ? 0.62 : 0.56); x = bx * cw + (cw - w) / 2; y = y0 + ch * (fy === 0 ? 0.22 : 0.2);
-        b.fillStyle = '#efece6'; b.fillRect(x - 4, y - 7, w + 8, h + 11);     // kozijn + sierlijst
-      } else { w = cw - 6; h = ch * 0.52; x = bx * cw + 3; y = y0 + ch * 0.2; }
-      const g = b.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#3a4650'); g.addColorStop(1, '#232a30');
-      b.fillStyle = g; b.fillRect(x, y, w, h);
-      b.fillStyle = kind === 'altbau' ? '#f2efe9' : '#b9bec2';
-      b.fillRect(x + w / 2 - 1.5, y, 3, h); if (kind === 'altbau') b.fillRect(x, y + h * 0.3, w, 3);
-      const lit = r() < (fy === 0 ? 0.55 : 0.36);
-      if (lit) { e.fillStyle = ['#ffd38a', '#ffe2b0', '#ffc977', '#e8ecff', '#ffe9c4'][Math.floor(r() * 5)]; e.globalAlpha = 0.65 + r() * 0.35; e.fillRect(x, y, w, h); e.globalAlpha = 1; }
-    }
-  }
-  const mk = c => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.userData.g4 = 'facade'; return t; };
-  const map = mk(base), emissiveMap = mk(glow); map.colorSpace = emissiveMap.colorSpace = THREE.SRGBColorSpace;
-  return (tex[kind] = { map, emissiveMap });
 }
 
 // ── Lokale coördinaten voor punten buiten het pakket (verre herkenningspunten) ─────────────────────────
@@ -253,12 +220,12 @@ function build(entry, pack, opts = {}) {
   }
   for (const rl of pack.rail) for (const pts of cut(unpack(rl, 1, s))) ribbon(rails, pts, rl[0] ? 1.6 : 3.2, rl[0] ? 0.21 : 0.12, rl[0] ? TRAM : RAIL);
   const off = (f, u) => ({ polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: u });
-  add(ground, std('G4_Ground', { vertexColors: true }), 'G4_Ground');
-  add(green, std('G4_Green', { vertexColors: true, ...off(-1, -2) }), 'G4_Green');
+  add(ground, groundMaterial('G4_Ground'), 'G4_Ground');
+  add(green, groundMaterial('G4_Green', off(-1, -2), true), 'G4_Green');
   add(water, std('G4_Water', { vertexColors: true, roughness: 0.18, metalness: 0.1, ...off(-1, -3) }), 'G4_Water');
   add(quays, std('G4_Quays', { vertexColors: true, side: THREE.DoubleSide }), 'G4_Quays');
   add(rails, std('G4_Rails', { vertexColors: true, ...off(-2, -4) }), 'G4_Rails');
-  add(roads, std('G4_Roads', { vertexColors: true, roughness: 0.85, ...off(-3, -6) }), 'G4_Roads');
+  add(roads, groundMaterial('G4_Roads', off(-3, -6)), 'G4_Roads');
 
   // Gebouwen
   const walls = { altbau: new Batch(true), modern: new Batch(true) }, roofs = new Batch(), smalls = new Batch();
@@ -266,29 +233,31 @@ function build(entry, pack, opts = {}) {
     const h = b[0], mh = b[1], k = b[2]; let p = unpack(b, 3, s); if (p.length < 3) continue;
     if (zones.length && p.some(([x]) => inZone(x))) continue;
     if (signedArea(p) < 0) p = p.reverse();
-    const kind = k === 1 ? 'modern' : 'altbau', small = k === 2 || h < 4.5;
+    const kind = k === 1 || h > 25 || h < 4.6 ? 'modern' : 'altbau', small = h < 2.8 || (k === 2 && h < 3.2);   // kiosks and pavilions get a shop front
     const pal = small ? PAL.small : PAL[kind], col = C(pal[Math.floor(r() * pal.length)]);
     col.offsetHSL(0, 0, (r() - 0.5) * 0.05);
     const target = small ? smalls : walls[kind];
     // Lage gebouwen beginnen een rij ramen hoger in de textuur (geen half-verdiepingen); u-verschuiving voor variatie.
-    let u = Math.floor(r() * 8) * BAY; const v0 = Math.floor(r() * 3) * LEVEL;
+    let u = Math.floor(r() * 8);
     let cx = 0, cz = 0; for (const [x, z] of p) { cx += x; cz += z; } cx /= p.length; cz /= p.length;
     for (let i = 0; i < p.length; i++) {
       const [x1, z1] = p[i], [x2, z2] = p[(i + 1) % p.length], L = Math.hypot(x2 - x1, z2 - z1); if (L < 0.05) continue;
       const out = new THREE.Vector3((z2 - z1), 0, -(x2 - x1)).normalize();
       // Naar buiten = weg van het zwaartepunt (werkt ook bij licht holle veelhoeken).
       if (out.x * ((x1 + x2) / 2 - cx) + out.z * ((z1 + z2) / 2 - cz) < 0) out.negate();
-      const uv = small ? null : [[u / TILE_U, (mh + v0) / TILE_V], [(u + L) / TILE_U, (mh + v0) / TILE_V], [(u + L) / TILE_U, (h + v0) / TILE_V], [u / TILE_U, (h + v0) / TILE_V]];
-      target.quad([x1, mh, z1], [x2, mh, z2], [x2, h, z2], [x1, h, z1], col, uv, out);
-      u += L;
+      if (small) { target.quad([x1, mh, z1], [x2, mh, z2], [x2, h, z2], [x1, h, z1], col, null, out); continue; }
+      // Whole windows only: bays and storeys are stretched a little to fit the wall. Row 0 of the sheet (shops, doors)
+      // is used at street level only; above the 8th storey the sheet continues at row 1.
+      const bays = L < 1.6 ? L / BAY * 0.2 : Math.max(1, Math.round(L / BAY)), rows = Math.max(1, Math.round((h - mh) / LEVEL)), H1 = (h - mh) / rows, first = mh > 1 ? 1 : 0, ua = (L < 1.6 ? 0 : u) / 8, ub = ua + bays / 8;
+      for (let a = 0, v = first; a < rows;) { const n = Math.min(rows - a, 8 - v), y0 = mh + a * H1, y1 = y0 + n * H1; target.quad([x1, y0, z1], [x2, y0, z2], [x2, y1, z2], [x1, y1, z1], col, [[ua, v / 8], [ub, v / 8], [ub, (v + n) / 8], [ua, (v + n) / 8]], out); a += n; v = 1; }
+      u = (u + Math.ceil(bays)) % 8;
     }
     const roofCol = small ? C('#5d5a55') : C(kind === 'modern' ? '#6f7274' : (r() < 0.6 ? '#5a504a' : '#6a6460'));
     roofs.flat(p, h, roofCol);
     counts.buildings++;
   }
-  const fa = facadeTextures('altbau'), fm = facadeTextures('modern');
-  const wallMat = { altbau: std('G4_Facade_Altbau', { vertexColors: true, map: fa.map, emissiveMap: fa.emissiveMap, emissive: C('#ffffff'), emissiveIntensity: 0 }),
-    modern: std('G4_Facade_Modern', { vertexColors: true, map: fm.map, emissiveMap: fm.emissiveMap, emissive: C('#ffffff'), emissiveIntensity: 0, roughness: 0.6, metalness: 0.05 }) };
+  const wallMat = { altbau: facadeMaterial('G4_Facade_Altbau', 'altbau'),
+    modern: facadeMaterial('G4_Facade_Modern', 'modern') };
   add(walls.altbau, wallMat.altbau, 'G4_Buildings_Altbau');
   add(walls.modern, wallMat.modern, 'G4_Buildings_Modern');
   add(smalls, std('G4_Buildings_Small', { vertexColors: true }), 'G4_Buildings_Small');
@@ -311,19 +280,17 @@ function build(entry, pack, opts = {}) {
   }
   const cap = q === 'laag' ? 260 : 700; while (trees.length > cap) trees.splice(Math.floor(r() * trees.length), 1);
   if (trees.length) {
-    const trunkG = new THREE.CylinderGeometry(0.16, 0.24, 3.4, 6); trunkG.translate(0, 1.7, 0);
-    const crownG = new THREE.IcosahedronGeometry(1, 0); crownG.translate(0, 0, 0);
-    const trunkM = std('G4_TreeTrunk', { color: C('#4a3b2f') }), crownM = std('G4_TreeCrown', { color: C('#ffffff'), flatShading: true });
+    const [trunkG, crownG] = treeGeometry(), trunkM = std('G4_TreeTrunk', { color: C('#5a4c40') }), crownM = crownMaterial();
     const trunks = new THREE.InstancedMesh(trunkG, trunkM, trees.length), crowns = new THREE.InstancedMesh(crownG, crownM, trees.length);
     const m4 = new THREE.Matrix4(), qn = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), cc = new THREE.Color();
     trees.forEach(([x, z], i) => {
       const k = 0.8 + r() * 0.6, rad = (2.2 + r() * 1.6) * k;
       m4.compose(ps.set(x, 0, z), qn, sc.set(k, k * (0.9 + r() * 0.4), k)); trunks.setMatrixAt(i, m4);
-      m4.compose(ps.set(x, 3.0 * k + rad * 0.75, z), qn.setFromEuler(new THREE.Euler(0, r() * 6.28, 0)), sc.set(rad, rad * (1.05 + r() * 0.3), rad)); crowns.setMatrixAt(i, m4);
-      crowns.setColorAt(i, cc.setHSL(0.24 + r() * 0.07, 0.32 + r() * 0.15, 0.24 + r() * 0.09));
+      m4.compose(ps.set(x, 3.1 * k + rad * 0.72, z), qn.setFromEuler(new THREE.Euler(0, r() * 6.28, 0)), sc.set(rad * 1.12, rad * (1.1 + r() * 0.3), rad * 1.12)); crowns.setMatrixAt(i, m4);
+      crowns.setColorAt(i, cc.setHSL(0.14 + r() * 0.12, 0.25 + r() * 0.2, 0.62 + r() * 0.2));
       qn.identity();
     });
-    for (const m of [trunks, crowns]) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); m.castShadow = m.receiveShadow = false; m.userData.g4 = VERSION; group.add(m); geos.push(m.geometry); }
+    for (const m of [trunks, crowns]) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); m.castShadow = true; m.receiveShadow = m === crowns; m.userData.g4 = VERSION; group.add(m); }
     trunks.name = 'G4_TreeTrunks'; crowns.name = 'G4_TreeCrowns'; crowns.instanceColor.needsUpdate = true;
     mats.push(trunkM, crownM); counts.trees += trees.length;
   }
@@ -418,6 +385,9 @@ function build(entry, pack, opts = {}) {
       P.needsUpdate = true; m.geometry.computeBoundingSphere();
     }
   }
+  // Sun shadows (RenderBase): the ground receives, everything that stands up also casts.
+  const flat = /Ground|Green|Water|Roads|Rails|G4_Far/;
+  for (const m of group.children) { if (far.includes(m)) continue; m.receiveShadow = true; if (!flat.test(m.name)) m.castShadow = true; }
   return { group, mats, geos, walls: [wallMat.altbau, wallMat.modern], far };
 }
 

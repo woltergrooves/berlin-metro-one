@@ -14,13 +14,17 @@
 import * as THREE from 'three';
 import { Tick } from '../state/Tick.js';
 import { CONFIG } from '../config.js';
+import { groundMaterial } from '../state/Outdoor.js';
+import { StreetLife } from './StreetLife.js';
+import { SpaetiRoom } from './SpaetiRoom.js';
+import { clock } from '../state/Clock.js';
 import { buildPack, tintPack, disposePack, osmCredit, Batch } from '../state/Surroundings.js';
 import { U8_STOPS, U8_ALEX_INDEX, stopX } from '../systems/U8FullLineVisual.js';
 
 const AREA = new THREE.Vector3(-3000, 0, -9000);       // origin of the neighbourhood in the game world
 const RADIUS = 0.34;                                     // player radius for collisions (m)
 const CELL = 8;                                          // collision grid (m)
-const LABELS = 10, LABEL_RANGE = 34;                     // shop/café names: how many at once, how near
+const ROOM = new THREE.Vector3(0, -60, 0);               // where the inside of a shop stands (below the street, never seen)
 const SPOTS = {
   'kottbusser-tor': {
     name: 'Kottbusser Tor', pack: 'kottbusser-tor', u1: 'kottbusser-tor', u8: U8_STOPS.findIndex(s => s.name === 'Kottbusser Tor'),
@@ -29,7 +33,7 @@ const SPOTS = {
 };
 const ENTRANCE_NAMES = { U1: 'U1 · U3 · Hochbahn', U8: 'U8 · Wittenau · Hermannstraße' };
 
-let game = null, built = null, packP = null, spot = null, ctx = null, grid = null, ui = null, labels = [], lastTint = 0, idleSince = 0;
+let game = null, built = null, packP = null, spot = null, ctx = null, grid = null, ui = null, room = null, inside = false, trafficP = null, shop = null, lastTint = 0, idleSince = 0;
 const status = { installed: false, chooser: 0, enters: 0, leaves: 0, streetView: 0, blocked: 0, built: false, buildMs: 0, error: null };
 
 const enabled = () => { try { return localStorage.getItem('berlin-walk3d') !== '0'; } catch { return true; } };
@@ -44,12 +48,14 @@ function loadPack(s) {
   return packP;
 }
 
-function std(name, extra = {}) { return new THREE.MeshStandardMaterial({ name, roughness: 0.9, metalness: 0, ...extra }); }
+function std(name, extra = {}) { const m = new THREE.MeshStandardMaterial({ name, roughness: 0.9, metalness: 0, ...extra }); m.userData.outdoor = true; return m; }
 
-function build(pack) {
+let curPack = null;
+function build(pack) { curPack = pack;
   const t0 = performance.now();
   // Buildings, green, trees, road ribbons, the Fernsehturm: shared with the station packs.
-  const base = buildPack(pack, { line: 'U1', steel: '#3d6b4c' });
+  // Heights in this pack are decimetres (buildPack expects metres): without this every house stood ten times too tall.
+  const base = buildPack({ ...pack, b: pack.b.map(b => [b[0] / 10, b[1] / 10, ...b.slice(2)]) }, { line: 'U1', steel: '#4b6356' });
   const group = base.group; group.name = 'Walk3D_' + pack.slug; group.position.copy(AREA);
   const mats = base.mats, geos = base.geos;
   const add = (b, mat, name) => { const m = b.mesh(mat, name); if (m) { group.add(m); geos.push(m.geometry); } if (!mats.includes(mat)) mats.push(mat); return m; };
@@ -58,7 +64,7 @@ function build(pack) {
   // Street surfaces (area:highway): carriageway, pavement, traffic islands, cycle lanes.
   const areas = new Batch(), AC = [C('#46474a'), C('#a29c92'), C('#8f8a80'), C('#9a5a4c')], AY = [0.06, 0.1, 0.11, 0.08];
   for (const a of pack.areas) { const p = unpack(a, 1); if (p.length >= 3) try { areas.flat(p, AY[a[0]] ?? 0.06, AC[a[0]] || AC[0]); } catch {} }
-  add(areas, std('Walk3D_Areas', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 'Walk3D_Areas');
+  add(areas, groundMaterial('Walk3D_Areas', { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 'Walk3D_Areas');
 
   // Kerbs (light stone strip) and fences / walls / hedges.
   const kerbs = new Batch(), bars = new Batch(), KERB = C('#c2bdb3'), BAR = [C('#3c4043'), C('#9a8f80'), C('#4f6b3a')], BH = [1.3, 1.9, 1.4];
@@ -82,7 +88,7 @@ function build(pack) {
   const um = add(unders, std('Walk3D_Undersides', { vertexColors: true, side: THREE.DoubleSide }), 'Walk3D_Undersides');
 
   // U1 Hochbahn: steel viaduct along the real line, columns in pairs, the station hall comes from OSM (layer 3).
-  const via = new Batch(), STEEL = C('#3d6b4c'), DARK = C('#2d3a33'), STONE = C('#8b8378'), D = pack.elev, cols = [];
+  const via = new Batch(), STEEL = C('#4b6356'), DARK = C('#2d3a33'), STONE = C('#8b8378'), D = pack.elev, cols = [];
   const lines = pack.viaduct.map(v => unpack(v, 0));
   for (const pts of lines) {
     let acc = 5;
@@ -161,8 +167,9 @@ function build(pack) {
     const ca = Math.cos(e.yaw), sa = Math.sin(e.yaw), L = (x, z) => [e.x + x * ca - z * sa, e.z + x * sa + z * ca];
     seg(L(-0.4, -1.05), L(3.8, -1.05)); seg(L(-0.4, 1.05), L(3.8, 1.05)); seg(L(3.8, -1.05), L(3.8, 1.05)); segs += 3;
   }
+  group.traverse(m => { if (m.isMesh && !/Far|Labels/.test(m.name)) { m.receiveShadow = true; m.castShadow = !/Ground|Green|Water|Roads|Rails|Areas|USigns|LampHeads|LampPools|U1Train/.test(m.name); } });   // sun shadows
   status.buildMs = Math.round(performance.now() - t0); status.segments = segs; status.built = true;
-  return { group, mats, geos, walls: base.walls, far: base.far, entrances, pois: pack.pois, props, train, pack, unders: um };
+  return { seg, group, mats, geos, walls: base.walls, far: base.far, entrances, pois: pack.pois, props, train, pack, unders: um };
 }
 
 function signTexture(text, bg) {
@@ -187,6 +194,10 @@ function buildProps(pack, group, mats, geos) {
   const headMat = new THREE.MeshStandardMaterial({ name: 'Walk3D_LampHeads', color: C('#d9d6cc'), emissive: C('#ffcf8a'), emissiveIntensity: 0, roughness: 0.4 });
   out.lamps = inst(0, merge([[1.05, 5.02, 0, 0.5, 0.16, 0.3, '#ffffff']]), headMat, 'Walk3D_LampHeads');
   out.lampMat = headMat;
+  // Pools of light under the lamps (additive, only at night).
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), rg = cx.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, 'rgba(255,206,138,.75)'); rg.addColorStop(.4, 'rgba(255,190,110,.28)'); rg.addColorStop(1, 'rgba(255,180,100,0)'); cx.fillStyle = rg; cx.fillRect(0, 0, 64, 64);
+  out.poolMat = new THREE.MeshBasicMaterial({ name: 'Walk3D_LampPools', map: new THREE.CanvasTexture(cv), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 });
+  const pg = new THREE.PlaneGeometry(13, 13); pg.rotateX(-Math.PI / 2); pg.translate(1.05, 0.13, 0); out.pools = inst(0, pg, out.poolMat, 'Walk3D_LampPools'); if (out.pools) { out.pools.renderOrder = 2; out.pools.visible = false; }
   inst(1, merge([[0, 0.45, 0, 1.7, 0.07, 0.42, '#6b4c33'], [0, 0.72, -0.19, 1.7, 0.42, 0.05, '#6b4c33'], [-0.7, 0.22, 0, 0.06, 0.44, 0.4, '#2c2f31'], [0.7, 0.22, 0, 0.06, 0.44, 0.4, '#2c2f31']]), dark, 'Walk3D_Benches');
   inst(2, merge([[0, 0.45, 0, 0.42, 0.62, 0.42, '#e07f1d'], [0, 0.9, 0, 0.08, 1.8, 0.08, '#3b4146']]), dark, 'Walk3D_Bins');
   inst(3, merge([[0, 0.4, -0.6, 0.05, 0.8, 0.05, '#7d8286'], [0, 0.4, 0.6, 0.05, 0.8, 0.05, '#7d8286'], [0, 0.8, 0, 0.05, 0.05, 1.25, '#7d8286']]), dark, 'Walk3D_BikeStands');
@@ -226,41 +237,6 @@ function updateTrain(tr, dt) {
   tr.mesh.position.set(x, built.pack.elev + 0.05, z); tr.mesh.rotation.y = -a + (dir < 0 ? Math.PI : 0);
 }
 
-// ── Labels: names of shops/cafés/bars near you (pooled sprites) ─────────────────────────────────────────
-const KIND_COL = { food: '#c0392b', cafe: '#8e5a34', bar: '#6c3483', spaeti: '#1e8449', shop: '#2e5c8a', culture: '#7d6608', other: '#555' };
-function makeLabels(group) {
-  labels = [];
-  for (let i = 0; i < LABELS; i++) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    const mat = new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true, fog: true });
-    const s = new THREE.Sprite(mat); s.scale.set(3.2, 0.8, 1); s.visible = false; s.renderOrder = 3; group.add(s);
-    labels.push({ s, c, tex, mat, poi: null });
-  }
-}
-function drawLabel(l, p) {
-  const g = l.c.getContext('2d'); g.clearRect(0, 0, 256, 64);
-  g.fillStyle = 'rgba(16,18,22,.82)'; roundRect(g, 2, 6, 252, 52, 12); g.fill();
-  g.fillStyle = KIND_COL[p.kind] || KIND_COL.other; roundRect(g, 2, 6, 14, 52, 6); g.fill();
-  g.fillStyle = '#fff'; g.font = 'bold 22px Arial'; g.textBaseline = 'middle';
-  let t = p.name; while (g.measureText(t).width > 222 && t.length > 4) t = t.slice(0, -2); if (t !== p.name) t += '…';
-  g.fillText(t, 24, 25); g.font = '15px Arial'; g.fillStyle = '#c9ced4'; g.fillText(p.osm.replace(/_/g, ' '), 24, 46);
-  l.tex.needsUpdate = true; l.poi = p;
-}
-function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-function updateLabels(lx, lz) {
-  if (!built) return;
-  const near = built.pois.map(p => [p, Math.hypot(p.x - lx, p.z - lz)]).filter(([, d]) => d < LABEL_RANGE).sort((a, b) => a[1] - b[1]).slice(0, LABELS).map(([p]) => p);
-  const keep = new Set(near);
-  for (const l of labels) if (l.poi && !keep.has(l.poi)) { l.poi = null; l.s.visible = false; }
-  for (const p of near) {
-    if (labels.some(l => l.poi === p)) continue;
-    const l = labels.find(x => !x.poi); if (!l) break;
-    drawLabel(l, p); l.s.position.set(p.x, 3.4, p.z); l.s.visible = true;
-  }
-  status.labels = labels.filter(l => l.poi).length;
-}
-
 // ── Collision ────────────────────────────────────────────────────────────────────────────────────────
 function cells(x, z) { const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), out = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const s = grid.get((cx + i) + ',' + (cz + j)); if (s) out.push(s); } return out; }
 function crosses(ax, az, bx, bz, s) {
@@ -293,7 +269,16 @@ async function enter(next, s = spotOf(next) || SPOTS['kottbusser-tor']) {
   fade(true, `${s.name} · 3D neighbourhood`);
   try {
     const pack = await loadPack(s);
-    if (!built) { built = build(pack); game.scene.add(built.group); makeLabels(built.group); }
+    trafficP ??= Promise.all([fetch(new URL(`/assets/walk/${s.pack}-traffic.json`, location.href)).then(r => (r.ok ? r.json() : null)).catch(() => null), Promise.resolve(globalThis.BerlinStreet?.load?.(s.name)).catch(() => null)]);
+    const [traffic, places] = await trafficP;
+    if (!built) {
+      built = build(pack); game.scene.add(built.group); const t0 = performance.now();
+      try {
+        built.life = new StreetLife({ group: built.group, pack, traffic, free, inside: insideBuilding, spots: places?.places || [], crosses: (a, b, c, d) => { for (const l of cells(a, b)) for (const q of l) if (crosses(a, b, c, d, q)) return true; return false; } });
+        built.geos.push(...built.life.geos); built.mats.push(...built.life.mats); for (const [a, b] of built.life.parkedSegs || []) built.seg(a, b); status.labels = built.life.stats.signs;
+      } catch (e) { console.error('[Walk3D] street life', e); status.error = String(e); }
+      status.lifeMs = Math.round(performance.now() - t0);
+    }
   } catch (e) { status.error = String(e); console.error('[Walk3D]', e); fade(false); game.ui?.notify?.('3D neighbourhood not available · Street View instead'); openStreetView(ctx); return false; }
   // Off the line / U8 platform: the line runtimes notice we are far away and let go.
   p.activeTrain = null; p.__u8Active = false; p.__u8Area = false; p.__u8FullStation = null; p.__u8ActiveTrainId = null;
@@ -327,19 +312,19 @@ function freeNear(x, z) {
   return [x, z];
 }
 function insideBuilding(x, z) {
-  for (const b of built.pack.b) {
+  for (const b of (built?.pack || curPack).b) {
     if (b[1] > 22) continue; let c = false;
     for (let i = 3, j = b.length - 2; i + 1 < b.length; j = i, i += 2) { const xi = b[i] / 10, zi = b[i + 1] / 10, xj = b[j] / 10, zj = b[j + 1] / 10; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; }
     if (c) return true;
   }
   return false;
 }
-function setPos(x, z) { const p = game.player; p.position.set(AREA.x + x, AREA.y + CONFIG.player.eyeHeight, AREA.z + z); }
+function setPos(x, z) { const p = game.player; p.position.set(AREA.x + x, AREA.y + CONFIG.player.eyeHeight + (inside ? ROOM.y : 0.1), AREA.z + z); }
 const local = () => { const p = game.player.position; return [p.x - AREA.x, p.z - AREA.z]; };
 
 function hide() {
   const p = game.player; p.__walk3d = false;
-  if (built) { built.group.visible = false; for (const l of labels) { l.poi = null; l.s.visible = false; } }
+  if (built) { built.group.visible = false; built.life?.sleep(); } inside = p.__walkInside = false; room?.group && (room.group.visible = false); globalThis.BerlinStreet?.closeShop?.();
   showBar(false); idleSince = performance.now();
   const c = osmCredit(); if (c) c.style.display = 'none';
 }
@@ -381,6 +366,7 @@ function inputMove(p, delta) {
 function move(p, delta) {
   const mv = inputMove(p, delta); if (!mv) return;
   let [x, z] = local();
+  if (inside) { const [a, b] = room.resolve(x, z, x + mv[0] * 0.8, z + mv[1] * 0.8); if (room.leaving(a, b)) return goOutside(); setPos(a, b); return; }
   const steps = Math.max(1, Math.ceil(Math.hypot(...mv) / 0.15));
   for (let i = 0; i < steps; i++) {
     const nx = x + mv[0] / steps, nz = z + mv[1] / steps;
@@ -399,7 +385,7 @@ function frame() {
   const p = game.player;
   if (!p.__walk3d) {
     // Disposed after a minute away (memory on iPhone/iPad); rebuilt on the next visit.
-    if (built && idleSince && performance.now() - idleSince > 60000 && !built.group.visible) { disposePack(built); for (const l of labels) { l.tex.dispose(); l.mat.dispose(); } labels = []; built = null; grid = null; status.built = false; }
+    if (built && idleSince && performance.now() - idleSince > 60000 && !built.group.visible) { disposePack(built); built.life?.dispose(); room?.dispose(); room = null; built = null; grid = null; status.built = false; }
     return;
   }
   if (!built) return;
@@ -407,15 +393,35 @@ function frame() {
   if (Math.abs(p.position.x - AREA.x) > 600 || Math.abs(p.position.z - AREA.z) > 600) { hide(); status.leftByTeleport = (status.leftByTeleport || 0) + 1; return; }
   const t = performance.now(), dt = Math.min(0.25, (t - (frame.last || t)) / 1000); frame.last = t;
   updateTrain(built.train, dt);
-  const [x, z] = local(); updateLabels(x, z);
+  const [x, z] = local(); life(dt, x, z);
   const now = performance.now();
   if (now - lastTint > 500) {
     lastTint = now;
     const d = globalThis.BerlinRender?.daylight ?? 1, night = Math.round(Math.max(0, Math.min(1, (0.5 - d) * 2.4)) * 50) / 50;
     tintPack(built, night, game.scene?.fog?.color, d);
-    if (built.props.lampMat) built.props.lampMat.emissiveIntensity = night * 2.2;
+    if (built.props.lampMat) built.props.lampMat.emissiveIntensity = night * 2.2; if (built.props.pools) { built.props.pools.visible = night > 0.02; built.props.poolMat.opacity = night * 0.55; }
     const c = osmCredit(); if (c) c.style.display = 'block';
   }
+}
+
+// ── Shops: a card at the door, a real room for a Späti ─────────────────────────────────────────────────
+const _eye = new THREE.Vector3();
+function life(dt, x, z) {
+  const d = globalThis.BerlinRender?.daylight ?? 1, night = Math.round(Math.max(0, Math.min(1, (0.5 - d) * 2.4)) * 50) / 50, e = game.camera?.getWorldPosition?.(_eye) || _eye.copy(game.player.position); e.sub(AREA);
+  if (inside) { e.sub(ROOM); const at = room.atCounter(x, z); room.update(dt, e, d, at && !!globalThis.BerlinStreet?.shopOpen?.()); action(at ? 'Talk · buy something' : '', () => globalThis.BerlinStreet?.shop?.(spot.name, shop.spot)); return; }
+  built.life?.update(dt, e, clock.minute, night);
+  const s = built.life?.shopAt(x, z) || null; if (s) shop = s;
+  action(s ? (s.kind === 'spati' ? `Go in · ${s.name}` : s.name) : '', () => { if (!s) return; if (s.kind === 'spati') goInside(); else globalThis.BerlinStreet?.shop?.(spot.name, s.spot); });
+}
+let actionText = null, actionFn = null;
+function action(text, fn) { actionFn = fn; if (text === actionText) return; actionText = text; const b = ensureUi().go; b.textContent = text; b.style.display = text ? 'block' : 'none'; }
+function goInside() {
+  if (inside || !shop) return; fade(true, shop.name);
+  setTimeout(() => { try { room ??= new SpaetiRoom(); room.group.position.copy(ROOM); if (room.group.parent !== built.group) built.group.add(room.group); room.group.visible = true; inside = game.player.__walkInside = true; status.shops = (status.shops || 0) + 1; setPos(...room.entry()); game.player.yaw = 0.5; game.player.pitch = -0.05; showBar(true); } finally { setTimeout(() => fade(false), 120); } }, 60);
+}
+function goOutside() {
+  fade(true, ''); inside = game.player.__walkInside = false; room.group.visible = false; globalThis.BerlinStreet?.closeShop?.(); const nx = Math.sin(shop.yaw), nz = Math.cos(shop.yaw);
+  setPos(...freeNear(shop.x + nx * 1.1, shop.z + nz * 1.1)); game.player.yaw = Math.atan2(-nx, -nz); game.player.pitch = 0; showBar(true); setTimeout(() => fade(false), 160);
 }
 
 // ── UI: exit choice, top bar, fade ───────────────────────────────────────────────────────────────────
@@ -429,6 +435,7 @@ const CSS = `
 #walk3dBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:30;display:none;gap:6px;align-items:center;background:rgba(16,18,22,.82);color:#fff;border-radius:14px;padding:6px 6px 6px 12px;font:700 13px system-ui,-apple-system,Arial}
 #walk3dBar button{border:0;border-radius:10px;padding:8px 10px;font:700 12px system-ui,-apple-system,Arial;color:#fff;background:#2e343c;cursor:pointer}
 #walk3dBar button.u{background:#224f86}
+#walk3dGo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:31;display:none;border:0;border-radius:14px;padding:13px 20px;min-height:46px;font:800 15px system-ui,-apple-system,Arial;color:#1a1a1a;background:#f0c419;box-shadow:0 6px 22px rgba(0,0,0,.45);cursor:pointer;touch-action:manipulation}
 #walk3dFade{position:fixed;inset:0;z-index:59;background:#080a0d;color:#fff;display:none;place-items:center;font:700 14px system-ui,-apple-system,Arial;pointer-events:none}`;
 function ensureUi() {
   if (ui) return ui;
@@ -438,11 +445,12 @@ function ensureUi() {
   bar.querySelector('.sv').onclick = () => openStreetView();
   bar.querySelector('.u').onclick = () => leave();
   for (const ev of ['pointerdown', 'touchstart']) bar.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+  const go = document.createElement('button'); go.id = 'walk3dGo'; go.onclick = () => actionFn?.(); for (const ev of ['pointerdown', 'touchstart']) go.addEventListener(ev, e => e.stopPropagation(), { passive: true });
   const fadeEl = document.createElement('div'); fadeEl.id = 'walk3dFade';
-  document.body.append(bar, fadeEl);
-  return (ui = { bar, fade: fadeEl });
+  document.body.append(bar, go, fadeEl);
+  return (ui = { bar, go, fade: fadeEl });
 }
-function showBar(on) { const u = ensureUi(); u.bar.style.display = on ? 'flex' : 'none'; if (on) u.bar.querySelector('.t').textContent = `${spot?.name || ''} · 3D`; }
+function showBar(on) { const u = ensureUi(); u.bar.style.display = on && !inside ? 'flex' : 'none'; if (!on) action('', null); if (on) u.bar.querySelector('.t').textContent = `${spot?.name || ''} · 3D`; }
 function fade(on, text = '') { const u = ensureUi(); u.fade.style.display = on ? 'grid' : 'none'; u.fade.textContent = text; }
 
 function choose(next, s, open) {
@@ -491,9 +499,9 @@ function installHooks(g) {
       if (badge) { badge.textContent = 'U'; badge.style.background = '#224f86'; badge.style.color = '#fff'; }
       q('#routeProgress')?.classList?.add('hidden');
       const n = q('#stationName'), t = q('#trainStatus'), h = q('#hint');
-      if (n) n.textContent = spot?.name || 'Kottbusser Tor';
-      if (t) t.textContent = 'Kreuzberg · 3D neighbourhood (beta)';
-      if (h) h.textContent = 'Walk around the Kotti · blue U signs: U8 stairs down, U1 stairs up to the Hochbahn.';
+      if (n) n.textContent = inside ? shop?.name : spot?.name || 'Kottbusser Tor';
+      if (t) t.textContent = inside ? 'Späti · open late' : 'Kreuzberg · 3D neighbourhood (beta)';
+      if (h) h.textContent = inside ? 'Walk to the counter to buy something · the door takes you back outside.' : 'Walk around the Kotti · step up to a shop door · blue U signs: U8 stairs down, U1 stairs up.';
     };
   }
   const r = g.renderer, render = r.render, sky = new THREE.Color();
@@ -520,10 +528,10 @@ install().catch(e => { status.error = String(e); console.error('[Walk3D]', e); }
 
 globalThis.BerlinWalk3D = {
   status: () => ({ ...status, name: spot?.name || 'Kottbusser Tor', active: !!game?.player?.__walk3d, at: game?.player?.__walk3d ? local().map(v => Math.round(v * 10) / 10) : null,
-    draw: built ? built.group.children.length : 0, entrances: built?.entrances.map(e => e.ref + ':' + e.line) || [] }),
+    draw: built ? built.group.children.length : 0, inside, life: built?.life?.stats || null, entrances: built?.entrances.map(e => e.ref + ':' + e.line) || [] }),
   enter: (line = 'U8') => enter(line === 'U8' ? { name: 'Kottbusser Tor', line: 'U8', returnKind: 'u8', index: SPOTS['kottbusser-tor'].u8 }
     : { name: 'Kottbusser Tor', line: 'U1', returnKind: 'line', onReturn: () => { const L = globalThis.BerlinLines.U1; L.enter(L.stations.findIndex(s => s.id === 'kottbusser-tor' && !s.shared), { at: 'exit' }); } }),
-  leave, streetView: () => openStreetView(),
+  leave, streetView: () => openStreetView(), goInside, goOutside, life: () => built?.life, shop: () => shop, setShop: i => { shop = built.life.doors[i]; return shop; },
   teleport: (x, z) => { if (!game?.player?.__walk3d) return null; const q = freeNear(x, z); setPos(...q); return q; },
   entrances: () => built?.entrances || [],
 };

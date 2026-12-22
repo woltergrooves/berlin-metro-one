@@ -142,6 +142,8 @@ import('../systems/Phase162HomeV1.js').catch(log('Phase 16.2 home'));
 import('../systems/Phase16StationLifeV5.js').catch(log('Station Life V5'));
 import('../systems/DeliveryJobs.js').catch(log('Jobs V2'));
 import('../systems/CleanHudV1.js').catch(log('Clean HUD'));
+import('../systems/Ambience.js').catch(log('Ambience'));   // footsteps, station hum, street, stop announcements (22 Dec 2026)
+import('../ui/HudSkin.js').catch(log('HUD skin'));   // one look for sign, departure board, hints (22 Dec 2026)
 import('../systems/LegacyJobMigrationV1.js').catch(log('Legacy job migration'));
 import('../systems/MissionResultV1.js').catch(log('Mission result'));
 import('../systems/HomeUpgradesV1.js').catch(log('Home upgrades V1'));

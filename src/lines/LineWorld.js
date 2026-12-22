@@ -160,7 +160,7 @@ export class Kit {
       if (!merged) continue;
       merged.computeBoundingSphere();
       const mesh = new THREE.Mesh(merged, mat); mesh.name = name + ':' + mat.name; mesh.matrixAutoUpdate = false; mesh.updateMatrix();
-      mesh.receiveShadow = true; group.add(mesh);
+      mesh.receiveShadow = true; mesh.castShadow = !!this.open && !mat.transparent; group.add(mesh);
     }
     return group;
   }
@@ -216,7 +216,7 @@ function tracks(kit, m, cs, x0, x1) {
 
 // ── Station ──────────────────────────────────────────────────────────────────────────────────────
 function stationKit(line, st, m) {
-  const kit = new Kit(), city = new Kit(), cs = crossSection(st.layout), H = HALF, viaduct = st.kind !== 'tunnel';   // viaduct én ingraving: perronkappen
+  const kit = new Kit(), city = new Kit(), cs = crossSection(st.layout), H = HALF, viaduct = st.kind !== 'tunnel';  kit.open = city.open = viaduct;   // viaduct én ingraving: perronkappen
   const rodTop = isVault(st) ? 6.6 : viaduct ? 3.45 : TUNNEL_TOP;
   tracks(kit, m, cs, -H, H);
   // Perrons met witte veiligheidslijn en geleidestrook.
