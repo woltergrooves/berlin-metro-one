@@ -1,9 +1,8 @@
 // Berlin Life — wannsee/island: the Pfaueninsel. The white palace of 1794 to 1797, a ruin on purpose, wood painted like stone, with an iron bridge between its two towers · the Kavalierhaus with
 // its Gothic tower · the temple for Queen Luise · the aviary · the fountain · the old ferry house is the city's. Peacocks with their own timetable, and the ferry itself.
 // Outlines from OpenStreetMap, heights from the survey. The picture in the gate of the palace is drawn by us, it only follows the idea of the real one.
-import { Skin, frame, rect, out, level, rigid, along, PI, TAU, rnd, clamp, mix, smooth, turned } from './lib.js';
-import { ground } from './data.js';
-import { M, picture, put, many, THREE } from '../kit.js';
+import { Skin, frame, rect, out, level, rigid, along, PI, TAU, rnd, clamp, mix, smooth } from './lib.js';
+import { M, picture, put, THREE } from '../kit.js';
 
 const W = '#ebe7da', W2 = '#d6d1c1', LINE = '#c5bfae', GREY = '#5b6062', IRON = '#4c5553';
 /** Round tower (n sides) as an outline. */
@@ -42,7 +41,6 @@ export const KAVALIER = { n: 'Kavalierhaus', x: KO[0], z: KO[1], far: 1200, near
   const R = ring(-19259.9, 8992, 3.05, 12), l = k.l(-19259.9, 8992); k.house(gl, R, y0, 51.2, { sides: j => (j % 2 ? { n: 1, ww: 0.7, wh: 1.8, sill: 1.7, sh: 4.2, rows: 3, head: 0.35, point: true, col: C, trim: null, bars: [0, 1] } : null), col: C }); s.band(R, 50.7, 0.5, 0.25, C2); k.cap(R, 51.2, GREY); for (let q = 0; q < 12; q++) { const a = q / 12 * TAU; k.box(C, 0.8, 0.8, 0.3, l[0] + Math.cos(a) * 3, 51.2, l[1] + Math.sin(a) * 3, -a + PI / 2); } { const p = s.l(...KT.to(4.3, -0.42)); s.box('#5c4a35', 1.7, 2.9, 0.12, p[0], y0 + 0.4, p[1], KT.yaw).box(C2, 2.4, 0.3, 0.8, p[0], y0 + 0.1, p[1], KT.yaw); }
   g.add(k.mesh(M.stone()), s.mesh(M.stone()), gl.mesh(M.glass())); level(g, ...KO, 0);
 } };
-void KT;
 
 // ── The temple for Luise: a front of real sandstone columns, first made for the mausoleum in Charlottenburg ──
 export const TEMPEL = { n: 'Luisentempel', x: -18906.6, z: 8697, yaw: 0.12 + PI, far: 700, near: 22, make(g) { const k = new Skin(), S = '#c2ad86', S2 = '#a9956f'; k.box(S2, 8.4, 0.9, 8.4, 0, -0.4, 0); for (let i = 0; i < 3; i++) k.box(S2, 8.4, 0.17, 0.36, 0, -0.02 + i * 0.17, 4.2 + (2 - i) * 0.34); for (const x of [-3.6, 3.6]) k.box(S, 0.5, 4.6, 5.6, x, 0.5, -1.2); k.box(S, 7.6, 4.6, 0.5, 0, 0.5, -3.8).box(S, 0.5, 4.6, 0.5, -3.6, 0.5, 1.7); k.portico(S, { n: 4, gap: 2.25, r: 0.42, h: 4.6, d: 2, x: 0, y: 0.5, z: 1.4, order: 'doric', gable: 0.15, dark: S2 }); k.box(S, 8.3, 0.65, 6, 0, 5.1, -1.3); k.at(0, 5.85, -1.4, PI / 2).gable('#7b6b58', 6.2, 1.25, 8.6, 0, 0, 0).at(); k.box('#d9d4c6', 0.8, 1.35, 0.7, 0, 0.5, -2.7).cyl('#e6e2d8', 0.2, 0.26, 0.4, 0, 1.85, -2.7, 10).ball('#e6e2d8', 0.2, 0, 2.45, -2.7, 10); g.add(k.mesh(M.stone())); } };
@@ -72,4 +70,3 @@ export const LAND = [-19674, 9552], SHORE = [-19764, 9465.5], WAY = along([[-196
 export function ferry() { const k = new Skin(), w = new Skin(), G = '#2f5d4a', C = '#e8e5da', D = '#6d6a62', R = '#a3342c', m = rigid('plain'); k.box(G, 4.6, 0.95, 11, 0, -0.35, 0).box(R, 4.64, 0.14, 11.04, 0, -0.42, 0).box(D, 4.2, 0.06, 10.8, 0, 0.6, 0); for (const e of [-1, 1]) { k.box(C, 0.12, 0.95, 9.4, e * 2.2, 0.6, 0).bar(D, [-2, 0.62, e * 5.4], [-2, 1.35, e * 7.4], 0.1).bar(D, [2, 0.62, e * 5.4], [2, 1.35, e * 7.4], 0.1).bar(D, [0, 0.6, e * 5.4], [0, 1.33, e * 7.4], 4, 0.08); for (let i = 0; i < 6; i++) k.box(C, 0.07, 1.9, 0.07, e * 2.2, 1.5, -4.3 + i * 1.72); k.bar(C, [e * 2.2, 2, -4.4], [e * 2.2, 2, 4.4], 0.06); for (let i = 0; i < 4; i++) k.box('#8a6f4c', 0.42, 0.06, 1.7, e * 1.85, 1.02, -3 + i * 2); } k.box(C, 4.9, 0.12, 9.2, 0, 3.4, 0).box(G, 4.95, 0.2, 9.25, 0, 3.36, 0); k.box(C, 1.3, 1.1, 1.5, 1.4, 3.5, 0); w.box('#2c3a40', 1.34, 0.6, 1.2, 1.4, 4.35, 0).box('#2c3a40', 1, 0.6, 1.54, 1.4, 4.35, 0); k.box(C, 1.5, 0.1, 1.7, 1.4, 5, 0).cyl(D, 0.04, 0.03, 1.6, 1.4, 5.1, 0, 6); k.cyl('#d0672a', 0.34, 0.34, 0.09, 0, 0, 0, 4); const g = new THREE.Group(); g.add(k.mesh(m), w.mesh(rigid('glass'))); return g; }
 /** Place of the boat at k = 0 (mainland) … 1 (island). It never turns round: it has two fronts. */
 export const ferryAt = k => { const p = WAY.at(smooth(k) * WAY.L); return { x: p.x, z: p.z, yaw: Math.atan2(p.dx, p.dz) }; };
-void turned; void ground; void many;

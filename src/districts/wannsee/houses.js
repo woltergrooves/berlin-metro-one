@@ -2,8 +2,7 @@
 // shape · the villa of Max Liebermann, 1909, by the same architect, with its garden down to the lake · the church St. Peter und Paul and the log house Nikolskoe above the Havel.
 // Outlines from OpenStreetMap and the survey, floors level on their slopes. No painting of anybody is shown.
 import { Skin, brick, frame, rect, level, rigid, leaves, lion, bench, PI, TAU, rnd } from './lib.js';
-import { ground } from './data.js';
-import { M, sign, put, many, THREE } from '../kit.js';
+import { M, many, THREE } from '../kit.js';
 
 // ── Haus der Wannsee-Konferenz: u from north to south along the street side, v towards the lake ──
 const HF = frame([-16722.1, 9204.1], [-16716.3, 9250.7]), HO = [-16709, 9227], PL = '#cbc3ad', PL2 = '#b7ae97', SL = '#54575a', FR = '#e6e2d6';
@@ -86,4 +85,3 @@ export const BLOCKHAUS = { n: 'Blockhaus Nikolskoe', ...BP, far: 900, near: 30, 
   const t = new Skin(), o = ([x, z]) => { const c = Math.cos(BP.yaw), q = Math.sin(BP.yaw), a = x - BP.x, b = z - BP.z; return [a * c - b * q, a * q + b * c]; }; for (let i = 0; i < 7; i++) { const [x, z] = o([TEA[0] - 2.2 + (i % 3) * 3.4 + (i > 2 ? 1 : 0), TEA[1] + 2.4 + Math.floor(i / 3) * 3.3]); t.cyl('#4b4f4a', 0.04, 0.04, 0.7, x, 0, z, 6).cyl('#4b4f4a', 0.26, 0.2, 0.04, x, 0, z, 10).cyl('#6d5236', 0.5, 0.5, 0.05, x, 0.7, z, 16); for (const e2 of [-1, 1]) t.box('#6d5236', 0.42, 0.05, 0.42, x + e2 * 0.85, 0.43, z).bar('#4b4f4a', [x + e2 * 0.7, 0, z - 0.18], [x + e2 * 1.02, 0.43, z - 0.18], 0.035).bar('#4b4f4a', [x + e2 * 0.7, 0, z + 0.18], [x + e2 * 1.02, 0.43, z + 0.18], 0.035).box('#6d5236', 0.04, 0.42, 0.42, x + e2 * 1.06, 0.48, z); } g.add(t.mesh(rigid('stone')));
 } };
 export const HOUSE_SKIP = [[-16710.6, 9226, 16.2], [-16713.1, 9207.4, 8.4], [-16708, 9243.5, 9.4], [-16747.5, 9118.2, 3.4], [-16768, 9687.6, 11], [-16746.1, 9688, 2], [-20088, 10079.2, 12.6], [-19992.8, 10059.5, 14.5], [-19991.5, 10045.8, 5.6]];
-void ground; void sign; void put;
