@@ -113,7 +113,7 @@ export const lines = [
   ['My dad saw Dynamo play in the Wellblechpalast. He still has the cold from it.', { ...A, when: [9, 22] }], ['From our balcony you see the television tower. If you lean out, also the neighbour.', A],
 ];
 export const kiez = {
-  'Alt-Hohenschönhausen': 'A village, a manor, two lakes and an ice stadium, and in between everything that came later.', 'Neu-Hohenschönhausen': 'Built in the eighties, slab by slab, for a hundred thousand people who wanted a warm bathroom.', 'Villenviertel am Orankesee': 'Villas, chestnut trees, and in the middle of it a lake with a beach for everybody.', Malchow: 'One street, a wall, a bell without a church and a nest with a view.',
+  'Alt-Hohenschönhausen': 'A village, a manor, two lakes and an ice stadium, and in between everything that came later.', 'Neu-Hohenschönhausen': 'Built in the eighties, slab by slab, for tens of thousands of people who wanted a warm bathroom.', 'Villenviertel am Orankesee': 'Villas, chestnut trees, and in the middle of it a lake with a beach for everybody.', Malchow: 'One street, a wall, a bell without a church and a nest with a view.',
   'Ostseeviertel': 'Every street a holiday at the Baltic. Zingst is where the tram turns round.', 'Mühlengrund': 'The mill has gone, the name still turns.', Wartenberg: 'The last S-Bahn stop. After that come fields, and the wind that was missing in the city.', Falkenberg: 'A village at the edge of the slabs. From one window you see both.', Oberseepark: 'Long, narrow and quiet, with an island nobody is allowed on except the trees.', Orankeseepark: 'Once round the lake takes twenty minutes. With a dog that knows people, fifty.',
 };
 export const sight = {
