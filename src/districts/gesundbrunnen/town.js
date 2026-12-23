@@ -61,7 +61,7 @@ function stephanus(g) {
 }
 
 // ── Siedlung Schillerpark: flat roofs in red brick, white stripes, loggias between brick posts ──
-export const SP = [-3922, -4646], TAUT = [-3921, -4641];
+export const SP = [-3922, -4646];
 function schiller(g) {
   const [ox, oz] = SP, k = new Skin(ox, oz), p = new Skin(ox, oz), w = new Panes(ox, oz), B = '#a04c39', D = '#7d3a2d', W = '#ece6d8', dx = 0.69, dz = -0.724;
   for (const [cx, cz, hl, hd, n, side] of [[-3901.8, -4630.9, 36.6, 5.9, 4, 1], [-3944.4, -4660.4, 27.8, 5.65, 3, -1]]) {

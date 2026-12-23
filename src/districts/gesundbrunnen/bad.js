@@ -26,7 +26,7 @@ function luisenbad(g) {
 const lift = ([x, z], y) => [x, y, z];
 
 // ── Swinemünder Brücke: u along the bridge from north to south, o across it (west is plus) ──
-const BL = 226.7, BD = [0.4945, 0.869]; export const SW = [-1016.5 + BD[0] * BL / 2, -3376 + BD[1] * BL / 2], GIRD = [-5.3, 6.4], bridge = (u, o) => [SW[0] + BD[0] * u - BD[1] * o, SW[1] + BD[1] * u + BD[0] * o], SPAN = bridge(0, 8.2);
+const BL = 226.7, BD = [0.4945, 0.869]; export const SW = [-1016.5 + BD[0] * BL / 2, -3376 + BD[1] * BL / 2], GIRD = [-5.3, 6.4], bridge = (u, o) => [SW[0] + BD[0] * u - BD[1] * o, SW[1] + BD[1] * u + BD[0] * o], SPAN = bridge(-84, 8.2);
 const PIER = 41, top = u => { const a = Math.abs(u); if (a < PIER) return 3 + 5.6 * (a / PIER) ** 2; if (a < PIER + 40) return 1.7 + 6.9 * (1 - (a - PIER) / 40) ** 1.9; return 1.7; };
 function millionen(g) {
   const k = new Build(), m = new Build(), l = new Build(), C = '#6f8a83', D = '#58716b', ST = '#d0c4a8', half = 111, N = 74, st = half * 2 / N, yaw = Math.atan2(-BD[1], BD[0]), P = (u, y, o) => [BD[0] * u - BD[1] * o, y, BD[1] * u + BD[0] * o], X = (u, o) => { const q = P(u, 0, o); return [q[0], q[2]]; }, B = (kit, c, w, h, d, u, y, o) => { const [x, z] = X(u, o); kit.box(c, w, h, d, x, y, z, yaw); };

@@ -20,7 +20,7 @@ const READ = [['Panke, abwärts', 'A small book about a small river. It says tha
 export class Lesen extends Room {
   constructor(ctx) {
     super({ name: 'Bibliothek am Luisenbad', W, D, H, wall: '#e9e4d6', floor: '#7f6b52', ceiling: '#eeeae0', light: '#fff8ea', dim: 1 }); this.ctx = ctx; const S = (this.S = ctx.save.lib ||= { n: 0 }), n = ctx.clock.dayNumber; if (S.day !== n) { S.day = n; S.left = [0, 1, 2].map(i => (n * 3 + i * (n % 2 ? 1 : 3)) % BOOKS.length).filter((b, i, a) => a.indexOf(b) === i); } this.hand = null;
-    this.build((k, g) => this.make(k, g)); this.person({ x: 5.7, z: 4.1, yaw: -2.2, kind: 'f_office', seed: 9341 }); this.crowd([[-2.7, 0, 1.3, 0, 'sit', 6], [-1.5, 0, 1.3, 0, 'sit', 22], [-2.1, 0, -0.5, PI, 'sit', 13], [2.2, 0, -0.5, PI, 'sit', 33], [-5.6, 0, 3.6, 2.2, 'stand', 41]]); this.places();
+    this.build((k, g) => this.make(k, g)); this.person({ x: 5.7, z: 4.1, yaw: -2.2, kind: 'f_office', seed: 9341 }); this.crowd([[-2.75, 0, 1.3, PI, 'sit', 6], [-1.45, 0, 1.3, PI, 'sit', 22], [-2.75, 0, -0.5, 0, 'sit', 13], [2.75, 0, -0.5, 0, 'sit', 33], [-5.6, 0, 3.6, 2.2, 'stand', 41]]); this.places();
   }
   tell(t, l, ms = 8500) { this.ctx.title().show(t, l, ms); }
   make(k, g) {
