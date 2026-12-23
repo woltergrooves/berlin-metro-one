@@ -7,4 +7,5 @@ import { TOWN_MARKS, TOWN_SKIP } from './town.js';
 import { COURT_MARKS } from './garten.js';
 import { SHOP_MARK } from './papier.js';
 import { create, ITEMS } from './live.js';
-export default { id: 'friedenau', name: 'Friedenau and the Insulaner', x: -4300, z: 6300, r: 2000, skip: [...HILL_SKIP, ...TOWN_SKIP], marks: [...HILL_MARKS, ...BAD_MARKS, ...TOWN_MARKS, ...COURT_MARKS, SHOP_MARK], create, scenes: [], queued: {}, regulars: [], kiez: {}, sight: {}, lines: [], items: ITEMS };
+import { scenes, queued, regulars, lines, kiez, sight } from './stories.js';
+export default { id: 'friedenau', name: 'Friedenau and the Insulaner', x: -4300, z: 6300, r: 2000, skip: [...HILL_SKIP, ...TOWN_SKIP], marks: [...HILL_MARKS, ...BAD_MARKS, ...TOWN_MARKS, ...COURT_MARKS, SHOP_MARK], create, scenes, queued, regulars, kiez, sight, lines, items: ITEMS };
