@@ -11,7 +11,7 @@ const ROSE = '#cb9a93', SAND = '#cfc7b4', wzb = mark('wzb', 'Wissenschaftszentru
   o: { f: 'old', col: '#cdbd97', roof: '#6d6964', rf: 'tin', base: [4.9, 'oldb', '#c4b48e'], cor: [0.75, 0.7, '#d9ccab'] } }, q => {
   // the front to the canal: portal, balcony, half columns over two storeys on the middle part
   const A = [-2968.8, 1390.3], B = [-2953.9, 1389.5]; q.at(A, B); const T = '#d9ccab'; q.k.box(T, 4.4, 4.9, 0.7, 0, 0, 0.3).box('#3c2c20', 2.1, 3.7, 0.1, 0, 0.5, 0.68).box(T, 5.6, 0.35, 1.7, 0, 4.9, 0.75); for (let i = 0; i < 13; i++) q.k.box(T, 0.16, 0.8, 0.16, -2.5 + i * 5 / 12, 5.25, 1.45); q.k.box(T, 5.4, 0.16, 0.3, 0, 6.05, 1.45); for (let i = 0; i < 3; i++) q.k.box('#a59a80', 4.6 - i * 0.6, 0.17, 1.9 - i * 0.36, 0, i * 0.17, 1.2);
-  for (const x of [-7, -2.95, 2.95, 7]) q.k.box(T, 1.05, 0.7, 0.62, x, 4.95, 0.28).cyl(T, 0.4, 0.34, 8.7, x, 5.65, 0.3, 14).box(T, 1, 0.5, 0.75, x, 14.35, 0.3); q.k.box(T, 15.2, 0.7, 0.95, 0, 14.85, 0.35); for (const [a, b] of [[[-2989.7, 1392], [-2981.2, 1389]], [[-2941.6, 1387], [-2932.9, 1388.5]]]) { void a; void b; }
+  for (const x of [-7, -2.95, 2.95, 7]) q.k.box(T, 1.05, 0.7, 0.62, x, 4.95, 0.28).cyl(T, 0.4, 0.34, 8.7, x, 5.65, 0.3, 14).box(T, 1, 0.5, 0.75, x, 14.35, 0.3); q.k.box(T, 15.2, 0.7, 0.95, 0, 14.85, 0.35);
   letters(q, A, B, 'WISSENSCHAFTSZENTRUM BERLIN', 9.6, 0.5, 0, 14.95, 0.86);
   // heavy frames that stand out from the wall at the ground floor of the long hall, on the side of the garden
   const N = [-2901.8, 1337.3], M = [-3003, 1305.6]; q.at(N, M); for (let i = 0; i < 12; i++) q.k.box(SAND, 1.75, 0.3, 0.42, -46 + i * 8.4, 3.05, 0.2);
@@ -19,7 +19,7 @@ const ROSE = '#cb9a93', SAND = '#cfc7b4', wzb = mark('wzb', 'Wissenschaftszentru
 
 // ── Shell-Haus: six waves along the canal, and every part is higher than the one before ──
 const TRA = '#cbbd9d', sh = (o = {}) => ({ f: 'shell', st: 3.297, col: TRA, roof: '#96928a', base: [3.297, 'shop', '#b9ab8c'], cor: [0.1, 0.16, '#ddd0b2'], ...o }), shell = mark('shell', 'Shell-Haus', 1300, 48, { a: sh({ h: 19.78 }), b: sh({ h: 23.08 }), c: sh({ h: 26.38 }), d: sh({ h: 32.97 }), e: sh({ h: 39.56 }), f: { f: 'shop', col: '#b9ab8c', roof: '#96928a' }, y: { f: 'plain', col: '#b9ab8c', roof: '#87847c', rf: 'roof' } }, q => {
-  const A = [-3045.7, 1386.5], B = [-3038.9, 1363]; q.at(A, B); const G = []; door(q.k, G, { x: 4, w: 4.2, h: 2.75, n: 4, roof: 2.4, rc: '#cbbd9d', steps: 1 }); panes(q.gl, G); q.off(); q.k.box('#a9a08a', 9, 1.8, 6, ...[-3100 - q.m.x, 39.5, 1398 - q.m.z], -0.29); for (const [x, z, y] of [[-3075, 1364, 26.3], [-3088, 1409, 32.9]]) q.k.box('#a9a08a', 6, 1.9, 4, x - q.m.x, y, z - q.m.z, -0.29);
+  const A = [-3045.7, 1386.5], B = [-3038.9, 1363]; q.at(A, B); const G = []; door(q.k, G, { x: 4, w: 4.2, h: 2.75, n: 4, roof: 2.4, rc: '#cbbd9d', steps: 1 }); panes(q.gl, G); q.off(); q.k.box('#a9a08a', 9, 1.8, 6, -3100 - q.m.x, 39.5, 1398 - q.m.z, -0.29); for (const [x, z, y] of [[-3075, 1364, 26.3], [-3088, 1409, 32.9]]) q.k.box('#a9a08a', 6, 1.9, 4, x - q.m.x, y, z - q.m.z, -0.29);
 });
 
 // ── The hotel between Stauffenbergstraße and Hitzigallee ──

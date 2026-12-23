@@ -7,7 +7,7 @@ import { D } from './b_data.js';
 
 // [bay, storey, window w, h] · [sill, panes side by side, bar at this height, 1 = round arch] · frame, lit · glass, shine · [depth, surround, 0, pilaster] · [slab w, h, shift of every second row, joint (negative: light mortar)] · [stripe from, to, rough, metal] · second colour (stripe) · colour of the surround, 0 = none
 const SK = {
-  plain: {}, roof: { sl: [0, 0, 0, 0], ro: 0.92 }, tin: { sl: [0.62, 60, 0, 0.35], ro: 0.5, me: 0.35 }, tile: { sl: [0.3, 0.36, 0.5, 0.3], ro: 0.9 }, slab: { sl: [1.25, 0.62, 0.5, 0.3] }, big: { sl: [2.4, 1.2, 0, 0.28] }, rust: { sl: [1.35, 0.55, 0.5, 0.62] },
+  plain: {}, roof: { sl: [0, 0, 0, 0], ro: 0.92 }, tin: { sl: [0.62, 60, 0, 0.35], ro: 0.5, me: 0.35 }, tile: { sl: [0.3, 0.36, 0.5, 0.3], ro: 0.9 }, big: { sl: [2.4, 1.2, 0, 0.28] }, rust: { sl: [1.35, 0.55, 0.5, 0.62] },
   brick: { sl: [0.25, 0.077, 0.5, -0.5] },
   // Kunstgewerbemuseum: brick between bands of raw concrete · Kunstbibliothek · hall in front of them · Gemäldegalerie
   kgm: { c: [7.2, 5.25], sl: [0.25, 0.077, 0.5, -0.45], st: [0, 0.85], c2: '#a7a39a' }, kgmw: { c: [2.4, 5.25], w: [2.2, 2.3, 1.7, 1], sl: [0.25, 0.077, 0.5, -0.45], st: [0, 0.85], c2: '#a7a39a', fr: '#4c4a46', lit: 0.4 },
@@ -23,7 +23,7 @@ const SK = {
   mar: { c: [3.15, 4.6], w: [1.35, 2.6, 1.05, 2], bar: 1.8, su: 0.2, sc: '#c9bea6', sl: [1.3, 0.51, 0.5, 0.2], fr: '#e4ddcb', deep: 0.3, lit: 0.25 }, marb: { c: [3.15, 4.6], w: [1.3, 2.4, 1.2, 2], bar: 1.7, sl: [1.3, 0.51, 0.5, 0.75], fr: '#e4ddcb', deep: 0.42, lit: 0.25 },
   wing: { c: [3.05, 3.9], w: [1.2, 1.95, 1, 2], bar: 1.35, su: 0.16, sc: '#bdb39d', fr: '#ebe6d8', deep: 0.2, lit: 0.25 }, off: { c: [2.7, 3.5], w: [1.5, 2.1, 0.8, 1], fr: '#54585a', deep: 0.2, lit: 0.35, sl: [2.7, 1.17, 0, 0.18] },
   // embassies and state offices
-  cop: { c: [2.4, 3.35], w: [0, 0, 0, 1], sl: [60, 0.42, 0, 0.4], ro: 0.6, me: 0.25 }, copw: { c: [2.4, 3.35], w: [2.1, 1.05, 1.15, 2], sl: [60, 0.42, 0, 0.4], ro: 0.6, me: 0.25, fr: '#3c4643', deep: 0.25, lit: 0.3 }, aus: { c: [2.6, 3.4], w: [1.1, 1.75, 0.9, 1], fr: '#45484a', deep: 0.22, lit: 0.35 },
+  cop: { c: [2.4, 3.35], w: [0, 0, 0, 1], sl: [60, 0.42, 0, 0.4], ro: 0.6, me: 0.25 }, aus: { c: [2.6, 3.4], w: [1.1, 1.75, 0.9, 1], fr: '#45484a', deep: 0.22, lit: 0.35 },
   bw: { c: [3.4, 3.75], w: [1.3, 2.6, 0.55, 1], sl: [1.7, 0.75, 0, 0.24], fr: '#6d6a62', deep: 0.4, lit: 0.35 }, ind: { c: [2.7, 3.9], w: [0.85, 2.5, 0.7, 1], sl: [0.9, 0.39, 0.5, 0.42], jit: 0.34, fr: '#51342c', deep: 0.42, lit: 0.3 }, indw: { sl: [0.9, 0.39, 0.5, 0.42], jit: 0.34 },
   sa: { c: [3, 3.7], w: [1.7, 2, 0.95, 2], sl: [1.5, 0.61, 0.5, 0.3], jit: 0.2, fr: '#5b4a38', deep: 0.3, lit: 0.35 }, tur: { c: [2.4, 4.2], w: [0.95, 3.1, 0.55, 1], sl: [2.4, 1.05, 0, 0.22], fr: '#7d6647', deep: 0.5, lit: 0.35 }, lace: { c: [1.2, 1.2], w: [0.62, 0.62, 0.29, 1], fr: '#a77a4a', gl: '#3b4746', deep: 0.18, lit: 0.8, ro: 0.45, me: 0.35 },
   egy: { c: [3.3, 3.6], w: [1.15, 2.2, 0.7, 1], sl: [1.1, 0.6, 0, 0.3], fr: '#3b2f29', deep: 0.32, lit: 0.3, ro: 0.55 }, pal: { c: [3.2, 4.5], w: [1.3, 2.7, 0.95, 2], bar: 1.85, su: 0.24, sc: '#e2dac6', fr: '#ece6d8', deep: 0.26, lit: 0.35 },

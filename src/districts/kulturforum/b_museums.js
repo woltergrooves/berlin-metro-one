@@ -12,7 +12,7 @@ const kgm = mark('kgm', 'Kunstgewerbemuseum', 1000, 56, { a: { f: 'kgm', col: '#
   // the entrance on the side of the square: glass between two walls of concrete, a heavy slab above, wide steps
   const A = [-2821.8, 1038.8], B = [-2808.4, 1044]; q.at(A, B); const G = []; door(q.k, G, { x: 1, w: 8.4, h: 3, n: 6, roof: 0, steps: 3, stone: '#9c978d' }); panes(q.gl, G); q.k.box(CON, 12.6, 1.5, 4.4, 1, 3.7, 2.2).box(CON, 0.7, 3.7, 4.2, -5, 0, 2.1).box(CON, 0.7, 3.7, 4.2, 7, 0, 2.1); letters(q, A, B, 'KUNSTGEWERBEMUSEUM', 10.4, 0.8, 1, 4.05, 4.46);
   // stair towers at the corners and boxes with glass on the roof
-  q.off(); const Y = -20.6 * PI / 180 + PI / 2; void Y; for (const [x, z, w, d, h] of [[-2829, 984, 9, 8, 2.6], [-2769, 1000, 8, 8, 2.2], [-2826, 1026, 10, 6, 2.4], [-2790, 1040, 6, 9, 2.8]]) q.k.box('#6c4233', w, h, d, ...[x - q.m.x, 20.2, z - q.m.z], -0.37).box(CON, w + 0.3, 0.4, d + 0.3, x - q.m.x, 20.2 + h, z - q.m.z, -0.37);
+  q.off(); for (const [x, z, w, d, h] of [[-2829, 984, 9, 8, 2.6], [-2769, 1000, 8, 8, 2.2], [-2826, 1026, 10, 6, 2.4], [-2790, 1040, 6, 9, 2.8]]) q.k.box('#6c4233', w, h, d, x - q.m.x, 20.2, z - q.m.z, -0.37).box(CON, w + 0.3, 0.4, d + 0.3, x - q.m.x, 20.2 + h, z - q.m.z, -0.37);
   for (let i = 0; i < 4; i++) for (const s of [0, 1]) { const x = -2815 + i * 11 + s * 3 - q.m.x, z = (s ? 1036 : 983) + i * 4.2 - q.m.z; if (s && i > 1) continue; q.k.box(CON, 6.4, 0.9, 3, x, 20.2, z, -0.37); q.gl.box('#6f858c', 6, 0.3, 2.6, x, 21.1, z, -0.37); }
 });
 
@@ -37,14 +37,14 @@ const gont = mark('gont', 'Stauffenbergstraße 41', 600, 0, { a: { f: 'pal', col
   const A = [-3000, 1027], B = [-3003.6, 1039]; q.at(A, B); q.k.box('#e4dac2', 2.7, 3.8, 0.3, 0, 0.3, 0.1).box('#4a3526', 1.7, 3, 0.1, 0, 0.45, 0.26).box('#e4dac2', 3.2, 0.3, 0.9, 0, 4.1, 0.4).box('#aba08a', 3, 0.15, 1.5, 0, 0, 0.8).box('#aba08a', 2.6, 0.3, 1, 0, 0, 0.6); q.off(); fence(q.k, q.h(-3004.5, 1026.5), q.h(-3000.6, 1025.4), { h: 1.7 }); fence(q.k, q.h(-3000.6, 1025.4), q.h(-2976, 1032.6), { h: 1.7 });
 });
 
-const BRI = '#b28762', kk = mark('kk', 'Kunstbibliothek', 900, 34, { a: { f: 'kk', col: BRI, roof: '#8e8d87', base: [4.1, 'big', '#bab3a5'], par: 0.7, pc: '#b7b0a2', cor: [0.1, 0.3, '#b7b0a2'], sunk: 0.4 }, b: { f: 'brick', col: BRI, roof: '#8a8983', base: [4.1, 'big', '#bab3a5'], par: 0.5, pc: '#b7b0a2' } }, q => {
+const BRI = '#a08a74', kk = mark('kk', 'Kunstbibliothek', 900, 34, { a: { f: 'kk', col: BRI, roof: '#8e8d87', base: [4.1, 'big', '#bab3a5'], par: 0.7, pc: '#b7b0a2', cor: [0.1, 0.3, '#b7b0a2'], sunk: 0.4 }, b: { f: 'brick', col: BRI, roof: '#8a8983', base: [4.1, 'big', '#bab3a5'], par: 0.5, pc: '#b7b0a2' } }, q => {
   const A = [-2829.1, 1160], B = [-2825.6, 1136.7]; q.at(A, B); const G = []; door(q.k, G, { x: 5, w: 5, h: 3, n: 4, roof: 2.6, steps: 1 }); panes(q.gl, G); letters(q, A, B, 'KUNSTBIBLIOTHEK', 7.2, 0.7, -4.6, 4.5); q.over([-2830.2, 1195.2], [-2821.3, 1165.2], 4, 27, 7.2, 11.4, 'kk', BRI, 0.05);
 });
 const cafe = mark('cafe', 'Pavillon', 400, 0, { a: { f: 'big', col: CON, roof: '#8d8b85', par: 0.5 } }, q => { q.over([-2805, 1097], [-2798.1, 1079.2], 1.5, 17, 0.2, 3.7, 'wall', '#8d9290', 0.05); });
 
 // Musikinstrumenten-Museum and the institute behind it: pale walls, saw-tooth roofs with the glass to the north
 const PALE = '#d6d3c8', sim = mark('sim', 'Musikinstrumenten-Museum', 900, 44, { a: { f: 'sim', col: PALE, roof: '#9ea2a1', rf: 'tin', par: 0.7, cor: [0.1, 0.3, '#b3b5b0'], sunk: 0.4 }, b: { f: 'sim', col: '#cbc9c0', roof: '#979c9c', rf: 'simr', par: 1, pf: 'simr', pc: '#a2a7a6', sunk: 0.4 }, c: { f: 'simr', col: '#a2a7a6', roof: '#8f9595' } }, q => {
-  for (let i = 0; i < 9; i++) { const f = i / 8, x = -2562 - f * 7 - q.m.x, z = 903 + f * 56 - q.m.z, w = 16 + f * 12; q.t.prism('#a2a7a6', [[-2.4, 0], [2.2, 0], [2.2, 2.6]], w, x, 14.7, z, PI / 2 - 0.05); void w; q.gl.box('#8aa0a6', w - 0.6, 2, 0.08, x + w / 2 - 0.4, 15, z - 2.24, -0.05); }
-  const A = [-2532.8, 953.9], B = [-2535.2, 936.3]; q.at([-2534.7, 946.7], B); const G = []; door(q.k, G, { x: 0, w: 6, h: 2.9, n: 4, roof: 3, rc: '#a2a7a6', steps: 1 }); panes(q.gl, G); void A; letters(q, [-2534.7, 946.7], B, 'MUSIKINSTRUMENTEN-MUSEUM', 8.4, 0.55, 0, 3.95, 0.1); q.off(); hoist(q.g, q.t, [['de', ...q.h(-2527.5, 936), 9]]);
+  for (let i = 0; i < 9; i++) { const f = i / 8, x = -2562 - f * 7 - q.m.x, z = 903 + f * 56 - q.m.z, w = 16 + f * 12; q.t.prism('#a2a7a6', [[-2.4, 0], [2.2, 0], [2.2, 2.6]], w, x, 14.7, z, PI / 2 - 0.05); q.gl.box('#8aa0a6', w - 0.6, 2, 0.08, x + w / 2 - 0.4, 15, z - 2.24, -0.05); }
+  const B = [-2535.2, 936.3]; q.at([-2534.7, 946.7], B); const G = []; door(q.k, G, { x: 0, w: 6, h: 2.9, n: 4, roof: 3, rc: '#a2a7a6', steps: 1 }); panes(q.gl, G); letters(q, [-2534.7, 946.7], B, 'MUSIKINSTRUMENTEN-MUSEUM', 8.4, 0.55, 0, 3.95, 0.1); q.off(); hoist(q.g, q.t, [['de', ...q.h(-2527.5, 936), 9]]);
 });
 export const MUSEUMS = [kgm, hall, gg, gont, kk, cafe, sim];
