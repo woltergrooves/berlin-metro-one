@@ -16,7 +16,7 @@ const RACES = [
 ];
 const RANK = [[0, 'Newcomer'], [15, 'Kiez regular'], [45, 'Local'], [100, 'Berliner'], [200, 'Original Berliner Schnauze']], euro = c => `€${(c / 100).toFixed(2)}`, mmss = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`, pick = a => a[(Math.random() * a.length) | 0];
 const CSS = `#cityPlay{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 84px);z-index:28;display:none;align-items:center;gap:9px;max-width:min(330px,calc(100vw - 150px));box-sizing:border-box;background:#14171cee;color:#fff;border-radius:6px;padding:8px 6px 8px 11px;font:700 13px/1.3 system-ui,-apple-system,Arial;box-shadow:0 3px 12px #0006}html.bl-walk3d #cityPlay.on{display:flex}html.bl-map #cityPlay,html.bl-sheet #cityPlay{display:none!important}
-#cityPlay span{flex:1;min-width:0}#cityPlay b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cityPlay small{color:#c3c9d1;font:600 12px system-ui,-apple-system,Arial;font-variant-numeric:tabular-nums}#cityPlay small.late{color:#ff9d7a}#cityPlay button{flex:none;width:34px;height:34px;border:0;background:none;color:#aab2bc;font-size:15px;cursor:pointer}`;
+#cityPlay span{flex:1;min-width:0}#cityPlay b{display:block;overflow-wrap:break-word}#cityPlay small{color:#c3c9d1;font:600 12px system-ui,-apple-system,Arial;font-variant-numeric:tabular-nums}#cityPlay small.late{color:#ff9d7a}#cityPlay button{flex:none;width:34px;height:34px;border:0;background:none;color:#aab2bc;font-size:15px;cursor:pointer}`;
 
 export class CityPlay {
   /** o: { city, me() → {x,z}, vehicle() → null|'scooter'|'car', bumps(), go(x,z,name), stop(), notify(text) } */

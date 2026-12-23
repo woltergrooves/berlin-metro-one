@@ -14,7 +14,8 @@ const CSS = `
 #hudShellV1>div:first-child{padding:8px 10px 7px;gap:9px!important}
 #hudModeV1{font-size:17px!important;line-height:1;padding:6px 7px!important;border-radius:3px!important;letter-spacing:-.02em}
 #hudStationV1{font-size:19px!important;letter-spacing:-.015em;font-weight:700!important}
-#hudClockV1{font:700 15px var(--hudfont)!important;font-variant-numeric:tabular-nums;color:#3b3f45}
+#hudClockV1{font:700 15px/1 var(--hudfont)!important;font-variant-numeric:tabular-nums;color:#3b3f45;flex:none;text-align:right}
+#hudClockV1::before{content:attr(data-day);display:block;font-size:11px;line-height:1.15;color:#6a6e74}
 #hudShellV1>div:nth-child(2){margin:0!important;padding:5px 10px 6px;background:#1c2026;color:#e9e7df!important;font-size:12.5px!important;font-weight:600;gap:13px!important;font-variant-numeric:tabular-nums;cursor:pointer}
 #hudMoneyV1{color:var(--bvg);font-weight:800}
 #hudContextV1{margin-left:auto;color:#aeb4bb;font-weight:500}
@@ -23,17 +24,17 @@ const CSS = `
 #hudJobV1 b{color:var(--ink)!important}
 #trainStatus{opacity:0!important;pointer-events:none!important}
 #dfiV1{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:11840;background:#0b0c0c;border-radius:4px;padding:7px 11px 7px;min-width:206px;max-width:min(330px,42vw);box-shadow:0 0 0 1px #2c2f31,0 0 0 3px #16181a,0 4px 14px #0008;font:700 13px/1.42 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--amber);text-shadow:0 0 6px #ff9d1c66;pointer-events:none}
-#dfiV1:empty{display:none}#dfiV1 div{display:flex;gap:14px;justify-content:space-between;white-space:nowrap}#dfiV1 span{overflow:hidden;text-overflow:ellipsis}
+#dfiV1:empty{display:none}#dfiV1 div{display:flex;gap:14px;justify-content:space-between;white-space:nowrap}#dfiV1 span{white-space:normal;overflow-wrap:break-word;min-width:0}#dfiV1 span+span{flex:none;white-space:nowrap}
 #p34-dis,.p34-dis{top:calc(max(10px,env(safe-area-inset-top)) + 106px)!important;right:max(12px,env(safe-area-inset-right))!important;border-radius:3px!important;background:var(--bvg)!important;color:var(--ink)!important;border:0!important;font:800 12px var(--hudfont)!important;letter-spacing:0!important;box-shadow:0 2px 9px #0006!important;min-height:34px!important;padding:0 11px!important}
 #hint{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;font:600 15px/1.35 var(--hudfont)!important;color:#fff!important;text-shadow:0 1px 2px #000,0 0 14px #000c,0 0 3px #000;transition:opacity .9s;text-wrap:balance}
 #hint.read{opacity:0!important}
 .look-label{animation:hudgone 1s 9s forwards}@keyframes hudgone{to{opacity:0;visibility:hidden}}
 #god3{opacity:.62;border-radius:3px!important;padding:6px 9px!important;font-size:11px!important}
-#walk3dBar{background:none!important;padding:0!important;gap:7px!important}#walk3dBar .t{display:none}
+#walk3dBar{width:max-content;max-width:calc(100vw - 16px);background:none!important;padding:0!important;gap:7px!important}#walk3dBar .t{display:none}
 #routeProgress{top:calc(max(10px,env(safe-area-inset-top)) + 80px)!important;border-radius:4px!important}
 #walk3dBar button{white-space:nowrap;background:var(--sign)!important;color:var(--ink)!important;border-radius:4px!important;min-height:42px;padding:0 13px!important;font:700 14px var(--hudfont)!important;box-shadow:0 0 0 1px #0003,0 3px 10px #0006}
-#walk3dBar button.u::first-letter{color:#1b4b9a}#walk3dBar button.u{max-width:min(250px,56vw);overflow:hidden;text-overflow:ellipsis}#walk3dBar button.u{box-shadow:inset 0 -4px 0 #1b4b9a,0 3px 10px #0006}
-#walk3dGo{border-radius:4px!important;font-family:var(--hudfont)!important}
+#walk3dBar button.u::first-letter{color:#1b4b9a}#walk3dBar button.u{max-width:min(290px,66vw);white-space:normal;line-height:1.15;text-wrap:balance}#walk3dBar button.u{box-shadow:inset 0 -4px 0 #1b4b9a,0 3px 10px #0006}
+#walk3dGo{width:max-content;max-width:min(88vw,460px);text-wrap:balance;border-radius:4px!important;font-family:var(--hudfont)!important}
 #walk3dChoice .box{border-radius:6px!important;background:linear-gradient(180deg,#fbfaf5,#ece9de)!important;color:var(--ink)!important}#walk3dChoice p{color:#555b62!important}#walk3dChoice button{border-radius:4px!important;font-family:var(--hudfont)!important}#walk3dChoice .a{background:#1b4b9a!important}#walk3dChoice .b{background:#22262b!important}#walk3dChoice .c{background:none!important;color:#555b62!important}
 #blCredits{position:relative;z-index:3;margin:14px auto 0;max-width:520px;font:500 12px/1.5 var(--hudfont);color:#c9ced4;text-align:left}#blCredits summary{cursor:pointer;text-align:center;min-height:36px;line-height:36px;font-weight:700;color:#e9e7df}#blCredits div{max-height:32vh;overflow:auto;background:#0008;padding:10px 13px;border-radius:5px}#blCredits a{color:var(--bvg)}
 @media (max-width:760px){#p34-dis{top:calc(max(8px,env(safe-area-inset-top)) + 84px)!important;right:8px!important}#cleanHudV1{width:auto!important;right:auto!important;max-width:calc(100vw - 16px);min-width:min(300px,calc(100vw - 16px))}#hudStationV1{font-size:17px!important}#dfiV1{top:calc(max(8px,env(safe-area-inset-top)) + 84px);left:8px;right:auto;max-width:calc(100vw - 150px);min-width:190px;font-size:12px}#hint{font-size:14px!important}}
@@ -57,6 +58,18 @@ Unofficial fan project; not affiliated with BVG or S-Bahn Berlin. The David figu
 const st = document.createElement('style'); st.id = 'hudSkin'; st.textContent = CSS; document.head.appendChild(st);
 const boot = document.querySelector('#boot');
 if (boot && !document.querySelector('#blCredits')) { const d = document.createElement('details'); d.id = 'blCredits'; d.innerHTML = `<summary>Credits</summary><div>${CREDITS}</div>`; (boot.querySelector('#startButton')?.parentElement || boot).appendChild(d); }
+
+// A name always stands there completely: first a smaller letter on one line, then two lines (hyphens and spaces are where it may break).
+function fit(el) {
+  const top = matchMedia('(max-width:760px)').matches ? 17 : matchMedia('(max-height:460px)').matches ? 16 : 19, set = (k, v) => el.style.setProperty(k, v, 'important');
+  set('line-height', '1.1'); set('overflow-wrap', 'normal'); set('white-space', 'nowrap'); for (const px of [top, 15.5]) { set('font-size', px + 'px'); if (el.scrollWidth <= el.clientWidth) return; }
+  set('white-space', 'normal'); for (const px of [15, 13.5, 12.5, 11.5, 10.5]) { set('font-size', px + 'px'); if (el.scrollWidth <= el.clientWidth && el.scrollHeight <= px * 2.2 + 3) return; } set('overflow-wrap', 'anywhere');
+}
+let fitted = '';
+Tick.until('hud.fit', 300, () => {
+  const el = document.querySelector('#hudStationV1'); if (!el) return false; const go = () => { const k = `${el.textContent}|${el.clientWidth}|${innerWidth}`; if (k === fitted) return; fit(el); fitted = `${el.textContent}|${el.clientWidth}|${innerWidth}`; };
+  let text = null; new MutationObserver(() => { if (el.textContent !== text) { text = el.textContent; go(); } }).observe(el, { childList: true, characterData: true, subtree: true }); new ResizeObserver(go).observe(el); go(); return true;
+}, 120000);
 
 let dfi = null, last = '', hintText = '', hintAt = 0;
 Tick.every('hud.skin', 400, () => {

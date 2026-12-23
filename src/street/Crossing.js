@@ -3,7 +3,7 @@
 let cv = null, tag = null, on = false, t0 = 0, timer = 0;
 function make() {
   cv = document.createElement('canvas'); tag = document.createElement('div'); cv.id = 'blCross'; tag.id = 'blCrossTag'; const st = document.createElement('style');
-  st.textContent = '#blCross{position:fixed;inset:0;width:100%;height:100%;z-index:27;pointer-events:none;display:none;will-change:transform,opacity;transform-origin:50% 55%}#blCrossTag{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:59;background:#1b4b9a;color:#fff;font:700 15px system-ui,-apple-system,Arial;padding:10px 16px;border-radius:4px;box-shadow:0 0 0 2px #fff,0 5px 18px #0007;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:86vw;overflow:hidden;text-overflow:ellipsis}'; document.head.append(st); document.body.append(cv, tag);
+  st.textContent = '#blCross{position:fixed;inset:0;width:100%;height:100%;z-index:27;pointer-events:none;display:none;will-change:transform,opacity;transform-origin:50% 55%}#blCrossTag{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:59;background:#1b4b9a;color:#fff;font:700 15px system-ui,-apple-system,Arial;padding:10px 16px;border-radius:4px;box-shadow:0 0 0 2px #fff,0 5px 18px #0007;opacity:0;transition:opacity .25s;pointer-events:none;width:max-content;max-width:86vw;box-sizing:border-box;text-align:center;text-wrap:balance}'; document.head.append(st); document.body.append(cv, tag);
 }
 export const Crossing = {
   get on() { return on; },

@@ -20,7 +20,7 @@ const CSS = `
 #routeHudV1 .rh-c{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:24px;padding:0 6px;border-radius:5px;font:800 13px Arial;box-sizing:border-box}
 #routeHudV1 .rh-t{flex:1;min-width:0;line-height:1.25}
 #routeHudV1 .rh-t b{font-weight:700}
-#routeHudV1 .rh-t small{display:block;color:#b8b8bf;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#routeHudV1 .rh-t small{display:block;color:#b8b8bf;font-size:11.5px}
 #routeHudV1 .rh-x{flex:none;width:30px;height:30px;border:0;border-radius:9px;background:#ffffff1c;color:#fff;font:600 16px Arial;padding:0}
 `;
 
