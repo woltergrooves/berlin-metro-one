@@ -145,6 +145,6 @@ export class Interior {
     this.t += dt; this.day.color.setRGB(0.05 + 0.85 * daylight, 0.07 + 0.86 * daylight, 0.13 + 0.82 * daylight); lift(this.spots, this.on, dt); for (const s of this.sync || []) s(); for (const q of this.tags || []) { const p = q.parent.position; q.rotation.y = Math.atan2(eye.x - p.x, eye.z - p.z); }
     const k = this.keeper; if (k) { const near = Math.hypot(eye.x - k.pos.x, eye.z - k.pos.z) < 3; k.phone = !near; k.talk = near && Math.sin(this.t * 0.8) > 0.4; } for (const w of this.people) w.update(dt, eye, 20);
   }
-  dispose() { this.music?.stop(); for (const w of this.people) w.drop(); this.kit.dispose(); this.group.removeFromParent(); }
+  dispose() { this.music?.stop?.(); for (const w of this.people) w.drop(); this.kit.dispose(); this.group.removeFromParent(); }
 }
 function lathePts() { return new THREE.LatheGeometry([[0, 0], [0.036, 0], [0.038, 0.17], [0.014, 0.23], [0.013, 0.3], [0, 0.3]].map(q => new THREE.Vector2(...q)), 10); }
