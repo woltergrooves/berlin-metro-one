@@ -20,5 +20,6 @@ for (const m of DISTRICT_MARKS) if (DISTRICT_SIGHT[m.n] || SIGHT[m.n]) shot(m.n,
 for (const s of SIGHTS) if (SIGHT[s.name]) { const m = marks.find(q => Math.hypot(q.x - s.x, q.z - s.z) < 70); m ? shot(s.name, m.x, m.z, (m.yaw || 0) + 0.35, big(m), 34) : shot(s.name, s.x, s.z, 0.6, Math.max(85, s.r * 1.2), 38); }
 hoods(false);
 console.log(L.length, 'pictures to take'); fs.mkdirSync(out, { recursive: true });
-for (let i = 0; i < L.length; i += 24) { try { execFileSync('node', [repo + '/tools/district/look.mjs', repo, three, out, JSON.stringify(L.slice(i, i + 24)), '512', '320'], { env: { ...process.env, Q: 'midden' }, stdio: 'ignore', timeout: 9e5 }); } catch (e) { console.log(i, String(e.message).slice(0, 80)); } console.log(Math.min(L.length, i + 24), 'of', L.length); }
+const N = +process.env.BATCH || 24, LOCK = process.env.LOCK;   // LOCK=/tmp/look.lock BATCH=6: leave room for others who use the same browser
+for (let i = 0; i < L.length; i += N) { const a = [repo + '/tools/district/look.mjs', repo, three, out, JSON.stringify(L.slice(i, i + N)), '512', '320']; try { execFileSync(LOCK ? 'flock' : 'node', LOCK ? [LOCK, 'node', ...a] : a, { env: { ...process.env, Q: 'midden' }, stdio: 'ignore', timeout: 18e5 }); } catch (e) { console.log(i, String(e.message).slice(0, 80)); } console.log(Math.min(L.length, i + N), 'of', L.length); }
 process.exit(0);

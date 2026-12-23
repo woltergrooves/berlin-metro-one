@@ -16,6 +16,8 @@ export const BUSY = { A: 1.1, B: 1, C: 0.95, M: 1.1, S: 0.8, F: 0.75, E: 0.8, D:
 const COLD = ['m_parka', 'f_sweater', 'f_office', 'm_suit', 'm_old', 'f_old', 'm_hoodie'], NIGHT = ['m_club', 'f_club', 'm_hoodie', 'f_long', 'm_parka'];
 export function who(letter, h) { const r = Math.random(); if (season.winter && r < 0.55) return COLD[(Math.random() * COLD.length) | 0]; if ((h > 21 || h < 5) && r < 0.6) return NIGHT[(Math.random() * NIGHT.length) | 0]; const l = WHO[letter]; return l && r < 0.7 ? l[(Math.random() * l.length) | 0] : null; }
 
+// Nobody has a picnic here: sheep, goats and memorials [x, z, radius]
+const NO_LAWN = [[6853, -494, 190], [1922, 8257, 34], [6980, 9110, 260], [-12122, 10240, 40], [4002, 3521, 300], [8810, 3880, 90], [-16710, 9225, 110], [-2938, 10958, 90], [5363, 659, 120]];
 export class CityUsers {
   constructor(group, life) { Object.assign(this, { group, life, on: new Map(), wait: 0, t: 0 }); this.max = People.mobile() ? 6 : 11; }
   geo() {
@@ -42,7 +44,7 @@ export class CityUsers {
       }
     }
     if (dry && season.temp > 5 && h > 7.5 && h < 22.5) for (const [t, l] of this.life.lists) if (t.d < 45) for (const q of l.bench_city || []) { const d = Math.hypot(q[0] - e.x, q[2] - e.z); if (d < 40 && hash(q[0], q[2], Math.floor(h / 2)) < (season.mild ? 0.5 : 0.18)) add(d, `bench${q[0].toFixed(1)},${q[2].toFixed(1)}`, () => this.bench(q), 0.3); }
-    if (season.temp > 17 && dry && h > 11 && h < season.down + 1) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const a = Math.floor(e.x / 15) + i, b = Math.floor(e.z / 15) + j, x = (a + 0.2 + hash(a, b) * 0.6) * 15, z = (b + 0.2 + hash(b, a) * 0.6) * 15, k = S.kind(x, z); if (!/[PWOY]/.test(k) || hash(a, b, 5) > (season.hot ? 0.6 : 0.35) || S.nav(x, z) !== 5 || S.nav(x + 2, z) !== 5 || S.nav(x - 2, z) !== 5 || S.nav(x, z + 2) !== 5 || !S.free(x, z, 1.4)) continue; add(Math.hypot(x - e.x, z - e.z), `lawn${a},${b}`, () => this.picnic(x, z), 0.6); }
+    if (season.temp > 17 && dry && h > 11 && h < season.down + 1) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const a = Math.floor(e.x / 15) + i, b = Math.floor(e.z / 15) + j, x = (a + 0.2 + hash(a, b) * 0.6) * 15, z = (b + 0.2 + hash(b, a) * 0.6) * 15, k = S.kind(x, z); if (!/[PWOY]/.test(k) || NO_LAWN.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]) || hash(a, b, 5) > (season.hot ? 0.6 : 0.35) || S.nav(x, z) !== 5 || S.nav(x + 2, z) !== 5 || S.nav(x - 2, z) !== 5 || S.nav(x, z + 2) !== 5 || !S.free(x, z, 1.4)) continue; add(Math.hypot(x - e.x, z - e.z), `lawn${a},${b}`, () => this.picnic(x, z), 0.6); }
     return L.sort((p, q) => p[0] - q[0]);
   }
   man(x, z, o = {}) { const w = new Walker(this.group, { x, y: 0.1, z, yaw: o.yaw ?? hash(z, x) * TAU, speed: o.pace || 1.2, kind: o.kind || null, seed: Math.floor(hash(x, z, 9) * 1e6) }); Object.assign(w, o.set || {}); w.size = o.size || 1; w.act = o.act || null; return w; }
