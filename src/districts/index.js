@@ -22,6 +22,9 @@ const LOAD = {
   spandau: () => import('./spandau/index.js'),
   tegel: () => import('./tegel/index.js'),
   wedding: () => import('./wedding/index.js'),
+  schoeneberg: () => import('./schoeneberg/index.js'),
+  dahlem: () => import('./dahlem/index.js'),
+  pankow: () => import('./pankow/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */
