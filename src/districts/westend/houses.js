@@ -1,7 +1,7 @@
 // Berlin Life — westend/houses: the Corbusierhaus on its concrete legs (Unité d'habitation, type Berlin, for the Interbau of 1957), the studio house of the sculptor Georg Kolbe in the Sensburger Allee (brick cubes
 // of 1928, since 1950 a museum; the sculptures are left out here) and the church Maria Regina Martyrum with its court and bell tower (1960 to 1963; the works of art on it are left out as well).
 // Outlines and heights from OpenStreetMap and the survey.
-import { PI, frame, out, kits, cbox, rnd, patch, M } from './lib.js';
+import { PI, frame, out, kits, cbox, rnd, patch, M, THREE } from './lib.js';
 import { sign, put } from '../kit.js';
 
 export const HOUSE_SKIP = [[-11189, 831, 0.9], [-11163.2, 725.1, 5.47, 1], [-11187.5, 763.8, 5.11, 1], [-11161, 725.1, 5.6, 1], [-10443.5, 824.2, 1.56], [-10440.4, 821.8, 1.79], [-10445.3, 820.8, 1.8], [-10452.1, 812.3, 5.98], [-10424.9, 811.9, 2.63], [-7403.8, -2511, 2.91], [-7403.3, -2515.8, 4.1], [-7389.7, -2433.7, 2.7]];
@@ -37,6 +37,8 @@ export const KOLBE = { n: 'Georg-Kolbe-Museum', x: -10440, z: 814, yaw: 0, far: 
   // courses of brick as fine lines, door, garden wall, a square basin with a jet, benches
   const F = frame([-10424.9, 807.5], [-10437.1, 805]), o = (u, v) => F.to(u, v), out2 = 0.02; for (let y = 0.6; y < 9; y += 0.6) { const [x, z] = o(F.l / 2, -out2); if (y < 2.6 || y > 8.6) cbox(k, BK2, F.l, 0.05, 0.05, x, y, z, F.yaw); } { const [x, z] = o(6.2, -0.05); cbox(e, '#4a4f4c', 1.5, 2.35, 0.1, x, 0.1, z, F.yaw); const [a, b] = o(6.2, -0.6); cbox(k, '#b9b2a2', 2.6, 0.18, 1.5, a, 2.55, b, F.yaw); cbox(k, '#b9b2a2', 2.4, 0.12, 1.3, a, 0, b, F.yaw); }
   const L = sign('GEORG KOLBE MUSEUM', 3.6, 0.3, { color: '#2b2f2d', font: '600 {s}px "Helvetica Neue", Arial, sans-serif', bg: '#e4dfd2', night: 0.4 }), [lx, lz] = k.l(...o(9.6, -0.06)); g.add(put(L, lx, 1.9, lz, F.yaw)); const c = [-10441.4, 809.6]; patch(k, [[-10437.6, 805.2], [-10441.8, 804.3], [-10444, 814.8], [-10439.4, 815.7]], 0.07, '#b5ab98', 1.1, '#a89e8b'); cbox(k, '#8f897c', 2.2, 0.45, 2.2, ...[c[0], 0, c[1]], -0.2); cbox(w, '#35565e', 1.8, 0.02, 1.8, c[0], 0.45, c[1], -0.2);
+  // pines: tall bare trunks, the reddish bark at the top, flat dark clouds of needles
+  for (const [x, z, h] of [[-10458.5, 797.5, 15], [-10453.8, 798.6, 17], [-10419.5, 803.5, 16], [-10434.5, 832.5, 17], [-10445.5, 830.5, 15], [-10416.8, 822, 14]]) { const [a, b] = k.l(x, z), r = rnd(x, z), lean = (r - 0.5) * 1.6; k.bar('#6b584a', [a, -0.3, b], [a + lean * 0.5, h * 0.55, b], 0.34).bar('#9a6a48', [a + lean * 0.5, h * 0.55, b], [a + lean, h, b + lean * 0.4], 0.24); for (let i = 0; i < 7; i++) { const t = i * 2.4 + r * 6, d = 0.5 + (i % 3) * 0.6, y = h - 2.4 + i * 0.42, g2 = new THREE.SphereGeometry(1, 9, 6).scale(2.2 - i * 0.13, 1, 2.05 - i * 0.12); k.add(g2, ['#3f5a3a', '#48653f', '#385036'][i % 3], a + lean + Math.cos(t) * d, y, b + lean * 0.4 + Math.sin(t) * d); k.bar('#9a6a48', [a + lean * 0.9, y - 0.7, b + lean * 0.3], [a + lean + Math.cos(t) * d, y, b + lean * 0.4 + Math.sin(t) * d], 0.08); } }
   for (const [x, z, a] of [[-10433.4, 799.4, 0.2], [-10446.5, 797.8, 0.2]]) { cbox(k, '#8a6a4a', 1.8, 0.07, 0.42, x, 0.43, z, a); for (const s of [-0.7, 0.7]) cbox(k, '#8f897c', 0.12, 0.43, 0.38, x + s * Math.cos(a), 0, z - s * Math.sin(a), a); } q.done(g);
 } };
 
