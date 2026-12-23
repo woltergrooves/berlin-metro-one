@@ -90,7 +90,7 @@ export const Snd = {
   note: (hz, len, v) => { for (const [d, k] of [[0, 1], [0.21, 0.32], [0.43, 0.13]]) { o(hz, len, 0.055 * v * k, d, 'sawtooth', 0, 0.05); o(hz * 1.006, len, 0.05 * v * k, d, 'triangle', 0, 0.06); } }, coot: () => { for (let i = 0; i < 2; i++) o(1050, 0.06, 0.05, i * 0.19, 'square', 820); },
 };
 /** Your eyes go somewhere and the yellow button says something of its own (the act of CityPlaces). */
-export function rider(ctx) { const me = ctx.game.player; return (act, button) => { const G = ctx.ground(); if (!G.mueggelAt) { const at = G.at.bind(G); G.mueggelAt = true; G.at = (x, z) => { const b = G.act?.mueggel?.(); return b ? { ...b, hold: true } : at(x, z); }; } me.pitch = 0; me.__speed = 0; act.t = 0; act.mueggel = button; G.act = act; return act; }; }
+export function rider(ctx) { const me = ctx.game.player; return (act, button) => { const G = ctx.ground(); if (!G.mueggelAt) { const at = G.at.bind(G); G.mueggelAt = true; G.at = (x, z) => { const b = G.act?.mueggel?.(); return b ? { ...b, hold: true } : at(x, z); }; } me.pitch = 0; me.__speed = 0; act.t = 0; act.x ??= 0; act.z ??= 0; act.yaw ??= 0; act.mueggel = button; G.act = act; return act; }; }
 /** The wide view from a tower: the ground of the whole city under the houses (CityFly), far plane out. */
 export class Wide {
   constructor(ctx) { this.ctx = ctx; this.on = false; }

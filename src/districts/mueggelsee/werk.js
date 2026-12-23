@@ -5,7 +5,7 @@ import { Skin, brick, own, clamp, mix, smooth, PI, TAU, Snd } from './lib.js';
 import { Room } from '../Room.js';
 import { M, sign, put, THREE } from '../kit.js';
 
-const RED = '#a2503a', RED2 = '#7d3a2b', NICHE = '#e6ddc8', GLAZE = '#3b463c', TILE = '#84402f', SLATE = '#50535a';
+const RED = '#8f4634', RED2 = '#6f3427', NICHE = '#e6ddc8', GLAZE = '#3b463c', TILE = '#84402f', SLATE = '#50535a';
 export const W = { x: 15866, z: 8322, yaw: 0.2558 };
 export const wk = (x, z) => [W.x + x * Math.cos(W.yaw) + z * Math.sin(W.yaw), W.z - x * Math.sin(W.yaw) + z * Math.cos(W.yaw)];
 export const MUSEUM = { x: wk(-15.4, -2.2)[0], z: wk(-15.4, -2.2)[1], yaw: W.yaw - PI / 2 }, WERK_SKIP = [[15866, 8322, 40, 0]];
