@@ -12,6 +12,9 @@ Schuine luchtfotos van heel Berlijn uit 2025, vier richtingen: https://www.busin
 | 1 Kulturforum en Potsdamer Platz, live 23 dec | 02011e1 | dpl_97MpqKeYeZP2A8QCnhwJuHorAomj |
 | voor gebied 2 (met werk van de andere chat) | d027d93 | dpl_CNgmTVmStZKjJJxi8HWkDs8pYFSc |
 | 2 Unter den Linden, Friedrichstraße, Gendarmenmarkt, live 23 dec (met stations in de open lucht, fiets en auto van de andere chat) | f5489a0 | dpl_6HyXZJ8GwEHTunUvktBfZGnQRSzS |
+| bomen verspringen niet meer, live 23 dec | ace9670 | dpl_rcQjdXQ9VtkZ1JGGeGvekvmjxecz |
+| voor de tunnelfout (met werk van de andere chat) | 92ce245 | dpl_5QdKcahwJBaQbcawoPbWizyU5rvu |
+| treinen houden hun plaats bij de tunnelmond (U2 Potsdamer Platz, alle lijnen), live 23 dec | 8515047 | dpl_23NFJWEgZpieRtQw7WTNuoeRPnXK |
 
 ## Gebied 2: Unter den Linden, Friedrichstraße, Gendarmenmarkt
 Map: `src/districts/linden` (nieuw). 88 huizen plus de twee torenhuisjes naast de Brandenburger Tor. Gebouwd door een chat alleen, zonder agents, 23 december 2026.
