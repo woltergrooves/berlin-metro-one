@@ -4,7 +4,7 @@
 import { Skin, brick, frame, rect, out, grow, clock, PI, TAU, plates } from './lib.js';
 import { M, sign, put, THREE } from '../kit.js';
 
-const RED = '#8a4536', RED2 = '#7a3b2f', SAND = '#c9b48c', SAND2 = '#b39d77', TILE = '#7f4334', COP = '#6f9a86', DARK = '#23282b', SLATE = '#4b5157';
+const RED = '#7c4a3d', RED2 = '#6d4136', SAND = '#cdbf9f', SAND2 = '#b5a688', TILE = '#7f4334', COP = '#6f9a86', DARK = '#23282b', SLATE = '#4b5157';
 
 // ── Rathaus: u from the tower to the west along the Breite Straße, v into the house ──
 const RF = frame([-253.8, -5540.6], [-290.5, -5532.4]); export const RSTEPS = RF.to(21, -8.5);
@@ -37,7 +37,7 @@ export const RATHAUS = { n: 'Rathaus Pankow', x: -281, z: -5525, far: 2400, near
 // ── Alte Pfarrkirche "Zu den vier Evangelisten": u along the west front, v towards the choir ──
 const KF = frame([133.2, -5704], [134.5, -5695.2]); export const KDOOR = KF.to(4.6, -3);
 export const KIRCHE = { n: 'Alte Pfarrkirche Pankow', x: 155, z: -5702.5, far: 1700, near: 30, make(g) {
-  const o = [155, -5702.5], k = new Skin(...o), s = new Skin(...o), gl = new Skin(...o), T = (u, v) => KF.to(u, v), BR = '#a0604a', BR2 = '#8b5040', gold = '#c9a54a', got = { ww: 1.25, wh: 5.4, sill: 2.6, rows: 1, head: 1.2, point: true, deep: 0.45, col: BR, trim: null, frame: '#57483c', bars: [1, 3], pane: '#262e38' };
+  const o = [155, -5702.5], k = new Skin(...o), s = new Skin(...o), gl = new Skin(...o), T = (u, v) => KF.to(u, v), BR = '#93604d', BR2 = '#805142', gold = '#c9a54a', got = { ww: 1.25, wh: 5.4, sill: 2.6, rows: 1, head: 1.2, point: true, deep: 0.45, col: BR, trim: null, frame: '#57483c', bars: [1, 3], pane: '#262e38' };
   // aisles with lean-to roofs, the nave above them, the west front with a stepped gable and porch
   for (const [a, b, d] of [[-4, -0.5, -1], [13.1, 9.6, 1]]) { const A = T(a, 1.2), B = T(a, 26.5); d < 0 ? k.wall(gl, B, A, 0, 9.4, { ...got, n: 6 }) : k.wall(gl, A, B, 0, 9.4, { ...got, n: 6 }); k.quad(...(d < 0 ? [[B[0], 9.4, B[1]], [A[0], 9.4, A[1]], [...T(b, 1.2)].toSpliced(1, 0, 12.4), [...T(b, 26.5)].toSpliced(1, 0, 12.4)] : [[A[0], 9.4, A[1]], [B[0], 9.4, B[1]], [...T(b, 26.5)].toSpliced(1, 0, 12.4), [...T(b, 1.2)].toSpliced(1, 0, 12.4)]), TILE); for (const v of [1.2, 26.5]) { const q = [T(a, v), T(b, v)], w = (v < 2) === (d < 0) ? [q[0], q[1]] : [q[1], q[0]], hi = p => (p === q[0] ? 9.4 : 12.4); k.quad([w[0][0], 0, w[0][1]], [w[1][0], 0, w[1][1]], [w[1][0], hi(w[1]), w[1][1]], [w[0][0], hi(w[0]), w[0][1]], BR); } for (let i = 0; i <= 6; i++) { const p = k.l(...T(a + d * 0.35, 1.5 + i * 4.13)); k.box(BR2, 0.8, 7.6, 0.8, p[0], 0, p[1], KF.yaw); s.box('#a89a83', 0.95, 0.14, 0.95, p[0], 7.6, p[1], KF.yaw); } }
   const N = rect(KF, -0.6, 9.7, 0.8, 28.5); k.plain(T(-0.6, 28.5), T(-0.6, 0.8), 12.2, 13.6, BR).plain(T(9.7, 0.8), T(9.7, 28.5), 12.2, 13.6, BR); k.roof(N, 13.4, 4.4, { hip: 0, over: 0.3, col: TILE, wall: BR });
@@ -72,8 +72,8 @@ export const BROT = { n: 'Brotfabrik', x: 1594, z: -3660, far: 700, near: 26, ma
   k.house(gl, P, 0, 8.6, { bay: 2.9, ww: 1.35, wh: 2.2, sill: 1.1, sh: 4, rows: 2, head: 0.35, col: Y, trim: null, frame: '#efe9dc', bars: [1, 2] }); for (const [y, h] of [[0, 0.7], [4.0, 0.3], [4.6, 0.14], [7.9, 0.7]]) k.band(P, y, h, y ? 0.08 + (y > 7 ? 0.14 : 0) : 0.1, R); for (let i = 0; i < 7; i++) for (const y of [3.35, 7.35]) { const p = k.l(...T((i + 0.5) * BF.l / 7, -0.05)); k.box(R, 1.6, 0.22, 0.1, p[0], y, p[1], BF.yaw); }
   k.roof(rect(BF, 0.2, 21.8, 0, 9.6), 8.6, 2.2, { hip: 0, over: 0.35, col: '#5f4a42', wall: Y }); k.cap(P, 8.6, '#6c6157'); const c = k.l(...T(17.5, 7)); k.box(R, 1.1, 7.5, 1.1, c[0], 8, c[1], BF.yaw).box(Y, 1.35, 0.35, 1.35, c[0], 15.4, c[1], BF.yaw);
   // the door of the pub, the way into the yard, boards for cinema and stage, tables in front from April to October are part of the pavement
-  for (const [u, w, col] of [[10.8, 1.5, '#2f4a3f'], [3.1, 2.3, '#4a3323'], [18.5, 1.5, '#2f4a3f']]) { const p = s.l(...T(u, -0.05)); s.box('#e9e0cc', w + 0.4, 3.1, 0.12, p[0], 0, p[1], BF.yaw).box(col, w, 2.75, 0.2, p[0], 0.1, p[1], BF.yaw); } g.add(k.mesh(brick()), s.mesh(M.plain()), gl.mesh(M.glass())); const n = s.l(...T(10.8, -0.18)); g.add(put(sign('BROTFABRIK', 9.6, 1.0, { color: '#f4ead2', bg: null, day: 0.12, night: 0.9 }), n[0], 4.62, n[1], BF.yaw));
-  const L = [{ t: 'KINO\nBÜHNE\nGALERIE\nKNEIPE', w: 1.0, h: 1.5, x: 6.9, y: 1.9 }, { t: 'Früher Brot,\nheute Kunst', w: 1.0, h: 0.7, x: 14.6, y: 2.2 }].map(q => { const p = s.l(...T(q.x, -0.14)); return { ...q, x: p[0], z: p[1], yaw: BF.yaw, bg: '#1f2a26', col: '#f0c95a' }; }); g.add(plates(L, { day: 0.1, night: 0.5 }));
+  for (const [u, w, col] of [[10.82, 1.5, '#2f4a3f'], [4.64, 2.2, '#4a3323'], [17.0, 1.5, '#2f4a3f']]) { const p = s.l(...T(u, -0.05)); s.box('#e9e0cc', w + 0.4, 3.1, 0.12, p[0], 0, p[1], BF.yaw).box(col, w, 2.75, 0.2, p[0], 0.1, p[1], BF.yaw); } g.add(k.mesh(brick()), s.mesh(M.plain()), gl.mesh(M.glass())); const n = s.l(...T(10.8, -0.18)); g.add(put(sign('BROTFABRIK', 9.6, 1.0, { color: '#f4ead2', bg: null, day: 0.12, night: 0.9 }), n[0], 4.62, n[1], BF.yaw));
+  const L = [{ t: 'KINO\nBÜHNE\nGALERIE\nKNEIPE', w: 1.0, h: 1.5, x: 6.2, y: 1.9 }, { t: 'Früher Brot,\nheute Kunst', w: 1.0, h: 0.7, x: 12.4, y: 2.2 }].map(q => { const p = s.l(...T(q.x, -0.14)); return { ...q, x: p[0], z: p[1], yaw: BF.yaw, bg: '#1f2a26', col: '#f0c95a' }; }); g.add(plates(L, { day: 0.1, night: 0.5 }));
 } };
 
 // ── Delphi: the front of the cinema of 1929 stands before the surveyed house ──
