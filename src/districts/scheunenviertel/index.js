@@ -10,5 +10,6 @@ import { BALLHAUS } from './ballhaus.js';
 import { BAHNHOF } from './platz.js';
 import { TAFELN } from './boards.js';
 import { create, ITEMS } from './live.js';
+import { scenes, queued, regulars, lines, kiez, sight } from './stories.js';
 
-export default { id: 'scheunenviertel', name: 'Hackescher Markt and Scheunenviertel', x: -350, z: -850, r: 750, skip: [...KIRCHE_SKIP], marks: [HOEFE, ...YARD_MARKS, KIRCHE, KIRCHHOF, STRASSE, SCHWARZ, BALLHAUS, BAHNHOF, TAFELN], create, scenes: [], queued: {}, regulars: [], kiez: {}, sight: {}, lines: [], items: ITEMS };
+export default { id: 'scheunenviertel', name: 'Hackescher Markt and Scheunenviertel', x: -350, z: -850, r: 750, skip: [...KIRCHE_SKIP], marks: [HOEFE, ...YARD_MARKS, KIRCHE, KIRCHHOF, STRASSE, SCHWARZ, BALLHAUS, BAHNHOF, TAFELN], create, scenes, queued, regulars, kiez, sight, lines, items: ITEMS };
