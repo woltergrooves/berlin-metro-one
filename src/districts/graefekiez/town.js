@@ -33,7 +33,7 @@ export const SYNAGOGE = { n: 'Synagoge Fraenkelufer', x: 523, z: 2612, yaw: 0, f
   // the columns: a low portico along the court side, five steps of light and shade
   { const A = [511.8 - 2.0, 2628.7 - 1.05], C = [519.4 - 2.0, 2613.8 - 1.05], W = plane(K.to(C), K.to(A)), yaw = W.yaw, n = 6; for (let i = 0; i < n; i++) { const p = W.P(0.5 + i * (W.L - 1) / (n - 1), 0, 0); K.s.at(p[0], 0, p[2], yaw).box(T, 0.62, 0.16, 0.62, 0, 0.2, 0).cyl(T, 0.24, 0.2, 2.5, 0, 0.36, 0, 14).box(T, 0.6, 0.18, 0.6, 0, 2.86, 0).at(); } const m = W.P(W.L / 2, 0, -1.0); K.s.at(m[0], 0, m[2], yaw).box(B, W.L + 0.4, 0.2, 2.9, 0, 0, 0).box(T, W.L + 0.4, 0.45, 2.9, 0, 3.04, 0).box(W0, W.L + 0.2, 0.2, 2.6, 0, 3.49, 0).at(); }
   // a plain fence and the board
-  const F = plane(K.to([503.5, 2636.4]), K.to([530.5, 2627.5])); K.m.quad('#3a4244', F.P(0, 0, 0), F.P(0.01, 0, 0), F.P(0.01, 0.01, 0), F.P(0, 0.01, 0)); K.into(g); g.add(put(sign('SYNAGOGE FRAENKELUFER', 3.4, 0.26, { color: '#4a4a44', font: '600 {s}px "Helvetica Neue", Arial, sans-serif', day: 0.02, night: 0.12 }), -2.35, 2.0, 21.45, 0.05));
+  const F = plane(K.to([503.5, 2636.4]), K.to([530.5, 2627.5])); K.m.quad('#3a4244', F.P(0, 0, 0), F.P(0.01, 0, 0), F.P(0.01, 0.01, 0), F.P(0, 0.01, 0)); K.into(g); g.add(put(sign('SYNAGOGE\nFRAENKELUFER', 1.9, 0.47, { color: '#4a4a44', font: '600 {s}px "Helvetica Neue", Arial, sans-serif', day: 0.02, night: 0.12 }), -6.17, 1.72, 21.7, 0.492));
 } };
 
 // ── The two stores on Oranienplatz ──

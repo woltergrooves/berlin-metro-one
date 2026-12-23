@@ -92,7 +92,7 @@ export const regulars = [
       else await c.ask(pick(['“He sent a postcard. On the front is a crane. On the back stands: cloud from the west, wait half an hour.”', '“The new one in the window bed does not wave yet. But he has started to look.”', '“He is standing over there on the bridge. Every Thursday. Seven sharp. He clears everybody now, even the ducks.”'], c.day));
     } },
   { id: 'grk-ruediger', name: 'Rüdiger', k: 'm_old', seed: 7405, stranger: 'The man with the steel balls', call: 'Mind the small one!',
-    day: [[11, 14, 924, 2658.5, { props: [['bench_city', 0, -0.15], ['bags', 0.9, 0.1]], pose: { sit: true, seat: 0.45 } }], [15, 21, 924, 2658.5, { props: [['bench_city', 0, -0.15], ['bags', 0.9, 0.1]], pose: { sit: true, seat: 0.45 } }]],
+    day: [[11, 14, 923, 2657.3, { props: [['bench_city', 0, -0.15], ['bags', 0.9, 0.1]], pose: { sit: true, seat: 0.45 } }], [15, 21, 923, 2657.3, { props: [['bench_city', 0, -0.15], ['bags', 0.9, 0.1]], pose: { sit: true, seat: 0.45 } }]],
     hello: (m, d) => (m.k.part > 4 ? 'Jochen! Look who it is!' : d > 3 ? 'The gravel has forgotten you.' : 'Na, warm already?'),
     async talk(c, m) {
       if (c.first) { c.told(); await c.ask('“Rüdiger. Retired, technical draughtsman. I have drawn straight lines for forty years. Now I throw things that go where they want. It is a great relief.”', ['Do you always play here?']); await c.ask('“Since 1987. The gravel is from 1994. Before that it was worse and we were better.”'); }
