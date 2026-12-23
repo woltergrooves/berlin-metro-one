@@ -16,6 +16,8 @@ export function ground(x, z) { const u = x / 16, v = z / 16, i = Math.floor(u), 
 export const WATER = 29.4;
 /** Alt-Kladow: the wooden pier runs from the promenade to its head, the ship lies along the head. */
 export const PIER = [[-17862.8, 7149.4], [-17827.2, 7172.5]], HEAD = [-17824.7, 7175.7];
-export const BERTH = [-17818.8, 7178.9, -0.576], ROUTE = [[-17818.8, 7178.9], [-17821.5, 7187], [-17818, 7200], [-17800, 7225], [-17764, 7275], [-17700, 7370], [-17560, 7520], [-17330, 7640], [-17000, 7760], [-16700, 7900], [-16450, 8080], [-16280, 8330], [-16205, 8600], [-16205, 8730]];
+/** The ship lies with its bow to the north-east; it leaves round the end of the piers and past the little island Imchen, and comes back along the promenade. */
+export const BERTH = [-17818.8, 7178.9, 2.565], FAR = [[-17560, 7520], [-17330, 7640], [-17000, 7760], [-16700, 7900], [-16450, 8080], [-16280, 8330], [-16205, 8600], [-16205, 8730]];
+export const LEAVE = [[-17818.8, 7178.9], [-17812.5, 7169.5], [-17802, 7161], [-17786, 7156.5], [-17768, 7163], [-17755, 7183], [-17750, 7215], [-17750, 7270], [-17715, 7365], ...FAR], COME = [[-17818.8, 7178.9], [-17827, 7193], [-17828, 7222], [-17790, 7290], [-17700, 7395], ...FAR];
 /** Landing stage at the other end (district Wannsee). */
-export const WANNSEE = { x: -16042, z: 10469, yaw: -2.1 };
+export const WANNSEE = { x: -16042, z: 10469, yaw: 0.9 };

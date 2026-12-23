@@ -25,7 +25,7 @@ export const TOWER = { n: 'Flugplatz Gatow, Tower', ...FP, far: 2600, near: 42, 
 
 // ── Hangar 3 ──
 export const HP = { x: -18028.7, z: 4752, yaw: 0 }; const HF = frame([-18002.3, 4716.3], [-18069.3, 4740.6]), HU = 41.6;
-export const HDOOR = { x: HF.to(HU, -3.4)[0], z: HF.to(HU, -3.4)[1], yaw: 0.35 };
+export const HDOOR = { x: HF.to(HU, -3.4)[0], z: HF.to(HU, -3.4)[1], yaw: HF.yaw };
 export const HANGAR = { n: 'Hangar 3', ...HP, far: 2400, near: 48, make(g) {
   const o = [HP.x, HP.z], k = new Skin(...o), gl = new Skin(...o), d = new Skin(...o), base = ground(HDOOR.x, HDOOR.z), G = '#66756d', L = HF.l, main = [[-18002.3, 4716.3], [-18069.3, 4740.6], [-18055.1, 4779.8], [-17988.2, 4755.5]], win = { bay: 4.4, ww: 2.4, wh: 1.6, sill: 7.2, rows: 1, col: WALL, trim: TRIM, frame: '#dcd9ce', bars: [3, 1], lintel: false };
   // front: a deep beam over the whole width, under it ten leaves of steel with glass in the upper half

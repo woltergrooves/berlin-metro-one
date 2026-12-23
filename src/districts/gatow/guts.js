@@ -5,7 +5,7 @@ import { THREE, Skin, brick, frame, level, rigid, bench, plates, PI } from './li
 import { M } from '../kit.js';
 import { ground } from './data.js';
 
-export const NP = { x: -17059.3, z: 6508.6, yaw: 0 }, NDOOR = { x: -17069.4, z: 6509.1, yaw: PI / 2 }, NVIEW = [-17052.6, 6579], NTABLE = [-17041.5, 6497.5];
+export const NP = { x: -17059.3, z: 6508.6, yaw: 0 }, NDOOR = { x: -17069.4, z: 6509.1, yaw: -PI / 2 }, NVIEW = [-17052.6, 6579], NTABLE = [-17041.5, 6497.5];
 const A = [-17068, 6493.4], B = [-17065.6, 6524.8], C = [-17050.6, 6523.6], D = [-17053.1, 6492.2];
 /** Long roof with half hips on the rectangle of a frame: L × W, eaves e, break b, ridge r, the ridge begins `h` inside, o = overhang. */
 function krupp(k, F, L, W, e, b, r, h, o, col, wall, edge) {
