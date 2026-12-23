@@ -31,7 +31,6 @@ export class House extends Room {
   tick(dt) { this.push = Math.max(0, this.push - dt); this.spin += dt * (this.push > 0 ? 5 : 0); this.top.rotation.y = this.spin; this.flour.visible = this.b.n > 0; this.flour.scale.setScalar(0.5 + this.b.n * 0.2); this.dough.visible = this.b.n >= 3; const s = 1 + Math.sin(this.t * 1.3) * 0.015; this.dough.scale.set(1.1 * s, 0.62 * s, (this.b.k < 3 ? 1.6 : 1.15) * s); this.flames.forEach((f, i) => { f.scale.set(0.8 + Math.sin(this.t * 9 + i) * 0.2, 0.8 + Math.sin(this.t * 7.3 + i * 2) * 0.3, 1); }); this.glow.color.setHSL(0.075, 1, 0.55 + Math.sin(this.t * 11) * 0.05); }
 }
 
-// ── Ladenstraße ──
 const SHOPS = [['Tee', '#4b6352', '#efe6d0'], ['Bücher', '#8f5747', '#f3ecdb'], ['Schlüssel & Schuhe', '#3f5a70', '#f3ecdb'], ['Blumen', '#6d8a5a', '#fdf9ec'], ['Spielwaren', '#b0813a', '#fff6dc']];
 export class Laden extends Room {
   constructor(ctx, title) {
@@ -55,7 +54,6 @@ export class Laden extends Room {
   tick(dt) { const R = this.train; if (this.tx === null) { if ((this.next -= dt) < 0) { this.tx = 0; noise(0, 5, 0.12, 260, 0.4); noise(1, 4, 0.05, 1900, 0.6); } } else { this.tx += dt; const t = this.tx, z = t < 6 ? -14 - 62 * (1 - t / 6) ** 2 : t < 20 ? -14 : -14 + 62 * ((t - 20) / 6) ** 2; R.visible = true; R.position.z = z; if (t > 7 && !this.gong) { this.gong = 1; tone(660, 0, 0.5, 0.05); } if (t > 18 && this.gong === 1) { this.gong = 2; for (let i = 0; i < 3; i++) tone(980, i * 0.25, 0.14, 0.05, 'square'); noise(2, 5, 0.1, 300, 0.4); } if (t > 26) { this.tx = null; this.gong = 0; this.next = 26; R.visible = false; } } const w = this.walk; if (w && !w.target) w.to(w.pos.z < 0 ? 0.6 : -0.7, w.pos.z < 0 ? 13 : -13.5); }
 }
 
-// ── The carriage ──
 export class Carriage extends Room {
   constructor(ctx, title) {
     super({ name: 'Militärzug', W: 2.8, D: 21, H: 2.7, door: 0.55, wall: null, floor: '#6b5a4a', ceiling: '#e9e2d0', light: '#ffe9c4', dim: 0.9 });

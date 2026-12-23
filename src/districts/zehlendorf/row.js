@@ -15,10 +15,8 @@ const REST = [
 ];
 const SEEN = [
   ['kor', [-12900, 7925], 60, 'The cormorant', () => 'He stands on his pole with his wings out, like somebody who is waiting for a tailor. At twenty metres he sighs and flies to the next one.'],
-  ['bucht', [-13010, 8110], 55, 'The wide part', () => 'Here the lake makes a turn. From this corner you see neither the start nor the end, and both of them do not miss you.'],
   ['bahn', [-13440, 8380], 55, 'Liegewiese', s => (s.temp > 18 ? 'Four hundred people lie on this slope, and every one of them has found the best place.' : 'The meadow is empty. In summer you would hear it from here, and smell it: sun cream and cold chips.')],
   ['hire', [-13835, 8478], 34, 'Bootsverleih', s => (s.month > 3 && s.month < 11 ? 'The boats of the others. A man with a boathook looks at your stroke and says nothing. He says it clearly.' : 'Nine boats on their chains. The man in the hut lifts two fingers from his newspaper. That was a greeting.')],
-  ['west', [-14330, 8780], 70, 'The west end', () => 'If the wind is right you hear the motorway from here. If it is wrong too.'],
 ];
 
 export class Rowing {

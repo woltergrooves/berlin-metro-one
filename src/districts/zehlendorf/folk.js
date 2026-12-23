@@ -31,7 +31,7 @@ export class Dog {
 
 // ── On their way round ── 44 of them, one every 120 metres or so; which ones show themselves depends on hour, weekday and weather
 const KIND = i => { const r = rnd(i, 5); return r < 0.34 ? 'run' : r < 0.62 ? 'two' : r < 0.86 ? 'dog' : 'one'; }, RUN = ['m_shirt', 'f_stripe', 'm_hoodie', 'f_sweater'], WALK = ['f_old', 'm_old', 'f_long', 'm_parka', 'f_sweater', 'm_hoodie', 'f_office'], DOGS = ['gold', 'black', 'white', 'grey'];
-const HI = ['Moin.', 'Nice, isn’t it?', 'He does not bite. He only thinks loudly.', 'Three kilometres to go!', 'The other way round it is uphill.', 'Do not tell my knee.', 'Kommst du, Berta? Berta!', 'We are doing it anticlockwise today. Wild.'];
+const HI = ['Moin.', 'Nice, isn’t it?', 'He does not bite. He only thinks loudly.', 'Three kilometres to go!', 'The other way round it is uphill.', 'Kommst du, Berta? Berta!', 'We are doing it anticlockwise today. Wild.'];
 export class Folk {
   constructor(ctx, root) { Object.assign(this, { ctx, root, on: new Map(), dogs: DOGS.map(() => null), slow: 0, L: [] }); this.crowd = new StillCrowd(root, { max: 70, shadow: false }); this.key = ''; }
   busy() { const s = this.ctx.season, h = this.ctx.hour, wd = this.ctx.clock.weekday; if (h < 5.5 || h > 23) return 0; return clamp((h < 7 || h > 21 ? 0.25 : wd > 4 ? 1 : h > 15.5 && h < 20 ? 0.8 : 0.5) * (1 - s.rain * 0.8) * (s.temp > 24 ? 0.8 : s.temp < -4 ? 0.6 : 1)); }

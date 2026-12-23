@@ -11,7 +11,6 @@ const steps = (k, s, F, u, v, w, y0, h, n, col, cap, t = 0.5) => { for (let i = 
 /** An S-Bahn or U-Bahn sign on a pole. */
 const post = (g, k, x, z, yaw, t, col, round) => { const [a, b] = k.l(x, z); k.cyl('#4a4f52', 0.05, 0.05, 3.1, a, 0, b, 8); const m = () => sign(t, 0.62, 0.62, { bg: round ? null : col, color: '#ffffff', day: 0.25, night: 1 }); if (round) k.at(a, 3.4, b, yaw).add(new THREE.CylinderGeometry(0.4, 0.4, 0.12, 24).rotateX(PI / 2), '#0b7a3e', 0, 0, 0).at(); else k.at(a, 3.1, b, yaw).box(col, 0.72, 0.72, 0.12, 0, -0.04, 0).at(); for (const w of [0, PI]) { g.add(put(m(), a + Math.sin(yaw + w) * 0.075, 3.4, b + Math.cos(yaw + w) * 0.075, yaw + w)); } };
 
-// ── Mexikoplatz ──
 const DOME = [-12157.2, 8845.2], HALL = [[-12166.8, 8842.7], [-12165.4, 8840.9], [-12162.7, 8835.6], [-12160.5, 8834.3], [-12154.4, 8834.3], [-12150.7, 8836.6], [-12147.4, 8839.9], [-12146.5, 8842.5], [-12146.8, 8848.1], [-12150.7, 8853.2], [-12158, 8855.4], [-12164.2, 8850.6]];
 export const MEXIKO = { n: 'S-Bahnhof Mexikoplatz', x: DOME[0], z: DOME[1], far: 1700, near: 44, make(g) {
   const k = new Skin(...DOME), s = new Skin(...DOME), r = new Skin(...DOME), gl = new Skin(...DOME), C = '#dccfa4', T = '#f0e6c8', ST = '#a79c86', win = { col: C, trim: T, frame: '#f6f0de', ww: 1.3, wh: 2.3, sill: 1.05, rows: 1, head: 0.65, bars: [1, 1], deep: 0.25 };
@@ -47,7 +46,6 @@ export const NIKOLASSEE = { n: 'S-Bahnhof Nikolassee', x: -14714.6, z: 9421.7, f
   g.add(b.mesh(brick()), k.mesh(M.stone()), s.mesh(M.plain()), r.mesh(brick()), gl.mesh(M.glass())); letters(g, k, F, 5.65, -6.02, 4.15, sign('NIKOLASSEE', 3.6, 0.46, { color: '#f3ecdb', day: 0.06, night: 0.8, font: '700 {s}px Georgia, serif' }));
 } };
 
-// ── Krumme Lanke ──
 export const KL = { n: 'U-Bahnhof Krumme Lanke', x: -11570, z: 8231, far: 700, near: 26, make(g) {
   const o = [-11570, 8231], k = new Skin(...o), s = new Skin(...o), gl = new Skin(...o), W = '#ece7da', P = out([[-11564.6, 8238.1], [-11554.3, 8226.5], [-11566, 8216.1], [-11576.3, 8227.6]]), C = [-11573, 8235.9], [cx, cz] = k.l(...C), gap = Math.atan2(8228 - C[1], -11566 - C[0]);
   k.house(gl, P, 0, 7.4, { col: W, trim: null, frame: '#4b4f50', ww: 1.5, wh: 1.2, sill: 5, rows: 1, bay: 2.4, bars: [1, 0], deep: 0.18 }).cap(P, 7.4, '#77756e').band(P, 7.4, 0.35, 0.12, '#d9d3c4').band(P, -0.6, 1, 0.04, '#6b6c69');
@@ -67,4 +65,4 @@ export const ONKEL = { n: 'U-Bahnhof Onkel Toms Hütte', x: -10636, z: 7455, far
   g.add(k.mesh(M.stone()), s.mesh(M.plain()), gl.mesh(M.glass())); letters(g, k, F, 16.2, 0.62, 5, sign('ONKEL TOMS HÜTTE', 8.4, 0.72, { color: RD, day: 0.08, night: 1 })); letters(g, k, F, 16.2, -2.62, 3.62, sign('LADENSTRASSE', 4.4, 0.36, { color: '#2f3331', day: 0.08, night: 0.8 })); const q = new Skin(...o); post(g, q, ...F.to(10.6, -3), F.yaw + PI / 2, 'U', '#1f5aa0', false); g.add(q.mesh(M.plain()));
   g.add(put(plates([{ t: 'Ladenstraße\nMo bis Sa 7 bis 20 Uhr', w: 1.2, h: 0.5, x: 0, y: 1.6, z: 0, bg: '#f4f1e8', col: '#2f3331', font: 600 }]), ...(p => [p[0], 0, p[1]])(k.l(...F.to(11.2, -0.06))), F.yaw));
 } };
-export const STATION_MARKS = [MEXIKO, NIKOLASSEE, KL, ONKEL], STATION_SKIP = [[-12150, 8852, 14, 0], [-14714.5, 9419, 10.5, 0], [-11569, 8231, 11, 0], [-10640, 7455, 12.5, 0], [-10652, 7459, 11, 0]];
+export const STATION_MARKS = [MEXIKO, NIKOLASSEE, KL, ONKEL], STATION_SKIP = [[-12150, 8852, 14, 0], [-14705.6, 9418.7, 1, 0], [-14709.8, 9413.1, 3.2, 0], [-14721.5, 9414.1, 3.4, 0], [-14714.1, 9410.2, 2.2, 0], [-14720.9, 9429.3, 3, 0], [-14717.7, 9406.1, 2.8, 0], [-11569, 8231, 11, 0], [-10634.9, 7452.8, 4.8, 0], [-10639.5, 7442.7, 4.5, 0], [-10621.4, 7465.1, 1, 0], [-10652, 7459, 11, 0]];
