@@ -4,7 +4,7 @@ import { M, sign, put } from '../kit.js';
 import { Skin, grid, house, out, rnd, PI, TAU } from './lib.js';
 import { FH, plan } from './data.js';
 
-const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), CON = '#bdb9ae', DARK = '#4a4f50', ROOF = '#7b7a73', TILE = '#8f4a37';
+const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), CON = '#bdb9ae', DARK = '#4a4f50', ROOF = '#7b7a73', TILE = '#7d5142';
 /** The door of the library, on the path between the Fontane-Haus and St. Martin. */
 export const LIBRARY = [-3601.5, -8772.2], LOOP = [[-2202, -8853.8], [-2208.8, -8863.5], [-2213, -8870], [-2216.1, -8876.4], [-2217.5, -8883.2], [-2217.3, -8890.1], [-2214.6, -8898.8], [-2210.1, -8905.9], [-2202.5, -8914.7], [-2196.4, -8923.3], [-2193.3, -8933], [-2193.3, -8941.8]];
 
@@ -37,7 +37,7 @@ export function fieldstones(k, a, b, y0, y1, free = () => false, seed = 1) {
 function wittenau(g) {
   const O = [-5431.8, -8232.4], k = new Skin(...O), gl = new Skin(...O), R = out([[-5441.1, -8227.9], [-5422.6, -8227.5], [-5422.4, -8236.8], [-5440.9, -8237.2]]), E = 5.3;
   R.forEach((a, i) => { const b = R[(i + 1) % 4], L = len(a, b), long = L > 12, W = long ? [0.17, 0.4, 0.63, 0.86].map(q => q * L) : []; fieldstones(k, a, b, 0, E, (u, y) => W.some(w => Math.abs(u - w) < 0.75 && y > 1.7 && y < 4.5) || (!long && b[1] < a[1] && Math.abs(u - L / 2) < 1.2 && y < 3), i + 3); for (const w of W) k.face(gl, [a[0] + (b[0] - a[0]) * (w - 0.7) / L, a[1] + (b[1] - a[1]) * (w - 0.7) / L], [a[0] + (b[0] - a[0]) * (w + 0.7) / L, a[1] + (b[1] - a[1]) * (w + 0.7) / L], 1.7, 4.5, '#a5523e', [{ u: 0.7, w: 0.95, v: 0.2, h: 2.4, deep: 0.05, fr: '#d8d2c2', bars: [1, 3], side: '#a5523e' }]); });
-  k.roof(R, E, 6.2, { over: 0.4, col: TILE, wall: '#a5523e' });
+  k.roof(R, E, 6.2, { over: 0.4, col: TILE, wall: '#a2988a' });
   // the tower of boards at the west end, louvres, a tall pointed helm with ball and vane
   const [tx, tz] = k.l(-5438.3, -8232.4); k.box('#5b4a3c', 4.3, 7.4, 4.3, tx, 7.6, tz, 0.02); for (let s = 0; s < 4; s++) for (let i = 0; i < 15; i++) { const u = -2.05 + i * 0.293, c = Math.round(Math.cos(s * PI / 2)), q = Math.round(Math.sin(s * PI / 2)); k.box('#4b3c30', s % 2 ? 0.05 : 0.05, 7.3, 0.05, tx + (c * u + q * 2.17), 7.6, tz + (-q * u + c * 2.17)); } for (const [x, z, w, d] of [[0, 2.2, 1.1, 0.1], [0, -2.2, 1.1, 0.1], [2.2, 0, 0.1, 1.1], [-2.2, 0, 0.1, 1.1]]) { k.box('#2e2620', w, 1.7, d, tx + x, 12.4, tz + z); for (let i = 0; i < 6; i++) k.box('#6d5a48', w * 1.1, 0.06, d * 1.4, tx + x, 12.5 + i * 0.28, tz + z); } k.box('#46392f', 4.8, 0.2, 4.8, tx, 15, tz, 0.02).spire('#4e4a46', 3.35, 1.6, tx, 15.2, tz, 4, PI / 4 + 0.02).spire('#4e4a46', 1.95, 7.6, tx, 15.9, tz, 8).ball('#c9a24a', 0.22, tx, 23.6, tz, 10).box('#3a3a38', 0.05, 1.5, 0.05, tx, 23.6, tz).box('#c9a24a', 0.7, 0.3, 0.04, tx + 0.3, 24.6, tz, 0.5);
   // west door between two steps, a low wall round the churchyard to the street, two benches
