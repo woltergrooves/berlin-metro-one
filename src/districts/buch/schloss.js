@@ -1,6 +1,6 @@
 // Berlin Life — buch/schloss: the baroque palace church of Buch (Friedrich Wilhelm Diterichs, 1731 to 1736) with the tower that was missing for about eighty years, and the palace park: the Panke, the long ponds, ten small
 // bridges, benches, the stone for Julie von Voß. Outline of the church and heights of its walls: survey and OpenStreetMap. The tower is made after its type (square storey with cut corners, copper hood, lantern), its measures are ours.
-import { Skin, axes, mansard, ribbon, walk, water, soil, bench, plates, cut, near, out, THREE, M, PI, TAU } from './lib.js';
+import { Skin, clearTrees, axes, mansard, ribbon, walk, water, soil, bench, plates, cut, near, out, THREE, M, PI, TAU } from './lib.js';
 import { sign, put } from '../kit.js';
 
 export const CHURCH = [6390.8, -12772.9], CHURCH_AT = [6400.6, -12749.5], VOSS = [6349.8, -13141], VOSS_AT = [6352.4, -13138.6];
@@ -46,6 +46,10 @@ const SEATS = [[6207.6, -12944.4, -0.2], [6254, -12908.6, 2.2], [6316, -13021, -
 /** Middle line of the water as walls, open at the bridges (nobody walks on the Panke). */
 export const PARK_WALLS = (() => { const W = [], add = L => { for (let i = 0; i + 1 < L.length; i++) { const [a, b] = [L[i], L[i + 1]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5)); let from = null; for (let j = 0; j <= n; j++) { const p = [a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n], open = BRIDGES.some(q => near(p[0], p[1], q, 4.6)); if (!open && !from) from = p; if (from && (open || j === n)) { if (!open) W.push([...from, ...p]); from = null; } } } }; add(PANKE); DITCH.forEach(add); add([[6266.5, -12901.6], [6285, -12934], [6294, -12952], [6312, -12968], [6316, -12990], [6306, -13030], [6299, -13062], [6318, -13098], [6394, -13124], [6439.3, -13128.8]]); add([[6312, -12968], [6338, -12977], [6396, -12992], [6450, -13007], [6480, -13017], [6491.6, -13037.9]]); return W; })();
 const PARK = [6330, -13000];
+const off = (L, x, z) => { let d = 1e9; for (let i = 0; i + 1 < L.length; i++) { const [a, b] = [L[i], L[i + 1]], u = b[0] - a[0], v = b[1] - a[1], q = Math.max(0, Math.min(1, ((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v || 1))); d = Math.min(d, Math.hypot(x - a[0] - u * q, z - a[1] - v * q)); } return d; };
+const wet = (x, z) => { if (off(PANKE, x, z) < 3.3 || DITCH.some(d => off(d, x, z) < 2.3)) return true; let r = false; for (let i = 0, j = POND.length - 1; i < POND.length; j = i++) if ((POND[i][1] > z) !== (POND[j][1] > z) && x < (POND[j][0] - POND[i][0]) * (z - POND[i][1]) / (POND[j][1] - POND[i][1]) + POND[i][0]) r = !r; return r; };
+/** No trees of the city in the Panke, the ditches and the ponds. */
+export const dryTrees = (S, x, z) => (near(x, z, [6350, -13020], 520) ? clearTrees(S, 6350, -13020, 215, wet) : 0);
 function park(g) {
   const [ox, oz] = PARK, w = new Skin(ox, oz), k = new Skin(ox, oz), s = new Skin(ox, oz), e = new Skin(ox, oz), deep = '#33463d', bank = '#4d4a33'; ribbon(e, PANKE, 7.4, 0.07, bank, 4); ribbon(w, PANKE, 5, 0.1, deep, 4); for (const d of DITCH) { ribbon(e, d, 5, 0.07, bank, 4); ribbon(w, d, 3.2, 0.1, deep, 4); }
   const cells = (P, y, col, kit) => { const xs = P.map(q => q[0]), zs = P.map(q => q[1]), C = 8; for (let x = Math.floor(Math.min(...xs) / C) * C; x < Math.max(...xs); x += C) for (let z = Math.floor(Math.min(...zs) / C) * C; z < Math.max(...zs); z += C) { const Q = cut(P, x, z, x + C, z + C); if (Q.length > 2) try { kit.cap(Q, y, col); } catch { /* a sliver */ } } }; cells(POND, 0.1, deep, w); { const n = POND.length; for (let i = 0; i < n; i++) { const a = POND[i], b = POND[(i + 1) % n]; ribbon(e, [a, b], 1.6, 0.085, bank, 4); } }

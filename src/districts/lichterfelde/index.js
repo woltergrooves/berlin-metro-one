@@ -6,8 +6,8 @@ import { CASTLE_MARKS, CASTLE_SKIP } from './castles.js';
 import { CHURCH_MARKS, CHURCH_SKIP } from './churches.js';
 import { STATION_MARKS, STATION_SKIP } from './station.js';
 import { HILL_MARKS } from './hill.js';
-import { CANAL_MARKS } from './canal.js';
+import { CANAL_MARKS, CANAL_SKIP } from './canal.js';
 import { create, ITEMS } from './live.js';
 import { scenes, queued, regulars, lines, kiez, sight } from './stories.js';
 
-export default { id: 'lichterfelde', name: 'Lankwitz and Lichterfelde', x: -5800, z: 10100, r: 2850, skip: [...CASTLE_SKIP, ...CHURCH_SKIP, ...STATION_SKIP], marks: [...CASTLE_MARKS, ...CHURCH_MARKS, ...STATION_MARKS, ...HILL_MARKS, ...CANAL_MARKS], create, scenes, queued, regulars, kiez, sight, lines, items: ITEMS };
+export default { id: 'lichterfelde', name: 'Lankwitz and Lichterfelde', x: -5800, z: 10100, r: 2850, skip: [...CASTLE_SKIP, ...CHURCH_SKIP, ...STATION_SKIP, ...CANAL_SKIP], marks: [...CASTLE_MARKS, ...CHURCH_MARKS, ...STATION_MARKS, ...HILL_MARKS, ...CANAL_MARKS], create, scenes, queued, regulars, kiez, sight, lines, items: ITEMS };

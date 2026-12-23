@@ -51,7 +51,7 @@ export class Gardens {
 const K0 = (k, green, i) => (k === 'reed' ? (green > 0.4 ? '#ffffff' : '#ffe0a8') : k === 'willow' ? (green > 0.6 ? '#ffffff' : '#ffd98a') : ['#ffffff', '#f2ecdf', '#e6e6e6'][i % 3]);
 
 // ── The bridges from below ── the way over is an arch, height by the place on it
-const RUN = 3.8, topOf = (b, u) => { const e = b[5] + RUN; return Math.abs(u) >= e ? 0 : (b[8] ? 1.36 : 1.95) * Math.cos(PI / 2 * u / e); };
+export const RUN = 3.8, topOf = (b, u) => { const e = b[5] + RUN; return Math.abs(u) >= e ? 0 : (b[8] ? 1.36 : 1.95) * Math.cos(PI / 2 * u / e); };
 /** Metres along the way and along the canal, seen from the middle of the bridge. */
 export const onBridge = (b, x, z) => [(x - b[0]) * b[2] + (z - b[1]) * b[3], -(x - b[0]) * b[3] + (z - b[1]) * b[2]];
 export function bridges() {

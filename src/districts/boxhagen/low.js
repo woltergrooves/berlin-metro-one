@@ -1,6 +1,7 @@
 // Berlin Life — Boxhagener Kiez: a light builder for whole rows of houses. Kit boxes have six sides; here only what you can see is made, so that
 // a corner house with sixty real windows, ledges, balconies and a steep roof costs ±3,000 triangles. Fronts look to local +z (u to the right, v up, q out).
 import { THREE } from '../kit.js';
+import { season } from '../../state/Season.js';
 
 const PI = Math.PI, memo = new Map(), rgb = c => { let r = memo.get(c); if (!r) { const q = new THREE.Color(c); memo.set(c, r = [q.r, q.g, q.b]); } return r; };
 export const rnd = (a, b = 0, c = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return s - Math.floor(s); };
@@ -40,12 +41,14 @@ export function win(k, g, s, u, v, w, h, top = 1, deep = 0.2) {
   if (top) k.rect(t, a - 0.16, v, a, v + h, 0.035).rect(t, b, v, b + 0.16, v + h, 0.035).rect(t, a - 0.16, v + h, b + 0.16, v + h + 0.16, 0.035);
   if (top === 1) k.bx(t, a - 0.24, v + h + 0.16, b + 0.24, v + h + 0.32, 0.22, 0, 'lr'); else if (top === 2) k.plate(t, [[a - 0.3, v + h + 0.16], [b + 0.3, v + h + 0.16], [u, v + h + 0.72]], 0.2); else if (top === 3) k.plate(t, [[a - 0.24, v + h + 0.16], [b + 0.24, v + h + 0.16], [b + 0.05, v + h + 0.4], [u, v + h + 0.52], [a - 0.05, v + h + 0.4]], 0.18); else if (top === 4) k.bx(t, u - 0.14, v + h - 0.02, u + 0.14, v + h + 0.34, 0.12, 0, 'u');
 }
+/** What the month makes of a flower box: 2 in bloom (May to October), 1 green (April, and heather or fir twigs on every third balcony in winter), 0 bare earth. */
+export const bloom = (n = 0) => { const m = season.month; return m > 4 && m < 11 ? 2 : m === 4 || n % 3 === 0 ? 1 : 0; };
 /** kind 'iron': bars; 'stone': a solid front with a panel. seed decides about the flowers. */
 export function balcony(k, s, u, v, w, d, kind, seed) {
   const a = u - w / 2, b = u + w / 2; k.bx(s.trim, a - 0.05, v - 0.2, b + 0.05, v, d); for (const x of [a + 0.25, b - 0.25]) k.plate(s.trim, [[x - 0.09, v - 0.62], [x + 0.09, v - 0.62], [x + 0.09, v - 0.2], [x - 0.09, v - 0.2]], d * 0.45);
   if (kind === 'stone') { k.bx(s.wall, a, v, b, v + 0.92, d, d - 0.14, 'u').bx(s.trim, a - 0.05, v + 0.92, b + 0.05, v + 1.02, d + 0.05, d - 0.2).rect(s.trim, a + 0.25, v + 0.2, b - 0.25, v + 0.72, d + 0.02); for (const [x, o] of [[a, 'r'], [b - 0.12, 'l']]) k.bx(s.wall, x, v, x + 0.12, v + 0.92, d - 0.1, 0, 'u' + o); }
   else { k.bx(IRON, a, v + 0.98, b, v + 1.04, d, d - 0.05).bx(IRON, a, v + 0.1, b, v + 0.14, d, d - 0.04); const n = Math.round(w / 0.27); for (let i = 0; i <= n; i++) k.rect(IRON, a + (w - 0.03) * i / n, v + 0.1, a + (w - 0.03) * i / n + 0.03, v + 1, d - 0.02); for (const x of [a, b - 0.04]) { k.bx(IRON, x, v + 0.98, x + 0.04, v + 1.04, d, 0); for (let i = 1; i < 4; i++) k.bx(IRON, x, v + 0.1, x + 0.03, v + 1, d * i / 4 + 0.03, d * i / 4, 'tu'); } }
-  if (rnd(seed, 3) > 0.45) { const c = LEAF[seed % 3], f = BLOOM[seed % 5]; k.bx('#8a5a3e', a + 0.2, v + 0.78, b - 0.2, v + 0.96, d + 0.22, d + 0.02).bx(c, a + 0.18, v + 0.94, b - 0.18, v + 1.16, d + 0.27, d - 0.02, 'u'); for (let i = 0; i < 6; i++) { const x = a + 0.3 + i * (w - 0.6) / 5, y = v + 0.98 + (i % 2) * 0.1; k.rect(f, x - 0.08, y, x + 0.08, y + 0.13, d + 0.285); } }
+  if (rnd(seed, 3) > 0.45) { const n = bloom(seed), c = n > 1 || season.month === 4 ? LEAF[seed % 3] : '#46563f', f = BLOOM[seed % 5]; k.bx('#8a5a3e', a + 0.2, v + 0.78, b - 0.2, v + 0.96, d + 0.22, d + 0.02); if (n) k.bx(c, a + 0.18, v + 0.94, b - 0.18, v + (n > 1 ? 1.16 : 1.06), d + 0.27, d - 0.02, 'u'); else k.bx('#3d3027', a + 0.22, v + 0.9, b - 0.22, v + 0.94, d + 0.2, d + 0.04, 'u'); if (n > 1) for (let i = 0; i < 6; i++) { const x = a + 0.3 + i * (w - 0.6) / 5, y = v + 0.98 + (i % 2) * 0.1; k.rect(f, x - 0.08, y, x + 0.08, y + 0.13, d + 0.285); } }
 }
 /** The front door of a house: portal, two leaves, light above it. */
 export function portal(k, g, s, u, h, wood = '#5c3d26', nr = '') {
