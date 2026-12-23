@@ -59,7 +59,8 @@ export function party() {
 }
 /** Restaurant ship, an old sailing barge: bow towards +x, the bank lies at +z. */
 export const SHIP = { x: -143.5, z: 2613.2, yaw: -0.235 };
-export const shipParts = { ship: null };
+/** What the trip moves out of the way. out: Mila sits in the boat, so she cannot stand on the lawn. */
+export const shipParts = { ship: null, out: false };
 export const LOON = { n: 'Schiffsrestaurant van Loon', x: SHIP.x, z: SHIP.z, yaw: SHIP.yaw, far: 800, near: 26, make(g0) {
   const g = new THREE.Group(); g0.add(g); shipParts.ship = g; const K = new Kits(), p = K.p, H = [[-15, 0], [-15.4, 1.2], [-14.6, 2.1], [-12, 2.65], [10, 2.65], [13.2, 2.2], [15.4, 1.1], [16.2, 0]], hull = (y0, y1, a, b, c) => { const n = H.length, up = [...H, ...[...H].reverse().slice(1, -1).map(q => [q[0], -q[1]])], L = up.length; for (let i = 0; i < L; i++) { const u = up[i], v = up[(i + 1) % L]; p.quad(c, [v[0] * a, y0, v[1] * a], [u[0] * a, y0, u[1] * a], [u[0] * b, y1, u[1] * b], [v[0] * b, y1, v[1] * b]); } return [up, n]; };
   hull(-0.3, 0.25, 0.93, 0.96, '#7a2f26'); hull(0.25, 1.15, 0.96, 1, '#20262b'); hull(1.15, 1.35, 1.0, 1.015, '#e9e3d2'); const [deck] = hull(1.35, 1.55, 1.015, 1.0, '#20262b'); p.flat('#a88a5e', deck.map(q => [q[0], q[1]]).reverse(), 1.42);

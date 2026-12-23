@@ -1,10 +1,17 @@
 // Berlin Life — graefekiez/stories: street scenes that only fit here, three people with a name and a story over several days (all invented), what people say in passing,
 // and one line for every quarter and sight. Same format as src/data/encountersBerlin.js and regulars.js.
 import { season } from '../../state/Season.js';
+import { Build, M, THREE } from '../kit.js';
+import { shipParts } from './canal.js';
 
 const pick = (a, n) => a[Math.abs(n | 0) % a.length], round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, any = (...f) => (s, E) => f.some(q => q(s, E));
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; m.bond++; };
-const LAWN = round(60, 2720, 190), GRAEFE = any(round(610, 2870, 170), round(545, 3000, 170)), PLAN = any(round(480, 2715, 130), round(640, 2650, 100)), DIEFF = round(440, 2965, 170), ORANI = any(round(470, 1910, 150), round(640, 1990, 130)), RIO = round(953, 2146, 150), MORITZ = round(150, 1815, 130), BECKEN = round(646, 1527, 150);
+const LAWN = round(60, 2720, 190), GRAEFE = any(round(610, 2870, 170), round(545, 3000, 170)), PLAN = any(round(300, 2735, 100), round(720, 2650, 60)), DIEFF = round(440, 2965, 170), ORANI = any(round(470, 1910, 150), round(640, 1990, 130)), RIO = round(953, 2146, 150), MORITZ = round(150, 1815, 130);
+
+/** Why people stand under an awning: 1 rain, 2 snow, 3 a hot sun, 0 there is no reason. */
+const shelter = () => (season.rain > 0.1 ? 1 : season.snowing > 0.1 ? 2 : season.hot && season.grey < 0.5 ? 3 : 0);
+/** The awning of a café that is closed, on four thin posts. Made once, hung up again and again. */
+let cloth = null; const awning = o => { if (!cloth) { const k = new Build(), C = ['#a8432f', '#ece3cf']; for (let i = 0; i < 9; i++) k.box(C[i % 2], 0.4, 0.04, 2.3, -1.6 + i * 0.4, 2.45, 0).box(C[i % 2], 0.4, 0.22, 0.03, -1.6 + i * 0.4, 2.25, 1.15); for (const x of [-1.74, 1.74]) for (const z of [-1.08, 1.08]) k.box('#3a4042', 0.05, 2.46, 0.05, x, 0, z); cloth = k.mesh(M.plain()); } const m = new THREE.Mesh(cloth.geometry, cloth.material); m.castShadow = true; o.g.add(m); };
 
 export const scenes = [
   { id: 'grk-schwan', w: 2.4, hours: [10, 21], again: 5, when: LAWN, at: ['green', 'water', 'walk'], cast: [{ k: 'f_stripe', seed: 7601, at: [-0.7, 0], face: 0.5, name: 'Lotte' }, { k: 'm_shirt', seed: 7602, at: [0.6, 0.1], face: -0.4, name: 'Till' }], props: [['bags', 1.3, 0.2]], call: ['Do you know anything about swans?', 'That is our blanket!'], label: 'What is he doing there?',
@@ -55,10 +62,10 @@ export const scenes = [
       const a = await c.ask('Dressing gown, slippers, one leg in plaster up to the knee. “Climbed over a fence to save a football. The football was made of concrete. It was art. Now everybody writes ‘get well soon’ on it, on the plaster I mean. Can you do better?”', ['Draw something', 'Write a sentence', 'Sign as a footballer']); c.time(5);
       await c.ask(['You draw a small fence. Beside it a ball. He looks at it for a long time. “That is the best description of the accident so far. I will show it to the insurance.”', 'You think, and then you write: “Other side of the fence: also Kreuzberg.” He reads it upside down and grins. “The night nurse will like that. She collects them.”', 'You sign with a name that nobody can read. “Ha!” he says. “That is going on the internet tonight. My little brother is going to faint.”'][a]); c.rep(2, 'You are on the plaster');
     } },
-  { id: 'grk-markise', w: 3, hours: [8, 23], again: 3, when: (s, E) => any(GRAEFE, ORANI, RIO, DIEFF)(s, E) && season.rain > 0.25, at: ['wall', 'walk'], cast: [{ k: 'f_long', seed: 7671, at: [-0.5, 0], name: 'Miriam' }, { k: 'm_suit', seed: 7672, at: [0.5, 0], face: -0.3, name: 'Dr Pohl' }], call: ['There is still room under here!', 'Come in, it is only getting worse'], label: 'Is there room for one more?',
+  { id: 'grk-markise', w: 3, hours: [9, 20], again: 3, enter: awning, when: (s, E) => shelter() > 0 && any(GRAEFE, ORANI, RIO, DIEFF)(s, E), at: ['wall', 'walk'], cast: [{ k: 'f_long', seed: 7671, at: [-0.5, 0], name: 'Miriam' }, { k: 'm_suit', seed: 7672, at: [0.5, 0], face: -0.3, name: 'Dr Pohl' }], call: ['There is still room under here!', 'Come in, it is only getting worse'], label: 'Is there room for one more?',
     async talk(c) {
-      await c.ask('Three people under one awning, a square metre each. For a minute you all look at the rain as if it were your job. “Twenty minutes,” says Dr Pohl. “I have looked.”', ['And if it is not true?'], 1); const a = await c.ask('“Then we will have got to know each other,” says Miriam. “I will start. I am late for my own birthday.”', ['Happy birthday!', 'Then run!', 'We could sing']); c.time(12);
-      await c.ask(a === 0 ? 'Dr Pohl takes a wrapped sandwich out of his case, sticks a match in it and lights it. It goes out at once, because of the wind, but she has already blown.' : a === 1 ? '“They can wait. The best people always came late, and wet.” Then all the same she holds her bag over her head and goes. At the corner she turns round and waves with a shoe.' : 'It becomes a very low, very serious birthday song in three voices. A window opens above you. Somebody up there sings the last line with you and shuts it again.'); c.rep(2, 'Under one awning');
+      const why = shelter(); await c.ask(`Three people under one awning, a square metre each. For a minute you all look at ${why === 3 ? 'the sunny side of the street as if it were the sea. “Twenty minutes, then a cloud comes,”' : why === 2 ? 'the snow as if somebody had to count it. “Twenty minutes,”' : 'the rain as if it were your job. “Twenty minutes,”'} says Dr Pohl. “I have looked.”`, ['And if it is not true?'], 1); const a = await c.ask('“Then we will have got to know each other,” says Miriam. “I will start. I am late for my own birthday.”', ['Happy birthday!', 'Then run!', 'We could sing']); c.time(12);
+      await c.ask(a === 0 ? 'Dr Pohl takes a wrapped sandwich out of his case, sticks a match in it and lights it. It goes out at once, because of the wind, but she has already blown.' : a === 1 ? `“They can wait. The best people always came late, and ${why === 3 ? 'with a red head' : 'wet'}.” Then all the same she holds her bag over her head and goes. At the corner she turns round and waves with a shoe.` : 'It becomes a very low, very serious birthday song in three voices. A window opens above you. Somebody up there sings the last line with you and shuts it again.'); c.rep(2, 'Under one awning');
     } },
 ];
 
@@ -68,7 +75,7 @@ export const queued = {
 };
 
 export const regulars = [
-  { id: 'grk-mila', name: 'Mila', k: 'f_stripe', seed: 7311, stranger: 'The woman with the dinghy', call: 'Can you swim? Just asking.',
+  { id: 'grk-mila', name: 'Mila', k: 'f_stripe', seed: 7311, when: () => !shipParts.out, stranger: 'The woman with the dinghy', call: 'Can you swim? Just asking.',
     day: [[8, 10.5, 40, 2706, { props: [['thermos', 0.5, 0.15]] }], [13, 19.5, 42, 2707, { props: [['bags', 0.7, 0.1]] }]],
     hello: (m, d) => (m.k.part > 4 ? 'He asked about you!' : d > 4 ? 'We thought you had drowned.' : 'Ah, the right paddle.'),
     async talk(c, m) {
@@ -124,5 +131,5 @@ export const lines = [
 export const kiez = { Graefekiez: 'Six streets, one canal and more prams than parking spaces.', Planufer: 'The sunny side is the other one. The beautiful one is this one.', 'Paul-Lincke-Ufer': 'Steel balls on gravel, from eleven until somebody calls down.', Oranienplatz: 'A square that used to be a canal, with two stores that used to be department stores.', 'Rio-Reiser-Platz': 'Until August 2022 it was called Heinrichplatz. Ask the bus drivers.', Moritzplatz: 'One roundabout, one underground station and a great many tomatoes.' };
 export const sight = {
   Planufer: 'Built for people who wanted to look at barges and not at the people on them.', Graefestraße: 'If you cannot decide here, sit down. Somebody will bring you a card.', Dieffenbachstraße: 'Named after a surgeon. The hospital is at the end of the street.', 'Rio-Reiser-Platz': 'Every corner is cut off, so that the square has eight sides and nobody stands in a corner.',
-  'St.-Michael-Kirche': 'Roof missing, angel present.', Engelbecken: 'Harbour, rose garden, border strip, pool. In that order.', 'Synagoge Fraenkelufer': 'The side wing of a large synagogue from 1916. Services are held here.', 'Am Urban · altes Krankenhaus': 'Yellow brick from 1890, built so that every bed got fresh air.', 'Schiffsrestaurant van Loon': 'It does not go anywhere, but it does that beautifully.', 'Sommerbad Kreuzberg': 'Everybody calls it the Prinzenbad. In July the whole district is in here.', 'Prinzessinnengärten': 'A garden in crates, so that it could move at any time. It has stayed.',
+  'St.-Michael-Kirche': 'Roof missing, angel present.', Engelbecken: 'Harbour, rose garden, border strip, pool. In that order.', 'Synagoge Fraenkelufer': 'The side wing of a large synagogue from 1916. Services are held here.', 'Am Urban · altes Krankenhaus': 'Yellow brick from 1890, built so that every bed got fresh air.', 'Schiffsrestaurant van Loon': 'It does not go anywhere, but it does that beautifully.', 'Sommerbad Kreuzberg': 'Everybody calls it the Prinzenbad. In July the whole district is in here.', 'Prinzessinnengärten': 'A garden in crates, so that it could move at any time. Part of it did, to a cemetery in Neukölln.',
 };
