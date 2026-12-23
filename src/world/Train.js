@@ -222,7 +222,7 @@ export class TrainSystem {
   }
 
   setVisibleNear(anchorZ, forceVisible = false) {
-    this.group.visible = forceVisible || Math.abs(this.group.position.z - anchorZ) < CONFIG.train.stationSpacing * 2.4;
+    this.group.visible = forceVisible || !this.timeline.hold && Math.abs(this.group.position.z - anchorZ) < CONFIG.train.stationSpacing * 2.4;
   }
 
   update(delta, { allowRecycle = true } = {}) {

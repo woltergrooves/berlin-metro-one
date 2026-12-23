@@ -1,4 +1,5 @@
-// Berlin Life — CarRadio (22 Dec 2026, new on 23 Dec): the radio in every car and taxi you drive, and in your headphones on the bike or scooter.
+// Berlin Life — CarRadio (22 Dec 2026, new on 23 Dec): the radio in every car and taxi you drive, on the bike or scooter, and on your phone (app Radio):
+// then it plays in your headphones everywhere, also in the metro, until you press ⏻.
 // Live stations of Berlin: the public streams of the broadcasters themselves, straight from them to your device; nothing is stored or passed on.
 // Delay FM is our own (satire, tools/radio): one loop that follows the real clock, so everybody who tunes in at the same moment hears the same.
 // "My music" plays files from your own device; they stay on it (IndexedDB) and are never sent anywhere.
@@ -33,7 +34,7 @@ const GROUPS = [
 ];
 const LIST = GROUPS.flatMap(([, s], g) => s.map(q => ({ name: q[0], info: q[1], url: q[2], label: q[3] || q[0].replace(' ', '|'), group: g, own: q[2][0] === '/' })));
 const MINE = LIST.length, MY = GROUPS.length, STORE = 'berlin-radio', KEY = 'berlin-radio-station';
-let on = -1, was = 0, driving = false, mine = [], track = 0, db = null, air = null, state = '', url = '', ui = null, wheel = null, tab = 0, away = 0, hiss = null;
+let on = -1, was = 0, driving = false, phones = false, mine = [], track = 0, db = null, air = null, state = '', url = '', ui = null, wheel = null, tab = 0, away = 0, hiss = null;
 
 // ── Your own files ──
 const store = () => (db ||= new Promise((ok, no) => { const r = indexedDB.open(STORE, 1); r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'name' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
@@ -56,7 +57,7 @@ function stop() { hush(); if (!air) return; air.pause(); air.removeAttribute('sr
 function start() {
   const a = player(), S = LIST[on]; if (url) { URL.revokeObjectURL(url); url = ''; } if (on === MINE) { if (!mine.length) return; url = URL.createObjectURL(mine[track % mine.length].blob); }
   state = on === MINE ? '' : 'Tuning'; a.loop = !!S?.own; a.src = S ? S.url : url; a.volume = 0.7; if (S) crackle();
-  const mineNow = a.getAttribute('src'); a.play()?.catch?.(e => { if (e?.name === 'NotAllowedError') addEventListener('pointerdown', () => { if (driving && on >= 0 && a.getAttribute('src') === mineNow) a.play()?.catch?.(() => {}); }, { once: true, capture: true }); });
+  const mineNow = a.getAttribute('src'); a.play()?.catch?.(e => { if (e?.name === 'NotAllowedError') addEventListener('pointerdown', () => { if (live() && on >= 0 && a.getAttribute('src') === mineNow) a.play()?.catch?.(() => {}); }, { once: true, capture: true }); });
 }
 /** The hiss between two stations, until the new one is there. */
 function crackle() {
@@ -70,14 +71,18 @@ const saved = () => { let k = null; try { k = localStorage.getItem(KEY); } catch
 const nameOf = i => (i < 0 ? 'Radio off' : i === MINE ? title(track) : `${LIST[i].name}`);
 function tune(i) {
   if (typeof i === 'string') i = LIST.findIndex(s => s.name.toLowerCase() === i.toLowerCase()); stop(); on = i >= count() ? 0 : i < -1 ? count() - 1 : i; if (on >= 0) was = on; state = '';
-  try { localStorage.setItem(KEY, keyOf(on)); } catch { /* private mode */ } if (on >= 0 && driving) start(); draw();
+  try { localStorage.setItem(KEY, keyOf(on)); } catch { /* private mode */ } if (on >= 0 && live()) start(); draw();
 }
+const live = () => driving || phones;
+/** The headphones of your phone: on = this station (or the last one), off = silence, also in the car. */
+function listen(i) { phones = true; tune(i ?? (on >= 0 ? on : was || Math.max(0, saved()))); }
+function off() { phones = false; if (driving) tune(-1); else { stop(); if (on >= 0) was = on; on = -1; state = ''; draw(); } }
 const step = d => tune(on < 0 ? was : (on + d + count()) % count());
 
 // ── The bar and the wheel ──
 const CSS = `#carRadio{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 168px);z-index:31;display:none;gap:5px}
 #carRadio button,#radioWheel button{border:0;border-radius:4px;min-height:44px;font:700 14px/1.2 var(--hudfont,"Helvetica Neue",Arial,sans-serif);cursor:pointer;touch-action:manipulation}
-#carRadio button{min-width:44px;padding:0 12px;background:#16191dee;color:#fff;box-shadow:0 2px 10px #0007}#carRadio .n{color:#f0d722;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#carRadio .s{font-size:20px;padding:0}
+#carRadio button{min-width:44px;padding:0 12px;background:#16191dee;color:#fff;box-shadow:0 2px 10px #0007}#carRadio .n{color:#f0d722;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#carRadio .s{font-size:20px;padding:0}#carRadio .o{color:#8b919a}#carRadio .o.on{color:#ff6b61}#carRadio.walk{bottom:calc(env(safe-area-inset-bottom,0px) + 170px)}#carRadio.walk .n{max-width:132px}#carRadio.walk .s:not(.o){display:none}html.bl-map #carRadio{display:none!important}
 #radioWheel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;display:none;flex-direction:column;align-items:center;gap:10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--w:min(92vw,60vh,400px)}
 #radioWheel svg{width:var(--w);height:var(--w);touch-action:none;cursor:pointer;filter:drop-shadow(0 6px 22px #000a);display:block}#radioWheel path{fill:#16191de6;stroke:#ffffff2b;stroke-width:1.5}#radioWheel g.on path{fill:#f0d722}#radioWheel g.hot path{fill:#3a4048}#radioWheel g.on.hot path{fill:#ffe94a}
 #radioWheel text{fill:#fff;font:700 15.5px var(--hudfont,"Helvetica Neue",Arial,sans-serif);text-anchor:middle;pointer-events:none}#radioWheel g.on text{fill:#16191d}#radioWheel circle{fill:#0d0f12f2;stroke:#ffffff2b;stroke-width:1.5}#radioWheel .c1{font-size:17px}#radioWheel .c2{font-size:13px;font-weight:500;fill:#c9ced4}
@@ -92,15 +97,15 @@ function slices() {
 }
 function build() {
   const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
-  ui = document.createElement('div'); ui.id = 'carRadio'; ui.innerHTML = '<button class="s" aria-label="Station before">‹</button><button class="n" aria-label="Choose a station"></button><button class="s" aria-label="Next station">›</button><input type="file" accept="audio/*,.mp3,.m4a,.wav,.flac" multiple hidden>';
-  const [a, n, b] = ui.querySelectorAll('button'), inp = ui.querySelector('input'); a.onclick = () => step(-1); b.onclick = () => step(1); n.onclick = () => open(!isOpen()); inp.onchange = () => { add([...inp.files]); inp.value = ''; };
+  ui = document.createElement('div'); ui.id = 'carRadio'; ui.innerHTML = '<button class="s" aria-label="Station before">‹</button><button class="n" aria-label="Choose a station"></button><button class="s" aria-label="Next station">›</button><button class="s o" aria-label="Radio off">⏻</button><input type="file" accept="audio/*,.mp3,.m4a,.wav,.flac" multiple hidden>';
+  const [a, n, b, o] = ui.querySelectorAll('button'), inp = ui.querySelector('input'); a.onclick = () => step(-1); b.onclick = () => step(1); o.onclick = () => (on < 0 ? listen() : off()); n.onclick = () => open(!isOpen()); inp.onchange = () => { add([...inp.files]); inp.value = ''; };
   wheel = document.createElement('div'); wheel.id = 'radioWheel'; wheel.innerHTML = `<svg viewBox="-200 -200 400 400" role="listbox" aria-label="Radio stations"></svg><div class="tabs">${[...GROUPS.map(g => g[0]), 'Mine'].map(t => `<button>${t}</button>`).join('')}<button class="x" aria-label="Close">✕</button></div>`;
   wheel.querySelector('.x').onclick = () => open(false); wheel.querySelectorAll('.tabs button:not(.x)').forEach((t, i) => { t.onclick = () => { tab = i; later(0); paint(-1); }; });
   const svg = wheel.querySelector('svg'); let held = false, hot = -1;
   const at = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 400 - 200, y = (e.clientY - r.top) / r.height * 400 - 200, d = Math.hypot(x, y), N = slices().length; return d < 70 ? -2 : d > 235 ? -1 : Math.floor(((Math.atan2(x, -y) / (2 * Math.PI) + 1 + 0.5 / N) % 1) * N); };
   svg.addEventListener('pointerdown', e => { e.preventDefault(); held = true; try { svg.setPointerCapture(e.pointerId); } catch { /* a pointer that is already gone */ } later(0); paint(hot = at(e)); });
   svg.addEventListener('pointermove', e => { const h = at(e); if (h !== hot && (held || e.pointerType === 'mouse')) paint(hot = h); });
-  svg.addEventListener('pointerup', e => { if (!held) return; held = false; const h = at(e); hot = -1; if (h === -2) { tune(on < 0 ? was : -1); later(1400); } else if (h >= 0) { slices()[h]?.go(); later(1400); } paint(-1); });
+  svg.addEventListener('pointerup', e => { if (!held) return; held = false; const h = at(e); hot = -1; if (h === -2) { on < 0 ? (driving ? tune(was) : listen()) : off(); later(1400); } else if (h >= 0) { slices()[h]?.go(); later(1400); } paint(-1); });
   svg.addEventListener('pointercancel', () => { held = false; paint(hot = -1); });
   for (const d of [ui, wheel]) for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) d.addEventListener(ev, e => e.stopPropagation(), { passive: ev !== 'pointerdown' });
   document.addEventListener('pointerdown', e => { if (isOpen() && e.clientX > innerWidth / 2 && !wheel.contains(e.target) && !ui.contains(e.target) && !e.target.closest?.('button')) open(false); }, { passive: true });
@@ -108,7 +113,7 @@ function build() {
 }
 const isOpen = () => wheel?.style.display === 'flex';
 function later(ms) { clearTimeout(away); if (ms) away = setTimeout(() => open(false), ms); }
-function open(yes = true) { if (!ui) draw(); later(0); if (yes && !driving) return; if (yes) { tab = on === MINE ? MY : LIST[on < 0 ? was : on]?.group ?? 0; if (document.pointerLockElement) document.exitPointerLock?.(); } wheel.style.display = yes ? 'flex' : 'none'; ui.style.visibility = yes ? 'hidden' : ''; if (yes) paint(-1); }
+function open(yes = true) { if (!ui) draw(); later(0); if (yes && !live()) return; if (yes) { tab = on === MINE ? MY : LIST[on < 0 ? was : on]?.group ?? 0; if (document.pointerLockElement) document.exitPointerLock?.(); } wheel.style.display = yes ? 'flex' : 'none'; ui.style.visibility = yes ? 'hidden' : ''; if (yes) paint(-1); }
 function paint(hot) {
   if (!isOpen()) return; const S = slices(), N = S.length, R = 197, r = 72, p = (a, d) => `${(Math.sin(a) * d).toFixed(1)} ${(-Math.cos(a) * d).toFixed(1)}`, h = S[hot];
   const say = h ? [h.name, h.info] : hot === -2 ? [on < 0 ? 'Turn on' : 'Turn off', ''] : on < 0 ? ['Radio off', 'tap to turn on'] : [nameOf(on), state || (on === MINE ? 'My music' : LIST[on].info)];
@@ -119,10 +124,17 @@ function paint(hot) {
   }).join('') + `<circle r="66"/><text class="c1" y="0" ${say[0].length > 12 ? 'textLength="116" lengthAdjust="spacingAndGlyphs"' : ''}>${esc(cut(say[0], 18))}</text><text class="c2" y="20">${esc(cut(say[1], 18))}</text>`;
   wheel.querySelectorAll('.tabs button').forEach((t, i) => t.classList.toggle('on', i === tab));
 }
-function draw() { if (!ui) build(); ui.style.display = driving ? 'flex' : 'none'; if (!driving && isOpen()) open(false); ui.querySelector('.n').textContent = `📻 ${state && on >= 0 ? `${state} · ` : ''}${nameOf(on)}`; paint(-1); }
+function draw() { if (!ui) build(); ui.style.display = live() ? 'flex' : 'none'; ui.classList.toggle('walk', !driving); ui.querySelector('.o').classList.toggle('on', on >= 0); if (!live() && isOpen()) open(false); for (const f of watch) f(); ui.querySelector('.n').textContent = `📻 ${state && on >= 0 ? `${state} · ` : ''}${nameOf(on)}`; paint(-1); }
 
-addEventListener('keydown', e => { if (!driving || e.repeat || e.metaKey || e.ctrlKey || /^(input|textarea)$/i.test(e.target?.tagName)) return; if (e.code === 'KeyR') open(!isOpen()); else if (e.key === 'Escape' && isOpen()) open(false); });
-Tick.every('car-radio', 300, () => { const W = globalThis.BerlinWalk3D, p = globalThis.__berlinMetroGame?.player, now = !!p?.__walk3d && !!W?.drive?.()?.kind; if (now === driving) return; driving = now; if (now) tune(saved()); else { stop(); draw(); } });
-document.addEventListener('visibilitychange', () => { if (!driving || on < 0) return; if (document.hidden) { hush(); if (on === MINE) air?.pause(); else stop(); } else if (on === MINE) air?.play()?.catch?.(() => {}); else tune(on); });
+addEventListener('keydown', e => { if (!live() || e.repeat || e.metaKey || e.ctrlKey || /^(input|textarea)$/i.test(e.target?.tagName)) return; if (e.code === 'KeyR') open(!isOpen()); else if (e.key === 'Escape' && isOpen()) open(false); });
+Tick.every('car-radio', 300, () => { const W = globalThis.BerlinWalk3D, p = globalThis.__berlinMetroGame?.player, now = !!p?.__walk3d && !!W?.drive?.()?.kind; if (now === driving) return; driving = now; if (phones) { draw(); return; } if (now) tune(saved()); else { stop(); draw(); } });
+document.addEventListener('visibilitychange', () => { if (!live() || on < 0) return; if (document.hidden) { hush(); if (on === MINE) air?.pause(); else stop(); } else if (on === MINE) air?.play()?.catch?.(() => {}); else tune(on); });
+const watch = new Set();
+/** The app on the phone: every station in a list, and one big button for on and off. */
+function page(el) {
+  const show = () => { if (!el.isConnected) return watch.delete(show); el.querySelector('.now b').textContent = on < 0 ? 'Radio off' : nameOf(on); el.querySelector('.now small').textContent = on < 0 ? 'Choose a station' : state || (on === MINE ? 'My music' : LIST[on].info); const p = el.querySelector('.pw'); p.textContent = on < 0 ? '▶ Turn on' : '⏻ Turn off'; p.classList.toggle('on', on >= 0); el.querySelectorAll('[data-i]').forEach(b => b.classList.toggle('on', +b.dataset.i === on)); };
+  el.innerHTML = `<style>.rad .now{position:sticky;top:0;display:flex;align-items:center;gap:10px;background:#1c1c1e;border-radius:16px;padding:12px 14px;margin-bottom:14px;box-shadow:0 8px 18px #000}.rad .now span{flex:1;min-width:0}.rad .now b{display:block;font:700 18px -apple-system,system-ui,Arial;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rad small{color:#98989f;font:500 13px -apple-system,system-ui,Arial}.rad .pw{border:0;border-radius:22px;min-height:44px;padding:0 16px;background:#30d158;color:#04210c;font:700 15px -apple-system,system-ui,Arial}.rad .pw.on{background:#ff453a;color:#fff}.rad h4{margin:14px 4px 6px;font:600 13px -apple-system,system-ui,Arial;color:#98989f}.rad ul{list-style:none;margin:0;padding:0;background:#1c1c1e;border-radius:14px;overflow:hidden}.rad li button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 14px;border:0;border-bottom:.5px solid #38383a;background:none;color:#fff;font:600 15px -apple-system,system-ui,Arial;text-align:left}.rad li button.on{background:#f0d722;color:#16191d}.rad li button.on small{color:#4a4413}</style><div class="now"><span><b></b><small></small></span><button class="pw"></button></div>${GROUPS.map(([g], k) => `<h4>${g}</h4><ul>${LIST.map((s, i) => (s.group === k ? `<li><button data-i="${i}">${esc(s.name)}<small>${esc(s.info)}</small></button></li>` : '')).join('')}</ul>`).join('')}<h4>My music</h4><ul>${mine.length ? `<li><button data-i="${MINE}">Play my music<small>${mine.length} files</small></button></li>` : ''}<li><button class="ad">＋ Add music<small>from this device</small></button></li></ul>`;
+  el.classList.add('rad'); el.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => listen(+b.dataset.i); }); el.querySelector('.pw').onclick = () => (on < 0 ? listen() : off()); el.querySelector('.ad').onclick = () => { if (!ui) draw(); phones = true; ui.querySelector('input').click(); }; watch.add(show); show();
+}
 loadMine();
-globalThis.BerlinRadio = { stations: LIST.map(s => s.name), status: () => ({ on, name: nameOf(on), state, driving, mine: mine.length }), tune, open };
+globalThis.BerlinRadio = { stations: LIST.map(s => s.name), status: () => ({ on, name: nameOf(on), state, driving, mine: mine.length, phones }), tune, open, listen, off, page };

@@ -103,6 +103,7 @@ import('../systems/U8LineOfSightV6.js').catch(log('U8 sightline V6'));
 import('../systems/U8TunnelDetailV1.js').catch(log('U8 tunnel detail'));
 
 // ── 4b. Nieuwe lijnen (Mijlpaal 1): U1 — eigen gebied, eigen beweging/HUD (src/lines/) ─────
+import('../systems/RealService.js').catch(log('RealService'));   // the real timetable at every platform (23 Dec 2026)
 import('../lines/U1Line.js').catch(log('U1'));
 import('../lines/U3Line.js').catch(log('U3'));
 import('../lines/U4Line.js').catch(log('U4'));     // U4: Nollendorfplatz ⇄ Innsbrucker Platz

@@ -24,7 +24,7 @@ function apply(game,line,root){
   else{setGroup(segs[Math.min(focus,next)],true);if(progress<.16)on.add(focus);if(progress>.78)on.add(next)}
   for(const i of on)setGroup(groups[i],true);
   if(w)w.visible=on.has(ALEX);
-  for(const tr of game.u8Trains||[]){if(tr===t){tr.visible=true;continue}const dx=Math.abs(tr.position.x-(t?.position.x??p.position.x));tr.visible=dx<145}
+  for(const tr of game.u8Trains||[]){if(tr===t){tr.visible=true;continue}const dx=Math.abs(tr.position.x-(t?.position.x??p.position.x));tr.visible=dx<145&&!tr.userData.u8?.service?.timeline?.hold}
 }
 async function install(){for(let i=0;i<600;i++){
   const game=globalThis.__berlinMetroGame;

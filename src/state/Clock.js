@@ -85,8 +85,10 @@ export const clock = {
   get hhmm() { const m = Math.floor(t.minute); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; },
   /** Waar de tijd bij het laden vandaan kwam: 'save', 'migratie' of 'nieuw'. */
   source,
+  /** null = the usual pace (a minute a second). A number = clock seconds per real second: in the metro and on a ride the clock follows the timetable (RealService.js). */
+  pace: null,
   /** Eén frame/tick: echte seconden → spelminuten. Alleen de spellus roept dit aan. */
-  tick(realSeconds, speed = 1) { advance(Math.min(5, Math.max(0, realSeconds)) * MINUTES_PER_SECOND * speed); },
+  tick(realSeconds, speed = 1) { if (clock.pace !== null) return advance(Math.min(5, Math.max(0, realSeconds)) * clock.pace / 60); advance(Math.min(5, Math.max(0, realSeconds)) * MINUTES_PER_SECOND * speed); },
   advance,
   /** Zet de klok op een uur van dezelfde dag (debugmenu). */
   setHour(h) { t.minute = mod(h * 60, 1440); changed(true); },

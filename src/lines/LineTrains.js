@@ -61,7 +61,7 @@ export function blocked(t, trains) {
   if (!isMoving(t.state)) return false;
   const dir = t.direction, front = t.x + dir * (HALF_LEN + 6), key = t.trackZone(front).id;
   for (const o of trains) {
-    if (o === t || o.direction !== dir) continue;
+    if (o === t || o.timeline.hold || o.direction !== dir) continue;
     const ahead = dir * along(t, o);
     if (ahead <= 0 || ahead > 2 * HALF_LEN + 6) continue;
     if (o.trackZone(o.x - dir * HALF_LEN).id === key) return true;
@@ -108,7 +108,7 @@ export class LineTrain {
     const route = stations.map(s => ({ id: s.id, name: s.name, index: s.index, z: s.x }));
     this.timeline = new (line.ring ? RingTimeline : TrainTimeline)({ id: this.id, line: line.id, stations: route, direction, startStationIndex: startIndex, initialDelaySeconds: delay });
     // S-Bahn (Fase 45b): de treinen rijden in het echt verder dan de lijnwereld → echte bestemming op film, bord en HUD.
-    if (line.dest) Object.defineProperty(this.timeline, 'terminusName', { get() { return line.dest[this.direction > 0 ? 1 : 0]; } });
+    if (line.dest) this.timeline.ends = line.dest;
     this.door = 0; this.lastRecenter = -Infinity; this.rider = false;
     this.group = new THREE.Group(); this.group.name = `LineTrain:${this.id}`; this.group.userData.line = line.id;
     this.units = []; this.openSide = 1;
@@ -165,6 +165,7 @@ export class LineTrain {
   }
 
   update(delta, { rider = false } = {}) {
+    if (this.timeline.hold) return;
     const before = this.timeline.state;
     this.timeline.update(delta, { allowRecycle: !rider });
     // Deurkant vastleggen zodra de trein bij een station stopt.
@@ -178,7 +179,7 @@ export class LineTrain {
   /** Lokale dienst rond een wachtende speler (zelfde regels als U8Service.maintain). */
   // lead/maxEta: een tweede lijn op hetzelfde perron (U3 op de U1) komt later, niet tegelijk met de eigen trein.
   maintain(index, now, { waiting = false, lead = 1.5, maxEta = 24, others = null } = {}) {
-    if (this.rider || !waiting || !Number.isInteger(index) || index < 0) return false;
+    if (TrainTimeline.real || this.rider || !waiting || !Number.isInteger(index) || index < 0) return false;
     if (!this.line.ring && (index + this.direction < 0 || index + this.direction >= this.stations.length)) return false;
     // Niet terugzetten op een plek waar al een andere trein staat of rijdt (gedeeld spoor U1/U3).
     if (others && !trackClear(this, this.stations[index].x - this.direction * CONFIG.train.approachDistance, others)) return false;

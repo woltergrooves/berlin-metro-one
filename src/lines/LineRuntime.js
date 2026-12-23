@@ -189,6 +189,9 @@ function ride(p, delta) {
 }
 
 /** Een meerijder komt vanuit een andere lijnwereld deze wereld binnen (U3b). */
+function join(t) {
+  const p = game.player; resetOtherLines(p); const i = world.indexOf(t.x); p.__line = ID; p.__lineStation = i; p.__lineOpenAir = openAir(stations[i]); world.prime(i); p.__lineTrain = t; t.rider = true; p.__lineRide = { ox: -2.7, oz: 0 }; p.yaw = t.direction > 0 ? -Math.PI / 2 : Math.PI / 2; ride(p, 0);
+}
 function adopt(p, x) {
   const i = world.indexOf(x);
   p.__line = ID; p.__lineStation = i; p.__lineOpenAir = openAir(stations[i]);
@@ -345,7 +348,7 @@ function frame() {
   surround?.update(p, active, p.position.x);
   if (active) {
     const list = relevant();
-    for (const t of list) t.group.visible = t.visibleIn(ID) && Math.abs((t.drawX ?? t.x) - p.position.x) < 260;
+    for (const t of list) t.group.visible = !t.timeline.hold && t.visibleIn(ID) && Math.abs((t.drawX ?? t.x) - p.position.x) < 260;
     // Meerijden richting een andere lijnwereld: die alvast opbouwen, zodat de overgang naadloos is.
     const rt = p.__lineTrain;
     if (rt) for (const z of rt.zones) {
@@ -366,7 +369,7 @@ async function install() {
     if (g?.player && g.scene && g.renderer && Array.isArray(g.u8Trains)) {
       const flag = '__line' + ID; if (g[flag]) return; g[flag] = true; game = g;
       world = new LineWorld(g.scene, line, stations);
-      WORLDS[ID] = { world, line, api: { adopt } };
+      WORLDS[ID] = { world, line, api: { adopt, join } };
       crowd = new LineCrowd(world, line, stations);
       if (surroundings) surround = new LineSurroundings(world, line, stations);
       if (withTrains) {

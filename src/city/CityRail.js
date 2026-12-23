@@ -9,6 +9,7 @@ import { Props } from '../state/Props.js';
 import { surface } from '../state/Surface.js';
 import { Batch } from '../state/Surroundings.js';
 import { Cuts, DEEP } from './CityCuts.js';
+import { Timetable as TT } from '../state/Timetable.js';
 
 const C = c => new THREE.Color(c), base = new URL('/assets/city/', location.href).href, CELL = 250;
 const KIND = { u: { v: 12.5, dwell: 26, gap: 300, cars: 4, len: 16.2, w: 2.45, h: 3.1, y: 0.95, floor: 0.9 }, l: { v: 15, dwell: 34, gap: 420, cars: 4, len: 18.4, w: 3.0, h: 3.6, y: 1.0, floor: 1.0 }, t: { v: 8.6, dwell: 22, gap: 420, cars: 5, len: 8.0, w: 2.4, h: 3.35, y: 0.32, floor: 0.4 }, b: { v: 7.6, dwell: 16, gap: 540, cars: 1, len: 12, w: 2.5, h: 4, y: 0.07, floor: 0.5 } };
@@ -19,22 +20,15 @@ export class CityRail {
   constructor(group, stream) { Object.assign(this, { group, stream }); this.cells = new Map(); this.built = new Map(); this.lines = null; this.near = []; this.cars = []; this.t = 0; this.stats = { lines: 0, vehicles: 0, spans: 0 }; this.mats = {}; this.load(); }
   async load() {
     try {
-      const [buf, lines] = await Promise.all([fetch(base + 'rails_0.bct').then(r => r.arrayBuffer()).then(async b => { const u = new Uint8Array(b); return u[0] === 0x1f ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; }), fetch(base + 'lines.json').then(r => r.json())]);
+      const [more, buf, lines] = await Promise.all([fetch(base + 'rails_1.json').then(r => (r.ok ? r.json() : [])).catch(() => []), fetch(base + 'rails_0.bct').then(r => r.arrayBuffer()).then(async b => { const u = new Uint8Array(b); return u[0] === 0x1f ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; }), TT.load()]);
       const dv = new DataView(buf), n = dv.getUint32(0, true), m = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))).s, B = new Uint8Array(buf, 4 + n), u1 = k => B.subarray(m[k][2], m[k][2] + m[k][3]), d2 = k => { const [, c, o, l] = m[k], h = l >> 1, a = new Int32Array(c * 2); for (let w = 0; w < 2; w++) { let v = 0; for (let i = 0; i < c; i++) { const j = w * c + i; v = (v + (B[o + j] | B[o + h + j] << 8)) << 16 >> 16; a[i * 2 + w] = v; } } return a; };
       const K = u1('k'), N = u1('n'), O = d2('o'), V = d2('v'), H = u1('h'); let o = 0;
       for (let k = 0; k < K.length; k++) { const pts = []; for (let i = 0; i < N[k]; i++, o++) pts.push([V[o * 2] / 40 + O[k * 2], V[o * 2 + 1] / 40 + O[k * 2 + 1], H[o] / 20]); const w = { kind: K[k] & 3, cls: K[k] >> 2 & 3, side: !!(K[k] & 16), pts }; const c = Math.floor(O[k * 2] / CELL) * 4096 + Math.floor(O[k * 2 + 1] / CELL); (this.cells.get(c) || this.cells.set(c, []).get(c)).push(w); }
-      this.lines = lines.map(l => { const p = []; let x = 0, z = 0; for (let i = 0; i < l.x.length; i++) { x += l.x[i]; z += l.z[i]; p.push([x / 10, z / 10, l.h ? l.h[i] / 10 : 0]); } const s = [0]; for (let i = 1; i < p.length; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return this.timetable({ k: l.k, ref: l.r, colour: l.c, to: l.to, p, s, L: s.at(-1), stops: l.s, box: p.reduce((b, q) => [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])], [1e9, 1e9, -1e9, -1e9]) }); });
-      this.lines.forEach((l, i) => { l.i = i; }); this.stats.lines = this.lines.length;
+      for (const [kind, cls, q] of more) { const pts = []; for (let i = 0; i < q.length; i += 3) pts.push([q[i] / 10, q[i + 1] / 10, q[i + 2] / 10]); const c = Math.floor(pts[0][0] / CELL) * 4096 + Math.floor(pts[0][1] / CELL); (this.cells.get(c) || this.cells.set(c, []).get(c)).push({ kind, cls, side: false, pts }); }
+      this.lines = lines; this.stats.lines = lines.length;
     } catch (e) { console.error('[City] rails', e); }
   }
-  // time at which a vehicle passes a point: drive, stand, drive …
-  timetable(l) { const K = KIND[l.k], T = []; let t = 0, at = 0; for (const [s, n] of l.stops) { if (s <= at + 20 && T.length) continue; t += (s - at) / K.v + (at ? 6 : 0); T.push({ s, n, t0: t, t1: t + K.dwell }); t += K.dwell; at = s; } l.T = T; l.total = t + (l.L - at) / K.v + 20; l.K = K; return l; }
-  where(l, t) {   // → [distance, speed, stop index when standing]
-    const T = l.T; if (!T.length) return [Math.min(l.L, t * l.K.v), l.K.v, -1]; let i = 0, j = T.length; while (i < j) { const m = (i + j) >> 1; if (T[m].t1 < t) i = m + 1; else j = m; }
-    const a = i ? T[i - 1] : { s: 0, t1: 0 }, b = T[i]; if (!b) { const s = a.s + (t - a.t1) * l.K.v; return [s, l.K.v, -1]; } if (t >= b.t0) return [b.s, 0, i];
-    const f = (t - a.t1) / Math.max(0.1, b.t0 - a.t1), D = b.s - a.s, r = Math.min(0.4, 60 / Math.max(80, D)); const e = f < r ? f * f / (2 * r) : f > 1 - r ? 1 - r - (1 - f) * (1 - f) / (2 * r) : f - r / 2; return [a.s + D * Math.min(1, e / (1 - r)), D / (b.t0 - a.t1), -1];
-  }
-  at(l, s, out) { const S = l.s; s = Math.max(0, Math.min(l.L - 0.01, s)); let i = 0, j = S.length - 1; while (i < j - 1) { const m = (i + j) >> 1; if (S[m] <= s) i = m; else j = m; } const a = l.p[i], b = l.p[i + 1] || a, f = (s - S[i]) / (S[i + 1] - S[i] || 1); out[0] = a[0] + (b[0] - a[0]) * f; out[1] = a[1] + (b[1] - a[1]) * f; out[2] = a[2] < 0 || b[2] < 0 ? -1 : a[2] + (b[2] - a[2]) * f; return out; }
+  at(l, s, out) { return TT.at(l, s, out); }
   // ── Viaducts and embankments: built per cell of 250 m around you ──
   build(x, z) {
     const R = 700, a0 = Math.floor((x - R) / CELL), a1 = Math.floor((x + R) / CELL), b0 = Math.floor((z - R) / CELL), b1 = Math.floor((z + R) / CELL); let n = 0;
@@ -88,13 +82,13 @@ export class CityRail {
     if (!this.lines) return; this.t += dt; this.night = night; const now = performance.now();
     if (!this.lastNear || now - this.lastNear > 1500) { this.lastNear = now; const R = 520; this.near = this.lines.filter(l => l.box[0] < x + R && l.box[2] > x - R && l.box[1] < z + R && l.box[3] > z - R && l.p.some((p, i) => i % 3 === 0 && Math.abs(p[0] - x) < R + 200 && Math.abs(p[1] - z) < R + 200)); }
     if (this.cells.size && this.stream.cutsReady && (!this._b || now - this._b > 120)) { this._b = now; this.build(x, z); }
-    const clock = this.t + 40000, V = []; const h = minutes / 60 % 24, few = h > 0.8 && h < 4.8 ? 3 : 1;
+    const V = [];
     this.near.forEach(l => {
-      if (few > 1 && l.k === 'u' || !special.runs(l.k) && this.ride?.l !== l) return; const gap = l.K.gap * few, off = this.shift(l, gap); for (let q = Math.floor((clock - off) / gap); q >= 0 && clock - off - q * gap < l.total; q--) { const t = clock - off - q * gap, [s, v, stop] = this.where(l, t); if (s > l.L) continue; const P = this.at(l, s, [0, 0, 0]); if (Math.abs(P[0] - x) > 520 || Math.abs(P[1] - z) > 520) { if (this.ride?.id !== l.ref + l.to + q) continue; } V.push({ id: l.ref + l.to + q, l, s, v, stop, t, P }); }
+      if (!special.runs(l.k) && this.ride?.l !== l) return; TT.each(l, (id, pat, t) => { const [s, v, stop, nx] = TT.where(l, pat, t); const P = this.at(l, s, [0, 0, 0]); if ((Math.abs(P[0] - x) > 520 || Math.abs(P[1] - z) > 520) && this.ride?.id !== id) return; V.push({ id, l, s, v, stop, nx, t, pat, P }); });
     });
     this.vehicles = V; this.stats.vehicles = V.length; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), Q2 = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), pos = new THREE.Vector3(), a = [0, 0, 0], b = [0, 0, 0], buses = []; const cnt = { u: 0, l: 0, t: 0 }; this.cars = [];
     for (const o of V) {
-      const { l, s } = o, K = l.K; o.pose = o.pose || null;
+      const { l, s } = o, K = KIND[l.k]; o.pose = o.pose || null;
       for (let c = 0; c < K.cars; c++) {
         const sc = s - (c + 0.5) * K.len; this.at(l, sc + K.len * 0.36, a); this.at(l, sc - K.len * 0.36, b); if (a[2] < 0 || b[2] < 0 || sc < -K.len) continue; if (l.k !== 'b' && l.k !== 't') for (const p of [a, b]) if (p[2] < 0.35) p[2] = Cuts.at(p[0], p[1]) || p[2]; let ax = a[0], az = a[1], bx = b[0], bz = b[1]; const dx = ax - bx, dz = az - bz, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L;
         if (l.k === 'b') { const w = this.lane(o, ax, az, nx, nz); ax += nx * w; az += nz * w; bx += nx * w; bz += nz * w; }
@@ -110,19 +104,20 @@ export class CityRail {
   }
   /** Buses drive on the right half of the carriageway. */
   lane(o, x, z, nx, nz) { const L = (this._lane ||= new Map()); let q = L.get(o.id); if (!q) { if (L.size > 80) L.clear(); L.set(o.id, q = { w: 2, at: 0 }); } if (performance.now() - q.at > 300) { q.at = performance.now(); let r = 0; while (r < 9 && this.stream.nav(x + nx * r, z + nz * r) === 1) r += 0.75; q.goal = Math.max(0, Math.min(3.6, Math.max(r - 3.6, r * 0.42))); } q.w += ((q.goal ?? 2) - q.w) * 0.03; return q.w; }
-  shift(l, gap) { return (l.i * 97 + l.ref.length * 61) % gap; }   // fixed per line: the same train is always at the same place, whoever looks
-  /** For the map: where every vehicle of the chosen kinds is now → [{ l, x, z, id }]. */
+  /** For the map: where every vehicle of the chosen kinds is now → [{ l, x, z, h, id }]. */
   fleet(minutes, kinds, box) {
-    const out = [], clock = this.t + 40000, h = minutes / 60 % 24, few = h > 0.8 && h < 4.8 ? 3 : 1, P = [0, 0, 0];
-    for (const l of this.lines || []) { if (!kinds.includes(l.k) || !special.runs(l.k) || (few > 1 && l.k === 'u') || (box && (l.box[0] > box[2] || l.box[2] < box[0] || l.box[1] > box[3] || l.box[3] < box[1]))) continue; const gap = l.K.gap * few, off = this.shift(l, gap); for (let q = Math.floor((clock - off) / gap); q >= 0 && clock - off - q * gap < l.total; q--) { const [s] = this.where(l, clock - off - q * gap); if (s > l.L) continue; this.at(l, s, P); if (box && (P[0] < box[0] || P[0] > box[2] || P[1] < box[1] || P[1] > box[3])) continue; out.push({ l, x: P[0], z: P[1], id: l.ref + l.to + q }); } }
-    return out;
+    const out = [], P = [0, 0, 0]; for (const l of this.lines || []) { if (!kinds.includes(l.k) || !special.runs(l.k) || (box && (l.box[0] > box[2] || l.box[2] < box[0] || l.box[1] > box[3] || l.box[3] < box[1]))) continue; TT.each(l, (id, pat, t) => { const [s] = TT.where(l, pat, t); this.at(l, s, P); if (box && (P[0] < box[0] || P[0] > box[2] || P[1] < box[1] || P[1] > box[3])) return; out.push({ l, x: P[0], z: P[1], h: P[2], id, s }); }); } return out;
   }
   // ── Riding along ──
-  board(x, z, y = 0) { let best = null, bd = 9; for (const o of this.vehicles || []) { if (!o.pose || o.stop < 0 || Math.abs(o.pose[1] - y) > 3) continue; const K = o.l.K; for (let c = 0; c < K.cars; c++) { const d = Math.hypot(o.pose[0] - o.pose[4] * c * K.len - x, o.pose[2] - o.pose[5] * c * K.len - z); if (d < bd) { bd = d; best = o; } } } return best; }
+  board(x, z, y = 0) { let best = null, bd = 9; for (const o of this.vehicles || []) { if (!o.pose || o.stop < 0 || Math.abs(o.pose[1] - y) > 3) continue; const K = KIND[o.l.k]; for (let c = 0; c < K.cars; c++) { const d = Math.hypot(o.pose[0] - o.pose[4] * c * K.len - x, o.pose[2] - o.pose[5] * c * K.len - z); if (d < bd) { bd = d; best = o; } } } return best; }
   start(o) { this.ride = { id: o.id, l: o.l }; }
   /** Where the passenger is now: { pos, yaw, stop, next, line } or null when the ride is over. */
-  passenger() { const R = this.ride; if (!R) return null; const o = this.vehicles?.find(v => v.id === R.id); if (!o || !o.pose) return R.last ? { ...R.last, over: true } : null; const K = o.l.K, p = o.pose, f = K.len / 2 - (o.l.k === 'b' ? 1.4 : 0.9), nx = this.next(o); return (R.last = { x: p[0] + p[4] * f, z: p[2] + p[5] * f, y: p[1] + K.y + K.floor, yaw: Math.atan2(-p[4], -p[5]), stop: o.stop >= 0 ? o.l.T[o.stop].n : null, next: nx, line: o.l.ref, to: o.l.to, kind: o.l.k, h: p[1], side: [-p[5], p[4]], end: o.stop === o.l.T.length - 1 }); }
-  next(o) { return o.l.T.find(q => q.t0 > o.t)?.n || o.to || ''; }
+  passenger() {
+    const R = this.ride; if (!R) return null; let o = this.vehicles?.find(v => v.id === R.id);
+    if (!o && /^S4[12]$/.test(R.l.ref)) { o = this.vehicles?.find(v => v.l === R.l && v.s < 60 && v.t < 60); if (o) R.id = o.id; }   // once round the ring: the next round
+    if (!o || !o.pose) return R.last ? { ...R.last, over: true, under: !!o, id: R.id } : null; const K = KIND[o.l.k], p = o.pose, f = K.len / 2 - (o.l.k === 'b' ? 1.4 : 0.9), name = k => o.l.stops[o.pat.idx[k]][1];
+    return (R.last = { x: p[0] + p[4] * f, z: p[2] + p[5] * f, y: p[1] + K.y + K.floor, yaw: Math.atan2(-p[4], -p[5]), stop: o.stop >= 0 ? name(o.stop) : null, next: name(o.nx), line: o.l.ref, to: TT.dest(o.l, o.pat), kind: o.l.k, h: p[1], side: [-p[5], p[4]], end: o.stop === o.pat.idx.length - 1, id: o.id, s: o.s });
+  }
   sleep() { for (const k of ['u', 'l', 't']) if (this.mats['v' + k]) this.mats['v' + k].im.visible = false; }
 }
 void TRAM_TOP;

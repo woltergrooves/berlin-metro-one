@@ -7,6 +7,7 @@ export class U8Service {
     this.door=0;this.lastRecenter=-Infinity;
   }
   update(delta,{rider=false}={}){
+    if(this.timeline.hold)return;
     this.timeline.update(delta,{allowRecycle:!rider});
     const target=this.timeline.doorsOpen?1:0;
     const step=delta/(target>this.door?.72:.86);
@@ -17,7 +18,7 @@ export class U8Service {
   get canUseDoors(){return this.timeline.doorsOpen && this.timeline.state==='boarding' && this.door>.82;}
   etaToStation(index){return this.timeline.etaToStation(index);}
   maintain(index,now,{rider=false,waiting=false}={}){
-    if(rider || !waiting || !Number.isInteger(index) || index+this.direction<0 || index+this.direction>=this.timeline.route.length)return false;
+    if(this.timeline.constructor.real || rider || !waiting || !Number.isInteger(index) || index+this.direction<0 || index+this.direction>=this.timeline.route.length)return false;
     // Same local-service rules as Game.keepTestServiceNearby and Phase11 U2.
     if(this.timeline.stopsUntilStation(index)>this.config.train.maxLocalStopsAway){
       this.timeline.recenterNear(index,this.config.train.localLoopDelaySeconds);this.door=0;

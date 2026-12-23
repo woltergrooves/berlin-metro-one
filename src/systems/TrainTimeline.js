@@ -5,7 +5,9 @@ const DWELL = () => CONFIG.train.doorOpenSeconds;
 const DEPART = () => CONFIG.train.departDelaySeconds;
 const RIDE = () => CONFIG.train.estimatedRideSeconds;
 
+/** real: the timetable of the VBB rules (RealService.js). Then every timeline can carry trip { id, dest, end }, plan { index, in, dest } for the boards, and hold = not on the track now. */
 export class TrainTimeline {
+  static real = false;
   constructor(spec, onStatus = null) {
     this.spec = spec;
     this.route = spec.stations;
@@ -19,10 +21,11 @@ export class TrainTimeline {
   }
 
   get line() { return this.spec.line; }
-  get terminusName() { return this.direction > 0 ? this.route.at(-1).name : this.route[0].name; }
+  get terminusName() { return this.trip?.dest || this.plan?.dest || this.ends?.[this.direction > 0 ? 1 : 0] || (this.direction > 0 ? this.route.at(-1).name : this.route[0].name); }
   get originStation() { return this.route[this.currentStationIndex]; }
   get originName() { return this.originStation.name; }
   get destinationIndex() {
+    if (this.trip?.end === this.currentStationIndex) return null;   // this trip goes no further
     const next = this.currentStationIndex + this.direction;
     return next >= 0 && next < this.route.length ? next : null;
   }
@@ -42,6 +45,7 @@ export class TrainTimeline {
   }
 
   recenterNear(stationIndex, delaySeconds = CONFIG.train.localLoopDelaySeconds) {
+    if (TrainTimeline.real) return false;   // the real timetable decides (RealService.js)
     const index = Math.max(0, Math.min(this.route.length - 1, stationIndex));
     const hasDeparture = index + this.direction >= 0 && index + this.direction < this.route.length;
     if (!hasDeparture) return false;
@@ -105,6 +109,7 @@ export class TrainTimeline {
   }
 
   etaToStation(targetIndex) {
+    if (TrainTimeline.real && this.plan?.index === targetIndex) return Math.max(0, this.plan.in);
     if (targetIndex < 0 || targetIndex >= this.route.length) return Infinity;
 
     // Train is currently travelling between two stations.
@@ -161,6 +166,7 @@ export class TrainTimeline {
   }
 
   update(delta, { allowRecycle = true } = {}) {
+    if (this.hold) return;
     this.stateTime += delta;
 
     if (this.state === 'waiting-to-approach') {
@@ -256,7 +262,6 @@ export class RingTimeline extends TrainTimeline {
   get sp() { return this.route[1].z - this.route[0].z; }
   get ringLength() { return this.sp * this.route.length; }
   get destinationIndex() { const n = this.route.length; return ((this.currentStationIndex + this.direction) % n + n) % n; }
-  get isTerminal() { return false; }
   /** z van halte `index` in de rijrichting vóór de trein (eventueel een ronde verder). */
   aheadZ(index) {
     const L = this.ringLength; let z = this.route[index].z;
@@ -278,11 +283,13 @@ export class RingTimeline extends TrainTimeline {
     return 0;
   }
   recenterNear(stationIndex, delaySeconds = CONFIG.train.localLoopDelaySeconds) {
+    if (TrainTimeline.real) return false;
     this.resetToApproachAt(Math.max(0, Math.min(this.route.length - 1, stationIndex)), delaySeconds);
     this.setStatus(`${this.line} towards ${this.terminusName} coming`);
     return true;
   }
   etaToStation(target) {
+    if (TrainTimeline.real && this.plan?.index === target) return Math.max(0, this.plan.in);
     const n = this.route.length, stop = OPEN() + DWELL() + DEPART();
     if (target < 0 || target >= n) return Infinity;
     const step = i => ((i + this.direction) % n + n) % n;

@@ -12,6 +12,7 @@ const APPS = [
   { tab: 'contacts', name: 'Chats', icon: '💬', bg: 'linear-gradient(160deg,#5ef08a,#21b85a)', badge: true },
   { tab: 'places', name: 'Places', icon: '📍', bg: 'linear-gradient(160deg,#ff6b6b,#d63031)' },
   { tab: 'city', name: 'City', icon: '🌙', bg: 'linear-gradient(160deg,#6c7cff,#3a3fbf)', city: true },
+  { tab: 'radio', name: 'Radio', icon: '📻', bg: 'linear-gradient(160deg,#ff8a5c,#d1335b)', page: el => globalThis.BerlinRadio?.page(el) },
   { tab: 'money', name: 'Money', icon: '💳', bg: 'linear-gradient(160deg,#3ecf8e,#0b8f5b)', open: () => globalThis.BerlinPhase34?.openEconomy?.() },
   { tab: 'work', name: 'Discover', icon: '🔎', bg: 'linear-gradient(160deg,#c58bff,#7a35d6)', open: () => globalThis.BerlinPhase34?.openDiscovery?.() },
   { tab: 'bag', name: 'Bag', icon: '🎒', bg: 'linear-gradient(160deg,#9aa4b2,#4c5563)', open: () => globalThis.BerlinStreet?.bag?.() },
@@ -120,6 +121,7 @@ function install(game) {
   }
   function openApp(tab) {
     const a = APPS.find(x => x.tab === tab); if (!a) return; if (a.open) { m.querySelector('#phoneCloseV2')?.click(); return a.open(); }
+    leavePage(); if (a.page) { const el = document.createElement('div'); el.className = 'bl-page'; el.style.cssText = 'flex:1;overflow:auto;padding:4px 12px 34px;-webkit-overflow-scrolling:touch;color:#fff'; body.style.display = 'none'; if (city()) city().style.display = 'none'; app.insertBefore(el, nav); a.page(el); title.textContent = a.name; home.style.display = 'none'; app.style.display = 'flex'; screen.classList.add('in-app'); return; }
     const btn = a.city ? document.querySelector('#phoneCityTabV3') : nav.querySelector(`button[data-tab="${tab}"]`);
     if (a.city && city() && city().parentElement !== app) app.insertBefore(city(), nav);
     btn?.click();   // bestaande tablogica (Phone.js / CityPhone.js)
@@ -127,7 +129,9 @@ function install(game) {
     home.style.display = 'none'; app.style.display = 'flex'; screen.classList.add('in-app');
     app.scrollTop = 0; body.scrollTop = 0;
   }
+  function leavePage() { const el = app.querySelector('.bl-page'); if (!el) return; el.remove(); body.style.display = ''; }
   function goHome() {
+    leavePage();
     // Stadsscherm verbergen zoals CityPhone dat doet bij een andere tab: via de home-tabknop.
     if (city()?.style.display === 'block') nav.querySelector('button[data-tab="home"]')?.click();
     app.style.display = 'none'; home.style.display = 'flex'; screen.classList.remove('in-app');
