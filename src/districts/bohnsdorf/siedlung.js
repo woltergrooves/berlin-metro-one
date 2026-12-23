@@ -82,7 +82,7 @@ function garden(k, r, i, H) {
   for (const q of [-0.62, 0.62]) { const [x, z] = k.l(...P(du + q, g[0])); k.box(H.S.fr, 0.11, 1.25, 0.11, x, -0.2, z, yaw).box(H.S.d[0], 0.16, 0.08, 0.16, x, 1.05, z, yaw); }
 }
 /** Beds for the flowers of the season (live.js): [x, z, number]. */
-export function beds(part) { const l = []; ROWS.forEach((R, r) => { if (R[0] !== part || !GARDEN[r]) return; for (let i = 0; i < R[12]; i++) { const H = plan(r, i), nx = Math.sin(H.yaw), nz = Math.cos(H.yaw), d = GARDEN[r][0]; for (let j = 0; j < 9; j++) { const u = rnd(r, i, j) * H.w; if (Math.abs(u - H.du) < 0.9) continue; const p = H.at(u), q = 0.5 + rnd(j, i, r) * (d - 1.1); l.push([p[0] + nx * q, p[1] + nz * q, j + i + r]); } } }); return l; }
+export function beds(part) { const l = []; ROWS.forEach((R, r) => { if (R[0] !== part || !GARDEN[r]) return; for (let i = 0; i < R[12]; i++) { const H = plan(r, i), nx = Math.sin(H.yaw), nz = Math.cos(H.yaw), d = GARDEN[r][0]; for (let j = 0; j < 7; j++) { const u = rnd(r, i, j) * H.w; if (Math.abs(u - H.du) < 0.9) continue; const p = H.at(u), q = 0.5 + rnd(j, i, r) * (d - 1.1); l.push([p[0] + nx * q, p[1] + nz * q, j + i + r]); } } }); return l; }
 
 function part(g, o, F) {
   const k = new Skin(...o), gl = new Skin(...o); ROWS.forEach((R, r) => { if (!F(R, r)) return; for (let i = 0; i < R[12]; i++) garden(k, r, i, oneHouse(k, gl, r, i)); });
