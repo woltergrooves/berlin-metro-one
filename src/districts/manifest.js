@@ -44,5 +44,7 @@ export const META = [
   {"id":"falkenhagen","name":"Falkenhagener Feld and Spektefeld","x":-16400,"z":-4200,"r":2400,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
   {"id":"scheunenviertel","name":"Hackescher Markt and Scheunenviertel","x":-350,"z":-850,"r":750,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
   {"id":"nikolaiviertel","name":"Nikolaiviertel and Fischerinsel","x":150,"z":450,"r":750,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
-  {"id":"kulturforum","name":"Potsdamer Platz and Kulturforum","x":-2350,"z":1150,"r":850,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]}
+  {"id":"kulturforum","name":"Potsdamer Platz and Kulturforum","x":-2350,"z":1150,"r":850,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"bergmannkiez","name":"Bergmannkiez","x":-1000,"z":3050,"r":750,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"boxhagen","name":"Boxhagener Kiez and RAW","x":3600,"z":1100,"r":900,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]}
 ];
