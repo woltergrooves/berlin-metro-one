@@ -47,7 +47,7 @@ export class Skin extends Build {
 }
 const out1 = (p, q, d) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0] - (q[1] - p[1]) / l * d, p[1] + (q[0] - p[0]) / l * d]; };
 
-// ── Brick: courses and joints near by, only the mottled colour from far away. Sloping faces get rows of tiles. ──
+// ── Brick: courses near by, only the colour from far away. Sloping faces get rows of tiles. ──
 const cache = {}, BV = '#include <begin_vertex>';
 const HEAD = 'varying vec3 kW, kN;\n', PATTERN = `{ vec3 N = normalize(kN); float up = abs(N.y); vec2 t = normalize(vec2(N.z, -N.x) + vec2(1e-5)); float u = mod(dot(kW.xz, t), 480.), v = mod(kW.y, 480.); vec2 cell = up < .12 ? vec2(.29, .098) : vec2(.24, max(.05, .30 * sqrt(1. - up * up)));
   vec2 b = vec2(u / cell.x, v / cell.y); b.x += mod(floor(b.y), 2.) * .5; vec2 f = fract(b), w = fwidth(vec2(u / cell.x, v / cell.y)); float k = (1. - smoothstep(.25, .8, max(w.x, w.y))) * (up > .97 ? 0. : 1.);
@@ -60,7 +60,7 @@ export const brick = () => own('brick', () => { const m = new THREE.MeshStandard
 /** A shared material of this district. */
 export const own = (name, f) => (cache['own-' + name] ||= (() => { const m = f(); m.name = 'Falk_' + name; m.userData = { ...m.userData, outdoor: true, shared: true }; return m; })());
 
-// ── Sounds, all worked out here, on the one audio context of the city. Without it everything stays silent and everything else works. ──
+// ── Sounds, on the one audio context of the city. Without it everything stays silent. ──
 let noise = null; const hiss = c => { if (noise?.sampleRate === c.sampleRate) return noise; const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return (noise = b); };
 /** Noise through a filter. */
 function n(hz, q, len, vol, at = 0, type = 'bandpass', rise = 0.003, to = 0) { const c = Ambience.ctx; if (!c) return; const t = c.currentTime + at, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = hiss(c); s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(hz, t); if (to) f.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(f).connect(g).connect(Ambience.master); s.start(t, Math.random() * 1.5); s.stop(t + len + 0.05); }
