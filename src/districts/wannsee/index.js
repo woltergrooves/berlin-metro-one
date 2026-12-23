@@ -5,7 +5,7 @@
 import { LIDO, EINGANG, LIDO_SKIP } from './lido.js';
 import { PALACE, KAVALIER, TEMPEL, FOUNTAIN, VOLIERE, ISLAND_SKIP } from './island.js';
 import { HAUS, LOEWE, VILLA, GARDEN, KIRCHE, BLOCKHAUS, HOUSE_SKIP } from './houses.js';
-import { BRIDGE, LAND, PALAIS, CASINO, NEUGIERDE, POTSDAM } from './glien.js';
+import { BRIDGE, LAND, PARK, PALAIS, CASINO, NEUGIERDE, POTSDAM } from './glien.js';
 import { create, ITEMS } from './live.js';
 import { scenes, queued, regulars, kiez, sight, lines } from './stories.js';
-export default { id: 'wannsee', name: 'Wannsee and Glienicke', x: -18800, z: 10050, r: 3700, skip: [...LIDO_SKIP, ...ISLAND_SKIP, ...HOUSE_SKIP], marks: [LIDO, EINGANG, PALACE, KAVALIER, TEMPEL, FOUNTAIN, VOLIERE, HAUS, LOEWE, VILLA, GARDEN, KIRCHE, BLOCKHAUS, LAND, BRIDGE, PALAIS, CASINO, NEUGIERDE, POTSDAM], create, scenes, queued, regulars, kiez, sight, lines, items: ITEMS };
+export default { id: 'wannsee', name: 'Wannsee and Glienicke', x: -18800, z: 10050, r: 3700, skip: [...LIDO_SKIP, ...ISLAND_SKIP, ...HOUSE_SKIP], marks: [LIDO, EINGANG, PALACE, KAVALIER, TEMPEL, FOUNTAIN, VOLIERE, HAUS, LOEWE, VILLA, GARDEN, KIRCHE, BLOCKHAUS, LAND, PARK, BRIDGE, PALAIS, CASINO, NEUGIERDE, POTSDAM], create, scenes, queued, regulars, kiez, sight, lines, items: ITEMS };

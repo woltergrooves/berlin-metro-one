@@ -11,7 +11,7 @@ import { VDOOR, EASEL, TEA, CB } from './houses.js';
 import { BF, BL, uv, lift, solid, lane, WT, LIONS, NEU, CASINO_AT, STOP316 } from './glien.js';
 import { Walker } from '../../people/Crowd.js';
 
-export const ITEMS = [['wa-feder', 'A peacock feather', 300, '🪶'], ['wa-tee', 'Tea with jam', 420, '🫖'], ['wa-eis', 'Ice cream from the kiosk', 280, '🍦']];
+export const ITEMS = [['wa-feder', 'A peacock feather', 300, '🪶']];
 const HAUS_AT = [-16740.5, 9243], READ = [
   [[-16745, 9126], 6, '🦁 Read the board', 'Flensburger Löwe', 'The lion of Isted: Denmark put him up in Flensburg in 1862, after a victory. Two years later the town was Prussian. The original has been back in Flensburg since 2011. This one is a copy, and has stood at the Wannsee since 1938.'],
   [[FONT[0] - 4, FONT[1] + 10], 5, '⛲ The fountain', 'Fontäne', 'The highest point of the island. A steam engine in a house down at the shore once pumped the Havel up here, so that the lawns stayed green and the king had something that splashes.'],
