@@ -17,8 +17,8 @@ export class Face {
   /** Sets the kits so that x = along the wall (to the left as seen from the street), y up, z = into the street, at s. */
   set(s, kits, y = 0, d = 0) { const [x, z] = this.p(s, d); for (const k of kits) k.at(x - this.ox, y, z - this.oz, this.yaw); return this; }
 }
-/** Boxes on a wall: nobody sees their back, so it is left out (z looks into the street). */
-export class Flat extends Build { box(col, w, h, d, x = 0, y = 0, z = 0, ry = 0) { const g = new THREE.BoxGeometry(w, h, d); g.setIndex([...g.index.array].slice(0, 30)); return this.add(g, col, x, y + h / 2, z, ry); } }
+/** Boxes on a wall: nobody sees their back, and what sticks out less than a hand shows only its front (z looks into the street). */
+export class Flat extends Build { box(col, w, h, d, x = 0, y = 0, z = 0, ry = 0) { const g = new THREE.BoxGeometry(w, h, d), I = [...g.index.array], f = n => I.slice(n * 6, n * 6 + 6); g.setIndex([...f(4), ...(d < 0.09 ? [] : [...f(0), ...f(1), ...f(3)]), ...(d < 0.16 ? [] : f(2))]); return this.add(g, col, x, y + h / 2, z, ry); } }
 /** One Build per material: P.s stone, P.w plain, P.m metal, P.g glass (lit at night), P.l lamps. into(group) makes the meshes. */
 export class Pots {
   constructor(Kind = Build) { for (const k of 'swmgl') this[k] = new Kind(); }
