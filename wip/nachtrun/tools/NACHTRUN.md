@@ -17,7 +17,14 @@ Dit hoort bij `STATUS-fase-1.md`. Hier staat per ronde de versie om naar terug t
 | 8 ✅ 11:52 | lichterfelde, oberschoeneweide, gruenau, buch, mahlsdorf, staaken, wilmersdorf, rahnsdorf + autofysica en laatste treinen (andere chat) | 6e9d742 | dpl_6aoppG1vKy5GvRmK1t5sZrjkrQtD |
 | 9 ✅ 12:50 | westend, gesundbrunnen, bohnsdorf, blankenfelde + nog 4.400 valse torens weg, dag van de week en hele namen (andere chat) | d42b432 | dpl_8psx8ZZH3yzMi5s5PeTLn9QzHBnQ |
 | 10 ✅ 13:12 | nikolaiviertel, friedenau + teksten in kamers weer zichtbaar | dc6da3c | dpl_7uQWMt71eXQthpni9Utr1Bf4PKTr |
+| 11 ✅ 16:42 | scheunenviertel + nieuw scherm en wijklogo's (andere chat) | a9c553d | dpl_XEHbZAztRCot6Lb3KqC6aCoxNSTt |
 @@ROWS
+
+## Hier verder (stand 23 december 16:45)
+Alle 26 wijken uit het plan staan live, plus de extra wijken in de tabel. Door de gebruikslimiet zijn om 13:30 **negen kwartieren** halverwege gestopt. Hun code en al het gereedschap staan in de repo onder `wip/nachtrun/` (lees daar `README.md`), nog niet in het spel.
+- **Bijna klaar, straatscènes en knoppen zonder fouten, nog niet nagekeken op beeld:** falkenhagen, kulturforum, bergmannkiez, boxhagen, graefekiez, rixdorf, helmholtz.
+- **Half:** savignyplatz (geen jazzkelder, kamers, scènes of mensen), zoo (geen verzorgersochtend, voedertijden, scènes of mensen).
+- **Daarna nog:** gebiedsplaatjes voor alle wijken vanaf ronde 8, STATUS-fase-1.md bijwerken vanaf ronde 7, testen op iPhone en iPad (snelheid, geluid).
 
 ## Wat er naast de wijken is veranderd
 - **Wijken laden op afstand:** `src/districts/manifest.js` (gemaakt door `tools/district/manifest.mjs`) staat vooraf klaar, de rest van een wijk komt pas binnen 900 m van de rand of als een gebouw in zicht komt. **Na elke wijziging aan `skip`, `marks`, `kiez`, `sight`, `items` of vaste gezichten: manifest opnieuw maken en meecommitten.**
