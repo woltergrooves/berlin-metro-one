@@ -1,7 +1,7 @@
 // Berlin Life — RoadMend (23 Dec 2026): makes the carriageway whole again. Runs in the worker of a tile, once.
 // The survey of 2014 leaves the crossings for people on foot, the building sites of that year and many tracks out of the carriageway: there lay a pale strip,
 // a raised pavement or ballast across the road, most of all on wide streets. The rule: the middle of a street where cars drive is carriageway.
-//   mend(E, nav, sk)  E: street network (RoadLook.edges) · nav: 500 × 500 kinds, is put right · sk: [[kind, rings] …]  →  zones: [{ q: 4 corners, kind, soft: only fills a hole, cuts nothing off the kerbs }], with .pits (corners of tree pits) and .bit(x, z): ballast that is road
+//   mend(E, nav, sk)  E: street network (RoadLook.edges) · nav: 500 × 500 kinds, is put right · sk: [[kind, rings] …]  →  zones: [{ q: 4 corners, kind, soft: only fills a hole, cuts nothing off the kerbs }], with .pits (corners of tree pits), .furt (crossings: two lines each) and .bit(x, z): ballast that is road
 //   split(tri, zones) what is left of a triangle outside the zones: [[x, z, …] …]
 const N = 1000, ROAD = 1, PARK = 2, STRIP = 3, TRAM = 4, HIGH = 5, SOLID = 6;
 
@@ -16,7 +16,7 @@ export function mend(E, nav, sk) {
   const at = (x, z) => { const i = Math.floor((x + 250) * 2), j = Math.floor((z + 250) * 2); if (i < 0 || j < 0 || i >= N || j >= N) return -1; const n = nav[(j >> 1) * 500 + (i >> 1)]; return n === 3 || n === 4 ? SOLID : G[j * N + i]; }, kindAt = (x, z) => { const i = Math.floor((x + 250) * 2), j = Math.floor((z + 250) * 2); return i < 0 || j < 0 || i >= N || j >= N ? 0 : K[j * N + i]; };
   /** How far the carriageway reaches to one side of (x, z); wide = also over medians and tracks, up to the kerb of the pavement. */
   const reach = (x, z, nx, nz, wide) => { let o = 0, last = 0; for (; o < 26; o += 0.5) { const g = at(x + nx * o, z + nz * o); if (g === ROAD || g === -1) last = o; else if (!wide || g === HIGH || g === SOLID || g === PARK) break; } return Math.max(2.4, last + 0.4); };
-  const done = [];
+  const done = [], furt = [];   // furt: the two edges of a crossing for people on foot, and where cars stop before it
   for (const e of E) {
     if (e.cls > 8 || e.p.length < 2) continue; const S = [];
     for (let i = 1; i < e.p.length; i++) { const [ax, az] = e.p[i - 1], [bx, bz] = e.p[i], L = Math.hypot(bx - ax, bz - az); if (L < 0.05) continue; const n = Math.max(1, Math.round(L * 2)); for (let q = 0; q < n; q++) { const x = ax + (bx - ax) * (q + 0.5) / n, z = az + (bz - az) * (q + 0.5) / n; S.push([x, z, (bx - ax) / L, (bz - az) / L, at(x, z)]); } }
@@ -32,11 +32,13 @@ export function mend(E, nav, sk) {
   }
   /** Follows a crossing to both sides. It may run askew: at every step its own two edges are looked for again. */
   function strip(M, A, B, w, kind, soft) {
+    const L = [[], []];
     const [, , ux, uz] = M, bad = (x, z) => { const g = at(x, z); return g !== ROAD && g !== -1 && g !== SOLID; }, half = Math.hypot(B[0] - A[0], B[1] - A[1]) / 2 + 0.25;
     for (const s of [0, 1]) { const nx = s ? -uz : uz, nz = s ? ux : -ux; let c = 0, h = half, l = null; for (let o = 0; ; o = Math.min(w[s], o + 2.5)) {
       const x = M[0] + nx * o, z = M[1] + nz * o; let f = null; for (let d = 0; d <= 3 && f === null; d += 0.5) for (const v of [c + d, c - d]) if (bad(x + ux * v, z + uz * v)) { f = v; break; }
       if (f !== null && o > 0) { let a = f, b = f; while (f - a < 2 * half + 6 && bad(x + ux * (a - 0.5), z + uz * (a - 0.5))) a -= 0.5; while (b - f < 2 * half + 6 && bad(x + ux * (b + 0.5), z + uz * (b + 0.5))) b += 0.5; if (b - a < 2 * half + 5) { c = (a + b) / 2; h = (b - a) / 2 + 0.25; } }
-      const e0 = c - h - 0.55, e1 = c + h + 0.55, k = [x + ux * e0, z + uz * e0, x + ux * e1, z + uz * e1]; if (l) zones.push({ q: s ? [l[0], l[1], l[2], l[3], k[2], k[3], k[0], k[1]] : [l[0], l[1], k[0], k[1], k[2], k[3], l[2], l[3]], kind, soft }); l = k; if (o >= w[s]) break; } }
+      const e0 = c - h - 0.55, e1 = c + h + 0.55, k = [x + ux * e0, z + uz * e0, x + ux * e1, z + uz * e1]; if (l) zones.push({ q: s ? [l[0], l[1], l[2], l[3], k[2], k[3], k[0], k[1]] : [l[0], l[1], k[0], k[1], k[2], k[3], l[2], l[3]], kind, soft }); l = k; if (soft && half > 1.2 && half < 5) L.forEach((q, i) => { const e = (i ? 1 : -1) * (h - 0.12) + c, p = [x + ux * e, z + uz * e]; if (s) q.push(p); else q.unshift(p); }); if (o >= w[s]) break; } }
+    if (L[0].length > 1) furt.push({ L, u: [ux, uz], m: [M[0], M[1]] });
   }
   for (const o of zones) {
     const q = o.q; for (let i = 0; i < 8; i++) q[i] = Math.max(-250, Math.min(250, q[i])); let A = 0; for (let i = 0, j = 6; i < 8; j = i, i += 2) A += q[j] * q[i + 1] - q[i] * q[j + 1]; if (A < 0) { [q[2], q[6]] = [q[6], q[2]]; [q[3], q[7]] = [q[7], q[3]]; } o.b = [Math.min(q[0], q[2], q[4], q[6]), Math.min(q[1], q[3], q[5], q[7]), Math.max(q[0], q[2], q[4], q[6]), Math.max(q[1], q[3], q[5], q[7])]; o.area = Math.abs(A / 2);
@@ -49,7 +51,7 @@ export function mend(E, nav, sk) {
     while (top) { const k = st[--top], x = k % N, z = k / N | 0; if (++n <= max) own.push(k); if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; if (x === 0 || z === 0 || x === N - 1 || z === N - 1) { edge = true; } const v = nav[(z >> 1) * 500 + (x >> 1)]; if (g === 0 && (v === 3 || v === 4)) edge = true; for (const m of [x ? k - 1 : -1, x < N - 1 ? k + 1 : -1, k - N, k + N]) if (m >= 0 && m < N * N && !seen[m] && G[m] === g) { seen[m] = 1; st[top++] = m; } }
     if (edge || n > max || n < 3) continue; if (g === TRAM) { for (const k of own) { bits.add(k); nav[(k / N >> 1) * 500 + (k % N >> 1)] = 1; } } else pits.push([x0 / 2 - 250.4, z0 / 2 - 250.4, x1 / 2 - 249.1, z0 / 2 - 250.4, x1 / 2 - 249.1, z1 / 2 - 249.1, x0 / 2 - 250.4, z1 / 2 - 249.1]);
   }
-  const Z = zones.filter(o => o.area > 0.3); Z.pits = pits; Z.bit = (x, z) => bits.has(Math.floor((z + 250) * 2) * N + Math.floor((x + 250) * 2)); return Z;
+  const Z = zones.filter(o => o.area > 0.3); Z.pits = pits; Z.furt = furt; Z.bit = (x, z) => bits.has(Math.floor((z + 250) * 2) * N + Math.floor((x + 250) * 2)); return Z;
 }
 export function inZone(o, x, z) { const q = o.q; if (x < o.b[0] || x > o.b[2] || z < o.b[1] || z > o.b[3]) return false; for (let i = 0; i < 8; i += 2) { const j = (i + 2) % 8; if ((q[j] - q[i]) * (z - q[i + 1]) - (q[j + 1] - q[i + 1]) * (x - q[i]) < 0) return false; } return true; }
 

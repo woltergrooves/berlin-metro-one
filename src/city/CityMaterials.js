@@ -168,7 +168,7 @@ export function groundMat(cover, ao, street, cut = null) {   // one per tile: th
         } else {
           vec2 p = q * vL.y; if (kind > 9.5 && kind < 10.5) p = mat2(.7071, .7071, -.7071, .7071) * p; vec4 c = texture(gndC, vec3(p, vL.x)); vec3 n = texture(gndN, vec3(p, vL.x)).xyz * 2. - 1.;
           float big = texture(gndC, vec3(q * .021, 1.)).g / .49, mid = texture(gndC, vec3(q.yx * .083 + .3, 8.)).g / .36; c.rgb *= mix(1., big * mix(1., mid, .5), kind < 9.5 ? .55 : .42);
-          if (kind > 30.5 && kind < 31.5) c.rgb = mix(vec3(.13), vec3(.46), smoothstep(.45, .8, mid));   // worn paint
+          if (kind > 30.5 && kind < 31.5) c.rgb = mix(vec3(.40), vec3(.74), smoothstep(.42, .72, mid));   // paint, a little worn
           diffuseColor.rgb = c.rgb * vC.rgb; gN = vec3(n.x, n.z, -n.y); gR = vL.z;
           if (kind > 35.5) {   // pitches, sand, water, wood (PlaceMesh.js)
             float gr = dot(texture(gndC, vec3(p, vL.x)).rgb, vec3(.3, .55, .15)) / (vL.x > 7.5 ? .36 : vL.x > 6.5 ? .29 : .49), am = kind > 47.5 && kind < 48.5 ? .25 : .8; diffuseColor.rgb = vC.rgb * mix(1., gr, am) * mix(1., mid, .25);
