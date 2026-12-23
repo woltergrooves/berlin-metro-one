@@ -3,7 +3,7 @@
 import { Skin, brick, plates, bench, grow, rnd, PI, THREE, M } from './lib.js';
 
 export const CHURCH = [-13008.7, -10141.8], CDOOR = { x: -13021.1, z: -10141.4, yaw: -PI / 2 }, SDOOR = { x: -13073.1, z: -10089.2, yaw: -2.153 }, SMITH = [-13076, -10091.5], STONE = [-13056.9, -10126.1], GATE = [-13021.9, -10112];
-const LIME = '#e6dfcd', TRIM = '#f3efe4', TILE = '#96503a', OAK = '#5a4433', DARK = '#33383a', GRAN = '#8c8b87';
+const LIME = '#e6dfcd', TRIM = '#f3efe4', TILE = '#8a4532', OAK = '#5a4433', DARK = '#33383a', GRAN = '#8c8b87';
 const NAVE = [[-13015.4, -10137], [-12998.7, -10137.2], [-12996.9, -10140.2], [-12997, -10143.8], [-12999.1, -10146.8], [-13015.6, -10146.3]], TOWER = [[-13020.5, -10138.4], [-13015.6, -10138.4], [-13015.6, -10144.2], [-13020.5, -10144.2]];
 
 function church(g) {
