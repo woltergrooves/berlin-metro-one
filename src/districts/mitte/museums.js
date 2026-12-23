@@ -14,7 +14,7 @@ function colonnade(k, col, a, b, { d = 4.6, h = 5.2, gap = 2.75, side = 1, wall 
   k.box(col, L + 0.9, 0.9, d + 0.5, m(d / 2)[0], 0.65 + h, m(d / 2)[1], ry).box(col, L + 1.4, 0.3, d + 1, m(d / 2)[0], 1.55 + h, m(d / 2)[1], ry).box(ZINC, L, 0.25, d, m(d / 2)[0], 1.85 + h, m(d / 2)[1], ry); if (wall) k.box(back, L, h, 0.4, m(d - 0.1)[0], 0.7, m(d - 0.1)[1], ry);
 }
 
-const altes = { n: 'Altes Museum', x: -643.5, z: -20.8, yaw: R(30.7), far: 1900, near: 52, foot: [rect(90, 57, 0, 0.5)], make(g) {
+const altes = { n: 'Altes Museum', x: -643.5, z: -20.8, yaw: R(30.7), far: 1200, near: 52, foot: [rect(90, 57, 0, 0.5)], make(g) {
   const S = '#d9cfb9', D = '#c9bea8', W = '#d6c6aa', k = new Haus(), roof = new Haus(), bronze = new Haus(), F = 20.4, Z = 26.2, w = { y: 3.4, bay: 5, sh: 7.6, wh: 3.6, ww: 1.75, y0: 1.7, ny: 2, trim: S, cornice: 0 };
   // Plinth, the three plain sides, cornice, roof with its two courts
   k.slab(D, rect(87.6, 54.2, 0, 0.1), 3.4, 0).slab(S, rect(88.2, 47.6, 0, -3.2), 0.35, 3.05); const B = [[-43.2, -26.8], [43.2, -26.8], [43.2, F], [-43.2, F]]; k.walls(S, B, 15.8, w, [2]).slab(S, rect(87.4, 54.6, 0, 0.1), 0.9, 17.2).slab(D, rect(89, 56.2, 0, 0.1), 0.45, 18.1).slab(S, rect(87.8, 55, 0, 0.1), 0.5, 18.55);
@@ -34,7 +34,7 @@ const altes = { n: 'Altes Museum', x: -643.5, z: -20.8, yaw: R(30.7), far: 1900,
   k.into(g, M.lit(), M.glass(), [roof, M.plain()], [bronze, M.metal()]); ['FRIDERICVS GVILHELMVS III STVDIO ANTIQVITATIS', 'OMNIGENAE ET ARTIVM LIBERALIVM', 'MVSEVM CONSTITVIT MDCCCXXVIII'].forEach((t, i) => g.add(capital(t, [33, 22, 23][i], 1.05, [-25.6, 3.4, 27.4][i], 17.15, Z + 0.78, 0, '#6a5526')));
 } };
 
-const alteNG = { n: 'Alte Nationalgalerie', x: -677.7, z: -179.7, yaw: R(37), far: 1900, near: 55, foot: [rect(35, 78, 0, -10)], make(g) {
+const alteNG = { n: 'Alte Nationalgalerie', x: -677.7, z: -179.7, yaw: R(37), far: 1100, near: 55, foot: [rect(35, 78, 0, -10)], make(g) {
   const S = '#cdb79d', D = '#b8a28a', k = new Haus(), roof = new Haus(), bronze = new Haus(), x0 = -0.25, B = rect(32.6, 55, x0, -7.6), Y = 12, H = 10.4;
   k.slab(D, grow(rect(32.6, 63.4, x0, -3.7), 0.5), 1.2, 0).slab(S, rect(32.6, 63.4, x0, -3.7), 0.4, Y - 0.4).slab(D, grow(rect(32.6, 63.4, x0, -3.7), 0.35), 0.5, 5.2);
   k.walls(D, B, 5.6, { bay: 5, ny: 1, y0: 1.7, wh: 2.6, ww: 1.8, cornice: 0, trim: S }, [2]).walls(S, B, 6.4, { y: 5.6, bay: 5, ny: 1, y0: 1.4, wh: 3.5, ww: 2, cornice: 0.6 }, [2]).walls(S, grow(B, -0.7), H + 0.4, { y: Y, bay: 5, blind: true, cornice: 0 });
@@ -52,11 +52,11 @@ const alteNG = { n: 'Alte Nationalgalerie', x: -677.7, z: -179.7, yaw: R(37), fa
 } };
 
 /** The columned walk round the garden of the Nationalgalerie. */
-const walk = { n: 'Kolonnadenhof', x: -667.7, z: -136.9, yaw: R(34), far: 900, near: 1, blocks: ['-2_-1:114', '-2_-1:207'], make(g) {   // outline in local axes measured from the survey
+const walk = { n: 'Kolonnadenhof', x: -667.7, z: -136.9, yaw: R(34), far: 500, near: 1, blocks: ['-2_-1:114', '-2_-1:207'], make(g) {   // outline in local axes measured from the survey
   const k = new Haus(), S = '#c4b79d', c = Math.cos(R(34)), s = Math.sin(R(34)), L = (x, z) => [(x + 667.7) * c - (z + 136.9) * s, (x + 667.7) * s + (z + 136.9) * c]; colonnade(k, S, L(-690.5, -26.5), L(-580.6, -122.5), { side: 1, wall: false }); colonnade(k, S, L(-580.6, -124.6), L(-653.5, -217), { side: 1, wall: false }); colonnade(k, S, L(-689, -34), L(-731, -88), { side: -1, h: 5 }); g.add(k.mesh(M.stone()));
 } };
 
-const neues = { n: 'Neues Museum', x: -713.1, z: -102.2, yaw: R(127.9), far: 1300, near: 48, foot: [rect(107, 44, 0, -1.4)], need: 0.6, make(g) {   // local x along the front (105 m), +z = the garden side with the main gable
+const neues = { n: 'Neues Museum', x: -713.1, z: -102.2, yaw: R(127.9), far: 1000, near: 48, foot: [rect(107, 44, 0, -1.4)], need: 0.6, make(g) {   // local x along the front (105 m), +z = the garden side with the main gable
   const P = '#dccfb3', S = '#d3c4a5', D = '#c2b191', Br = '#b0826a', k = new Haus(), roof = new Haus(), F = 18.9, w = { ny: 3, sh: 6.7, wh: 3.6, ww: 1.7, y0: 2.1, bay: 4.3, cornice: 0.9, trim: S };
   const wing = (x, wd, z0, z1, h, col, o) => { const B = rect(wd, z1 - z0, x, (z0 + z1) / 2); k.walls(col, B, h, { ...w, ...o }).band(D, B, 0, 1.3, 0.25).band(S, B, 7.4, 0.35, 0.18); roof.hip('#8a9296', wd + 0.8, 2.2, z1 - z0 + 0.8, x, h, (z0 + z1) / 2); };
   wing(-30, 38, -20.4, F - 1.2, 22.4, P); wing(30.6, 36, -20.4, F - 1.2, 22.4, P); wing(0, 21, -20.8, F, 24, P, { ny: 3, bay: 4.2 }); wing(-43.2, 17.4, -20.8, F, 24, '#c3a78d', { bay: 4.4 }); wing(43.2, 17.4, -20.8, F, 24, P, { bay: 4.4 });
@@ -66,7 +66,7 @@ const neues = { n: 'Neues Museum', x: -713.1, z: -102.2, yaw: R(127.9), far: 130
   k.into(g, M.stone(), M.glass(), [roof, M.plain()]); g.add(capital('ARTEM NON ODIT NISI IGNARVS', 18.5, 1, 0, 23, F + 0.65)); const b = capital('MVSEVM', 8, 0.95, 0, 23, -21.4, PI); g.add(b);
 } };
 
-const james = { n: 'James-Simon-Galerie', x: -752.8, z: -73, yaw: R(-51.6), far: 1300, near: 40, foot: [rect(124, 30, -5, -1)], need: 0.6, make(g) {   // local +z = the canal (Kupfergraben), x along it
+const james = { n: 'James-Simon-Galerie', x: -752.8, z: -73, yaw: R(-51.6), far: 800, near: 40, foot: [rect(124, 30, -5, -1)], need: 0.6, make(g) {   // local +z = the canal (Kupfergraben), x along it
   const S = '#e6e1d6', D = '#d7d1c4', k = new Haus(), n = new Haus(), H = 9.2, L = 97, z1 = 11; k.box(D, L, 6.4, 21.6, 0.5, -2.2, 0).box(S, L + 0.4, 0.35, 22, 0.5, 4.1, 0); const w = new Haus();
   // Tall slim posts, as many as a comb has teeth, and a flat roof on them
   const post = (a, b, c, d, m) => { for (let i = 0; i <= m; i++) n.box(S, 0.28, H, 0.42, a + (c - a) * i / m, 4.4, b + (d - b) * i / m); }; post(-48, z1 - 0.4, 49, z1 - 0.4, 70); post(49, z1 - 0.4, 49, -10.4, 15); post(-48, z1 - 0.4, -48, -10.4, 15); post(-48, -10.4, -10, -10.4, 26);
@@ -75,7 +75,7 @@ const james = { n: 'James-Simon-Galerie', x: -752.8, z: -73, yaw: R(-51.6), far:
   k.into(g, M.plain(), M.glass(), [n, M.plain()], [w, M.glass(), false]); g.add(put(sign('James-Simon-Galerie', 9, 0.8, { color: '#5c5a55', font: '500 {s}px "Helvetica Neue", Arial, sans-serif', day: 0, night: 0.3 }), -40, 2.4, z1 + 0.06));
 } };
 
-const pergamon = { n: 'Pergamonmuseum', x: -790, z: -192.5, yaw: R(-50.9), far: 1900, near: 75, foot: [rect(118, 140, -2, 2)], make(g) {   // local +z = canal side: a court of honour between two long wings
+const pergamon = { n: 'Pergamonmuseum', x: -790, z: -192.5, yaw: R(-50.9), far: 1100, near: 75, foot: [rect(118, 140, -2, 2)], make(g) {   // local +z = canal side: a court of honour between two long wings
   const S = '#bcb5a5', D = '#a8a192', k = new Haus(), roof = new Haus(), glass = new Haus(), H = 22, wing = (x, w, z0, z1) => { const B = rect(w, z1 - z0, x, (z0 + z1) / 2); k.walls(S, B, H, { blind: true, cornice: 0 }).band(D, B, 0, 3.2, 0.5).band(D, B, H - 0.5, 0.7, 0.7).band(S, B, H - 2.9, 0.4, 0.25); const L = z1 - z0, n = Math.round(L / 5); for (const s of [-1, 1]) k.pilasters(S, n + 1, L / n - 0.1, 1.3, H - 6.4, x + s * w / 2, 3.2, (z0 + z1) / 2, s * PI / 2, 0.55); for (const s of [-1, 1]) for (let i = 0; i < n; i++) k.glass.box('#38434a', 0.1, 2.2, 1.7, x + s * (w / 2 + 0.05), H - 7.2 - 9.4, z0 + (i + 0.5) * L / n);
     k.pilasters(S, 6, (w - 2) / 5, 1.5, H - 6.4, x, 3.2, z1, 0, 0.9).prism(S, [[-w / 2, 0], [w / 2, 0], [0, 5.2]], 0.9, x, H + 0.2, z1 - 0.8).prism(D, [[-w / 2 - 0.9, 0], [-w / 2 - 0.9, 0.5], [0, 6.1], [w / 2 + 0.9, 0.5], [w / 2 + 0.9, 0], [0, 5.35]], 1.7, x, H + 0.2, z1 - 0.8); roof.gable('#7f8785', L, 5.1, w - 0.5, x, H + 0.2, (z0 + z1) / 2, PI / 2); glass.box('#aebfc4', 6, 0.5, L - 12, x, H + 4.6, (z0 + z1) / 2); };
   wing(-40.4, 32.6, -14.5, 71); wing(37, 34, -14.5, 70.6); const C = rect(109.6, 34, -1.4, -31.3); k.walls(S, C, H + 6, { blind: true, cornice: 0 }).band(D, C, 0, 3.2, 0.5).band(D, C, H + 5.4, 0.8, 0.7); k.pilasters(S, 9, 4.9, 1.4, H - 1, -1.7, 3.2, -14.3, 0, 0.6); roof.hip('#7f8785', 110, 7, 34, -1.4, H + 6.2, -31.3, 0); glass.box('#aebfc4', 70, 1, 8, -1.4, H + 12.4, -31.3); for (const x of [-22, 18]) k.box(S, 18, H + 9.8, 7, x, 0, -51); k.box(S, 24.4, 20.6, 12.2, -2.8, 0, -60.8).band(D, rect(24.4, 12.2, -2.8, -60.8), 20, 0.7, 0.4);
@@ -84,7 +84,7 @@ const pergamon = { n: 'Pergamonmuseum', x: -790, z: -192.5, yaw: R(-50.9), far: 
   k.into(g, M.stone(), M.glass(), [roof, M.plain()], [glass, M.glass(), false], [f, M.plain()]); g.add(put(sign('PERGAMONMUSEUM', 14, 1.1, { color: '#e9e4d6', bg: '#5b5a54', day: 0.05, night: 0.4 }), -2.4, 7.6, -0.45));
 } };
 
-const bode = { n: 'Bode-Museum', x: -894, z: -295, yaw: 0, far: 2600, near: 75, foot: [[[-72, -30], [-40, -32], [74, -6], [74, 15], [70, 26], [-8, 78], [-70, 14]]], make(g) {
+const bode = { n: 'Bode-Museum', x: -894, z: -295, yaw: 0, far: 1600, near: 75, foot: [[[-72, -30], [-40, -32], [74, -6], [74, 15], [70, 26], [-8, 78], [-70, 14]]], make(g) {
   const S = '#d3c6a8', D = '#c1b395', G = '#5f7a70', k = new Haus(), roof = new Haus(), gold = new Haus(), cx = -47, cz = -5.3, r = 23.4;
   const a0 = Math.atan2(-64.4 - cx, 9.5 - cz), a1 = Math.atan2(-41.2 - cx, -29.2 - cz), arc = ((a0 - a1) % (2 * PI) + 2 * PI) % (2 * PI), N = 15, A = Array.from({ length: N + 1 }, (_, i) => [cx + Math.sin(a0 - arc * i / N) * r, cz + Math.cos(a0 - arc * i / N) * r]); const P = [...A, [27.9, -13.4], [41.8, -11.3], [71, -2], [70.1, 14.5], [60.9, 21.5], [-8.6, 74.8], [-19.4, 62.8], [-54.1, 20.5]];
   const Y = [[[-27.4, 0.7], [-22, -8.3], [-8.3, -5.4], [-11.6, 10.1]], [[-37.2, 17], [-31.8, 8], [-16.4, 17.3], [-28.6, 27.4]], [[0.4, 11.5], [2.9, -0.2], [25.8, 4.7], [21.6, 24.3]], [[34.6, 18.4], [38.3, 3.7], [51.8, 6.4], [49.9, 16], [41, 22.5]], [[-20.4, 37.5], [-8.6, 27.8], [14.9, 41.9], [-6.2, 58.2]]];
@@ -102,7 +102,7 @@ const bode = { n: 'Bode-Museum', x: -894, z: -295, yaw: 0, far: 2600, near: 75, 
 } };
 
 /** The bowl of one piece of granite in the Lustgarten (1831), 6.91 m across. */
-const bowl = { n: 'Granitschale', x: -619.9, z: 19.3, yaw: 0, far: 500, near: 1, make(g) {
+const bowl = { n: 'Granitschale', x: -619.9, z: 19.3, yaw: 0, far: 300, near: 1, make(g) {
   const k = new Haus(), G = '#8c5a50'; for (let i = 0; i < 3; i++) k.cyl('#a9a092', 4.4 - i * 0.45, 4.4 - i * 0.45, 0.18, 0, i * 0.18, 0, 8); for (let i = 0; i < 4; i++) k.box(G, 0.7, 0.75, 0.7, Math.sin(i * PI / 2) * 1.9, 0.54, Math.cos(i * PI / 2) * 1.9); const q = new Haus(); q.lathe(G, [[0.2, 1.15], [1.5, 1.2], [2.7, 1.5], [3.35, 1.95], [3.455, 2.2], [3.3, 2.26], [3.12, 2.1], [2.4, 1.72], [1.2, 1.46], [0.01, 1.4]], 0, 0, 0, 48); g.add(k.mesh(M.stone())); g.add(q.mesh(M.plain()));
 } };
 void many; void THREE;
