@@ -1,0 +1,91 @@
+// Berlin Life — Boxhagener Kiez: whole houses by hand on their surveyed outline (plots.js): the corners of Simon-Dach-Straße, the Knorrpromenade of 1913, the
+// corners by Ostkreuz. Outline, height and shops are the real ones; ledges, colours and balconies are typical for these years, not measured house by house.
+// The names of the shops hang on the houses already (map data of the city), so every shop window here sits where that shop is.
+import { M, put, sign } from '../kit.js';
+import { Low, win, balcony, portal, shop, shade, rnd, PI, IRON } from './low.js';
+import { PLOTS } from './plots.js';
+
+const TOP = 2.7, G0 = 4.35;
+/** Outline of a house as [[x, z], …] in city metres. */
+const ring = n => { const q = PLOTS[n], P = []; for (let i = 2; i < q.length; i += 2) P.push([q[i], q[i + 1]]); return P; };
+/** A spot on the front j of a house: u metres from its left corner, q metres before it. → { x, z, yaw } (yaw looks away from the house) */
+export function spotOn(n, j, u, q = 0) { const P = ring(n), a = P[j], b = P[(j + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L; return { x: a[0] + ux * u - uz * q, z: a[1] + uz * u + ux * q, yaw: Math.atan2(-uz, ux) }; }
+
+// wall, trim, base; tops: hoods over the windows floor by floor; bal: [first bay, step, kind]; bays: [front, middle of the bay window, width]; doors: { front: bay }
+const S = (wall, trim, base, roof, o = {}) => ({ wall, trim, base, roof, tops: [2, 1, 1, 4], bal: [1, 3, 'iron'], shops: ['#2c4a42', '#5a2a26', '#23303c', '#3b3128'], doors: {}, dorm: 2, ...o });
+const DACH = {
+  gruenberger: S('#d9c795', '#efe6cd', '#a99a78', '#5a4038', { doors: { 1: 7, 14: 1 }, tops: [2, 3, 1, 4], erker: { 1: [[2, 2], [6, 2]], 14: [[2, 2], [7, 2]] }, pub: { 14: [4, 5] }, bal: [0, 4, 'iron'] }),
+  krossener: S('#c98a6a', '#eadcc4', '#8f6a56', '#474a4e', { doors: { 0: 2, 2: 5 }, tops: [3, 2, 1, 4], erker: { 0: [[5, 2]], 2: [[4, 2]] }, bal: [1, 3, 'stone'], hatch: { 0: 6 } }),
+  krossener2: S('#e4dfd0', '#f4f0e4', '#8d8a80', '#6a4438', { doors: { 1: 3, 16: 5 }, tops: [2, 1, 3, 4], bal: [2, 3, 'iron'], erker: { 16: [[5, 2]] } }),
+  wuehlisch: S('#b9c2a4', '#eae6d2', '#7f866f', '#4b4c50', { doors: { 0: 6, 7: 0 }, tops: [1, 2, 1, 4], bal: [1, 2, 'iron'] }),
+  wuehlisch2: S('#d8b06c', '#f0e4c6', '#9a7f56', '#5c3f36', { doors: { 15: 9, 17: 2 }, stage: { 15: 6 }, tops: [3, 1, 1, 4], erker: { 15: [[2, 2], [8, 2]] }, bal: [0, 3, 'stone'] }),
+  dach10: S('#cfd2d0', '#f1f0ea', '#868a8a', '#5a4038', { doors: { 8: 2 }, tops: [2, 1, 1, 4], bal: [0, 4, 'iron'] }), dach11: S('#d7a090', '#f0e2d2', '#94675a', '#494c50', { doors: { 6: 2 }, tops: [3, 2, 1, 4], bal: [2, 2, 'stone'] }),
+};
+const N = (wall, o = {}) => S(wall, shade(wall, 1.12), '#b3a68c', '#7a4634', { flat: true, tops: [3, 1, 1, 4], bal: null, shops: ['#3c4b3e', '#4a3328', '#2f3a48'], dorm: 2, relief: true, ...o });
+const KNORR = {
+  k1: N('#d8c9a4', { street: [0, 14, 15], doors: {} }), k2: N('#d3bf98', { doors: { 11: 1 } }), k3: N('#dccfb2', { doors: { 22: 1 } }), k4: N('#cdb48c', { doors: { 22: 1 } }), k5: N('#dac8a0', { street: [0], doors: { 6: 2 } }),
+  k6: N('#d9cba9', { street: [25], doors: { 28: 1 } }), k7: N('#cfba92', { doors: { 12: 1 } }), k8: N('#ddd0b0', { doors: { 6: 0 } }), k9: N('#d2bd95', { doors: { 3: 1 } }), k10: N('#d9c69c', { street: [0, 1], doors: { 19: 1 } }),
+};
+const OST = {
+  ost: S('#d6c08c', '#efe6cc', '#9c8a66', '#50484a', { doors: { 0: 3, 1: 4 }, tops: [2, 1, 1, 4], erker: { 0: [[5, 2]], 1: [[5, 2]] }, bal: [0, 3, 'iron'] }), lenbach1: S('#cdb8a8', '#eee6da', '#8c7a6e', '#6a4438', { doors: { 23: 2, 25: 5 }, tops: [3, 1, 2, 4], bal: [1, 2, 'stone'] }),
+  lenbach2: S('#c7cdb8', '#eeeada', '#868c78', '#4a4c50', { doors: { 0: 3, 2: 2 }, tops: [1, 3, 1, 4], bal: [0, 2, 'iron'] }),
+};
+
+/** The roof plan: every street side moves in by d, the others stay. */
+function inset(P, K, d) { const n = P.length, N_ = P.map((a, i) => { const b = P[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l, K[i] === 's' || K[i] === 'e' ? d : 0]; }); return P.map((p, i) => { const a = N_[(i + n - 1) % n], b = N_[i], D = a[0] * b[1] - a[1] * b[0]; let x, z; if (Math.abs(D) < 0.2) { const o = Math.max(a[2], b[2]); x = b[0] * o; z = b[1] * o; } else { x = (a[2] * b[1] - b[2] * a[1]) / D; z = (b[2] * a[0] - a[2] * b[0]) / D; } const m = Math.hypot(x, z); if (m > 2.4) { x *= 2.4 / m; z *= 2.4 / m; } return [p[0] - x, p[1] - z]; }); }
+
+/** The front of one house. k stone, g glass, L long, H to the eaves. o: { street (shops) } */
+function face(k, g, s, L, H, j, street, seed) {
+  const nb = Math.max(1, Math.round(L / 3.2)), bw = L / nb, nf = 4, sh = (H - 1.0 - G0) / nf, ww = Math.min(1.25, bw * 0.5), wh = Math.min(2.25, sh * 0.62), door = s.doors[j] ?? -1, pub = s.pub?.[j] || [], ek = (s.erker?.[j] || []).map(([i, w]) => [i, i + w]), inE = (i, f) => f < 3 && ek.some(([a, b]) => i >= a && i < b);
+  // ground floor
+  if (street) { k.rect(s.wall, 0, 3.55, L, G0, 0); for (let i = 0; i < nb; i++) { const a = i * bw, b = a + bw; if (i === door) { k.rect(s.base, a, 0, a + bw / 2 - 0.95, 3.55, 0).rect(s.base, a + bw / 2 + 0.95, 0, b, 3.55, 0).rect(s.base, a + bw / 2 - 0.95, 2.95, a + bw / 2 + 0.95, 3.55, 0); portal(k, g, s, a + bw / 2, 2.75); } else if (s.hatch?.[j] === i) hatch(k, g, s, a, b); else if (s.stage?.[j] === i) gate(k, s, a, b); else shop(k, g, s, a, b, 2.6, pub.includes(i) ? '#2d4a34' : s.shops[(i * 3 + seed) % s.shops.length], pub.includes(i) ? (i === pub[0] ? 1 : 0) : (i + seed) % 2 ? 2 : 0); } }
+  else { const v = 1.35, h = 2.0; for (let i = 0; i < nb; i++) { const a = i * bw, b = a + bw, u = a + bw / 2; if (i === door) { k.rect(s.base, a, 0, u - 0.95, G0, 0).rect(s.base, u + 0.95, 0, b, G0, 0).rect(s.base, u - 0.95, 3.0, u + 0.95, G0, 0); portal(k, g, s, u, 2.8, ['#4a3a2a', '#35483c', '#5a3226'][seed % 3]); continue; } k.rect(s.base, a, 0, b, v, 0).rect(s.base, a, v, u - ww / 2, v + h, 0).rect(s.base, u + ww / 2, v, b, v + h, 0).rect(s.base, a, v + h, b, G0, 0); win(k, g, s, u, v, ww, h, 0); for (let r = 0; r < 7; r++) { const y = 0.55 + r * 0.55; if (y > v - 0.1 && y < v + h + 0.1) k.rect(shade(s.base, 0.72), a, y, u - ww / 2 - 0.02, y + 0.05, 0.012).rect(shade(s.base, 0.72), u + ww / 2 + 0.02, y, b, y + 0.05, 0.012); else k.rect(shade(s.base, 0.72), a, y, b, y + 0.05, 0.012); } } k.bx(shade(s.base, 0.85), 0, 0, L, 0.4, 0.08, 0, 'u'); }
+  // upper floors
+  for (let f = 0; f < nf; f++) { const y = G0 + f * sh, v = y + 0.72; k.rect(s.wall, 0, y, L, v, 0).rect(s.wall, 0, v + wh, L, y + sh, 0); for (let i = 0; i <= nb; i++) k.rect(s.wall, i ? (i - 0.5) * bw + ww / 2 : 0, v, i < nb ? (i + 0.5) * bw - ww / 2 : L, v + wh, 0); for (let i = 0; i < nb; i++) { if (inE(i, f)) { k.rect(s.wall, i * bw, v, (i + 1) * bw, v + wh, 0.004); continue; } win(k, g, s, (i + 0.5) * bw, v, ww, wh, s.tops[f]); if (s.relief && f && (i + f + seed) % 2) k.rect(s.trim, (i + 0.5) * bw - 0.5, y + 0.1, (i + 0.5) * bw + 0.5, y + 0.42, 0.03).rect(shade(s.wall, 0.86), (i + 0.5) * bw - 0.36, y + 0.17, (i + 0.5) * bw + 0.36, y + 0.35, 0.04); if (s.bal && (i - s.bal[0]) % s.bal[1] === 0 && i >= s.bal[0] && L > 6) balcony(k, s, (i + 0.5) * bw, y + 0.42, Math.min(2.5, bw * 0.84), 1.05, s.bal[2], seed * 7 + i * 3 + f); } }
+  if (s.relief) { for (let i = 0; i <= nb; i++) { const u = Math.max(0.2, Math.min(L - 0.2, i * bw)); k.bx(s.trim, u - 0.2, G0 + 0.12, u + 0.2, H - 1.0, 0.07, 0, 'tu').bx(s.trim, u - 0.27, H - 1.5, u + 0.27, H - 1.0, 0.12); if (i < nb) for (const y of [G0 + sh - 0.36, G0 + 2 * sh - 0.36]) k.plate(shade(s.wall, 0.84), [0, 1, 2, 3, 4, 5, 6, 7].map(q => [(i + 0.5) * bw + 0.95 * (i % 2 ? 1 : -1) + Math.cos(q * PI / 4) * 0.2, y + Math.sin(q * PI / 4) * 0.2]), 0.03, 0.03); } }
+  // bay windows over three floors with a balcony on top
+  for (const [a, b] of ek) { const u0 = a * bw + 0.35, u1 = b * bw - 0.35, y0 = G0 + 0.12, y1 = G0 + 3 * sh, q = 1.05, W = u1 - u0; k.plate(s.trim, [[u0 + 0.5, y0 - 0.75], [u1 - 0.5, y0 - 0.75], [u1, y0], [u0, y0]], q * 0.8); k.bx(s.trim, u0 - 0.06, y0 - 0.02, u1 + 0.06, y0 + 0.2, q + 0.07); const x0 = k.x, z0 = k.z; for (let f = 0; f < 3; f++) { const y = G0 + f * sh, v = y + 0.75, X = [u0 + W * 0.28, u0 + W * 0.72], w = Math.min(1.25, W * 0.3); [k.x, , k.z] = k.v(0, 0, q); g.x = k.x; g.z = k.z; k.rect(s.wall, u0, y, u1, v, 0).rect(s.wall, u0, v + wh, u1, y + sh, 0).rect(s.wall, u0, v, X[0] - w / 2, v + wh, 0).rect(s.wall, X[0] + w / 2, v, X[1] - w / 2, v + wh, 0).rect(s.wall, X[1] + w / 2, v, u1, v + wh, 0); for (const u of X) win(k, g, s, u, v, w, wh, f ? 0 : 1, 0.14); k.bx(s.trim, u0, y + sh - 0.12, u1, y + sh + 0.04, 0.07); k.x = g.x = x0; k.z = g.z = z0;
+      for (const [u, e] of [[u0, -1], [u1, 1]]) { const c = [k.v(u, y, 0), k.v(u, y, q), k.v(u, y + sh, q), k.v(u, y + sh, 0)], d = [[v, 0.25], [v, q - 0.25], [v + wh, q - 0.25], [v + wh, 0.25]].map(([Y, Q]) => k.v(u + e * 0.012, Y, Q)); if (e < 0) { k.quad(s.wall, ...c); g.quad('#28323a', ...d); } else { k.quad(s.wall, c[1], c[0], c[3], c[2]); g.quad('#28323a', d[1], d[0], d[3], d[2]); } } }
+    k.bx(s.trim, u0 - 0.1, y1 - 0.02, u1 + 0.1, y1 + 0.2, q + 0.12); balcony(k, s, (u0 + u1) / 2, y1 + 0.2, W, q, 'stone', seed + a); }
+  // ledges, brackets under the eaves
+  k.bx(s.trim, 0, G0 - 0.1, L, G0 + 0.12, 0.16).bx(s.trim, 0, H - 1.0, L, H - 0.86, 0.1).bx(s.trim, -0.06, H - 0.42, L + 0.06, H - 0.14, 0.42).bx(s.trim, -0.1, H - 0.14, L + 0.1, H + 0.06, 0.62); const n = Math.round(L / 1.25); for (let i = 0; i < n; i++) { const u = (i + 0.5) * L / n; k.bx(s.trim, u - 0.1, H - 0.82, u + 0.1, H - 0.42, 0.3, 0, 'tu'); }
+  if (!s.flat && L > 8) for (const e of [0, L - 0.5]) for (let r = 0; r < 10; r++) k.rect(s.trim, e + (r % 2) * 0.08, G0 + 0.3 + r * (H - G0 - 1.6) / 10, e + 0.5 - (r % 2) * 0.08, G0 + 0.3 + (r + 0.72) * (H - G0 - 1.6) / 10, 0.05);
+}
+/** Snack window: a counter in the wall with a flap. */
+function hatch(k, g, s, a, b) { const c = '#e2b23a', m = (a + b) / 2; k.rect(c, a, 0, b, 1.02, 0).rect(c, a, 1.02, m - 1.1, 2.3, 0).rect(c, m + 1.1, 1.02, b, 2.3, 0).rect('#b8402c', a, 2.3, b, 3.55, 0).bx('#e9e4d8', m - 1.25, 0.96, m + 1.25, 1.04, 0.34, -0.2).bx('#8d9296', a + 0.1, 0, b - 0.1, 0.12, 0.05); for (let i = 0; i < 9; i++) k.quad(i % 2 ? '#f3efe2' : '#b8402c', k.v(m - 1.3 + i * 0.29, 2.18, 1.0), k.v(m - 1.01 + i * 0.29, 2.18, 1.0), k.v(m - 1.01 + i * 0.29, 2.52, 0.02), k.v(m - 1.3 + i * 0.29, 2.52, 0.02)); k.quad('#8a3a2a', k.v(m - 1.3, 2.5, 0.01), k.v(m + 1.31, 2.5, 0.01), k.v(m + 1.31, 2.16, 1), k.v(m - 1.3, 2.16, 1)); void g; }
+/** Way into the yard: an open gate with a passage painted black behind it. */
+function gate(k, s, a, b) { const m = (a + b) / 2, w = 1.15; k.rect(s.base, a, 0, m - w, 3.55, 0).rect(s.base, m + w, 0, b, 3.55, 0).rect(s.base, m - w, 2.9, m + w, 3.55, 0).rect('#15120f', m - w, 0, m + w, 2.9, -0.9); for (const e of [-1, 1]) { const q = [k.v(m + e * w, 0, 0), k.v(m + e * w, 0, -0.9), k.v(m + e * w, 2.9, -0.9), k.v(m + e * w, 2.9, 0)]; if (e < 0) k.quad('#6a5a48', ...q); else k.quad('#6a5a48', q[1], q[0], q[3], q[2]); k.bx('#4a2e24', m + e * (w + 0.02) - 0.05, 0.02, m + e * (w + 0.02) + 0.05, 2.8, 0.95, 0.0); } k.bx(s.trim, m - w - 0.15, 2.9, m + w + 0.15, 3.12, 0.12); }
+
+/** One house at its place in the group (cx, cz = middle of the group). */
+export function house(k, g, n, s, cx, cz, only = null) {
+  const q = PLOTS[n], H = q[0], K = q[1], P = ring(n).map(p => [p[0] - cx, p[1] - cz]), R = inset(P, K, 1.25), c = P.length, seed = n.charCodeAt(n.length - 1) + n.length * 5, plain = shade(s.wall, 0.93);
+  for (let j = 0; j < c; j++) {
+    const a = P[j], b = P[(j + 1) % c], A = R[j], B = R[(j + 1) % c], t = K[j], L = k.side(a, b); g.side(a, b); if (L < 0.05) continue; const slope = t === 's' || t === 'e';
+    if (t === 's' && L > 2.2 && (!s.flat || L > 2.9)) (only || face)(k, g, s, L, H, j, !s.flat || (s.street || []).includes(j), seed + j); else if (slope) k.rect(s.base, 0, 0, L, G0, 0).rect(s.wall, 0, G0, L, H, 0).bx(s.trim, 0, G0 - 0.1, L, G0 + 0.12, 0.16).bx(s.trim, 0, H - 0.42, L, H + 0.06, 0.5); else { k.rect(plain, 0, 0, L, H, 0); if (t === 'c' && L > 2.4) { const nb = Math.max(1, Math.round(L / 3.4)), sh = (H - 0.6) / 5; for (let f = 0; f < 5; f++) for (let i = 0; i < nb; i++) { const u = (i + 0.5) * L / nb, v = f * sh + 1.1; k.rect('#e6e2d6', u - 0.62, v - 0.08, u + 0.62, v + 1.7, 0.02); g.rect('#26303a', u - 0.54, v, u - 0.03, v + 1.62, 0.03).rect('#26303a', u + 0.03, v, u + 0.54, v + 1.62, 0.03); } } }
+    k.quad(slope ? s.roof : plain, [a[0], H, a[1]], [b[0], H, b[1]], [B[0], H + TOP, B[1]], [A[0], H + TOP, A[1]]);
+    if (t === 's' && L > 6 && s.dorm) { const nb = Math.round(L / 3.2), bw = L / nb; for (let i = 0; i < nb; i += s.dorm) { const u = (i + 0.5) * bw; k.bx(shade(s.roof, 0.85), u - 0.68, H + 0.35, u + 0.68, H + 2.15, -0.1, -1.3, 'u').bx(s.trim, u - 0.8, H + 2.15, u + 0.8, H + 2.3, 0.05, -1.4, 'u'); g.rect('#27323a', u - 0.5, H + 0.6, u + 0.5, H + 1.95, -0.07); k.rect('#e9e6dc', u - 0.03, H + 0.6, u + 0.03, H + 1.95, -0.05).rect('#e9e6dc', u - 0.5, H + 1.45, u + 0.5, H + 1.51, -0.05); } }
+    if (s.flat && t === 's' && L > 4 && L < 6.2) { k.plate(s.wall, [[0.1, H], [L - 0.1, H], [L - 0.1, H + 1.1], [L - 0.7, H + 1.5], [L * 0.68, H + 1.7], [L * 0.62, H + 2.6], [L / 2, H + 3.0], [L * 0.38, H + 2.6], [L * 0.32, H + 1.7], [0.7, H + 1.5], [0.1, H + 1.1]], 0.02, -0.5); win(k, g, s, L / 2, H + 0.5, 0.9, 1.3, 0, 0.1); k.bx(s.trim, 0.0, H + 1.08, 0.8, H + 1.2, 0.12, -0.5).bx(s.trim, L - 0.8, H + 1.08, L, H + 1.2, 0.12, -0.5); }
+  }
+  k.cap('#6b6a66', R, H + TOP); const m = R.reduce((a, p) => [a[0] + p[0] / c, a[1] + p[1] / c], [0, 0]); for (let i = 0; i < 3; i++) { const p = R[(i * 5 + 1) % c], x = p[0] * 0.55 + m[0] * 0.45, z = p[1] * 0.55 + m[1] * 0.45; k.at(x, H + TOP - 0.1, z, 0.3).bx('#96614c', -0.7, 0, 0.7, 1.5, 0.25, -0.25, 'u').at(x, H + TOP - 0.1, z, 0.3 + PI).bx('#96614c', -0.7, 0, 0.7, 1.5, 0.25, 0.24, 'u'); }
+}
+/** Balconies of the Knorrpromenade hang between the bays: one over every door. */
+function loggias(k, n, s, cx, cz) { const H = PLOTS[n][0], sh = (H - 1 - G0) / 4, P = ring(n).map(p => [p[0] - cx, p[1] - cz]); for (const [j, i] of Object.entries(s.doors)) { const L = k.side(P[+j], P[(+j + 1) % P.length]), nb = Math.max(1, Math.round(L / 3.2)), u = (i + 0.5) * L / nb; for (let f = 0; f < 4; f++) balcony(k, s, u, G0 + f * sh + 0.42, Math.min(3.2, L - 0.3), 1.0, f === 3 ? 'iron' : 'stone', f * 5 + (+j)); } }
+const row = (g, list, cx, cz, more) => { const k = new Low(), w = new Low(); for (const [n, s] of Object.entries(list)) { house(k, w, n, s, cx, cz); if (s.flat) loggias(k, n, s, cx, cz); } more?.(k, w, g); g.add(k.mesh(M.stone()), w.mesh(M.glass(), false)); };
+
+// ── Knorrpromenade: front gardens behind low walls with iron and hedges, and the two portals at the end by Wühlischstraße ──
+const KX = 3671, KZ = 1224, GARDEN = [[[3640.8, 1281.3], [3680.8, 1187.2]], [[3698.1, 1177.3], [3652.4, 1284.7]]], PORTALS = [[3640, 1281.8], [3650.9, 1285.7]];
+function gardens(k, w, g) {
+  const DOOR = Object.entries(KNORR).flatMap(([n, s]) => Object.entries(s.doors).map(([j, i]) => { const P = ring(n), a = P[+j], b = P[(+j + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return spotOn(n, +j, (i + 0.5) * L / Math.max(1, Math.round(L / 3.2)), 0); }));
+  for (const [a, b] of GARDEN) {
+    const L = k.side([a[0] - KX, a[1] - KZ], [b[0] - KX, b[1] - KZ]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, gaps = DOOR.map(d => [(d.x - a[0]) * ux + (d.z - a[1]) * uz, Math.abs(-(d.x - a[0]) * uz + (d.z - a[1]) * ux)]).filter(q => q[1] < 9 && q[0] > 0 && q[0] < L).map(q => q[0]).sort((p, q) => p - q); let u = 0;
+    for (const e of [...gaps, L + 1.3]) { const x1 = Math.min(L, e - 1.3); if (x1 - u > 1) { k.bx('#b5aa92', u, 0, x1, 0.42, 0.13, -0.13, 'u').bx('#c8bea6', u, 0.42, x1, 0.5, 0.17, -0.17, 'u'); k.at(k.x, 0, k.z, Math.atan2(k.si, k.co)); const n = Math.round((x1 - u) / 0.22); for (const y of [0.62, 1.12]) k.bx(IRON, u, y, x1, y + 0.03, 0.015, -0.015); for (let i = 0; i < n; i++) k.rect(IRON, u + i * 0.22, 0.5, u + i * 0.22 + 0.024, 1.22, 0); for (let i = 0; i < 1 + (x1 - u) / 1.1; i++) { const X = Math.min(x1 - 0.55, u + 0.55 + i * 1.1); k.bx(['#4c7038', '#557a3e', '#456634'][i % 3], X - 0.6, 0.1, X + 0.6, 1.05 + rnd(i, u) * 0.16, -0.32, -0.95, 'u'); } for (const p of [u, x1]) k.bx('#c8bea6', p - 0.2, 0, p + 0.2, 1.3, 0.2, -0.2, 'u').bx('#d8cfb8', p - 0.26, 1.3, p + 0.26, 1.42, 0.26, -0.26, 'u').bx('#c8bea6', p - 0.13, 1.42, p + 0.13, 1.66, 0.13, -0.13, 'u'); } u = e + 1.3; }
+  }
+  // the portals: two pillars and a beam each, over the pavement, with a stone vase
+  const yaw = Math.atan2(3650.9 - 3640, 1285.7 - 1281.8) - PI / 2 + PI; for (const [x, z] of PORTALS) for (const t of [yaw, yaw + PI]) { k.at(x - KX, 0, z - KZ, t); for (const u of [-1.35, 1.35]) { k.bx('#a99c82', u - 0.42, 0, u + 0.42, 0.6, 0.42).bx('#c9bd9f', u - 0.32, 0.6, u + 0.32, 3.1, 0.32).bx('#d9ceb2', u - 0.42, 3.1, u + 0.42, 3.32, 0.42); for (let r = 0; r < 5; r++) k.rect('#a3967a', u - 0.32, 0.98 + r * 0.44, u + 0.32, 1.03 + r * 0.44, 0.33); } k.bx('#c9bd9f', -1.75, 3.32, 1.75, 3.86, 0.36).bx('#d9ceb2', -1.95, 3.86, 1.95, 4.06, 0.5); for (const u of [-1.35, 1.35]) k.plate('#c9bd9f', [[u - 0.14, 4.06], [u + 0.14, 4.06], [u + 0.36, 4.62], [u + 0.28, 4.8], [u - 0.28, 4.8], [u - 0.36, 4.62]], 0.22); g.add(put(sign('KNORRPROMENADE', 2.9, 0.34, { color: '#5a4c38', font: '700 {s}px Georgia, serif', night: 0.3 }), x - KX + Math.sin(t) * 0.38, 3.6, z - KZ + Math.cos(t) * 0.38, t)); }
+  void w;
+}
+/** Walls of the portals to bump into. */
+export const PORTAL_WALLS = PORTALS.flatMap(([x, z]) => [-1.35, 1.35].map(u => { const a = Math.atan2(1285.7 - 1281.8, 3650.9 - 3640), c = Math.cos(a), s = Math.sin(a); return [x + (u - 0.35) * c, z + (u - 0.35) * s, x + (u + 0.35) * c, z + (u + 0.35) * s]; }));
+export const marks = [
+  { n: 'Simon-Dach-Straße', x: 3255, z: 1040, far: 560, near: 40, make: g => row(g, DACH, 3255, 1040) }, { n: 'Knorrpromenade', x: KX, z: KZ, far: 400, near: 60, make: g => row(g, KNORR, KX, KZ, gardens) }, { n: 'Sonntagstraße', x: 3960, z: 1680, far: 620, near: 34, make: g => row(g, OST, 3960, 1680) },
+];
