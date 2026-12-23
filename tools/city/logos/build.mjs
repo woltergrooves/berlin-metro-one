@@ -1,0 +1,18 @@
+// Berlin Life — makes public/assets/places/logo/<slug>.webp: one logo for every neighbourhood that PlaceTitle.js can name (map.json and the districts).
+//   npm i opentype.js @fontsource/{anton,staatliches,limelight,…} in a folder of your own (FONTS=<folder>), then: node tools/city/logos/build.mjs [all] [sheet.png]
+// Makes only what is missing; "all" = everything again. A new place: give it a line in spec.mjs (else a guess from its name), a new drawing goes into motifs.mjs.
+import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { look } from './spec.mjs'; import { logo } from './draw.mjs';
+const R = path.resolve(import.meta.dirname, '../../..'), OUT = path.join(R, 'public/assets/places/logo'), { chromium } = createRequire(process.env.PLAYWRIGHT || '/opt/npm-tools/')('playwright'), all = process.argv.includes('all'), sheet = process.argv.find(a => a.endsWith('.png'));
+const { KIEZ, slug } = await import(path.join(R, 'src/data/placeLines.js')), man = await import(path.join(R, 'src/districts/manifest.js')), map = JSON.parse(fs.readFileSync(path.join(R, 'public/assets/city/map.json'))), K = new Set(Object.keys(KIEZ));
+(function walk(o) { if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (k === 'kiez' && v && typeof v === 'object') Object.keys(v).forEach(n => K.add(n)); else walk(v); })({ ...man });
+const names = new Set(K); for (const [, , r, n] of map.d) if (r < 2) names.add(n); fs.mkdirSync(OUT, { recursive: true });
+const b = await chromium.launch(), p = await b.newPage(); await p.setContent('<body></body>'); let n = 0, bytes = 0; const guess = [], files = [];
+for (const name of [...names].sort()) {
+  const o = look(name), file = path.join(OUT, slug(name) + '.webp'); if (o.guess) guess.push(name); files.push(file); if (!all && fs.existsSync(file)) continue;
+  const url = await p.evaluate(async svg => { document.body.innerHTML = svg; const s = document.body.firstChild; let B = [1e9, 1e9, -1e9, -1e9]; for (const g of s.children) if (g.tagName === 'g') { const q = g.getBBox(), t = g.getCTM(), r = s.getCTM().inverse().multiply(t); void r; const bb = g.getBoundingClientRect(), z = s.getBoundingClientRect(); void q; B = [Math.min(B[0], bb.left - z.left), Math.min(B[1], bb.top - z.top), Math.max(B[2], bb.right - z.left), Math.max(B[3], bb.bottom - z.top)]; }
+    const e = 3, w = B[2] - B[0] + 2 * e, h = B[3] - B[1] + 2 * e; s.setAttribute('viewBox', `${B[0] - e} ${B[1] - e} ${w} ${h}`); s.setAttribute('width', w * 2); s.setAttribute('height', h * 2); const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(s)); await im.decode(); const c = document.createElement('canvas'); c.width = Math.round(w * 2); c.height = Math.round(h * 2); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/webp', 0.86); }, logo(o).svg);
+  const buf = Buffer.from(url.split(',')[1], 'base64'); fs.writeFileSync(file, buf); n++; bytes += buf.length;
+}
+console.log(`${names.size} places, ${n} made, ${(bytes / 1024).toFixed(0)} KB`, guess.length ? 'guessed: ' + guess.join(', ') : '');
+if (sheet) { await p.setViewportSize({ width: 1900, height: 900 }); await p.setContent(`<body style="margin:8px;background:linear-gradient(#77818c,#454c55);display:grid;grid-template-columns:repeat(21,1fr);gap:8px 6px;place-items:center">${files.map(f => `<img style="max-width:86px;max-height:74px" src="data:image/webp;base64,${fs.readFileSync(f).toString('base64')}">`).join('')}</body>`); await p.waitForTimeout(500); await p.screenshot({ path: sheet, fullPage: true }); }
+await b.close();
