@@ -4,7 +4,7 @@
 import { Kits, Sheet, win, infoBoard } from './lib.js';
 
 const PI = Math.PI, YAW = -10 * PI / 180;
-export const SKIP_HAUS1 = [[5362, 659, 17, 0]];
+export const SKIP_HAUS1 = [[5362, 659, 17, 0], [5338.2, 752.2, 2.5, 0]];
 /** Doors: x, z on the ground in front, yaw looking out of the house. */
 export const HAUS1_DOOR = { x: 5340.6, z: 656.1, yaw: YAW - PI / 2 }, HAUS7_DOOR = { x: 5338.7, z: 751.4, yaw: YAW + PI };
 const W1 = [5360.8, 631.5], W2 = [5356.9, 652.3], R0 = [5352.8, 651.6], R1 = [5350.4, 664.5], W3 = [5354.5, 665.3], W4 = [5350.7, 686], S1 = [5364.8, 688.7], N1 = [5374.4, 633.9], F = 3.55, G = 4.3, TOP = 29.6;
@@ -28,7 +28,7 @@ export const HAUS1 = { n: 'Haus 1', x: 5360, z: 659, yaw: 0, far: 1700, near: 34
   // roof: lift house, vents, aerials
   K.here(5361.5, 660, YAW, () => { K.stone.box('#a59e8e', 7, 3.1, 11, 0, TOP + 0.5, 0).box('#8f897c', 7.4, 0.25, 11.4, 0, TOP + 3.6, 0); for (const z of [-19, -13, 14, 20]) K.metal.box('#8a9092', 1.5, 0.9, 1.5, 1, TOP + 0.5, z); K.metal.cyl('#7a8082', 0.06, 0.04, 7, 1.5, TOP + 3.8, -2, 8).cyl('#7a8082', 0.05, 0.03, 5, -1.5, TOP + 3.8, 3, 8); for (let i = 0; i < 5; i++) K.metal.box('#7a8082', 1.8 - i * 0.24, 0.04, 0.04, 1.5, TOP + 7 + i * 0.7, -2); });
   // Haus 7, the archive: glass door with a small roof and its name
-  K.here(5338.7, 753.6, YAW + PI, () => { K.stone.box('#b9b3a4', 4.2, 0.24, 2, 0, 3, 0.9).box('#a39d8f', 3.6, 0.15, 1.6, 0, 0, 0.8); K.stone.box('#c9c3b4', 3.8, 3, 0.3, 0, 0.1, 0.1); for (const x of [-0.72, 0.72]) K.pane('glass', '#39464c', 1.3, 2.3, x, 0.2, 0.28); K.metal.box('#a9adab', 0.07, 2.5, 0.1, 0, 0.15, 0.3).box('#a9adab', 2.9, 0.07, 0.1, 0, 2.55, 0.3); S.put('STASI-UNTERLAGEN-ARCHIV', 3.8, 0.42, 0, 3.12, 1.92, 0, { bg: '#ded9cc', color: '#2a2c2c', px: 70 }); S.put('EINBLICK INS GEHEIME · HAUS 7', 2.7, 0.24, 0, 2.72, 0.3, 0, { bg: '#1f2a35', px: 44 }); K.glow.box('#fff0cf', 0.4, 0.05, 0.4, 0, 2.94, 1); });
+  K.here(5338.7, 753.6, YAW + PI, () => { K.stone.box('#c4bdae', 5.2, 3.5, 4.4, 0, 0, -2.15).box('#8f897c', 5.4, 0.16, 4.6, 0, 3.5, -2.15); K.stone.box('#b9b3a4', 4.2, 0.24, 2, 0, 3, 0.9).box('#a39d8f', 3.6, 0.15, 1.6, 0, 0, 0.8); K.stone.box('#c9c3b4', 3.8, 3, 0.3, 0, 0.1, 0.1); for (const x of [-0.72, 0.72]) K.pane('glass', '#39464c', 1.3, 2.3, x, 0.2, 0.28); K.metal.box('#a9adab', 0.07, 2.5, 0.1, 0, 0.15, 0.3).box('#a9adab', 2.9, 0.07, 0.1, 0, 2.55, 0.3); S.put('STASI-UNTERLAGEN-ARCHIV', 3.8, 0.42, 0, 3.12, 1.92, 0, { bg: '#ded9cc', color: '#2a2c2c', px: 70 }); S.put('EINBLICK INS GEHEIME · HAUS 7', 2.7, 0.24, 0, 2.72, 0.3, 0, { bg: '#1f2a35', px: 44 }); K.glow.box('#fff0cf', 0.4, 0.05, 0.4, 0, 2.94, 1); });
   // the yard: boards about 1989, where they really stand, each turned to the middle of the yard
   for (const [x, z, t] of [[5332, 687.3, 'REVOLUTION\nUND MAUERFALL'], [5324.7, 688.7, 'OST-WEST-\nKONTAKTE'], [5334.9, 692.5, 'DAS SYSTEM\nBRÖCKELT'], [5338.4, 698.4, 'KEINE\nEXPERIMENTE'], [5322.6, 705.6, 'DIE OPPOSITION'], [5333.1, 709.2, 'ALEXANDERPLATZ\n4. NOVEMBER 1989'], [5322.7, 714.4, 'FRIEDEN\nUND UMWELT'], [5336.1, 716.1, 'AUF DEM WEG\nZUR EINHEIT'], [5318, 724.2, 'JUGEND-\nKULTUREN'], [5328.6, 732.6, 'MAUERFALL'], [5326, 727.4, 'WIR SIND\nDAS VOLK']]) K.here(x, z, Math.atan2(5329 - x, 710 - z), () => { infoBoard(K, S, t, { w: 1.7, h: 1.5, bg: '#b8472f', post: '#3a3d3f' }); });
   // benches, a rail along the green strip, low lamps, a site plan at the way in

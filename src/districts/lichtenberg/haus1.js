@@ -43,7 +43,7 @@ export class Foyer extends Quiet {
     kit.panel(3.4, 0.42, kit.tex(1024, 128, (x, w, h) => { x.fillStyle = '#5d4d44'; x.fillRect(0, 0, w, h); x.fillStyle = '#efe6d2'; x.font = '700 58px Arial'; x.textAlign = 'center'; x.fillText('AUSSTELLUNG · 1.–3. ETAGE', w / 2, 84, w - 50); }), 0, 3.55, -D / 2 + 3.18, 0);
     this.spot(-4.4, 1, 1.4, 'Look at the model', () => read(this, ctx, ['The whole block on one table. The red house in the middle is where you are standing.', 'Around it stand offices, a clinic, a canteen, a hairdresser. Whoever worked here had little reason to go outside.']), 2.4); this.spot(4.3, 1.2, 1.2, 'Look at the van', () => read(this, ctx, ['A delivery van with no windows at the back. Inside there are five cells, each as wide as a pair of shoulders.', 'People who were arrested did not know where they were driven. Some learned only after 1989 that the prison was in this city.']), 2.4);
     this.spot(0, 1.2, -D / 2 + 3.4, '⬆️ Up to the floor of the minister', up, 2.6); this.spot(-3, 1.2, 5.8, 'Ask at the desk', () => read(this, ctx, ['“Upstairs is the minister’s floor, as it was found. Take your time. There is no right way round.”', '“If you want to see how a file works, go to the archive in Haus 7. Across the yard, on the left. You order it today and read it in a few days.”']), 2.2);
-    this.build(() => {}); this.crowd([[-6.9, 0, -2.6, 1.2, 'stand', 12], [6.8, 0, -2.4, -1.7, 'stand', 27], [6.1, 0, -3.1, -1.2, 'talk', 33], [-4.9, 0, 3.7, 3.1, 'stand', 41]]);
+    this.build(() => {}); this.crowd([[-6.9, 0, -1.5, -2.2, 'stand', 12], [7.3, 0, -1.9, 1.95, 'stand', 27], [6.4, 0, -1.9, 1.4, 'talk', 33], [-4.9, 0, 3.7, 3.1, 'stand', 41]]);
   }
 }
 
