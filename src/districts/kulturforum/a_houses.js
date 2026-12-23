@@ -72,7 +72,7 @@ const rund = terra('Alte Potsdamer Straße, round corner', D.TRI1, 0.01, {}, (g,
 const bohne = terra('Marlene-Dietrich-Platz, east side', D.BOHNE, 0.01, { step: 2 });
 // The former big cinema: a dome of light blue, a round drum of terracotta at the corner of the square, the long curved side of dark glass
 const DRUM = [-22.2, -25.6], imax = terra('Marlene-Dietrich-Platz, dome', D.IMAX, 0.01, { step: 2, col: '#c4805f', side: e => (!e.inner && e.n[0] < -0.55 && e.n[1] > 0.1 && e.l < 13 ? { skin: 'sheer', col: '#59646a', line: '#838d90' } : null) }, (g, H) => {
-  drum(H, ...DRUM, 11, 5.6, 32.4, { skin: 'rod', col: '#c4805f', roof: MOSS, n: 26 }); drum(H, ...DRUM, 7.4, 32.4, 36.6, { skin: 'steel', col: '#aab2b2', roof: MOSS, n: 20 }); drum(H, ...DRUM, 13.4, 5, 5.7, { skin: 'plain', col: '#e2e4e1', roof: '#e2e4e1', n: 26 }); drum(H, 1.9, -5.6, 17.4, 35.8, 37, { skin: 'plain', col: '#dfe2df', roof: '#dfe2df', n: 28 }); const k = new Build(); k.dome('#8fc9da', 14.8, 8.6, 3, 37, -4.4, { n: 28, top: 0.6 }); g.add(k.mesh(M.metal()));
+  drum(H, ...DRUM, 11.8, 5.6, 32.4, { skin: 'rod', col: '#c4805f', roof: MOSS, n: 26 }); drum(H, ...DRUM, 7.4, 32.4, 36.6, { skin: 'steel', col: '#aab2b2', roof: MOSS, n: 20 }); drum(H, ...DRUM, 13.4, 5, 5.7, { skin: 'plain', col: '#e2e4e1', roof: '#e2e4e1', n: 26 }); drum(H, 1.9, -5.6, 17.4, 35.8, 37, { skin: 'plain', col: '#dfe2df', roof: '#dfe2df', n: 28 }); const k = new Build(); k.dome('#8fc9da', 14.8, 8.6, 3, 37, -4.4, { n: 28, top: 0.6 }); g.add(k.mesh(M.metal()));
 });
 const sued = terra('Linkstraße, corner of Eichhornstraße', D.SUED, 0.01, { col: RED, line: '#a8614a', edge: '#a8614a' });
 
