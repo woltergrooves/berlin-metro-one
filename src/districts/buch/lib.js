@@ -128,7 +128,7 @@ export function portal(k, st, A, B, u, { w = 1.7, h = 2.9, steps = 3, leaf = '#5
 // ── Water that runs: dark, with ripples that move along. One material for stream and pond. ──
 export const TIME = { value: 0 };
 export function water() {
-  return (cache.water ||= (() => { const m = new THREE.MeshStandardMaterial({ name: 'Buch_water', vertexColors: true, roughness: 0.16, metalness: 0.35, envMapIntensity: 1.1, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -12 }); m.userData = { outdoor: true, shared: true };
+  return (cache.water ||= (() => { const m = new THREE.MeshStandardMaterial({ name: 'Buch_water', vertexColors: true, roughness: 0.2, metalness: 0.05, envMapIntensity: 0.55, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -12 }); m.userData = { outdoor: true, shared: true };
     m.onBeforeCompile = s => { s.uniforms.buT = TIME; s.vertexShader = HEAD + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nkN = normal; kW = (modelMatrix * vec4(position, 1.)).xyz;'); s.fragmentShader = 'uniform float buT;\n' + HEAD + s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec2 q = mod(kW.xz, 480.); float a = sin(q.x * 2.3 + q.y * 1.1 + buT * 1.1) + sin(q.x * -1.3 + q.y * 3.1 + buT * 1.7) * .7, b = cos(q.x * 1.7 - q.y * 2.6 + buT * 1.3) + cos(q.x * 3.7 + q.y * .9 - buT * .9) * .6; normal = normalize(normal + vec3(a, b, 0.) * .035); }'); }; m.customProgramCacheKey = () => 'buch-water'; return m; })());
 }
 /** Flat ground of our own on the ground of the city (banks, beds). */
