@@ -23,7 +23,7 @@ export const GASOMETER = { n: 'Gasometer Schöneberg', x: GA.x, z: GA.z, yaw: 0,
 } };
 
 export const ULLSTEIN = { n: 'Ullsteinhaus', x: UL.x, z: UL.z, yaw: 0, far: 3200, near: 60, make(g) {
-  const k = new Works(), gl = new Works(), m = new Works(), B = '#6b3b31', B2 = '#57302a', ST = '#a8967b', H = 36, rows = [0, 1, 2, 3, 4, 5, 6].map(i => ({ y: i ? 1.4 + i * 4.75 : 1, h: i ? 3.1 : 3.6, w: 2.1, bars: [3, 4], sill: 0, frame: '#3b3f40' })), cheap = { h: H, rows: rows.map(({ y, h, w }) => ({ y, h, w })), pitch: 4.1, col: B };
+  const k = new Works(), gl = new Works(), m = new Works(), B = '#66504a', B2 = '#54423d', ST = '#a8967b', H = 36, rows = [0, 1, 2, 3, 4, 5, 6].map(i => ({ y: i ? 1.4 + i * 4.75 : 1, h: i ? 3.1 : 3.6, w: 2.1, bars: [3, 4], sill: 0, frame: '#3b3f40' })), cheap = { h: H, rows: rows.map(({ y, h, w }) => ({ y, h, w })), pitch: 4.1, col: B };
   const P = [[27.5, -33.9], [-27.4, -14.5], [-25.4, -11.7], [-28.7, -10.7], [-29.4, -4.1], [-32.5, -3.5], [-24.8, 14.8], [-20.5, 40], [-26.2, 47.9], [-1.2, 48.2], [5.6, 47], [4.1, 38.9], [2, 39.2], [-3.7, 10.3], [5.9, 8.5], [10.2, 5], [8, -0.5], [10.8, -3.7], [35.3, -12.7]], fine = new Set([0, 5, 6, 7, 17]);
   /** Piers between the windows, from the pavement to over the eaves, each with a pointed cap: that is what everybody remembers. */
   const piers = (A, E, n, h, over = 1.6) => { const L = Math.hypot(E[0] - A[0], E[1] - A[1]), ry = -Math.atan2(E[1] - A[1], E[0] - A[0]); for (let i = 0; i <= n; i++) { const f = i / n, x = A[0] + (E[0] - A[0]) * f + Math.sin(ry) * 0.3, z = A[1] + (E[1] - A[1]) * f + Math.cos(ry) * 0.3; k.box(i % 3 ? B2 : B, 1, h + over * (i % 3 ? 0.5 : 1), 1.15, x, 0, z, ry); if (i % 3 === 0) k.spire(ST, 0.75, 1.5, x, h + over, z, 4, ry + PI / 4); } void L; };

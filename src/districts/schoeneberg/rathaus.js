@@ -7,15 +7,15 @@ import { Works, frame, hands, PI } from './lib.js';
 export const RS = { x: -4478, z: 3736, yaw: 0, door: { x: -4415, z: 3736, yaw: PI / 2 }, plaque: [-4418.6, 3744.6], bell: 60 };
 export const RT = { x: -1657, z: 6273, yaw: -PI / 18 };
 export const TOWN_SKIP = [[-4472, 3738, 47.6], [-1656, 6290, 37]];
-const TILE = '#7a5040', SAND = '#c3bfae', PALE = '#d3cfbf', DARKS = '#a5a193';
+const TILE = '#7f6458', SAND = '#c3bfae', PALE = '#d3cfbf', DARKS = '#a5a193';
 
 export const SCHOENEBERG = { n: 'Rathaus Schöneberg', x: RS.x, z: RS.z, yaw: 0, far: 3200, near: 62, make(g) {
   const k = new Works(), gl = new Works(), m = new Works(), up = [[1.3, 2.3, 1.9], [5.6, 2.7, 1.8], [9.7, 2.8, 1.8], [13.6, 2.2, 1.8], [18.1, 1.2, 1.5]], R = up.map(([y, h, w], i) => ({ y, h, w, bars: [2, i > 0 && i < 4 ? 3 : 2], head: i === 1 || i === 2 ? 0.18 : 0 })), O = { rows: R, col: SAND, trim: PALE, base: 1, baseCol: DARKS, cornice: 0.6 }, C = { rows: up.map(([y, h, w]) => ({ y, h, w })), col: '#cdc8b8', pitch: 4 }, ROOF = { up: 5, col: TILE };
   // ── Front on the square: two halves beside the tower, giant pilasters over three storeys ──
   for (const s of [-1, 1]) { const a = s < 0 ? [48.3, -8] : [48.3, 47], b = s < 0 ? [48.3, -47] : [48.3, 8]; k.wall(gl, a, b, { ...O, h: 20, n: 9, margin: 0.6, band: [4.7] }); for (let i = 0; i <= 9; i++) { const z = s * (8.6 + i * 4.2); k.box(PALE, 0.42, 12.3, 0.95, 48.4, 4.9, z).box(PALE, 0.6, 0.5, 1.25, 48.45, 16.7, z).box(DARKS, 0.55, 0.6, 1.2, 48.45, 4.9, z); } k.box(PALE, 0.9, 0.55, 39, 48.5, 17.2, s * 27.5); }
-  k.house(gl, 35.9, 0, 0, 24.8, 94, 20, 'n', { ...O, n: 5 }).house(gl, 35.9, 0, 0, 24.8, 94, 20, 's', { ...O, n: 5 }).house(gl, 35.9, 0, 0, 24.8, 94, 20, 'W', C); k.frus(TILE, 35.9, 0, 0, 26, 95.2, 20, 14, 82, 31, null).frus('#6d4638', 35.9, 0, 0, 14, 82, 31, 0.6, 69, 38.5);
+  k.house(gl, 35.9, 0, 0, 24.8, 94, 20, 'n', { ...O, n: 5 }).house(gl, 35.9, 0, 0, 24.8, 94, 20, 's', { ...O, n: 5 }).house(gl, 35.9, 0, 0, 24.8, 94, 20, 'W', C); k.frus(TILE, 35.9, 0, 0, 26, 95.2, 20, 14, 82, 31, null).frus('#74594e', 35.9, 0, 0, 14, 82, 31, 0.6, 69, 38.5);
   for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const z = s * (13.5 + i * 6.6), x = 45.6; k.box(SAND, 4.4, 2.5, 2.3, x - 1.2, 21.4, z).box(PALE, 4.8, 0.25, 2.7, x - 1.1, 23.9, z); gl.box('#2b343a', 0.06, 1.7, 1.4, x + 1.02, 21.9, z); k.box(PALE, 0.08, 1.7, 0.07, x + 1.05, 21.9, z); }
-  for (const [x, z] of [[36, -30], [36, 30], [30, 14], [30, -14]]) k.box('#8a5a46', 1.6, 3.4, 2.4, x, 35.6 - Math.abs(x - 36) * 0.8, z);
+  for (const [x, z] of [[36, -30], [36, 30], [30, 14], [30, -14]]) k.box('#8c7264', 1.6, 3.4, 2.4, x, 35.6 - Math.abs(x - 36) * 0.8, z);
   // ── The other wings round their yards ──
   const W = (x, z, w, d, sides, ry = 0) => { k.house(gl, x, z, ry, w, d, 20, sides.replace(/[A-Z]/g, ''), { ...O, pitch: 4 }).house(gl, x, z, ry, w, d, 20, sides.replace(/[a-z]/g, ''), C, ROOF); };
   W(6.4, -42.3, 35, 9.4, 'nS'); W(-32.7, -51.4, 43.6, 12.2, 'nweS'); W(-48.9, -32, 11.2, 26.4, 'wEs'); W(7.7, 40.3, 32.6, 13, 'sN'); W(-33.4, 48, 10, 29, 'wEN'); W(-13.7, 45, 10.3, 19, 'WeN'); W(-23.2, 65, 28.4, 12, 'sewN', 0.32); W(-33.3, 0.3, 9.6, 58, 'wENS'); W(-13, 0.3, 10, 58, 'EWNS'); W(-19.5, -23.4, 36.8, 10.4, 'NS'); W(-19.5, 23.3, 36.8, 12.2, 'NS');
@@ -41,8 +41,8 @@ export const SCHOENEBERG = { n: 'Rathaus Schöneberg', x: RS.x, z: RS.z, yaw: 0,
 
 export const TEMPELHOF = { n: 'Rathaus Tempelhof', x: RT.x, z: RT.z, yaw: RT.yaw, far: 1900, near: 46, make(g) {
   const k = new Works(), gl = new Works(), m = new Works(), C = '#d2c8b2', TR = '#e6dfcd', BASE = '#a89f8c', rows = [1.4, 5.2, 8.9, 12.6, 16.1].map((y, i) => ({ y, h: i === 4 ? 1.7 : 2.1, w: 1.25, bars: [2, 3] })), O = { rows, pitch: 3.1, col: C, trim: TR, base: 1, baseCol: BASE, cornice: 0.55 }, F = { rows: rows.map(({ y, h, w }) => ({ y, h, w })), pitch: 3.1, col: C };
-  k.house(gl, 6.9, 33, 0, 15.6, 52.8, 19.4, 'wse', O, null); k.saddle('#7d4a39', 6.9, 33, PI / 2, 52.8, 15.6, 19.4, 9, C, 0.6); for (let i = 0; i < 11; i++) for (const s of [-1, 1]) { k.box(TR, 1.6, 1.7, 1.5, 6.9 + s * 5.9, 21, 10.5 + i * 4.5); gl.box('#2c343a', 0.05, 1.1, 1, 6.9 + s * 6.72, 21.3, 10.5 + i * 4.5); }
-  k.house(gl, 23.5, 1.8, 0, 33.6, 10, 18, 'ns', O).saddle('#7d4a39', 23.5, 1.8, 0, 33.6, 10, 18, 5.4, C, 0.5); k.house(gl, 41.4, 3.8, 0, 12, 13.5, 18.4, 'nesw', O, { up: 6, col: '#7d4a39' });
+  k.house(gl, 6.9, 33, 0, 15.6, 52.8, 19.4, 'wse', O, null); k.saddle('#866a5c', 6.9, 33, PI / 2, 52.8, 15.6, 19.4, 9, C, 0.6); for (let i = 0; i < 11; i++) for (const s of [-1, 1]) { k.box(TR, 1.6, 1.7, 1.5, 6.9 + s * 5.9, 21, 10.5 + i * 4.5); gl.box('#2c343a', 0.05, 1.1, 1, 6.9 + s * 6.72, 21.3, 10.5 + i * 4.5); }
+  k.house(gl, 23.5, 1.8, 0, 33.6, 10, 18, 'ns', O).saddle('#866a5c', 23.5, 1.8, 0, 33.6, 10, 18, 5.4, C, 0.5); k.house(gl, 41.4, 3.8, 0, 12, 13.5, 18.4, 'nesw', O, { up: 6, col: '#866a5c' });
   // tower on the corner of the Tempelhofer Damm: seven storeys, a second, smaller one with the clocks, a pyramid
   k.house(gl, 0.2, 0.1, 0, 13.2, 13, 32, 'nesw', { rows: [8.4, 12.1, 15.8, 19.5, 23.2, 26.9].map(y => ({ y, h: 2.2, w: 1.25, bars: [2, 3] })), n: 3, margin: 1.4, col: C, trim: TR, base: 1, baseCol: BASE, cornice: 0.6 }); k.box(TR, 14, 0.3, 13.8, 0.2, 32, 0.1); k.rail('#8d8674', [[-6.4, -6.4], [6.8, -6.4], [6.8, 6.6], [-6.4, 6.6], [-6.4, -6.4]], { h: 1, gap: 2.2, y: 32.3, t: 0.12 });
   k.house(gl, 0, 0, 0, 8.3, 8.3, 7, 'nesw', { y0: 32, rows: [], col: C, cornice: 0.4 }).frus('#6b7f74', 0, 0, 0, 9.2, 9.2, 39, 0.3, 0.3, 43.4); for (const [x, z, a] of [[4.2, 0, PI / 2], [-4.2, 0, -PI / 2], [0, 4.2, 0], [0, -4.2, PI]]) k.face('#efe9da', '#5d6660', 1.6, x, 35.9, z, a); hands(g, [[1.5, 4.25, 35.9, 0, PI / 2], [1.5, -4.25, 35.9, 0, -PI / 2], [1.5, 0, 35.9, 4.25, 0], [1.5, 0, 35.9, -4.25, PI]]);

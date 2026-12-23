@@ -8,6 +8,8 @@ export const DR = { x: -3471.2, z: 6422.4, r: 10.6 }, LO = frame(-3484.2, 6453.4
 export const SUED_SKIP = [[-3551.8, 6568.4, 3.5]];
 /** Direction of the bridge (yaw) when nobody has touched it today, and the one at which it meets the rails of the locomotive. */
 export const REST = day => 1.174 + 0.7 + rnd(day, 12) * 1.7, MEET = 1.174;
+/** The bridge that stands there now (live.js turns it). */
+export const YARD = { bridge: null };
 const RAILS = [[[-3476.4, 6433.2], [-3485.4, 6454.9], [-3492.4, 6473.8], [-3521, 6583.2]], [[-3466.9, 6411.6], [-3453, 6373], [-3439.6, 6333.9]], [[-3468.6, 6411], [-3460.1, 6364.6], [-3451.9, 6337.9]], [[-3505.6, 6453.3], [-3510.2, 6477.7], [-3514.2, 6513.5], [-3518, 6543.2]], [[-3451.9, 6337.9], [-3487, 6404.9], [-3512, 6451.9], [-3533.9, 6491.8]], [[-3534.9, 6364.5], [-3564.5, 6450.3]], [[-3584.3, 6390.1], [-3592.1, 6434.2], [-3605.7, 6544.9], [-3608.5, 6577.2]]];
 
 export const TURNTABLE = { n: 'Drehscheibe im Südgelände', x: DR.x, z: DR.z, yaw: 0, far: 520, near: 15, make(g) {
@@ -18,7 +20,7 @@ export const TURNTABLE = { n: 'Drehscheibe im Südgelände', x: DR.x, z: DR.z, y
   // ── The bridge, a group of its own so that it can turn ──
   const b = new THREE.Group(), q = new Works(), w = new Works(), I = '#5b4438', J = '#6f5242', L = R * 2 - 0.5; for (const s of [-1, 1]) { q.box(I, L, 0.5, 0.18, 0, 0.12, s * 0.95).box(J, L, 0.05, 0.42, 0, 0.6, s * 0.95).box('#8b7a6d', L, 0.14, 0.07, 0, 0.74, s * 0.75); for (let i = 0; i < 11; i++) q.box(I, 0.06, 0.48, 0.4, -L / 2 + 0.6 + i * (L - 1.2) / 10, 0.12, s * 0.95); q.rail('#4d5a50', [[-L / 2 + 0.4, s * 1.95], [L / 2 - 0.4, s * 1.95]], { h: 1, gap: 2.4, bars: -1, y: 0.68, t: 0.05 }); for (const e of [-1, 1]) q.add(new THREE.CylinderGeometry(0.34, 0.34, 0.12, 16).rotateZ(PI / 2), '#7d6656', e * (R - 0.98), 0.42, s * 0.8); }
   for (let i = 0; i < 26; i++) w.box(rnd(i) > 0.5 ? '#77695a' : '#6b5e50', 0.62, 0.07, 4.2, -L / 2 + 0.45 + i * (L - 0.9) / 25, 0.65, 0); for (const e of [-1, 1]) { q.bar('#6d5648', [e * (L / 2 - 0.5), 0.9, e * 2], [e * (L / 2 - 0.2), 1.15, e * 4.6], 0.13).bar('#4a3b33', [e * (L / 2 - 0.5), 0.9, e * 2], [e * (L / 2 - 0.5), 0.6, e * 1.2], 0.1); } q.box('#4d5a50', 0.8, 1.5, 0.5, 0, 0.72, 1.5).ball('#8a3a2c', 0.1, 0.2, 2.25, 1.5, 8).bar('#6d5648', [0.2, 1.8, 1.5], [0.2, 2.2, 1.5], 0.05);
-  b.add(q.mesh(M.metal()), w.mesh(M.stone())); b.rotation.y = MEET + 0.9; g.add(b); g.userData.bridge = b;
+  b.add(q.mesh(M.metal()), w.mesh(M.stone())); b.rotation.y = MEET + 0.9; g.add(b); YARD.bridge = b;
 } };
 
 export const LOK = { n: 'Lokomotive 50 3707', x: LO.x, z: LO.z, yaw: LO.yaw, far: 620, near: 15, make(g) {
