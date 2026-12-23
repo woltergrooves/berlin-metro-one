@@ -49,5 +49,7 @@ export const META = [
   {"id":"boxhagen","name":"Boxhagener Kiez and RAW","x":3600,"z":1100,"r":900,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
   {"id":"helmholtz","name":"Kollwitzplatz and Helmholtzplatz","x":800,"z":-2500,"r":900,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
   {"id":"graefekiez","name":"Graefekiez and Landwehrkanal","x":300,"z":2900,"r":800,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
-  {"id":"rixdorf","name":"Rixdorf and Reuterkiez","x":2100,"z":3900,"r":1100,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]}
+  {"id":"rixdorf","name":"Rixdorf and Reuterkiez","x":2100,"z":3900,"r":1100,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"savignyplatz","name":"Savignyplatz and Kantstraße","x":-6200,"z":1400,"r":900,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"zoo","name":"Zoo and Budapester Straße","x":-4900,"z":1000,"r":700,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]}
 ];

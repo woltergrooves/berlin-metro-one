@@ -59,6 +59,8 @@ const LOAD = {
   helmholtz: () => import('./helmholtz/index.js'),
   graefekiez: () => import('./graefekiez/index.js'),
   rixdorf: () => import('./rixdorf/index.js'),
+  savignyplatz: () => import('./savignyplatz/index.js'),
+  zoo: () => import('./zoo/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */
