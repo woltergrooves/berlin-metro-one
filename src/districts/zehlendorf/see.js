@@ -1,6 +1,5 @@
-// Berlin Life — zehlendorf/see: the Schlachtensee and what stands on its shore. The Fischerhütte with its glass veranda and the old house beside it, the beer garden (tables, parasols and guests in the warm
-// months, stacked benches and a pot of punch in the cold ones), the jetty with rowing boats, the Bootsverleih in the south. On cold days a rim of thin ice along the whole shore, below minus three ice on all of it.
-// Mist lies on the water in cool mornings and on winter afternoons. Outlines of houses, pier and shore from OpenStreetMap and the survey; the looks of the inside of the garden are our own.
+// Berlin Life — zehlendorf/see: the shore of the Schlachtensee. The Fischerhütte and the old house beside it, the beer garden in summer and winter, the jetty, the Bootsverleih in the south, a rim of thin ice below
+// three degrees, ice on all of it below minus three, reeds, mist in cool mornings and on winter afternoons. Outlines from OpenStreetMap and the survey, the garden is our own.
 import { Skin, frame, rect, out, grow, plates, cut, rnd, hull, ROUND, SHORE, PI, TAU, clamp } from './lib.js';
 import { M, sign, put, many, THREE } from '../kit.js';
 import { StillCrowd } from '../../people/StillCrowd.js';
@@ -44,13 +43,12 @@ export const JETTY = { n: 'Bootssteg Fischerhütte', x: JET[0], z: JET[1], far: 
 export const VERLEIH = { n: 'Bootsverleih am Schlachtensee', x: HIRE[0], z: HIRE[1], far: 700, near: 22, make(g) {
   const k = new Skin(...HIRE), A = frame(PIER[0], PIER[1]), yaw = A.yaw; for (let i = 0; i < 66; i++) k.bf(A, i % 3 ? '#8f7a5c' : '#837052', 0.46, 0.06, 1.7, 0.4 + i * 0.5, 0.42, 0.2); for (let i = 0; i < 12; i++) for (const v of [-0.55, 0.95]) { const p = k.l(...A.to(0.5 + i * 2.95, v)); k.cyl('#5c4a36', 0.08, 0.08, v > 0 ? 1.9 : 1.5, p[0], -1, p[1], 8); }
   // the hut: green boards, a hatch to the way behind it, a hatch to the boats
-  k.at(0, 0, 0, yaw).box('#627b68', 5.4, 2.6, 2.8, 0, 0.1, 0).box('#8d877a', 5.7, 0.14, 3.1, 0, 0, 0); for (let i = 0; i < 20; i++) for (const z of [-1.42, 1.42]) k.box('#546c5a', 0.03, 2.6, 0.03, -2.6 + i * 0.274, 0.1, z); for (const z of [-1.43, 1.43]) k.box('#f3ecd8', 2.6, 1.1, 0.05, -0.8, 1.12, z).box('#25302c', 2.4, 0.95, 0.07, -0.8, 1.2, z).box('#c79a62', 2.7, 0.06, 0.42, -0.8, 1.08, z * 1.12).box('#f3ecd8', 0.86, 2.02, 0.05, 1.8, 0.1, z).box('#2f4a37', 0.74, 1.92, 0.07, 1.8, 0.12, z); k.gable('#6a4a3c', 6.1, 0.9, 3.7, 0, 2.7, 0).at(); for (let i = 0; i < 7; i++) k.bar('#c79a62', (p => [p[0], 0.1, p[1]])(k.l(...frameAt(yaw, 3 + (i % 2) * 0.08, -0.9 + i * 0.28))), (p => [p[0], 2.2, p[1]])(k.l(...frameAt(yaw, 3.02, -0.85 + i * 0.28))), 0.045);
+  k.at(0, 0, 0, yaw).box('#627b68', 5.4, 2.6, 2.8, 0, 0.1, 0).box('#8d877a', 5.7, 0.14, 3.1, 0, 0, 0); for (let i = 0; i < 20; i++) for (const z of [-1.42, 1.42]) k.box('#546c5a', 0.03, 2.6, 0.03, -2.6 + i * 0.274, 0.1, z); for (const z of [-1.43, 1.43]) k.box('#f3ecd8', 2.6, 1.1, 0.05, -0.8, 1.12, z).box('#25302c', 2.4, 0.95, 0.07, -0.8, 1.2, z).box('#c79a62', 2.7, 0.06, 0.42, -0.8, 1.08, z * 1.12).box('#f3ecd8', 0.86, 2.02, 0.05, 1.8, 0.1, z).box('#2f4a37', 0.74, 1.92, 0.07, 1.8, 0.12, z); k.gable('#6a4a3c', 6.1, 0.9, 3.7, 0, 2.7, 0).at();
   g.add(k.mesh(M.plain())); g.add(put(sign('BOOTSVERLEIH', 3.6, 0.42, { color: '#f3ecd8', day: 0.1, night: 0.5 }), Math.sin(yaw) * 1.47, 2.46, Math.cos(yaw) * 1.47, yaw)); g.add(put(sign('BOOTSVERLEIH', 3.6, 0.42, { color: '#f3ecd8', day: 0.1, night: 0.5 }), -Math.sin(yaw) * 1.47, 2.46, -Math.cos(yaw) * 1.47, yaw + PI));
   const cols = ['#7a4f2c', '#2f5270', '#8c3b2e', '#3f6148']; for (let i = 0; i < 9; i++) { const p = k.l(...A.to(2.4 + i * 3.2, 3)), m = (this.h ||= {})[i % 4] || hull(cols[i % 4]).mesh(M.plain()); this.h[i % 4] = m; const q = new THREE.Mesh(m.geometry, m.material); q.castShadow = true; g.add(put(q, p[0], 0.07, p[1], yaw + PI + (rnd(i, 3) - 0.5) * 0.25)); } this.h = null;
 } };
-const frameAt = (yaw, u, v) => [HIRE[0] + u * Math.cos(yaw) + v * Math.sin(yaw), HIRE[1] - u * Math.sin(yaw) + v * Math.cos(yaw)];
 
-// ── The beer garden through the year ── warm: tables, parasols, people · cold: benches on a heap, two standing tables, a pot of punch
+// ── The beer garden ──
 const SEATS = (() => { const L = []; for (let j = 0; j < 3; j++) for (let i = 0; i < 7; i++) { const u = -2 + i * 4.4 + (j % 2) * 1.6, v = -9 - j * 4.1, p = F.to(u, v); if (Math.hypot(p[0] - HATCH[0], p[1] - HATCH[1]) > 6.2 && u > 0 | j > 0) L.push([...p, F.yaw + (rnd(i, j) - 0.5) * 0.12]); } return L; })();
 export class Garden {
   constructor(root) { this.g = new THREE.Group(); root.add(this.g); this.key = ''; this.crowd = new StillCrowd(this.g, { max: 60, shadow: false }); }
@@ -79,7 +77,7 @@ export function rim() {
 }
 /** Ice on the whole lake. */
 export function sheet() {
-  const P = SHORE, pos = [], uv = [], C = 14; for (let a = -14420; a < -12405; a += C) { const col = cut(P, a, 7700, a + C, 9000); if (col.length < 3) continue; for (let b = 7812; b < 8940; b += C) { const q = cut(col, a, b, a + C, b + C); if (q.length < 3) continue; for (const t of THREE.ShapeUtils.triangulateShape(q.map(p => new THREE.Vector2(p[0], p[1])), [])) { const [A, B, E] = t.map(i => q[i]), up = (B[0] - A[0]) * (E[1] - A[1]) - (B[1] - A[1]) * (E[0] - A[0]) < 0; for (const p of up ? [A, B, E] : [A, E, B]) { pos.push(p[0] - O[0], 0, p[1] - O[1]); uv.push(p[0] / 27, p[1] / 27); } } } } return flat(pos, uv, texture(512, 512, (x, w, h) => frost(x, w, h)), {});
+  const P = grow(out(SHORE), 0.8), pos = [], uv = [], C = 14; for (let a = -14420; a < -12405; a += C) { const col = cut(P, a, 7700, a + C, 9000); if (col.length < 3) continue; for (let b = 7812; b < 8940; b += C) { const q = cut(col, a, b, a + C, b + C); if (q.length < 3) continue; for (const t of THREE.ShapeUtils.triangulateShape(q.map(p => new THREE.Vector2(p[0], p[1])), [])) { const [A, B, E] = t.map(i => q[i]), up = (B[0] - A[0]) * (E[1] - A[1]) - (B[1] - A[1]) * (E[0] - A[0]) < 0; for (const p of up ? [A, B, E] : [A, E, B]) { pos.push(p[0] - O[0], 0, p[1] - O[1]); uv.push(p[0] / 27, p[1] / 27); } } } } return flat(pos, uv, texture(512, 512, (x, w, h) => frost(x, w, h)), {});
 }
 /** Reeds in the bays: always the same tufts, green in summer and straw in winter. */
 export function reeds() {
@@ -94,7 +92,7 @@ export class Mist {
   static strength(s, h) { const cool = clamp((13 - s.temp) / 9), morning = clamp(1 - Math.abs(h - s.rise - 0.8) / 2.6), dusk = clamp(1 - Math.abs(h - s.down) / 1.8) * (s.temp < 6 ? 0.8 : 0), day = s.temp < 4 && s.wind < 18 ? 0.45 : 0; return clamp(Math.max(s.fog * 0.9, cool * Math.max(morning, dusk, day)) * (1 - s.rain) * (s.wind > 28 ? 0.2 : 1)); }
   update(dt, eye, x, z, want, night, t) {
     this.k += (want - this.k) * Math.min(1, dt * 0.8); const on = this.k > 0.02 && this.near; this.m.visible = on; if (!on) return; const C = 30, a0 = Math.floor(x / C), b0 = Math.floor(z / C); let n = 0; for (let i = a0 - 5; i <= a0 + 5 && n < 54; i++) for (let j = b0 - 5; j <= b0 + 5 && n < 54; j++) { const id = i * 4096 + j; let q = this.cells.get(id); if (q === undefined) { const u = (i + 0.2 + rnd(i, j) * 0.6) * C, v = (j + 0.2 + rnd(j, i) * 0.6) * C; q = this.inside(u, v) ? [u, v] : null; if (this.cells.size > 900) this.cells.clear(); this.cells.set(id, q); } if (!q) continue; const w = Math.sin(t * 0.05 + i) * 6, u = q[0] + w, v = q[1] + Math.cos(t * 0.04 + j) * 4, d = Math.hypot(u - eye.x, v - eye.z); if (d < 9 || d > 165) continue; const fade = clamp((d - 9) / 22) * clamp((165 - d) / 40), wd = (34 + rnd(i, j, 2) * 30) * (0.4 + 0.6 * fade); this.E.set(0, Math.atan2(eye.x - u, eye.z - v), 0); this.m.setMatrixAt(n++, this.M.compose(this.P.set(u, (1 + rnd(i, j, 3) * 1.6) * (0.4 + 0.6 * fade), v), this.Q.setFromEuler(this.E), this.S.set(wd, (5 + rnd(i, j, 4) * 6) * fade, 1))); }
-    this.m.count = n; this.m.instanceMatrix.needsUpdate = true; const c = 0.86 - 0.74 * night; this.m.material.color.setRGB(c, c * 1.01, c * 1.04); this.m.material.opacity = this.k * 0.85;
+    this.m.count = n; this.m.instanceMatrix.needsUpdate = true; const c = 0.86 - 0.66 * night; this.m.material.color.setRGB(c, c * 1.01, c * 1.04); this.m.material.opacity = this.k * 0.85;
   }
 }
 /** The places where one lies in the sun: [s along the way, side, how far along, people at most, name]. */

@@ -1,6 +1,5 @@
-// Berlin Life — zehlendorf/stations: the four stations that people know here. Mexikoplatz (1904, Gustav Hart and Alfred Lesser): Art Nouveau with a round hall under a tiled dome. Nikolassee (1902): brick, plaster and
-// stepped gables, a small castle where one buys a ticket. Krumme Lanke (1929, Alfred Grenander): a white hall with a round front. Onkel Toms Hütte: the entrance to the Ladenstraße on Riemeisterstraße.
-// Outlines and heights from OpenStreetMap and the survey, façades from what is known of the houses. On the square at Mexikoplatz the two fountains, and on Saturdays the market.
+// Berlin Life — zehlendorf/stations: Mexikoplatz (1904, Gustav Hart and Alfred Lesser), Nikolassee (1902), Krumme Lanke (1929, Alfred Grenander) and the entrance of Onkel Toms Hütte on Riemeisterstraße.
+// Outlines and heights from OpenStreetMap and the survey, façades from what is known of the houses.
 import { Skin, frame, rect, out, grow, brick, plates, PI, TAU, mix } from './lib.js';
 import { M, sign, put, THREE } from '../kit.js';
 

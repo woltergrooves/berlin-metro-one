@@ -1,6 +1,5 @@
-// Berlin Life — zehlendorf/allied: what stands in the open at the AlliiertenMuseum on Clayallee, on the ground of the old American cinema Outpost: the last guardhouse of Checkpoint Charlie, a British Hastings
-// (the type flew in the airlift of 1948 and 1949), a carriage of the French military train, a watchtower and a piece of the Wall. Simple shapes of our own, places from OpenStreetMap.
-// The bronze horses and the painted bear in the garden are works in copyright and are left out. Open Tuesday to Sunday, ten to six, free.
+// Berlin Life — zehlendorf/allied: the open ground of the AlliiertenMuseum on Clayallee: the cinema Outpost, the last guardhouse of Checkpoint Charlie, a Hastings, a carriage of the French military train, a
+// watchtower, a piece of the Wall. Own shapes, places from OpenStreetMap. The bronze horses and the painted bear are in copyright and left out. Tuesday to Sunday, ten to six, free.
 import { Skin, frame, plates, out, PI } from './lib.js';
 import { Build, M, sign, put, THREE } from '../kit.js';
 

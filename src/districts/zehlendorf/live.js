@@ -1,6 +1,5 @@
-// Berlin Life — zehlendorf/live: what you can do here. Once round the Schlachtensee with Krümel, flat stones, across the lake (round.js) · a rowing boat, also in mist and thin ice (row.js) · the painter of the
-// Waldsiedlung (taut.js) · bread in the Museumsdorf from the mill to the oven, and its sheep · the Ladenstraße and the military train from inside (rooms.js) · punch or a Radler at the hatch of the beer garden ·
-// the Saturday market at Mexikoplatz · places to read. Everything follows clock, weekday, season and weather. save: the parts, and breads, breadDay, ticket, hay
+// Berlin Life — zehlendorf/live: what you can do here, and where the button is. Lake (round.js, row.js), painter (taut.js), rooms (rooms.js), bread and sheep in Düppel, the hatch of the beer garden, the Saturday
+// market at Mexikoplatz, places to read. save: the parts, and breads, breadDay, ticket, hay
 import { NIGHT, SHORE, Skin, eur, inside, near, nearest, noise, rnd, THREE, M } from './lib.js';
 import { Garden, Mist, rim, sheet, reeds, HATCH, F, HIRE } from './see.js';
 import { Folk } from './folk.js';

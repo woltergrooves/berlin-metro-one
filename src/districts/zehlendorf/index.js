@@ -1,7 +1,5 @@
 // Berlin Life — district Zehlendorf and Nikolassee. What belongs in here: docs/DISTRICTS.md.
-//   see.js  Fischerhütte, jetties, ice, reeds, mist · folk.js  people and dogs on the shore · row.js  the rowing boat · round.js  once round the lake with Krümel, stones, swimming · stations.js  Mexikoplatz, Nikolassee,
-//   Krumme Lanke, Onkel Toms Hütte · taut.js  a street of the Waldsiedlung and its painter · dorf.js  Museumsdorf Düppel, village church and school · allied.js  AlliiertenMuseum · rooms.js  three rooms ·
-//   live.js  what you can do · stories.js  scenes, people with a name, words · lib.js  tools
+//   see, folk, row, round  the lake · stations · taut · dorf  Düppel, church, school · allied · rooms · live  what you can do · stories · lib  tools
 // The centre lies a little west of the one in the brief, so that Nikolassee and the museum on Clayallee are both inside.
 import { SEE_MARKS, SEE_SKIP } from './see.js';
 import { STATION_MARKS, STATION_SKIP } from './stations.js';

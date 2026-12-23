@@ -1,6 +1,5 @@
-// Berlin Life — zehlendorf/round: the big thing of this district, a slow afternoon round the Schlachtensee. Frau Zastrow sits by the beer garden with a new knee and a dog who does not understand it. You take
-// Krümel once round: seven places on the real path, five kilometres, some eighty minutes, and the light goes along with you. At every place he wants something (a stick, a sausage, not to pass the swan). He walks
-// beside you, runs, swims, fetches. Also here: skipping stones (on ice they sing), sitting down, swimming across to the other shore. save: rounds, roundDay, best (skips), ball, across, acrossDay, sit
+// Berlin Life — zehlendorf/round: the big thing, a slow afternoon round the Schlachtensee with Krümel, the dog of Frau Zastrow: seven places on the real path, some eighty minutes, and the light goes along. Also
+// skipping stones (on ice they sing), sitting down, swimming across. save: rounds, roundDay, best (skips), ball, across, acrossDay, sit
 import { along, nearest, edge, inside, near, ride, seat, noise, tone, chirp, clamp, rnd, SHORE, PI, eur, THREE, M, Skin } from './lib.js';
 import { Dog } from './folk.js';
 import { Walker } from '../../people/Crowd.js';
@@ -61,7 +60,7 @@ export class Round {
     } else { const [x, z] = this.pos, d = D.to(dt, x + 0.5, z + 0.5, slow ? 1.5 : 3.6); W.position.set(D.x + Math.sin(D.yaw) * 0.42, D.y + 0.25, D.z + Math.cos(D.yaw) * 0.42); W.rotation.set(0, D.yaw, 0); if (d < 1.4 || s.t > 26) { this.fetch = this.stick = null; W.position.y = 0.03; D.shake = this.frozen ? 0 : 1; if (D.shake) noise(0.2, 0.8, 0.14, 3200, 0.4); s.cb(); } }
   }
 
-  // ── Skipping stones ── the button says when the stone lies flat in your hand
+  // ── Skipping stones ──
   pick() { this.stone = { mode: 'hand', t: 0 }; noise(0, 0.08, 0.1, 1500); if (!this.ctx.save.best) this.ctx.say('🪨 Throw when it lies flat'); }
   flat(t) { return Math.sin(t * 2.5); }
   throwStone() { const S = this.stone, q = 1 - Math.abs(this.flat(S.t)), [x, z, dx, dz] = this.aim(8), n = Math.round(q ** 1.6 * (this.frozen ? 14 : 10) + rnd(S.t * 10 | 0, this.ctx.clock.dayNumber)); Object.assign(S, { mode: 'fly', t: 0, n: Math.max(0, n), j: 0, x, z, dx, dz, d: 0, from: 0, len: Math.max(4.4, edge(x, z) + 1.5) }); noise(0, 0.18, 0.1, 1200, 0.5); }

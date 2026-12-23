@@ -1,6 +1,5 @@
-// Berlin Life — zehlendorf/dorf: two villages. The Museumsdorf Düppel: a settlement of about 1200 that archaeologists found here and built up again on its own post holes, low houses of clay and thatch round a green,
-// a palisade, wells, a clay oven, strips of rye, sheep. And the old middle of Zehlendorf: the eight-sided church of 1768 and beside it the school of 1828, now the Heimatmuseum.
-// Every house stands where the map has it. Open from March to October on Saturdays, Sundays and holidays, ten to six.
+// Berlin Life — zehlendorf/dorf: the Museumsdorf Düppel, a settlement of about 1200 that was dug up here and built again on its own post holes (March to October, weekends and holidays, ten to six), and the old
+// middle of Zehlendorf: the eight-sided church of 1768 and the school of 1828, now the Heimatmuseum.
 import { Skin, frame, rect, out, grow, brick, plates, tone, rnd, near, clamp, mix, PI, TAU, THREE } from './lib.js';
 import { Build, M, sign, put } from '../kit.js';
 
