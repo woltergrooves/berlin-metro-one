@@ -34,12 +34,12 @@ const BEI = '#d9d1c0', ho = o => ({ f: 'hotel', col: BEI, roof: '#ae9a86', base:
 });
 
 // ── Four rows of flats at Hitzigallee, joined by a spine ──
-const FL = '#dfddd6', comb = mark('comb', 'Hitzigallee', 600, 0, { a: { f: 'flat', col: FL, roof: '#9b9d9b', par: 0.55, cor: [0.12, 0.2, '#bcb7ab'] }, b: { f: 'flat', col: '#c9c3b4', roof: '#93918b' }, c: { f: 'wall', col: '#c9c3b4', roof: '#93918b' } }, q => {
+const FL = '#dfddd6', comb = mark('comb', 'Hitzigallee', 600, 0.1, { a: { f: 'flat', col: FL, roof: '#9b9d9b', par: 0.55, cor: [0.12, 0.2, '#bcb7ab'] }, b: { f: 'flat', col: '#c9c3b4', roof: '#93918b' }, c: { f: 'wall', col: '#c9c3b4', roof: '#93918b' } }, q => {
   for (const [A, B] of [[[-2972.8, 1218], [-2946.8, 1226]], [[-2979.8, 1241.2], [-2953.9, 1249.2]], [[-2986.9, 1264.5], [-2961, 1272.3]], [[-2994, 1287.7], [-2968.1, 1295.6]]]) { q.at(A, B); for (let i = 0; i < 3; i++) for (let j = 1; j < 5; j++) { const x = -9 + i * 8.7, y = j * 3.05; q.k.box('#cfcabd', 3.5, 0.18, 1.5, x, y, 0.75); q.t.box('#7f8687', 3.5, 0.06, 0.06, x, y + 1.05, 1.47); q.gl.box('#7f949a', 3.4, 0.78, 0.03, x, y + 0.24, 1.47); } }
 });
 
 // ── Bendlerblock: the old navy office at the canal, the wings at Stauffenbergstraße, an office block behind them ──
-const LIM = '#c9c0ab', bend = mark('bend', 'Bendlerblock', 1000, 0, { a: { f: 'mar', col: LIM, roof: '#87564a', man: [18.5, 3.2], base: [4.7, 'marb', '#b9af98'], cor: [0.7, 0.7, '#d6cdb8'] }, b: { f: 'mar', col: LIM, roof: '#87564a', base: [4.7, 'marb', '#b9af98'], cor: [0.6, 0.6, '#d6cdb8'] }, c: { f: 'plain', col: '#b9af98', roof: '#8a857b' } }, q => {
+const LIM = '#c9c0ab', bend = mark('bend', 'Bendlerblock', 1000, 0.1, { a: { f: 'mar', col: LIM, roof: '#87564a', man: [18.5, 3.2], base: [4.7, 'marb', '#b9af98'], cor: [0.7, 0.7, '#d6cdb8'] }, b: { f: 'mar', col: LIM, roof: '#87564a', base: [4.7, 'marb', '#b9af98'], cor: [0.6, 0.6, '#d6cdb8'] }, c: { f: 'plain', col: '#b9af98', roof: '#8a857b' } }, q => {
   // six tall columns on the middle part of the front to the canal
   const A = [-3290.9, 1377.5], B = [-3271.9, 1385.3], T = '#d6cdb8'; q.at(A, B); q.k.box('#b9af98', 20.6, 4.9, 2, 0, 0, 1); for (let i = 0; i < 6; i++) { const x = -8.6 + i * 3.44; q.k.box(T, 1.5, 0.5, 1.5, x, 4.9, 1.1).cyl(T, 0.6, 0.5, 10.7, x, 5.4, 1.1, 16).box(T, 1.4, 0.5, 1.4, x, 16.1, 1.1); if (i < 5) q.k.box('#3b3028', 1.7, 3.2, 0.1, x + 1.72, 0.6, 1.99); } q.k.box(T, 20.8, 1.9, 2.3, 0, 16.6, 1.1).box(T, 21.6, 0.4, 3, 0, 18.5, 1.2); q.off();
   fence(q.k, q.h(-3318, 1365.5), q.h(-3292, 1376.3), { h: 2.1 }); fence(q.k, q.h(-3267, 1387.6), q.h(-3245, 1396.6), { h: 2.1 }); hoist(q.g, q.t, [['de', ...q.h(-3268.5, 1391), 12]]);
@@ -54,9 +54,9 @@ const W = o => ({ f: 'wing', col: '#d9d3c5', roof: '#6b6662', base: [5, 'marb', 
   // a plate of bronze on the wall of the courtyard, a strip of darker stone in the paving before it
   q.off(); q.at([-3124.1, 1206.8], [-3101, 1213.7]); q.t.box('#6b5a41', 1.5, 1, 0.05, 2, 1.25, 0.03); q.k.box('#6f6b63', 4.2, 0.05, 1.6, 2, 0.05, 1.5);
 });
-const h117 = mark('h117', 'Reichpietschufer', 500, 0, { a: W({ roof: '#6f6a64' }), b: { f: 'plain', col: '#b9b2a1', roof: '#8a857b', rf: 'roof' } });
+const h117 = mark('h117', 'Reichpietschufer', 500, 0.1, { a: W({ roof: '#6f6a64' }), b: { f: 'plain', col: '#b9b2a1', roof: '#8a857b', rf: 'roof' } });
 
 // ── Memorial of the Bundeswehr (Andreas Meck, 2009): a long open hall of concrete, its walls of bronze ──
 const ehr = mark('ehr', 'Ehrenmal der Bundeswehr', 500, 28, { a: { f: 'bronze', col: '#8f7d61', roof: '#a5a29a', h: 9.5, cor: [0.35, 0.7, '#a5a29a'], base: [0.5, 'plain', '#a5a29a'] } }, q => { const A = [-3362.9, 1227.7], B = [-3373.9, 1256.5]; q.at(A, B); q.k.box('#a5a29a', 0.5, 9.3, 0.9, -15.2, 0, 0.2).box('#a5a29a', 0.5, 9.3, 0.9, 15.2, 0, 0.2).box('#a5a29a', 0.5, 9.3, 0.9, 4, 0, 0.2).box('#8f8c85', 33, 0.06, 5, 0, 0.05, 2.8); });
-const koeb = mark('koeb', 'Hiroshimastraße', 600, 0, { a: { f: 'hotel', col: '#c4b9a2', roof: '#8a8780', base: [4.4, 'shop', '#a69b84'], par: 0.6, cor: [0.1, 0.25, '#d3c9b3'], sunk: 0.3 }, b: { f: 'wall', col: '#8d9290', roof: '#8a8780' } });
+const koeb = mark('koeb', 'Hiroshimastraße', 600, 0.1, { a: { f: 'hotel', col: '#c4b9a2', roof: '#8a8780', base: [4.4, 'shop', '#a69b84'], par: 0.6, cor: [0.1, 0.25, '#d3c9b3'], sunk: 0.3 }, b: { f: 'wall', col: '#8d9290', roof: '#8a8780' } });
 export const UFER = [wzb, shell, hotel, comb, bend, bendo, h117, ehr, koeb];

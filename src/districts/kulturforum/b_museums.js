@@ -33,14 +33,14 @@ const TER = '#c8a77f', gg = mark('gg', 'Gemäldegalerie', 800, 60, { a: { f: 'gg
   const W = [-3018.5, 1089.3], X = [-3039.8, 1160]; q.at(W, X); q.k.box('#7f796e', 3.4, 3, 0.2, 22, 0, 0.08).box('#33393a', 2.6, 2.6, 0.1, 22, 0, 0.2);
 });
 
-const gont = mark('gont', 'Stauffenbergstraße 41', 600, 0, { a: { f: 'pal', col: '#d8ccaf', roof: '#6a6460', rf: 'tin', base: [3.3, 'rust', '#c4b898'], cor: [0.45, 0.5, '#e4dac2'] }, b: { f: 'wing', col: '#cdc3ab', roof: '#85817a', par: 0.7, cor: [0.2, 0.3, '#d8cfb9'] }, c: { f: 'wing', col: '#c8bda3', roof: '#7d5648', cor: [0.35, 0.45, '#d8cfb9'], base: [4.2, 'rust', '#b3a88f'] } }, q => {
+const gont = mark('gont', 'Altbauten Stauffenbergstraße', 600, 0.1, { a: { f: 'pal', col: '#d8ccaf', roof: '#6a6460', rf: 'tin', base: [3.3, 'rust', '#c4b898'], cor: [0.45, 0.5, '#e4dac2'] }, b: { f: 'wing', col: '#cdc3ab', roof: '#85817a', par: 0.7, cor: [0.2, 0.3, '#d8cfb9'] }, c: { f: 'wing', col: '#c8bda3', roof: '#7d5648', cor: [0.35, 0.45, '#d8cfb9'], base: [4.2, 'rust', '#b3a88f'] } }, q => {
   const A = [-3000, 1027], B = [-3003.6, 1039]; q.at(A, B); q.k.box('#e4dac2', 2.7, 3.8, 0.3, 0, 0.3, 0.1).box('#4a3526', 1.7, 3, 0.1, 0, 0.45, 0.26).box('#e4dac2', 3.2, 0.3, 0.9, 0, 4.1, 0.4).box('#aba08a', 3, 0.15, 1.5, 0, 0, 0.8).box('#aba08a', 2.6, 0.3, 1, 0, 0, 0.6); q.off(); fence(q.k, q.h(-3004.5, 1026.5), q.h(-3000.6, 1025.4), { h: 1.7 }); fence(q.k, q.h(-3000.6, 1025.4), q.h(-2976, 1032.6), { h: 1.7 });
 });
 
 const BRI = '#cfcbc1', kk = mark('kk', 'Kunstbibliothek', 900, 34, { a: { f: 'kk', col: BRI, roof: GRA, base: [4.1, 'big', '#bab3a5'], par: 0.7, pc: '#dedbd2', cor: [0.1, 0.3, '#dedbd2'], sunk: 0.4 }, b: { f: 'big', col: BRI, roof: GRA, base: [4.1, 'big', '#bab3a5'], par: 0.5, pc: '#dedbd2' } }, q => {
   const A = [-2829.1, 1160], B = [-2825.6, 1136.7]; q.at(A, B); const G = []; door(q.k, G, { x: 5, w: 5, h: 3, n: 4, roof: 2.6, steps: 1 }); panes(q.gl, G); letters(q, A, B, 'KUNSTBIBLIOTHEK', 7.2, 0.7, -4.6, 4.5); q.over([-2830.2, 1195.2], [-2821.3, 1165.2], 4, 27, 7.2, 11.4, 'kk', BRI, 0.05);
 });
-const cafe = mark('cafe', 'Pavillon', 400, 0, { a: { f: 'big', col: '#c9c6bd', roof: '#e6e4dd', par: 0.3 } }, q => { q.over([-2805, 1097], [-2798.1, 1079.2], 1.5, 17, 0.2, 3.7, 'wall', '#8d9290', 0.05); });
+const cafe = mark('cafe', 'Pavillon', 400, 0.1, { a: { f: 'big', col: '#c9c6bd', roof: '#e6e4dd', par: 0.3 } }, q => { q.over([-2805, 1097], [-2798.1, 1079.2], 1.5, 17, 0.2, 3.7, 'wall', '#8d9290', 0.05); });
 
 // Musikinstrumenten-Museum and the institute behind it: pale walls, saw-tooth roofs with the glass to the north
 const PALE = '#c9c5ba', sim = mark('sim', 'Musikinstrumenten-Museum', 900, 44, { a: { f: 'sim', col: PALE, roof: GRA, par: 0.7, cor: [0.1, 0.3, '#b3b5b0'], sunk: 0.4 }, b: { f: 'sim', col: '#c4c0b5', roof: GRA, par: 0.8, sunk: 0.4 }, c: { f: 'simr', col: '#a2a7a6', roof: '#8f9595' } }, q => {
