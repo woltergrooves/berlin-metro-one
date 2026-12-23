@@ -6,4 +6,5 @@ import { RUNWAY } from './field.js';
 import { BORSIG_MARKS, BORSIG_SKIP } from './borsig.js';
 import { NORTH_MARKS, NORTH_SKIP } from './north.js';
 import { create, ITEMS } from './live.js';
-export default { id: 'tegel', name: 'Tegel and Reinickendorf', x: -7700, z: -6100, r: 4050, skip: [...TXL_SKIP, ...BORSIG_SKIP, ...NORTH_SKIP], marks: [...TXL_MARKS, RUNWAY, ...BORSIG_MARKS, ...NORTH_MARKS], create, scenes: [], queued: {}, regulars: [], kiez: {}, sight: {}, lines: [], items: ITEMS };
+import { scenes, queued, regulars, lines, kiez, sight } from './stories.js';
+export default { id: 'tegel', name: 'Tegel and Reinickendorf', x: -7700, z: -6100, r: 4050, skip: [...TXL_SKIP, ...BORSIG_SKIP, ...NORTH_SKIP], marks: [...TXL_MARKS, RUNWAY, ...BORSIG_MARKS, ...NORTH_MARKS], create, scenes, queued, regulars, kiez, sight, lines, items: ITEMS };

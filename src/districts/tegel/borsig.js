@@ -26,7 +26,7 @@ function turm(g) {
 }
 
 function tor(g) {   // two round towers, 12.6 m apart, and the portal between them: the road goes through
-  const R = '#b75b39', D = '#9c4a2e', TI = '#472a29', L = '#d3c19c', k = new Works(), w = new Works(), o = 6.29;
+  const R = '#96553f', D = '#7e4434', TI = '#472a29', L = '#d3c19c', k = new Works(), w = new Works(), o = 6.29;
   for (const s of [-1, 1]) {
     const x = s * o; k.cyl('#8f8677', 2.25, 2.2, 1.1, x, 0, 0, 24).cyl(R, 2.02, 2.02, 8.6, x, 1.1, 0, 24); for (const y of [2.2, 4.9, 7.6]) k.cyl(D, 2.06, 2.06, 0.22, x, y, 0, 24); k.cyl(L, 2.2, 2.2, 0.3, x, 5.3, 0, 24).cyl(D, 2.05, 2.5, 0.8, x, 9.1, 0, 24).cyl(R, 2.5, 2.5, 1.1, x, 9.9, 0, 24);
     for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; k.box(R, 0.62, 0.8, 0.36, x + Math.sin(a) * 2.34, 11, Math.cos(a) * 2.34, a).box(L, 0.7, 0.1, 0.44, x + Math.sin(a) * 2.34, 11.8, Math.cos(a) * 2.34, a); } k.cyl(TI, 2, 0.05, 3.1, x, 11, 0, 24).ball('#8a7a52', 0.16, x, 14.2, 0, 8).cyl('#8a7a52', 0.03, 0.02, 1, x, 14.2, 0, 6);
