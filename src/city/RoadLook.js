@@ -49,13 +49,13 @@ export function raised(L) {
 }
 
 /** Kerbs: wherever a raised surface (rings = [outer, hole …], flat numbers) borders on the carriageway: a face, the stone on top, and a gutter of small setts. */
-export function kerbs(rings, nav, F, high) {
+export function kerbs(rings, nav, F, high, gone = null) {
   const at = (x, z) => { const i = Math.floor(x + 250), j = Math.floor(z + 250); return i < 0 || j < 0 || i > 499 || j > 499 || high[(z + 250) * 2 | 0][(x + 250) * 2 | 0] ? 0 : nav[j * 500 + i]; };
   rings.forEach((R, r) => {
     const n = R.length / 2; let A = 0; for (let i = 0, j = n - 1; i < n; j = i++) A += R[j * 2] * R[i * 2 + 1] - R[i * 2] * R[j * 2 + 1]; const s = (A > 0 ? -1 : 1) * (r ? -1 : 1); let run = [];   // s: is the road on the right of the line (-dz, dx)?
     const done = () => { if (run.length >= 4) { if (s > 0) { F.strip(run, 0, 0.32, 0, 0, 8); F.strip(run, 0, 0, 0.1, 0, 32); F.strip(run, -0.15, 0, 0.1, 0.1, 33); } else { F.strip(run, -0.32, 0, 0, 0, 8); F.strip(run, 0, 0, 0, 0.1, 32); F.strip(run, 0, 0.15, 0.1, 0.1, 33); } } run = []; };
     for (let q = 0; q < n; q++) { const i = q * 2, j = (q + 1) % n * 2, ax = R[i], az = R[i + 1], dx = R[j] - ax, dz = R[j + 1] - az, L = Math.hypot(dx, dz); if (L < 0.02) continue; const nx = -dz / L * s, nz = dx / L * s, k = Math.ceil(L / 8);
-      for (let c = 0; c < k; c++) { const mx = ax + dx * (c + 0.5) / k, mz = az + dz * (c + 0.5) / k, ok = L < 0.8 && run.length ? true : (at(mx + nx * 0.9, mz + nz * 0.9) === 1 || at(mx + nx * 0.5, mz + nz * 0.5) === 1) && at(mx + nx * 1.6, mz + nz * 1.6) === 1; if (!ok) { done(); continue; } if (!run.length) run.push(ax + dx * c / k, az + dz * c / k); run.push(ax + dx * (c + 1) / k, az + dz * (c + 1) / k); } }
+      for (let c = 0; c < k; c++) { const mx = ax + dx * (c + 0.5) / k, mz = az + dz * (c + 0.5) / k, ok = L < 0.8 && run.length ? true : (at(mx + nx * 0.9, mz + nz * 0.9) === 1 || at(mx + nx * 0.5, mz + nz * 0.5) === 1) && at(mx + nx * 1.6, mz + nz * 1.6) === 1; if (!ok || gone?.(mx, mz)) { done(); continue; } if (!run.length) run.push(ax + dx * c / k, az + dz * c / k); run.push(ax + dx * (c + 1) / k, az + dz * (c + 1) / k); } }
     done();
   });
 }

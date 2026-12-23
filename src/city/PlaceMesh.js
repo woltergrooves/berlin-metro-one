@@ -133,7 +133,7 @@ export function places(D, o) {
   // ── Single things ──
   const taken = new Map(); for (const [n, x, z, yw, t] of D.n || []) {
     const X = x / 10, Z = z / 10; if (n === 'stolper') { const key = `${Math.round(X * 1.5)},${Math.round(Z * 1.5)}`, i = taken.get(key) || 0; taken.set(key, i + 1); const u = X + (i % 4) * 0.13, v = Z + Math.floor(i / 4) * 0.13; poly([u - 0.05, v - 0.05, u + 0.05, v - 0.05, u + 0.05, v + 0.05, u - 0.05, v + 0.05], 0.1, SURF.brass); if (t) spots.push(['stolper', u, v, t]); continue; }
-    if (!MAKE[n]) continue; thing(n, X, Z, yw / 100); if (t) spots.push([n, X, Z, t]);
+    if (!MAKE[n] || at(X, Z) === 1) continue; thing(n, X, Z, yw / 100); if (t) spots.push([n, X, Z, t]);
   }
   if (detail) decorate(D.k || '');
   // ── What fits the kind of block ──
