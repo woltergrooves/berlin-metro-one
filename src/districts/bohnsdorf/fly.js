@@ -27,6 +27,7 @@ function plane(f) {
   const g = new THREE.Group(), l = new Build(); l.ball('#ff3b2a', 0.32, S / 2, y + (hi ? 0.1 : S * 0.055), z(0.36) - S * 0.24, 6).ball('#3bff6a', 0.32, -S / 2, y + (hi ? 0.1 : S * 0.055), z(0.36) - S * 0.24, 6); for (const s of [-1, 1]) l.ball('#fffbe6', 0.62, s * R * 0.95, y, z(0.34), 8); const a = k.mesh(rigid('plain'), false), b = l.mesh(rigid('glow'), false); a.frustumCulled = b.frustumCulled = false; g.add(a, b); return g;
 }
 
+const white = g => g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
 /** Fields, runway, lights, terminal and tower, as far as you see them from the edge of the field. */
 function airport() {
   const g = new THREE.Group(), k = new Build(), gl = new Build(), l = [], F = ['#7f8a58', '#8c9060', '#9a9a66', '#76834f', '#a39c70'], P = (s, t = 0) => [TH[0] + AX[0] * s - AX[1] * t - SPOT[0], TH[1] + AX[1] * s + AX[0] * t - SPOT[1]]; g.position.set(SPOT[0], 0, SPOT[1]);
@@ -35,7 +36,7 @@ function airport() {
   for (let s = 30; s <= 900; s += 30) for (const t of s === 300 ? [-12, -8, -4, 0, 4, 8, 12] : [-1.6, 1.6]) l.push([...P(s, t), '#fff6dc', 1]); for (let s = -3240; s <= 300; s += 60) for (const t of [-24, 24]) l.push([...P(s, t), s > -600 ? '#ffd98a' : '#fff3d8', 0.7]); for (let t = -20; t <= 20; t += 4) l.push([...P(0, t), '#4dff8a', 0.8]); for (let i = 0; i < 4; i++) l.push([...P(-330, 45 + i * 9), i < 2 ? '#ffffff' : '#ff4a3a', 1.3]); for (const [x, z] of l.filter((_, i) => i % 2 === 0).slice(0, 34)) k.box('#b9503a', 0.18, 2.2, 0.18, x, -0.1, z);
   // terminal and piers (roof 32 m), tower 72 m, two hangars, hall of the old airport
   const ya = Math.atan2(-AX[1], AX[0]) + PI / 2, B = (x, z, w, h, d, c, y = 0) => k.box(c, w, h, d, x - SPOT[0], y, z - SPOT[1], ya); B(6400, 17520, 190, 29, 210, '#8d8f8a'); B(6400, 17520, 220, 3, 240, '#e6e3da', 29); B(6700, 17715, 90, 17, 300, '#a7a8a2'); B(6340, 17080, 80, 17, 300, '#a7a8a2'); B(5833, 17568, 16, 58, 16, '#d9d8d2'); B(5833, 17568, 26, 9, 26, '#39464e', 58); B(5833, 17568, 28, 3, 28, '#d9d8d2', 67); B(7350, 15360, 110, 20, 60, '#b9b6aa'); B(7180, 15440, 90, 18, 60, '#a9aeb0'); B(7560, 14860, 170, 14, 46, '#c4bfb0'); gl.box('#5c7282', 150, 18, 2, 6470 - SPOT[0], 6, 17440 - SPOT[1], ya); gl.box('#5c7282', 200, 7, 2, 6700 - SPOT[0], 6, 17620 - SPOT[1], ya);
-  g.add(k.mesh(M.stone(), false), gl.mesh(M.glass(), false), many(new THREE.SphereGeometry(0.75, 6, 4).translate(0, 2, 0), M.glow(), l.map(([x, z, c, s]) => [x, 0, z, 0, s, 1, s, c]), false)); return g;
+  g.add(k.mesh(M.stone(), false), gl.mesh(M.glass(), false), many(white(new THREE.SphereGeometry(0.75, 6, 4).translate(0, 2, 0)), M.glow(), l.map(([x, z, c, s]) => [x, 0, z, 0, s, 1, s, c]), false)); return g;
 }
 /** Two chairs, a crate with a radio and a thermos flask, a wind sock on a bean pole. */
 function camp() {

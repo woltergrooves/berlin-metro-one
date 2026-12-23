@@ -73,7 +73,7 @@ function anger(g) { const k = new Skin(9700, 13572); for (const [x, z, y] of [[9
 export const TUNNEL = [7565.4, 12044.6]; const TU = [7562.6, 12042.9];
 function tunnel(g) {
   const k = new Skin(0, 0), yaw = 0.95; k.at(0, 0, 0, yaw).box('#6a6f70', 0.1, 2.1, 0.1, -1.35, 0, 0).box('#6a6f70', 0.1, 2.1, 0.1, 1.35, 0, 0).box('#e8e3d6', 2.8, 1.35, 0.06, 0, 0.7, 0);
-  k.at(-Math.sin(yaw) * 0.5, 0, -Math.cos(yaw) * 0.5, yaw + PI / 2);
+  k.at(-Math.sin(yaw) * 0.5, 0, -Math.cos(yaw) * 0.5, yaw - PI / 2);
   // three rings, two metres across, as a tunnel of steel plates is made: flanges inside, bolts, a floor of boards
   for (let r = 0; r < 3; r++) { const z = -3.2 - r * 1.15, n = 20; for (let i = 0; i < n; i++) { const a = i / n * PI * 2, b = (i + 1) / n * PI * 2, R = 1.02, m = (a + b) / 2, c = i % 5 === 0 ? '#5c4a40' : '#6d584b'; k.add(new THREE.BoxGeometry(R * 0.32, 0.05, 0.98).rotateZ(m + PI / 2), c, Math.cos(m) * R, 1.0 + Math.sin(m) * R, z); for (const s of [-0.47, 0.47]) k.add(new THREE.BoxGeometry(R * 0.3, 0.12, 0.05).rotateZ(m + PI / 2), '#57473d', Math.cos(m) * (R - 0.08), 1.0 + Math.sin(m) * (R - 0.08), z + s); } k.box('#8b7a60', 0.9, 0.06, 1.05, 0, 0.22, z); } 
   for (const s of [-0.62, 0.62]) for (let j = 0; j < 5; j++) k.add(new THREE.SphereGeometry(0.2, 8, 6).scale(1, 0.55, 1.5), '#a3957a', s, 0.42 + (j % 2) * 0.2, -2.9 - j * 0.55); k.bar('#26282a', [0.72, 1.35, -2.75], [0.72, 1.35, -5.95], 0.06).bar('#26282a', [0.76, 1.22, -2.75], [0.76, 1.22, -5.95], 0.06).box('#9c9585', 3.2, 0.1, 4.4, 0, -0.02, -4.35);
