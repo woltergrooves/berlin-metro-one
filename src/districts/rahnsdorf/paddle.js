@@ -1,6 +1,5 @@
-// Berlin Life — rahnsdorf/paddle: a canoe of your own through Neu-Venedig. One stroke per press, calm ones go further, where you look is where you go. Fourteen bridges (at the five low ones you duck or you
-// find out why), eleven neighbours who call across from their gardens, something to deliver from one garden to another (another thing every day), ducks who think you are bread, big boats on the Müggelspree.
-// You get out at the harbour or at the branch, or let yourself be fetched. In winter you go in a dry suit past closed shutters. save: { trips, km, bridges: {}, folk: {}, errand, hats, all, folkAll }
+// Berlin Life — rahnsdorf/paddle: a canoe of your own through Neu-Venedig: one stroke per press, fourteen bridges (duck at the low ones), eleven neighbours who call, something to deliver every day, ducks, big boats.
+// save: { trips, km, bridges: {}, folk: {}, errand, errands, hats, all, folkAll }
 import { Walker } from '../../people/Crowd.js';
 import { Build, M, many, THREE } from '../kit.js';
 import { clamp, near, turned, rnd, rigid, Snd, PI, TAU, along, mix } from './lib.js';

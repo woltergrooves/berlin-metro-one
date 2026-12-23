@@ -1,6 +1,4 @@
-// Berlin Life — rahnsdorf/strand: life for the Strandbad Müggelsee (the buildings of 1930 themselves stand in mueggelsee/see.js, swimming belongs to the city). What the restoration looks like: scaffolding with nets along the
-// east wing, fence, container, board. On weekdays Jana, who does the paint, takes you up on the roof terrace, and at a test window in the wall you scrape down through the coats to the first white. A kiosk with ice
-// cream in summer and tea on winter weekends, wicker chairs, a sandcastle that grows and is gone the next day. And the Püttberge, the dune in the forest. save: { roof, scrape, castle: [day, towers] }
+// Berlin Life — rahnsdorf/strand: life for the Strandbad (its buildings stand in mueggelsee/see.js, swimming belongs to the city): scaffolding, up on the roof with Jana, the test window, kiosk, sandcastle. And the dune.
 import { Walker } from '../../people/Crowd.js';
 import { Build, M, many, THREE } from '../kit.js';
 import { Skin, clamp, mix, near, plates, bench, along, rnd, Snd, PI, TAU } from './lib.js';
@@ -63,4 +61,3 @@ export class Scrape {
   last() { return [{ text: '✋ Stop, that is the white', fn: () => this.end(true) }, { text: '🔪 Once more', fn: () => this.end(false) }][this.t % 6 < 3.4 ? 0 : 1]; }
   end(ok) { const { o } = this, S = o.ctx.save, d = o.ctx.clock.dayNumber; this.n = -1; const first = !S.scrape; S.scrape = (S.scrape || 0) + 1; S.scrapeDay = d; o.ctx.store(); o.ctx.time(15); if (!ok) Snd.scrape(); o.title(ok ? 'The first white' : 'Plaster', ok ? 'A thumbnail of white, not cold, with a drop of yellow in it. Jana holds a colour card next to it, then another one. “That one,” she says quietly. “Hello.”' : '“And that is the wall,” says Jana. “Also from 1930, also under protection.” She writes a small V on it with a pencil, for visitor.', 10000); if (first || ok) o.ctx.rep(ok && first ? 3 : 1); }
 }
-export { near, bench };

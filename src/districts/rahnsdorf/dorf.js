@@ -1,6 +1,4 @@
-// Berlin Life — rahnsdorf/dorf: the two old villages. Rahnsdorf: the brick church on its little hill in the middle of the round green (outline and heights from the survey: hall, choir of five sides, buttresses, porch in the
-// west; ridge turret and windows after the style), nets on their poles, smoking oven, table, fish crates and signs at the water. Müggelheim: the small square church on the long green, and one of the
-// low settlers' houses with a bench and an oven behind it (its look is our own idea, place and size from the survey).
+// Berlin Life — rahnsdorf/dorf: church and shore of the fishing village, the square church of Müggelheim, a settlers' house. Outlines and heights from the survey; ridge turrets and details after the style.
 import { Skin, brick, plates, bench, grow, rnd, PI, TAU, THREE, M } from './lib.js';
 
 export const CHURCH = [18841, 10260], CDOOR = { x: 18826.4, z: 10267, yaw: -1.066 }, MCHURCH = [17058, 12332.5], HOUSE = [17086.5, 12431.1], HDOOR = { x: 17078.8, z: 12424.7, yaw: -2.255 }, SMOKE = [18857.6, 10322.6], NETS = [18850.5, 10325.4], STONE = [18876.6, 10227.4], WELL = [17076, 12362];
@@ -29,7 +27,7 @@ function church(g) {
   { const [x, z] = k.l(...at(1.7, 5.55)); k.at(x, 0, z, yaw).box(SL, 2.1, 2.4, 2.1, 0, 13.4, 0).box('#5a4433', 1.75, 2.2, 1.75, 0, 15.8, 0).box(SL, 2.3, 0.16, 2.3, 0, 18, 0); for (let i = 0; i < 4; i++) { k.at(x, 0, z, yaw + i * PI / 2).box('#17120e', 0.75, 1.45, 0.05, 0, 16.15, 0.87); for (let j = 0; j < 5; j++) k.box('#6a5240', 0.8, 0.06, 0.14, 0, 16.25 + j * 0.28, 0.9); } k.at(x, 0, z, yaw).spire(SL, 1.5, 7.2, 0, 18.1, 0, 8).cyl('#c8a24a', 0.04, 0.03, 1.4, 0, 25.1, 0, 6).ball('#c8a24a', 0.17, 0, 25.5, 0, 8).box('#c8a24a', 0.62, 0.07, 0.05, 0, 26.05, 0).at(); }
   // the low wall of field stones that holds the hill, and a bench
   for (let i = 0; i < 46; i++) { const a = -0.75 + i / 46 * 3.1, r = 18.6 + Math.sin(i * 0.9) * 0.25, [x, z] = [CHURCH[0] - 1 + Math.cos(a) * r * 1.02, CHURCH[1] + 1.4 + Math.sin(a) * r * 0.82]; k.at(...((q) => [q[0], 0, q[1], -a + PI / 2])(k.l(x, z))).box(['#8b867c', '#7b776f', '#98928a'][i % 3], 1.15 + rnd(i, 1) * 0.2, 0.5 + rnd(i, 2) * 0.14, 0.5, 0, 0, 0).at(); }
-  { const [x, z] = k.l(18833, 10272.8); bench(k, x, z, 0.45); } const [nx, nz] = k.l(...at(-6.6, 9.6)); k.cyl(IRON, 0.05, 0.05, 1.9, nx, 0, nz, 6); g.add(b.mesh(brick('day')), w.mesh(M.glass()), k.mesh(M.stone()), l.mesh(M.glow(), false), plates([{ t: 'Dorfkirche Rahnsdorf\nTür offen, wenn die Laterne brennt\noder wenn jemand übt', w: 1.25, h: 0.66, x: nx - 0.06, y: 1.5, z: nz + 0.04, yaw: yaw - PI / 2, bg: '#f4f1e6', col: '#2a2724', res: 220, font: 600 }], { night: 0.15 }));
+  { const [x, z] = k.l(18833, 10272.8); bench(k, x, z, 0.45); } const [nx, nz] = k.l(...at(-6.6, 9.6)); k.cyl(IRON, 0.05, 0.05, 1.9, nx, 0, nz, 6); g.add(b.mesh(brick()), w.mesh(M.glass()), k.mesh(M.stone()), l.mesh(M.glow(), false), plates([{ t: 'Dorfkirche Rahnsdorf\nTür offen, wenn die Laterne brennt\noder wenn jemand übt', w: 1.25, h: 0.66, x: nx - 0.06, y: 1.5, z: nz + 0.04, yaw: yaw - PI / 2, bg: '#f4f1e6', col: '#2a2724', res: 220, font: 600 }], { night: 0.15 }));
 }
 /** The shore of the fishing village: nets, oven, crates, the hut where the fish is sold. */
 function shore(g) {

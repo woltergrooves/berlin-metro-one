@@ -1,6 +1,5 @@
-// Berlin Life — rahnsdorf/venedig: Neu-Venedig, the summer-house colony of the nineteen-twenties on its canals. The gardens on the banks (reeds, jetties, willows, hedges, sunflowers, deck chairs, washing, flags, gnomes;
-// which garden has what is fixed for everybody), the signs of the canals, the board with the map, the two places where you can hire a canoe, the canoes, and the fourteen bridges as you see them
-// from the water: the city draws them flat, so they arch only while you paddle, with real water below. The ride itself: paddle.js.
+// Berlin Life — rahnsdorf/venedig: Neu-Venedig, summer houses of the nineteen-twenties on canals: gardens on the banks, signs, map, canoe hire. The city draws the bridges flat, so they arch only while you paddle,
+// with our own water below.
 import { Build, M, many, THREE } from '../kit.js';
 import { Skin, rnd, PI, TAU, clamp, own, plates, bench, near } from './lib.js';
 import { BRIDGES, BANKS, CANALS, SPREE } from './data.js';
@@ -8,7 +7,7 @@ import { BRIDGES, BANKS, CANALS, SPREE } from './data.js';
 export const O = [19950, 10350], HIRE = [19058.5, 10226.5], BRANCH = [19911.2, 10385.4], MAP = [19915.6, 10380.2];
 /** Where you get in and out: [canoe x, z, bow, foot x, z, name]. */
 export const LANDINGS = [[19042.5, 10236.5, -0.35, 19055, 10229.4, 'Kanuverleih, harbour of Rahnsdorf'], [19914.6, 10397.4, 1.95, 19909.6, 10385.6, 'Kanuverleih, branch at the Rialtoring']];
-export const sites = (() => { let L = null; return () => (L ||= (() => { const n = BANKS.match(/-?\d+/g).map(Number), o = []; let x = 190000, z = 100000; for (let i = 0; i < n.length; i += 3) { x += n[i]; z += n[i + 1]; o.push([x / 10, z / 10, n[i + 2] / 50]); } return o; })()); })();
+export const sites = (() => { let L = null; return () => (L ||= (() => { const n = BANKS.match(/-?\d+/g).map(Number), o = []; let x = 190000, z = 100000; for (let i = 0; i < n.length; i += 3) { x += n[i]; z += n[i + 1]; o.push([x / 10, z / 10, n[i + 2] / 15]); } return o; })()); })();
 export const siteNear = (x, z) => sites().reduce((b, s) => { const d = Math.hypot(s[0] - x, s[1] - z); return d < b[0] ? [d, s] : b; }, [1e9, null])[1];
 
 // ── What stands in the gardens ── local axes: the bank is z = 0, the garden +z, the canal −z
@@ -76,7 +75,7 @@ export function pool(X, Z, wet) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(A), 4)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(P.length).map((_, k) => (k % 3 === 1 ? 1 : 0)), 3)); g.setIndex(I); const m = new THREE.Mesh(g, water()); m.position.set(X, 0, Z); m.renderOrder = 3; m.receiveShadow = true; return m;
 }
 /** Dark water with small ripples, close to that of the city. */
-export const TIME = { value: 0 }; const water = () => own('water', () => { const m = new THREE.MeshStandardMaterial({ color: '#2c3a34', roughness: 0.07, metalness: 0, vertexColors: true, transparent: true, depthWrite: false }); m.onBeforeCompile = s => { s.uniforms.rnT = TIME; s.vertexShader = 'varying vec3 rW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nrW = (modelMatrix * vec4(position, 1.)).xyz;'); s.fragmentShader = 'uniform float rnT; varying vec3 rW;\n' + s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n{ vec2 w = rW.xz; float t = rnT; vec2 r = vec2(sin(w.x * 1.3 + t * .9) + sin(w.y * 2.1 - t * 1.1 + w.x * .6), cos(w.y * 1.7 + t * .8) + sin(w.x * 2.6 + t * 1.3)) * .012; normal = normalize((viewMatrix * vec4(r.x, 1., r.y, 0.)).xyz); }'); }; m.customProgramCacheKey = () => 'rahns-water'; return m; });
+export const TIME = { value: 0 }; const water = () => own('water', () => { const m = new THREE.MeshStandardMaterial({ color: '#2c3a34', roughness: 0.07, metalness: 0, vertexColors: true, transparent: true, depthWrite: false }); m.defines.NO_SNOW = ''; m.onBeforeCompile = s => { s.uniforms.rnT = TIME; s.vertexShader = 'varying vec3 rW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nrW = (modelMatrix * vec4(position, 1.)).xyz;'); s.fragmentShader = 'uniform float rnT; varying vec3 rW;\n' + s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n{ vec2 w = rW.xz; float t = rnT; vec2 r = vec2(sin(w.x * 1.3 + t * .9) + sin(w.y * 2.1 - t * 1.1 + w.x * .6), cos(w.y * 1.7 + t * .8) + sin(w.x * 2.6 + t * 1.3)) * .012; normal = normalize((viewMatrix * vec4(r.x, 1., r.y, 0.)).xyz); }'); }; m.customProgramCacheKey = () => 'rahns-water'; return m; });
 
 // ── Signs, board, the two places of the canoe hire ──
 const POSTS = [[19462, 10318, 'KANAL V'], [19860, 10352, 'KANAL I'], [19888, 10399, 'KANAL V'], [19961, 10404, 'KANAL VI'], [19975, 10340, 'KANAL IV'], [19993, 10244, 'KANAL III'], [20016, 10166, 'KANAL II'], [20036, 10110, 'KANAL I'], [20236, 10421, 'KANAL III'], [20311, 10578, 'KANAL III'], [20384, 10530, 'KANAL II'], [19938, 10562, 'KANAL VI'], [20334, 10603, 'KANAL I'], [20331, 10640, 'ZUR SPREE ↓']];
@@ -105,4 +104,3 @@ export const VERLEIH = { n: 'Kanuverleih Rahnsdorf', x: HIRE[0], z: HIRE[1], yaw
 } };
 /** Your own canoe with the paddle in your hands: g.blade turns. */
 export function mine(rigid) { const g = new THREE.Group(), k = new Build(), b = new Build(); canoe(k, COLS[0], 0, -0.02, 0.6); k.box('#e0b13f', 0.34, 0.24, 0.5, 0, 0.14, 1.7).box('#c9a23a', 0.36, 0.05, 0.52, 0, 0.38, 1.7); b.bar('#c9a878', [0, -0.5, 0], [0, 0.55, 0], 0.026).box('#8a6238', 0.1, 0.03, 0.03, 0, 0.55, 0).box('#a63d33', 0.15, 0.4, 0.018, 0, -0.88, 0); const h = new THREE.Group(); h.add(b.mesh(rigid('plain'), false)); h.position.set(0, 0.75, 0.7); g.add(k.mesh(rigid('plain')), h); g.blade = h; return g; }
-export { near, many, clamp };

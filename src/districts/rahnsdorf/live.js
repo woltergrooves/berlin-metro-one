@@ -1,8 +1,6 @@
-// Berlin Life — rahnsdorf/live: what you can do out here. By canoe through Neu-Venedig (paddle.js) · the F24, the ferry that is rowed, and on days without service the practice boat (ferry.js) · line 87 through the
-// forest with the bell under your foot (tram.js) · listen to a pan in the settlers' house and turn pages in the church (rooms.js) · up on the roof of the Strandbad with the woman who does the paint, scrape down to
-// the first white, ice cream, a sandcastle (strand.js) · mend a net, smoked fish, sit on the dune. Everything follows clock, weekday, season and weather.
+// Berlin Life — rahnsdorf/live: what you can do out here: which button stands where, and when. Everything follows clock, weekday, season and weather.
 // save: { trips, km, bridges, folk, errand, errands, hats, all, folkAll, rows, best, ferry, tram, nudel, crust, fluhr, pages, organ, roof, scrape, scrapeDay, castle, net, netDay, sand }
-import { THREE, near, eur, rider, NIGHT, Snd, clamp } from './lib.js';
+import { THREE, near, eur, rider, Snd, clamp } from './lib.js';
 import { Gardens, HIRE, LANDINGS, MAP } from './venedig.js';
 import { Paddle, Water, HIREFEE } from './paddle.js';
 import { Ferry, LAND, FARE, serving } from './ferry.js';
@@ -47,8 +45,8 @@ export function create(ctx) {
   const dune = () => ({ text: '⏳ Sit down in the sand (15 min)', fn: () => { ctx.time(15); const s = ctx.save; s.sand = (s.sand || 0) + 1; store(); if (s.sand === 1) ctx.rep(1); title('Püttberge', open(20, 28) ? 'The pines stand black against the sky. The sand still has some of the day in it, right at the bottom.' : season.temp < 6 ? 'The sand is hard as stone, and the wind goes through the pines like a train that does not stop here.' : [`You take off one shoe and tip it out. A dune came to Berlin on foot, grain by grain, at the end of the ice age. Now ${s.sand === 1 ? 'a spoonful' : 'another spoonful'} of it is on the move again.`, 'Pines, light, sand. Between your fingers it runs without a sound, and somewhere below a tram rings for nobody.', 'An ant carries something that is bigger than its plan. You watch for a quarter of an hour. It gets there.'][s.sand % 3], 9000); } });
 
   return { parts: { paddle, ferry, tram, roof },
-    update(dt, eye, x, z, night) {
-      px = x; pz = z; NIGHT.value = night; gardens.update(dt, x, z, paddle.on ? 165 : 105); water.update(dt, x, z, paddle.on, paddle.river(Date.now() / 1000), paddle.cold, eye); paddle.update(dt, eye); ferry.update(dt, x, z, eye); tram.update(dt, x, z, eye); roof.update(dt, eye); if (scrape.on) { scrape.t += dt; if (!near(x, z, PROBE, 7)) scrape.n = -1; } if (knot !== null && !near(x, z, NET, 8)) knot = null;
+    update(dt, eye, x, z) {
+      px = x; pz = z; if (paddle.on) { x = paddle.x; z = paddle.z; } gardens.update(dt, x, z, paddle.on ? 165 : 105); water.update(dt, x, z, paddle.on, paddle.river(Date.now() / 1000), paddle.cold, eye); paddle.update(dt, eye); ferry.update(dt, x, z, eye); tram.update(dt, x, z, eye); roof.update(dt, eye); if (scrape.on) { scrape.t += dt; if (!near(x, z, PROBE, 7)) scrape.n = -1; } if (knot !== null && !near(x, z, NET, 8)) knot = null;
       if ((slow -= dt) < 0) { slow = 1.4; const sea = near(x, z, CASTLE, 330); if (sea && !things) { things = beachThings(); root.add(things); } if (things) things.visible = sea && warm() && open(8, 20.5); if (sea) show(); else if (sandy) { sandN = -1; sandy.removeFromParent(); sandy.geometry?.dispose(); sandy = null; } }
     },
     at(x, z) {
@@ -61,6 +59,6 @@ export function create(ctx) {
       if (near(x, z, [CDOOR.x, CDOOR.z], 3)) return open(10, 18) ? { text: '⛪ Into the church', fn: () => ctx.enterRoom(() => new Kirche(ctx), 'Dorfkirche Rahnsdorf', CDOOR) } : { text: '⛪ The church is closed', fn: () => title('Dorfkirche Rahnsdorf', 'Open from ten to six. The lamp over the door burns all night, so that it does not feel alone.', 6000) }; if (near(x, z, STONE, 2.6)) return { text: '📖 Read the stone', fn: () => title('August Herrmann, 1842 to 1915', 'A master fisherman of this village. The stone remembers him because he pulled people out of the lake. Next to it stands one for the lifeguards of today.', 9000) }; return null;
     },
     sleep() { dead = true; for (const t of timers) clearTimeout(t); paddle.sleep(); water.sleep(); gardens.drop(); ferry.sleep(); tram.sleep(); roof.sleep(); if (things) { things.geometry.dispose(); things.dispose?.(); } sandy?.geometry?.dispose(); root.removeFromParent(); },
-    status: () => ({ paddle: paddle.on ? [paddle.x.toFixed(0), paddle.z.toFixed(0), paddle.v.toFixed(1), paddle.under] : 0, ferry: ferry.on ? ferry.n : `side ${ferry.side}`, tram: tram.on ? tram.s.toFixed(0) : 0, free: [[LANDINGS[0][3], LANDINGS[0][4]], [LANDINGS[1][3], LANDINGS[1][4]], MAP, ...LAND, STOP, FISH, NET, STONE, WELL, FOOT, PROBE, CONE, CASTLE, DUNE, [CDOOR.x, CDOOR.z], [HDOOR.x, HDOOR.z]].map(p => (S.tileAt(p[0], p[1]) ? +S.free(p[0], p[1]) : '-')).join('') }),
+    status: () => ({ paddle: paddle.on ? [paddle.x.toFixed(0), paddle.z.toFixed(0), paddle.v.toFixed(1), paddle.under] : 0, ferry: ferry.on ? ferry.n : `side ${ferry.side}`, tram: tram.on ? tram.s.toFixed(0) : 0 }),
   };
 }

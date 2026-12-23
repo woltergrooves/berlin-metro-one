@@ -1,5 +1,4 @@
-// Berlin Life — rahnsdorf/rooms: two rooms. The parlour of the settlers' house in Müggelheim, where Frau Fluhr bakes Dampfnudeln the way her people brought it along from the Pfalz: you put them into the pan, close the lid,
-// and then you may only listen. And the church of the fishing village, where a cantor practises and has nobody to turn the pages. How both look inside is our own idea.
+// Berlin Life — rahnsdorf/rooms: the parlour in Müggelheim, where you listen to a pan, and the church of the fishing village, where you turn pages. How both look inside is our own idea.
 import { Room } from '../Room.js';
 import { THREE } from '../kit.js';
 import { rnd, PI, TAU, clamp, Snd } from './lib.js';

@@ -1,9 +1,7 @@
-// Berlin Life — rahnsdorf/ferry: the F24, the only ferry of the BVG that is rowed. Thirty-six metres of Müggelspree between the Kruggasse in the old fishing village and the Spreewiesen on the side of Müggelheim, on
-// Saturdays, Sundays and holidays in the season. You get in, Frau Lubitz rows, and in the middle she lets you have the oars: you sit with your back to where you are going, the river pushes to the side, and
-// what you look at must stay behind the stern. On all other days the practice boat of the rowing pupils lies there. The landings with signs, bell and timetable. save: { rows, best, ferry }
+// Berlin Life — rahnsdorf/ferry: the F24, the ferry of the BVG that is rowed, 36 metres, weekends in the season. In the middle you may take the oars, with your back to where you are going. Other days: the practice boat.
 import { Walker } from '../../people/Crowd.js';
 import { Build, M, THREE } from '../kit.js';
-import { Skin, clamp, mix, near, turned, plates, rigid, smooth, Snd, PI, bench } from './lib.js';
+import { Skin, clamp, mix, turned, plates, rigid, smooth, Snd, PI, bench } from './lib.js';
 import { kahn } from './venedig.js';
 
 /** [foot x, z, boat x, z, name]: 0 north, 1 south. */
@@ -52,4 +50,3 @@ export class Ferry {
   }
   sleep() { this.over = true; this.on = false; this.w?.drop(); this.w = null; if (this.g) { this.g.removeFromParent(); this.g.traverse(q => q.geometry?.dispose()); this.g = null; } }
 }
-export { near };

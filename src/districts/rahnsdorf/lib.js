@@ -1,5 +1,4 @@
-// Berlin Life — rahnsdorf/lib: tools of this district. Skin (walls with real openings from the outlines of the map, bands, roofs) and the brick come from Spandau and Friedrichshagen, boards and
-// rigid() from Rahns. New here: the sounds of ferry, paddle, forest and bell, and rider(), which gives the yellow button to whoever moves you. Skin takes CITY metres, y = 0 is the ground.
+// Berlin Life — rahnsdorf/lib: tools: Skin (walls with real openings from outlines in CITY metres, bands, roofs), brick, boards, moving models, sounds, rides.
 import * as THREE from 'three';
 import { Build, M, picture, many } from '../kit.js';
 import { Ambience } from '../../systems/Ambience.js';
@@ -7,15 +6,11 @@ import { Ambience } from '../../systems/Ambience.js';
 export const PI = Math.PI, TAU = PI * 2, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, smooth = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 /** The same number for the same place, on every device. */
 export const rnd = (a, b = 0, c = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return s - Math.floor(s); };
-export const eur = c => `€${(c / 100).toFixed(2)}`, hhmm = h => `${Math.floor(h)}:${String(Math.floor(h % 1 * 60)).padStart(2, '0')}`;
+export const eur = c => `€${(c / 100).toFixed(2)}`;
 const area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
 export const out = P => (area(P) > 0 ? [...P].reverse() : P);
 /** Moves an outline outwards by d (inwards when negative), corners kept sharp. */
 export function grow(P, d) { return P.map((p, i) => { const a = P[(i + P.length - 1) % P.length], b = P[(i + 1) % P.length], l = Math.hypot(p[0] - a[0], p[1] - a[1]) || 1, m = Math.hypot(b[0] - p[0], b[1] - p[1]) || 1, n1 = [-(p[1] - a[1]) / l, (p[0] - a[0]) / l], n2 = [-(b[1] - p[1]) / m, (b[0] - p[0]) / m], k = 1 + n1[0] * n2[0] + n1[1] * n2[1], f = d / Math.max(0.35, k); return [p[0] + (n1[0] + n2[0]) * f, p[1] + (n1[1] + n2[1]) * f]; }); }
-/** A frame standing on the ground: u along the front, v inwards. to(u, v) → city metres. */
-export function frame(a, b) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), c = (b[0] - a[0]) / l, s = (b[1] - a[1]) / l; return { a, l, c, s, yaw: Math.atan2(-s, c), to: (u, v) => [a[0] + u * c + v * s, a[1] + u * s - v * c] }; }
-/** Four corners from a frame: u0…u1 along, v0…v1 inwards. Outside on the right. */
-export const rect = (F, u0, u1, v0, v1) => [F.to(u0, v0), F.to(u1, v0), F.to(u1, v1), F.to(u0, v1)];
 
 const COL = new Map(), rgb = c => { let q = COL.get(c); if (!q) { const k = new THREE.Color(c); COL.set(c, (q = [k.r, k.g, k.b])); } return q; };
 export class Skin extends Build {
@@ -29,8 +24,8 @@ export class Skin extends Build {
   plain(A, B, y0, y1, col, At = A, Bt = B) { return this.quad([A[0], y0, A[1]], [B[0], y0, B[1]], [Bt[0], y1, Bt[1]], [At[0], y1, At[1]], col); }
   /** Flat top looking up (or down): outline, height, holes. */
   cap(P, y, col, holes = [], down = false) { const V = p => new THREE.Vector2(p[0], p[1]), a = P.map(V), H = holes.map(h => h.map(V)), all = [...P, ...holes.flat()]; for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(a, H)) { const q = [all[i], all[j], all[k]], up = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]) < 0; const t = q.map(p => [p[0], y, p[1]]); if (up !== down) this.tri(t[0], t[1], t[2], col); else this.tri(t[0], t[2], t[1], col); } return this; }
-  /** A band that sticks out d round an outline (or along an open line), h high. */
-  band(P, y, h, d, col, open = false) { const Q = grow(P, d), n = open ? P.length - 1 : P.length; for (let i = 0; i < n; i++) { const j = (i + 1) % P.length, a = P[i], b = P[j], c = open && i === 0 ? out1(P[0], P[1], d) : Q[i], e = open && j === P.length - 1 ? out1(P[j], P[j - 1], -d) : Q[j]; this.plain(c, e, y, y + h, col); this.quad([c[0], y + h, c[1]], [e[0], y + h, e[1]], [b[0], y + h, b[1]], [a[0], y + h, a[1]], col); this.quad([a[0], y, a[1]], [b[0], y, b[1]], [e[0], y, e[1]], [c[0], y, c[1]], col); if (open && i === 0) this.quad([a[0], y, a[1]], [c[0], y, c[1]], [c[0], y + h, c[1]], [a[0], y + h, a[1]], col); if (open && j === P.length - 1) this.quad([e[0], y, e[1]], [b[0], y, b[1]], [b[0], y + h, b[1]], [e[0], y + h, e[1]], col); } return this; }
+  /** A band that sticks out d round an outline, h high. */
+  band(P, y, h, d, col) { const Q = grow(P, d); P.forEach((a, i) => { const j = (i + 1) % P.length, b = P[j], c = Q[i], e = Q[j]; this.plain(c, e, y, y + h, col); this.quad([c[0], y + h, c[1]], [e[0], y + h, e[1]], [b[0], y + h, b[1]], [a[0], y + h, a[1]], col); this.quad([a[0], y, a[1]], [b[0], y, b[1]], [e[0], y, e[1]], [c[0], y, c[1]], col); }); return this; }
   /** A wall with rows of openings. o: n or bay, ww, wh, sill (first sill above y0), sh (storey), rows, head 0 | rise of the arch, deep, col, trim, frame, pane, bars [across, up], skip(i, j), door. */
   wall(glass, A, B, y0, y1, o = {}) {
     const L = Math.hypot(B[0] - A[0], B[1] - A[1]), { bay = 3.2, ww = 1.2, wh = 1.9, sill = 1, sh = 3.6, head = 0, deep = 0.22, col = '#a0604a', trim = null, frame: fr = '#e8e4da', pane = '#2a333a', bars = [1, 1], skip = null, lintel = true, point = false } = o, n = o.n ?? Math.max(0, Math.round(L / bay)), rows = o.rows ?? Math.max(1, Math.floor((y1 - y0 - sill - wh * 0.6) / sh) + 1); if (L < 0.05) return this;
@@ -56,20 +51,18 @@ export class Skin extends Build {
   get tris() { return this.P.length / 9 + this.g.reduce((n, g) => n + g.attributes.position.count / 3, 0); }
   mesh(m, shadow = true) { if (this.P.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.P), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(this.C), 3)); g.computeVertexNormals(); this.g.push(g); this.P = []; this.C = []; } return super.mesh(m, shadow); }
 }
-const out1 = (p, q, d) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0] - (q[1] - p[1]) / l * d, p[1] + (q[0] - p[0]) / l * d]; };
 
 // ── Brick: courses and joints near by, only the mottled colour from far away. Sloping faces get rows of tiles. ──
-export const NIGHT = { value: 0 }; const cache = {};
+const cache = {};
 const HEAD = 'varying vec3 kW, kN;\n', PATTERN = `{ vec3 N = normalize(kN); float up = abs(N.y); vec2 t = normalize(vec2(N.z, -N.x) + vec2(1e-5)); float u = mod(dot(kW.xz, t), 480.), v = mod(kW.y, 480.); vec2 cell = up < .12 ? vec2(.29, .098) : vec2(.24, max(.05, .30 * sqrt(1. - up * up)));
   vec2 b = vec2(u / cell.x, v / cell.y); b.x += mod(floor(b.y), 2.) * .5; vec2 f = fract(b), w = fwidth(vec2(u / cell.x, v / cell.y)); float k = (1. - smoothstep(.25, .8, max(w.x, w.y))) * (up > .97 ? 0. : 1.);
   float r = fract(sin(dot(floor(b), vec2(12.9898, 78.233))) * 43758.5453); vec2 q = up > .97 ? kW.xz : vec2(u, v); vec2 i = floor(q * .7), g = fract(q * .7); g = g * g * (3. - 2. * g);
   #define H(o) fract(sin(dot(i + o, vec2(41.3, 289.1))) * 45758.5)
   float n = mix(mix(H(vec2(0., 0.)), H(vec2(1., 0.)), g.x), mix(H(vec2(0., 1.)), H(vec2(1., 1.)), g.x), g.y); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), .2) * (.86 + .28 * n); diffuseColor.rgb *= mix(1., .78 + .44 * r, k);
   float j = up < .12 ? 1. - smoothstep(0., .07 + w.x, min(f.x, 1. - f.x)) * smoothstep(0., .16 + w.y, min(f.y, 1. - f.y)) : (1. - smoothstep(0., .35, f.y)) * .8; diffuseColor.rgb = mix(diffuseColor.rgb, up < .12 ? diffuseColor.rgb * .5 + vec3(.30, .27, .23) : diffuseColor.rgb * .45, j * k * .75); }`;
-/** kind: 'day' outside · 'flood' outside with floodlights · 'inside' in a room, the light is in the colours · 'wood' and 'wall' the same without courses. */
-export function brick(kind = 'day') {
-  return (cache[kind] ||= (() => { const inside = kind !== 'day' && kind !== 'flood', m = new THREE[inside ? 'MeshBasicMaterial' : 'MeshStandardMaterial']({ name: 'Rahns_brick_' + kind, vertexColors: true, ...(inside ? { fog: false } : { roughness: 0.92 }) }); m.userData = { outdoor: true, shared: true };
-    m.onBeforeCompile = s => { s.uniforms.rnN = NIGHT; s.vertexShader = HEAD + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nkN = mat3(modelMatrix) * normal; kW = (modelMatrix * vec4(position, 1.)).xyz;'); s.fragmentShader = 'uniform float rnN;\n' + HEAD + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (kind === 'wall' || kind === 'wood' ? '' : PATTERN)); if (kind === 'flood') s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .78, .5) * rnN * (1. - abs(normalize(kN).y)) * mix(.8, .45, smoothstep(0., 30., kW.y));'); }; m.customProgramCacheKey = () => 'rahns-brick-' + kind; return m; })());
+export function brick() {
+  return (cache.brick ||= (() => { const m = new THREE.MeshStandardMaterial({ name: 'Rahns_brick', vertexColors: true, roughness: 0.92 }); m.userData = { outdoor: true, shared: true };
+    m.onBeforeCompile = s => { s.vertexShader = HEAD + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nkN = mat3(modelMatrix) * normal; kW = (modelMatrix * vec4(position, 1.)).xyz;'); s.fragmentShader = HEAD + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + PATTERN); }; m.customProgramCacheKey = () => 'rahns-brick'; return m; })());
 }
 /** A shared material of this district. */
 export const own = (name, f) => (cache['own-' + name] ||= (() => { const m = f(); m.name = 'Rahns_' + name; m.userData = { ...m.userData, outdoor: true, shared: true }; return m; })());
@@ -105,7 +98,7 @@ export const near = (x, z, p, r) => Math.hypot(x - p[0], z - p[1]) < r;
 
 /** Models that move: lifted by the ground below their middle, not corner by corner. */
 const RIG = {}, ANCHOR = 'vec2 cityA = ( modelMatrix *\n#ifdef USE_INSTANCING\n instanceMatrix *\n#endif\n vec4( 0., 0., 0., 1. ) ).xz;\n';
-export function rigid(name) { return (RIG[name] ||= (() => { const b = M[name](), m = b.clone(), key = b.customProgramCacheKey?.() || name, own = Object.hasOwn(b, 'onBeforeCompile') ? b.onBeforeCompile : null; m.userData = { ...b.userData }; m.onBeforeCompile = (s, r) => { own?.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', ANCHOR + THREE.ShaderChunk.project_vertex.replace('( modelMatrix * mvPosition ).xz', 'cityA')); }; m.customProgramCacheKey = () => 'rn-rigid-' + name + key; m.name = 'Rahns_rigid_' + name; return m; })()); }
+export function rigid(name) { return (RIG[name] ||= (() => { const b = M[name](), m = b.clone(), key = b.customProgramCacheKey?.() || name, own = Object.hasOwn(b, 'onBeforeCompile') ? b.onBeforeCompile : null; m.userData = { ...b.userData }; m.onBeforeCompile = (s, r) => { own?.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', ANCHOR + THREE.ShaderChunk.project_vertex.replace('( modelMatrix * mvPosition ).xz', 'cityA')); }; m.customProgramCacheKey = () => 'rn-rigid-' + name + key; m.name = 'Rahns_rigid_' + name; m.defines = { ...m.defines, NO_SNOW: '' }; return m; })()); }
 /** Place at s metres along a line [[x, z], …]. */
 export function along(P) { const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const L = S[S.length - 1]; return { L, at(s) { s = clamp(s, 0, L); let i = 1; while (i < P.length - 1 && S[i] < s) i++; const k = (s - S[i - 1]) / (S[i] - S[i - 1] || 1), dx = P[i][0] - P[i - 1][0], dz = P[i][1] - P[i - 1][1], d = Math.hypot(dx, dz) || 1; return { x: P[i - 1][0] + dx * k, z: P[i - 1][1] + dz * k, dx: dx / d, dz: dz / d }; } }; }
 export const turned = a => Math.atan2(Math.sin(a), Math.cos(a));
