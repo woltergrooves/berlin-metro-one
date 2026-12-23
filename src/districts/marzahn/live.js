@@ -63,7 +63,7 @@ export function create(ctx) {
     update(dt, eye, x, z) { ride.update(dt, eye, x, z); if ((t1 -= dt) < 0) { t1 = 0.6; if (!ride.now) solid(x, z); beam(); } if (D(x, z, MILL.x, MILL.z) < 900) mill(dt); if (Math.abs(x - 11291) < 60 && Math.abs(z + 1783) < 60 || maze) watch(x, z); },
     at(x, z) {
       if (ride.now) return null; if (z > 900) return castle(x, z); if (x < 9200) return office(x, z); if (z < -2200) return x < 10800 ? village(x, z) : null; if (x > 12540 && x < 12590) return flat(x, z);
-      for (const k of ['k', 'w', 'g']) { const s = STATIONS[k], dx = x - s.x, dz = z - s.z, d = k === 'k' ? DIR.k : DIR.g, u = Math.abs(dx * d[0] + dz * d[1]), v = Math.abs(dz * d[0] - dx * d[1]); if (u < (k === 'g' ? 40 : k === 'k' ? 27 : 17) && v < (k === 'w' ? 16 : 12)) return board(k); }
+      for (const k of ['k', 'w', 'g']) { const s = STATIONS[k], dx = x - s.x, dz = z - s.z, d = k === 'k' ? DIR.k : DIR.g, u = Math.abs(dx * d[0] + dz * d[1]), v = Math.abs(dz * d[0] - dx * d[1]); if (u < (k === 'g' ? 46 : k === 'k' ? 36 : 22) && v < 17) return board(k); }
       return (x > 11690 && x < 11850 && z < -1430 ? hill(x, z) : null) || (x < 11520 ? gardens(x, z) : null);
     },
     sleep() { ride.sleep(); }, status: () => ({ ...ride.status(), maze: !!maze, walls: held.size }),
