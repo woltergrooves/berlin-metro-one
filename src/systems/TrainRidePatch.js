@@ -10,6 +10,14 @@ const oldBoarders = NpcSystem.prototype.boarders;
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
+/** How long a train is on its way when it has done this many metres: the ride curve below, read the other way round. */
+function rideTimeAt(done, distance, total, ramp, vmax) {
+  const accel = vmax / ramp, start = 0.5 * vmax * ramp;
+  if (done <= start) return Math.sqrt(2 * Math.max(0, done) / accel);
+  if (done <= distance - start) return ramp + (done - start) / vmax;
+  return total - Math.sqrt(2 * Math.max(0, distance - done) / accel);
+}
+
 function finishArrival(timeline, targetIndex) {
   timeline.z = timeline.route[targetIndex].z;
   timeline.currentStationIndex = targetIndex;
@@ -61,10 +69,10 @@ TrainTimeline.prototype.update = function ridePolishedUpdate(delta, options = {}
 
     if (this.__rideKey !== key) {
       this.__rideKey = key;
-      this.stateTime = 0;
       this.__rideAccel = Math.min(1.55, Math.max(1.05, distance / 130));
       this.__rideDuration = Math.max(6.8, distance / Math.max(1, CONFIG.train.cruiseSpeed) + this.__rideAccel);
       this.__rideVmax = distance / Math.max(0.2, this.__rideDuration - this.__rideAccel);
+      this.stateTime = rideTimeAt(Math.abs(this.z - from), distance, this.__rideDuration, this.__rideAccel, this.__rideVmax);   // not always 0: out of the open city a train comes in halfway (RealService.dive)
     }
 
     this.stateTime += delta;

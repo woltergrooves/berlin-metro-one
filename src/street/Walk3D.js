@@ -216,7 +216,8 @@ function below(p) {
 function near3(w) { const c = build(); if (game.player.__walk3d || !c.stations.places.length) return; c.root.visible = false; idleSince = performance.now(); c.stream.update(w.x, w.z); H.update(w.x, w.z); c.stream.finish(2); }
 /** The train you are in comes to daylight: the ride goes on in the city, in the same train. */
 async function surface(id, x, z) {
-  if (surface.busy || !city?.rail.lines || !city.stream.loaded(x, z, 90)) return false; surface.busy = true;
+  if (surface.busy || !city?.rail.lines || !city.stream.loaded(x, z, 90)) return false; { const { l, P, t } = TT.trip(id); if (TT.at(l, TT.where(l, P, t)[0])[2] < 0) return false; }   // by the timetable it is still in the tunnel: up there you would stand without a train
+  surface.busy = true;
   try { fade(true, ''); await new Promise(r => setTimeout(r, 90)); if (game.player.__walk3d) return false; const { l } = TT.trip(id); TT.run(true); ctx = { name: 'Berlin', line: l.ref, returnKind: 'u8', index: 18 }; const go = arrive(x, z, true); city.rail.lastNear = 0; city.rail.start({ id, l }); riding = { yaw: null }; status.rides++; await go; document.documentElement.classList.remove('bl-metro'); under = null; return true; } catch (e) { console.error('[City] daylight', e); return false; } finally { setTimeout(() => fade(false), 60); setTimeout(() => { surface.busy = false; }, 1500); }
 }
 /** Off the train at a station above the street: onto its platform. */
