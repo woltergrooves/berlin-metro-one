@@ -12,6 +12,8 @@ export const rnd = (a, b = 0, c = 0) => { const s = Math.sin(a * 12.9898 + b * 7
 export const YAW = -10.85 * PI / 180;
 /** A place with its own axes: to(u, v) → city metres, from(x, z) → own axes. */
 export const frame = (x, z, yaw = YAW) => { const c = Math.cos(yaw), s = Math.sin(yaw); return { x, z, yaw, to: (u, v) => [x + u * c + v * s, z - u * s + v * c], from: (X, Z) => [(X - x) * c - (Z - z) * s, (X - x) * s + (Z - z) * c] }; };
+/** Own axes of frame F → metres from the middle (X, Z) of a mark: [at(u, v) on the ground, P(u, v, y) in the air]. */
+export const local = (F, X, Z) => { const at = (u, v) => { const [x, z] = F.to(u, v); return [x - X, z - Z]; }; return [at, (u, v, y) => { const [x, z] = at(u, v); return [x, y, z]; }]; };
 /** The square: u to the east, v to the south, 0 0 in the middle. */
 export const PLATZ = frame(-1240, 3450);
 
