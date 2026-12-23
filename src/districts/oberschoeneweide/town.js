@@ -2,7 +2,7 @@
 // Kranbahn on Platz am Kaisersteg (125 × 18 m, 11 m high) with the square below it · Christuskirche on Firlstraße (Robert Leibnitz, 1908) · Villa Rathenau · the grave of the family
 // Rathenau in the forest cemetery (Alfred Messel). STEG and KB are the frames that live.js uses as well.
 import { Build, M, THREE, sign, put } from '../kit.js';
-import { Skin, Panes, brick, on, len, at, out, grow, rect, rnd, PI, TAU } from './lib.js';
+import { Skin, Panes, brick, len, out, grow, PI } from './lib.js';
 
 const STEEL = '#8d979a', DARK = '#2f3638', WOOD = '#8a6b48';
 /** A straight thing between two city points: to(s, d) = s along, d to the right hand side. */
@@ -68,4 +68,3 @@ const grab = { n: 'Familie Rathenau', x: GRAB[0], z: GRAB[1], yaw: GRAB_YAW, far
 } };
 
 export const TOWN_MARKS = [steg, kranbahn, kirche, villa, grab];
-void TAU; void rect; void rnd;
