@@ -5,7 +5,7 @@ import { season } from '../../state/Season.js';
 const QUIET = [[13436, 12229], [16082, 16335], [14707, 15090]], Z = 'ABCDEFGIKLMOPRSVWYZ-';
 const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length];
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
-const COURSE = round(11930, 12190, 200), REG = round(12100, 12310, 460), BATH = round(13190, 12600, 240), RIV = round(11630, 11890, 150), F12 = (s, E) => round(11590, 11470, 170)(s, E) || round(11930, 11480, 170)(s, E), BEND = round(14230, 12890, 330), SEE = (s, E) => round(15740, 15560, 260)(s, E) || round(15690, 15860, 200)(s, E), BRIDGE = round(16400, 16480, 230);
+const COURSE = round(11930, 12190, 200), REG = round(12100, 12310, 460), BATH = round(13190, 12600, 240), RIV = round(11630, 11890, 150), F12 = (s, E) => round(11600, 11560, 170)(s, E) || round(11930, 11480, 170)(s, E), BEND = round(14230, 12890, 330), SEE = (s, E) => round(15770, 15570, 260)(s, E) || round(15690, 15860, 200)(s, E), BRIDGE = round(16400, 16480, 230);
 
 export const scenes = [
   { id: 'gr-steuer', zone: Z, w: 2.2, hours: [7, 19], again: 5, when: COURSE, at: ['walk', 'green', 'bench', 'plaza'], cast: [{ k: 'm_shirt', seed: 9701, at: [-0.7, 0], name: 'Number four' }, { k: 'f_stripe', seed: 9702, at: [0.7, 0.1], face: -0.4, name: 'Number three' }], props: [['bags', 1.5, 0.3]], call: ['How much do you weigh?', 'Excuse me. A technical question.'], label: 'Why do you ask?',
