@@ -22,8 +22,9 @@ export function seats() { const L = [], a0 = Math.atan2(-DOWN[1], -DOWN[0]); for
 /** Tells the city where the ground is bare (stage, rows of seats, the strip along the wall): no grass grows there and nobody spreads a blanket. Once per tile. */
 const done = new WeakSet();
 export function tell(stream) {
-  const t = stream.tileAt?.(...STAGE); if (!t?.nav || done.has(t.nav)) return; done.add(t.nav); const X = t.cx - 250, Z = t.cz - 250, a0 = Math.atan2(-DOWN[1], -DOWN[0]), L = Math.hypot(WALL[1][0] - WALL[0][0], WALL[1][1] - WALL[0][1]), d = [(WALL[1][0] - WALL[0][0]) / L, (WALL[1][1] - WALL[0][1]) / L];
+  const t = stream.tileAt?.(...STAGE); if (!t?.nav || done.has(t.nav)) return false; done.add(t.nav); const X = t.cx - 250, Z = t.cz - 250, a0 = Math.atan2(-DOWN[1], -DOWN[0]), L = Math.hypot(WALL[1][0] - WALL[0][0], WALL[1][1] - WALL[0][1]), d = [(WALL[1][0] - WALL[0][0]) / L, (WALL[1][1] - WALL[0][1]) / L];
   for (let j = Math.max(0, Math.floor(-2690 - Z)); j < Math.min(500, -2524 - Z); j++) for (let i = Math.max(0, Math.floor(-290 - X)); i < Math.min(500, -204 - X); i++) { const o = j * 500 + i; if (t.nav[o] !== 5) continue; const x = X + i + 0.5, z = Z + j + 0.5, u = x - STAGE[0], v = z - STAGE[1], r = Math.hypot(u, v), a = Math.atan2(v, u) - a0, p = x - WALL[0][0], q = z - WALL[0][1], s = p * d[0] + q * d[1], w = p * DOWN[0] + q * DOWN[1]; if (r < 8 || r < 29.5 && Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 1.14 || s > 0 && s < L && w > -0.6 && w < 4.2) t.nav[o] = 0; }
+  return true;
 }
 
 // ── Paint ── four strips of 14 metres on one picture. Words and signs of our own.
