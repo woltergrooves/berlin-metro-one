@@ -10,6 +10,36 @@ Schuine luchtfotos van heel Berlijn uit 2025, vier richtingen: https://www.busin
 |---|---|---|
 | voor gebied 1 (met werk van chat 2) | a8041d3 | dpl_3DzPy1dqEGnzLt9mSazM624PTuq5 |
 | 1 Kulturforum en Potsdamer Platz, live 23 dec | 02011e1 | dpl_97MpqKeYeZP2A8QCnhwJuHorAomj |
+| voor gebied 2 (met werk van de andere chat) | d027d93 | dpl_CNgmTVmStZKjJJxi8HWkDs8pYFSc |
+| 2 Unter den Linden, Friedrichstraße, Gendarmenmarkt, live 23 dec (met stations in de open lucht, fiets en auto van de andere chat) | f5489a0 | dpl_6HyXZJ8GwEHTunUvktBfZGnQRSzS |
+
+## Gebied 2: Unter den Linden, Friedrichstraße, Gendarmenmarkt
+Map: `src/districts/linden` (nieuw). 88 huizen plus de twee torenhuisjes naast de Brandenburger Tor. Gebouwd door een chat alleen, zonder agents, 23 december 2026.
+
+### Hoe het werkt
+- Omtrek, hoogte, daken en binnenplaatsen: officiële meting (LoD2), met een script ingepakt (`tools/district/houses`, zie README daar). Per huis een regel in `houses.js`: soort gevel, begane grond, kleur, dak, dakkapellen, balkons, pilasters.
+- Ramen liggen echt terug in de muur zonder extra driehoeken (de shader kijkt in de nis), winkels hebben een inkijk, arcades zijn 2,6 m diep. Alle gevels en daken samen ca. 23.000 driehoeken in 15 groepen. Lijsten en pilasters alleen binnen 160 m.
+- `lib.js` is bruikbaar voor gebied 3, 4 en 5.
+
+### Echt, en waarvandaan
+- Plaats, vorm, hoogte: meting. Kleur van muur en dak, aantal verdiepingen, dakkapellen, terugliggende verdiepingen: luchtfotos 2025 van de Wirtschaftsatlas, alleen bekeken. Winkelnamen: stadskaart (stonden er al).
+- Pariser Platz: Haus Liebermann, Haus Sommer, bank met glazen koepel, Franse en Amerikaanse ambassade, DZ Bank, Akademie der Künste, Adlon, hoekhuis Wilhelmstraße.
+- Unter den Linden: nrs. 74 tot 76, 50, Russische ambassade, Aeroflot-hoek, Zollernhof, Haus der Schweiz, blok noordoosthoek Friedrichstraße, Staatsbibliothek, Komische Oper, Westin Grand, Lindencorso, Altes Palais, Alte Bibliothek, Hotel de Rome.
+- Friedrichstraße van Behrenstraße tot Mohrenstraße: beide kanten, met Quartier 205, 206 en 207. Gendarmenmarkt: Hilton, noordrand, Charlottenstraße, Markgrafenstraße oostkant.
+
+### Verzonnen, geschat of niet nagezocht
+- Precieze raamindeling, deuren, plek en lettertype van opschriften, pilasters, balkons per as, kleurwaarden. Straatgevels in de schaduw van de luchtfoto (vooral noordkanten): neutraal gehouden.
+- Adlon: de meting geeft 12 m, dat klopt niet. Hoogte (21,8 en 28,6 m) en binnenplaatsen geschat van de luchtfoto. Quartier 206: vlakke omtrek, zigzag eigen tekening.
+- Unter den Linden 70 en de bouwplaats ernaast staan niet in de meting: plek en maat van de luchtfoto geschat, stand van de bouw eind 2026 onbekend. Quartier 207, huis Friedrichstraße 166 e.o. en Komische Oper stonden in 2025 in de steigers: getekend zonder steigers.
+- Portiek en opschrift van de Staatsbibliothek, hal van de Russische ambassade, torenhuisjes: vereenvoudigd.
+- Jaartallen en architecten op de tien borden: algemene kennis, niet met een bron nagezocht. Alle mensen en gesprekken zijn verzonnen.
+
+### Te doen
+- Tien borden om te lezen (Adlon, Russische ambassade, Zollernhof, Haus der Schweiz, Staatsbibliothek, Alte Bibliothek, Komische Oper, Hotel de Rome, Quartier 205 en 207), vijf straatscenes, twaalf zinnen van voorbijgangers. Nog geen kamers.
+
+### Bekende fouten
+- Niet op een iPad gemeten. Nog standaardhuizen: Friedrichstraße ten noorden van Mittelstraße en ten zuiden van Mohrenstraße, Dorotheenstraße, Wilhelmstraße, westelijk deel van de blokken aan de Glinkastraße, achterste rij Markgrafenstraße.
+- Alle winkels hebben dezelfde soort inrichting. Smalle stukjes gevel zijn blind.
 
 ## Gebied 1: Kulturforum en Potsdamer Platz
 Mappen: `src/districts/kulturforum` (westkant, kamers, mensen) en `src/districts/potsdamerplatz` (huizen ten oosten van de Potsdamer Straße).
@@ -29,7 +59,7 @@ Mappen: `src/districts/kulturforum` (westkant, kamers, mensen) en `src/districts
 ### Voor de volgende chat
 - Werkplaats volgens `wip/nachtrun/README.md`, werkwijze per gebied in `docs/MITTE-BRIEF.md`. In een verse kopie eerst: `git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'`, anders ziet `ship.sh` niet wat de andere chat pusht.
 - Eerst per straat de luchtfotos bekijken, dan pas bouwen. Dat scheelde hier een hele verbeterronde.
-- Volgende gebied: 2 Unter den Linden, Friedrichstraße, Gendarmenmarkt.
+- Volgende gebied: 3 Museumsinsel, Regierungsviertel.
 
 ### Huizenlijst oost
 #### Houses along the streets of kf-a (Potsdamer Platz and south of it)

@@ -62,6 +62,7 @@ const LOAD = {
   rixdorf: () => import('./rixdorf/index.js'),
   savignyplatz: () => import('./savignyplatz/index.js'),
   zoo: () => import('./zoo/index.js'),
+  linden: () => import('./linden/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */
