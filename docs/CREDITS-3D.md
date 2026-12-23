@@ -29,7 +29,7 @@ From the Objaverse collection (models published on Sketchfab by their makers). C
 | `car_hatch` | [Modern Hatchback - Low Poly model](https://sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd) | Daniel Zhabotinsky | CC BY 4.0 |
 | `car_sedan` | [Generic sedan 2010 - Low poly model](https://sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6) | Daniel Zhabotinsky | CC BY 4.0 |
 | `car_wagon` | [Generic USA/EU Station wagon](https://sketchfab.com/3d-models/c14f271c9d414b8e8d25e7cec3bb44f5) | Anserkon | CC BY 4.0 |
-| `car_van` | [D3S MB Vito Panel Van (W447) '15](https://sketchfab.com/3d-models/98d85b403ba0426f84636b575319e4f7) | DANZ | D3S DESIGN® | CC BY 4.0 |
+| `car_van` | [D3S MB Vito Panel Van (W447) '15](https://sketchfab.com/3d-models/98d85b403ba0426f84636b575319e4f7) | DANZ | D3S DESIGN® | CC BY 4.0 (badges and type names painted over: `tools/props/debrand_van.py`) |
 | `car_old` | [Generic sedan 1983 - Low poly model](https://sketchfab.com/3d-models/eea2763894544966b76463b0923266c0) | Daniel Zhabotinsky | CC BY 4.0 |
 | `car_suv` | [Generic SUV - Low poly model](https://sketchfab.com/3d-models/2866efdfa943484391ef8313768e074d) | Daniel Zhabotinsky | CC BY 4.0 |
 | `bus` | [Generic Town Bus](https://sketchfab.com/3d-models/14fe03d792914d51b6c6250b393c44fd) | own.guest | CC BY 4.0 |
@@ -159,3 +159,7 @@ Everything in `src/districts/` is drawn in code for this game, from the outlines
 ## Song and programme of the radio stations
 
 `api/now.js` reads what the broadcasters publish themselves (text in the stream, the "now playing" of their player, their programme page) and shows it as it is. Nothing is stored beyond a cache of 25 seconds.
+
+## Physics
+
+Rapier (https://rapier.rs) by Dimforge, Apache License 2.0, unchanged (`@dimforge/rapier3d-compat` 0.21.0; the licence text is in the package). Tyres and springs are our own.

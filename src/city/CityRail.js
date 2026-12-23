@@ -92,14 +92,14 @@ export class CityRail {
     });
     this.vehicles = V; this.stats.vehicles = V.length; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), Q2 = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), pos = new THREE.Vector3(), a = [0, 0, 0], b = [0, 0, 0], buses = []; const cnt = { u: 0, l: 0, t: 0 }; this.cars = [];
     for (const o of V) {
-      const { l, s } = o, K = KIND[l.k]; o.pose = o.pose || null;
+      const { l, s, id } = o, K = KIND[l.k]; o.pose = o.pose || null;
       for (let c = 0; c < K.cars; c++) {
         const sc = s - (c + 0.5) * K.len; this.at(l, sc + K.len * 0.36, a); this.at(l, sc - K.len * 0.36, b); if (a[2] < 0 || b[2] < 0 || sc < -K.len) continue; if (l.k !== 'b' && l.k !== 't') for (const p of [a, b]) if (p[2] < 0.35) p[2] = Cuts.at(p[0], p[1]) || p[2]; let ax = a[0], az = a[1], bx = b[0], bz = b[1]; const dx = ax - bx, dz = az - bz, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L;
         if (l.k === 'b') { const w = this.lane(o, ax, az, nx, nz); ax += nx * w; az += nz * w; bx += nx * w; bz += nz * w; }
         const mx = (ax + bx) / 2, mz = (az + bz) / 2, y = (a[2] + b[2]) / 2, yaw = -Math.atan2(dz, dx), pitch = Math.atan2(a[2] - b[2], L);
         if (y < 0.3 && y > -0.6 && l.k !== 'b' && l.k !== 't') { const n = this.stream.nav(mx, mz); if (n === 3 || n === 1) continue; }   // here the real track runs below the street
-        if (c === 0) o.pose = [mx, y, mz, yaw, dx / L, dz / L]; if (l.k === 'b') { buses.push([mx, K.y, mz, yaw]); this.cars.push({ x: mx, z: mz, a: -yaw, v: o.v, h: { len: 12 }, bus: true }); continue; }
-        if (l.k === 't' && c % 2 === 0) this.cars.push({ x: mx, z: mz, a: -yaw, v: o.v, h: { len: 16 }, bus: true });
+        if (c === 0) o.pose = [mx, y, mz, yaw, dx / L, dz / L]; if (l.k === 'b') { buses.push([mx, K.y, mz, yaw]); this.cars.push({ x: mx, z: mz, a: -yaw, v: o.v, h: { len: 12 }, bus: true, id }); continue; }
+        if (l.k === 't' && c % 2 === 0) this.cars.push({ x: mx, z: mz, a: -yaw, v: o.v, h: { len: 16 }, bus: true, id: id + '|' + c });
         const m = this.model(l.k); if (m.n === undefined) m.n = 0; const i = cnt[l.k]++; if (i < 64) { Q.setFromAxisAngle(Y, yaw).multiply(Q2.setFromAxisAngle(Z, pitch)); m.im.setMatrixAt(i, M.compose(pos.set(mx, y + K.y + (y > 0.3 || y < DEEP ? 0.1 : 0), mz), Q, one)); }
       }
     }
