@@ -203,3 +203,15 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 - `src/street/HandHeld.js`: what a thing does (`USE`: id → eat, drink, umbrella, torch, ticket, camera, spray). New food = one id in `USE`; new thing for your hand = a model in `GOODS` (`RoomKit.js`) and a branch in `view()`. Own tags: `tag0`–`tag4` in `GraffitiArt.js`, places in save section `sprays` (at most 60).
 - `src/state/Torch.js`: the beam lives in three.js' `lights_fragment_end` chunk, no extra lamp. `src/state/Held.js`: what others need to know (umbrella for the rain, a quicker step for walking).
 - Time does not slow down while the wheel is open, on purpose: that would not work with friends (step 14).
+
+## Weight, grip and collisions of cars (roadmap 8c, first half, 23 Dec 2026)
+- `src/city/CityPhysics.js` owns it. Rapier (Apache 2.0, ±1.6 MB packed) is fetched when you first stand next to a car; without it, or with "Easy driving" on, the driving of before goes on (`CityDrive.car`). `CityDrive.real` drives, `after` lets things come to rest when you have got out; then the world is closed. On foot it costs nothing.
+- **Tyres and springs are ours** (`tyres`): four wheels, each on its own ground. Grip per ground in `grip()`: asphalt 1, pavement 0.94, setts 0.84, gravel 0.7, grass 0.6, less when wet (setts most of all), snow 0.4. Top speed is the same everywhere (wish of the player). Setts are a bit picture per tile, made in `CityWorker` (`cob`, `CityStream.setts`).
+- **What is solid:** the walls of `CityStream` (new `S.block` walls join in by themselves), water, hand-made houses, tree trunks. `THING` = what moves: weight, speed at which it breaks off (0 = loose), half sizes, sound. New street furniture = one line there. `FIRM` = what never gives way. Café tables, benches and shelters are firm because people sit there.
+- A wall that belongs to a thing carries `s.own = true` and is kept in `q.seg`, so that it can go away with the thing. A thing that has moved has `q.rot` (used by `Props` and the shapes of `CityLife`), `q.tip` (on its side: you cannot get in), `q.down` (lamp or traffic light is out).
+- **Traffic** follows its route until it is hit (`c.crash`); after 5 s still and on its wheels it drives on (`CityLife.onward`). Buses and trams are immovable. Parked cars pushed onto the road are seen by the traffic (`life.strays`).
+- **Low fences** (the ones you can jump over) break above 11 km/h: at most 12 holes in the city at a time (`U.gaps`, cut out in the fence material), the oldest is mended.
+- For people the car still brakes by itself, whatever the grip. The second half of 8c replaces that (`stop` in `CityDrive.car`).
+- Nothing of this is saved: a tile that comes back is whole again. Damage to the car is step 13d; `blow(d)` already knows how hard and is the place to begin.
+- Buttons: hand brake = the round jump button while you drive, or space; `Easy driving` above the radio, or H. The speed test prints what the physics cost in your last drive.
+- `car_wagon` is drawn from both sides (bumper, lamps and grille were built inside out).

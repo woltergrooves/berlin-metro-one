@@ -20,7 +20,7 @@
 - **Added to 5, 6 and 7 (roadmap 4.2):** Rotes Rathaus and Alexa; a car radio with four stations of our own and your own music; pigeons, crows, dogs and a fox
 
 ## Part 2 — Mitte complete (the model district)
-8b. ✅ (23 Dec 2026) Jumping and the item wheel · 8c. physics and collisions
+8b. ✅ (23 Dec 2026) Jumping and the item wheel · 8c. ✅ first half: weight, grip and collisions of cars · second half: people
 9. First weeks in Berlin: an appointment at the Bürgeramt, first wage, first rent, with Miro, Deniz and Lea
 
 ## Part 3 — All of Berlin filled by rules

@@ -30,6 +30,7 @@ function dress(m, item) {
   m.userData.outdoor = true;   // MaterialBase: hands off
   if (m.name === 'Paint') { paintShader(m); if (setOf[item] === 'cars') { m.roughness = 0.3; m.metalness = 0.15; m.envMapIntensity = 1.35; m.roughnessMap = m.metalnessMap = null; } }
   if (setOf[item] === 'cars' && m.name === 'Tex') m.color.setScalar(0.78);
+  if (/^car_wagon/.test(item)) m.side = THREE.DoubleSide;   // rear bumper, lamps and grille were built inside out
   if (item === 'ubahn') { m.roughness = 0.3; m.metalness = 0.1; if (m.map) { m.map.magFilter = m.map.minFilter = THREE.NearestFilter; m.map.generateMipmaps = false; } }
   if (item === 'snack') m.side = THREE.DoubleSide;
   if (m.name === 'Glass') { m.transparent = false; m.opacity = 1; m.envMapIntensity = 1.6; if (item === 'shelter' || item === 'snack') { m.transparent = true; m.opacity = item === 'snack' ? 0.12 : 0.28; m.color.set('#b9cdd4'); m.depthWrite = false; } }
@@ -47,7 +48,7 @@ export function loadSet(set) {
   }).catch(e => { status.errors.push(set + ': ' + (e.message || e)); console.error('[Props]', set, e); files.delete(set); return null; }));
   return files.get(set);
 }
-const matrixOf = (q, out) => out.compose(P.set(q[0], q[1], q[2]), Q.setFromAxisAngle(Y, q[3] || 0), S.setScalar(q[4] || 1));
+const matrixOf = (q, out) => out.compose(P.set(q[0], q[1], q[2]), q.rot ? Q.copy(q.rot) : Q.setFromAxisAngle(Y, q[3] || 0), S.setScalar(q[4] || 1));   // q.rot: knocked over (CityPhysics.js)
 function fill(group, item, list, { cast = false, receive = true, dynamic = false, max = list.length } = {}) {
   const n = Math.max(max, list.length); if (!n) return; if (dynamic && !list.length) group.visible = true;
   for (const p of item.parts) {

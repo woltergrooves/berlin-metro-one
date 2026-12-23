@@ -60,7 +60,7 @@ export class CityStream {
   }
   addTile(t, r) {
     const k = key(t.i, t.j); if (this.tiles.get(k) !== t) return; if (!r) { this.tiles.delete(k); this.missing.add(k); return; }
-    this.stats.loads++; this.stats.ms = r.ms?.[1]; Object.assign(t, { nav: r.nav, meta: r.meta, objects: r.objects, trees: r.trees, cars: r.cars, graph: r.graph, doors: r.doors, rails: r.rails, places: r.places, segs: r.segs, hop: r.hop }); t.chunks = []; this.queue.push([t, r, 0]);
+    this.stats.loads++; this.stats.ms = r.ms?.[1]; Object.assign(t, { nav: r.nav, meta: r.meta, objects: r.objects, trees: r.trees, cars: r.cars, graph: r.graph, doors: r.doors, rails: r.rails, places: r.places, segs: r.segs, hop: r.hop, cob: r.cob }); t.chunks = []; this.queue.push([t, r, 0]);
   }
   /** One piece per frame goes to the graphics card. */
   finish(max = 1) {
@@ -96,6 +96,8 @@ export class CityStream {
   // ── Questions about the ground ──
   tileAt(x, z) { return this.tiles.get(key(Math.floor(x / T), Math.floor(z / T))); }
   nav(x, z) { const t = this.tileAt(x, z); if (!t?.nav) return -1; return t.nav[Math.min(499, Math.floor(z - t.cz + 250)) * 500 + Math.min(499, Math.floor(x - t.cx + 250))]; }
+  /** Is the carriageway here made of setts? (one bit per square of 2 m, CityWorker) */
+  setts(t, x, z) { if (!t?.cob) return false; const k = Math.min(249, (z - t.cz + 250) >> 1) * 250 + Math.min(249, (x - t.cx + 250) >> 1); return (t.cob[k >> 3] >> (k & 7) & 1) === 1; }
   gridOf(t) {
     if (t.grid || !t.segs) return t.grid; const G = t.grid = new Map(), S = t.segs, low = new Map(); for (let i = 0; i < (t.hop?.length || 0); i += 2) low.set(t.hop[i] * 4, t.hop[i + 1]); for (let i = 0; i < S.length; i += 4) this.seg(G, [S[i] + t.cx, S[i + 1] + t.cz, S[i + 2] + t.cx, S[i + 3] + t.cz, low.get(i)]); return G;
   }
