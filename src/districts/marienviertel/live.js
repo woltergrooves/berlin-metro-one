@@ -18,7 +18,7 @@ export function create(ctx) {
 
   return {
     update(dt, eye, x, z, night) {
-      px = x; pz = z; NIGHT.value = night; TIME.value = (TIME.value + dt) % 600; if (coin?.m.parent) { coin.t += dt / 0.7; const { t, a, b, m } = coin; if (t > 1) m.removeFromParent(); else { m.position.set(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + 4 * 1.1 * t * (1 - t), a[2] + (b[2] - a[2]) * t); m.rotation.x = t * TAU * 3; } } if ((slow -= dt) > 0) return; slow = 0.5; tell(S); { const u = ctx.city.marks?.live.get(NEPTUN)?.userData; if (u?.water) { const w = wet(); u.water[0].visible = u.water[1].visible = w; u.bush.visible = Math.hypot(x + 85, z + 40) < 240; } } ctx.city.marks?.live.get(CHURCH)?.userData.clock?.userData.show(ctx.clock.minute % 1440, night);
+      px = x; pz = z; NIGHT.value = night; TIME.value = (TIME.value + dt) % 600; if (coin?.m.parent) { coin.t += dt / 0.7; const { t, a, b, m } = coin; if (t > 1) m.removeFromParent(); else { m.position.set(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + 4 * 1.1 * t * (1 - t), a[2] + (b[2] - a[2]) * t); m.rotation.x = t * TAU * 3; } } if ((slow -= dt) > 0) return; slow = 0.5; if (tell(S) && ctx.city.life?.grass) ctx.city.life.grass.at = null; { const u = ctx.city.marks?.live.get(NEPTUN)?.userData; if (u?.water) { const w = wet(); u.water[0].visible = u.water[1].visible = w; u.bush.visible = Math.hypot(x + 85, z + 40) < 240; } } ctx.city.marks?.live.get(CHURCH)?.userData.clock?.userData.show(ctx.clock.minute % 1440, night);
       const H = Math.floor(ctx.hour); if (H !== hour) { const one = (H - hour + 24) % 24 === 1; hour = H; const d = Math.hypot(px - O[0], pz - O[1]); if (one && d < 260 && H >= 8 && H <= 21) Snd.bell(H % 12 || 12, 0.13 * clamp(1 - d / 260) ** 1.4); }
     },
     at(x, z) {
