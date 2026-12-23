@@ -2,7 +2,7 @@
 // Irrgarten of 2007 with every hedge where it really stands (maze and lake from OpenStreetMap). No copies of the sculptures there: they are other people's work.
 import { Build, M, THREE, many, sign, put } from '../kit.js';
 import { MAZE, MAZE_AT } from './data.js';
-import { rnd, PI, TAU } from './lib.js';
+import { mat, rnd, PI, TAU } from './lib.js';
 
 const ROOF = '#5b5f61', RIDGE = '#44484a', RED = '#6d2f22', LIME = '#e9e6dc', STONE = '#b4b0a5';
 /** A roof with a sweep: w × d at the eaves, h high, ridge r long; the corners reach up and out. */
@@ -32,13 +32,15 @@ function chinese(g) {
 }
 // ── The maze ──
 export const HEDGE = 2.05;
+/** Yew: small leaves in light and shadow, worked out from the place, so that no hedge has a seam. */
+const yew = () => mat('yew', () => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }); m.onBeforeCompile = s => { s.vertexShader = 'varying vec3 yW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nyW = mod((modelMatrix * vec4(position, 1.)).xyz, 64.);'); s.fragmentShader = 'varying vec3 yW; float yH(vec3 p) { p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 p = yW + sin(yW.yzx * 23.) * .03; float a = yH(floor(p * 19.)), b = yH(floor(p * 9. + 3.)), c = yH(floor(p * 2.3)); diffuseColor.rgb *= .45 + .75 * a + .4 * b * b + .25 * c; }'); }; m.customProgramCacheKey = () => 'mz-yew'; return m; });
 function maze(g) {
-  const k = new Build(), t = new Build(); for (const [o, holes] of MAZE) k.slab('#2d4527', o, HEDGE, 0, holes); const tuft = []; let i = 0; for (const [o, holes] of MAZE) for (const P of [o, ...holes]) for (let q = 0; q < P.length; q++) { const a = P[q], b = P[(q + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0.3; s < L; s += 0.75) { i++; const f = s / L; tuft.push([a[0] + (b[0] - a[0]) * f, 0.25 + rnd(i) * 1.75, a[1] + (b[1] - a[1]) * f, rnd(i, 2) * 6, 0.22 + rnd(i, 3) * 0.2, 0.3 + rnd(i, 4) * 0.25, 0.22 + rnd(i, 5) * 0.2, new THREE.Color().setHSL(0.27 + rnd(i, 6) * 0.05, 0.3, 0.12 + rnd(i, 7) * 0.08)]); } }
-  const m = many(new THREE.IcosahedronGeometry(1, 0), M.stone(), tuft); m.castShadow = false; m.receiveShadow = true; const ball = m.geometry, c = new Float32Array(ball.attributes.position.count * 3).fill(1); ball.setAttribute('color', new THREE.BufferAttribute(c, 3)); ball.deleteAttribute('uv');
+  const k = new Build(), t = new Build(); for (const [o, holes] of MAZE) k.slab('#3a5a2f', o, HEDGE, 0, holes); const tuft = []; let i = 0; for (const [o, holes] of MAZE) for (const P of [o, ...holes]) for (let q = 0; q < P.length; q++) { const a = P[q], b = P[(q + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0.3; s < L; s += 1.1) { i++; const f = s / L; tuft.push([a[0] + (b[0] - a[0]) * f, (i % 3 ? HEDGE - 0.02 : 0.3 + rnd(i) * 1.7), a[1] + (b[1] - a[1]) * f, rnd(i, 2) * 6, 0.12 + rnd(i, 3) * 0.1, 0.1 + rnd(i, 4) * 0.12, 0.12 + rnd(i, 5) * 0.1, '#3a5a2f']); } }
+  const m = many(new THREE.IcosahedronGeometry(1, 0), yew(), tuft); m.castShadow = false; m.receiveShadow = true; const ball = m.geometry, c = new Float32Array(ball.attributes.position.count * 3).fill(1); ball.setAttribute('color', new THREE.BufferAttribute(c, 3)); ball.deleteAttribute('uv');
   t.at(-5.4, 0, 5.2, 0.4); t.cyl('#8e8a80', 1.5, 1.5, 0.12, 0, 0, 0, 24).box('#7a5a38', 0.16, 2.3, 0.16, -0.7, 0, 0).box('#7a5a38', 0.16, 2.3, 0.16, 0.7, 0, 0).box('#7a5a38', 1.8, 0.16, 0.2, 0, 2.3, 0).lathe('#c69a3e', [[0.27, 0], [0.24, 0.05], [0.16, 0.18], [0.14, 0.32], [0.05, 0.38], [0.001, 0.39]], 0, 1.8, 0, 18).bar('#d8d2c0', [0, 1.84, 0], [0, 1.25, 0.03], 0.025).at(); t.box('#a9824f', 1.8, 0.08, 0.45, -2.4, 0.42, 2.6, 0.9).box('#77736b', 0.3, 0.42, 0.4, -2.9, 0, 2, 0.9).box('#77736b', 0.3, 0.42, 0.4, -1.9, 0, 3.2, 0.9); t.box('#6d5c42', 0.1, 1.9, 0.1, 21.4, 0, -11.6).box('#e9e2cf', 1.5, 0.85, 0.05, 21.4, 1.05, -11.5, 1.1);
-  g.add(k.mesh(M.stone()), m, t.mesh(M.plain())); g.add(put(sign('IRRGARTEN\nca. 15 Minuten', 1.4, 0.75, { color: '#2b3a22', bg: '#e9e2cf', day: 0.05, night: 0.2, pad: 0.2 }), 21.44, 1.47, -11.48, 1.1));
+  g.add(k.mesh(yew()), m, t.mesh(M.plain())); g.add(put(sign('IRRGARTEN\nca. 15 Minuten', 1.4, 0.75, { color: '#2b3a22', bg: '#e9e2cf', day: 0.05, night: 0.2, pad: 0.2 }), 21.44, 1.47, -11.48, 1.1));
 }
 /** The bell in the middle, the way in. */
-export const BELL = [MAZE_AT[0] - 5.4, MAZE_AT[1] + 5.2], MAZE_IN = [11313.4, -1794];
+export const BELL = [MAZE_AT[0] - 5.4, MAZE_AT[1] + 5.2], MAZE_IN = [11314, -1794.6], MAZE_GATE = [11309.7, -1792.9];
 export const GARTEN_MARKS = [{ n: 'Chinesischer Garten', ...TEA, far: 1000, near: 38, make: chinese }, { n: 'Irrgarten', x: MAZE_AT[0], z: MAZE_AT[1], far: 900, near: 30, make: maze }];
 export const GARTEN_SKIP = [[11452, -1653.4, 6, 0], [11367, -1599, 6, 0], [11479, -1683.3, 5, 1]];
