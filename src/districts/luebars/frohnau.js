@@ -6,7 +6,7 @@ import { Skin, house, out, grow, bench, PI } from './lib.js';
 import { arched, vane } from './village.js';
 
 export const CASINO = [-7776, -12780], JOHANN = [-7586, -12948], DORFK = [-5879, -10776], MUSEUM = [-5829.4, -10822], JET = [-7810.5, -12794.9];
-export const JOHANNDOOR = [-7604.2, -12936.6], HERMDOOR = [-5866, -10769.6], MUSEUMDOOR = [-5841, -10815];
+export const JOHANNDOOR = [-7604.2, -12936.6], HERMDOOR = [-5866, -10769.6], MUSEUMDOOR = [-5837.2, -10813.8];
 const yawOf = (a, b) => Math.atan2(-(b[1] - a[1]), b[0] - a[0]), c4 = P => [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length];
 /** Mansard helmet on four corners: rings [inwards, height]. */
 function helmet(k, Q, y, L, col) { const R = L.map(([d, h]) => [grow(Q, -d), y + h]); for (let j = 0; j + 1 < R.length; j++) for (let i = 0; i < 4; i++) { const n = (i + 1) % 4, [A, a] = R[j], [B, b] = R[j + 1]; k.quad([A[i][0], a, A[i][1]], [A[n][0], a, A[n][1]], [B[n][0], b, B[n][1]], [B[i][0], b, B[i][1]], col); } const [T, t] = R.at(-1); k.cap(T, t, col); return R; }
