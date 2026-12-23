@@ -6,7 +6,7 @@ import { Skin, frame, rect, boulders, plates, bench, on, PI } from './lib.js';
 
 export const MAHL = [13823.7, 1764.4], KAUL = [11684, 1488.5];
 /** Where one stands to read. */
-export const MAHL_AT = [13838.5, 1757.5], KAUL_AT = [11690, 1501.5];
+export const MAHL_AT = [13838.5, 1757.5], KAUL_AT = [11702, 1513];
 const STONE = '#8f8a80', BRICK = '#9a5a44', TILE = '#8a4636', SLATE = '#565b60', GLASS = '#25303a', PLASTER = '#d3c6ab', OAK = '#4a3524', WOOD = '#5f4a38';
 
 /** A door of planks under a pointed or round arch, u along the front F, d in front of it. */
@@ -38,7 +38,7 @@ function kaulsdorf(g) {
   for (const [a, b] of [[11673.4, 1486.7], [11674.9, 1493.8]]) { const [x, z] = p.l(a, b); cross(p, x, 26.3, z, 1.4); }
   // west door in the tower, the porch on the south side, the vestry on the north side
   door(p, frame(T[1], T[2]), 5.75, 1.7, 2.9, '#a79d8a'); w.house(gl, S, 0, 3.2, { col: STONE, n: 0 }); r.roof(S, 3.2, 2, { over: 0.3, col: TILE, wall: STONE, ridge: '#5d3126' }); door(p, frame(S[2], S[3]), 2.3, 1.3, 2.2, BRICK); w.house(gl, V, 0, 3.9, { ...win, ww: 0.8, wh: 1.4, sill: 1.4, head: 0.3, bars: [1, 2], sides: (i, L, a, b) => (Math.max(a[1], b[1]) < 1478 ? { n: 2 } : null) }); r.roof(V, 3.9, 1.9, { hip: 1.5, over: 0.3, col: TILE });
-  const [bx, bz] = p.l(11691.6, 1500.2); p.at(bx, 0, bz, 0.2).box('#4a3a2a', 0.09, 1.9, 0.09, -0.62, 0, -0.04).box('#4a3a2a', 0.09, 1.9, 0.09, 0.62, 0, -0.04).at(); for (const [x, z, y] of [[11699, 1516, 2.9], [11683, 1521, 2.9]]) bench(p, ...p.l(x, z), y);
+  const [bx, bz] = p.l(11702.6, 1511.4); p.at(bx, 0, bz, 0.2).box('#4a3a2a', 0.09, 1.9, 0.09, -0.62, 0, -0.04).box('#4a3a2a', 0.09, 1.9, 0.09, 0.62, 0, -0.04).at(); for (const [x, z, y] of [[11699, 1516, 2.9], [11683, 1521, 2.9]]) bench(p, ...p.l(x, z), y);
   g.add(w.mesh(boulders()), r.mesh(M.stone()), p.mesh(M.plain()), gl.mesh(M.glass(), false), plates([{ t: 'Jesuskirche Kaulsdorf\n\nDie Kirche ist offen\nzum Gottesdienst am Sonntag', w: 1.2, h: 0.72, x: bx, y: 1.5, z: bz + 0.02, yaw: 0.2, bg: '#efe8d4', col: '#2d2a24', face: 'Georgia, serif', res: 300, edge: '#7a6a4a' }], { night: 0.12 }));
 }
 
