@@ -3,7 +3,7 @@
 import { THREE } from '../kit.js';
 import { Kits, Sheet, rail, rnd, win } from './lib.js';
 
-const face = (dx, dz) => Math.atan2(dx, dz), yawOut = (dx, dz) => Math.atan2(-dx, -dz);
+const face = (dx, dz) => Math.atan2(dx, dz);
 /** Front of the town hall: towards the old Königsplatz by the Sterndamm. */
 const RF = [0.788, 0.616], RC = [6203.6, 8573.9];
 export const RATHAUS_READ = { x: RC[0] + RF[0] * 13 + 0.616 * 3.4, z: RC[1] + RF[1] * 13 - 0.788 * 3.4 };
@@ -20,7 +20,7 @@ export const RATHAUS = { n: 'Rathaus Johannisthal', x: RC[0], z: RC[1], yaw: 0, 
     s.box(TR, R + 0.3, 0.4, 1.4, 0, H - 0.2, z + 0.2); win(k, 1.5, 1.7, 0, H + 1.3, { z: z + 0.83, frame: TR, bars: [2, 1] });
     const row = (x, y, w, h, q, b = [1, 1]) => win(k, w, h, x, y, { z: q, frame: TR, bars: b, pane: '#2c363b' }); for (const y of [2, 6.1, 9.9]) { for (const x of [-9.4, -6.9, -4.7, 4.7, 6.9, 9.4]) row(x, y, 1.25, y < 3 ? 2.1 : 2.3, z + 0.01); } for (const y of [6.1, 9.9]) for (const x of [-2.2, 0, 2.2]) row(x, y, 1.35, 2.5, z + 0.82, [1, 1]);
     // portal: round arch, two steps, wooden door
-    s.arch(TR, 3.6, 4.4, 2.1, 2.35, 0.55, 0, 0.35, z + 0.8).box('#a59c8a', 4.4, 0.18, 2.2, 0, 0, z + 1.6).box('#a59c8a', 3.8, 0.35, 1.5, 0, 0, z + 1.3); k.plain.box('#4e3524', 2, 2.35, 0.12, 0, 0.35, z + 0.86).box('#3b271a', 0.06, 2.35, 0.14, 0, 0.35, z + 0.88); k.glass.cyl('#2c363b', 1, 1, 0.1, 0, 2.65, z + 0.8, 20); for (const x of [-0.5, 0.5]) for (const y of [0.6, 1.6]) k.plain.box('#5e4230', 0.66, 0.8, 0.05, x, y, z + 0.94);
+    s.arch(TR, 3.6, 4.4, 2.1, 2.35, 0.55, 0, 0.35, z + 0.8).box('#a59c8a', 4.4, 0.18, 2.2, 0, 0, z + 1.6).box('#a59c8a', 3.8, 0.35, 1.5, 0, 0, z + 1.3); k.plain.box('#4e3524', 2, 2.35, 0.12, 0, 0.35, z + 0.86).box('#3b271a', 0.06, 2.35, 0.14, 0, 0.35, z + 0.88); k.glass.add(new THREE.CircleGeometry(1.04, 20, 0, Math.PI), '#2c363b', 0, 2.72, z + 0.95); for (const x of [-0.5, 0.5]) for (const y of [0.6, 1.6]) k.plain.box('#5e4230', 0.66, 0.8, 0.05, x, y, z + 0.94);
     s.box(TR, 5.4, 0.22, 1.7, 0, 5.05, z + 1.4); for (const x of [-1.9, 1.9]) s.box(TR, 0.4, 0.8, 1.1, x, 4.25, z + 1.2);
   });
   K.here(RC[0], RC[1], face(...RF), k => { const s = k.stone, z = D / 2; S.K = k; { const L = 5.4, x = 0, q = z + 2.2; for (let i = 0; i <= 14; i++) k.metal.box('#2e3335', 0.03, 0.9, 0.03, x - L / 2 + i * L / 14, 5.27, q); k.metal.box('#2e3335', L, 0.06, 0.06, x, 6.17, q); for (const e of [-1, 1]) k.metal.box('#2e3335', 0.05, 0.05, 1.4, e * L / 2, 6.17, q - 0.7); }
@@ -36,7 +36,7 @@ function quad(b, p, q, r, s, col) { const g = new THREE.BufferGeometry(); g.setA
 
 // ── The studio lot ──
 const E1 = [0.6766, 0.7363], N1 = [-0.7363, 0.6766], AC = [8995.85, 10119.45], at = (u, v) => [AC[0] + E1[0] * u + N1[0] * v, AC[1] + E1[1] * u + N1[1] * v];
-export const STUDIO_DOOR = { x: at(-7.9, 1.9)[0], z: at(-7.9, 1.9)[1], yaw: yawOut(...N1) }, CALLSHEET = { x: at(-3.6, 2.2)[0], z: at(-3.6, 2.2)[1] }, BOARD_AT = [...at(-3.6, 0.1), face(...N1)], TENT = at(8.5, 11), GATEMAN = at(-10.6, 2.6), LOT = at;
+export const STUDIO_DOOR = { x: at(-7.9, 1.9)[0], z: at(-7.9, 1.9)[1], yaw: face(...N1) }, CALLSHEET = { x: at(-3.6, 2.2)[0], z: at(-3.6, 2.2)[1] }, BOARD_AT = [...at(-3.6, 0.1), face(...N1)], TENT = at(8.5, 11), GATEMAN = at(-10.6, 2.6), LOT = at;
 const HL = [[9007, 10093.2], [9035.2, 10123.5], [9038.6, 10127.2], [9061.6, 10106], [9030, 10072]], HK = [[9015.4, 10141.8], [9042.5, 10171.1], [9080.6, 10136.1], [9056.8, 10110.4], [9038.6, 10127.2], [9035.2, 10123.5]], AN = [[8982.1, 10104.5], [9009.6, 10134.4], [9020.1, 10124.8], [8992.6, 10094.9]];
 export const STUDIO = { n: 'Studios Adlershof', x: 9030, z: 10120, yaw: 0, far: 1500, near: 80, make(g) {
   const K = new Kits(9030, 10120), S = new Sheet(1024), A = '#c4c7c5', B = '#b8bbb9', C = '#3c4a57';
@@ -62,10 +62,10 @@ export const STUDIO = { n: 'Studios Adlershof', x: 9030, z: 10120, yaw: 0, far: 
   // scenery from behind: laths, plywood, stencilled words; one flat shows its good side
   const flat = (u, v, a, w, h, t) => here(u, v, a, k => { k.plain.box('#b8935f', w, h, 0.05, 0, 0.05, 0); for (let i = 0; i <= Math.round(w / 1.1); i++) k.plain.box('#d8b988', 0.09, h, 0.09, -w / 2 + i * w / Math.round(w / 1.1), 0.05, 0.06); for (const y of [0.1, h / 2, h - 0.05]) k.plain.box('#d8b988', w, 0.09, 0.09, 0, y, 0.06); k.plain.bar('#c9a671', [-w / 4, h * 0.8, 0.1], [-w / 4, 0.05, 1.3], 0.07).bar('#c9a671', [w / 4, h * 0.8, 0.1], [w / 4, 0.05, 1.3], 0.07).box('#54575a', 0.4, 0.16, 0.25, -w / 4, 0.05, 1.3).box('#54575a', 0.4, 0.16, 0.25, w / 4, 0.05, 1.3); S.put(t, Math.min(w - 0.4, 2.6), 0.44, 0, h * 0.68, 0.12, 0, { bg: '#b8935f', color: '#3a2c1c', font: '800 {s}px "Courier New", monospace' }); });
   flat(16.5, 4.2, 0.22, 3.6, 3.4, 'TREPPENHAUS 3. OG'); flat(20, 5.6, -0.15, 2.8, 3.0, 'MORGEN (KULISSE)'); flat(23, 3.6, 0.1, 3.2, 3.2, 'HINTERHAUS · RÜCKSEITE');
-  here(13.2, 2.1, 0.35, k => { k.plain.box('#a9563c', 1.7, 2.7, 0.06, 0, 0.05, 0); for (let j = 0; j < 14; j++) for (let i = 0; i < 6; i++) k.plain.box(['#9c4a33', '#b1624a', '#a5543b'][(i * 3 + j * 5) % 3], 0.25, 0.15, 0.03, -0.7 + i * 0.28 + (j % 2) * 0.07, 0.12 + j * 0.185, 0.04); k.plain.bar('#c9a671', [0.4, 2.2, -0.05], [0.4, 0.05, -1.1], 0.07); });
+  here(12.6, 2.4, 0.35, k => { k.plain.box('#a9563c', 1.7, 2.7, 0.06, 0, 0.05, 0); for (let j = 0; j < 14; j++) for (let i = 0; i < 6; i++) k.plain.box(['#9c4a33', '#b1624a', '#a5543b'][(i * 3 + j * 5) % 3], 0.25, 0.15, 0.03, -0.7 + i * 0.28 + (j % 2) * 0.07, 0.12 + j * 0.185, 0.04); k.plain.bar('#c9a671', [0.4, 2.2, -0.05], [0.4, 0.05, -1.1], 0.07); });
   // flight cases and cables, a gas bottle for the grill, a rail with nothing on it
-  for (const [u, v, a, w, h, d] of [[1.2, 3.6, 0.2, 1.2, 0.8, 0.7], [2.7, 3.2, -0.3, 0.9, 1.1, 0.7], [1.4, 3.5, 0.5, 0.8, 1.35, 0.5]]) here(u, v, a, k => { k.plain.box('#26292c', w, h, d, 0, 0.12, 0); for (const x of [-1, 1]) for (const z of [-1, 1]) k.metal.box('#b9bdbc', 0.05, h + 0.02, 0.05, x * w / 2, 0.11, z * d / 2).ball('#1b1c1e', 0.07, x * (w / 2 - 0.1), 0.07, z * (d / 2 - 0.1), 8); for (const y of [0.1, h + 0.08]) for (const z of [-1, 1]) k.metal.box('#b9bdbc', w, 0.05, 0.05, 0, y, z * d / 2); });
-  here(-1.4, 9.4, 0.3, k => { rail(k, 1.9, 0, 1.65, { gap: 1.9, t: 0.05, col: '#9aa0a2' }); for (let i = 0; i < 12; i++) { const c = ['#4a5a7a', '#a33b2c', '#d8cfae', '#3a3d40', '#6f7f5a', '#b98a5a'][i % 6]; k.plain.box(c, 0.05, 0.85 + 0.2 * rnd(i), 0.42, -0.85 + i * 0.15, 0.55, 0); } });
+  for (const [u, v, a, w, h, d] of [[5.2, 2.6, 0.2, 1.2, 0.8, 0.7], [6.7, 2.3, -0.3, 0.9, 1.1, 0.7], [8, 2.5, 0.5, 0.8, 1.35, 0.5]]) here(u, v, a, k => { k.plain.box('#26292c', w, h, d, 0, 0.12, 0); for (const x of [-1, 1]) for (const z of [-1, 1]) k.metal.box('#b9bdbc', 0.05, h + 0.02, 0.05, x * w / 2, 0.11, z * d / 2).ball('#1b1c1e', 0.07, x * (w / 2 - 0.1), 0.07, z * (d / 2 - 0.1), 8); for (const y of [0.1, h + 0.08]) for (const z of [-1, 1]) k.metal.box('#b9bdbc', w, 0.05, 0.05, 0, y, z * d / 2); });
+  here(-10.6, 8.6, 0.3, k => { rail(k, 1.9, 0, 1.65, { gap: 1.9, t: 0.05, col: '#9aa0a2' }); for (let i = 0; i < 12; i++) { const c = ['#4a5a7a', '#a33b2c', '#d8cfae', '#3a3d40', '#6f7f5a', '#b98a5a'][i % 6]; k.plain.box(c, 0.05, 0.85 + 0.2 * rnd(i), 0.42, -0.85 + i * 0.15, 0.55, 0); } });
   // the gate mast with the name of the lot, seen from the drive
   K.here(...at(-22.5, 6), face(-0.68, -0.73), k => { S.K = k; for (const x of [-1.3, 1.3]) k.metal.box('#5c6770', 0.12, 3.6, 0.12, x, 0, 0); S.put('STUDIO K  →\nSTUDIO L  →\nKOMPARSEN  ↘', 2.5, 1.5, 0, 2.7, 0.09, 0, { bg: '#3c4a57', color: '#f2f1ea', align: 'left' }); k.metal.box('#3c4a57', 2.5, 1.5, 0.06, 0, 1.95, 0); });
   K.into(g); g.add(S.mesh());

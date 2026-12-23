@@ -7,14 +7,14 @@ import { Kits, Sheet, TAU, infoBoard, rail, rnd, tube, win } from './lib.js';
 const PI = Math.PI, CON = ['#c1bcaf', '#bab5a8', '#c7c2b5', '#b4afa3', '#beb9ab'], con = (i, k = 0) => CON[Math.floor(rnd(i, k, 3) * CON.length)];
 /** Along the long tube (s) and out of it (n): city metres. */
 const D0 = [0.7298, -0.6837], N0 = [0.6837, 0.7298], sn = (s, n) => [s * D0[0] + n * N0[0], s * D0[1] + n * N0[1]];
-export const RING = { A: sn(-933.2, 12763), B: sn(-933.2, 12788.7), C: sn(-888.7, 12788.7), D: sn(-888.7, 12768.5), r: 5.85 };
+export const RING = { A: sn(-933.2, 12763), B: sn(-933.2, 12788.7), C: sn(-888.7, 12788.7), D: sn(-888.7, 12775.1), E: sn(-899, 12775.1), r: 5.85 };
 const yawOut = (dx, dz) => Math.atan2(-dx, -dz), face = (dx, dz) => Math.atan2(dx, dz);
 /** The iron door in the short side of the ring, towards Newtonstraße. */
-const DOOR_AT = sn(-882.55, 12779); export const TUNNEL_DOOR = { x: sn(-879.6, 12779)[0], z: sn(-879.6, 12779)[1], yaw: yawOut(...D0) };
+const DOOR_AT = sn(-882.55, 12779); export const TUNNEL_DOOR = { x: sn(-879.6, 12779)[0], z: sn(-879.6, 12779)[1], yaw: face(...D0) };
 
 export const WINDKANAL = { n: 'Großer Windkanal', x: 8070, z: 9945, yaw: 0, far: 1600, near: 48, make(g) {
   const cx = 8070, cz = 9945, K = new Kits(cx, cz), S = new Sheet(512), P = q => [q[0] - cx, RING.r, q[1] - cz];
-  tube(K.stone, [P(RING.A), P(RING.B), P(RING.C), P(RING.D)], RING.r, { n: 44, step: 2.6, col: i => con(i), rib: '#a5a095', bump: 0.16, seam: '#aba69a' });
+  tube(K.stone, [P(RING.A), P(RING.B), P(RING.C), P(RING.D), P(RING.E)], RING.r, { n: 44, step: 2.6, col: i => con(i), rib: '#a5a095', bump: 0.16, seam: '#aba69a' });
   // saddles under the long side, the gutter, the plinth
   for (let i = 0; i < 6; i++) { const q = sn(-928 + i * 6.9, 12788.7); K.here(q[0], q[1], face(...N0), k => { for (const s of [-1, 1]) k.stone.prism('#8b877e', [[0, 0], [s * 4.6, 0], [s * 4.6, 1.9], [s * 3.4, 0.8]], 0.7, 0, 0, -0.35); }); }
   // measuring hall and laboratory wing: plaster, steel windows
