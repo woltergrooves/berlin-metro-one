@@ -3,6 +3,7 @@
 // You order a book at the desk, pull a drawer of the old card catalogue, sit down at a free desk and read, or look down from the gallery. save: { reader: { n, day }, cards }
 import * as THREE from 'three';
 import { Room } from '../Room.js';
+import { Build, M, sign, put } from '../kit.js';
 import { PI, TAU, clamp, rnd } from './lib.js';
 
 const UP = 1.7, GAL = 5.1, STAIR = [-19.8, -16.9, -8.4, 1.1];
@@ -78,4 +79,10 @@ export class Stabi extends Room {
     for (const [a, b] of [[x, z], [x, z0], [x0, z]]) { if (door(a, b)) return [a, b]; const q = this.h(a, b, this.want); if (q !== null && (was || !hit(a, b))) { this.want = q; return [a, b]; } } return [x0, z0];
   }
   tick(dt) { this.y0 ??= this.group.position.y; this.low += ((this.sat ? 0.46 : 0) - this.low) * Math.min(1, dt * 5); this.lift += (this.want - this.lift) * Math.min(1, dt * 8); this.group.position.y = this.y0 - this.lift + this.low; const d = this.daylight ?? 1; if (Math.abs(d - (this.seen ?? -1)) > 0.01) { this.seen = d; this.sky.color.setRGB(0.03 + 0.87 * d ** 1.5, 0.04 + 0.91 * d ** 1.5, 0.08 + 0.89 * d ** 1.5); } }
+}
+/** Where you go in: a glass double door under a flat roof in the front that looks north, put up by live.js. Position from the survey wall, the shape is ours. */
+export const DOOR = { x: -2650.9, z: 1291.7, yaw: PI - 0.17 };
+export function entrance(root) {
+  const g = new THREE.Group(), k = new Build(), p = new Build(), f = '#3c4143'; g.position.set(-2651.15, 0, 1293.95); g.rotation.y = DOOR.yaw; k.box('#d9d5c9', 6, 0.26, 2.6, 0, 2.95, 1.3).box('#a8a296', 4.4, 0.05, 2.4, 0, 0.1, 1.3).box(f, 3.8, 0.14, 0.2, 0, 2.62, 0.12); for (const x of [-1.85, -0.03, 1.85]) k.box(f, 0.1, 2.6, 0.2, x, 0.1, 0.12); for (const s of [-1, 1]) { k.cyl('#d9d5c9', 0.09, 0.09, 2.95, s * 2.6, 0, 2.3, 8).box('#c9ccce', 0.04, 0.7, 0.06, s * 0.22, 0.9, 0.25); p.box('#3a4a50', 1.72, 2.5, 0.05, s * 0.94, 0.12, 0.1); }
+  g.add(k.mesh(M.stone()), p.mesh(M.glass(), false), put(sign('STAATSBIBLIOTHEK', 4.6, 0.34, { color: '#2b2a26', day: 0.05, night: 0.6 }), 0, 3.08, 2.61, 0)); root.add(g); return () => { g.removeFromParent(); g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (!o.material.userData.shared) { o.material.map?.dispose(); o.material.dispose(); } } }); };
 }
