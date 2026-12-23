@@ -1,4 +1,4 @@
-// Berlin Life — savignyplatz/lib: stucco house fronts, plain yard walls, roofs from the survey, a frame with its own axes, brick, and a few sounds made on the spot (the same tools as in the Bergmannkiez).
+// Berlin Life — savignyplatz/lib: stucco house fronts, plain yard walls, roofs from the survey, a frame with its own axes, shrubs, and a few sounds made on the spot (the same tools as in the Bergmannkiez).
 //   const K = new Kits(x, z); stuck(K, A, B, { … }); K.into(group)      A is left and B right for somebody who stands outside; both in metres from the middle (x, z) of the mark
 //   One Works per material: s stone · p painted wood and plaster · g glass · m iron · l light · i inside (never quite dark). One mesh each.
 import { Build, M, THREE } from '../kit.js';
@@ -8,10 +8,8 @@ import { Ambience } from '../../systems/Ambience.js';
 export const PI = Math.PI, TAU = PI * 2, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, angle = a => Math.atan2(Math.sin(a), Math.cos(a)), eur = c => `€${(c / 100).toFixed(2)}`;
 /** The same number for the same place and day, on every device. */
 export const rnd = (a, b = 0, c = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return s - Math.floor(s); };
-/** The streets here run 7 degrees off the map (6.8 in most of the survey). */
-export const YAW = -6.9 * PI / 180;
 /** A place with its own axes: to(u, v) → city metres, from(x, z) → own axes. */
-export const frame = (x, z, yaw = YAW) => { const c = Math.cos(yaw), s = Math.sin(yaw); return { x, z, yaw, to: (u, v) => [x + u * c + v * s, z - u * s + v * c], from: (X, Z) => [(X - x) * c - (Z - z) * s, (X - x) * s + (Z - z) * c] }; };
+export const frame = (x, z, yaw = 0) => { const c = Math.cos(yaw), s = Math.sin(yaw); return { x, z, yaw, to: (u, v) => [x + u * c + v * s, z - u * s + v * c], from: (X, Z) => [(X - x) * c - (Z - z) * s, (X - x) * s + (Z - z) * c] }; };
 export class Works extends Build {
   constructor() { super(); this.q = new Map(); }
   tri(col, a, b, c) { let L = this.q.get(col); if (!L) this.q.set(col, (L = [])); if (this.m) { const v = new THREE.Vector3(); for (const p of [a, b, c]) { v.set(p[0], p[1], p[2]).applyMatrix4(this.m); L.push(v.x, v.y, v.z); } } else L.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); return this; }
@@ -27,23 +25,12 @@ export function inside() {
   if (mats.i) return mats.i; const m = new THREE.MeshStandardMaterial({ name: 'District_Inside', vertexColors: true, roughness: 0.85 }); m.userData.outdoor = m.userData.shared = true;
   m.onBeforeCompile = s => { s.uniforms.night = U.night; s.fragmentShader = 'uniform float night;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * mix(vec3(.17, .165, .16), vec3(.42, .31, .19), night);'); }; m.customProgramCacheKey = () => 'sav-inside'; return (mats.i = m);
 }
-/** Brick, worked out in the shader from the place on the wall. */
-export function brick(lit = false) {
-  const k = 'b' + +lit; if (mats[k]) return mats[k]; const m = new THREE.MeshStandardMaterial({ name: 'District_Brick', vertexColors: true, roughness: 0.9 }); m.userData.outdoor = m.userData.shared = true;
-  m.onBeforeCompile = s => {
-    s.uniforms.night = U.night; s.vertexShader = 'varying vec3 bP, bN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nbP = position; bN = normal;');
-    s.fragmentShader = 'varying vec3 bP, bN; uniform float night;\nfloat bh(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      { vec3 n = normalize(bN); if (abs(n.y) < .5) { float u = dot(bP.xz, normalize(vec2(-n.z, n.x) + 1e-5)) / .25, v = bP.y / .077, r = floor(v); u += .5 * mod(r, 2.) + 200.; float fu = fwidth(u), fv = fwidth(v), near = 1. - smoothstep(.35, .9, max(fv, fu * .6)); vec2 f = vec2(fract(u), fract(v));
-        float j = min(smoothstep(.0, .05 + fu, min(f.x, 1. - f.x)), smoothstep(.0, .13 + fv, min(f.y, 1. - f.y))), c = bh(vec2(floor(u), r)); diffuseColor.rgb *= mix(1., mix(.72, 1., j) * (.84 + .3 * c), near); diffuseColor.rgb *= .94 + .12 * bh(floor(vec2(u * .17, v * .035))); diffuseColor.rgb *= .88 + .12 * smoothstep(0., 2.5, bP.y); } }`);
-    if (lit) s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .78, .5) * night * (1. - abs(normalize(bN).y)) * mix(.55, .1, smoothstep(0., 34., bP.y));');
-  }; m.customProgramCacheKey = () => 'sav-brick' + lit; return (mats[k] = m);
-}
 
 export class Kits {
-  constructor(x = 0, z = 0) { this.x = x; this.z = z; for (const k of 'spgmlib') this[k] = new Works(); }
+  constructor(x = 0, z = 0) { this.x = x; this.z = z; for (const k of 'spgmli') this[k] = new Works(); }
   /** City metres → metres from the middle of the mark. */
   at(x, z) { return [x - this.x, z - this.z]; }
-  into(g, { lit = false } = {}) { for (const [k, m, sh] of [['s', M.stone(), true], ['p', M.plain(), true], ['g', M.glass(), false], ['m', M.metal(), true], ['l', M.glow(), false], ['i', inside(), true], ['b', brick(lit), true]]) if (this[k].g.length || this[k].q.size) g.add(this[k].mesh(m, sh)); return g; }
+  into(g) { for (const [k, m, sh] of [['s', M.stone(), true], ['p', M.plain(), true], ['g', M.glass(), false], ['m', M.metal(), true], ['l', M.glow(), false], ['i', inside(), true]]) if (this[k].g.length || this[k].q.size) g.add(this[k].mesh(m, sh)); return g; }
 }
 
 /** Points on a wall: u along it, v up, q out of it. */
@@ -111,9 +98,9 @@ const tone = (f, t, v, at = 0, type = 'sine', to = f) => { const c = Ambience.ct
 export const Snd = {
   puff, tone,
   step(i = 0, wood = false) { puff(wood ? 190 + i % 3 * 25 : 420 + i % 4 * 60, 1.2, 0.11, wood ? 0.3 : 0.16); if (wood) tone(92 + i % 2 * 9, 0.09, 0.08, 0, 'triangle'); if (wood && i % 9 === 4) tone(410, 0.28, 0.012, 0.02, 'sawtooth', 520); },
-  door() { puff(300, 0.8, 0.3, 0.2); tone(150, 0.22, 0.1, 0.12, 'triangle', 80); }, knock() { for (const t of [0, 0.17]) puff(240, 3, 0.09, 0.4, t); }, bell() { tone(1320, 0.7, 0.05); tone(1980, 0.5, 0.02, 0.01); tone(1320, 0.8, 0.05, 0.28); },
-  wood() { puff(260, 2, 0.12, 0.45); tone(130, 0.14, 0.12, 0.02, 'triangle', 95); }, click() { puff(2600, 4, 0.03, 0.16); }, till() { tone(1560, 0.16, 0.04); tone(2080, 0.28, 0.04, 0.09); }, clink() { tone(2350, 0.5, 0.035); tone(3120, 0.35, 0.02, 0.03); },
-  water(t = 0.7) { puff(900, 0.7, t, 0.13); puff(2300, 1.2, t * 0.8, 0.06, 0.05); }, creak() { tone(310, 0.42, 0.03, 0, 'sawtooth', 230); puff(700, 5, 0.3, 0.05); }, crackle() { for (let i = 0; i < 7; i++) puff(3200, 3, 0.02, 0.05, i * 0.09 + (i % 3) * 0.03); },
+  door() { puff(300, 0.8, 0.3, 0.2); tone(150, 0.22, 0.1, 0.12, 'triangle', 80); },
+  wood() { puff(260, 2, 0.12, 0.45); tone(130, 0.14, 0.12, 0.02, 'triangle', 95); }, click() { puff(2600, 4, 0.03, 0.16); }, clink() { tone(2350, 0.5, 0.035); tone(3120, 0.35, 0.02, 0.03); },
+  water(t = 0.7) { puff(900, 0.7, t, 0.13); puff(2300, 1.2, t * 0.8, 0.06, 0.05); }, creak() { tone(310, 0.42, 0.03, 0, 'sawtooth', 230); puff(700, 5, 0.3, 0.05); },
 };
 
 /** Outline in the order plane() wants: walking along it the outside lies to the right of the heart. */
