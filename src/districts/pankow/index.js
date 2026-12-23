@@ -5,4 +5,5 @@ import { SCHLOSS, SCHLOSS_SKIP } from './schloss.js';
 import { TOWN_MARKS, TOWN_SKIP } from './town.js';
 import { SEE_MARKS, SEE_SKIP } from './see.js';
 import { create, ITEMS } from './live.js';
-export default { id: 'pankow', name: 'Pankow and Weißensee', x: 1700, z: -5000, r: 2900, skip: [...SCHLOSS_SKIP, ...TOWN_SKIP, ...SEE_SKIP], marks: [SCHLOSS, ...TOWN_MARKS, ...SEE_MARKS], create, scenes: [], queued: {}, regulars: [], kiez: {}, sight: {}, lines: [], items: ITEMS };
+import { scenes, queued, regulars, lines, kiez, sight } from './stories.js';
+export default { id: 'pankow', name: 'Pankow and Weißensee', x: 1700, z: -5000, r: 2900, skip: [...SCHLOSS_SKIP, ...TOWN_SKIP, ...SEE_SKIP], marks: [SCHLOSS, ...TOWN_MARKS, ...SEE_MARKS], create, scenes, queued, regulars, kiez, sight, lines, items: ITEMS };
