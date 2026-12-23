@@ -11,11 +11,11 @@ const SK = {
   brick: { sl: [0.25, 0.077, 0.5, -0.5] },
   // Kunstgewerbemuseum: brick between bands of raw concrete · Kunstbibliothek · hall in front of them · Gemäldegalerie
   kgm: { c: [7.2, 5.25], sl: [0.25, 0.077, 0.5, -0.45], st: [0, 0.85], c2: '#a7a39a' }, kgmw: { c: [2.4, 5.25], w: [2.2, 2.3, 1.7, 1], sl: [0.25, 0.077, 0.5, -0.45], st: [0, 0.85], c2: '#a7a39a', fr: '#4c4a46', lit: 0.4 },
-  kk: { c: [3.6, 4.1], w: [2.5, 1.7, 1.35, 2], sl: [0.25, 0.077, 0.5, -0.4], st: [0, 0.3], c2: '#b7b0a2', fr: '#59595a', deep: 0.3, lit: 0.35 }, gg: { c: [5.4, 13], sl: [1.35, 0.54, 0.5, 0.3], pil: 0.95 },
+  kk: { c: [3.6, 4.1], w: [3.3, 1.7, 1.35, 2], sl: [1.8, 1.02, 0, 0.18], fr: '#59595a', deep: 0.3, lit: 0.35 }, gg: { c: [5.4, 13], sl: [1.35, 0.54, 0.5, 0.3], pil: 0.95 },
   wall: { c: [1.5, 3.6], w: [1.42, 3.5, 0.05, 1], fr: '#8d9290', gl: '#3d4d52', lit: 0.9, deep: 0.04, sh: 0.5 }, villa: { c: [3.1, 4.4], w: [1.25, 2.5, 1, 2], bar: 1.8, sl: [1.1, 0.46, 0.5, 0.35], su: 0.24, sc: '#dccbaa', fr: '#e6dfcf', deep: 0.26, lit: 0.35 },
   // Wissenschaftszentrum: bands of rose and light blue, half a storey each, every window alike in a heavy frame · its old house at the canal
-  stir: { c: [3.05, 3.9], w: [1.2, 1.5, 1.2, 2], st: [0.98, 2.93], c2: '#a9bccb', su: 0.3, sc: '#cfc7b4', deep: 0.45, fr: '#3f5a54', lit: 0.3 }, old: { c: [2.95, 4.75], w: [1.25, 2.55, 1.15, 2], bar: 1.75, su: 0.26, sc: '#d8caa8', sl: [1.2, 0.5, 0.5, 0.18], fr: '#d9d2c0', deep: 0.3, lit: 0.4 },
-  oldb: { c: [2.95, 4.75], w: [1.3, 2.6, 1.2, 2], bar: 1.8, arch: 1, sl: [1.2, 0.52, 0.5, 0.7], fr: '#d9d2c0', deep: 0.4, lit: 0.4 }, arc: { c: [3.05, 3.9], w: [2.1, 3.1, 0, 1], arch: 1, st: [1.9, 3.9], c2: '#a9bccb', gl: '#2b3335', fr: '#3f5a54', deep: 0.6, lit: 0.3 },
+  stir: { c: [3.05, 3.9], w: [1.2, 1.5, 1.2, 2], st: [0.98, 2.93], c2: '#a4c3d6', su: 0.3, sc: '#d9cdbb', deep: 0.45, fr: '#3f5a54', lit: 0.3 }, old: { c: [2.95, 4.75], w: [1.25, 2.55, 1.15, 2], bar: 1.75, su: 0.26, sc: '#d8caa8', sl: [1.2, 0.5, 0.5, 0.18], fr: '#d9d2c0', deep: 0.3, lit: 0.4 },
+  oldb: { c: [2.95, 4.75], w: [1.3, 2.6, 1.2, 2], bar: 1.8, arch: 1, sl: [1.2, 0.52, 0.5, 0.7], fr: '#d9d2c0', deep: 0.4, lit: 0.4 }, arc: { c: [3.05, 3.9], w: [2.1, 3.1, 0, 1], arch: 1, st: [1.9, 3.9], c2: '#a4c3d6', gl: '#2b3335', fr: '#3f5a54', deep: 0.6, lit: 0.3 },
   // Shell-Haus: long windows between bands of travertine
   shell: { c: [1.42, 3.297], w: [1.36, 1.62, 0.98, 1], sl: [1.42, 0.55, 0, 0.22], fr: '#2f3331', gl: '#2c383b', deep: 0.13, lit: 0.42, sh: 0.4 }, shop: { c: [2.84, 3.297], w: [2.7, 2.75, 0.25, 2], fr: '#2f3331', gl: '#33403f', deep: 0.2, lit: 0.8, sh: 0.4 },
   hotel: { c: [3.6, 3.55], w: [1.75, 2.35, 0.55, 2], sl: [1.2, 0.59, 0, 0.24], fr: '#4b463e', deep: 0.24, lit: 0.55 }, flat: { c: [2.9, 2.85], w: [1.45, 1.55, 0.9, 2], fr: '#e9e8e3', deep: 0.16, lit: 0.4 },
