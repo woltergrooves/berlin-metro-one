@@ -33,7 +33,7 @@ export const ROW_MARK = { n: 'Nikolaikirchplatz', x: -36, z: 312, far: 900, near
   // the plaque for Lessing, who lived in the house that stood here from 1752 to 1755
   { const p = K.s.l(...F[3].to(4.4, -0.06)); const c = sign('GOTTHOLD EPHRAIM\nLESSING\nwohnte hier 1752 bis 1755', 1.15, 0.72, { color: '#e6dcc0', bg: '#4b4a3e', font: '700 {s}px Georgia, serif', day: 0.05, night: 0.15 }); g.add(put(c, p[0], 2.6, p[1], F[3].yaw)); }
   // tables of the Paddenwirt, chairs, planters
-  const f = F[0]; for (const u of [2.4, 7.2, 9.8]) { const p = K.s.l(...f.to(u, -2.5)); K.s.box('#8a6844', 1.2, 0.06, 0.75, p[0], 0.72, p[1], f.yaw).box(IRON, 0.07, 0.72, 0.07, p[0], 0, p[1]); for (const q of [-1, 1]) { const c = K.s.l(...f.to(u + q * 0.95, -2.5)); K.s.box('#8a6844', 0.4, 0.05, 0.42, c[0], 0.45, c[1], f.yaw).box('#8a6844', 0.05, 0.5, 0.42, ...(v => [v[0], 0.5, v[1]])(K.s.l(...f.to(u + q * 1.14, -2.5))), f.yaw).box(IRON, 0.3, 0.45, 0.05, c[0], 0, c[1], f.yaw); } } done(g, K);
+  const f = F[0]; for (const u of [2.4, 7.2, 9.8]) { const p = K.s.l(...f.to(u, -1.2)); K.s.box('#8a6844', 1.2, 0.06, 0.75, p[0], 0.72, p[1], f.yaw).box(IRON, 0.07, 0.72, 0.07, p[0], 0, p[1]); for (const q of [-1, 1]) { const c = K.s.l(...f.to(u + q * 0.95, -1.2)); K.s.box('#8a6844', 0.4, 0.05, 0.42, c[0], 0.45, c[1], f.yaw).box('#8a6844', 0.05, 0.5, 0.42, ...(v => [v[0], 0.5, v[1]])(K.s.l(...f.to(u + q * 1.14, -1.2))), f.yaw).box(IRON, 0.3, 0.45, 0.05, c[0], 0, c[1], f.yaw); } } done(g, K);
 } };
 
 // ── Propststraße: slabs with gables, across from the church ──
@@ -88,7 +88,7 @@ export const NUSSBAUM = { n: 'Zum Nußbaum', x: -87, z: 245, far: 700, near: 11,
   { const Q = [[-93.4, 236.9], [-89.1, 234.1], [-84.7, 240.9], [-92.4, 246], [-97.4, 239.5]], q = grow(out(Q), 0.35), r0 = [-93.4, 239.6], r1 = [-88.4, 241.4]; for (let i = 0; i < 5; i++) { const a = q[i], b = q[(i + 1) % 5], n = (Math.hypot(a[0] - r0[0], a[1] - r0[1]) < Math.hypot(a[0] - r1[0], a[1] - r1[1])) ? r0 : r1, m = (Math.hypot(b[0] - r0[0], b[1] - r0[1]) < Math.hypot(b[0] - r1[0], b[1] - r1[1])) ? r0 : r1; t.tri([a[0], 6.3, a[1]], [b[0], 6.3, b[1]], [m[0], 14.2, m[1]], '#87493a'); if (n !== m) t.tri([a[0], 6.3, a[1]], [m[0], 14.2, m[1]], [n[0], 14.2, n[1]], '#87493a'); } }
   s.box('#8a5a4a', 0.9, 2.4, 0.9, -5.2, 11.9, -5, 0.6);
   // door on the lane, sign, garden
-  { const G = frame([-79.6, 249.2], [-84.7, 240.9]), u = G.l * 0.63, q = s.l(...G.to(u, 0)); s.at(q[0], 0, q[1], G.yaw).box(TR, 1.5, 2.5, 0.14, 0, 0, 0.05).box('#6d4a2e', 1.15, 2.2, 0.1, 0, 0.12, 0.1).box('#978d7d', 1.7, 0.13, 0.8, 0, 0, 0.45).at(); lantern(K, G, u - 1.2, 2.5); letters(g, s, G, 'Zum Nußbaum', G.l * 0.62, 3.2, 3.3, 0.46, { color: '#4a2f1c', bg: '#efe6cd', day: 0.08, night: 0.5 }, 0.1); }
+  { const G = frame([-79.6, 249.2], [-84.7, 240.9]), u = G.l * 0.63, q = s.l(...G.to(u, 0)); s.at(q[0], 0, q[1], G.yaw).box(TR, 1.5, 2.5, 0.14, 0, 0, 0.05).box('#6d4a2e', 1.15, 2.2, 0.1, 0, 0.12, 0.1).box('#978d7d', 1.7, 0.13, 0.8, 0, 0, 0.45).at(); lantern(K, G, u - 1.2, 2.5); void letters; }
   const fence = [[-79.4, 250.6], [-86.9, 255.6]], fr = frame(...fence); for (let u = 0; u < fr.l; u += 0.19) { if (u > 3.5 && u < 4.9) continue; const q = s.l(...fr.to(u, 0)); s.box('#6f8a62', 0.09, 0.95, 0.03, q[0], 0.08, q[1], fr.yaw); } for (const y of [0.3, 0.75]) for (const [u, l] of [[1.75, 3.5], [(4.9 + fr.l) / 2, fr.l - 4.9]]) { const q = s.l(...fr.to(u, 0)); s.box('#5f7a54', l, 0.07, 0.04, q[0], y, q[1], fr.yaw); }
   done(g, K);
 } };
