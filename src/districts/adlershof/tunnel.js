@@ -1,0 +1,46 @@
+// Berlin Life — Adlershof/tunnel: inside the great wind tunnel. The long straight side of the ring: eleven metres of concrete all round you, a gangway of boards, at the far end
+// the blades that sent the wind round the corner. You can clap, and you can hum: the tube has one tone of its own, a little lower when it is cold. save.tone = { n (found), day }
+import { Build, M, THREE, put, sign } from '../kit.js';
+import { Room } from '../Room.js';
+import { Card, Snd, TAU, rnd, tube } from './lib.js';
+
+const L = 46, R = 5.7, CY = 4.75, PI = Math.PI;
+export const TONES = [[98, 'very low'], [110, 'low'], [123.5, 'a little lower'], [138.6, 'in the middle'], [155.6, 'a little higher'], [174.6, 'high']];
+/** The tone that the tube likes today: warm air is quicker, so the tone climbs with the thermometer. */
+export const ownTone = temp => Math.max(0, Math.min(5, Math.round((temp + 6) / 6)));
+export const tunnelOpen = h => h >= 10 && h < 17;
+
+export class Tunnel extends Room {
+  constructor(ctx) {
+    super({ name: 'Großer Windkanal', W: 3.2, D: L - 3, H: 8, wall: null, floor: null, ceiling: null, light: '#dfe6e6', dim: 0.7 }); this.ctx = ctx; this.card = new Card(this.group, ctx.game.player); this.tone = 3; this.hum = 0; this.build((k, g) => this.furnish(k, g)); this.stations(); this.guide = this.person({ x: 1.05, z: 17.2, yaw: -2.2, kind: 'f_old', seed: 1946 });
+    this.card.show(['“Mind your head. That was a joke, it is eleven metres.”', '“In here they blew air at aeroplanes. Wings, tails, whole fuselages. The ring is closed, so the same wind came past again and again.”'], 'Frau Dr. Quandt');
+  }
+  furnish(k, g) {
+    const s = new Build(), p = new Build(), m = new Build(), G = new Build(), h = L / 2; tube(s, [[0, CY, h], [0, CY, -h]], R, { n: 40, inside: true, step: 2.3, col: i => ['#a9a498', '#a19c90', '#b1aca0', '#9c978b'][Math.floor(rnd(i, 4) * 4)], rib: '#7f7a70', bump: 0.12, seam: '#8c877c' });
+    // the wall you came through, with the iron door; behind the far blades the tube goes round the corner into the dark
+    s.add(new THREE.CircleGeometry(R, 40).rotateY(PI), '#8f8a7e', 0, CY, h - 0.05); for (let i = 0; i < 8; i++) s.bar('#7c776c', [0, CY, h - 0.08], [Math.cos(i / 8 * TAU) * R, CY + Math.sin(i / 8 * TAU) * R, h - 0.08], 0.12); G.box('#dfe9ef', 1.3, 2.15, 0.04, 0, 0, this.D / 2 + 0.1); for (const e of [-1, 1]) m.box('#46544e', 0.1, 2.3, 0.2, e * 0.72, 0, this.D / 2 + 0.05); m.box('#46544e', 1.54, 0.1, 0.2, 0, 2.25, this.D / 2 + 0.05); s.box('#98948a', 1.2, 4.2, 1.5, -1.35, -0.6, this.D / 2 + 0.85).box('#98948a', 1.2, 4.2, 1.5, 1.35, -0.6, this.D / 2 + 0.85).box('#98948a', 3.9, 1.3, 1.5, 0, 2.35, this.D / 2 + 0.85);
+    p.add(new THREE.CircleGeometry(R - 0.02, 40), '#0e1011', 0, CY, -h + 0.02); for (let i = 0; i < 9; i++) { const x = -4.7 + i * 1.175, H = Math.sqrt(R * R - x * x) - 0.05, c = new THREE.CylinderGeometry(1.25, 1.25, H * 2, 10, 1, true, PI * 0.5, PI * 0.42); s.add(c, '#8e897d', x - 0.4, CY, -h + 2.2).add(new THREE.CylinderGeometry(1.18, 1.18, H * 2, 10, 1, true, PI * 0.5, PI * 0.42).scale(-1, 1, 1).rotateY(PI), '#77736a', x - 0.4, CY, -h + 2.2); }
+    // gangway: planks on joists, a rail left and right, lamps in cages
+    for (let i = 0; i < 145; i++) p.box(['#8b7658', '#957f60', '#7f6c50'][i % 3], 3, 0.05, 0.27, 0, -0.05, h - 2.2 - i * 0.29); for (const e of [-1.2, 1.2]) p.box('#6b5a42', 0.14, 0.2, L - 3, e, -0.26, 0); for (let i = 0; i < 20; i++) p.box('#6b5a42', 2.6, 0.75, 0.14, 0, -0.98, h - 2 - i * 2.25);
+    for (const e of [-1.55, 1.55]) { m.box('#4d5a55', 0.05, 0.05, L - 4, e, 1, 0).box('#4d5a55', 0.03, 0.03, L - 4, e, 0.5, 0); for (let i = 0; i <= 20; i++) m.box('#4d5a55', 0.045, 1.02, 0.045, e, 0, h - 2 - i * 2.1); } for (let i = 0; i < 9; i++) for (const e of [-1, 1]) { const z = 19.5 - i * 4.9; m.box('#4d5a55', 0.05, 0.5, 0.05, e * 1.75, 0.9, z); G.ball('#ffe6b8', 0.085, e * 1.75, 1.5, z, 10); m.add(new THREE.TorusGeometry(0.11, 0.008, 4, 12), '#4d5a55', e * 1.75, 1.5, z); }
+    // a wooden model in the middle, hung on wires, as in the days when somebody read the scales
+    { const z = -6, y = 3.6, q = new Build(); q.at(0, y, z, 0.35); const W = '#b88a52', D = '#94693a'; q.add(new THREE.CylinderGeometry(0.17, 0.05, 1.9, 14).rotateX(-PI / 2), W, 0, 0, 0.3).add(new THREE.SphereGeometry(0.17, 14, 10).scale(1, 1, 1.5), W, 0, 0, -0.65).box(D, 3.4, 0.05, 0.42, 0, 0.02, -0.2).box(D, 1.1, 0.035, 0.24, 0, 0.06, 1.15).box(D, 0.03, 0.42, 0.26, 0, 0.05, 1.15); q.at(); g.add(Object.assign(q.mesh(M.stone(), false), { userData: { keep: true } })); for (const [x, e] of [[-1.3, 0.25], [1.3, -0.75], [0, -0.6]]) m.bar('#c9ccd0', [x, y + 0.05, z + e], [x * 1.6, CY + Math.sqrt(R * R - (x * 1.6) ** 2), z + e], 0.012).bar('#c9ccd0', [x, y, z + e], [x * 1.3, CY - Math.sqrt(R * R - (x * 1.3) ** 2), z + e], 0.012); }
+    for (const q of [s.mesh(M.stone(), false), p.mesh(M.plain(), false), m.mesh(M.metal(), false), G.mesh(M.glow(), false)]) { q.userData.keep = true; g.add(q); } const t = put(sign('BITTE NICHT PFEIFEN', 0.9, 0.2, { color: '#33322e', bg: '#e8e2d0', day: 0.4, night: 0.4 }), -1.6, 1.35, 15.5, PI / 2); t.userData.keep = true; g.add(t); void k;
+    this.dust = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(240 * 3).map((_, i) => (i % 3 === 0 ? (rnd(i) - 0.5) * 8 : i % 3 === 1 ? rnd(i) * 8.5 : (rnd(i) - 0.5) * 38)), 3)), new THREE.PointsMaterial({ size: 0.028, color: '#fff2d8', transparent: true, opacity: 0, depthWrite: false })); this.dust.material.userData.outdoor = true; this.dust.frustumCulled = false; this.group.add(this.dust);
+  }
+  stations() {
+    const { ctx } = this; this.spot(1.05, 1.5, 17.2, () => 'Frau Dr. Quandt', () => this.card.show(ctx.save.tone?.n ? ['“You have found the tone. Most people clap once and go home.”', '“When it is cold outside you have to look for it lower down. Sound is lazy in the cold.”'] : ['“Everybody claps. That is allowed. But try humming.”', '“The tube has a tone of its own, like a bottle. If you hit it, it hums with you. In the middle of the gangway, please. It is a question of temperature.”'], 'Frau Dr. Quandt'), 2.2);
+    this.spot(0, 1.4, 10, () => '👏 Clap once', () => { Snd.echo(); this.ctx.time(1); this.card.show(['The clap runs to the blades at the far end, thinks about it and comes back. Then it goes once more, because it was nice.', 'You count seven. The eighth you have imagined. Or not.'][(this.c = (this.c || 0) + 1) % 2]); }, 3.2);
+    this.spot(0, 1.4, -1, () => `🎵 Hum · ${TONES[this.tone][1]}`, () => this.sing(), 3.4); this.spot(-1.5, 1, 3.2, () => '▾ Hum lower next time', () => this.turn(-1), 2.3); this.spot(1.5, 1, 3.2, () => '▴ Hum higher next time', () => this.turn(1), 2.3);
+    this.spot(0, 2.6, -8.6, () => 'The model on its wires', () => this.card.show(['A wooden aeroplane, as long as a child. The wires went to scales, and somebody sat there and wrote down how heavy the wind was.', 'The model has never flown. It has been in the wind for more hours than most that have.'], 'Großer Windkanal'), 2.8);
+    this.spot(0, 2, -21, () => 'The blades', () => this.card.show(['Air does not like corners. So in every corner of the ring there stands a row of curved blades, and each takes a slice of wind and turns it round.', 'The ring was built from 1932 to 1934. For its size the shell is very thin. Knock on it, it answers.'], 'Großer Windkanal'), 3.2);
+  }
+  turn(d) { this.tone = Math.max(0, Math.min(5, this.tone + d)); Snd.step(1); this.ctx.say(`Your next tone: ${TONES[this.tone][1]}`); }
+  sing() {
+    const { ctx } = this, own = ownTone(ctx.season.temp), hit = this.tone === own, d = Math.abs(this.tone - own); Snd.echo(TONES[this.tone][0]); ctx.time(1); if (hit) { this.hum = 6; setTimeout(() => { if (this.group.parent) Snd.echo(TONES[own][0]); }, 900); const S = (ctx.save.tone ||= { n: 0, day: -1 }); if (S.day !== ctx.clock.dayNumber) { S.day = ctx.clock.dayNumber; S.n++; ctx.store(); ctx.rep(S.n === 1 ? 4 : 1, S.n === 1 ? 'The wind tunnel hummed with you' : ''); } this.card.show(['You stop. The tube does not. It goes on humming, from all sides, for one breath and another, and dust comes down that has been lying there for a long time.', '“That is it,” says Frau Dr. Quandt very quietly from the door.']); }
+    else this.card.show(d === 1 ? 'The tube listens. For a moment something wants to hum along, then it lets it go. Very close.' : this.tone < own ? 'Too low. The tone lies down on the boards and stays there.' : 'Too high. It runs off along the wall and is gone.');
+  }
+  leaving(x, z) { return z > this.D / 2 - 0.4 && Math.abs(x) < 0.8; }
+  tick(dt, eye) { this.card.update(dt, eye); this.hum = Math.max(0, this.hum - dt); const m = this.dust.material; m.opacity += ((this.hum > 0 ? 0.85 : 0.06) - m.opacity) * Math.min(1, dt * 2); const a = this.dust.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * (0.05 + (this.hum > 0 ? 0.5 : 0) * rnd(i, 7)); if (y < 0) y += 8.5; a.setY(i, y); } a.needsUpdate = true; this.guide.talk = this.guide.dist < 2.8 && Math.sin(this.t) > 0; }
+  closed() { this.card.drop(); this.dust.geometry.dispose(); this.dust.material.dispose(); }
+}
