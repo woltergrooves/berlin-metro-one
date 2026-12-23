@@ -46,8 +46,10 @@ const LIST = [
     side(a, b, text) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], c = { CUBIX: [261, -85], GALERIA: [230, -330], 'park inn': [313, -387.6] }[text]; return -(b[1] - a[1]) * (m[0] - c[0]) + (b[0] - a[0]) * (m[1] - c[1]) > 0 ? 1 : -1; } },
 ];
 const ALL = [...LIST, ...DISTRICT_MARKS];
+// what stands now: landmark → group. A district may also ask with its own mark: the list holds copies from the manifest, make() writes down which (see districts/index.js)
+class Live extends Map { get(l) { return super.get(l) ?? super.get(l?.shown); } }
 export class CityLandmarks {
-  constructor(group) { this.group = group; this.live = new Map(); }
+  constructor(group) { this.group = group; this.live = new Live(); }
   update(x, z, t) {
     let next = null, nd = Infinity;   // one new building per call, the nearest first
     for (const l of ALL) { const d = Math.hypot(l.x - x, l.z - z), g = this.live.get(l); if (!g && d < l.far && d < nd && (!l.ready || l.ready())) { next = l; nd = d; } if (g && d > l.far + 600) { g.removeFromParent(); g.traverse(o => { o.geometry?.dispose(); if (o.material?.userData?.shared) return; o.material?.map?.dispose(); o.material?.dispose(); }); this.live.delete(l); } if (g && l.lights) l.lights.visible = t % 2 < 1; }

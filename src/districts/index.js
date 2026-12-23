@@ -42,7 +42,7 @@ const AHEAD = 900, all = k => META.flatMap(d => d[k]), join = k => Object.assign
 /** Survey blocks that a hand-made building replaces: [x, z, radius, 1 = you can walk through]. */
 export const DISTRICT_SKIP = all('skip');
 /** Hand-made buildings: { n name, x, z, yaw, far, ready() → its code is there, make(group) } */
-export const DISTRICT_MARKS = META.flatMap(d => d.marks.map((m, i) => ({ ...m, ready: () => !!have(d.id), make(g) { const q = got.get(d.id).marks[i]; q.make(g); if (q.lights) this.lights = q.lights; } })));
+export const DISTRICT_MARKS = META.flatMap(d => d.marks.map((m, i) => ({ ...m, ready: () => !!have(d.id), make(g) { const q = got.get(d.id).marks[i]; q.shown = this; q.make(g); if (q.lights) this.lights = q.lights; } })));
 /** People with a name, as far as the map needs them: { id, name, day }. */
 export const DISTRICT_FACES = all('faces');
 export const DISTRICT_KIEZ = join('kiez'), DISTRICT_SIGHT = join('sight'), DISTRICT_ITEMS = all('items');
