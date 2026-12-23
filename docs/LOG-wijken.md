@@ -21,9 +21,12 @@ Dit hoort bij `STATUS-fase-1.md`. Hier staat per ronde de versie om naar terug t
 | 12 ✅ 17:53 | falkenhagen, boxhagen | 967158b2 | dpl_G7sueB1qyshs9Z5qBRqeW8aWAFHh |
 | 13 ✅ 18:44 | bergmannkiez, graefekiez + acht wijklogo's | a8041d3f | dpl_3DzPy1dqEGnzLt9mSazM624PTuq5 |
 | 14 ✅ 19:38 | rixdorf, helmholtz + uitgang van de Nikolaikirche hersteld, zes wijklogo's | d027d93d | dpl_CNgmTVmStZKjJJxi8HWkDs8pYFSc |
-@@ROWS
+| 15 ✅ 20:07 | savignyplatz, zoo, kleine fouten in tien wijken, daken van heel Berlijn rood en grijs | ace9670a | dpl_rcQjdXQ9VtkZ1JGGeGvekvmjxecz |
+| 16 | grijze platte daken op de handgemaakte rijen, twee wijklogo's, dit logboek | zie git | zie Vercel |
 
-@@STAND
+## Stand 23 december, 20:30
+Alle acht wijken van chat 2 staan live. Kulturforum en de rest van Mitte: `docs/LOG-mitte.md` (chat 1). Van `wip/` blijft alleen het gereedschap staan, omdat chat 1 het nog gebruikt.
+**Nog te doen:** `claude/STATUS-fase-1.md` in het project bijwerken vanaf ronde 7 (niet bereikbaar vanuit de werkplaats van chat 2), testen op iPhone en iPad (snelheid, geluid), helmholtz, boxhagen en falkenhagen naast de luchtfoto's leggen, de scènes op beeld bekijken.
 
 ## Wat er naast de wijken is veranderd
 - **Wijken laden op afstand:** `src/districts/manifest.js` (gemaakt door `tools/district/manifest.mjs`) staat vooraf klaar, de rest van een wijk komt pas binnen 900 m van de rand of als een gebouw in zicht komt. **Na elke wijziging aan `skip`, `marks`, `kiez`, `sight`, `items` of vaste gezichten: manifest opnieuw maken en meecommitten.**
@@ -62,4 +65,13 @@ Dit hoort bij `STATUS-fase-1.md`. Hier staat per ronde de versie om naar terug t
 - **graefekiez** (in kreuzberg): rubberboot (57,2694), jeu de boules (925,2661), van Loon (−140,2622), café (674,1480), schildpadden (606,1503), tuin (140,1822), Prinzenbad 's zomers (−212,2406), doos (588,2905), pompen. `grk-markise` start nu bij lichte regen, sneeuw of hitte. Geen grappige scènes binnen 150 m van de synagoge. *Fout:* gras van de stad op het water van het Prinzenbad, hele kwartier 183.000 driehoeken, per beeld geschat op 85.000. *Niet gezien:* scènes behalve de markies, slot van de boottocht, pompen Planufer 86 en Segitzdamm, Max-Taut-Haus, winter.
 - **rixdorf** (in neukoelln): strobalenrace Popráci (2478,5103, spelzaterdag 4 t/m 21 sept.), koets (2468,5123), stal (2459,5149), Sudhaus (1458,4500), Saalbau (1992,4767), orangerie (1817,5405), acht Comenius-stenen vanaf (2325,4964), lampenmarkt in december. *Niet gezien:* finish van de race, aankomst van de koets, ketelspel, kopen aan de toonbanken, winkels van voren, scènes en vaste mensen.
 - **helmholtz** (in prenzlauerberg): kraam van Ulla do 12–16 en za 10–14 (700,−1883), Rundlauf (774,−2605), café (843,−2565), poort met kolenkelder en Marlis Quandt (938,−2635), pomp (806,−2620), terras (745,−1690). Erkers, torentjes en stucwerk zijn niet nagezocht, de pomp is verzonnen. *Fout:* rond de Kollwitzplatz op marktdag ±105.000 driehoeken in totaal, niet per beeld gemeten. *Niet gezien:* scènes en vaste mensen, afdingen, kachel, borden van dichtbij, winter.
-@@DISTRICTS
+- **savignyplatz** (in city_west): jazzavond in de verzonnen kelder Tiefparterre vanaf 19 uur, met vooraf de contrabas de trap af helpen (−5801,1358), voorlezen en wintertuin in het Literaturhaus (−5561,1793), dubbele hellingbaan van de Kant-Garagen, lopend of in de verhuiswagen ma–za (−6546,1318), vier perken water geven en een prieel op het plein (−5857,1351 en −5864,1407), Haus Cumberland (−6187,1890). *Niet gezien door de hoofdchat:* hele avond met drie sets, contrabas dragen, alle scènes en vaste mensen. De bouwer is gestopt voordat hij verslag deed.
+- **zoo** (in city_west): vroege dienst 6.30–10.30 vanaf de voederkeuken (−4827,1131) met het giraffekalf aan het eind, zes voedertijden (panda 10.30, giraffe 11.30, olifant 12.30, pinguïn 13.30, baviaan 14.15, zeeleeuw 15.15), aquarium, nijlpaardenhuis, C/O Berlin, hal Wittenbergplatz, waterklok in het Europa-Center (−4848,1530), sluis (−4930,769), Schleusenkrug, stempelkaart. Voedertijden, prijzen en verzorgers zijn van ons. Bij de gedenkplek van 2016 op de Breitscheidplatz: geen scènes binnen 230 m. Upper West staat op zijn echte omtrek, het Zoofenster heeft zijn groene glazen kop (luchtfoto 2025 en meting). *Niet gezien door de hoofdchat:* de dienst van begin tot eind, scènes en vaste mensen. Ook deze bouwer is gestopt voordat hij verslag deed.
+
+## Kleine fouten hersteld (ronde 15; controles zonder fouten, niet op beeld bekeken)
+boxhagen: bloembakken volgen het seizoen · helmholtz en falkenhagen: kramen en feesttafels zijn massief zolang ze staan · rixdorf: poorten van Comenius-tuin en Gottesacker, minder publiek bij het feest · lichterfelde: schijntoren voor de locomotief weg · buch: geen bomen meer in de Panke · graefekiez: geen bomen op de jeu-de-boulesbaan · blankenfelde: dubbel hek bij de herten · staaken: langere vlucht zonder wind · rahnsdorf: mensen lopen over de bruggen in plaats van door het water. **Blijft staan:** bestrating in de Halensee (wilmersdorf), gras op het water van het Prinzenbad, borden van de stad voor deuren in bergmannkiez: gedeelde kaartgegevens.
+
+## Luchtfoto's naast het spel (vanaf 19:40, wens van de speler)
+Bron: Berlin Economy Overview Map, schuine luchtfoto's 2025. Alleen gekeken, niets overgenomen. Vergeleken: Savignyplatz, Fasanenstraße, Hardenbergplatz, Richardplatz, Planufer, Chamissoplatz.
+- **Daken van heel Berlijn** (`roofC` in `src/city/CityMaterials.js`): de kleur per dak was het gemiddelde van rode pannen en grijs bitumen en werd roze. Schuine vlakken zijn nu weer rood of leigrijs, platte grijs. Terug te draaien met één commit.
+- **Upper West, Zoofenster**, en grijze platte daken op de rijen van graefekiez, bergmannkiez en savignyplatz.
