@@ -3,7 +3,7 @@
 import { Build, M, sign, put, THREE } from '../kit.js';
 import { Shell, skin, cell, parts, grow, half, ledge, out, PI, TAU, rnd } from './lib.js';
 import { KOLL, BAHN, RITZ, BEIS, HUTH, PIANO } from './data.js';
-import { show } from './forum.js';
+import { show, edges, band } from './a_lib.js';
 
 const SANS = '700 {s}px "Helvetica Neue", Arial, sans-serif', SERIF = '600 {s}px Georgia, "Times New Roman", serif', poly = r => { const v = r.slice(5), P = []; for (let i = 0; i < v.length; i += 2) P.push([v[i] / 10, v[i + 1] / 10]); return P; };
 const BRICK = '#6d4b41', DARK = '#543a33', STONE = '#8f8d84';
@@ -24,7 +24,7 @@ export const kollhoff = { n: 'Kollhoff-Tower', x: KT.x, z: KT.z, yaw: 0, far: 26
 const bahn = { n: 'BahnTower', x: -2280, z: 1033, yaw: 0, far: 2600, near: 40, make(g) {
   const P = grow(poly(BAHN[0]), 0.45), b = new Shell(), p = new Shell(), k = new Build(), c = cell('sheer'); b.ring(P, 5.4, 97.2, '#8b979e', c); b.ring(grow(P, -1.6), 0, 5.4, '#6f7a80', { ...c, st: 5.4 }); p.cap(P, 97.2, '#7d8385').cap(P, 5.4, '#a9adac', true); b.box('#8b979e', 46, 5.6, 11.5, 2, 97.2, 1, 0.105, { ...c, top: '#6d7375' });
   // silver ledges every fourth storey, columns under the round side, two masts
-  for (let y = 5.4; y < 98; y += 14.4) P.forEach((a, i) => { const q = P[(i + 1) % P.length]; if (Math.hypot(a[0] - q[0], a[1] - q[1]) > 0.8) ledge(k, '#b9c0c3', [a[0], y, a[1]], [q[0], y, q[1]], 0.3, 0.3); }); const Q = grow(P, -0.9); for (let i = 1; i < Q.length; i += 3) k.cyl('#c3c8c9', 0.42, 0.42, 5.5, Q[i][0], 0, Q[i][1], 12); for (const x of [-8, 12]) k.cyl('#c3c8c9', 0.16, 0.06, 13, x, 102.8, 0, 8); g.add(b.mesh(skin('sheer')), p.mesh(M.stone()), k.mesh(M.metal()));
+  for (let y = 5.4; y < 98; y += 14.4) for (const e of edges(P, 0.8)) band(p, e, y - 0.15, y + 0.15, 0.2, '#b9c0c3'); const Q = grow(P, -0.9); for (let i = 1; i < Q.length; i += 3) k.cyl('#c3c8c9', 0.42, 0.42, 5.5, Q[i][0], 0, Q[i][1], 12); for (const x of [-8, 12]) k.cyl('#c3c8c9', 0.16, 0.06, 13, x, 102.8, 0, 8); g.add(b.mesh(skin('sheer')), p.mesh(M.stone()), k.mesh(M.metal()));
 } };
 
 const ritz = { n: 'The Ritz-Carlton', x: -2262, z: 950, yaw: 0, far: 1800, near: 40, make(g) {
@@ -42,8 +42,8 @@ const hall = (n, x, z) => ({ n, x, z, yaw: 6.6 * PI / 180 * -1, far: 700, near: 
   const k = new Build(), c = new Build(), d = new Build(), gl = new Build(), W = 25.6, H = 9.2; k.box('#c9cdcc', W + 1.6, 0.55, W + 1.6, 0, H, 0).box('#aeb3b3', W + 1.7, 0.18, W + 1.7, 0, H - 0.12, 0); for (let i = 0; i <= 8; i++) for (const s of [-1, 1]) { const u = -W / 2 + i * W / 8; k.box('#8e9598', 0.16, H, 0.26, u, 0, s * W / 2).box('#8e9598', 0.26, H, 0.16, s * W / 2, 0, u); } for (const y of [3.05, 6.1]) for (const s of [-1, 1]) k.box('#8e9598', W, 0.1, 0.12, 0, y, s * W / 2).box('#8e9598', 0.12, 0.1, W, s * W / 2, y, 0);
   for (const s of [-1, 1]) c.box('#b9d2da', W, H, 0.05, 0, 0, s * W / 2).box('#b9d2da', 0.05, H, W, s * W / 2, 0, 0); for (const a of [-1, 1]) for (const b of [-1, 1]) k.cyl('#d5d8d7', 0.3, 0.3, H, a * 7.4, 0, b * 7.4, 14);
   // the way down: dark floor, balustrade, two escalators and the lift
-  d.box('#15181a', 14, 0.12, 9, 0, 0.1, 0); for (const s of [-1, 1]) { c.box('#cfe0e4', 14.2, 1.1, 0.05, 0, 0.1, s * 4.6); k.box('#aeb3b3', 14.3, 0.08, 0.1, 0, 1.2, s * 4.6); } for (let i = 0; i < 3; i++) { const v = -2.7 + i * 2.7; d.box('#2a2e31', 13, 0.3, 1.9, 0.2, 0.12, v); for (let j = 0; j < 14; j++) d.box(j % 2 ? '#6d7375' : '#565c5f', 0.42, 0.06, 1.7, 5.8 - j * 0.9, 0.42, v); for (const s of [-1, 1]) d.box('#1c1f21', 12.6, 0.9, 0.1, 0.3, 0.4, v + s * 0.95); } d.box('#8f9699', 2.4, 3.4, 2.4, 9.4, 0.1, 6.4).box('#2d3438', 1.3, 2.3, 2.5, 9.4, 0.1, 6.4);
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) gl.box('#fff0cf', 0.5, 0.05, 0.5, -10 + i * 4, H - 0.18, -10 + j * 4); g.add(k.mesh(M.metal()), d.mesh(M.plain()), c.mesh(M.clear(), false), gl.mesh(M.glow(), false)); for (const [u, v, y] of [[0, W / 2 + 0.2, 0], [0, -W / 2 - 0.2, PI], [W / 2 + 0.2, 0, PI / 2], [-W / 2 - 0.2, 0, -PI / 2]]) g.add(put(sign('Bahnhof Potsdamer Platz', 12, 0.85, { color: '#ffffff', bg: '#20262a', font: SANS, night: 0.85 }), u, 7.4, v, y));
+  d.box('#15181a', 14, 0.12, 9, 0, 0.1, 0); for (const s of [-1, 1]) { c.box('#cfe0e4', 14.2, 1.1, 0.05, 0, 0.1, s * 4.6); k.box('#aeb3b3', 14.3, 0.08, 0.1, 0, 1.2, s * 4.6); } for (let i = 0; i < 3; i++) { const v = -2.7 + i * 2.7; d.box('#2a2e31', 13, 0.3, 1.9, 0.2, 0.12, v); for (let j = 0; j < 7; j++) d.box(j % 2 ? '#6d7375' : '#565c5f', 0.8, 0.06, 1.7, 5.4 - j * 1.8, 0.42, v); for (const s of [-1, 1]) d.box('#1c1f21', 12.6, 0.9, 0.1, 0.3, 0.4, v + s * 0.95); } d.box('#8f9699', 2.4, 3.4, 2.4, 9.4, 0.1, 6.4).box('#2d3438', 1.3, 2.3, 2.5, 9.4, 0.1, 6.4);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) gl.box('#fff0cf', 0.7, 0.05, 0.7, -9 + i * 6, H - 0.18, -9 + j * 6); g.add(k.mesh(M.metal()), d.mesh(M.plain()), c.mesh(M.clear(), false), gl.mesh(M.glow(), false)); for (const [u, v, y] of [[0, W / 2 + 0.2, 0], [0, -W / 2 - 0.2, PI], [W / 2 + 0.2, 0, PI / 2], [-W / 2 - 0.2, 0, -PI / 2]]) g.add(put(sign('Bahnhof Potsdamer Platz', 12, 0.85, { color: '#ffffff', bg: '#20262a', font: SANS, night: 0.85 }), u, 7.4, v, y));
 } });
 
 // ── The traffic tower: five sides, a cabin for one policeman, the lamps lying next to each other ──
@@ -76,7 +76,7 @@ const piano = { n: 'Potsdamer Platz 11', x: -2257, z: 1145, yaw: 0, far: 2200, n
   for (let y = 11; y < 74; y += 3.65) k.bar('#c9cecf', [30.6, y, -35.9], [37.5, y - 0.4, -42.6], 0.1); 
   // the tower itself: the front third is the wedge of glass, behind it storeys of terracotta rods, the joint between them is a pier from the ground to the roof
   const W = poly(PIANO.find(r => r[2] === 69.5)), dir = [0.69, -0.724], o = [27.3 - dir[0] * 27, -28.9 - dir[1] * 27], F = half(W, o, dir), B = half(W, o, [-dir[0], -dir[1]]), G = S.get('sheer') || S.set('sheer', new Shell()).get('sheer'), R = new Shell(), T = S.get('plain') || S.set('plain', new Shell()).get('plain'); S.set('rod', R);
-  G.ring(F, 0, 71.2, '#a9b2b4', { ...cell('sheer') }); T.cap(F, 71.2, '#8d8579'); a.ring(B, 0, 7.4, '#9c8472', ss); R.ring(B, 7.4, 69.5, '#c9a88c', { ...cell('rod'), from: 7.4 }); T.cap(B, 69.5, '#8d8579'); const E = grow(B, 0.12); B.forEach((p, i) => { const j = (i + 1) % B.length, q = E[j], L = Math.hypot(B[j][0] - p[0], B[j][1] - p[1]); if (L > 3) for (let y = 7.4; y < 70; y += 3.65) ledge(k, P, [E[i][0], y, E[i][1]], [q[0], y, q[1]], 0.26, 0.3); if (L > 4) ledge(k, P, [E[i][0], 70.3, E[i][1]], [q[0], 70.3, q[1]], 0.8, 0.4); });
+  G.ring(F, 0, 71.2, '#a9b2b4', { ...cell('sheer') }); T.cap(F, 71.2, '#8d8579'); a.ring(B, 0, 7.4, '#9c8472', ss); R.ring(B, 7.4, 69.5, '#c9a88c', { ...cell('rod'), from: 7.4 }); T.cap(B, 69.5, '#8d8579'); for (const e of edges(B, 3)) { for (let y = 7.4; y < 69; y += 3.65) band(T, e, y - 0.13, y + 0.13, 0.16, P, -0.16, e.l + 0.16, 2); band(T, e, 69.3, 70.3, 0.3, P); }
   for (const p of F) if (B.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.01)) k.box(P, 0.9, 71.4, 0.9, p[0], 0, p[1], 0.76); show(g, S); g.add(a.mesh(skin('shop')), k.mesh(M.stone()));
 } };
 export const TOWERS = [kollhoff, piano, bahn, ritz, beis, hall('Bahnhof Potsdamer Platz', -2217.9, 1014.2), hall('Bahnhof Potsdamer Platz, Südhalle', -2204, 1138.2), verkehr, mauer, huth];

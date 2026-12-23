@@ -8,14 +8,15 @@ import { VT } from './towers.js';
 /** The course: x, z, 1 = on the pavement (10 cm higher), 0 = in the road. */
 export const LINE = [[[-2179.5, 930, 1], [-2181.3, 971, 0], [-2181.6, 975.5, 1], [-2183.5, 981, 0], [-2187.6, 994, 1], [-2190.8, 1003, 1], [-2189.7, 1034, 0], [-2187.7, 1073, 1], [-2186.4, 1100, 1], [-2186, 1128, 1]], [[-2149.5, 1174, 1], [-2131.5, 1181, 1], [-2105, 1220.5, 1], [-2098, 1236, 1]]];
 const TONE = ['#8d8a83', '#a09c93', '#7b7973', '#96938b', '#aba79d'];
-const line = { n: 'Course of the Wall', x: -2170, z: 1080, yaw: 0, far: 230, near: 0.01, make(g) {
-  const s = new Shell(), o = [-2170, 1080], plates = []; let k = 0;
-  for (const L of LINE) for (let i = 0; i + 1 < L.length; i++) {
-    const [ax, az, up] = L[i], [bx, bz] = L[i + 1], l = Math.hypot(bx - ax, bz - az), t = [(bx - ax) / l, (bz - az) / l], n = [-t[1], t[0]], y = up ? 0.112 : 0.014, p = (u, v) => [ax - o[0] + t[0] * u + n[0] * v, y, az - o[1] + t[1] * u + n[1] * v];
-    s.quad(p(0, 0.2), p(l, 0.2), p(l, -0.2), p(0, -0.2), '#4a4844'); for (const q of [s.P]) for (let j = q.length - 17; j < q.length; j += 3) q[j] -= 0.004;
-    for (let u = 0.02; u < l - 0.17; u += 0.185, k++) { if (up && k % 160 < 6) { if (k % 160 === 0 && u + 1.1 < l) plates.push([...p(u + 0.53, 0), Math.atan2(-t[1], t[0])]); if (u + 0.2 < l) continue; } for (const v of [-0.09, 0.09]) { const j = rnd(k, v * 40) * 0.02; s.quad(p(u, v + 0.078), p(u + 0.158 + j * 0.5, v + 0.078 - j * 0.4), p(u + 0.158, v - 0.078), p(u + j * 0.4, v - 0.078), TONE[(k * 7 + (v > 0 ? 3 : 0)) % 5]); } }
-  }
-  g.add(s.mesh(M.stone(), false)); for (const [x, y, z, a] of plates) { const m = sign('BERLINER MAUER 1961–1989', 1.06, 0.3, { color: '#c9c6bd', bg: '#4d4a45', font: '700 {s}px "Helvetica Neue", Arial, sans-serif', day: 0, night: 0.04 }); m.rotation.set(-Math.PI / 2, 0, a); m.position.set(x, y + 0.004, z); g.add(m); }
+/** Two rows of sixteen setts, drawn once and laid along the whole course. */
+function setts() { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1024; c.height = 128; x.fillStyle = '#4a4844'; x.fillRect(0, 0, 1024, 128); for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { const a = rnd(i, j) * 6, b = rnd(j, i) * 6; x.fillStyle = TONE[(i * 7 + j * 3) % 5]; x.beginPath(); x.moveTo(i * 64 + 4 + a, j * 60 + 9); x.lineTo(i * 64 + 60 - b, j * 60 + 7 + b * 0.5); x.lineTo(i * 64 + 58 - a * 0.5, j * 60 + 61 - a); x.lineTo(i * 64 + 6, j * 60 + 60 - b * 0.4); x.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; const m = new THREE.MeshStandardMaterial({ name: 'Kulturforum_Setts', map: t, roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); m.userData.outdoor = true; m.addEventListener('dispose', () => t.dispose()); return m; }
+const line = { n: 'Course of the Wall', x: -2170, z: 1080, yaw: 0, far: 300, near: 0.01, make(g) {
+  const o = [-2170, 1080], P = [], T = [], plates = [];
+  for (const L of LINE) { let run = 0; for (let i = 0; i + 1 < L.length; i++) {
+    const [ax, az, up] = L[i], [bx, bz] = L[i + 1], l = Math.hypot(bx - ax, bz - az), t = [(bx - ax) / l, (bz - az) / l], n = [-t[1], t[0]], y = up ? 0.112 : 0.014, p = (u, v) => [ax - o[0] + t[0] * u + n[0] * v, y, az - o[1] + t[1] * u + n[1] * v], a = p(0, 0.2), b = p(l, 0.2), c = p(l, -0.2), d = p(0, -0.2), w = q => q / 2.96;
+    P.push(...a, ...b, ...c, ...a, ...c, ...d); T.push(w(run), 0, w(run + l), 0, w(run + l), 1, w(run), 0, w(run + l), 1, w(run), 1); if (up) for (let u = 6 - run % 30 + (run % 30 > 6 ? 30 : 0); u < l - 1; u += 30) plates.push([...p(u, 0), Math.atan2(-t[1], t[0])]); run += l; } }
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); G.computeVertexNormals(); const m0 = new THREE.Mesh(G, setts()); m0.receiveShadow = true; g.add(m0);
+  for (const [x, y, z, a] of plates) { const m = sign('BERLINER MAUER 1961–1989', 1.06, 0.3, { color: '#c9c6bd', bg: '#4d4a45', font: '700 {s}px "Helvetica Neue", Arial, sans-serif', day: 0, night: 0.04 }); m.rotation.set(-Math.PI / 2, 0, a); m.position.set(x, y + 0.012, z); g.add(m); }
 } };
 
 // Five clocks, one on every side of the tower: a rim, strokes for the hours, hands that go with the city's time
