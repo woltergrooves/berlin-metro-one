@@ -39,7 +39,7 @@ export class Kirche extends Room {
 
 export class Schmiede extends Room {
   constructor(ctx) {
-    super({ name: 'Alte Dorfschmiede', W: 8.4, D: 7.6, H: 3.7, door: 1.6, wall: '#8d5b47', floor: '#5b554d', ceiling: '#54473c', light: '#ffd7a4', dim: 0.8 }); this.ctx = ctx; this.heat = 0; this.form = 0; this.out = false; const say = this.say = (t, l) => ctx.title().show(t, l, 8000);
+    super({ name: 'Alte Dorfschmiede', W: 8.4, D: 7.6, H: 3.7, door: 1.6, wall: '#a4927f', floor: '#5b554d', ceiling: '#54473c', light: '#ffd7a4', dim: 0.8 }); this.ctx = ctx; this.heat = 0; this.form = 0; this.out = false; const say = this.say = (t, l) => ctx.title().show(t, l, 8000);
     this.build((k, g, r) => {
       for (let i = 0; i < 4; i++) S(r, '#40352c', 8.4, 0.22, 0.2, 0, 3.45, -2.8 + i * 1.9); S(r, '#7a4a3a', 2, 0.85, 1.5, -2.6, 0, -2.9); S(r, '#2b2827', 1.5, 0.1, 1, -2.6, 0.85, -2.9); S(r, '#6d4335', 2.1, 0.3, 1.6, -2.6, 2.1, -2.95); S(r, '#6d4335', 1.1, 1.4, 0.9, -2.6, 2.35, -3.3); r.block(-3.7, -1.5, -3.8, -2);
       S(r, '#6b4f38', 0.6, 0.62, 0.6, -0.4, 0, -1.2); S(r, '#3b3e40', 0.34, 0.12, 0.5, -0.4, 0.62, -1.2, 0.4, 0.7); S(r, '#3b3e40', 0.18, 0.12, 0.34, -0.4, 0.74, -1.2, 0.4, 0.7); S(r, '#484c4e', 0.26, 0.13, 0.7, -0.4, 0.86, -1.2, 0.35, 0.8); r.block(-0.75, -0.05, -1.6, -0.8); S(r, '#5b4231', 0.7, 0.75, 0.7, 0.9, 0, -2.9); S(r, '#24343a', 0.6, 0.02, 0.6, 0.9, 0.73, -2.9, 0.1); r.block(0.5, 1.3, -3.3, -2.5);

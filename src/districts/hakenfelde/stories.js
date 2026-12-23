@@ -1,7 +1,6 @@
 // Berlin Life — hakenfelde/stories: what happens at the ferry, on the island, in the forest and round the green of Heiligensee: scenes, three people with a name, what people say in passing, and the lines under
 // the names of places. Everybody in here is invented. Scenes stay away from the Fichtewiese and the border tower (calm). About mushrooms only one thing is said: leave alone what you do not know.
 import { season } from '../../state/Season.js';
-import { clock } from '../../state/Clock.js';
 
 const QUIET = [[-13062, -7874], [-13912, -9870]], calm = E => QUIET.every(([x, z]) => Math.hypot(E.px - x, E.pz - z) > 240), near = (X, Z, R) => (save, E) => Math.hypot(E.px - X, E.pz - Z) < R && calm(E), both = (a, b) => (s, E) => a(s, E) && b(s, E), ALLZ = 'ABCDEFGHIKLMOPRSVWYZ-', AT = ['walk', 'green', 'bench', 'station', 'plaza'];
 const pick = (c, L) => L[(c.day + L.length) % L.length], ready = (c, m) => (m.k.step ?? -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; }, FERRY = [-12385, -6262], TOR = [-12200, -6290], PIER = [-12100, -5705], ISLE = [-11995, -5325], WOOD = [-14770, -5885], GREEN = [-13040, -10110], BEACH = [-13200, -7605], KON = [-12250, -7000];
