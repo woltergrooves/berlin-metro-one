@@ -1,2 +1,5 @@
 // Berlin Life — district Staaken and Heerstraße.
-export default { id: 'staaken', name: 'Staaken and Heerstraße', x: -16500, z: -300, r: 2600, skip: [], marks: [], scenes: [], queued: {}, regulars: [], kiez: {}, sight: {}, lines: [], items: [] };
+import { FORT_MARKS, FORT_SKIP, noTree } from './fort.js';
+import { Casemates } from './tour.js';
+import { clearTrees } from './lib.js';
+export default { id: 'staaken', name: 'Staaken and Heerstraße', x: -17000, z: -900, r: 2600, skip: [...FORT_SKIP], marks: [...FORT_MARKS], create: ctx => ({ update() { clearTrees(ctx.city.stream, -18300, -720, 180, noTree); }, at: () => ({ text: 'in', fn: () => ctx.enterRoom(() => new Casemates(ctx, { ferns: new Set() }, () => {}), 'x', {}) }) }), scenes: [], queued: {}, regulars: [], kiez: {}, sight: {}, lines: [], items: [] };
