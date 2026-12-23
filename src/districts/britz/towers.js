@@ -43,7 +43,7 @@ function halfRound(g) {
 
 const PO = [2985, 10055];
 function mall(g) {
-  const k = new Skin(...PO), gl = new Skin(...PO), ST = '#cfc3ac', S2 = '#bfb49d', D = '#8b8d8a', shop = (L, h = 3.1) => grid(L, 5.2, [0.35], { w: 4.3, h, bars: [1, 0], fr: '#4c5154', deep: 0.2 }), slab = (P, h, col, f, y0 = 0) => { const Q = house(k, gl, P, y0, h, col, f); k.cap(Q, h, GREY).band(Q, h - 0.15, 0.55, 0.18, '#e2dccd'); return Q; };
+  const k = new Skin(...PO), gl = new Skin(...PO), ST = '#e2dac8', S2 = '#d3cab7', D = '#8b8d8a', shop = (L, h = 3.1) => grid(L, 5.2, [0.35], { w: 4.3, h, bars: [1, 0], fr: '#4c5154', deep: 0.2 }), slab = (P, h, col, f, y0 = 0) => { const Q = house(k, gl, P, y0, h, col, f); k.cap(Q, h, GREY).band(Q, h - 0.15, 0.55, 0.18, '#e2dccd'); return Q; };
   const ribbon = (L, ys) => (L > 9 ? grid(L, 7.4, ys, { w: 6.6, h: 1.5, fr: '#5b6063', p: 1 }) : []);
   // the long wedge along the Chaussee: shops and doctors below, parking behind louvres above
   slab([[2991, 9999], [3111, 9932.5], [3121, 9932], [3129, 9941], [3135, 9955], [3138.4, 9972], [3138.4, 10005], [3095, 10006], [3088, 10018.5], [2995, 10018], [2995, 10007]], 31, ST, (i, L) => [...shop(L), ...ribbon(L, [6.2, 9.8, 13.4]), ...(L > 9 ? grid(L, 7.4, [17.6, 20.8, 24, 27.2], { w: 6.8, h: 1.7, fr: D, pane: '#3a3f42', p: 1, bar: 0 }) : [])]);
