@@ -14,7 +14,8 @@ const CSS = `
 #hudShellV1>div:first-child{padding:8px 10px 7px;gap:9px!important}
 #hudModeV1{font-size:17px!important;line-height:1;padding:6px 7px!important;border-radius:3px!important;letter-spacing:-.02em}
 #hudStationV1{font-size:19px!important;letter-spacing:-.015em;font-weight:700!important}
-#hudClockV1{font:700 15px var(--hudfont)!important;font-variant-numeric:tabular-nums;color:#3b3f45}
+#hudClockV1{font:700 15px/1 var(--hudfont)!important;font-variant-numeric:tabular-nums;color:#3b3f45;flex:none;text-align:right}
+#hudClockV1::before{content:attr(data-day);display:block;font-size:11px;line-height:1.15;color:#6a6e74}
 #hudShellV1>div:nth-child(2){margin:0!important;padding:5px 10px 6px;background:#1c2026;color:#e9e7df!important;font-size:12.5px!important;font-weight:600;gap:13px!important;font-variant-numeric:tabular-nums;cursor:pointer}
 #hudMoneyV1{color:var(--bvg);font-weight:800}
 #hudContextV1{margin-left:auto;color:#aeb4bb;font-weight:500}
