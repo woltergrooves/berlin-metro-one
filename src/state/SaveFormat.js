@@ -101,7 +101,7 @@ export function describe(slot) {
   const day = num(st?.clock?.dayNumber) ?? (econ?.home?.day || ((life?.clock?.day ?? 0) + 1) || 1);
   const cents = num(st?.wallet?.cents) ?? num(econ?.balanceCents) ?? num(life?.economy?.balanceCents) ?? 0;
   const done = econ?.jobStats?.done || 0;
-  return { day, cents, done };
+  return { day, cents, done, where: String(st?.location?.name || '').replace(/[<>&]/g, '') };
 }
 
 /** Exporteerbaar bestand voor één slot. */

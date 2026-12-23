@@ -5,6 +5,8 @@ import {
   REGISTRY_KEY, BACKUP_KEY, FORMAT, LEGACY_CANONICAL_KEYS, CANONICAL_KEYS, slotKeys,
   safeParse, emptyRegistry, migrateRegistry, migrateSlot, capture, describe, exportSlot,
 } from '../state/SaveFormat.js';
+import { reloadStore } from '../state/Store.js';
+import { clock } from '../state/Clock.js';
 
 const VERSION = 'Save Slots v2.0 (format 2)';
 const getItem = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -69,12 +71,12 @@ await new Promise(resolve=>{
   const root=document.createElement('div');root.id='saveSlotBoot';
   const box=document.createElement('div');box.className='box';box.innerHTML='<div class="k">BERLIN LIFE · SAVEGAME</div><h1>Choose your save</h1><p>Your test save is kept separately. A new game doesn\'t overwrite that test save.</p>';
   const main=registry.slots.main;
-  if(main){const m=describe(main);box.appendChild(button('▶ Continue with normal save',`Day ${m.day} · ${euro(m.cents)} · ${m.done} courier jobs completed`,'primary',()=>choose('main')));}
+  if(main){const m=describe(main);box.appendChild(button('▶ Continue with normal save',`Day ${m.day} · ${euro(m.cents)} · ${m.done} courier jobs completed${m.where?` · ${m.where}`:''}`,'primary',()=>choose('main')));}
   const test=registry.slots.test;
-  if(test){const t=describe(test);box.appendChild(button('🧪 Kept test save',`Day ${t.day} · ${euro(t.cents)} · ${t.done} courier jobs completed · kept separate from your normal save`,'test',()=>choose('test')));}
+  if(test){const t=describe(test);box.appendChild(button('🧪 Kept test save',`Day ${t.day} · ${euro(t.cents)} · ${t.done} courier jobs completed${t.where?` · ${t.where}`:''} · kept separate from your normal save`,'test',()=>choose('test')));}
   box.appendChild(button('＋ Start new save',main?'Start again with your normal save. Your test save stays safely kept.':'Start again from day 1. Your current test save stays safely kept.','',()=>newGame()));
   const foot=document.createElement('div');foot.className='saveFoot';foot.textContent='Saves are stored locally on this device/browser profile. You can switch by reopening the game.';box.appendChild(foot);root.appendChild(box);document.body.appendChild(root);
-  function finish(id){registry.active=id;writeRegistry(registry);root.remove();api.active=id;window.BerlinSaveSlots=api;resolve();}
+  function finish(id){registry.active=id;writeRegistry(registry);reloadStore();clock.reload();clock.hold=true;root.remove();api.active=id;window.BerlinSaveSlots=api;resolve();}
   function choose(id){const slot=registry.slots[id];if(!slot)return;restore(id,slot.data);finish(id);}
   function newGame(){
     // Een nieuwe normale save begint echt leeg: ook de economie en ontdekkingen van de vorige

@@ -15,7 +15,6 @@ import { installTransfers, fromLine } from './LineTransfers.js';
 import { LineSurroundings } from './LineSurroundings.js';
 import { LineCrowd } from '../people/LineCrowd.js';
 import { clock } from '../state/Clock.js';
-import { readSection, writeSection } from '../state/Store.js';
 import { LineTrain, DepartureBoards, trackZ, platformSide, DOOR_OFFSETS, HALF_LEN, INSIDE_W, ALL_TRAINS, WORLDS, blocked, trackClear } from './LineTrains.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -72,20 +71,10 @@ function enter(index, { side = 1, dx = -10, at = null } = {}) {
     if (t.timeline.recenterNear(ri, (t.direction > 0 ? 3 : 9) + (isGuest(t) ? 26 : 0))) { t.door = 0; t.lastRecenter = now; t.place(); }
   }
   status.enters++;
-  saveLocation(st.index);
   if (!at) game.ui?.notify?.(`${ID} · ${st.name}`);
 }
 // Midden van het tweede perron (zijperrons) of het middenperron: daar liggen uitgang- en overstaptrap.
 const transferZ = cs => (cs.walk.length === 1 ? 0 : (cs.plat[1][0] + cs.plat[1][1]) / 2);
-
-// Stand in de save (Game State 2.0, sectie 'location'): na herladen sta je weer op hetzelfde U1-perron.
-// Eén sleutel voor alle lijnen: wisselt de speler van lijn, dan schrijft de nieuwe lijn altijd opnieuw.
-function saveLocation(index) {
-  const v = Number.isInteger(index) ? index : null, key = v === null ? null : `${ID}:${v}`;
-  if (v === null && !String(globalThis.__berlinLineSaved || '').startsWith(ID + ':')) return;   // niet van ons
-  if (key === globalThis.__berlinLineSaved) return; globalThis.__berlinLineSaved = key;
-  writeSection('location', v === null ? null : { line: line.id, station: stations[v].id });
-}
 
 /** Verlaat de U1 en zet de speler terug op de U2 (standaard Wittenbergplatz, de overstap). */
 function leave(u2Id = 'wittenbergplatz') {
@@ -96,7 +85,7 @@ function leave(u2Id = 'wittenbergplatz') {
   game.world?.update?.(s.z);
   game.ui?.notify?.(`U2 · ${s.name}`);
 }
-function clearLine(p) { stopRide(p); p.__line = null; p.__lineStation = null; p.__lineOpenAir = false; status.leaves++; saveLocation(null); }
+function clearLine(p) { stopRide(p); p.__line = null; p.__lineStation = null; p.__lineOpenAir = false; status.leaves++; }
 function stopRide(p) { if (p.__lineTrain) p.__lineTrain.rider = false; p.__lineTrain = null; p.__lineRide = null; }
 
 // Bewegingsvector uit de joystick (zelfde formule als de rest van het spel).
@@ -174,7 +163,7 @@ function ride(p, delta) {
       stopRide(p); status.alightings++;
       p.position.z = line.origin.z + (side > 0 ? band[0] + 0.15 : band[1] - 0.15);
       p.position.x = clamp(p.position.x, st.x - HALF + 0.8, st.x + HALF - 0.8);
-      p.__lineStation = st.index; saveLocation(st.index);
+      p.__lineStation = st.index;
       game.ui?.notify?.(`${ID} · ${st.name}`);
       return;
     }
@@ -341,7 +330,6 @@ function frame() {
     else {
       const i = world.indexOf(p.position.x);
       p.__lineStation = i; p.__lineOpenAir = openAir(stations[i]);
-      if (!p.__lineTrain) saveLocation(i);
     }
   }
   const active = onLine(p);
@@ -399,24 +387,12 @@ async function install() {
       for (const t of trains) t.place();
       Tick.frame(ID + 'Line', { before: frame });
       if (transfers) installTransfers(g, { id: ID, stations, enter, sign: typeof transfers === 'object' ? transfers : null, detach: () => { if (onLine(g.player)) clearLine(g.player); } });   // U5: transfers = bord voor U2/U8
-      restoreLocation();
       status.installed = true;
       console.info(`[Metro] ${ID} ready`);
       return;
     }
     await Tick.sleep(150, 'boot.' + ID + 'Line');
   }
-}
-
-// Na het laden: stond je bij het opslaan op deze lijn, dan zet de save je daar terug (na de gewone startplaatsing).
-async function restoreLocation() {
-  const loc = readSection('location');
-  if (loc?.line !== line.id) return;
-  const i = stations.findIndex(s => s.id === loc.station && !s.shared); if (i < 0) return;
-  globalThis.__berlinLineSaved = `${ID}:${i}`;
-  await Tick.sleep(2500, 'boot.' + ID + 'Restore');
-  if (!onLine(game.player)) enter(i);
-  status.restored = stations[i].id;
 }
 
 /** Test/GOD: direct in de trein van richting `dir` (+1 = naar het laatste station) bij station `index` stappen. */

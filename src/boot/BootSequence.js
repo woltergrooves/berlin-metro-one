@@ -18,6 +18,7 @@ const logLife = label => e => console.error(`[Berlin Life] ${label}`, e);
 // ── 1. Startknop vergrendelen, GLB-modellen, veilige save-basis ─────────────────────────────
 const berlinStartButton = document.getElementById('startButton');
 if (berlinStartButton) { berlinStartButton.disabled = true; berlinStartButton.textContent = 'Loading Berlin…'; }
+const { Loading } = await import('../ui/LoadingScreen.js'); Loading.set(4, 'Opening the game');
 await import('../state/EnglishSaveMigration.js').catch(logLife('English save migration'));   // EN-1: old Dutch save texts → English, once
 void import('../systems/BlenderStationsV1.js').catch(e => console.warn('[Berlin Life] Station model failed to load', e));
 void import('../systems/BlenderTrainsV1.js').catch(e => console.warn('[Berlin Life] Train model failed to load', e));
@@ -27,6 +28,7 @@ await import('../systems/SafeSaveBootstrapV1.js');
 
 // ── 2. Save-keuze, portemonnee en klok (Game State 2.0 stap 3 + 4) ──────────────────────────
 await import('../systems/SaveSlotBootV1.js');
+Loading.set(12, 'Your save');
 await import('../state/Wallet.js');
 await import('../state/Clock.js');
 
@@ -49,9 +51,8 @@ await import('../world/AlexanderTransitionFix.js');
 await import('../systems/AlexanderTransferOverlay.js');
 await import('../world/AlexanderHub.js');            // Alexanderplatz: enige eigenaar van trap, hal, gang en uitgang
 
+Loading.set(22, 'Stations');
 const [{ Game }, { Hud }] = await Promise.all([import('../core/Game.js'), import('../ui/Hud.js')]);
-const boot = document.querySelector('#boot');
-const startButton = document.querySelector('#startButton');
 const hud = new Hud();
 let game = null;
 
@@ -66,8 +67,7 @@ async function installOptionalFullU8() {
 }
 
 function launch() {
-  if (game) return;
-  boot.classList.add('hidden');
+  if (game) return;   // starts behind the loading card (LoadingScreen.js); SpawnPoint puts you in your place before you see anything
   hud.show();
   game = new Game(document.querySelector('#app'), {
     leftZone: document.querySelector('#leftZone'),
@@ -84,7 +84,6 @@ function launch() {
   game.start();
   installOptionalFullU8();
 }
-startButton.addEventListener('click', launch, { once: true });
 
 // ── 4. U8-lijn: visuals, reizigers, interieur, borden, deuren, tunnel ───────────────────────
 import('../systems/U8CentralVisual.js').catch(log('central visuals'));
@@ -118,6 +117,7 @@ import('../systems/RouteHud.js').catch(log('RouteHud'));   // routeplanner-aanwi
 import('../lines/GodTeleport.js').catch(log('GodTeleport'));   // GOD-menu: één teleportblok voor alle lijnen
 
 // ── 5. Straat, stationsuitgangen, fases 6–16 (achtergrond) ─────────────────────────────────
+Loading.set(32, 'Lines');
 await import('../street/Exits.js').catch(log('station exits'));   // laatste traptrede → open stad (Walk3D)
 import('../systems/AlexanderStairSeamFixV2.js').catch(log('stair seam V2'));
 import('../systems/UniversalStationExitV5.js').catch(log('universal station exits V5'));
@@ -150,6 +150,7 @@ import('../systems/PhoneSkin.js').catch(log('PhoneSkin'));
 import('../systems/PhoneNetz.js').catch(log('PhoneNetz'));   // BVG-app: lijnenplan + routeplanner alle lijnen (9 nov 2026)   // telefoon als echte smartphone (8 nov 2026)
 
 // ── 6. Stadsleven: gesprekken, missies ──────────────────────────────────────────
+Loading.set(40, 'City life');
 await import('../systems/ConversationCoreV4.js');
 await import('../systems/AlexanderStairFoot.js');
 await import('../systems/LivingCityActions.js');
@@ -174,11 +175,11 @@ await import('../systems/CrossSystemStationConsistencyV1.js').catch(logLife('sta
 await import('../systems/HinterhofMoritzplatzV1.js').catch(logLife('Hinterhof relocation'));
 console.info('[Berlin Life] Hinterhof relocated to Moritzplatz');
 
-// ── 8. Kern klaar: startknop vrijgeven ──────────────────────────────────────────────────────
-if (berlinStartButton) { berlinStartButton.disabled = false; berlinStartButton.textContent = 'Start'; berlinStartButton.dataset.coreReady = 'true'; }
+// ── 8. Kern klaar: het spel start achter het laadscherm ─────────────────────────────────────
+Loading.set(48, 'Berlin'); launch();
 window.BerlinCoreReady = true;
 
-// ── 9. Na de startknop: treinwagon, activiteiten, fundamenten ───────────────────────────────
+// ── 9. Daarna: treinwagon, activiteiten, fundamenten ───────────────────────────────
 await import('../systems/U8CarriagePolishV3.js').catch(logLife('U8 Train'));
 await import('../systems/Phase7HybridActivitiesV6.js').catch(logLife('Hybrid Activities'));
 window.BerlinBuildStatus = {
@@ -202,3 +203,7 @@ import('../street/Walk3D.js').catch(log('Walk3D'));   // de open stad: alles bov
 await import('../systems/CityEpisodesV1.js');
 await import('../systems/CityFlowV3.js');
 await import('../state/GameState.js'); // Game State 2.0 stap 1: alleen lezen, laadt na alle systemen
+
+// ── 11. Your place in the city; only then does the Start button work ────────────────────────
+Loading.set(54, 'Berlin');
+await (await import('../systems/SpawnPoint.js')).begin(Loading);

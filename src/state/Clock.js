@@ -87,8 +87,12 @@ export const clock = {
   source,
   /** null = the usual pace (a minute a second). A number = clock seconds per real second: in the metro and on a ride the clock follows the timetable (RealService.js). */
   pace: null,
+  /** true = time stands still (while the game loads, SpawnPoint.js). */
+  hold: false,
+  /** Read the time of the save that was just chosen. */
+  reload() { const n = initial(); delete n.source; Object.assign(t, n); lastHour = Math.floor(t.minute / 60); lastDay = t.dayNumber; save(); },
   /** Eén frame/tick: echte seconden → spelminuten. Alleen de spellus roept dit aan. */
-  tick(realSeconds, speed = 1) { if (clock.pace !== null) return advance(Math.min(5, Math.max(0, realSeconds)) * clock.pace / 60); advance(Math.min(5, Math.max(0, realSeconds)) * MINUTES_PER_SECOND * speed); },
+  tick(realSeconds, speed = 1) { if (clock.hold) return; if (clock.pace !== null) return advance(Math.min(5, Math.max(0, realSeconds)) * clock.pace / 60); advance(Math.min(5, Math.max(0, realSeconds)) * MINUTES_PER_SECOND * speed); },
   advance,
   /** Zet de klok op een uur van dezelfde dag (debugmenu). */
   setHour(h) { t.minute = mod(h * 60, 1440); changed(true); },

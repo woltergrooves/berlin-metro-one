@@ -104,12 +104,23 @@ function hide() {
 }
 /** Down the stairs: onto the platform of this line. */
 function goUnder(line, idx, name) {
-  if (!game.player.__walk3d) return false; hide(); status.leaves++; const p = game.player; p.pitch = 0;
+  if (!game.player.__walk3d) return false; hide(); status.leaves++; return platform(line, idx, name);
+}
+/** Stand on a platform, at the foot of the stairs. U8: the id of the stop. */
+function platform(line, idx, name) {
+  const p = game.player; p.pitch = 0;
   if (line === 'U8') { if (idx === U8_ALEX_INDEX) return goUnder2(6, name); const alex = game.stations.find(s => s.id === 'alexanderplatz'); p.__line = null; p.__u8Active = false; p.__u8ActiveTrainId = null; p.__u8FullStation = idx; p.__u8Area = true; p.position.set(stopX(idx) + 20.4, EYE - 4, alex.z + 49); p.yaw = Math.PI / 2; for (const s of U8_STOPS) { if (s.id === U8_ALEX_INDEX) continue; const q = game.scene.getObjectByName(`U8:${s.name}`); if (q) q.visible = s.id === idx; } }
   else if (line === 'U2') return goUnder2(idx, name); else { const L = globalThis.BerlinLines?.[line]; if (!L?.enter) return goUnder2(6, 'Alexanderplatz'); L.enter(idx, { at: 'exit' }); }
   game.ui?.notify?.(`${line} · ${name}`); return true;
 }
 function goUnder2(i, name) { const p = game.player, st = game.stations[i] || game.stations[6]; p.__line = null; p.__u8Area = false; p.__u8FullStation = null; if (st.id === 'alexanderplatz') p.position.set(2.6, EYE + 4.2, st.z + 63.4); else p.position.set(4.7, EYE, st.z + 29.8); p.yaw = 0; game.ui?.notify?.(`U2 · ${name || st.name}`); return true; }
+/** Begin in the street (SpawnPoint.js): no stairs, no flight, no black picture. */
+async function spawn(x, z, yaw = 0) { build(); await city.stations.ready; if (!game.player.__walk3d) ctx = { name: 'Berlin', line: 'U8', returnKind: 'u8', index: 18 }; await arrive(x, z, true); setPos(...city.stream.freeNear(x, z)); game.player.yaw = yaw; game.player.pitch = 0; }
+/** Begin at your own front door, with your back to it. */
+async function home() {
+  build(); await city.stations.ready; const h = city.stations.places.find(p => p.n === 'Rosa-Luxemburg-Platz'), e = city.stations.arrival(h, 'U2') || h; await spawn(e.x, e.z); const t0 = performance.now(); while (!points.homeDoor() && performance.now() - t0 < 15000) await new Promise(r => setTimeout(r, 60));
+  const d = points.homeDoor(); if (!d) return; const nx = Math.sin(d.yaw), nz = Math.cos(d.yaw); setPos(...city.stream.freeNear(d.x + nx * 1.8, d.z + nz * 1.8)); game.player.yaw = Math.atan2(-nx, -nz); game.player.pitch = 0;
+}
 const linesOf = e => e.place.l.filter((l, i, a) => LINES.test(l[0]) && a.findIndex(q => q[0] === l[0]) === i);
 // Walking the stairs by itself: up into the street on arrival, the last steps down before the platform.
 let auto = null;
@@ -373,7 +384,7 @@ globalThis.BerlinWalk3D = {
   here: () => { if (!game?.player?.__walk3d || !city) return null; const [lat, lng] = latLonOf(...local()); return { lat, lng }; },
   spots: () => [...spotsFor].map(([n, L]) => [n, L]), leave, goInside, goOutside, life: () => city?.life, districts: () => quarters, city: () => city, shop: () => shop, link,
   teleport: async (x, z) => { build(); await city.stations.ready; if (!game.player.__walk3d) { ctx = { name: 'Berlin', line: 'U8', returnKind: 'u8', index: 18 }; } fade(true, 'Berlin'); await arrive(x, z); const q = city.stream.freeNear(x, z); setPos(...q); return q; },
-  origin, restore, routeOf: route, place: (x, z, yaw) => { setPos(x, z); game.player.yaw = yaw; game.player.pitch = 0; },
+  origin, restore, spawn, home, platform: (line, i, name) => { if (game.player.__walk3d) hide(); return platform(line, i, name); }, routeOf: route, place: (x, z, yaw) => { setPos(x, z); game.player.yaw = yaw; game.player.pitch = 0; },
   fly: flyOn, land, flying: () => (fly?.on ? fly : null),
   goto: (lat, lon) => globalThis.BerlinWalk3D.teleport(...cityOf(lat, lon)), cityOf, latLonOf, entrances: () => [...(city?.stations.live.keys() || [])].map(e => e.place.n + ' ' + e.ref),
 };
