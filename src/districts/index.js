@@ -15,8 +15,11 @@ import outer from './outer/index.js';
 import marzahn from './marzahn/index.js';
 import lichtenberg from './lichtenberg/index.js';
 import treptow from './treptow/index.js';
+import spandau from './spandau/index.js';
+import tegel from './tegel/index.js';
+import wedding from './wedding/index.js';
 
-export const DISTRICTS = [kreuzberg, friedrichshain, mitte, prenzlauerberg, city_west, neukoelln, outer, marzahn, lichtenberg, treptow];
+export const DISTRICTS = [kreuzberg, friedrichshain, mitte, prenzlauerberg, city_west, neukoelln, outer, marzahn, lichtenberg, treptow, spandau, tegel, wedding];
 const all = k => DISTRICTS.flatMap(d => d[k] || []), join = k => Object.assign({}, ...DISTRICTS.map(d => d[k] || {}));
 /** Survey blocks that a hand-made building replaces: [x, z, radius, 1 = you can walk through]. */
 export const DISTRICT_SKIP = all('skip');
