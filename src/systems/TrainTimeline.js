@@ -5,7 +5,7 @@ const DWELL = () => CONFIG.train.doorOpenSeconds;
 const DEPART = () => CONFIG.train.departDelaySeconds;
 const RIDE = () => CONFIG.train.estimatedRideSeconds;
 
-/** real: the timetable of the VBB rules (RealService.js). Then every timeline can carry trip { id, dest, end }, plan { index, in, dest } for the boards, and hold = not on the track now. */
+/** real: the timetable of the VBB rules (RealService.js). Then every timeline can carry trip { id, dest, end }, plan { index, in, dest } for the boards, hold = not on the track now, and over = the last train of the night, it ends here. */
 export class TrainTimeline {
   static real = false;
   constructor(spec, onStatus = null) {
@@ -25,7 +25,7 @@ export class TrainTimeline {
   get originStation() { return this.route[this.currentStationIndex]; }
   get originName() { return this.originStation.name; }
   get destinationIndex() {
-    if (this.trip?.end === this.currentStationIndex) return null;   // this trip goes no further
+    if (this.over || this.trip?.end === this.currentStationIndex) return null;   // this trip goes no further
     const next = this.currentStationIndex + this.direction;
     return next >= 0 && next < this.route.length ? next : null;
   }
@@ -261,7 +261,7 @@ export class TrainTimeline {
 export class RingTimeline extends TrainTimeline {
   get sp() { return this.route[1].z - this.route[0].z; }
   get ringLength() { return this.sp * this.route.length; }
-  get destinationIndex() { const n = this.route.length; return ((this.currentStationIndex + this.direction) % n + n) % n; }
+  get destinationIndex() { if (this.over) return null; const n = this.route.length; return ((this.currentStationIndex + this.direction) % n + n) % n; }
   /** z van halte `index` in de rijrichting vóór de trein (eventueel een ronde verder). */
   aheadZ(index) {
     const L = this.ringLength; let z = this.route[index].z;

@@ -3,7 +3,7 @@
 // the departure boards and the map. Where a train is follows from the time only, so above and below ground it is the same train.
 //   Service time = seconds since midnight. In the metro and while you ride it is the game clock itself (then the clock runs as fast as the trains need).
 //   In the street a game day takes 24 minutes; there the trains keep running in real seconds from the time at which you came up.
-// Four kinds of day: w Monday to Thursday, f Friday, a Saturday, o Sunday. In the nights without U-Bahn (Sunday to Thursday) the weekend night service runs, so you never stand still.
+// Four kinds of day: w Monday to Thursday, f Friday, a Saturday, o Sunday. In the nights before a working day the U-Bahn and S-Bahn really stop, about one to four o'clock: you can be stranded (RealService.closed).
 import { clock } from './Clock.js';
 
 const base = new URL('/assets/city/', location.href).href, DAY = 86400, WD = ['w', 'w', 'w', 'w', 'f', 'a', 'o'], V = { u: 20, l: 28, t: 14, b: 14 }, DWELL = { u: 24, l: 32, t: 20, b: 14 };
@@ -28,11 +28,11 @@ export const Timetable = {
   run(free) { if (free && !this.free) this.anchor = { s: clock.minute * 60, wd: clock.weekday, at: performance.now() }; this.free = free; },
   again() { if (this.free) { this.free = false; this.run(true); } },
   /** The service days that matter now: [key, shift in seconds]. */
-  days(l) { const S = this.S, wd = this.wd, y = (wd + 6) % 7, prev = WD[y], night = l.k === 'u' || l.k === 'l'; return [[WD[wd], 0], [night && S < 15600 ? (prev === 'a' ? 'a' : 'f') : prev, -DAY], [WD[(wd + 1) % 7], DAY]]; },
+  days() { const wd = this.wd, prev = WD[(wd + 6) % 7]; return [[WD[wd], 0], [prev, -DAY], [WD[(wd + 1) % 7], DAY]]; },
   // ── Where everything is ──
   /** Every trip of a line that is on its way now: fn(id, pattern, seconds since its start). */
   each(l, fn) {
-    const S = this.S; for (const [key, sh] of this.days(l)) { if (sh > 0 && S < DAY - 60) continue; if (sh < 0 && S > 18000) continue; for (const { pi, t } of l.D[key]) { const P = l.P[pi]; let a = 0, b = t.length; const lo = S - sh - P.total, hi = S - sh + DWELL[l.k]; while (a < b) { const m = (a + b) >> 1; if (t[m] <= lo) a = m + 1; else b = m; } for (; a < t.length && t[a] <= hi; a++) if (!(sh === 0 && t[a] >= DAY && 0)) fn(`${l.i}.${key}${sh < 0 ? '-' : sh > 0 ? '+' : ''}.${pi}.${t[a]}`, P, S - sh - t[a]); } }
+    const S = this.S; for (const [key, sh] of this.days()) { if (sh > 0 && S < DAY - 60) continue; if (sh < 0 && S > 18000) continue; for (const { pi, t } of l.D[key]) { const P = l.P[pi]; let a = 0, b = t.length; const lo = S - sh - P.total, hi = S - sh + DWELL[l.k]; while (a < b) { const m = (a + b) >> 1; if (t[m] <= lo) a = m + 1; else b = m; } for (; a < t.length && t[a] <= hi; a++) if (!(sh === 0 && t[a] >= DAY && 0)) fn(`${l.i}.${key}${sh < 0 ? '-' : sh > 0 ? '+' : ''}.${pi}.${t[a]}`, P, S - sh - t[a]); } }
   },
   /** Seconds since the start of a trip with this id, and its pattern. */
   trip(id) { const [li, key, pi, t0] = id.split('.'), l = this.lines[+li], sh = key[1] === '-' ? -DAY : key[1] === '+' ? DAY : 0; return { l, P: l.P[+pi], t0: +t0 + sh, t: this.S - sh - +t0 }; },
@@ -47,7 +47,7 @@ export const Timetable = {
   // ── Stations ──
   /** Next departures at a stop: [{ id, in (seconds), dest, P, j }], soonest first. */
   next(l, stop, n = 4, back = 12) {
-    const S = this.S, out = []; for (const [key, sh] of this.days(l)) { if (sh < 0 && S > 18000 || sh > 0 && S < DAY - 5400) continue; const B = (l.boards[key + stop] ||= (() => { const b = []; for (const { pi, t } of l.D[key]) { const P = l.P[pi], j = P.idx.indexOf(stop); if (j < 0 || j === P.idx.length - 1) continue; for (const v of t) b.push([v + P.A[j], pi, j, v]); } return b.sort((p, q) => p[0] - q[0]); })()); let a = 0, b = B.length; const lo = S - sh - back; while (a < b) { const m = (a + b) >> 1; if (B[m][0] < lo) a = m + 1; else b = m; } for (let k = 0; a < B.length && k < n; a++, k++) { const [arr, pi, j, t0] = B[a], P = l.P[pi]; out.push({ id: `${l.i}.${key}${sh < 0 ? '-' : sh > 0 ? '+' : ''}.${pi}.${t0}`, in: arr + sh - S, dest: this.dest(l, P), P, j }); } } return out.sort((p, q) => p.in - q.in).slice(0, n);
+    const S = this.S, out = []; for (const [key, sh] of this.days()) { if (sh < 0 && S > 18000 || sh > 0 && S < DAY - 5400) continue; const B = (l.boards[key + stop] ||= (() => { const b = []; for (const { pi, t } of l.D[key]) { const P = l.P[pi], j = P.idx.indexOf(stop); if (j < 0 || j === P.idx.length - 1) continue; for (const v of t) b.push([v + P.A[j], pi, j, v]); } return b.sort((p, q) => p[0] - q[0]); })()); let a = 0, b = B.length; const lo = S - sh - back; while (a < b) { const m = (a + b) >> 1; if (B[m][0] < lo) a = m + 1; else b = m; } for (let k = 0; a < B.length && k < n; a++, k++) { const [arr, pi, j, t0] = B[a], P = l.P[pi]; out.push({ id: `${l.i}.${key}${sh < 0 ? '-' : sh > 0 ? '+' : ''}.${pi}.${t0}`, in: arr + sh - S, dest: this.dest(l, P), P, j }); } } return out.sort((p, q) => p.in - q.in).slice(0, n);
   },
   /** Position of a game station: by line and number, else by name. */
   spot(line, i, name) { let b = null; for (const p of this.places || []) for (const l of p.l) if (l[0] === line && l[1] === i) return [l[2], l[3], p]; for (const p of this.places || []) if (p.n === name) b = [p.x, p.z, p]; return b; },

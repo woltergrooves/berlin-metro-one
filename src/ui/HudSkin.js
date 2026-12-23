@@ -65,7 +65,7 @@ Tick.every('hud.skin', 400, () => {
     dfi = document.createElement('div'); dfi.id = 'dfiV1'; document.body.appendChild(dfi);
     hud.querySelector('#hudShellV1>div:nth-child(2)')?.addEventListener('click', () => document.querySelector('#p34-eco,.p34-eco')?.click());   // wallet strip → budget
   }
-  const p = globalThis.__berlinMetroGame?.player, text = (src?.textContent || '').trim();
+  const p = globalThis.__berlinMetroGame?.player, shut = globalThis.BerlinRealService?.closed(), text = shut ? `No more trains tonight · First ${shut.line} ${shut.time} · M trams/buses run all night` : (src?.textContent || '').trim();
   if (text !== last) {
     last = text; dfi.textContent = '';
     for (const part of text.split(' · ').filter(Boolean).slice(0, 4)) { const m = part.match(/^(.*?)\s+(now|—|\d+:\d\d)$/), row = document.createElement('div'), a = document.createElement('span'); a.textContent = m ? m[1] : part; row.appendChild(a); if (m) { const b = document.createElement('span'); b.textContent = m[2] === 'now' ? 'sofort' : m[2]; row.appendChild(b); } dfi.appendChild(row); }
