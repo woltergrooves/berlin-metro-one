@@ -7,7 +7,7 @@ import { M, sign, put, THREE } from '../kit.js';
 const RED = '#7c4a3d', RED2 = '#6d4136', SAND = '#cdbf9f', SAND2 = '#b5a688', TILE = '#7f4334', COP = '#6f9a86', DARK = '#23282b', SLATE = '#4b5157';
 
 // ── Rathaus: u from the tower to the west along the Breite Straße, v into the house ──
-const RF = frame([-253.8, -5540.6], [-290.5, -5532.4]); export const RSTEPS = RF.to(21, -8.5);
+const RF = frame([-253.8, -5540.6], [-290.5, -5532.4]); export const RSTEPS = RF.to(21, -8.5), RYAW = RF.yaw;
 export const RATHAUS = { n: 'Rathaus Pankow', x: -281, z: -5525, far: 2400, near: 40, make(g) {
   const o = [-281, -5525], k = new Skin(...o), s = new Skin(...o), gl = new Skin(...o), c = new Skin(...o), E = 17.4, T = (u, v) => RF.to(u, v);
   const win = { bay: 3.1, ww: 1.45, wh: 2.35, sill: 1.7, sh: 4.2, rows: 4, col: RED, trim: SAND, deep: 0.3, bars: [1, 1] }, box = (q, col, w, h, d, u, y, v) => { const p = q.l(...T(u, v)); q.box(col, w, h, d, p[0], y, p[1], RF.yaw); };
