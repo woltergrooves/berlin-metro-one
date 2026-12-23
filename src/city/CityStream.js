@@ -60,7 +60,7 @@ export class CityStream {
   }
   addTile(t, r) {
     const k = key(t.i, t.j); if (this.tiles.get(k) !== t) return; if (!r) { this.tiles.delete(k); this.missing.add(k); return; }
-    this.stats.loads++; this.stats.ms = r.ms?.[1]; Object.assign(t, { nav: r.nav, meta: r.meta, objects: r.objects, trees: r.trees, cars: r.cars, graph: r.graph, doors: r.doors, rails: r.rails, places: r.places, segs: r.segs }); t.chunks = []; this.queue.push([t, r, 0]);
+    this.stats.loads++; this.stats.ms = r.ms?.[1]; Object.assign(t, { nav: r.nav, meta: r.meta, objects: r.objects, trees: r.trees, cars: r.cars, graph: r.graph, doors: r.doors, rails: r.rails, places: r.places, segs: r.segs, hop: r.hop }); t.chunks = []; this.queue.push([t, r, 0]);
   }
   /** One piece per frame goes to the graphics card. */
   finish(max = 1) {
@@ -97,7 +97,7 @@ export class CityStream {
   tileAt(x, z) { return this.tiles.get(key(Math.floor(x / T), Math.floor(z / T))); }
   nav(x, z) { const t = this.tileAt(x, z); if (!t?.nav) return -1; return t.nav[Math.min(499, Math.floor(z - t.cz + 250)) * 500 + Math.min(499, Math.floor(x - t.cx + 250))]; }
   gridOf(t) {
-    if (t.grid || !t.segs) return t.grid; const G = t.grid = new Map(), S = t.segs; for (let i = 0; i < S.length; i += 4) this.seg(G, [S[i] + t.cx, S[i + 1] + t.cz, S[i + 2] + t.cx, S[i + 3] + t.cz]); return G;
+    if (t.grid || !t.segs) return t.grid; const G = t.grid = new Map(), S = t.segs, low = new Map(); for (let i = 0; i < (t.hop?.length || 0); i += 2) low.set(t.hop[i] * 4, t.hop[i + 1]); for (let i = 0; i < S.length; i += 4) this.seg(G, [S[i] + t.cx, S[i + 1] + t.cz, S[i + 2] + t.cx, S[i + 3] + t.cz, low.get(i)]); return G;
   }
   seg(G, s) { const x0 = Math.floor(Math.min(s[0], s[2]) / CELL), x1 = Math.floor(Math.max(s[0], s[2]) / CELL), z0 = Math.floor(Math.min(s[1], s[3]) / CELL), z1 = Math.floor(Math.max(s[1], s[3]) / CELL); for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const k = (x + 8192) * 16384 + z + 8192; let l = G.get(k); if (!l) G.set(k, l = []); l.push(s); } }
   /** What kind of block this is, one letter (tools/city/build_places.py, BLOCK), '-' = nobody knows. */
@@ -105,12 +105,13 @@ export class CityStream {
   /** Extra obstacles (stairs, parked cars …) belong to the tile they stand in. */
   block(x0, z0, x1, z1) { const t = this.tileAt(x0, z0), q = [x0, z0, x1, z1]; if (t && this.gridOf(t)) { this.seg(t.grid, q); return q; } return null; }
   cells(x, z) { const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), out = []; for (const [, t] of this.tiles) { if (!t.segs || this.dist(t.i, t.j, x, z) > 60) continue; const G = this.gridOf(t); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = G.get((cx + i + 8192) * 16384 + cz + j + 8192); if (l) out.push(l); } } return out; }
-  crosses(ax, az, bx, bz, list = this.cells(ax, az)) {
-    const d = (px, pz, qx, qz, rx, rz) => (qx - px) * (rz - pz) - (qz - pz) * (rx - px); for (const l of list) for (const s of l) if (d(s[0], s[1], s[2], s[3], ax, az) * d(s[0], s[1], s[2], s[3], bx, bz) < 0 && d(ax, az, bx, bz, s[0], s[1]) * d(ax, az, bx, bz, s[2], s[3]) < 0) return true; return false;
+  /** over: height you clear (Jump.js). s[4] = height of a low fence; without it nobody gets over. */
+  crosses(ax, az, bx, bz, list = this.cells(ax, az), over = 0) {
+    const d = (px, pz, qx, qz, rx, rz) => (qx - px) * (rz - pz) - (qz - pz) * (rx - px); for (const l of list) for (const s of l) if (!(s[4] <= over) && d(s[0], s[1], s[2], s[3], ax, az) * d(s[0], s[1], s[2], s[3], bx, bz) < 0 && d(ax, az, bx, bz, s[0], s[1]) * d(ax, az, bx, bz, s[2], s[3]) < 0) return true; return false;
   }
-  resolve(x0, z0, x, z, R = 0.34) {
-    const L = this.cells(x, z); if (this.crosses(x0, z0, x, z, L)) return [x0, z0, true]; let hit = false;
-    for (let it = 0; it < 3; it++) { let moved = false; for (const l of L) for (const s of l) { const dx = s[2] - s[0], dz = s[3] - s[1], q = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9))), ex = x - s[0] - dx * q, ez = z - s[1] - dz * q, d = Math.hypot(ex, ez); if (d < R) { const k = (R - d + 1e-4) / (d || 1e-6); x += (d ? ex : -dz) * k; z += (d ? ez : dx) * k; moved = hit = true; } } if (!moved) break; }
+  resolve(x0, z0, x, z, R = 0.34, over = 0) {
+    const L = this.cells(x, z); if (this.crosses(x0, z0, x, z, L, over)) return [x0, z0, true]; let hit = false;
+    for (let it = 0; it < 3; it++) { let moved = false; for (const l of L) for (const s of l) { if (s[4] <= over) continue; const dx = s[2] - s[0], dz = s[3] - s[1], q = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9))), ex = x - s[0] - dx * q, ez = z - s[1] - dz * q, d = Math.hypot(ex, ez); if (d < R) { const k = (R - d + 1e-4) / (d || 1e-6); x += (d ? ex : -dz) * k; z += (d ? ez : dx) * k; moved = hit = true; } } if (!moved) break; }
     const n = this.nav(x, z); if (n === NAV.house && this.nav(x0, z0) !== NAV.house || n === NAV.water && this.nav(x0, z0) !== NAV.water) { if (this.inHouse(x, z) || n === NAV.water) return [x0, z0, true]; } return [x, z, hit];
   }
   inHouse(x, z) { return this.nav(x, z) === NAV.house && this.nav(x + 1, z) === NAV.house && this.nav(x - 1, z) === NAV.house && this.nav(x, z + 1) === NAV.house && this.nav(x, z - 1) === NAV.house; }

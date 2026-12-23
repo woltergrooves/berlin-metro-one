@@ -13,7 +13,7 @@ export function moveU8Player(player,delta,trains,{config,z0,stopX,alexIndex=14,m
     if(!train)return false;
     const d=train.userData.u8,side=d.platformSide;
     const lx=clamp((player.__u8LocalX??player.position.x-train.position.x)+m.x,-10.7,10.7);
-    const gate=d.service.canUseDoors && nearDoor(train,train.position.x+lx);
+    const gate=!player.air && d.service.canUseDoors && nearDoor(train,train.position.x+lx);
     const lz=clamp((player.__u8LocalZ??player.position.z-train.position.z)+m.z,gate&&side<0?-3.3:-1.28,gate&&side>0?3.3:1.28);
     player.position.x=train.position.x+lx;player.position.z=train.position.z+lz;player.position.y=eye;
     if(gate && lz*side>2.6){
@@ -30,7 +30,7 @@ export function moveU8Player(player,delta,trains,{config,z0,stopX,alexIndex=14,m
   if(index===alexIndex && player.position.x<=43 && player.position.x+m.x<=43 && rz>=44.3 && rz<=53.7){player.__u8FullStation=null;return false;}
   const center=stopX(index),nx=clamp(player.position.x+m.x,center-24,center+24);
   let lower=minZ,upper=maxZ;
-  const gates=trains.filter(t=>t.userData.u8.currentIndex===index && t.userData.u8.service.canUseDoors && nearDoor(t,nx));
+  const gates=trains.filter(t=>!player.air && t.userData.u8.currentIndex===index && t.userData.u8.service.canUseDoors && nearDoor(t,nx));
   for(const train of gates){const d=train.userData.u8;if(d.platformSide>0)lower=train.position.z-z0-1.28;else upper=train.position.z-z0+1.28;}
   player.position.x=nx;player.position.z=z0+clamp(rz+m.z,lower,upper);player.position.y=eye;
   player.__u8FullStation=index;player.__u8Area=true;

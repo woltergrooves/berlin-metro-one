@@ -110,6 +110,7 @@ const nearDoor = (ox, w = 0.75) => DOOR_OFFSETS.some(d => Math.abs(ox - d) < w);
 
 // Instappen: vanaf de perronrand richting spoor lopen, terwijl daar een trein met open deuren staat.
 function tryBoard(p, st, lz, nz) {
+  if (p.air) return false;   // not with a jump (Jump.js)
   const cs = crossSection(st.layout);
   for (const t of relevant()) {
     if (!t.boardableAtStation(st)) continue;
@@ -166,7 +167,7 @@ function ride(p, delta) {
   if (mv) {
     const nz = r.oz + mv[1];
     const st = localStation(t);
-    if (st && Math.abs(nz) > INSIDE_W && t.boardableAtStation(st) && Math.sign(nz) === platformSide(st, t.direction) && nearDoor(r.ox, 0.8)) {
+    if (st && !p.air && Math.abs(nz) > INSIDE_W && t.boardableAtStation(st) && Math.sign(nz) === platformSide(st, t.direction) && nearDoor(r.ox, 0.8)) {
       // Uitstappen: op de perronrand naast deze deur.
       const cs = crossSection(st.layout), tz = cs.tracks[t.direction > 0 ? 1 : 0], side = Math.sign(nz);
       const band = cs.walk.reduce((b, w) => (Math.abs(tz - (side > 0 ? w[0] : w[1])) < Math.abs(tz - (side > 0 ? b[0] : b[1])) ? w : b));

@@ -20,7 +20,7 @@ function start() {
   status.on = true; loadSteps();
 }
 // Ten recorded steps of 0.5 s each in one file: 0-5 stone (left, right, …), 6-9 softer for outside.
-let steps = null, room = null, foot = 0, since = 9;
+let steps = null, room = null, foot = 0, since = 9, up = false;
 async function loadSteps() {
   if (off('berlin-steps')) return;
   try { const r = await fetch(new URL('/assets/sound/steps.mp3', location.href)); if (!r.ok) return; const raw = await r.arrayBuffer(); steps = await new Promise((ok, no) => { const q = ctx.decodeAudioData(raw, ok, no); q?.catch?.(no); }); } catch { steps = null; }   // no recording: silence, never a fake
@@ -48,6 +48,7 @@ const set = (l, v, k = 0.4) => l.g.setTargetAtTime(v, ctx.currentTime, k);
 function frame() {
   game ||= globalThis.__berlinMetroGame; const p = game?.player; if (!ctx || !p) return; if (ctx.state === 'suspended') { ctx.resume?.(); return; }
   const riding = p.__lineTrain || p.activeTrain || p.__u8Active, x = p.position.x, z = p.position.z, d = lx === null ? 0 : Math.hypot(x - lx, z - lz); lx = x; lz = z;
+  if (p.air) { up = true; walked = 0; return; } if (up) { up = false; const under = !p.__walk3d || !!p.__walkInside; step(under, 9); step(under, 7); }   // landing: both feet
   // A step for every stretch walked, but never faster than legs can go (the game walks quicker than you would).
   const now = performance.now(), dt = Math.min(0.1, (now - (frame.t || now)) / 1000); frame.t = now; since += dt; if (riding || d > 1.2) { walked = 0; return; }
   if (d < 0.002) { still += dt; if (still > 0.25) walked = 0.55; return; } still = 0; walked += d; speed += ((dt ? d / dt : 0) - speed) * 0.12;

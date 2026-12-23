@@ -192,3 +192,11 @@ Ideas only: no code, text, voice or model was taken over. Also read: `mrdoob/slo
 
 ## Pictures of places (23 Dec 2026)
 - `src/street/PlaceTitle.js` shows name, line and picture at the top in the middle. `public/assets/places/view/<slug>.webp`, taken in our own city: `tools/city/place_pictures.mjs`, then `place_pictures.py`. A new place without a picture shows only the words.
+
+## Jumping and the item wheel (roadmap 8b, 23 Dec 2026)
+- `src/core/Jump.js` (`player.jump`, `player.air`): a jump is only a height on top of walking. Platforms and trains keep moving you on the flat floor, so the edge of a platform stays the edge; every place where you board or get off tests `!player.air`. A new way to board has to test it too. Button on the screen, space on a Mac (action = E or Enter, also for the yellow button outside).
+- Outside: `Walk3D.hop()` says how high (0 = not now), `support(y)` what you can stand on (benches `bench_city`). `CityStream.resolve(…, R, over)` lets you pass walls with a height `s[4] <= over`. Only fences know their height: `hop` in the answer of `CityWorker` = [number of the wall, height], for fences up to 1.3 m that are more than 9 m from a railway. Everything else (houses, garden walls, cuttings, `stream.block`) has none and always stops you.
+- `src/systems/ItemWheel.js`: both round buttons and the wheel (hold and push, tap, Q + mouse, Q + 1–8). Saves only the ids of eight places (section `wheel`); the bag in `Places.js` stays the full list and has a switch behind everything that can be used.
+- `src/street/HandHeld.js`: what a thing does (`USE`: id → eat, drink, umbrella, torch, ticket, camera, spray). New food = one id in `USE`; new thing for your hand = a model in `GOODS` (`RoomKit.js`) and a branch in `view()`. Own tags: `tag0`–`tag4` in `GraffitiArt.js`, places in save section `sprays` (at most 60).
+- `src/state/Torch.js`: the beam lives in three.js' `lights_fragment_end` chunk, no extra lamp. `src/state/Held.js`: what others need to know (umbrella for the rain, a quicker step for walking).
+- Time does not slow down while the wheel is open, on purpose: that would not work with friends (step 14).
