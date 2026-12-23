@@ -10,10 +10,10 @@ import { PHIL, KMS, STABI, MODERN } from './data.js';
 export const show = (g, S) => { for (const [n, s] of S) g.add(s.mesh(n === 'plain' ? M.stone() : skin(n), n !== 'pane')); return g; };
 const SERIF = '600 {s}px Georgia, "Times New Roman", serif', SANS = '700 {s}px "Helvetica Neue", Arial, sans-serif';
 // colours and roofs of 2025 as the official oblique aerial view shows them (only looked at, nothing copied)
-const GOLD = { g: { skin: 'gold', col: '#cfa052', roof: '#d2d6d6', under: '#d8d5cb' }, w: { skin: 'white', col: '#e6e3da', roof: '#b9b8b2', under: '#e2dfd6' }, p: { skin: 'pane', col: '#c3c8c4', roof: '#9fb0b4' }, s: { skin: 'plain', col: '#c4c7c6', roof: '#a2a49f' }, d: { skin: 'plain', col: '#77797a', roof: '#77797a' }, b: { skin: 'plain', col: '#2b2d2f', roof: '#55585a' } };
+const GOLD = { g: { skin: 'gold', col: '#cfa052', roof: '#d2d6d6', under: '#d8d5cb' }, w: { skin: 'white', col: '#e6e3da', roof: '#b9b8b2', under: '#e2dfd6' }, p: { skin: 'pane', col: '#c3c8c4', roof: '#9fb0b4' }, s: { skin: 'plain', col: '#c4c7c6', roof: '#a2a49f' }, d: { skin: 'plain', col: '#77797a', roof: '#77797a' }, b: { skin: 'plain', col: '#aeb2b1', roof: '#cdd1d1' } };
 
 /** The chamber hall is more copper than gold, its tent is white, the flat roofs round it lie under brown gravel. */
-const COPPER = { ...GOLD, g: { ...GOLD.g, col: '#c5803f', roof: '#dfddd5' }, f: { ...GOLD.g, col: '#c5803f', roof: '#a58c7b' }, w: { ...GOLD.w, roof: '#a8917f' } };
+const COPPER = { ...GOLD, g: { ...GOLD.g, col: '#bb7f4c', roof: '#dfddd5' }, f: { ...GOLD.g, col: '#bb7f4c', roof: '#a58c7b' }, w: { ...GOLD.w, roof: '#a8917f' }, t: { skin: 'plain', col: '#d9d6cd', roof: '#dfddd5' } };
 const phil = { n: 'Philharmonie', x: -2647, z: 985, yaw: 0, far: 1500, near: 66, make(g) {
   const S = parts(PHIL.filter(q => !(q[0] === 'w' && q[1] === 2.7 && q[5] === -501)), GOLD, { sag: 0.055, rim: '#e9e6dc' }), k = new Build(), c = new Shell(); show(g, S);
   // the peak in the middle of the tent, and the folded roof of glass over the entrance
@@ -22,7 +22,7 @@ const phil = { n: 'Philharmonie', x: -2647, z: 985, yaw: 0, far: 1500, near: 66,
   for (const [x, z] of [[-53.1, -8.7], [-47.3, -14.6], [-54, -6.2], [-44.2, -15.6]]) k.cyl('#e4e1d8', 0.34, 0.34, 2.75, x, 0, z, 12); g.add(k.mesh(M.stone()));
   const gl = new Build(); for (let i = 0; i < 9; i++) gl.box('#ffe9bd', 0.34, 0.05, 0.34, -55 + i * 1.35 + (i % 2) * 1.2, 2.64, -3.6 - i * 1.55 - (i % 2) * 0.6); g.add(gl.mesh(M.glow(), false)); g.add(put(sign('PHILHARMONIE', 9.5, 0.95, { color: '#2a2a28', font: SANS, day: 0, night: 0.55 }), -52.6, 3.75, -11.9, -PI / 2 - 0.72));
 } };
-const kms = { n: 'Kammermusiksaal', x: -2692, z: 1055, yaw: 0, far: 1000, near: 40, make(g) { show(g, parts(KMS.map(q => (q[0] === 'g' && q[3] < 0 ? ['f', ...q.slice(1)] : q)), COPPER, { rim: '#e9e6dc' })); const k = new Build(); k.spire('#dfddd5', 1.9, 2.6, 3.6, 21.5, -3.9, 4); g.add(k.mesh(M.stone())); g.add(put(sign('KAMMERMUSIKSAAL', 8, 0.7, { color: '#2a2a28', font: SANS, day: 0, night: 0.5 }), -36.6, 3.6, 1, -PI / 2 - 0.24)); } };
+const kms = { n: 'Kammermusiksaal', x: -2692, z: 1055, yaw: 0, far: 1000, near: 40, make(g) { show(g, parts(KMS.map(q => (q[0] !== 'g' ? q : [q[3] < 0 ? 'f' : 't', ...q.slice(1)])), COPPER, { rim: '#e9e6dc' })); const k = new Build(); k.spire('#dfddd5', 1.9, 2.6, 3.6, 21.5, -3.9, 4); g.add(k.mesh(M.stone())); g.add(put(sign('KAMMERMUSIKSAAL', 5.6, 0.5, { color: '#2a2a28', font: SANS, day: 0, night: 0.5 }), -36.6, 3.3, 1, -PI / 2 - 0.24)); } };
 
 // ── St. Matthäus: three naves side by side, each with its own saddle roof, brick in stripes; the slim tower stands in front of the middle one ──
 export const CHURCH = { x: -2798.1, z: 1212.2, yaw: -20 * PI / 180, W: 21.1, D: 32.3, deck: 29.6, tz: -13.25 };

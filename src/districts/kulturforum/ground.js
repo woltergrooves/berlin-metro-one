@@ -30,7 +30,7 @@ export const T4_TEXT = [[-9, 'Tiergartenstraße 4', 'A villa stood here. From Ap
 const PIAZZA = [[-2866, 1063], [-2844, 1034], [-2824, 1041], [-2806, 1048], [-2789, 1062], [-2787, 1082], [-2788, 1106], [-2798, 1118], [-2806, 1132], [-2826, 1132], [-2870, 1118], [-2884, 1121], [-2876, 1100], [-2872, 1083]];
 function square() {
   const s = new Shell(), a = 0.37, c = Math.cos(a), n = Math.sin(a), at = (u, v) => [-2833 + u * c - v * n, 1084 + u * n + v * c], ok = p => inside(PIAZZA, ...p) && !(Math.abs((p[0] + 2805) * c + (p[1] - 1087) * n) < 5 && Math.abs(p[1] - 1087) < 12); let row = 0;
-  for (let u = -46; u <= 46; u += 3.1, row++) for (let i = -12; i < 12; i++) { const e = [0, 1].map(d => at(u + ((i + d) % 2 ? 3.2 : 0), (i + d) * 4)), f = [0, 1].map(d => at(u + 1.25 + ((i + d) % 2 ? 3.2 : 0), (i + d) * 4)); if (![...e, ...f].every(ok)) continue; const k = rnd(row, i) * 0.1 + 0.95, col = '#' + new THREE.Color(row % 4 === 1 ? '#b98f84' : row % 2 ? '#8c8e90' : '#d8d5cd').multiplyScalar(k).getHexString(), P = p => [p[0], 0.112, p[1]]; s.quad(P(e[1]), P(f[1]), P(f[0]), P(e[0]), col); }
+  for (let u = -46; u <= 46; u += 3.1, row++) for (let i = -12; i < 12; i++) { const e = [0, 1].map(d => at(u + ((i + d) % 2 ? 3.2 : 0), (i + d) * 4)), f = [0, 1].map(d => at(u + 1.25 + ((i + d) % 2 ? 3.2 : 0), (i + d) * 4)); if (![...e, ...f].every(ok)) continue; const k = rnd(row, i) * 0.1 + 0.95, col = '#' + new THREE.Color(row % 4 === 1 ? '#ac958d' : row % 2 ? '#929392' : '#c4c1b9').multiplyScalar(k).getHexString(), P = p => [p[0], 0.112, p[1]]; s.quad(P(e[1]), P(f[1]), P(f[0]), P(e[0]), col); }
   for (let i = 0; i < 7; i++) s.box(i % 2 ? '#bdb9b0' : '#a5a29a', 0.42, 0.035, 26, -2787.6 + i * 0.85, 0.1, 1093, 0.02); return s;
 }
 
