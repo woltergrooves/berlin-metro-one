@@ -10,7 +10,7 @@ import { held } from '../state/Held.js';
 import { HandHeld, USE } from '../street/HandHeld.js';
 
 const N = 8, OWN = { phone: ['Phone', '📱'], camera: ['Camera', '📷'], ticket: ['Ticket', '🎫'] }, ICON = { umbrella: '☂️', torch: '🔦', camera: '📷', ticket: '🎫', spray: '🎨' }, HOLD = 170, REACH = 24;
-let game = null, hand = null, jump = null, btn = null, wheel = null, svg = null, state = null, open = false, sticky = false, hot = -1, drag = null, was = '';
+let game = null, hand = null, jump = null, btn = null, wheel = null, svg = null, state = null, open = false, sticky = false, hot = -1, drag = null, was = null;
 const S = () => globalThis.BerlinStreet, can = id => !!(OWN[id] || USE[id]), count = id => (OWN[id] ? 1 : S()?.has(id) || 0), nameOf = id => OWN[id] || S()?.nameOf(id) || [id, '📦'], save = () => writeSection('wheel', state);
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
@@ -49,7 +49,7 @@ function done() { const i = hot; show(false); if (i >= 0) use(i); }
 function tap() { if (!hand.act()) show(true, true); face(); }
 
 const ready = () => !!game && !document.querySelector('#boot:not(.hidden)') && getComputedStyle(document.querySelector('#phoneModalV2') || document.head).display === 'none';
-function face() { if (!btn) return; const k = held.id || ''; if (k === was) return; was = k; btn.innerHTML = k ? ICON[k] : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M9 6V4a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 4v2M5 13h14M10 13v2h4v-2"/></svg>'; btn.classList.toggle('full', !!k); btn.setAttribute('aria-label', k ? `Use the ${k}; hold for your things` : 'Your things: hold and choose'); }
+function face() { if (!btn) return; const k = held.id || ''; if (k === was) return; was = k; btn.innerHTML = k ? ICON[k] : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v6.1M12 15.4v6.1M2.5 12h6.1M15.4 12h6.1"/></svg>'; btn.classList.toggle('full', !!k); btn.setAttribute('aria-label', k ? `Use the ${k}; hold for your things` : 'Your things: hold and choose'); }
 function build() {
   const st = document.createElement('style'); st.textContent = CSS; document.head.append(st); const mk = (id, label) => { const b = document.createElement('button'); b.id = id; b.className = 'blRound'; b.type = 'button'; b.setAttribute('aria-label', label); return b; };
   jump = mk('blJump', 'Jump'); jump.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="j" d="M12 15V4M7 9l5-5 5 5M5 20h14"/><path class="h" d="M12 18.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13M5 5.2a9.8 9.8 0 0 0 0 13.6M19 5.2a9.8 9.8 0 0 1 0 13.6M12 8.6v4M12 15.4v.1"/></svg>'; btn = mk('blWheelBtn', 'Your things'); wheel = document.createElement('div'); wheel.id = 'blWheel'; wheel.innerHTML = '<svg viewBox="-200 -200 400 400" role="listbox" aria-label="Your things"></svg>'; svg = wheel.firstChild;

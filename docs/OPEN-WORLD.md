@@ -191,7 +191,7 @@ Ideas only: no code, text, voice or model was taken over. Also read: `mrdoob/slo
 - Bike, scooter and car are as fast on grass or pavement as on asphalt (wish of the player).
 
 ## Pictures of places (23 Dec 2026)
-- `src/street/PlaceTitle.js` shows only the name, small, next to the little map; a Kiez every time you cross into it (wish of the player, 23 Dec 2026: no aerial picture, no funny line). The pictures in `public/assets/places/view/` are no longer used: do not make new ones.
+- `src/street/PlaceTitle.js` shows the logo of the neighbourhood next to the little map, every time you cross into it (player, 23 Dec 2026: own drawings and letters as in GTA VI, in the colours of the game; no aerial picture, no funny line). `public/assets/places/logo/<slug>.webp` come from `tools/city/logos/build.mjs`: `motifs.mjs` = 103 drawings, `spec.mjs` = one line per place (drawing, colours, letters). **New neighbourhood: add a line to `spec.mjs` and run `build.mjs`** (makes only what is missing; without a line it guesses). No file = the name in letters.
 
 ## False towers (23 Dec 2026)
 The official survey (LoD2) gave thousands of sheds, summer houses and house corners the height of the tree above them: they stood in the villa streets as towers of 12 to 27 m. `tools/city/build_low.mjs` lists slim, tall blocks, `build_low.py` compares them with OpenStreetMap (towers, churches, chimneys, flats and offices stay) and writes key `l` = [block, height in dm, …] into `public/assets/city/p/<tile>.json`. `CityWorker.build` scales walls and roof. 20,706 blocks, among them pairs and groups of huts that "proved" each other right; groups with one part over 90 m² are left alone, since those are real villas with turrets. **Run both again after `build_places.py`.**
@@ -220,3 +220,7 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 - `src/systems/SpawnPoint.js` is the only owner of where you start. New save = at your front door, Rosa-Luxemburg-Platz. Continue = where this save stopped (section `location`: street or platform). Nothing else may place the player at the start.
 - `src/ui/LoadingScreen.js`: the game starts behind the card and the Start button works only when people, trains and your surroundings are there. `clock.hold` keeps time still until then.
 - `Store.js` and `Clock.js` are read by some modules before the save is chosen, so `SaveSlotBootV1` calls `reloadStore()` and `clock.reload()` after the choice. Without that the game played last is written into the chosen save. A module that keeps something from the store must read it after the choice.
+
+## The screen (23 Dec 2026)
+- Top left `CleanHudV1.js`: a sign (street sign outside, line badge + station below ground) and one thin dark strip: day, time, money, and ticket / empty bottles only when you have them, bag. A job is a yellow strip under it. Top right the little map with the logo beside it, below ground the departure board above it.
+- One look, in `HudSkin.js`: cream signs with ink letters, dark strips `#14171b`, BVG yellow only for what you can do or earn. Corners 5 px, no blur, no pills. New elements follow this.

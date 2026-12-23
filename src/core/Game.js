@@ -31,7 +31,7 @@ export class Game {
     this.renderer.debug.checkShaderErrors = (() => { try { return localStorage.getItem('berlin-shader-log') === '1'; } catch { return false; } })();
     this.drawDirect = this.renderer.render.bind(this.renderer);   // without the station and train layers that wrap render() later on
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? CONFIG.render.mobilePixelRatio : CONFIG.render.desktopPixelRatio));
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.setSize(window.innerWidth, window.innerHeight, false);   // the size on the screen is CSS (100 %), so that it follows when you turn the device
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.root.appendChild(this.renderer.domElement);
 
