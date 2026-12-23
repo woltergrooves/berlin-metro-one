@@ -39,5 +39,9 @@ export const META = [
   {"id":"westend","name":"Westend and Charlottenburg-Nord","x":-9300,"z":-600,"r":2300,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
   {"id":"bohnsdorf","name":"Altglienicke and Bohnsdorf","x":9600,"z":12800,"r":2800,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
   {"id":"gesundbrunnen","name":"Gesundbrunnen and Schönholz","x":-1700,"z":-4900,"r":1900,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
-  {"id":"blankenfelde","name":"Blankenfelde and Französisch Buchholz","x":-200,"z":-10600,"r":2600,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]}
+  {"id":"blankenfelde","name":"Blankenfelde and Französisch Buchholz","x":-200,"z":-10600,"r":2600,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"friedenau","name":"Friedenau and the Insulaner","x":-4300,"z":6300,"r":2000,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"falkenhagen","name":"Falkenhagener Feld and Spektefeld","x":-16400,"z":-4200,"r":2400,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"scheunenviertel","name":"Hackescher Markt and Scheunenviertel","x":-350,"z":-850,"r":750,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"nikolaiviertel","name":"Nikolaiviertel and Fischerinsel","x":150,"z":450,"r":750,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]}
 ];
