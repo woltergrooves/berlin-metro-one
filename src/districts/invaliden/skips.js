@@ -1,0 +1,2 @@
+// Berlin Life — invaliden/skips: survey blocks that the two museums replace, small circles on their own walls. [x, z, radius]
+export const NAT_SKIP = [[-1968.9, -1282.8, 0.5], [-1909.3, -1347.6, 2.6], [-2026.5, -1296.3, 1.0], [-2031.4, -1280.9, 7.7]], HAM_SKIP = [[-2425.2, -1079.5, 24.5], [-2474.2, -1099.5, 0.5], [-2390.5, -1046.1, 9.4], [-2452.4, -1010.5, 9.4], [-2481.3, -1122.6, 10.8], [-2452.6, -1060.9, 17.9]];
