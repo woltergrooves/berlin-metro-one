@@ -151,6 +151,16 @@ Ideas only: no code, text, voice or model was taken over. Also read: `mrdoob/slo
 - **Place names** — `PlaceTitle.js`, lines in `data/placeLines.js`. **Voices** — `Passing.js`, lines in `data/passing.js`.
 - **Check before every push**: `npx eslint` with only `no-undef` and friends. On 22 Dec a comment in the middle of a line switched off the rest of it and the outdoors stood still for an hour and a half. Never put a comment before code on the same line.
 
+- **Arms and hands** — `src/city/DriverArms.js`. Shoulder, elbow and wrist are joints with real lengths (two bones, elbow down and out). The hand turns round the rim until the wrist points at the elbow, so the wrist never bends more than about 35°. Skin and sleeve are two closed surfaces that are laid along the arm every frame; opening the hand and bending the thumb are morph targets.
+
+## Open-air stations in the city itself (23 Dec 2026, round 1: U1 and U2 on the viaduct)
+Design: `docs/superpowers/specs/2026-12-23-open-air-stations-design.md`. Round 2 = Stadtbahn, 3 = Ring, 4 = U3, U5 and the rest; stations that are not done yet keep the old separate world.
+- `tools/city/build_platforms.mjs` makes `public/assets/city/platforms.json` from tracks, stops and streets (add a station to its list, run with `--report`, 0 faults).
+- `src/city/OpenStations.js` which stations are open-air, and the space they need (`halls`) for `CityWorker.js`: walls of the survey get an opening there, halls of the survey go, trees go and crowns are cut back.
+- `src/city/CityPlatforms.js` draws a platform (look per station in `LOOK`), its signs, board, furniture and people, and is what you stand on. `src/city/CityTrains.js` the trains near you; `CityRail.js` runs them on the timetable and lets you ride.
+- `src/city/CityLift.js` lines that cross at the same height in the data although one runs above the other (Gleisdreieck: U1 and U3 over the U2).
+- In `Walk3D.js` a platform is a perch like a roof (`onto`, `getOn`, `getOff`, `goDown`); `BerlinWalk3D.platform(line, i, name)` puts you on one, `.open(line, i)` is the way in from the metro, `.standing()` says where you are.
+
 ## What stands on the ground (23 Dec 2026, roadmap 10 and 11)
 
 - **Data** `tools/city/build_places.py` → `public/assets/city/p/<i>_<j>.json`, one per tile: kind of block per 50 m (Berlin's official map of building structure, letters see `BLOCK`), real façade colours of 19,000 houses, pitches with sport and surface, playgrounds and equipment, garden houses, pools, piers, building sites, markets with their hours, works of art, memorials, Stolpersteine. Needs the OSM extract and the WFS layers in one folder (names at the top of the script).

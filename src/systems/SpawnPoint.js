@@ -17,6 +17,7 @@ async function until(fn, ms, what) { const t = performance.now(); for (;;) { con
 /** Where you are now, in the words of the save. null = nowhere that counts (flying). */
 export function here() {
   const p = game?.player, w = W(); if (!p) return null;
+  const up = p.__walk3d && w?.standing?.(); if (up) { const s = up.line === 'U2' ? game.stations[up.i] : L(up.line)?.stations[up.i]; if (s) return { place: 'platform', line: up.line, id: s.id, name: up.n }; }
   if (p.__walk3d) { const at = w?.at(); if (!at || w.flying()) return null; return { place: 'street', x: Math.round(at[0] * 10) / 10, z: Math.round(at[1] * 10) / 10, yaw: Math.round(p.yaw * 100) / 100, name: w.status().name }; }
   const on = (line, s) => (s ? { place: 'platform', line, id: s.id, name: s.name } : null);
   if (p.__line) return on(p.__line, L(p.__line)?.stations[p.__lineStation]);
@@ -27,7 +28,7 @@ function keep() { if (!status.started) return; const at = here(); if (!at) retur
 
 async function platform(line, id) {
   const list = line === 'U2' ? game.stations : line === 'U8' ? U8_STOPS : (await until(() => L(line)?.enter && L(line), 40000, line)).stations, i = list.findIndex(s => s.id === id && !s.shared); if (i < 0) throw new Error(`no station ${line} ${id}`);
-  if (line === 'U8') await until(() => game.scene.getObjectByName(`U8:${list[i].name}`) || i === U8_ALEX_INDEX, 20000, 'U8').catch(() => {}); W().platform(line, line === 'U8' ? list[i].id : i, list[i].name); if (line === 'U8' && i !== U8_ALEX_INDEX) game.player.position.x = stopX(i) + 8;   // not with your nose against the ticket machine
+  if (line === 'U8') await until(() => game.scene.getObjectByName(`U8:${list[i].name}`) || i === U8_ALEX_INDEX, 20000, 'U8').catch(() => {}); await W().platform(line, line === 'U8' ? list[i].id : i, list[i].name); if (line === 'U8' && i !== U8_ALEX_INDEX) game.player.position.x = stopX(i) + 8;   // not with your nose against the ticket machine
   return { text: `${list[i].name} · ${line}` };
 }
 async function put(loc) {

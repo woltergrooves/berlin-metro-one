@@ -1,5 +1,6 @@
 // Berlin Life — CarCabin (23 Dec 2026): what you see from the driver's seat. The car models have no inside, so this is our own: bonnet in the colour of the
 // car, windscreen frame, dashboard, dials that run along, a steering wheel that turns with the front wheels and two hands that really work it:
+//   arms       DriverArms.js: real joints, so elbow, wrist and hand follow the wheel
 //   steering   each hand holds the rim at one spot and goes round with it; when it gets too far from its place it lets go, reaches back and takes a new grip,
 //              never both at once
 //   gears      the right hand goes to the lever when the car changes up or down (gears follow from the speed; the revs drop, you hear it)
@@ -10,6 +11,7 @@ import { Build } from '../districts/kit.js';
 import { season } from '../state/Season.js';
 import { clock } from '../state/Clock.js';
 import { U } from './CityMaterials.js';
+import { DriverArm } from './DriverArms.js';
 
 /** Per model: eye [x, y, z], top of the dashboard, bonnet [height at the screen, height in front, z of the front], half width, height of the roof. */
 const CAR = {
@@ -21,12 +23,15 @@ const REACH = 0.47, DROP = 0.31, RIM = 0.186, TILT = 0.42, HOME = [Math.PI - 0.3
 export function gear(v, was = 1) { const UPS = [4.2, 7.6, 11.2, 14.4], s = Math.abs(v); let g = clamp(was, 1, 5); while (g < 5 && s > UPS[g - 1]) g++; while (g > 1 && s < UPS[g - 2] - 1.3) g--; return g; }
 export const revs = (v, g) => clamp(850 + Math.abs(v) * [720, 420, 290, 225, 185][g - 1], 850, 4600);
 
+/** The hand on the knob of the gear lever: palm down, thumb to the inside. */
+const KNOB = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 1, 0), V(-1, 0, 0), V(0, 0, 1)));
+
 export class CarCabin {
   constructor(root) { this.root = root; this.g = null; this.key = ''; this.wheel = 0; this.hands = null; this.lean = this.nod = 0; this.gear = 1; this.rpm = 850; this.shift = 9; this.v = 0; this.wipe = 0; }
   mat(name, color, o = {}) { const m = new THREE.MeshStandardMaterial({ name: 'Cabin_' + name, color, roughness: 0.75, metalness: 0, ...o }); m.userData.outdoor = true; return m; }
   build(name, paint) {
     const key = name + paint; if (this.key === key) return; this.key = key; this.drop(); const c = this.c = CAR[name] || CAR.car_hatch, g = this.g = new THREE.Group(), [ex, ey, ez] = c.eye, w = c.w, zs = ez - 0.98, dz = ez - 0.7; g.name = 'CarCabin'; this.geos = []; this.mats = [];
-    const vc = this.vc = this.mat('Trim', '#ffffff', { vertexColors: true, roughness: 0.82 }), pm = this.mat('Paint', paint || '#8f979c', { roughness: 0.3, metalness: 0.2, envMapIntensity: 1.35, side: THREE.DoubleSide }), leather = this.mat('Wheel', '#2a2c2e', { roughness: 0.55 }), chrome = this.mat('Chrome', '#c4c8ca', { roughness: 0.25, metalness: 0.9 }), skin = this.mat('Skin', '#c99a78', { roughness: 0.65 }), cloth = this.mat('Sleeve', '#4a5a6c', { roughness: 0.95 }), glow = this.glow = new THREE.MeshBasicMaterial({ name: 'Cabin_Glow', vertexColors: true, toneMapped: false }); glow.userData.outdoor = true; this.mats.push(vc, pm, leather, chrome, skin, cloth, glow);
+    const vc = this.vc = this.mat('Trim', '#ffffff', { vertexColors: true, roughness: 0.82 }), pm = this.mat('Paint', paint || '#8f979c', { roughness: 0.3, metalness: 0.2, envMapIntensity: 1.35, side: THREE.DoubleSide }), leather = this.mat('Wheel', '#2a2c2e', { roughness: 0.55 }), chrome = this.mat('Chrome', '#c4c8ca', { roughness: 0.25, metalness: 0.9 }), skin = this.mat('Skin', '#cda084', { roughness: 0.62, vertexColors: true }), cloth = this.mat('Sleeve', '#4c5661', { roughness: 0.96, vertexColors: true }), glow = this.glow = new THREE.MeshBasicMaterial({ name: 'Cabin_Glow', vertexColors: true, toneMapped: false }); glow.userData.outdoor = true; this.mats.push(vc, pm, leather, chrome, skin, cloth, glow);
     const add = (to, geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); to.add(o); this.geos.push(geo); return o; }, rod = (to, a, b, r0, r1, m, n = 10) => { const o = add(to, new THREE.CylinderGeometry(r1, r0, a.distanceTo(b), n), m); o.position.copy(a).lerp(b, 0.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); return o; };
     // bonnet: a softly rounded sheet, two folds, falling off towards the lamps
     { const nx = 16, nz = 12, P = [], I = [], z0 = zs - 0.02, z1 = c.hood[2]; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const s = i / nx * 2 - 1, t = j / nz, half = w * (1 - 0.1 * t * t), y = c.hood[0] + (c.hood[1] - c.hood[0]) * (c.old ? t : t * t * 0.55 + t * 0.45) - 0.11 * Math.abs(s) ** 4 - (t > 0.86 ? (t - 0.86) ** 2 * 4.5 : 0) + 0.018 * Math.exp(-(((Math.abs(s) - 0.62) / 0.1) ** 2)) * (1 - t * 0.6); P.push(s * half, y, z0 + (z1 - z0) * t); } for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; I.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1); } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setIndex(I); q.computeVertexNormals(); add(g, q, pm); }
@@ -53,9 +58,8 @@ export class CarCabin {
     const col = this.col = new THREE.Group(); col.position.set(ex, ey - DROP, ez - REACH); col.rotation.x = -TILT; g.add(col); rod(col, V(0, 0, -0.02), V(0, 0, -0.34), 0.032, 0.045, leather); for (const s of [-1, 1]) rod(col, V(s * 0.03, 0.005, -0.075), V(s * 0.135, 0.02, -0.07), 0.006, 0.0045, leather); const wh = this.wh = new THREE.Group(); col.add(wh); add(wh, new THREE.TorusGeometry(RIM, c.old ? 0.0115 : 0.0155, 12, 56), leather); add(wh, new THREE.CylinderGeometry(0.052, 0.06, 0.04, 24).rotateX(Math.PI / 2), leather, 0, 0, -0.012); add(wh, new THREE.CylinderGeometry(0.018, 0.018, 0.004, 20).rotateX(Math.PI / 2), chrome, 0, 0, 0.0095); for (const a of [0, Math.PI, -Math.PI / 2]) { const o = add(wh, new THREE.BoxGeometry(RIM - 0.045, a < 0 ? 0.034 : 0.03, 0.013), c.old ? chrome : leather, Math.cos(a) * (RIM + 0.045) / 2, Math.sin(a) * (RIM + 0.045) / 2, -0.012); o.rotation.z = a; }
     // gear lever
     const lv = this.lever = new THREE.Group(); lv.position.set(0.0, ey - 0.63, ez - 0.36); g.add(lv); rod(lv, V(0, 0, 0), V(0, 0.15, 0.015), 0.007, 0.006, chrome); add(lv, new THREE.SphereGeometry(0.026, 14, 10), leather, 0, 0.165, 0.016);
-    // hands: palm, four fingers curled round the rim, thumb; a sleeve to the elbow
-    this.hands = [-1, 1].map((s, i) => { const h = new THREE.Group(), palm = add(h, new THREE.SphereGeometry(1, 14, 10), skin, s * 0.034, 0, 0.014); palm.scale.set(0.036, 0.047, 0.02); for (let f = 0; f < 4; f++) { const y = 0.031 - f * 0.0195, r = f === 3 ? 0.0086 : 0.0102, P = [V(s * 0.05, y, 0.012), V(s * 0.03, y, 0.031), V(-s * 0.002, y, 0.0335), V(-s * 0.021, y, 0.018), V(-s * 0.022, y, -0.006), V(-s * 0.008, y, -0.02)]; add(h, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p => p.clone().setZ(-p.z))), 14, r, 8), skin); add(h, new THREE.SphereGeometry(r, 8, 6), skin, -s * 0.008, y, 0.02); } { const P = [V(s * 0.036, 0.03, 0.02), V(s * 0.016, 0.052, 0.024), V(-s * 0.008, 0.062, 0.017)]; add(h, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 8, 0.0105, 8), skin); add(h, new THREE.SphereGeometry(0.0105, 8, 6), skin, -s * 0.008, 0.062, 0.017); }
-      const arm = new THREE.Group(); g.add(h, arm); add(arm, new THREE.CylinderGeometry(0.031, 0.047, 1, 12), cloth); add(arm, new THREE.CylinderGeometry(0.0335, 0.0335, 0.03, 12), cloth, 0, 0.485, 0); return { h, arm, s, i, grip: HOME[i], from: null, t: 1, busy: 0 }; });
+    // arms and hands: DriverArms.js
+    this.hands = [-1, 1].map((s, i) => { const A = new DriverArm(s, c.eye, skin, cloth); g.add(A.group); this.geos.push(...A.geos); return { A, s, i, grip: HOME[i], from: null, t: 1, busy: 0 }; });
     // wipers
     this.wipers = [-0.5, 0.22].map(x => { const o = new THREE.Group(); o.position.set(x * w / 0.8, c.dash + 0.005, zs + 0.035); o.rotation.x = -Math.atan2(0.62, yt - c.dash); const q = new THREE.Group(); add(q, new THREE.BoxGeometry(0.46, 0.012, 0.008), leather, 0.25, 0.01, 0); o.add(q); g.add(o); return q; });
     this.root.add(g);
@@ -77,9 +81,9 @@ export class CarCabin {
     // hands
     const [ex, ey, ez] = c.eye, col = this.col, shifting = this.shift < 0.75 && this.gear > 0 && Math.abs(v) > 0.5; for (const H of this.hands) {
       const other = this.hands[1 - H.i], a = H.grip + this.wheel, off = wrap(a - HOME[H.i]); if (H.t >= 1 && other.t >= 1 && Math.abs(off) > 0.98 && !(H.i === 1 && shifting)) { H.from = off; H.t = 0; } let at = H.from !== null ? 0 : off, lift = 0; if (H.t < 1) { H.t = Math.min(1, H.t + dt / 0.22); const e = ease(H.t), end = clamp(-Math.sign(H.from) * 0.55, -0.6, 0.6); at = H.from + (end - H.from) * e; lift = Math.sin(Math.PI * e) * 0.05; if (H.t >= 1) { H.grip = HOME[H.i] + end - this.wheel; H.from = null; } } else at = clamp(off, -1.5, 1.5);
-      const ang = HOME[H.i] + at, p = V(Math.cos(ang) * RIM, Math.sin(ang) * RIM, lift).applyEuler(col.rotation).add(col.position); H.h.rotation.set(-TILT, 0, ang - (H.i ? 0 : Math.PI) + 0, 'XYZ');
-      if (H.i === 1) { const k = shifting ? Math.min(1, this.shift / 0.2) * (this.shift > 0.52 ? Math.max(0, 1 - (this.shift - 0.52) / 0.23) : 1) : 0; H.busy += (k - H.busy) * Math.min(1, dt * 22); if (H.busy > 0.01) { const l = V(0.012, 0.165, 0.03).applyEuler(this.lever.rotation).add(this.lever.position), e = ease(clamp(H.busy, 0, 1)); p.lerp(l, e); p.y += Math.sin(Math.PI * e) * 0.03; H.h.rotation.x += (-0.9 + TILT) * e; H.h.rotation.z += (0.9 - H.h.rotation.z) * e; } } H.h.position.copy(p);
-      const wrist = V(H.s * 0.062, -0.012, 0.02).applyEuler(H.h.rotation).add(p), elbow = V(ex + H.s * 0.27, ey - 0.6, ez - 0.02), d = wrist.clone().sub(elbow), n = d.length(); H.arm.position.copy(elbow).addScaledVector(d, 0.5); H.arm.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); H.arm.scale.set(1, n, 1);
+      const ang = HOME[H.i] + at, r = RIM + lift * 0.55, p = V(Math.cos(ang) * r, Math.sin(ang) * r, lift).applyEuler(col.rotation).add(col.position), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-TILT, 0, ang - (H.i ? 0 : Math.PI), 'XYZ')); let open = lift / 0.05;
+      if (H.i === 1) { const k = shifting ? Math.min(1, this.shift / 0.2) * (this.shift > 0.52 ? Math.max(0, 1 - (this.shift - 0.52) / 0.23) : 1) : 0; H.busy += (k - H.busy) * Math.min(1, dt * 22); if (H.busy > 0.01) { const l = V(0, 0.176, 0.018).applyEuler(this.lever.rotation).add(this.lever.position), e = ease(clamp(H.busy, 0, 1)); p.lerp(l, e); p.y += Math.sin(Math.PI * e) * 0.04; q.slerp(KNOB, e); open = Math.max(open, Math.sin(Math.PI * e), e * 0.12); } }
+      H.A.pose(p, q, clamp(open, 0, 1), 1 + 1.1 * (H.busy > 0.01 ? ease(clamp(H.busy, 0, 1)) : 0));
     }
     // lever: odd gears forward, even ones back, in three gates
     { const k = Math.min(1, Math.max(0, (this.shift - 0.18) / 0.22)), gx = [-0.16, -0.16, 0, 0, 0.16][this.gear - 1], gz = this.gear % 2 ? -0.2 : 0.2, L = this.lever.rotation; L.z += (-gx - L.z) * k * Math.min(1, dt * 16); L.x += (gz - L.x) * k * Math.min(1, dt * 16); }

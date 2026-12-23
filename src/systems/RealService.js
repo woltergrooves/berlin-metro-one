@@ -12,6 +12,7 @@ import { Timetable as TT } from '../state/Timetable.js';
 import { TrainTimeline } from './TrainTimeline.js';
 import { WORLDS, ALL_TRAINS } from '../lines/LineTrains.js';
 import { U8_STOPS, U8_ALEX_INDEX } from './U8FullLineVisual.js';
+import { hasOpen } from '../city/OpenStations.js';
 
 const APPROACH = CONFIG.train.approachDistance / CONFIG.train.approachSpeed, LEAD = APPROACH + 1.2, NIGHT = 2700, bare = s => s.replace(/^(S\+U|U\+S|S|U) /, ''), STAND = CONFIG.train.openDelaySeconds + CONFIG.train.doorOpenSeconds;
 let game = null, at = '', here = null, seen = 0, shut = null;
@@ -67,9 +68,11 @@ function where() {
 function daylight(a, w) {
   const l = a.r.l, tl = a.tl; if (tl.state !== 'cruising' || !tl.trip || tl.routeProgress < 0.1 || tl.routeProgress > 0.8) return; const n = a.stop[tl.segmentDestinationIndex]; if (!(n >= 0)) return; const e = l.stops[n][0]; if (e < w.s) return; for (let s = w.s; s <= e; s += 40) if (TT.at(l, s)[2] < 0) return; globalThis.BerlinWalk3D?.surface?.(tl.trip.id, w.x, w.z).then(ok => { if (ok) status.up++; });
 }
+/** The train stands at a station that is part of the open city, and you are still in it down here (the city was not ready on the way): over to the same train there. */
+function landed(a, c, w) { if (!a.tl.trip || !/opening|boarding/.test(a.tl.state) || !hasOpen(c.line, c.n)) return; globalThis.BerlinWalk3D?.near3?.(w); globalThis.BerlinWalk3D?.surface?.(a.tl.trip.id, w.x, w.z).then(ok => { if (ok) status.up++; }); }
 function frame() {
-  const p = game.player; if (!TT.lines) return; shut = null; if (p.__walk3d) { TT.run(true); at = ''; here = null; const R = globalThis.BerlinWalk3D?.riding?.(); clock.pace = R ? 0 : null; if (R) { const d = TT.S - clock.minute * 60; if (d > 0 && d < 900) clock.advance(d / 60); else TT.again(); } return; }
-  TT.run(false); const c = context(p); here = c; if (!c) { clock.pace = 1; at = ''; return; } if (c.rider) { at = ''; if (c.rider.r) { follow(c.rider); for (const a of c.list) if (a !== c.rider && !a.tl.hold && !a.tl.trip) park(a); const t = performance.now(); if (t - seen > 200) { seen = t; const w = where(); if (w?.l) { daylight(c.rider, w); if (globalThis.BerlinWalk3D?.near3 && near(c.rider, w)) globalThis.BerlinWalk3D.near3(w); } } } else clock.pace = 1; } else dispatch(c);
+  const p = game.player; if (!TT.lines) return; shut = null; if (p.__walk3d) { TT.run(true); at = ''; here = null; const R = globalThis.BerlinWalk3D?.riding?.() || globalThis.BerlinWalk3D?.standing?.(); clock.pace = R ? 0 : null; if (R) { const d = TT.S - clock.minute * 60; if (d > 0 && d < 900) clock.advance(d / 60); else TT.again(); } return; }
+  TT.run(false); const c = context(p); here = c; if (!c) { clock.pace = 1; at = ''; return; } if (c.rider) { at = ''; if (c.rider.r) { follow(c.rider); for (const a of c.list) if (a !== c.rider && !a.tl.hold && !a.tl.trip) park(a); const t = performance.now(); if (t - seen > 200) { seen = t; const w = where(); if (w?.l) { daylight(c.rider, w); landed(c.rider, c, w); if (globalThis.BerlinWalk3D?.near3 && near(c.rider, w)) globalThis.BerlinWalk3D.near3(w); } } } else clock.pace = 1; } else dispatch(c);
 }
 /** Is the next stretch above ground? Then the city there is made ready. */
 function near(a, w) { const n = a.stop[a.tl.state === 'cruising' ? a.tl.segmentDestinationIndex : a.tl.destinationIndex ?? -1]; if (!(n >= 0)) return false; const e = a.r.l.stops[n][0]; for (let s = w.s + 60; s <= e; s += 60) if (TT.at(a.r.l, s)[2] < 0) return false; return e > w.s; }

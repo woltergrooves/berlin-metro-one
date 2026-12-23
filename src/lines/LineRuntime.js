@@ -49,8 +49,9 @@ function resetOtherLines(p) {
 }
 
 /** Zet de speler op het perron van station `index` (GOD-menu; later ook overstappen). */
-function enter(index, { side = 1, dx = -10, at = null } = {}) {
+function enter(index, { side = 1, dx = -10, at = null, below = false } = {}) {
   const st = stations[clamp(index | 0, 0, stations.length - 1)], p = game.player;
+  if (!below && !st.shared && globalThis.BerlinWalk3D?.open?.(ID, st.index)) return;   // this station stands in the open city (CityPlatforms.js)
   resetOtherLines(p);
   const cs = crossSection(st.layout), band = cs.walk.length === 1 ? cs.walk[0] : cs.walk[side > 0 ? 1 : 0];
   p.__line = line.id; p.__lineStation = st.index; p.__lineOpenAir = openAir(st);
