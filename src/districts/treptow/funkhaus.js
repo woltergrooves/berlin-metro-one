@@ -6,7 +6,7 @@ import { Works, frame, PI } from './lib.js';
 
 export const A = frame(6155.4, 4557.6, -0.0769), B0 = [6095, 4705], DOOR = { x: 6087.6, z: 4688.9, yaw: -0.76 };
 export const FUNK_SKIP = [[6155.3, 4557.5, 36.9], [6128.9, 4559.7, 37.7], [6149.9, 4632.3, 8.3], [6127.2, 4628.6, 1.4], [6105.9, 4717.8, 11.6], [6077.5, 4700.6, 20], [6134.3, 4728, 20.7], [6142, 4700.8, 10.3], [6062.3, 4669.6, 12.9], [6146.8, 4671.7, 17.8, 1]];
-const CL = '#6f3a30', CL2 = '#5c2f27', LI = '#cdc4b0', WHF = '#e9e6dc', BR = '#84503f', ROOF = '#6d6e6c';
+const CL = '#66483f', CL2 = '#574038', LI = '#cdc4b0', WHF = '#e9e6dc', BR = '#7a5b4e', ROOF = '#6d6e6c';
 
 export const BLOCK_A = { n: 'Funkhaus, Block A', x: A.x, z: A.z, yaw: A.yaw, far: 2600, near: 1, make(g) {
   const k = new Works(), gl = new Works(), m = new Works(), rect = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], fl = (n, y, sh, h, w, o = {}) => Array.from({ length: n }, (_, i) => ({ y: y + i * sh, h, w, bars: [3, 2], ...o }));
@@ -27,7 +27,7 @@ const OUT = [[6098.5, 4726.9], [6092.9, 4726.1], [6087.4, 4724.8], [6082.1, 4722
 export const BLOCK_B = { n: 'Funkhaus Nalepastraße', x: B0[0], z: B0[1], yaw: 0, far: 2600, near: 60, make(g) {
   const k = new Works(), gl = new Works(), m = new Works(), L = p => [p[0] - B0[0], p[1] - B0[1]], T = P => P.map(L), brick = { col: BR, trim: LI, frame: WHF, deep: 0.28, baseCol: '#8f887b' };
   // the studios: a high block of brick with narrow upright windows between piers, blind where the big halls are
-  const main = T([[6113.9, 4699.6], [6159, 4702.6], [6154.9, 4756.6], [6109.7, 4753.3]]), hall = (e, L0) => ({ ...brick, h: 23.8, pitch: 3.9, margin: 1.3, base: 1.2, cornice: 0.6, rows: [{ y: 1.8, h: 2.2, w: 1.5 }, { y: 6.4, h: 9.6, w: 1.25, bars: [2, 6], jamb: 0.18 }, { y: 18.4, h: 2.4, w: 1.25, jamb: 0.18 }].map((r, i) => (i === 1 && e === 2 ? { ...r, blind: 1, pane: '#75442f', bars: [1, 1] } : r)) });
+  const main = T([[6113.9, 4699.6], [6159, 4702.6], [6154.9, 4756.6], [6109.7, 4753.3]]), hall = (e, L0) => ({ ...brick, h: 23.8, pitch: 3.9, margin: 1.3, base: 1.2, cornice: 0.6, rows: [{ y: 1.8, h: 2.2, w: 1.5 }, { y: 6.4, h: 9.6, w: 1.25, bars: [2, 6], jamb: 0.18 }, { y: 18.4, h: 2.4, w: 1.25, jamb: 0.18 }].map((r, i) => (i === 1 && e === 2 ? { ...r, blind: 1, pane: '#6d5145', bars: [1, 1] } : r)) });
   k.ring(gl, main, hall).lid(ROOF, main, 23.7, 0.5).ring(gl, T([[6122, 4710], [6147, 4711.8], [6144.6, 4744], [6119.5, 4742.2]]), { ...brick, h: 3, y0: 23.9, col: '#8b8a86', rows: [] }).lid(ROOF, T([[6122, 4710], [6147, 4711.8], [6144.6, 4744], [6119.5, 4742.2]]), 26.8, 0.3);
   const mid = T([[6100.8, 4698.7], [6113.9, 4699.6], [6110.9, 4737.7], [6097.8, 4736.6]]); k.ring(gl, mid, (i) => (i === 1 ? null : { ...brick, h: 21, pitch: 3.3, margin: 0.8, base: 1.2, cornice: 0.5, rows: [{ y: 1.8, h: 2.3, w: 1.5 }, { y: 6.2, h: 2.3, w: 1.5 }, { y: 10.6, h: 2.3, w: 1.5 }, { y: 15, h: 2.3, w: 1.5 }] })).lid(ROOF, mid, 20.9, 0.4);
   // the bent foyer: tall windows from the floor nearly to the roof between slim piers of pale stone

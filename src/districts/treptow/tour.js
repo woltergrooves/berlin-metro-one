@@ -1,0 +1,46 @@
+// Berlin Life — treptow/tour: the guided walk over the site of the Spreepark. The park opens in spring 2027, until then you only get in through the gate on the Wasserweg
+// with somebody who has the key. Four stops: wheel, Werkhalle, teacups, and back at the wheel for the test: cabin 7 has to stop exactly at the landing, and you give the word.
+// The wheel also turns by itself on working days, the first twenty minutes of every hour between nine and four. Nobody rides: the cabins are empty.
+import { Walker } from '../../people/Crowd.js';
+import { clamp, eur, PI, TAU } from './lib.js';
+import { WHEEL, W, GATE, HALL, CUPS, offBottom } from './spreepark.js';
+
+const AT = W.to(1, 26.5), DAYS = [4, 5, 6], PRICE = 500;
+/** Where the guide walks (city metres) and what there is to say. */
+const STOPS = [
+  { way: [[5541, 3990], [5553, 3966], AT], n: 'The big wheel', say: ['“Forty-five metres, from 1989. They took it down in 2021, repaired it, and in 2025 it went up again. Before, it stood on eight straight legs like a table. Now four masts hold it and it hangs over the water.”', '“Every spoke has its own colour. That was a long meeting. Rides from spring 2027. Today it only turns for the inspectors.”'] },
+  { way: [[5547, 3950], [5524, 3958], [5500, 3966], [5470, 3957], [5447, 3958]], n: 'The Werkhalle', say: ['“This was the big restaurant of the Kulturpark. The roof is made of steel bars and balls, everything screwed, nothing welded. You could take it home in a very large number of bags.”', '“Workshops and events will go in here, with solar cells on top. When the park closed in 2001 birches grew where people used to queue for sausage.”'] },
+  { way: [[5426, 3966], [5380, 3946], [5345, 3930], [5318, 3942], [5302, 3954]], n: 'The teacups', say: ['“The pot on the roof is back since this year. The cups do not turn any more, they stay lying in the meadow. You may sit in one. Everybody does, also the engineer.”', '“From 1969 it was the only permanent amusement park in the GDR. Nearly everybody who grew up here has been sick on this spot once. People tell me about it as if it was a wedding.”'] },
+  { way: [[5318, 3942], [5345, 3930], [5380, 3946], [5426, 3966], [5470, 3957], [5500, 3966], [5524, 3958], [5547, 3950], AT], n: 'The test', say: ['She gives you a yellow radio. “The inspector wants cabin 7 to stop exactly at the landing. The wheel rolls on a little after the word, you have to be early. You say it. My nerves are not what they were.”'] },
+];
+const WALK = 2.5;
+
+export class Tour {
+  constructor(ctx, root) { Object.assign(this, { ctx, root, a: 0.9, v: 0, on: null, test: null, near: false }); const s = ctx.save.wheel ||= {}; this.S = s; }
+  mark() { return this.ctx.city.marks?.live.get(WHEEL); }
+  get hours() { const h = this.ctx.hour; return DAYS.includes(this.ctx.clock.weekday) && h >= 10 && h < 16; }
+  inside(x, z) { return this.on !== null || x > 5260 && x < 5600 && z > 3890 && z < 4015 && this.ctx.city.stream.nav(x, z) === 0; }
+  start() { this.on = { i: 0, w: 0, arrived: false, line: 0 }; const [x, z] = GATE.inside; this.g ||= new Walker(this.root, { x: x - 1.2, y: 0.1, z: z - 2, yaw: 0, kind: 'f_long', seed: 1969, speed: WALK }); this.g.pos.set(x - 1.2, 0.1, z - 2); this.g.target = null; this.next(); }
+  next() { const o = this.on, p = STOPS[o.i].way[o.w]; this.g.pace = WALK; this.g.to(p[0] + (o.w === STOPS[o.i].way.length - 1 ? 1.4 : 0), p[1] - (o.w === STOPS[o.i].way.length - 1 ? 0.8 : 0)); }
+  end() { this.on = this.test = null; this.g?.drop(); this.g = null; }
+  /** Turns of the wheel and the steps of the guide. */
+  update(dt, eye, x, z) {
+    this.near = Math.hypot(x - W.x, z - W.z) < 900; const c = this.ctx.clock, h = this.ctx.hour, work = c.weekday < 5 && h >= 9 && h < 16 && c.minute % 60 < 20, T = this.test, want = T ? (T.stop ? 0 : 0.17) : work || this.on ? 0.075 : 0; const rate = T?.stop ? 0.12 : 0.05; this.v += clamp(want - this.v, -rate * dt, rate * dt); if (this.v && this.near) { this.a = (this.a + this.v * dt) % TAU; this.turned = (this.turned || 0) + dt; WHEEL.turn(this.mark(), this.a); } else if (this.near && this.last !== this.mark()) { this.last = this.mark(); WHEEL.turn(this.last, this.a); }
+    if (T?.stop && this.v === 0 && !T.told) this.result(); if (this.on && this.g) { const o = this.on, S = STOPS[o.i], d = Math.hypot(this.g.pos.x - x, this.g.pos.z - z); if (!o.arrived) this.g.pace = d < 3 ? 3 : d < 14 ? WALK : 0.7; if (this.g.update(dt, eye, 70) && !o.arrived) { if (++o.w >= S.way.length) { o.arrived = true; this.g.face = Math.atan2(x - this.g.pos.x, z - this.g.pos.z); this.ctx.title().show(S.n, 'The guide waits until you are there', 3500); } else this.next(); } if (o.arrived) { this.g.face = Math.atan2(x - this.g.pos.x, z - this.g.pos.z); this.g.talk = !!o.line; } if (d > 130) { this.end(); this.ctx.say('The guide has lost you. “It happens,” she says to nobody'); } }
+  }
+  result() {
+    const T = this.test, m = offBottom(this.a), d = Math.abs(m); T.told = true; T.n++; T.best = Math.min(T.best ?? 99, d); const s = `${d.toFixed(1).replace('.', ',')} m ${m < 0 ? 'too early' : 'too far'}`; if (d < 0.5) { this.ctx.title().show(`Cabin 7: ${d.toFixed(1).replace('.', ',')} m`, '“Set it down as zero,” says the inspector. He has not said a longer sentence all week.', 7000); this.win(d); return; } this.ctx.title().show(`Cabin 7: ${s}`, T.n >= 3 ? '“Three tries are three tries,” says the inspector and writes down all three.' : `“${d < 2 ? 'Nearly' : d < 6 ? 'A little more feeling' : 'That was another cabin'}. Once more round,” says the radio.`, 5500); if (T.n >= 3) this.win(T.best); else setTimeout(() => { if (this.test === T) { T.stop = T.told = false; } }, 2600);
+  }
+  win(d) { const S = this.S, first = !S.done, best = S.best === undefined || d < S.best; if (best) S.best = +d.toFixed(2); S.done = (S.done || 0) + 1; this.ctx.store(); this.ctx.rep(d < 0.5 ? 4 : first ? 2 : 1, d < 0.5 ? 'Cabin 7 stands exactly where it should' : 'You were there when it turned again'); if (first) { this.ctx.give('tp-ticket'); this.ctx.say('🎟 An old paper ticket for the wheel, Kulturpark, 1 Mark'); } this.test = null; this.on = { ...this.on, over: true }; }
+  at(x, z) {
+    if (this.test) return Math.hypot(x - AT[0], z - AT[1]) < 16 ? { text: this.test.stop ? '…' : `📻 “Stop!”  ·  try ${this.test.n + 1} of 3`, fn: () => { if (!this.test.stop && this.v > 0.15) this.test.stop = true; } } : { text: '📻 Back to the landing', fn: () => this.ctx.go(AT[0], AT[1], 'Landing') };
+    if (Math.hypot(x - GATE.inside[0], z - GATE.inside[1]) < 5 && (!this.on || this.on.over || this.on.i || this.on.arrived)) return { text: '🚪 Out through the gate', fn: () => { this.end(); this.ctx.through({ x: GATE.x - 1, z: GATE.z + 3.4, yaw: PI + GATE.yaw }, 'Wasserweg'); } };
+    if (this.on) { const o = this.on, S = STOPS[o.i]; if (o.over) return { text: '🚪 Back to the gate', fn: () => { this.end(); this.ctx.through({ x: GATE.x - 1, z: GATE.z + 3.4, yaw: PI + GATE.yaw }, 'Wasserweg'); } }; if (!o.arrived || Math.hypot(this.g.pos.x - x, this.g.pos.z - z) > 8) return null; return { text: o.line < S.say.length ? (o.line ? '… and?' : `👂 ${S.n}`) : o.i === 3 ? '📻 Take the radio' : 'On we go', fn: () => {
+      if (o.line < S.say.length) { this.ctx.title().show(S.n, S.say[o.line++], 10500); return; } if (o.i === 3) { this.test = { n: 0 }; this.ctx.title().show('Cabin 7', 'The red one with the number. Say stop before it is down at the landing.', 5000); return; } o.i++; o.w = 0; o.line = 0; o.arrived = false; this.g.talk = false; this.ctx.time(8); this.next(); } }; }
+    if (Math.hypot(x - GATE.x, z - GATE.z) < 6.5) { if (this.hours) return { text: `🎡 Tour through the Spreepark · ${eur(PRICE)}`, fn: () => { if (!this.ctx.pay(PRICE, 'the tour')) return; this.ctx.through({ x: GATE.inside[0], z: GATE.inside[1], yaw: 0.3 }, 'Spreepark, building site'); this.start(); setTimeout(() => this.ctx.title().show('Spreepark', '“Stay behind me, helmet on, and nobody climbs on anything. I have to say that. I have said it.”', 7000), 900); } }; return { text: '🎡 Spreepark: tours Fri to Sun, 10 to 16', fn: () => this.ctx.title().show('Baustelle', 'The gate is ajar, but the chain is on. With a guide you get in, Friday to Sunday. The park itself opens in spring 2027.', 7000) }; }
+    return null;
+  }
+  status() { return { v: +this.v.toFixed(3), a: +this.a.toFixed(2), on: this.on && [this.on.i, this.on.w, this.on.arrived], wheel: !!this.mark(), test: this.test && this.test.n, guide: this.g && [Math.round(this.g.pos.x), Math.round(this.g.pos.z)] }; }
+}
+/** Walls you bump into on the site: hall, basin, canopy pole, dome. */
+export const SITE_WALLS = (() => { const L = [], ring = (x, z, r, n) => { for (let i = 0; i < n; i++) { const a = i / n * TAU, b = (i + 1) / n * TAU; L.push([x + Math.cos(a) * r, z + Math.sin(a) * r, x + Math.cos(b) * r, z + Math.sin(b) * r]); } }; ring(W.x, W.z, 22.2, 22); ring(CUPS[0], CUPS[1], 0.7, 6); const w = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 12); for (let i = 0; i < n; i++) L.push([...HALL.to(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n), ...HALL.to(a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n)]); }; w([-21.4, 15.3], [21.4, 15.3]); w([21.4, 15.3], [21.4, 0]); return L; })();

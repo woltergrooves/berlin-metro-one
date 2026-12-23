@@ -3,7 +3,7 @@
 // colours, 40 cabins, four slanting masts and ropes over a round basin instead of the eight straight legs. Position, turn and width from the survey and OpenStreetMap.
 //   the wheel turns: live.js asks WHEEL.turn(group, angle) · Werkhalle (steel space frame) · dome of the Cinema 2000 · canopy of the teacups · Eierhäuschen (1892)
 import { M, THREE, sign, put, many } from '../kit.js';
-import { Works, frame, bench, post, rnd, PI, TAU } from './lib.js';
+import { Works, frame, post, rnd, PI, TAU } from './lib.js';
 
 const R = 21.2, HUB = 23.8, SKY = '#5fa9d6', SKY2 = '#86c3e4', STEEL = '#aab0b2', CONC = '#b9b6ae', DARK = '#3c4246', N = 40;
 export const W = frame(5519.9, 3920.9, PI / 3), GATE = { x: 5529.6, z: 4028.2, yaw: -0.5178, inside: [5534, 4012] }, HALL = frame(5408.6, 3927.7, -0.5293), CUPS = [5290.3, 3962.9], DOME = [5088.2, 3858.7], EI = frame(5750.6, 4341, 0.232);
@@ -60,7 +60,7 @@ export const SITE = { n: 'Spreepark', x: 5340, z: 3930, yaw: 0, far: 1300, near:
 
 // ── Eierhäuschen: excursion restaurant on the Spree, 1892, Karl Frick. Yellow and red brick, half-timbered gables, a round-cornered tower. Local z runs south along the river. ──
 export const EIER = { n: 'Eierhäuschen', x: EI.x, z: EI.z, yaw: EI.yaw, far: 1500, near: 40, make(g) {
-  const k = new Works(), gl = new Works(), w = new Works(), Y = '#c9a067', RB = '#8f4634', TI = '#94482f', TB = '#5b3a28', PL = '#e6dcc4', ring = (x0, x1, z0, z1, o) => k.ring(gl, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], o);
+  const k = new Works(), gl = new Works(), w = new Works(), Y = '#bda883', RB = '#87584a', TI = '#83574a', TB = '#5b3a28', PL = '#e6dcc4', ring = (x0, x1, z0, z1, o) => k.ring(gl, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], o);
   const base = { col: Y, trim: RB, frame: '#f0ebdd', base: 0.9, baseCol: '#7d6a58', pitch: 3.1, margin: 0.5, deep: 0.24 }, two = h => ({ ...base, h, band: [4.1, h - 0.4], rows: [{ y: 1.1, h: 2.5, w: 1.45, arch: 0.45, bars: [2, 3], jamb: 0.14 }, { y: 5, h: 2.1, w: 1.25, arch: 0.3, bars: [2, 3], jamb: 0.14 }] });
   // north house with a stepped gable, the long middle part, the hall wing in the south
   ring(-8.4, 4.6, -30.8, -18, two(8.6)); k.saddle(TI, -1.9, -24.4, 0, 13, 12.8, 8.6, 5.4, PL, 0.6); ring(-6.6, 6.6, -18, 4, two(8.2)); k.saddle(TI, 0, -7, PI / 2, 22, 13.2, 8.2, 5, Y, 0.3); ring(-8.7, 8.9, 4, 28.6, two(8.6)); k.frus(TI, 0.1, 16.3, 0, 18.6, 25.6, 8.5, 7, 13, 14.4, '#6b3a2a');
@@ -74,4 +74,3 @@ export const EIER = { n: 'Eierhäuschen', x: EI.x, z: EI.z, yaw: EI.yaw, far: 15
   k.box(RB, 1, 3.2, 1.2, -2, 12.4, 9).box(RB, 1, 3, 1.2, -3, 11.4, -9); g.add(k.mesh(M.stone()), gl.mesh(M.glass()), w.mesh(M.plain()), put(sign('EIERHÄUSCHEN', 6.2, 0.62, { color: '#f2e7c8', font: '700 {s}px Georgia, serif', day: 0.2, night: 1 }), 10.52, 4.0, -7, PI / 2), put(sign('EIERHÄUSCHEN', 6.2, 0.62, { color: '#5b3a28', font: '700 {s}px Georgia, serif', day: 0.1, night: 0.5 }), -6.72, 4.25, -7, -PI / 2));
 } };
 export const SPREE_MARKS = [WHEEL, WERKHALLE, SITE, EIER];
-export { bench };

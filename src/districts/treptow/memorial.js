@@ -2,11 +2,11 @@
 // The ground plan is the real one (OpenStreetMap): two gate arches, the figure at the start of the avenue, two walls of red granite like lowered flags, five lawns,
 // sixteen stone blocks, the mound with its steps, the round mausoleum. The sculptures (Yevgeny Vuchetich, died 1974) are still protected: in their places stand
 // plain shapes of our own, without the reliefs, inscriptions and mosaics. Local x runs along the axis to the mound, z to the south-west.
-import { Build, M } from '../kit.js';
-import { Works, frame, bench, post, PI, TAU } from './lib.js';
+import { M } from '../kit.js';
+import { Works, frame, PI, TAU } from './lib.js';
 
 export const F = frame(4139, 3713, -0.6581), MOUND = { u: 129, r0: 32.3, r1: 7.4, h: 8.4 };
-const LIME = '#d3ccbb', PALE = '#e3ddcd', GREY = '#a7a39a', RED = '#7a2f2a', RED2 = '#8c3a33', BRONZE = '#4d5a4c', GRASS = '#5a6a3c';
+const LIME = '#d3ccbb', PALE = '#e3ddcd', GREY = '#a7a39a', RED = '#66403b', RED2 = '#744a44', BRONZE = '#5a5f55', GRASS = '#5a6a3c';
 export const MEMORIAL_SKIP = [[3999.9, 3382.1, 2.9, 1], [3783.7, 3662.3, 2.8, 1]];
 /** The sixteen blocks: [u, v]. */
 export const BLOCKS = Array.from({ length: 16 }, (_, i) => [-96.6 + (i % 8) * 32, i < 8 ? -41.7 : 41.7]);
@@ -27,7 +27,7 @@ export const EHRENMAL = { n: 'Sowjetisches Ehrenmal', x: F.x, z: F.z, yaw: F.yaw
   for (const q of [-1, 1]) {
     const z0 = 12.6, z1 = 34.6, a = (z, t) => [-139.3 + t, z * q], hi = 13.6, lo = 6.2; const T = 1.65, L = [[a(z0, -T), a(z0, T), a(z1, T), a(z1, -T)]][0], up = [[-T + 0.5, hi], [T - 0.7, hi], [T - 0.7, lo], [-T + 0.5, lo]], B = L.map(([x, z]) => [x, 1.5, z]), U = L.map(([, z], i) => [-139.3 + up[i][0], up[i][1], z]);
     for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; if (q > 0) s.quad(i % 2 ? RED2 : RED, B[j], B[i], U[i], U[j]); else s.quad(i % 2 ? RED2 : RED, B[i], B[j], U[j], U[i]); } if (q > 0) s.quad(RED2, U[1], U[0], U[3], U[2]); else s.quad(RED2, U[0], U[1], U[2], U[3]);
-    for (let i = 0; i < 7; i++) { const z = (z0 + 2 + i * 3) * q, h = hi - (i * 3 + 2) / 22 * (hi - lo); s.box(RED2, 0.12, h - 2.6, 0.5, -137.9, 1.7, z).box('#5f221e', 0.1, h - 3.2, 0.24, -137.85, 1.8, z + 0.9); }
+    for (let i = 0; i < 7; i++) { const z = (z0 + 2 + i * 3) * q, h = hi - (i * 3 + 2) / 22 * (hi - lo); s.box(RED2, 0.12, h - 2.6, 0.5, -137.9, 1.7, z).box('#523330', 0.1, h - 3.2, 0.24, -137.85, 1.8, z + 0.9); }
     s.box(GREY, 6.4, 0.55, 25, -139.3, -0.3, 23.6 * q).box(LIME, 5.0, 1.3, 23.6, -139.3, 0.2, 23.6 * q); s.box(LIME, 3.4, 1.5, 3.4, -138.4, -0.1, 10.4 * q); form(m, BRONZE, -138.2, 1.4, 10.4 * q, 1.35, true);
   }
   // the edge of the raised terrace and its two flights, as kerbs: the city itself is drawn flat here
@@ -46,4 +46,3 @@ export const EHRENMAL = { n: 'Sowjetisches Ehrenmal', x: F.x, z: F.z, yaw: F.yaw
   for (const { at, n } of READ) { const [u, v] = F.from(...at), z = v + (n ? -1.6 : 1.6); s.box(GREY, 1.9, 0.6, 0.7, u, 0.02, z).box('#cfc8b6', 1.7, 0.12, 0.62, u, 0.62, z); }
   g.add(s.mesh(M.stone()), m.mesh(M.metal()), p.mesh(M.stone()));
 } };
-export { bench, post, Build };
