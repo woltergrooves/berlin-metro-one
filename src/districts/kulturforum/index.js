@@ -1,5 +1,5 @@
 // Berlin Life — district Potsdamer Platz and Kulturforum, a quarter inside `mitte`. What belongs in here: docs/DISTRICTS.md.
-//   forum.js, towers.js  the houses (outlines: data.js, fronts: lib.js) · ground.js  lawn, seesaws, boards · hall.js, foyer.js, kirche.js  rooms · view.js  lift and tower · orchestra.js  music · live.js · stories.js
+//   forum.js, towers.js  the houses (outlines: data.js, fronts: lib.js) · ground.js  lawn, seesaws, boards · hall.js, foyer.js, kirche.js  rooms · view.js  lift and tower · c_platz.js  Potsdamer Platz · c_stabi.js  library · c_street.js  swans, skateboard · c_folk.js  crowd · orchestra.js  music · live.js · stories.js
 import { FORUM } from './forum.js';
 import { TOWERS } from './towers.js';
 import { SKIPS } from './skips.js';

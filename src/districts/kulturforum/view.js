@@ -3,7 +3,7 @@
 import { Build, M, THREE } from '../kit.js';
 import { Walker } from '../../people/Crowd.js';
 import { Shell, clamp, grow, mix, smooth, inside, rnd, turn, PI } from './lib.js';
-import { KT, kollhoff } from './towers.js';
+import { KT, kollhoff } from './c_platz.js';
 import { CHURCH, matthaeus, octagon } from './forum.js';
 import { Snd } from './orchestra.js';
 
