@@ -1,4 +1,4 @@
-// Berlin Life — blankenfelde/gut: the Stadtgut Blankenfelde, once a farm of the city with sewage fields all round it, later a house where people with bad lungs lay in the fresh air, today about a hundred people under old roofs.
+// Berlin Life — blankenfelde/gut: the Stadtgut Blankenfelde, once a farm of the city with sewage fields all round it, later a house where people with bad lungs lay in the fresh air, today people living together under old roofs.
 // The city already has the houses. Here: the gate posts, the long table under the tree, the notice board, deck chairs in front of the old rest halls (you lie down and look up), and the farm shop across the street.
 import { put, sign } from '../kit.js';
 import { Skin, plates, bench, mix, smooth, clamp, noise, pick, rnd, near, M, PI, THREE } from './lib.js';
