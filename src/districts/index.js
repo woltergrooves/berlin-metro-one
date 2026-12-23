@@ -31,6 +31,9 @@ const LOAD = {
   adlershof: () => import('./adlershof/index.js'),
   maerkisches: () => import('./maerkisches/index.js'),
   hohenschoenhausen: () => import('./hohenschoenhausen/index.js'),
+  zehlendorf: () => import('./zehlendorf/index.js'),
+  mariendorf: () => import('./mariendorf/index.js'),
+  koenigsheide: () => import('./koenigsheide/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */
