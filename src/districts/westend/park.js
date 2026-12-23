@@ -1,0 +1,47 @@
+// Berlin Life — westend/park: the big and the small cascade in the Lietzenseepark (1912), the open-air stage in the Volkspark Jungfernheide and the round Branitzer Platz in the villa colony. Outlines from OpenStreetMap.
+// The water runs from April to October: live.js switches the group userData.wet on and off and lets a boat go down BIG.
+import { PI, TAU, Skin, kits, cbox, patch, water, rnd, board, along, M, THREE } from './lib.js';
+import { many } from '../kit.js';
+
+const ST = '#b3ab99', ST2 = '#98907f';
+/** The big cascade: from the upper basin under the Dernburgstraße (south) down to the round basin at the lake. s runs downhill. */
+const TOP = [-8122.6, 1612.4], END = [-8124.5, 1583.4], AX = along([TOP, END]), STEPS = 9; export const BIG = { x: -8123.6, z: 1597, L: AX.L, top: [-8118, 1613.6], low: [-8119.9, 1582.6], at(s) { const p = AX.at(s), y = s <= 0 ? 1.9 : 1.75 - Math.min(STEPS - 1, Math.floor(s / AX.L * STEPS)) * 0.17; return { ...p, y }; } };
+const LAKE = [-8125.2, 1567.5]; export const RUN = { L: AX.L + 16, at(s) { if (s <= AX.L) return BIG.at(s); const k = (s - AX.L) / 16; return { x: END[0] + (LAKE[0] - END[0]) * k, z: END[1] + (LAKE[1] - END[1]) * k, y: k < 0.55 ? 0.42 : 0.2, dx: 0, dz: -1 }; } };
+
+export const GROSS = { n: 'Große Kaskade', x: BIG.x, z: BIG.z, yaw: 0, far: 500, near: 28, make(g) {
+  const q = kits(this), { k } = q, wet = new Skin(this.x, this.z), a = Math.atan2(END[0] - TOP[0], END[1] - TOP[1]);
+  // upper basin with a wall behind it and three spouts
+  const [ux, uz] = [-8122.4, 1616.2]; cbox(k, ST, 13.4, 1.9, 0.6, ux, 0, uz + 3.7, a); cbox(k, ST2, 13.8, 0.2, 0.9, ux, 1.9, uz + 3.7, a); for (const s of [-1, 1]) { cbox(k, ST, 0.6, 1.95, 7.4, ux + s * 6.5, 0, uz, a); cbox(k, ST, 3.9, 1.95, 0.6, ux + s * 4.7, 0, uz - 3.6, a); cbox(k, ST2, 1.2, 2.5, 1.2, ux + s * 6.5, 0, uz - 3.6, a); const [lx, lz] = k.l(ux + s * 6.5, uz - 3.6); k.ball(ST, 0.5, lx, 2.95, lz, 12); } cbox(wet, '#ffffff', 12.4, 0.03, 6.8, ux, 1.78, uz, a); for (const s of [-3.4, 0, 3.4]) { cbox(k, ST2, 0.9, 0.7, 0.4, ux + s, 1.95, uz + 3.4, a); cbox(wet, '#e8f2f2', 0.4, 0.5, 0.05, ux + s, 1.8, uz + 3.05, a); }
+  // nine steps, the cheeks beside them, stairs left and right as in the real one
+  for (let i = 0; i < STEPS; i++) { const s = (i + 0.5) / STEPS * AX.L, p = AX.at(s), y = 1.75 - i * 0.17, l = AX.L / STEPS; cbox(k, ST2, 4.6, y - 0.12, l + 0.02, p.x, 0, p.z, a); cbox(k, ST, 4.7, 0.16, 0.34, p.x + p.dx * (l / 2 - 0.17), y - 0.13, p.z + p.dz * (l / 2 - 0.17), a); cbox(wet, '#ffffff', 4.5, 0.03, l - 0.3, p.x, y - 0.06, p.z, a); cbox(wet, '#dfecec', 4.3, 0.2, 0.04, p.x + p.dx * (l / 2 + 0.02), y - 0.17, p.z + p.dz * (l / 2 + 0.02), a); for (const e of [-1, 1]) { const c = Math.cos(a), n = Math.sin(a); cbox(k, ST, 0.5, y + 0.28, l + 0.02, p.x + e * 2.55 * c, 0, p.z - e * 2.55 * n, a); cbox(k, i % 2 ? '#a9a18f' : '#b8b09e', 1.7, y * 0.94, l, p.x + e * 3.65 * c, 0, p.z - e * 3.65 * n, a); } }
+  // the round basin below, open to the lake
+  const [bx, bz] = k.l(-8124.8, 1579); k.lathe(ST, [[5.6, 0], [5.6, 0.62], [5.1, 0.62], [5.1, 0]], bx, 0, bz, 32); wet.cyl('#ffffff', 5.1, 5.1, 0.03, bx, 0.4, bz, 32); for (const s of [-1, 1]) { k.box(ST2, 0.9, 1.1, 0.9, bx + s * 5.4, 0, bz - 2.6).lathe(ST, [[0.2, 0], [0.55, 0.3], [0.7, 0.6], [0.6, 0.62], [0.1, 0.4]], bx + s * 5.4, 1.1, bz - 2.6, 14); } patch(k, [[-8142, 1573.5], [-8106, 1573.5], [-8106, 1587], [-8142, 1587]], 0.05, '#c2b79f', 1.8, '#bab098');
+  q.done(g); const m = wet.mesh(water(), false); m.receiveShadow = true; g.add(m); g.userData.wet = m;
+  board(g, -8110.4 - this.x, 1613.8 - this.z, PI * 0.96, 1.2, 0.72, 'Große Kaskade', ['Lietzenseepark, 1912', 'Entwurf: Erwin Barth, Gartendirektor von Charlottenburg', 'Das Wasser läuft von April bis Oktober.', 'Papierschiffe auf eigene Gefahr.']);
+} };
+
+export const KLEIN = { n: 'Kleine Kaskade', x: -8054, z: 990, yaw: 0, far: 400, near: 24, make(g) {
+  const q = kits(this), { k } = q, wet = new Skin(this.x, this.z), P = [[-8064.5, 974], [-8057, 985.4], [-8052, 995.4], [-8046.6, 1005.2], [-8042, 1014]], A = along(P), n = 16;
+  for (let i = 0; i < n; i++) { const s = (i + 0.5) / n * A.L, p = A.at(s), y = 0.95 - i * 0.045, l = A.L / n, r = Math.atan2(p.dx, p.dz); cbox(k, ST2, 1.7, y - 0.1, l + 0.05, p.x, 0, p.z, r); cbox(wet, '#ffffff', 1.3, 0.03, l, p.x, y - 0.06, p.z, r); for (const e of [-1, 1]) cbox(k, i % 2 ? '#a69c86' : '#8f8672', 0.55, y + 0.12 + rnd(i, e) * 0.14, l * 0.94, p.x + e * 0.98 * Math.cos(r), 0, p.z - e * 0.98 * Math.sin(r), r + (rnd(e, i) - 0.5) * 0.2); }
+  P.slice(1, 4).forEach(([x, z], i) => { const [lx, lz] = k.l(x, z), y = 0.86 - i * 0.18; k.lathe(ST, [[1.75, 0], [1.75, y + 0.12], [1.42, y + 0.12], [1.42, 0]], lx, 0, lz, 20); wet.cyl('#ffffff', 1.42, 1.42, 0.03, lx, y, lz, 20); });
+  { const [lx, lz] = k.l(-8079.5, 942.1); k.lathe(ST, [[3.2, 0], [3.2, 0.5], [2.8, 0.5], [2.8, 0]], lx, 0, lz, 26); wet.cyl('#ffffff', 2.8, 2.8, 0.03, lx, 0.36, lz, 26).cyl('#e8f2f2', 0.06, 0.02, 1.5, lx, 0.36, lz, 6); cbox(k, ST, 7.3, 0.5, 14.4, -8069.4, 0, 960.4, -0.5); cbox(wet, '#ffffff', 6.5, 0.03, 13.6, -8069.4, 0.5, 960.4, -0.5); }
+  q.done(g); const m = wet.mesh(water(), false); g.add(m); g.userData.wet = m;
+} };
+
+// ── Open-air stage ── a half round of boards in front of a hedge, benches on the grass; nobody has the money for a roof, so there is none
+export const STAGE = { x: -8621, z: -2747, y: 0.95, up: [-8606.4, -2747], me: [-8616, -2747] };
+export const BUEHNE = { n: 'Gustav-Böß-Freilichtbühne', x: STAGE.x, z: STAGE.z, yaw: 0, far: 500, near: 32, make(g) {
+  const q = kits(this), { k, e } = q, D = [[-8609.1, -2772.2], [-8608.8, -2721.9], [-8613.9, -2722.2], [-8624.4, -2724.6], [-8631.5, -2729.6], [-8636.6, -2738], [-8639.2, -2747.2], [-8637.9, -2757.5], [-8633.3, -2765.1], [-8624.6, -2771.2], [-8614.7, -2772]], Y = STAGE.y, L = D.map(p => k.l(...p)); k.slab('#6f6252', L, Y - 0.08, 0); for (let x = -8638; x < -8609; x += 0.62) { const hit = []; D.forEach((a, i) => { const b = D[(i + 1) % D.length]; if ((a[0] > x) !== (b[0] > x)) hit.push(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])); }); if (hit.length < 2) continue; const z0 = Math.min(...hit), z1 = Math.max(...hit); cbox(k, ['#9a8468', '#8c775c', '#a38c6e', '#92806a'][Math.floor(rnd(x) * 4)], 0.58, 0.06, z1 - z0, x, Y - 0.07, (z0 + z1) / 2); }
+  for (let i = 0; i < 5; i++) for (const z of [-2760, -2734]) cbox(k, '#8f897c', 0.36, Y - i * 0.19, 3, -8608.62 + i * 0.36, 0, z); for (let i = 0; i < 3; i++) cbox(k, '#8f897c', 0.36, 0.76 - i * 0.25, 2.4, -8608.4 + i * 0.36, 0, -2747);
+  // hedge wings, a painted wall of planks with a door that leads nowhere, two masts for lamps
+  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) for (let j = 0; j < 4; j++) { const x = -8614.5 - i * 5, z = -2747 + s * (21.5 - i * 2.3 - j * 1.1), [a, b] = k.l(x, z); k.ball(['#4d6b3a', '#56753f', '#45613a'][(i + j) % 3], 1.15 + rnd(i, j, s) * 0.3, a, Y + 1.1, b, 8); } cbox(k, '#7f9aa0', 0.14, 4.2, 15, -8634, Y, -2747); for (let j = 0; j < 9; j++) cbox(k, j % 2 ? '#c9b98a' : '#b8a878', 0.05, 1.2 + rnd(j) * 1.6, 1.66, -8633.9, Y, -2747 + (j - 4) * 1.66); cbox(k, '#8a3f32', 0.12, 2.1, 1, -8633.8, Y, -2744.4); cbox(e, '#c9a860', 0.08, 0.08, 0.08, -8633.7, Y + 1, -2744.8); for (const z of [-2773.6, -2720.4]) { const [a, b] = k.l(-8606.5, z); e.cyl('#5a5f5c', 0.1, 0.07, 8.5, a, 0, b, 8); for (const d of [-0.5, 0.5]) e.box('#3a3f3c', 0.5, 0.36, 0.4, a, 7.8, b + d); }
+  q.done(g); const B = []; for (let r = 0; r < 9; r++) for (let i = 0; i < 12; i++) { if (i === 5 || i === 6) continue; const z = -2747 + (i - 5.5) * 3.5, x = -8602 + r * 2.4; B.push([x - this.x, 0, z - this.z, 0, 1, 1, 1, r % 2 ? '#9a8566' : '#8b7759']); } const b = new Skin(0, 0); b.box('#ffffff', 0.36, 0.06, 3.2, 0, 0.42, 0).box('#9c9789', 0.3, 0.42, 0.14, 0, 0, -1.2).box('#9c9789', 0.3, 0.42, 0.14, 0, 0, 1.2); g.add(many(b.mesh(M.stone()).geometry, M.stone(), B));
+} };
+
+// ── Branitzer Platz ── benches round the lawn and a round bed in the middle; the pump at the edge is the city's own
+export const BRANITZ = { x: -9316.4, z: 149.1 }, PUMP = [-9358.6, 120.6];
+export const PLATZ = { n: 'Branitzer Platz', x: BRANITZ.x, z: BRANITZ.z, yaw: 0, far: 260, near: 45, make(g) {
+  const B = [], b = new Skin(0, 0); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.3; B.push([Math.cos(a) * 40.6, 0.02, Math.sin(a) * 40.6, -a - PI / 2]); } b.box('#5d7a56', 1.9, 0.06, 0.42, 0, 0.42, 0).box('#5d7a56', 1.9, 0.12, 0.05, 0, 0.62, -0.22).box('#5d7a56', 1.9, 0.12, 0.05, 0, 0.8, -0.25); for (const s of [-0.75, 0.75]) b.box('#33383a', 0.06, 0.42, 0.4, s, 0, 0).box('#33383a', 0.06, 0.5, 0.05, s, 0.42, -0.26); g.add(many(b.mesh(M.plain()).geometry, M.plain(), B));
+  const k = new Skin(0, 0); k.lathe('#a9a18f', [[4.2, 0], [4.2, 0.24], [3.95, 0.24], [3.95, 0]], 0, 0, 0, 32).cyl('#5b4a3a', 3.95, 3.95, 0.14, 0, 0, 0, 32); for (let i = 0; i < 70; i++) { const r = Math.sqrt((i + 0.5) / 70) * 3.6, a = i * 2.4; k.ball(['#5f7f45', '#6d8b4c', '#54723f'][i % 3], 0.3, Math.cos(a) * r, 0.22, Math.sin(a) * r, 6); } g.add(k.mesh(M.stone()));
+  const m = new THREE.MeshStandardMaterial({ name: 'WE_Flowers', roughness: 0.8 }); m.userData.outdoor = true; const f = many(new THREE.SphereGeometry(0.09, 6, 4), m, Array.from({ length: 160 }, (_, i) => { const r = Math.sqrt((i + 0.5) / 160) * 3.7, a = i * 2.39996; return [Math.cos(a) * r, 0.46 + rnd(i) * 0.08, Math.sin(a) * r, 0, 1, 0.7, 1, ['#d8433a', '#f0c23a', '#e9e5da', '#c4507a'][Math.floor(r / 0.95) % 4]]; }), false); g.add(f); g.userData.flowers = f;
+} };
