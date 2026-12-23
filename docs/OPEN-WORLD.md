@@ -51,7 +51,7 @@ Pictures: `build_facades.py`, `build_ground_trees.py`, `build_sky.py`.
   (stars on the map). Save section `sandbox`. `BerlinWalk3D.play()`.
 - `src/street/Crossing.js` instead of the black screen: the last picture dissolves into the new one; you walk up and down the stairs by
   yourself (`step` in Walk3D). `ahead` loads the street above the platform where you stand and compiles its materials.
-- `src/state/FrameGovernor.js`: lowers the pixel ratio in steps when frames take longer than 22 ms, and raises it again. `BerlinFrames.status()`.
+- `src/state/FrameGovernor.js`: lowers the pixel ratio in steps when frames take longer than 19 ms (the two blurriest steps: 22.5 ms), and raises it again. `BerlinFrames.status()`.
 
 ## Modelled houses: Alexanderplatz (22 Dec 2026)
 - `src/city/CityHouses.js` builds 15 houses and the square with real depth (pillars, floor bands, recessed panes, canopies) on the surveyed
@@ -91,7 +91,9 @@ One button (`#walk3dGo`) names what you stand at (outside) or look at (inside). 
   people, things, triangles and sharpness until it is no longer smooth. The result is a text to copy; `localStorage 'berlin-speedtest'` keeps the last one.
   Not smooth? Then it takes things away, and compares sharpness, the passes of Ultra and the settings High and Medium on the same spot (test 2, 23 Dec 2026).
   iPad, 22 Dec 2026 (sharpness 1.50): 60 fps everywhere. Room, each measured on its own: sharpness 1.85 or more, +30 people, +500 things,
-  +1.6 million triangles. Together: count on about half (estimate). So the iPad now draws at 1.85, and WebGPU is not needed. The iPhone was not measured.
+  +1.6 million triangles. Together: count on about half (estimate). The iPhone was not measured.
+  iPad, 23 Dec 2026, a fuller city, Ultra at 1.85: 23 to 45 fps. On the same spot: Ultra 34 at best, without smooth edges 40, without all effects 45, High 40, Medium 42.
+  The device itself changes speed (the same view gave 22 and 34), so differences of a few pictures say nothing. Since then: 1.50 in every setting but Low, and Ultra smooths edges in the finish.
   `CityLife.extra` (more people) and `.testMinutes` (crowd of 17:30) exist for this.
 
 ## Check

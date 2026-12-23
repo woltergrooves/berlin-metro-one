@@ -34,9 +34,9 @@ export const PROFILES = {
 
 const isMobile = () => (globalThis.matchMedia?.('(pointer: coarse)').matches) || /iPad|iPhone|iPod/i.test(navigator.userAgent);
 
-// iPad: the speed test of 22 Dec 2026 stayed at 60 pictures a second up to 1.85 (docs/OPEN-WORLD.md, Speed). Not measured on an iPhone: that keeps the profile's own value.
+// iPad: 1.5 in every setting but Low. It was 1.85 for a day (speed test of 22 Dec 2026), but the city has grown: on 23 Dec 1.85 gave 40 to 42 pictures a second on High and Medium. Not measured on an iPhone: that keeps the profile's own value.
 const isPad = () => /iPad/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-const sharpness = prof => Math.min(globalThis.devicePixelRatio || 1, prof.env && isPad() ? 1.85 : prof.pixelRatio) * FrameGovernor.scale;
+const sharpness = prof => Math.min(globalThis.devicePixelRatio || 1, prof.env && isPad() ? 1.5 : prof.pixelRatio) * FrameGovernor.scale;
 
 function storedQuality() {
   try { const q = localStorage.getItem(STORE_KEY); if (q && PROFILES[q]) return q; } catch {}
