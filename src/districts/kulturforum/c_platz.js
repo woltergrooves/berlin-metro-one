@@ -1,6 +1,6 @@
 // Berlin Life — kulturforum/c_platz: what you can do on Potsdamer Platz itself. The only place in the rooms, rides and buttons that imports from towers.js (view.js takes the Kollhoff-Tower from here), so that the
 // square can move to a district of its own: the lift to the Panoramapunkt (view.js), the lever in the traffic tower, the text at the pieces of the Wall. save: { lift, lever }
-import { KT, VT, SEG, verkehr, kollhoff } from './towers.js';
+import { KT, VT, SEG, verkehr, kollhoff } from '../potsdamerplatz/towers.js';
 import { clamp, near, PI } from './lib.js';
 import { Snd } from './orchestra.js';
 

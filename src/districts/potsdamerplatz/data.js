@@ -1,4 +1,4 @@
-// Berlin Life — kulturforum/a_data: outlines and heights of the houses round Potsdamer Platz, from the official survey (LoD2), joined into closed outlines by a script.
+// Berlin Life — potsdamerplatz/data: outlines and heights of the houses round Potsdamer Platz, from the official survey (LoD2), joined into closed outlines by a script.
 // A house: [x, z, [[foot, top, x, z, x, z, … in decimetres from the middle], …]], every storey level stands on the one below it, outside on the right hand.
 // ATRIUM, HALL: only the outline. THEAT, SPIEL: folded roofs, [top, the way it falls (compass, -1 = flat), by how much, outline …].
 export const BANK1 = [-2389, 1475, [

@@ -54,6 +54,7 @@ const LOAD = {
   scheunenviertel: () => import('./scheunenviertel/index.js'),
   nikolaiviertel: () => import('./nikolaiviertel/index.js'),
   kulturforum: () => import('./kulturforum/index.js'),
+  potsdamerplatz: () => import('./potsdamerplatz/index.js'),
   bergmannkiez: () => import('./bergmannkiez/index.js'),
   boxhagen: () => import('./boxhagen/index.js'),
   helmholtz: () => import('./helmholtz/index.js'),

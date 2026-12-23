@@ -1,10 +1,10 @@
-// Berlin Life — kulturforum/a_houses: the houses round Potsdamer Platz and south of it, street by street. Atrium Tower (Renzo Piano, 1997, 106 m), theatre and Spielbank (Piano), Grand Hyatt
+// Berlin Life — potsdamerplatz/houses: the houses round Potsdamer Platz and south of it, street by street. Atrium Tower (Renzo Piano, 1997, 106 m), theatre and Spielbank (Piano), Grand Hyatt
 // (Rafael Moneo), Volksbank (Arata Isozaki), three houses in Linkstraße (Richard Rogers), The Playce, the terracotta houses of Alte Potsdamer Straße, Park Kolonnaden, the two gates of Leipziger Platz,
-// Meistersaal (1913). Outlines and heights: a_data.js. What nobody has noted down (exact window axes, colours of some houses) is kept plain.
+// Meistersaal (1913). Outlines and heights: data.js. What nobody has noted down (exact window axes, colours of some houses) is kept plain.
 import { Build, M } from '../kit.js';
-import { Shell, skin, cell, parts, half, out, PI } from './lib.js';
-import * as D from './a_data.js';
-import { SERIF, pts, edges, on, band, pier, show, shells, raise, drum, word, close, fuse, near } from './a_lib.js';
+import { Shell, skin, cell, parts, half, out, PI } from '../kulturforum/lib.js';
+import * as D from './data.js';
+import { SERIF, pts, edges, on, band, pier, show, shells, raise, drum, word, close, fuse, near } from './lib.js';
 
 const TERRA = '#c99676', RED = '#b96f55', OCHRE = '#cda06a', LINE = '#b57c5b', SAND = '#cfccc4', ZINC = '#8f948f', MOSS = '#86796a';
 const mark = (n, d, far, close, make, x = d[0], z = d[1]) => ({ n, x, z, yaw: 0, far, near: close, make });

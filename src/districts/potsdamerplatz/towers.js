@@ -1,9 +1,9 @@
-// Berlin Life — kulturforum/towers: Potsdamer Platz. Kollhoff-Tower (1999, dark brick, viewing platform), BahnTower (2000, glass, half round), Ritz-Carlton and Beisheim Center (2004), the two glass
+// Berlin Life — potsdamerplatz/towers: Potsdamer Platz. Kollhoff-Tower (1999, dark brick, viewing platform), BahnTower (2000, glass, half round), Ritz-Carlton and Beisheim Center (2004), the two glass
 // halls over the station (2006), the traffic tower (1924, copy of 1997), segments of the Wall, Weinhaus Huth (1912, Conrad Heidenreich and Paul Michel). Outlines and heights: data.js.
 import { Build, M, sign, put, THREE } from '../kit.js';
-import { Shell, skin, cell, parts, grow, half, inside, ledge, out, PI, TAU, rnd } from './lib.js';
-import { KOLL, BAHN, RITZ, BEIS, HUTH, PIANO } from './data.js';
-import { show, edges, band } from './a_lib.js';
+import { Shell, skin, cell, parts, grow, half, inside, ledge, out, PI, TAU, rnd } from '../kulturforum/lib.js';
+import { KOLL, BAHN, RITZ, BEIS, HUTH, PIANO } from './outlines.js';
+import { show, edges, band } from './lib.js';
 
 const SANS = '700 {s}px "Helvetica Neue", Arial, sans-serif', SERIF = '600 {s}px Georgia, "Times New Roman", serif', poly = r => { const v = r.slice(5), P = []; for (let i = 0; i < v.length; i += 2) P.push([v[i] / 10, v[i + 1] / 10]); return P; };
 const BRICK = '#6b463f', DARK = '#4f3431', STONE = '#8f8d84';

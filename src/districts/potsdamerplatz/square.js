@@ -1,8 +1,8 @@
-// Berlin Life — kulturforum/a_square: what lies and stands on Potsdamer Platz itself. The double row of setts that shows where the Wall ran, from Ebertstraße across the square into Stresemannstraße
+// Berlin Life — potsdamerplatz/square: what lies and stands on Potsdamer Platz itself. The double row of setts that shows where the Wall ran, from Ebertstraße across the square into Stresemannstraße
 // (the piece in the middle is in ground.js), with the iron plates between them · the clocks of the traffic tower, which show the time.
 import { M, sign, THREE } from '../kit.js';
 import { clock } from '../../state/Clock.js';
-import { Shell, rnd } from './lib.js';
+import { Shell, rnd } from '../kulturforum/lib.js';
 import { VT } from './towers.js';
 
 /** The course: x, z, 1 = on the pavement (10 cm higher), 0 = in the road. */

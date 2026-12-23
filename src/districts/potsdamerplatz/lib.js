@@ -1,7 +1,7 @@
-// Berlin Life — kulturforum/a_lib: whole houses from the outlines in a_data.js. raise() stacks the levels, gives them a front (lib.js skin), a glazed ground floor with piers, a band of stone
+// Berlin Life — potsdamerplatz/lib: whole houses from the outlines in data.js. raise() stacks the levels, gives them a front (lib.js skin), a glazed ground floor with piers, a band of stone
 // at every storey that really stands out from the wall, and a parapet. Flat faces only. fuse() joins the walls of many houses, seen from far, near() keeps what stands out from them, only within 200 m.
 import { M, sign, put, THREE } from '../kit.js';
-import { Shell, skin, cell, grow, PI } from './lib.js';
+import { Shell, skin, cell, grow, PI } from '../kulturforum/lib.js';
 
 export const SANS = '700 {s}px "Helvetica Neue", Arial, sans-serif', SERIF = '600 {s}px Georgia, "Times New Roman", serif';
 export const pts = v => { const P = []; for (let i = 0; i < v.length; i += 2) P.push([v[i] / 10, v[i + 1] / 10]); return P; };
