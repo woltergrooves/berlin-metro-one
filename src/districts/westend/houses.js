@@ -4,7 +4,7 @@
 import { PI, frame, out, kits, cbox, rnd, patch, M } from './lib.js';
 import { sign, put } from '../kit.js';
 
-export const HOUSE_SKIP = [[-11163.2, 725.1, 5.47], [-11187.5, 763.8, 5.11], [-11161, 725.1, 5.6], [-10443.5, 824.2, 1.56], [-10440.4, 821.8, 1.79], [-10445.3, 820.8, 1.8], [-10452.1, 812.3, 5.98], [-10424.9, 811.9, 2.63], [-7403.8, -2511, 2.91], [-7403.3, -2515.8, 4.1], [-7389.7, -2433.7, 2.7]];
+export const HOUSE_SKIP = [[-11189, 831, 0.9], [-11163.2, 725.1, 5.47, 1], [-11187.5, 763.8, 5.11, 1], [-11161, 725.1, 5.6, 1], [-10443.5, 824.2, 1.56], [-10440.4, 821.8, 1.79], [-10445.3, 820.8, 1.8], [-10452.1, 812.3, 5.98], [-10424.9, 811.9, 2.63], [-7403.8, -2511, 2.91], [-7403.3, -2515.8, 4.1], [-7389.7, -2433.7, 2.7]];
 
 // ── Corbusierhaus ── 34 bays, 16 rows, on both long sides loggias with painted side walls; nothing on the outside is painted, only the cheeks
 const EAST = [[-11168.5, 831], [-11165.3, 691.6]], WEST = [[-11185.8, 691.1], [-11189, 830.5]], BAYS = 34, ROWS = 16, Y0 = 7, SH = 2.86, PAINT = ['#c43f2c', '#e2b431', '#2f66a6', '#3e8a57', '#e9e5da', '#d9772c', '#e9e5da'];
@@ -29,7 +29,7 @@ export const CORB = { n: 'Corbusierhaus', x: -11177, z: 761, yaw: 0, far: 3000, 
 } };
 
 // ── Georg-Kolbe-Museum ── three brick cubes of different height round a small court, big steel windows for the light of a sculptor, flat roofs, pines
-const BK = '#9c6a50', BK2 = '#87573f'; export const KDOOR = [-10430.6, 803.2];
+const BK = '#93705f', BK2 = '#7c5c4d'; export const KDOOR = [-10430.6, 803.2];
 export const KOLBE = { n: 'Georg-Kolbe-Museum', x: -10440, z: 814, yaw: 0, far: 900, near: 32, make(g) {
   const q = kits(this), { k, w, e } = q, st = { col: BK, frame: '#4a4f4c', pane: '#33424a' }, cube = (P, h, f) => { k.house(w, P, 0, h, { ...st, sides: f }).band(P, h - 0.05, 0.22, 0.07, '#b9b2a2').cap(P, h + 0.02, '#8a867b'); };
   cube([[-10424.9, 807.5], [-10437.1, 805], [-10441, 824.7], [-10428.9, 827.2]], 9.6, (i, L, a, b) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (m[1] < 808) return { n: 1, ww: 6.6, wh: 5.6, sill: 2.9, rows: 1, bars: [6, 5], deep: 0.35 }; if (m[1] > 824) return { n: 2, ww: 2.4, wh: 1.8, sill: 1, sh: 3.6, rows: 2, bars: [2, 1] }; return m[0] > -10430 ? { n: 4, ww: 1.6, wh: 1.5, sill: 6.6, rows: 1, bars: [1, 1] } : { n: 3, ww: 1.2, wh: 1.6, sill: 5.4, rows: 1 }; });

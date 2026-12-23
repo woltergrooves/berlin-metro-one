@@ -3,7 +3,7 @@
 import { PI, TAU, kits, cbox, M } from './lib.js';
 import { many, sign, put, THREE } from '../kit.js';
 
-export const TOWER_SKIP = [[-9516.7, -253, 0.15], [-9479.2, -229, 0.18], [-7893.2, -2907, 0.36], [-7902.5, -2898.2, 0.15], [-7895.9, -2897.5, 4.71], [-7904.9, -2907.4, 5.09]];
+export const TOWER_SKIP = [[-9516.7, -253, 0.15], [-9479.2, -229, 0.18], [-9516, -243, 0.9], [-7893.2, -2907, 0.36], [-7902.5, -2898.2, 0.15], [-7895.9, -2897.5, 4.71], [-7904.9, -2907.4, 5.09]];
 const ring = (x, z, r, n, a0 = 0) => Array.from({ length: n }, (_, i) => { const a = a0 - i / n * TAU; return [x + Math.cos(a) * r, z + Math.sin(a) * r]; });
 /** A round wall in n flat pieces with a column of windows where wins(i) says so. */
 function drum(q, x, z, r, n, y0, y1, o, wins = () => null) { const P = ring(x, z, r, n); P.forEach((a, i) => { const b = P[(i + 1) % n], w = wins(i); if (w) q.k.wall(q.w, a, b, y0, y1, { ...o, ...w, n: 1 }); else q.k.plain(a, b, y0, y1, o.col); }); return P; }
@@ -11,7 +11,7 @@ const pegs = (k, col, x, z, r, n, y, w, h, d, a0 = 0) => { for (let i = 0; i < n
 
 // ── The big one: 24 flat pieces, pilasters, a storey of arches under the edge, flat cone, a slim stair tower at its back ──
 export const WEST = { n: 'Wasserturm Westend', x: -9510.2, z: -248.6, yaw: 0, far: 2600, near: 45, make(g) {
-  const q = kits(this), { k, w, e } = q, X = this.x, Z = this.z, R = 8.3, BR = '#9a5a45', BR2 = '#84493a', CR = '#c9b697', o = { col: BR, frame: '#ece7da', pane: '#2a343b' };
+  const q = kits(this), { k, w, e } = q, X = this.x, Z = this.z, R = 8.3, BR = '#8b6152', BR2 = '#735045', CR = '#c9b697', o = { col: BR, frame: '#ece7da', pane: '#2a343b' };
   drum(q, X, Z, R + 0.35, 24, 0, 4.6, { ...o, col: BR2 }, i => (i % 3 === 0 ? { ww: 1.1, wh: 2, sill: 1.4, rows: 1, head: 0.55 } : null)); k.band(ring(X, Z, R + 0.35, 24), 4.4, 0.35, 0.2, CR);
   drum(q, X, Z, R, 24, 4.6, 46, o, i => (i % 3 === 0 ? { ww: 1.15, wh: 1.7, sill: 1.5, sh: 3.45, rows: 12, head: 0.28 } : null)); pegs(k, BR2, X, Z, R + 0.08, 8, 4.6, 0.95, 40.4, 0.4, TAU / 16 + TAU / 48);
   k.band(ring(X, Z, R, 24), 44.6, 0.6, 0.35, CR); drum(q, X, Z, R + 0.55, 24, 46, 57.5, o, () => ({ ww: 1.2, wh: 4.4, sill: 3.4, rows: 1, head: 0.6, trim: CR, bars: [1, 3] })); pegs(k, BR2, X, Z, R + 0.35, 48, 44.9, 0.42, 1.1, 0.75); for (const y of [47.6, 55.8]) k.band(ring(X, Z, R + 0.55, 24), y, 0.35, 0.14, CR);
@@ -23,14 +23,14 @@ export const WDOOR = [-9512.3, -236.4];
 
 // ── The small one ──
 export const OST = { n: 'Alter Wasserturm Westend', x: -9469.5, z: -242.6, yaw: 0, far: 1500, near: 32, make(g) {
-  const q = kits(this), { k, w } = q, X = this.x, Z = this.z, R = 8.8, BR = '#c0a075', RE = '#9b5b45', o = { col: BR, frame: '#ece7da', pane: '#2a343b' }; drum(q, X, Z, R, 20, 0, 27.4, o, i => (i % 2 ? { ww: 1.35, wh: 1.85, sill: 1.2, sh: 3.35, rows: 7, head: 0.2 } : null)); for (const y of [3.7, 10.4, 17.1, 23.8]) k.band(ring(X, Z, R, 20), y, 0.3, 0.06, RE);
+  const q = kits(this), { k, w } = q, X = this.x, Z = this.z, R = 8.8, BR = '#c0a075', RE = '#8b6455', o = { col: BR, frame: '#ece7da', pane: '#2a343b' }; drum(q, X, Z, R, 20, 0, 27.4, o, i => (i % 2 ? { ww: 1.35, wh: 1.85, sill: 1.2, sh: 3.35, rows: 7, head: 0.2 } : null)); for (const y of [3.7, 10.4, 17.1, 23.8]) k.band(ring(X, Z, R, 20), y, 0.3, 0.06, RE);
   k.band(ring(X, Z, R, 20), 26.4, 1.1, 0.45, RE); pegs(k, RE, X, Z, R + 0.25, 40, 25.2, 0.45, 1.2, 0.6); pegs(k, '#e6e0d0', X, Z, R + 0.75, 5, 4.3, 2.7, 0.14, 1.5, 0.63); for (let j = 1; j < 7; j++) { pegs(k, '#e6e0d0', X, Z, R + 0.75, 5, 4.3 + j * 3.35, 2.7, 0.14, 1.5, 0.63); pegs(q.e, '#5b625f', X, Z, R + 1.45, 5, 4.45 + (j - 1) * 3.35, 2.7, 0.95, 0.05, 0.63); } const c = k.l(X, Z); k.cyl('#6f7672', R + 0.3, 2.2, 2.6, c[0], 27.4, c[1], 20).cyl(BR, 2, 2, 1.1, c[0], 29.9, c[1], 12).cyl('#6f7672', 2.4, 0.1, 1.2, c[0], 31, c[1], 12);
   const S = [[-9475.8, -233.5], [-9473.7, -232.8], [-9473.2, -234.5], [-9470.9, -233.7], [-9471.5, -232], [-9469.4, -231.3], [-9471.5, -224.9], [-9478.3, -227], [-9479, -229.1], [-9476.8, -230.2]]; k.house(w, S, 0, 27, { sides: (i, L) => (L > 5 ? { n: 2, ww: 1.4, wh: 1.7, sill: 1.3, sh: 3.35, rows: 7 } : null), col: '#d5cbb6', frame: '#ece7da' }).cap(S, 27, '#77726a'); q.done(g);
 } };
 
 // ── Volkspark Jungfernheide ── a star of eight brick points, a square hall on it, an eight-sided shaft with corner ribs, a copper cap; the café has its tables outside from spring to autumn
 export const JUNG = { n: 'Wasserturm Jungfernheide', x: -7900.6, z: -2902.4, yaw: 0, far: 2000, near: 45, make(g) {
-  const q = kits(this), { k, w, e } = q, X = this.x, Z = this.z, BR = '#8a4a3a', DK = '#5f3430', PU = '#6e3f40', CAP = '#6c646c', o = { col: BR, frame: '#d8cfbb', pane: '#28323a' };
+  const q = kits(this), { k, w, e } = q, X = this.x, Z = this.z, BR = '#7c5247', DK = '#523a36', PU = '#614447', CAP = '#6c646c', o = { col: BR, frame: '#d8cfbb', pane: '#28323a' };
   const STAR = [[-7893.4, -2904.9], [-7889.3, -2902], [-7893.4, -2899.6], [-7892.8, -2894.7], [-7897.5, -2894.9], [-7900.4, -2891.4], [-7903.6, -2895.3], [-7908.4, -2894.5], [-7907.5, -2899.5], [-7911.6, -2902.4], [-7907.5, -2905.4], [-7908.2, -2910.2], [-7903.7, -2909.4], [-7900.2, -2913], [-7897.5, -2909.1], [-7893, -2910.2]]; k.house(w, STAR, 0, 4.7, { sides: () => ({ n: 1, ww: 2.1, wh: 3, sill: 0.35, rows: 1, head: 1.7, point: true, deep: 0.5, bars: [2, 1] }), ...o }).band(STAR, 4.3, 0.6, 0.18, DK).cap(STAR, 4.85, '#6a5f58'); for (let y = 0.6; y < 4; y += 0.85) k.band(STAR, y, 0.12, 0.05, DK);
   const s = Math.sin(-0.14), c = Math.cos(-0.14), sq = r => [[-r, -r], [r, -r], [r, r], [-r, r]].map(([a, b]) => [X + a * c - b * s, Z + a * s + b * c]); k.house(w, sq(6.4), 4.7, 11.6, { n: 5, ww: 1, wh: 3.6, sill: 1.5, rows: 1, head: 0.9, point: true, deep: 0.4, bars: [1, 2], ...o }).band(sq(6.4), 11.2, 0.7, 0.25, DK).cap(sq(6.4), 11.8, '#6a5f58'); for (const [x, z] of sq(6.3)) { cbox(k, PU, 1.1, 8, 1.1, x, 4.7, z, 0.14); const [a, b] = k.l(x, z); k.spire(DK, 0.85, 1.6, a, 12.7, b); }
   const R = 4.5, O = ring(X, Z, R, 8, PI / 8); O.forEach((a, i) => { const b = O[(i + 1) % 8]; k.wall(w, a, b, 11.6, 32, { n: 1, ww: 0.55, wh: 2.6, sill: 2, sh: 4.6, rows: 4, head: 0.4, point: true, ...o }); }); for (const [x, z] of ring(X, Z, R, 8, PI / 8)) { const a = Math.atan2(z - Z, x - X); cbox(k, PU, 0.75, 24.2, 0.75, x, 11.6, z, PI / 4 - a); } for (let y = 15; y < 32; y += 2.1) k.band(O, y, 0.18, 0.05, DK);
