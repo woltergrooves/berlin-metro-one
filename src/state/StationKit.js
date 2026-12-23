@@ -43,7 +43,7 @@ function clockTexture() {
     for (const [a, l, w] of [[(m / 720) * Math.PI * 2, 66, 13], [(m / 60) * Math.PI * 2, 98, 9]]) { x.save(); x.rotate(a); x.fillStyle = '#15171a'; x.fillRect(-w / 2, -l, w, l + 18); x.restore(); } x.restore(); t.needsUpdate = true; };
   draw(); setInterval(draw, 4000); return t;
 }
-function clocks(group, list) {
+export function clocks(group, list) {
   const rim = std('Prop_ClockRim', { color: '#24282c', roughness: 0.4, metalness: 0.5 }), face = mats.face ||= new THREE.MeshBasicMaterial({ name: 'Prop_ClockFace', map: clockTexture(), toneMapped: false, color: '#e6e4dc' });
   const M = new THREE.Matrix4(), R = new THREE.Matrix4(), body = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.38, 0.38, 0.16, 28).rotateX(Math.PI / 2), rim, list.length), rod = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.02, 0.02, 1, 6).translate(0, 0.5, 0), rim, list.length), dials = new THREE.InstancedMesh(new THREE.CircleGeometry(0.345, 32), face, list.length * 2);
   list.forEach(([x, y, z, top, ry], i) => { R.makeRotationY(ry); body.setMatrixAt(i, M.copy(R).setPosition(x, y, z)); rod.setMatrixAt(i, M.makeScale(1, top - y - 0.36, 1).setPosition(x, y + 0.36, z)); for (const s of [0, 1]) dials.setMatrixAt(i * 2 + s, M.makeRotationY(ry + s * Math.PI).setPosition(x + Math.sin(ry + s * Math.PI) * 0.083, y, z + Math.cos(ry + s * Math.PI) * 0.083)); });
@@ -51,7 +51,7 @@ function clocks(group, list) {
 }
 // ── Help point: yellow pillar (Notruf- und Infosäule) with a call button ───────────────────────────────────────────────────
 let sosTex = null;
-function helpPoint(group, x, z, ry) {
+export function helpPoint(group, x, z, ry) {
   if (!sosTex) { const c = document.createElement('canvas'); c.width = 256; c.height = 1024; const g = c.getContext('2d'); g.fillStyle = '#f0d722'; g.fillRect(0, 0, 256, 1024); g.fillStyle = '#17191b'; g.fillRect(0, 0, 256, 34); g.textAlign = 'center'; g.font = '900 150px Arial'; g.fillText('i', 70, 196); g.font = '900 66px Arial'; g.fillText('SOS', 170, 166); g.fillRect(24, 226, 208, 5); g.fillStyle = '#23272b'; g.fillRect(34, 290, 188, 250); g.fillStyle = '#565d63'; for (let i = 0; i < 7; i++) for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(56 + k * 18, 312 + i * 13, 4, 0, 7); g.fill(); } g.fillStyle = '#cf2318'; g.beginPath(); g.arc(80, 470, 34, 0, 7); g.fill(); g.fillStyle = '#224f86'; g.beginPath(); g.arc(176, 470, 34, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '800 22px Arial'; g.fillText('Notruf', 80, 477); g.fillText('Info', 176, 477); g.fillStyle = '#17191b'; g.font = '700 26px Arial'; g.fillText('Notruf- und', 128, 600); g.fillText('Infosäule', 128, 632); g.fillStyle = '#4b4f52'; g.fillRect(0, 960, 256, 64); sosTex = new THREE.CanvasTexture(c); sosTex.colorSpace = THREE.SRGBColorSpace; }
   const side = std('Prop_HelpSide', { color: '#e3c81c', roughness: 0.4, metalness: 0 }), front = std('Prop_HelpFront', { map: sosTex, roughness: 0.45 }), g = new THREE.Group(); g.name = 'Prop_HelpPoint';
   const b = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.75, 0.24), side); b.position.y = 0.875; g.add(b); for (const s of [0, 1]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 1.73), front); f.position.set(0, 0.875, s ? -0.122 : 0.122); f.rotation.y = s * Math.PI; g.add(f); } g.position.set(x, 0, z); g.rotation.y = ry; group.add(g);
