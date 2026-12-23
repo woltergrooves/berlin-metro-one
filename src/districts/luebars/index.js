@@ -6,4 +6,5 @@ import { FROHNAU_MARKS, FROHNAU_SKIP } from './frohnau.js';
 import { BUDDHA_MARKS, BUDDHA_SKIP } from './buddha.js';
 import { FLIESS_MARKS } from './fliess.js';
 import { create, ITEMS } from './live.js';
-export default { id: 'luebars', name: 'Frohnau, Hermsdorf and Lübars', x: -5600, z: -12100, r: 3300, skip: [...VILLAGE_SKIP, ...FROHNAU_SKIP, ...BUDDHA_SKIP], marks: [...VILLAGE_MARKS, ...FROHNAU_MARKS, ...BUDDHA_MARKS, ...FLIESS_MARKS], create, scenes: [], queued: {}, regulars: [], kiez: {}, sight: {}, lines: [], items: ITEMS };
+import { scenes, queued, regulars, lines, kiez, sight } from './stories.js';
+export default { id: 'luebars', name: 'Frohnau, Hermsdorf and Lübars', x: -5600, z: -12100, r: 3300, skip: [...VILLAGE_SKIP, ...FROHNAU_SKIP, ...BUDDHA_SKIP], marks: [...VILLAGE_MARKS, ...FROHNAU_MARKS, ...BUDDHA_MARKS, ...FLIESS_MARKS], create, scenes, queued, regulars, kiez, sight, lines, items: ITEMS };

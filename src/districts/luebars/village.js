@@ -81,7 +81,6 @@ function dorf(g) {
 
 /** Where the horses' heads look out: along the west side of the barn. */
 const BA = 69 * PI / 180, AX = [Math.cos(BA), Math.sin(BA)], NX = [-Math.sin(BA), Math.cos(BA)], BC = [-3238.6, -11419.6]; export const barn = (u, v) => [BC[0] + AX[0] * u + NX[0] * v, BC[1] + AX[1] * u + NX[1] * v], HATCH = [-19, -15.2, -11.4, -7.6, 6.6, 10.4, 14.2, 18].map(u => [...barn(u, 6.7), Math.atan2(NX[0], NX[1])]);
-export const PADDOCKS = [[[-3296, -11479.5], [-3283.4, -11447.4], [-3274.2, -11430.6], [-3262.4, -11440], [-3263, -11484.6]], [[-3250.5, -11542], [-3245, -11517.6], [-3278, -11506.5], [-3257.4, -11504.4], [-3248.4, -11483.4], [-3226, -11490], [-3222, -11514], [-3233, -11541.6]]];
 function stable(g) {
   const [ox, oz] = YARD, k = new Skin(ox, oz), gl = new Skin(ox, oz), B = '#9b5440', T = '#d8cdb4', R = '#7b4535', W = '#6b5238'; const C = [barn(-22, 6.5), barn(-22, -6.5), barn(22, -6.5), barn(22, 6.5)];
   // the barn: brick below, boards in the gables, a row of half doors to the yard, the big sliding door in the middle, a loft with a hoist
@@ -96,7 +95,7 @@ function stable(g) {
   at(9, 11).box('#8f8a7e', 2.4, 0.55, 0.8, 0, 0, 0).box('#5f7f8c', 2.2, 0.02, 0.62, 0, 0.5, 0).cyl('#3f5a48', 0.1, 0.08, 1.35, 1.5, 0, 0, 10).bar('#3f5a48', [1.5, 1.2, 0], [1.1, 0.95, 0.1], 0.06).bar('#3f5a48', [1.5, 1.3, 0], [2.05, 0.75, 0], 0.05).at();
   { const [x, z] = [BLOCK[0] - ox, BLOCK[1] - oz]; k.at(x, 0, z, Y); for (let i = 0; i < 3; i++) k.box('#8a6b45', 0.9, 0.24 * (i + 1), 0.34, 1.7, 0, 0.6 - i * 0.34); k.at(); } for (const s of [-3, 0, 3]) at(2 + s, 13.2).cyl(W, 0.08, 0.08, 1.15, 0, 0, 0, 7).at(); { const [a, b] = barn(-1, 13.2), [c, d] = barn(5, 13.2); k.bar(W, [a - ox, 1.08, b - oz], [c - ox, 1.08, d - oz], 0.11); }
   at(16.4, 9.2, Y + 0.5).box('#5d6a5c', 0.62, 0.34, 0.95, 0, 0.36, 0).bar('#8a6b45', [-0.28, 0.42, 0.2], [-0.3, 0.72, 1.35], 0.045).bar('#8a6b45', [0.28, 0.42, 0.2], [0.3, 0.72, 1.35], 0.045).add(new THREE.CylinderGeometry(0.19, 0.19, 0.07, 14).rotateZ(PI / 2), '#22211f', 0, 0.2, -0.62).at();
-  for (const Q of PADDOCKS) fence(k, [...Q, Q[0]], { h: 1.3 }); fence(k, [[-3289.6, -11426.2], [-3295.4, -11435.6], [-3304.8, -11440.4], [-3310.4, -11445.2], [-3320, -11470], [-3345.4, -11537]].map(([x, z]) => [x - 3.4, z + 0.4]), { h: 1.2, step: 3.2 });
+  fence(k, [[-3289.6, -11426.2], [-3295.4, -11435.6], [-3304.8, -11440.4], [-3310.4, -11445.2], [-3320, -11470], [-3345.4, -11537]].map(([x, z]) => [x - 3.4, z + 0.4]), { h: 1.2, step: 3.2 });
   [['#e8e4d8', '#b2342b'], ['#e8e4d8', '#3a6f9a'], ['#e8e4d8', '#4f8a4a']].forEach(([a, b], j) => { const x = -3272 + j * 4.6 - ox, z = -11452 - j * 9.6 - oz; for (const s of [-1.5, 1.5]) k.box(a, 0.12, 1.2, 0.5, x + s, 0, z); for (const h of [0.35, 0.7]) for (let i = 0; i < 6; i++) k.box(i % 2 ? a : b, 0.5, 0.09, 0.09, x - 1.25 + i * 0.5, h, z); });
   const board = plates([{ t: 'REITSTALL\nAusritte ins Fließ', w: 3.6, h: 1.25, x: barn(-0.5, 6.95)[0] - ox, y: 4.6, z: barn(-0.5, 6.95)[1] - oz, yaw: Y, bg: '#e9dfc6', col: '#4a3222', edge: '#4a3222', res: 200 }]);
   g.add(k.mesh(M.stone()), gl.mesh(M.glass()), board);
