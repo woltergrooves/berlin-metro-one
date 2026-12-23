@@ -7,5 +7,6 @@ import { KLADOW, GATOW, MILL, BERG, OLD_SKIP } from './old.js';
 import { GUTSHAUS, TERRASSE, GUTS_SKIP } from './guts.js';
 import { TOWER, HANGAR, VORFELD, FIELD_SKIP } from './field.js';
 import { create, ITEMS } from './live.js';
+import { scenes, queued, regulars, kiez, sight, lines } from './stories.js';
 import { ANLEGER, BIERGARTEN, KOPPEL, UFER_SKIP } from './ufer.js';
-export default { id: 'gatow', name: 'Kladow and Gatow', x: -17500, z: 5500, r: 3550, skip: [...OLD_SKIP, ...GUTS_SKIP, ...FIELD_SKIP, ...UFER_SKIP], marks: [ANLEGER, BIERGARTEN, KLADOW, GUTSHAUS, TERRASSE, TOWER, HANGAR, VORFELD, GATOW, MILL, BERG, KOPPEL], create, scenes: [], queued: {}, regulars: [], kiez: {}, sight: {}, lines: [], items: ITEMS };
+export default { id: 'gatow', name: 'Kladow and Gatow', x: -17500, z: 5500, r: 3550, skip: [...OLD_SKIP, ...GUTS_SKIP, ...FIELD_SKIP, ...UFER_SKIP], marks: [ANLEGER, BIERGARTEN, KLADOW, GUTSHAUS, TERRASSE, TOWER, HANGAR, VORFELD, GATOW, MILL, BERG, KOPPEL], create, scenes, queued, regulars, kiez, sight, lines, items: ITEMS };
