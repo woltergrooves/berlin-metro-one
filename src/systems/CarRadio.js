@@ -1,12 +1,14 @@
 // Berlin Life — CarRadio (22 Dec 2026, new on 23 Dec): the radio in every car and taxi you drive, on the bike or scooter, and on your phone (app Radio):
 // then it plays in your headphones everywhere, also in the metro, until you press ⏻.
 // Live stations of Berlin: the public streams of the broadcasters themselves, straight from them to your device; nothing is stored or passed on.
-// Delay FM is our own (satire, tools/radio): one loop that follows the real clock, so everybody who tunes in at the same moment hears the same.
+// Delay FM is our own (satire, tools/radio): a breakfast show with songs, in parts that follow the real clock, so everybody who tunes in at the same
+// moment hears the same. The one exception is the listener's request: there your own music plays, if you have any (never longer than the song it replaces).
 // "My music" plays files from your own device; they stay on it (IndexedDB) and are never sent anywhere.
 // Tap the name (or press R) = the wheel: slide to a station and let go. ‹ › = station before and next. Middle of the wheel = off and on.
 // Console: BerlinRadio.status(), .tune(i or name), .open().
 import { Tick } from '../state/Tick.js';
 import { Ambience } from './Ambience.js';
+import { DELAY_FM } from '../data/delayFm.js';
 
 // Per group: [name, what you see next to it, stream, two lines in the wheel]. All https, all heard on 23 Dec 2026.
 const RBB = id => `https://dispatcher.rndfnk.com/rbb/${id}/live/mp3/mid`, FLUX = id => `https://streams.fluxfm.de/${id}/mp3-128/audio/`;
@@ -29,12 +31,13 @@ const GROUPS = [
   ['Talk', [
     ['rbb24 Inforadio', '93.1 · news', RBB('inforadio'), 'rbb24|Inforadio'], ['Deutschlandfunk', '97.7 · news', 'https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3', 'Deutsch-|landfunk'], ['Deutschlandfunk Kultur', '89.6 · culture', 'https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3', 'DLF|Kultur'],
     ['Deutschlandfunk Nova', 'talk, music', 'https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3', 'DLF|Nova'], ['BBC World Service', 'news in English', 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', 'BBC World|Service'], ['radio3', '92.4 · classical', RBB('rbbkultur')],
-    ['Klassik Radio', 'classical', 'https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3', 'Klassik|Radio'], ['Delay FM', 'traffic news, sort of', '/assets/radio/delay.mp3', 'Delay|FM'],
+    ['Klassik Radio', 'classical', 'https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3', 'Klassik|Radio'], ['Delay FM', 'traffic news, sort of', '/assets/radio/delay/', 'Delay|FM'],
   ]],
 ];
 const LIST = GROUPS.flatMap(([, s], g) => s.map(q => ({ name: q[0], info: q[1], url: q[2], label: q[3] || q[0].replace(' ', '|'), group: g, own: q[2][0] === '/' })));
 const MINE = LIST.length, MY = GROUPS.length, STORE = 'berlin-radio', KEY = 'berlin-radio-station';
-let on = -1, was = 0, driving = false, phones = false, mine = [], track = 0, db = null, air = null, state = '', url = '', ui = null, wheel = null, tab = 0, away = 0, hiss = null;
+const ROUND = DELAY_FM.reduce((n, q) => n + q.len, 0);
+let part = -1, from = 0, request = false, on = -1, was = 0, driving = false, phones = false, mine = [], track = 0, db = null, air = null, state = '', url = '', ui = null, wheel = null, tab = 0, away = 0, hiss = null;
 
 // ── Your own files ──
 const store = () => (db ||= new Promise((ok, no) => { const r = indexedDB.open(STORE, 1); r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'name' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
@@ -49,14 +52,21 @@ const title = i => (mine[i]?.name || '').replace(/\.[a-z0-9]+$/i, '');
 function player() {
   if (air) return air; air = new Audio(); air.preload = 'none';
   const say = s => () => { if (on >= 0 && air.getAttribute('src')) { state = s; draw(); } };
-  air.onplaying = () => { hush(); say('')(); }; air.onwaiting = air.onstalled = say('Tuning'); air.onerror = say('No reception'); air.onended = () => { if (on === MINE) { track = (track + 1) % mine.length; start(); draw(); } };
-  air.onloadedmetadata = () => { if (LIST[on]?.own && Number.isFinite(air.duration)) try { air.currentTime = (Date.now() / 1000) % air.duration; } catch { /* starts at the beginning */ } };
+  air.onplaying = () => { hush(); say('')(); }; air.onwaiting = air.onstalled = say('Tuning'); air.onerror = say('No reception'); air.onended = () => { if (on === MINE) { track = (track + 1) % mine.length; start(); draw(); } else if (LIST[on]?.own) nextPart(); };
+  air.onloadedmetadata = () => { if (LIST[on]?.own && from > 0.5 && from < air.duration - 1) try { air.currentTime = from; } catch { /* starts at the beginning */ } };
   return air;
 }
 function stop() { hush(); if (!air) return; air.pause(); air.removeAttribute('src'); air.load(); if (url) { URL.revokeObjectURL(url); url = ''; } }
-function start() {
-  const a = player(), S = LIST[on]; if (url) { URL.revokeObjectURL(url); url = ''; } if (on === MINE) { if (!mine.length) return; url = URL.createObjectURL(mine[track % mine.length].blob); }
-  state = on === MINE ? '' : 'Tuning'; a.loop = !!S?.own; a.src = S ? S.url : url; a.volume = 0.7; if (S) crackle();
+/** Delay FM: which part is on the air now, and how far it is. */
+function onAir() { let t = (Date.now() / 1000) % ROUND; for (part = 0; part < DELAY_FM.length - 1 && t >= DELAY_FM[part].len; part++) t -= DELAY_FM[part].len; from = t; }
+function nextPart() { part = (part + 1) % DELAY_FM.length; from = 0; start(false); draw(); }
+const songNow = () => { const q = LIST[on]?.own && DELAY_FM[part]; return !q || q.song === undefined || !air || air.currentTime < q.song ? '' : request ? 'a listener’s request' : `${q.by} – ${q.title}`; };
+/** Delay FM for somebody who only looks at the list: what the clock says. */
+function ownNow(i) { if (i === on && part >= 0) return { song: songNow(), show: 'The breakfast show' }; let t = (Date.now() / 1000) % ROUND, k = 0; while (k < DELAY_FM.length - 1 && t >= DELAY_FM[k].len) t -= DELAY_FM[k++].len; const q = DELAY_FM[k]; return { song: q.song !== undefined && t >= q.song ? `${q.by} – ${q.title}` : '', show: 'The breakfast show' }; }
+function start(tuning = true) {
+  const a = player(), S = LIST[on]; if (S?.own && tuning) onAir(); request = !!(S?.own && DELAY_FM[part].request && mine.length); if (url) { URL.revokeObjectURL(url); url = ''; } if (on === MINE) { if (!mine.length) return; url = URL.createObjectURL(mine[track % mine.length].blob); }
+  if (request) url = URL.createObjectURL(mine[Math.floor(Date.now() / 1000 / ROUND) % mine.length].blob);
+  state = on === MINE || !tuning ? '' : 'Tuning'; a.src = request || !S ? url : S.own ? `${S.url}${DELAY_FM[part].file}.mp3` : S.url; a.volume = 0.7; if (S && tuning) crackle();
   const mineNow = a.getAttribute('src'); a.play()?.catch?.(e => { if (e?.name === 'NotAllowedError') addEventListener('pointerdown', () => { if (live() && on >= 0 && a.getAttribute('src') === mineNow) a.play()?.catch?.(() => {}); }, { once: true, capture: true }); });
 }
 /** The hiss between two stations, until the new one is there. */
@@ -68,7 +78,7 @@ function hush() { if (!hiss) return; const { s, g } = hiss, t = Ambience.ctx.cur
 
 // ── What is on now: song and programme of every station, as the broadcasters say it themselves (api/now.js, at most once per half minute, and only while somebody looks or listens) ──
 let NOW = {}, asked = 0, list = null;
-const onNow = i => (i === MINE ? { song: title(track), show: '' } : NOW[LIST[i]?.name]) || {}, looking = () => !document.hidden && ((live() && on >= 0) || isOpen() || !!list?.offsetParent);
+const onNow = i => (i === MINE ? { song: title(track), show: '' } : LIST[i]?.own ? ownNow(i) : NOW[LIST[i]?.name]) || {}, looking = () => !document.hidden && ((live() && on >= 0) || isOpen() || !!list?.offsetParent);
 async function ask() { if (Date.now() - asked < 28000 || !looking()) return; asked = Date.now(); try { const r = await fetch('/api/now', { signal: AbortSignal.timeout(15000) }); if (!r.ok) return; const d = await r.json(); if (d?.s) { NOW = d.s; draw(); } } catch { /* no network: the stations keep their own line */ } }
 const count = () => MINE + (mine.length ? 1 : 0), keyOf = i => (i < 0 ? 'off' : LIST[i]?.name || 'mine');
 const saved = () => { let k = null; try { k = localStorage.getItem(KEY); } catch { /* private mode */ } if (k === 'off') return -1; if (k === 'mine') return mine.length ? MINE : 0; return Math.max(0, LIST.findIndex(s => s.name === k)); };
@@ -137,7 +147,8 @@ function draw() { if (!ui) build(); hang(); ui.style.display = live() ? 'flex' :
 Tick.every('radio-now', 5000, () => { if (looking()) ask(); if (phones) hang(); });
 
 addEventListener('keydown', e => { if (!live() || e.repeat || e.metaKey || e.ctrlKey || /^(input|textarea)$/i.test(e.target?.tagName)) return; if (e.code === 'KeyR') open(!isOpen()); else if (e.key === 'Escape' && isOpen()) open(false); });
-Tick.every('car-radio', 300, () => { const W = globalThis.BerlinWalk3D, p = globalThis.__berlinMetroGame?.player, now = !!p?.__walk3d && !!W?.drive?.()?.kind; if (now === driving) return; driving = now; if (phones) { draw(); return; } if (now) tune(saved()); else { stop(); draw(); } });
+let shown = '';
+Tick.every('car-radio', 300, () => { if (live() && LIST[on]?.own) { if (request && air.currentTime > DELAY_FM[part].len) nextPart(); if (songNow() !== shown) { shown = songNow(); draw(); } } const W = globalThis.BerlinWalk3D, p = globalThis.__berlinMetroGame?.player, now = !!p?.__walk3d && !!W?.drive?.()?.kind; if (now === driving) return; driving = now; if (phones) { draw(); return; } if (now) tune(saved()); else { stop(); draw(); } });
 document.addEventListener('visibilitychange', () => { if (!live() || on < 0) return; if (document.hidden) { hush(); if (on === MINE) air?.pause(); else stop(); } else if (on === MINE) air?.play()?.catch?.(() => {}); else tune(on); });
 const watch = new Set();
 /** The app on the phone: every station in a list, and one big button for on and off. */
@@ -147,4 +158,4 @@ function page(el) {
   el.classList.add('rad'); list = el; el.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => listen(+b.dataset.i); }); el.querySelector('.pw').onclick = () => (on < 0 ? listen() : off()); el.querySelector('.ad').onclick = () => { if (!ui) draw(); phones = true; ui.querySelector('input').click(); }; watch.add(show); show(); ask();
 }
 loadMine();
-globalThis.BerlinRadio = { stations: LIST.map(s => s.name), status: () => ({ on, name: nameOf(on), state, driving, mine: mine.length, phones }), tune, open, listen, off, page, now: () => NOW };
+globalThis.BerlinRadio = { stations: LIST.map(s => s.name), status: () => ({ on, name: nameOf(on), state, driving, mine: mine.length, phones, part, song: songNow() }), tune, open, listen, off, page, now: () => NOW };
