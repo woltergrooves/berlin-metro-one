@@ -85,7 +85,7 @@ const salon = { n: 'Industriesalon Schöneweide', x: IX, z: IZ, yaw: 0, far: 700
 } };
 
 // ── Kranhaus: the tower-like house of the old quay crane, now with a café and a terrace towards the Spree ──
-const KX = 8029.3, KZ = 7419.2, KR = out([[8025.9, 7412.4], [8036.8, 7418.5], [8021.8, 7419.8], [8032.7, 7425.8]]);
+const KX = 8029.3, KZ = 7419.2, KR = out([[8025.9, 7412.4], [8036.8, 7418.5], [8032.7, 7425.8], [8021.8, 7419.8]]);
 export const CAFE = [8024.4, 7424.4];
 /** Places along the counter, one for each thing to buy. */
 export const COUNTER = [2.6, 4.6, 8.2, 10.2].map(p => { const [x, z] = on([8021.8, 7419.8], [8032.7, 7425.8], p, 2.1); return [x, z]; });
