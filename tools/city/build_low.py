@@ -13,7 +13,9 @@ def kind(x, z):
     k = KD[i, j]; return k[min(9, int((z - j * 500) // 50)) * 10 + min(9, int((x - i * 500) // 50))] if len(k) == 100 else '-'
 slim = lambda q: q[5] < .6 * q[2] and q[2] > 1.6 * math.sqrt(q[3] * q[4]) and q[2] > 10.5
 villa = lambda q: q[2] > 14.5 and q[3] * q[4] < 160 and q[5] < .7 * q[2] and kind(q[0], q[1]) in 'GVPWZOY'   # among detached houses, in parks, woods and allotments nothing small is that tall
-C = [q for q in L if slim(q) or villa(q)]; cell = collections.defaultdict(list)
+pair = lambda q: q[6] and q[5] >= .6 * q[2] and q[2] > 11 and q[2] > 1.5 * math.sqrt(q[3] * q[4] + q[6]) and kind(q[0], q[1]) in 'GVPWZOY'   # two or three sheds side by side under the same tree: they do not prove each other right
+group = lambda q: len(q) > 13
+C = [q for q in L if group(q) and kind(q[0], q[1]) in 'GVPWZOY' or not group(q) and (slim(q) or villa(q) or pair(q))]; cell = collections.defaultdict(list)
 for i, q in enumerate(C): cell[(int(q[0] // 50), int(q[1] // 50))].append(i)
 SPECIAL = set('church chapel tower cathedral water_tower industrial silo storage_tank castle public mosque temple synagogue government civic fire_station commercial office service transformer_tower apartments university school hospital monastery religious viaduct bridge hotel townhall manufacture works'.split())
 keep = [False] * len(C); lev = [0.0] * len(C)
@@ -33,7 +35,9 @@ out = collections.defaultdict(list); n = 0
 for q, k, l in zip(C, keep, lev):
     side = math.sqrt(q[3] * q[4])
     if k or l >= 4 and q[2] < l * 3.4 + 6 or q[2] > 28 and q[5] < 3 and not q[7]: continue
-    h = l * 3.1 + 2.4 if l else max(q[5] * 1.05, 2.8) if q[5] > 2.5 else max(2.6, min(8.5, side * .66 + 1.1))
+    if pair(q): side = math.sqrt(q[3] * q[4] + q[6])
+    h = l * 3.1 + 2.4 if l else max(q[5] * 1.05, 2.8) if q[5] > 2.5 and not pair(q) else max(2.6, min(8.5, side * .66 + 1.1))
+    if group(q) and not l: h = max(2.6, min(6.2, side * .5 + 1))
     if h < q[2] * .8: out[f'{q[9]}_{q[10]}'] += [q[11], round(h * 10)]; n += 1
 m = 0
 for f in glob.glob(ROOT + '*.json'):
