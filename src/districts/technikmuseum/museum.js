@@ -6,17 +6,17 @@ import { side, wallOf, windows, PI } from './lib.js';
 import { c47, roundels } from './flugzeug.js';
 
 const O = [-2120, 2260], L = p => [p[0] - O[0], p[1] - O[1]], P = l => l.map(L), H = 26.4;
-const CLINKER = '#5b3a35', EDGE = '#cfd3d2', ROOF = '#c68a68', CONC = '#a9aeae', STEEL = '#5b6266', PANE = '#26303a', BRICK = '#9a4a3a', TILE = '#a03f34', COPPER = '#6f9a86';
+const CLINKER = '#5e4943', EDGE = '#cfd3d2', ROOF = '#c68a68', CONC = '#a9aeae', STEEL = '#5b6266', PANE = '#26303a', BRICK = '#95604f', TILE = '#9c4f42', COPPER = '#6f9a86';
 const MAIN = [[-2171.8, 2258.6], [-2164.3, 2254.2], [-2164.2, 2245.3], [-2154.5, 2245.3], [-2154.5, 2239.4], [-2144.8, 2239.4], [-2144.8, 2233.6], [-2135.1, 2233.6], [-2135.1, 2227.8], [-2125.3, 2227.8], [-2125.3, 2222.1], [-2119.2, 2222.1], [-2118.6, 2225.6], [-2116, 2227.6], [-2075.1, 2228.5], [-2072.4, 2228.6], [-2072.9, 2244.1], [-2076.1, 2247.2], [-2085.3, 2258], [-2085.4, 2266.4], [-2091.1, 2271.9], [-2096.5, 2276], [-2137.4, 2274.7], [-2149.1, 2273.2], [-2156.3, 2271.3]];
 const PROW = [[-2111.3, 2227.7], [-2111.5, 2217.6], [-2095.1, 2206.5], [-2078.9, 2217.6], [-2079, 2227.7]];
-/** Where the aeroplane hangs: middle of the wing. */
-export const PLANE = [-2095.3, 17.6, 2211.8];
+/** Where you read about the aeroplane. Where it hangs: middle of the wing. */
+export const BOARD = [-2107.6, 2207.4], PLANE = [-2095.3, 17.6, 2211.8];
 
 export const MUSEUM = { n: 'Deutsches Technikmuseum', x: O[0], z: O[1], yaw: 0, far: 1500, near: 85, make(g) {
   const k = new Build(), gl = new Build(), m = new Build(), cl = new Build();
   // ── The new house ──
   k.slab(CLINKER, P(MAIN), H - 0.5, -0.6); k.slab(ROOF, P(MAIN), 0.1, H - 0.1);
-  MAIN.forEach((a, i) => { const F = wallOf(P(MAIN), i), l = F.l, glass = i >= 14 && i <= 16; if (l < 1.5) return; k.at(F.x, 0, F.z, F.yaw).box(EDGE, l + 0.3, 0.55, 0.36, 0, H - 0.35, -0.05); if (!glass && i !== 13) { for (let j = 1; j < 6; j++) k.box('#4a2e2a', l, 0.09, 0.05, 0, j * 4.3, 0.01); } k.at();
+  MAIN.forEach((a, i) => { const F = wallOf(P(MAIN), i), l = F.l, glass = i >= 14 && i <= 16; if (l < 1.5) return; k.at(F.x, 0, F.z, F.yaw).box(EDGE, l + 0.3, 0.55, 0.36, 0, H - 0.35, -0.05); if (!glass && i !== 13) { for (let j = 1; j < 6; j++) k.box('#4c3a36', l, 0.09, 0.05, 0, j * 4.3, 0.01); } k.at();
     // stepped street side: a slit of glass from top to bottom where each step goes back
     if ([1, 3, 5, 7, 9].includes(i) && l > 4) { gl.at(F.x, 0, F.z, F.yaw).box(PANE, 1.5, 21, 0.1, 0, 2.6, 0).at(); m.at(F.x, 0, F.z, F.yaw); for (let j = 0; j <= 7; j++) m.box(STEEL, 1.6, 0.1, 0.14, 0, 2.6 + j * 3, 0.03); m.at(); }
     if ([2, 4, 6, 8, 10].includes(i)) { gl.at(F.x, 0, F.z, F.yaw).box(PANE, l * 0.62, 2.6, 0.1, 0, 0.5, 0).at(); m.at(F.x, 0, F.z, F.yaw).box(STEEL, l * 0.66, 0.14, 0.5, 0, 3.1, 0.12); for (let j = 0; j < 5; j++) m.box(STEEL, 0.07, 2.6, 0.14, (j - 2) * l * 0.155, 0.5, 0.03); m.at(); }
@@ -51,6 +51,8 @@ export const MUSEUM = { n: 'Deutsches Technikmuseum', x: O[0], z: O[1], yaw: 0, 
     const E = P([[-2171.8, 2258.8], [-2158.4, 2270.6], [-2152.4, 2294.8], [-2163.8, 2298.4], [-2172, 2272]]); wing(E, 17.2, BRICK); { const f = wallOf(E, 2), q = wallOf(E, 3); windows(k, gl, f, { n: 3, rows: 4, y0: 1.8, sh: 3.9 }); windows(k, gl, q, { n: 7, rows: 4, y0: 1.8, sh: 3.9 }); const c = L([-2163.2, 2282]); k.gable(TILE, 27, 5.2, 12.4, c[0], 17.2, c[1], q.yaw); }
     const S = [[-2211.4, 2287.4], [-2160.9, 2303], [-2158, 2293.4], [-2208.5, 2277.8]], s = P(S), f = side(s[0], s[1], L(mid)); wing(s, 8.6, BRICK); k.slab(COPPER, s, 0.3, 8.6); const c = f.at(0, -5); cl.gable('#dfe7ea', f.l - 5, 2.6, 5, c[0], 8.9, c[1], f.yaw); k.box('#e3e6e4', f.l - 4.6, 0.3, 5.4, c[0], 8.85, c[1], f.yaw); windows(k, gl, f, { n: 15, rows: 1, y0: 2, h: 4.4, w: 2, pane: '#38474e' }); k.slab('#c8ccc9', P([[-2203, 2283], [-2166, 2293], [-2172, 2266], [-2200, 2280]]), 7.6);
     { const e = P([[-2160.9, 2303], [-2165.6, 2318.4], [-2162.6, 2319.2], [-2157.8, 2304]]); k.slab('#d9dcda', e, 0.4, 7.4).slab('#6d7376', e, 0.4, 3.6); for (const i of [0, 2]) { const w = wallOf(e, i); gl.at(w.x, 0, w.z, w.yaw).box('#4b5a61', w.l, 3.4, 0.08, 0, 4, 0).at(); m.at(w.x, 0, w.z, w.yaw); for (let j = 0; j <= 8; j++) m.box('#e4e7e6', 0.12, 3.4, 0.14, (j / 8 - 0.5) * w.l, 4, 0); for (const j of [-1, 1]) m.box(STEEL, 0.3, 4, 0.3, j * 4, -0.3, -1.4); m.at(); } } }
+  // ── The board about the aeroplane, on two posts beside the prow ──
+  { const [x, z] = L(BOARD), y = -2.55; m.at(x, 0, z, y); for (const s of [-1, 1]) m.box(STEEL, 0.08, 1.9, 0.08, s * 1.1, 0, 0); m.box('#22333d', 2.4, 1.15, 0.06, 0, 0.8, 0).at(); const s = sign('ROSINENBOMBER\nDouglas C-47\nLuftbrücke 1948/49', 2.1, 0.95, { color: '#f1f2f0', bg: '#22333d', day: 0.2, night: 0.7 }); s.position.set(x + Math.sin(y) * 0.045, 1.38, z + Math.cos(y) * 0.045); s.rotation.y = y; g.add(s); }
   // ── Ground in front of the prow: pale slabs, benches, bollards ──
   k.slab('#b3aca0', P([[-2118, 2220], [-2111.5, 2214.5], [-2095.1, 2203.6], [-2079, 2214.5], [-2072, 2221], [-2078, 2226], [-2112, 2226]]), 0.56, -0.5);
   g.add(k.mesh(M.stone()), gl.mesh(M.glass(), false), m.mesh(M.metal()), cl.mesh(M.clear(), false));
