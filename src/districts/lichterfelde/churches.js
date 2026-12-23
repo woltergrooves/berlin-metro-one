@@ -2,7 +2,7 @@
 // right behind it, and the village church of Lankwitz (13th century, burned out in 1943, built up again). Outlines from OpenStreetMap, heights of the eaves from the survey, the rest after the type.
 import { PI, rnd, frame, grow, out, kits, cbox, THREE } from './lib.js';
 
-export const CHURCH_SKIP = [[-6536.5, 8958.5, 0.86], [-6512.3, 8918.9, 0.35], [-6556.9, 9029.5, 8.58], [-6531.3, 8961.2, 0.35], [-3867.9, 8868.5, 6.14]];
+export const CHURCH_SKIP = [[-6536.5, 8958.5, 0.86], [-6531.7, 8957, 5.6], [-6512.3, 8918.9, 0.35], [-6556.9, 9029.5, 8.58], [-6531.3, 8961.2, 0.35], [-3867.9, 8868.5, 6.14]];
 /** Doors, a step outside: the porch of the village church (west side) and the tower of the Pauluskirche. */
 export const DORF = { n: 'Dorfkirche Lichterfelde', x: -6555, z: 9025 }, PAUL = { n: 'Pauluskirche Lichterfelde', x: -6525, z: 8941 }, LANK = { n: 'Dorfkirche Lankwitz', x: -3873, z: 8873 };
 const FIELD = ['#9a9082', '#877f74', '#a79a86', '#8c7a6c', '#75706a', '#a08876', '#b0a698'], TILE = '#7e5143', WOOD = '#4f3b2c', SLATE = '#4b5157', RED = '#7f5548', RED2 = '#6b4638', PALE = '#cdbfa6';
