@@ -48,7 +48,7 @@ export class Bed {
     if (s.c === 4) this.frame(g); this.stick(g, c.de);
   }
   /** Three shallow furrows. */
-  lines(p) { for (const v of ROWS) for (const [d, col] of [[-0.05, '#5a4531'], [0.012, '#3f2f21']]) p.quad([-2.4, TOP + 0.006, MINE + v + d + 0.055], [2.4, TOP + 0.006, MINE + v + d + 0.055], [2.4, TOP + 0.006, MINE + v + d], [-2.4, TOP + 0.006, MINE + v + d], col); }
+  lines(p) { for (const v of ROWS) for (const [d, col] of [[-0.05, '#503c29'], [0.012, '#35271a']]) p.quad([-2.4, TOP + 0.006, MINE + v + d + 0.055], [2.4, TOP + 0.006, MINE + v + d + 0.055], [2.4, TOP + 0.006, MINE + v + d], [-2.4, TOP + 0.006, MINE + v + d], col); }
   /** The cold frame: boards round the bed, two old windows on top, propped open while you work. */
   frame(g) { const b = new Skin(), c = new Skin(), up = this.go ? 0.95 : 0.16; for (const s of [-1, 1]) b.box('#7c6a50', 5.1, s < 0 ? 0.42 : 0.28, 0.05, 0, 0.1, MINE + s * 0.66).box('#7c6a50', 0.05, 0.34, 1.3, s * 2.53, 0.1, MINE); for (let i = 0; i < 3; i++) { const u = -1.7 + i * 1.7, o = new Skin(), q = new Skin(); for (const s of [-1, 1]) o.box('#d8d4c4', 0.06, 0.05, 1.36, s * 0.8, 0, 0.68).box('#d8d4c4', 1.6, 0.05, 0.06, 0, 0, s < 0 ? 0.03 : 1.33); o.box('#d8d4c4', 0.04, 0.04, 1.3, 0, 0, 0.68); q.box('#dcebe8', 1.58, 0.01, 1.3, 0, 0.02, 0.68); for (const [m, mt] of [[o, M.plain()], [q, M.clear()]]) { const h = m.mesh(mt, false); h.position.set(u, 0.53, MINE - 0.68); h.rotation.x = 0.1 - up; g.add(h); } } g.add(b.mesh(M.plain())); void c; }
   stick(g, t) { const p = new Skin(); p.box('#8a7452', 0.05, 0.72, 0.03, -2.62, 0, MINE + 0.45); g.add(p.mesh(M.plain(), false)); g.add(put(sign(`BEET 6\n${t}`, 0.42, 0.24, { bg: '#f1ead2', color: '#33422f', font: '700 {s}px Arial, sans-serif', night: 0.1 }), -2.62, 0.66, MINE + 0.47, 0)); }
@@ -56,14 +56,14 @@ export class Bed {
   // ── On your knees ──
   kneel(mode) {
     if (this.go) return; const go = (this.go = { mode, u: 0, t0: 0, busy: 0, T: [], n: 0, r: 0, h: -2.35, S: [[], [], []], done: 0 }); this.draw(true); if (mode === 'work') { go.T = this.tasks(); go.u = go.T[0] ? clamp(go.T[0].u, -1.9, 1.9) : 0; } else go.u = -1.9; noise(0, 0.25, 0.08, 260, 0.7);
-    const [dx, dz] = [GAX.dz, -GAX.dx], base = looking(dx, dz) - PI; go.act = this.seat.ride({ n: 'bfbed', f: t => { const dt = clamp(t - go.t0, 0, 0.1); go.t0 = t; this.step(go, dt, t); const q = smooth(t / 1.1), [x, z] = GAX.to(go.u, MINE + mix(1.9, 1.32, q)); return { x, y: mix(1.6, 0.92, q), z, turn: base, pitch: -0.74 * q, end: !!go.end }; } }, () => this.button(go));
+    const [dx, dz] = [GAX.dz, -GAX.dx], base = looking(dx, dz) - PI; go.act = this.seat.ride({ n: 'bfbed', f: t => { const dt = clamp(t - go.t0, 0, 0.1); go.t0 = t; this.step(go, dt, t); const q = smooth(t / 1.1), [x, z] = GAX.to(go.u, MINE + mix(1.9, 1.32, q)); return { x, y: mix(1.6, 0.92, q), z, turn: base, pitch: -0.62 * q, end: !!go.end }; } }, () => this.button(go));
   }
   step(go, dt, t) {
     const me = this.seat.me, I = me.input || {}; if (go.mode === 'sow') return this.sowing(go, dt); if (I.moveX && !go.to) go.u = clamp(go.u + I.moveX * dt * 1.1, -2.2, 2.2); if ((I.moveY || 0) < -0.7 && t > 1.5) go.end = true; if (go.to !== undefined && go.to !== null) { go.u += clamp(go.to - go.u, -dt * 1.8, dt * 1.8); if (Math.abs(go.to - go.u) < 0.02) go.to = null; }
     if (go.job) { const j = go.job; j.t += dt; this.show(j); if (j.t > j.len) { this.over(go, j); go.job = null; } } else this.aim(go); if (!go.T.length && !go.job) { go.done += dt; if (go.done > 1.6) go.end = true; }
   }
   /** Which of the things to do lies nearest to what you look at? */
-  aim(go) { const me = this.seat.me, p = clamp((me.pitch || 0) - 0.74, -1.5, -0.12), y = me.yaw || 0, r = 0.92 / Math.tan(-p), [x, z] = GAX.to(go.u, MINE + 1.32), [u, v] = GAX.from(x - Math.sin(y) * r, z - Math.cos(y) * r); let b = null, d = 1e9; for (const q of go.T) { const e = Math.hypot(q.u - u, q.v + MINE - v); if (e < d) { d = e; b = q; } } go.on = b; this.ring.visible = !!b; if (b) { this.ring.position.set(b.u, TOP + 0.03, b.v + MINE); this.ring.scale.setScalar(b.k === 'd' ? 3 : 1); } }
+  aim(go) { const me = this.seat.me, p = clamp((me.pitch || 0) - 0.62, -1.5, -0.12), y = me.yaw || 0, r = 0.92 / Math.tan(-p), [x, z] = GAX.to(go.u, MINE + 1.32), [u, v] = GAX.from(x - Math.sin(y) * r, z - Math.cos(y) * r); let b = null, d = 1e9; for (const q of go.T) { const e = Math.hypot(q.u - u, q.v + MINE - v); if (e < d) { d = e; b = q; } } go.on = b; this.ring.visible = !!b; if (b) { this.ring.position.set(b.u, TOP + 0.03, b.v + MINE); this.ring.scale.setScalar(b.k === 'd' ? 3 : 1); } }
   button(go) { if (go.mode === 'sow') return { text: go.r > 2 ? '…' : `🤏 Drop a pinch · row ${go.r + 1} of 3`, fn: () => this.drop(go) }; if (go.job) return { text: '…', fn: () => {} }; if (!go.on) return { text: '…', fn: () => { go.end = true; } }; return { text: go.on.l, fn: () => this.act(go) }; }
   act(go) { const q = go.on; if (!q || go.job) return; go.to = clamp(q.u, -2, 2); go.job = { q, t: -Math.min(1.2, Math.abs(go.to - go.u) / 1.8), len: q.k === 'd' ? 1.5 : q.k === 's' ? 1.3 : 0.55 }; this.ring.visible = false; }
   show(j) {

@@ -103,7 +103,7 @@ export const soil = () => (cache.soil ||= (() => { const m = new THREE.MeshStand
 export function walk(L, step = 4) { const c = new THREE.CatmullRomCurve3(L.map(p => new THREE.Vector3(p[0], 0, p[1])), false, 'centripetal'), n = Math.max(2, Math.ceil(c.getLength() / step)); return c.getSpacedPoints(n).map(p => [p.x, p.z]); }
 
 /** Everything that grows: both sides of a leaf, a little light through it. */
-export const leaf = () => (cache.leaf ||= (() => { const m = new THREE.MeshStandardMaterial({ name: 'Bf_leaf', vertexColors: true, roughness: 0.75, side: THREE.DoubleSide, emissive: '#24380f', emissiveIntensity: 0.12 }); m.userData = { outdoor: true, shared: true }; return m; })());
+export const leaf = () => (cache.leaf ||= (() => { const m = new THREE.MeshStandardMaterial({ name: 'Bf_leaf', vertexColors: true, roughness: 0.75, side: THREE.DoubleSide, emissive: '#1a2a0a', emissiveIntensity: 0.06 }); m.userData = { outdoor: true, shared: true }; return m; })());
 /** A line [[x, z], …] measured: at(s) → { x, z, dx, dz }. */
 export function path(P) { const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return { L: S[S.length - 1], at(s) { s = clamp(s, 0, S[S.length - 1]); let i = 1; while (i < P.length - 1 && S[i] < s) i++; const l = S[i] - S[i - 1] || 1, k = (s - S[i - 1]) / l, dx = (P[i][0] - P[i - 1][0]) / l, dz = (P[i][1] - P[i - 1][1]) / l; return { x: P[i - 1][0] + dx * k * l, z: P[i - 1][1] + dz * k * l, dx, dz }; } }; }
 /** Eyes that look along (dx, dz): yaw of the camera. */

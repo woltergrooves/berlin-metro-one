@@ -6,4 +6,5 @@ import { GARDEN_MARKS } from './garden.js';
 import { HILL_MARKS } from './hill.js';
 import { GUT_MARKS } from './gut.js';
 import { create, ITEMS } from './live.js';
-export default { id: 'blankenfelde', name: 'Blankenfelde and Französisch Buchholz', x: -200, z: -10900, r: 2750, skip: HOUSE_SKIP, marks: [...HOUSE_MARKS, ...GARDEN_MARKS, ...HILL_MARKS, ...GUT_MARKS], create, scenes: [], queued: {}, regulars: [], kiez: {}, sight: {}, lines: [], items: ITEMS };
+import { scenes, queued, regulars, lines, kiez, sight } from './stories.js';
+export default { id: 'blankenfelde', name: 'Blankenfelde and Französisch Buchholz', x: -200, z: -10900, r: 2750, skip: HOUSE_SKIP, marks: [...HOUSE_MARKS, ...GARDEN_MARKS, ...HILL_MARKS, ...GUT_MARKS], create, scenes, queued, regulars, kiez, sight, lines, items: ITEMS };
