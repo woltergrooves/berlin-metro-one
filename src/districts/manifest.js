@@ -43,5 +43,6 @@ export const META = [
   {"id":"friedenau","name":"Friedenau and the Insulaner","x":-4300,"z":6300,"r":2000,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
   {"id":"falkenhagen","name":"Falkenhagener Feld and Spektefeld","x":-16400,"z":-4200,"r":2400,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
   {"id":"scheunenviertel","name":"Hackescher Markt and Scheunenviertel","x":-350,"z":-850,"r":750,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
-  {"id":"nikolaiviertel","name":"Nikolaiviertel and Fischerinsel","x":150,"z":450,"r":750,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]}
+  {"id":"nikolaiviertel","name":"Nikolaiviertel and Fischerinsel","x":150,"z":450,"r":750,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"kulturforum","name":"Potsdamer Platz and Kulturforum","x":-2350,"z":1150,"r":850,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]}
 ];
