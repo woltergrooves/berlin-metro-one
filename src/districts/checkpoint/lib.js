@@ -58,3 +58,9 @@ export class Boards {
     const m = picture(c, 1, 1, { day: 0.06, night: 0.4 }), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); m.geometry.dispose(); m.geometry = g; m.receiveShadow = true; return m;
   }
 }
+
+/** Pictures of our own cut out of one sheet: L = [{ r: [x, y, w, h] in pixels, w, h, x, y, z, yaw, flat }] → one mesh. */
+export function cut(c, L, o) {
+  const P = [], N = [], T = []; for (const { r, w, h, x, y, z, yaw = 0, flat } of L) { const co = Math.cos(yaw), si = Math.sin(yaw), u0 = (r[0] + 1) / c.width, u1 = (r[0] + r[2] - 1) / c.width, v1 = 1 - (r[1] + 1) / c.height, v0 = 1 - (r[1] + r[3] - 1) / c.height; for (const [a, d] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { if (flat) { P.push(x + a * w / 2 * co - d * h / 2 * si, y, z - a * w / 2 * si - d * h / 2 * co); N.push(0, 1, 0); } else { P.push(x + a * w / 2 * co, y + d * h / 2, z - a * w / 2 * si); N.push(si, 0, co); } T.push(a < 0 ? u0 : u1, d < 0 ? v0 : v1); } }
+  const m = picture(c, 1, 1, o), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); m.geometry.dispose(); m.geometry = g; m.receiveShadow = true; return m;
+}
