@@ -27,4 +27,7 @@ const uhr = { n: 'Clocks of the traffic tower', x: VT.x, z: VT.z, yaw: 0, far: 2
   const mat = new THREE.MeshBasicMaterial({ name: 'Kulturforum_Hands', color: '#161d1b' }), hands = [[0.2, 0.05], [0.31, 0.032]].map(([l, w]) => { const m = new THREE.InstancedMesh(new THREE.BoxGeometry(w, l, 0.012).translate(0, l / 2 - 0.03, 0), mat, 5); m.frustumCulled = false; g.add(m); return m; }), X = new THREE.Matrix4(), Z = new THREE.Matrix4(); let last = -1;
   const set = () => { const t = Math.floor(clock.minute); if (t === last) return; last = t; hands.forEach((m, j) => { for (let i = 0; i < 5; i++) { const [sx, sz, a] = at(i), d = R + 0.03 + j * 0.012; X.makeRotationY(a).setPosition(sx * d, Y, sz * d).multiply(Z.makeRotationZ(-(j ? t % 60 / 60 : t % 720 / 720) * TAU)); m.setMatrixAt(i, X); } m.instanceMatrix.needsUpdate = true; }); }; set(); f.onBeforeRender = set;
 } };
-export const A_SQUARE = [line, uhr];
+// The middle of Potsdamer Straße is paved in red between its two rows of trees (seen on the aerial view 2025); it begins as a narrow tongue near the crossing
+const MID = [[[-2236, 1058, 1060], [-2250, 1056.6, 1063], [-2262, 1057, 1065], [-2300, 1061, 1069], [-2352.5, 1066, 1074]], [[-2360, 1067, 1075], [-2410, 1073, 1081], [-2450, 1079, 1085.4], [-2474, 1083, 1088.6]]];
+const mitte = { n: 'Middle strip of Potsdamer Straße', x: -2350, z: 1070, yaw: 0, far: 500, near: 0.01, make(g) { const s = new Shell(), y = 0.115; for (const L of MID) for (let i = 0; i + 1 < L.length; i++) { const [a, a0, a1] = L[i], [b, b0, b1] = L[i + 1], q = (x, z) => [x + 2350, y, z - 1070]; s.quad(q(b, b1), q(a, a1), q(a, a0), q(b, b0), '#a9696a'); } const m = s.mesh(M.stone(), false); m.receiveShadow = true; g.add(m); } };
+export const A_SQUARE = [line, uhr, mitte];

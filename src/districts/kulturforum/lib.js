@@ -57,6 +57,7 @@ const SKINS = {
   stripes: { bay: 2.4, st: 3.6, w: [1.5, 1.7, 0.95, 1], frame: '#3f3430', glass: '#27323a', look: 6, lit: 0.4 },
   clinker: { bay: 3.6, st: 3.6, w: [1.9, 2.2, 0.8, 2], frame: '#ddd8cc', glass: '#2a3438', look: 1, lit: 0.36 },
   lime: { bay: 3.3, st: 3.6, w: [1.95, 2.45, 0.6, 2], frame: '#55524a', glass: '#2b363b', look: 0, lit: 0.36 },
+  green: { bay: 1.45, st: 3.6, w: [1.36, 3.1, 0.42, 1], frame: '#7f9593', glass: '#28494c', look: 0, lit: 0.42, shine: 0.55 },
   hall1913: { bay: 3.1, st: 5, w: [1.7, 3.1, 1, 3], frame: '#e8e2d2', glass: '#2a3032', look: 0, lit: 0.3 },
   raw: { bay: 5, st: 4.3, w: [3.9, 3.3, 0.3, 1], frame: '#8a8f90', glass: '#1b1f21', look: 0, lit: 0.05 },
 };
