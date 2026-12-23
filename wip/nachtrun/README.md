@@ -14,12 +14,6 @@ Scenes and buttons ran without errors for the first seven. Their builders were s
 
 | Quarter | Centre, radius | Inside | State |
 |---|---|---|---|
-| falkenhagen | -16400,-4200 r2400 | none | nearly done; 212 KB, should go under 200 |
-| bergmannkiez | -1000,3050 r750 | kreuzberg | nearly done; 208 KB |
-| boxhagen | 3600,1100 r900 | friedrichshain | nearly done; last three pictures not taken |
-| graefekiez | 300,2900 r800 | kreuzberg | nearly done; scene `grk-markise` never fires (its `when()` was never true) |
-| rixdorf | 2100,3900 r1100 | neukoelln | built; pictures and corrections still to do |
-| helmholtz | 800,-2500 r900 | prenzlauerberg | built; pictures still to do; market.js and tennis.js were being changed |
 | savignyplatz | -6200,1400 r900 | city_west | HALF: houses, domes, Kant-Garagen, monuments. Missing: jazz evening in a cellar club, Literaturhaus reading, square and pergolas, rooms, live.js, scenes, people |
 | zoo | -4850,1200 r850 | city_west | HALF: animal houses, aquarium, towers, U-Bahn hall, lock. beasts.js, garden.js, rooms.js exist but are not in index.js. Missing: morning as a keeper's helper, feeding times, live.js, scenes, people. Memorial of 2016 on Breitscheidplatz: only look and read, nothing playful within 150 m |
 

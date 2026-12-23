@@ -18,13 +18,12 @@ Dit hoort bij `STATUS-fase-1.md`. Hier staat per ronde de versie om naar terug t
 | 9 ✅ 12:50 | westend, gesundbrunnen, bohnsdorf, blankenfelde + nog 4.400 valse torens weg, dag van de week en hele namen (andere chat) | d42b432 | dpl_8psx8ZZH3yzMi5s5PeTLn9QzHBnQ |
 | 10 ✅ 13:12 | nikolaiviertel, friedenau + teksten in kamers weer zichtbaar | dc6da3c | dpl_7uQWMt71eXQthpni9Utr1Bf4PKTr |
 | 11 ✅ 16:42 | scheunenviertel + nieuw scherm en wijklogo's (andere chat) | a9c553d | dpl_XEHbZAztRCot6Lb3KqC6aCoxNSTt |
+| 12 ✅ 17:53 | falkenhagen, boxhagen | 967158b2 | dpl_G7sueB1qyshs9Z5qBRqeW8aWAFHh |
+| 13 ✅ 18:44 | bergmannkiez, graefekiez + acht wijklogo's | a8041d3f | dpl_3DzPy1dqEGnzLt9mSazM624PTuq5 |
+| 14 ✅ 19:38 | rixdorf, helmholtz + uitgang van de Nikolaikirche hersteld, zes wijklogo's | d027d93d | dpl_CNgmTVmStZKjJJxi8HWkDs8pYFSc |
 @@ROWS
 
-## Hier verder (stand 23 december 16:45)
-Alle 26 wijken uit het plan staan live, plus de extra wijken in de tabel. Door de gebruikslimiet zijn om 13:30 **negen kwartieren** halverwege gestopt. Hun code en al het gereedschap staan in de repo onder `wip/nachtrun/` (lees daar `README.md`), nog niet in het spel.
-- **Bijna klaar, straatscènes en knoppen zonder fouten, nog niet nagekeken op beeld:** falkenhagen, kulturforum, bergmannkiez, boxhagen, graefekiez, rixdorf, helmholtz.
-- **Half:** savignyplatz (geen jazzkelder, kamers, scènes of mensen), zoo (geen verzorgersochtend, voedertijden, scènes of mensen).
-- **Daarna nog:** gebiedsplaatjes voor alle wijken vanaf ronde 8, STATUS-fase-1.md bijwerken vanaf ronde 7, testen op iPhone en iPad (snelheid, geluid).
+@@STAND
 
 ## Wat er naast de wijken is veranderd
 - **Wijken laden op afstand:** `src/districts/manifest.js` (gemaakt door `tools/district/manifest.mjs`) staat vooraf klaar, de rest van een wijk komt pas binnen 900 m van de rand of als een gebouw in zicht komt. **Na elke wijziging aan `skip`, `marks`, `kiez`, `sight`, `items` of vaste gezichten: manifest opnieuw maken en meecommitten.**
@@ -34,6 +33,8 @@ Alle 26 wijken uit het plan staan live, plus de extra wijken in de tabel. Door d
 - **Graven** krijgen geen winkelbord meer (`src/data/notShops.js`), **hekken** staan niet meer dwars voor een poort, en bij schapen, geiten en gedenkplekken zit niemand meer te picknicken (`CityUsers.js`).
 
 - **Teksten in kamers waren onzichtbaar.** Sinds de plaatsnamen (`PlaceTitle.js`) was alles wat een kamer via `title().show` vertelde weggehaald, ook in oude wijken. Hersteld om 13:12.
+- **Uit de Nikolaikirche kon je niet meer weg** (zwart scherm): de kamer had een functie die `music` heet en het spel wilde die stoppen. Hersteld in `Walk3D.js` en `Interior.js` (ronde 14), gevonden door zes kamers in het echte spel te openen. Teksten in kamers staan daar gewoon in beeld.
+- **Gebiedsplaatjes** zijn sinds `dd6b14b7` logo's. Nieuwe naam: regel in `tools/city/logos/spec.mjs`, dan `build.mjs`.
 - **Oude joodse begraafplaats Große Hamburger Straße:** geen moderne graven meer, maar gras zoals in het echt.
 
 ## Per wijk vanaf ronde 7 (ronde 1 t/m 6 staan in STATUS)
@@ -55,4 +56,10 @@ Alle 26 wijken uit het plan staan live, plus de extra wijken in de tabel. Door d
 - **nikolaiviertel** (in mitte): ronde met de nachtwacht 20–24 uur (−109,305), orgel in de Nikolaikirche (−97,286), meegraven op de Molkenmarkt ma–vr 8–16 (96,355), carillon spelen di/do/za 15–18 (285,271), sluis (126,496), oude aak leegpompen (246,644), Zum Nußbaum en Letzte Instanz. De ronde heeft een stille halte bij drie echte Stolpersteine. *Fout:* het water in de sluis blijft op één hoogte. *Niet gezien:* hele ronde, vondst bij het graven.
 - **friedenau:** planetarium met de hemel van vanavond, lampenwandeling en telescoop met de echte maan di–zo 17–22 (−4172,6778 en −4019,6817), zomerbad (−4164,6938), minigolf (−3985,6721), sleeën in de sneeuw (−3877,6815), papierwinkel (−5178,5116), boeken op marktdagen (−5073,5168). *Niet gezien:* open koepel, zwemmen.
 - **scheunenviertel** (in mitte): alle acht Hackesche Höfe doorlopen, lampenronde 's avonds (−415,−545), bioscoop (−412,−544), dansen bij Clärchens (−756,−836), markt do/za (−360,−430), dansen aan de Spree mei–sept (−868,−357). *Fout:* balkons steken door de gevels van de Sophienstraße, het sneeuwt in de doorgangen. *Niet gezien:* spiegelzaal aan het eind.
+- **falkenhagen:** zaterdagfeest (−16351,−3368), strafschoppen (−16313,−3442), sleepbootje (−16349,−3344), klimtoren (−16256,−3164), labyrint (−16219,−3104), goederentrein (−16196,−3150), geiten (−17230,−4992), bibliotheek (−15528,−3759), Stiftskirche met adventsmarkt (−14305,−5948). *Aangenomen:* jaartallen toren 2013, labyrint 2023 en St. Markus 1977 komen van de vorige bouwer en zijn niet bevestigd. *Fout:* het zeil bedekt misschien een deel van het bord op de aanhanger, het kerkbord van de stad zweeft naast het dak van Jeremia. *Niet gezien:* alle straatscènes, duik in het doel, locomotief, einde van de sleepboot, vis die bijt, voeren uit de hand.
+- **bergmannkiez** (in kreuzberg): Chamissoplatz 6 met huis, dak, kelder en feest op de binnenplaats (−1204,3466), markt op zaterdag (−1215,3455), kratten (−1224,3490), Marheineke-Markthalle (−1027,3338), Passionskirche (−830,3326). *Fout:* borden van de stad hangen voor de deur van de kerk en het Finanzamt. *Niet gezien:* tafel, lampen en platenspeler dragen, plank naar het dak, poort Jerusalem-Friedhof, watertoren en Südstern 's nachts, scènes, Ruth, Oda en Malik, het verschoven late feest.
+- **boxhagen** (in friedrichshain): een nacht in vier haltes: tafelvoetbal in Kiekeck (3317,944), open podium Hinterbühne ma dicht (3209,1145), eetluik (3278,1005), zonsopkomst op de Modersohnbrücke (3332,1689). Keuken Haus Zugvogel (3287,1280), watertoren Ostkreuz in het weekend (4042,2004). Kroeg, podium, eetluik en Haus Zugvogel zijn verzonnen. *Fout:* tussen Simon-Dach-Straße en Knorrpromenade ±96.000 driehoeken (grens 90.000). *Niet gezien:* scènes, een hele wedstrijd of voorstelling, eten in de keuken, voet van de watertoren, bord Annemirl-Bauer-Platz.
+- **graefekiez** (in kreuzberg): rubberboot (57,2694), jeu de boules (925,2661), van Loon (−140,2622), café (674,1480), schildpadden (606,1503), tuin (140,1822), Prinzenbad 's zomers (−212,2406), doos (588,2905), pompen. `grk-markise` start nu bij lichte regen, sneeuw of hitte. Geen grappige scènes binnen 150 m van de synagoge. *Fout:* gras van de stad op het water van het Prinzenbad, hele kwartier 183.000 driehoeken, per beeld geschat op 85.000. *Niet gezien:* scènes behalve de markies, slot van de boottocht, pompen Planufer 86 en Segitzdamm, Max-Taut-Haus, winter.
+- **rixdorf** (in neukoelln): strobalenrace Popráci (2478,5103, spelzaterdag 4 t/m 21 sept.), koets (2468,5123), stal (2459,5149), Sudhaus (1458,4500), Saalbau (1992,4767), orangerie (1817,5405), acht Comenius-stenen vanaf (2325,4964), lampenmarkt in december. *Niet gezien:* finish van de race, aankomst van de koets, ketelspel, kopen aan de toonbanken, winkels van voren, scènes en vaste mensen.
+- **helmholtz** (in prenzlauerberg): kraam van Ulla do 12–16 en za 10–14 (700,−1883), Rundlauf (774,−2605), café (843,−2565), poort met kolenkelder en Marlis Quandt (938,−2635), pomp (806,−2620), terras (745,−1690). Erkers, torentjes en stucwerk zijn niet nagezocht, de pomp is verzonnen. *Fout:* rond de Kollwitzplatz op marktdag ±105.000 driehoeken in totaal, niet per beeld gemeten. *Niet gezien:* scènes en vaste mensen, afdingen, kachel, borden van dichtbij, winter.
 @@DISTRICTS
