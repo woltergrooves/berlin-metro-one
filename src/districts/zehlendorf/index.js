@@ -8,5 +8,6 @@ import { STATION_MARKS, STATION_SKIP } from './stations.js';
 import { TAUT, TAUT_SKIP } from './taut.js';
 import { DORF_MARKS, DORF_SKIP, CHURCH_SKIP } from './dorf.js';
 import { ALLIED, ALLIED_SKIP } from './allied.js';
-import { create } from './live.js';
-export default { id: 'zehlendorf', name: 'Zehlendorf and Nikolassee', x: -11900, z: 8700, r: 3250, skip: [...SEE_SKIP, ...STATION_SKIP, ...TAUT_SKIP, ...DORF_SKIP, ...CHURCH_SKIP, ...ALLIED_SKIP], marks: [...SEE_MARKS, ...STATION_MARKS, TAUT, ...DORF_MARKS, ALLIED], create, scenes: [], queued: {}, regulars: [], kiez: {}, sight: {}, lines: [], items: [] };
+import { create, ITEMS } from './live.js';
+import { scenes, queued, regulars, lines, kiez, sight } from './stories.js';
+export default { id: 'zehlendorf', name: 'Zehlendorf and Nikolassee', x: -11900, z: 8700, r: 3250, skip: [...SEE_SKIP, ...STATION_SKIP, ...TAUT_SKIP, ...DORF_SKIP, ...CHURCH_SKIP, ...ALLIED_SKIP], marks: [...SEE_MARKS, ...STATION_MARKS, TAUT, ...DORF_MARKS, ALLIED], create, scenes, queued, regulars, kiez, sight, lines, items: ITEMS };

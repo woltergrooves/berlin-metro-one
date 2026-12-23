@@ -1,7 +1,7 @@
 // Berlin Life — zehlendorf/see: the Schlachtensee and what stands on its shore. The Fischerhütte with its glass veranda and the old house beside it, the beer garden (tables, parasols and guests in the warm
 // months, stacked benches and a pot of punch in the cold ones), the jetty with rowing boats, the Bootsverleih in the south. On cold days a rim of thin ice along the whole shore, below minus three ice on all of it.
 // Mist lies on the water in cool mornings and on winter afternoons. Outlines of houses, pier and shore from OpenStreetMap and the survey; the looks of the inside of the garden are our own.
-import { Skin, frame, rect, out, grow, plates, cut, rnd, hull, along, ROUND, SHORE, NIGHT, PI, TAU, clamp } from './lib.js';
+import { Skin, frame, rect, out, grow, plates, cut, rnd, hull, ROUND, SHORE, PI, TAU, clamp } from './lib.js';
 import { M, sign, put, many, THREE } from '../kit.js';
 import { StillCrowd } from '../../people/StillCrowd.js';
 
@@ -10,7 +10,7 @@ export const F = frame([-12482.4, 7985], [-12454.7, 7977.8]), OLD = frame([-1244
 /** Jetty of the boats: foot on the shore, the way it runs out, its length. The hatch of the beer garden. The hut of the Bootsverleih in the south and its pier. */
 export const JET = [-12470, 8010], JDIR = [0.264, 0.9645], JLEN = 12, HATCH = [-12479.2, 8001.7], HIRE = [-13832, 8497.4], PIER = [[-13856.8, 8497.3], [-13824.2, 8490.2]];
 export const jet = d => [JET[0] + JDIR[0] * d, JET[1] + JDIR[1] * d];
-const CREAM = '#efe5cc', GREEN = '#566f5d', STONE = '#a79f90', TILE = '#7f5a4c', WOOD = '#6b4a30', DARK = '#3b3a34';
+const CREAM = '#efe5cc', GREEN = '#566f5d', STONE = '#a79f90', TILE = '#7f5a4c', WOOD = '#6b4a30';
 
 export const FISCHER = { n: 'Fischerhütte am Schlachtensee', x: -12465, z: 7976, far: 1300, near: 46, make(g) {
   const o = [-12465, 7976], k = new Skin(...o), s = new Skin(...o), gl = new Skin(...o), P = rect(F, 0, 28.6, 0, 15.4), win = { ww: 1.15, wh: 1.7, sh: 3.35, sill: 0.95, trim: '#fbf6e8', frame: '#fbf6e8', bars: [1, 1], col: CREAM };
@@ -25,7 +25,7 @@ export const FISCHER = { n: 'Fischerhütte am Schlachtensee', x: -12465, z: 7976
   for (let i = 0; i <= 22; i++) s.bf(F, GREEN, 0.06, 0.95, 0.06, 3.2 + i, 3.59, -4.65); s.bf(F, GREEN, 22.3, 0.08, 0.1, 14.3, 4.5, -4.65); for (let i = 0; i < 4; i++) k.bf(F, STONE, 4.4 - i * 0.2, 0.12 * (i + 1), 0.34, 14.3, 0, -6 + i * 0.33); s.bf(F, WOOD, 1.8, 2.4, 0.1, 14.3, 0.45, -4.55); gl.bf(F, '#33424a', 0.62, 1.7, 0.06, 13.9, 0.95, -4.62).bf(F, '#33424a', 0.62, 1.7, 0.06, 14.7, 0.95, -4.62);
   // the old house: low walls, timber in the gable that looks to the lake, a steep roof
   const Q = rect(OLD, 0, 13.3, 0, 11.6); k.wall(gl, OLD.to(0, 0), OLD.to(13.3, 0), 0, 4.2, { ...win, n: 4, wh: 1.5, rows: 1 }).wall(gl, OLD.to(13.3, 0), OLD.to(13.3, 11.6), 0, 4.2, { ...win, n: 3, wh: 1.5, rows: 1 }).plain(OLD.to(13.3, 11.6), OLD.to(0, 11.6), 0, 4.2, CREAM).wall(gl, OLD.to(0, 11.6), OLD.to(0, 0), 0, 4.2, { ...win, n: 3, wh: 1.5, rows: 1 }); k.band(out(Q), -0.6, 1, 0.07, STONE);
-  { const R = [Q[0], Q[1], Q[2], Q[3]], A = (u, y, v = 0) => { const p = OLD.to(u, v); return [p[0], y, p[1]]; }, T = 11.4, m = 6.65; k.tri(A(0, 4.2), A(13.3, 4.2), A(m, T - 0.5), '#f3ecd8').tri(A(13.3, 4.2, 11.6), A(0, 4.2, 11.6), A(m, T - 0.5, 11.6), '#f3ecd8'); const over = 0.8, e = 3.5, L = [[-over, -over], [m, -over], [m, 11.6 + over], [-over, 11.6 + over]], H = [e, T, T, e], w = i => A(L[i][0], H[i], L[i][1]), x = i => A(13.3 - L[i][0], H[i], L[i][1]); s.quad(w(0), w(1), w(2), w(3), TILE).quad(w(3), w(2), w(1), w(0), '#5b3a2c').quad(x(1), x(0), x(3), x(2), TILE).quad(x(2), x(3), x(0), x(1), '#5b3a2c'); void R;
+  { const A = (u, y, v = 0) => { const p = OLD.to(u, v); return [p[0], y, p[1]]; }, T = 11.4, m = 6.65; k.tri(A(0, 4.2), A(13.3, 4.2), A(m, T - 0.5), '#f3ecd8').tri(A(13.3, 4.2, 11.6), A(0, 4.2, 11.6), A(m, T - 0.5, 11.6), '#f3ecd8'); const over = 0.8, e = 3.5, L = [[-over, -over], [m, -over], [m, 11.6 + over], [-over, 11.6 + over]], H = [e, T, T, e], w = i => A(L[i][0], H[i], L[i][1]), x = i => A(13.3 - L[i][0], H[i], L[i][1]); s.quad(w(0), w(1), w(2), w(3), TILE).quad(w(3), w(2), w(1), w(0), '#5b3a2c').quad(x(1), x(0), x(3), x(2), TILE).quad(x(2), x(3), x(0), x(1), '#5b3a2c');
     const B = (a, b) => { const p = k.l(...OLD.to(a[0], -0.05)), q = k.l(...OLD.to(b[0], -0.05)); s.bar(WOOD, [p[0], a[1], p[1]], [q[0], b[1], q[1]], 0.2, 0.14); }; for (const y of [4.3, 6.4, 8.4]) { const c = (y - 4.2) / 6.7 * 6.65; B([c + 0.1, y], [13.2 - c, y]); } for (const u of [2, 4.4, 6.65, 8.9, 11.3]) B([u, 4.3], [u, Math.min(4.2 + (6.65 - Math.abs(u - 6.65)) * 1.02, 10.6)]); B([2.2, 4.4], [4.3, 6.3]); B([11.1, 4.4], [9, 6.3]); B([4.6, 6.5], [6.5, 8.3]); B([8.7, 6.5], [6.8, 8.3]); gl.bf(OLD, '#2a333a', 1, 1.1, 0.06, 5.5, 4.95, -0.02).bf(OLD, '#2a333a', 1, 1.1, 0.06, 7.8, 4.95, -0.02); s.bf(OLD, WOOD, 1.1, 2.1, 0.08, 6.65, 0.1, -0.05); }
   // the hatch of the beer garden
   k.at(...(p => [p[0], 0, p[1]])(k.l(...HATCH)), F.yaw).box(GREEN, 7, 2.5, 3.6, 0, 0, 0).box('#e9e2cf', 7.6, 0.16, 4.6, 0, 2.5, 0.3).box('#22241f', 4.6, 1.15, 0.05, -0.4, 1.02, 1.8).box('#c79a62', 5, 0.08, 0.5, -0.4, 0.96, 2.0).at(); for (let i = 0; i < 24; i++) s.at(...(p => [p[0], 0, p[1]])(s.l(...HATCH)), F.yaw).box('#4b6352', 0.03, 2.5, 0.03, -3.4 + i * 0.295, 0, i > 3 && i < 18 ? -1.81 : 1.81).at();
@@ -38,7 +38,7 @@ export const JETTY = { n: 'Bootssteg Fischerhütte', x: JET[0], z: JET[1], far: 
   // the box with the life jackets and a board that somebody has painted
   k.box('#4b6352', 1.5, 0.85, 0.7, -2.6, 0, -1.3).box('#e9e2cf', 1.6, 0.06, 0.8, -2.6, 0.85, -1.3).box(WOOD, 0.08, 2, 0.08, 2.1, 0, -1.2).box(WOOD, 0.08, 2, 0.08, 3.5, 0, -1.2).add(new THREE.TorusGeometry(0.3, 0.09, 8, 18), '#d2402e', 0.96, 1.05, 11.4, PI / 2).at(); g.add(k.mesh(M.plain()));
   const c = Math.cos(yaw), s = Math.sin(yaw), P = (u, v) => [u * c + v * s, -u * s + v * c], b = plates([{ t: 'RUDERBOOTE', w: 1.4, h: 0.34, x: 0, y: 1.82, z: 0, bg: '#f3ecd8', col: '#2f4a37' }, { t: 'Eine Stunde 12 €\nAuch im Winter, mit Decke.\nBei Eis: nein.', w: 1.4, h: 0.74, x: 0, y: 1.24, z: 0, bg: '#4b6352', col: '#f3ecd8', font: 600 }]); g.add(put(b, P(2.8, -1.27)[0], 0, P(2.8, -1.27)[1], yaw + PI));
-  for (const [u, v, a, n, col] of [[-2.1, 3.4, 1.5, 3, '#7a4f2c'], [-2.1, 6, 1.6, 5, '#3f6148'], [-2.1, 8.6, 1.48, 8, '#8c3b2e'], [2.1, 9.2, -1.55, 11, '#7a4f2c'], [2.15, 6.5, -1.6, 2, '#2f5270']]) { const m = hull(col).mesh(M.plain()), p = P(u, v); put(m, p[0], 0.07, p[1], yaw + a); g.add(m); void n; }
+  for (const [u, v, a, col] of [[-2.1, 3.4, 1.5, '#7a4f2c'], [-2.1, 6, 1.6, '#3f6148'], [-2.1, 8.6, 1.48, '#8c3b2e'], [2.1, 9.2, -1.55, '#7a4f2c'], [2.15, 6.5, -1.6, '#2f5270']]) { const m = hull(col).mesh(M.plain()), p = P(u, v); put(m, p[0], 0.07, p[1], yaw + a); g.add(m); }
 } };
 
 export const VERLEIH = { n: 'Bootsverleih am Schlachtensee', x: HIRE[0], z: HIRE[1], far: 700, near: 22, make(g) {
@@ -99,5 +99,4 @@ export class Mist {
 }
 /** The places where one lies in the sun: [s along the way, side, how far along, people at most, name]. */
 export const MEADOWS = [[3738, 9, 46, 26, 'Liegewiese'], [1690, 6, 26, 12, 'Bucht'], [2330, 5, 22, 9, 'Bucht']].map(q => [((q[0] % ROUND) + ROUND) % ROUND, ...q.slice(1)]);
-void along; void NIGHT; void DARK;
 export const SEE_MARKS = [FISCHER, JETTY, VERLEIH], SEE_SKIP = [[-12470, 7972, 10.6, 0], [-12468.5, 7961, 9.6, 0], [-13837, 8499.5, 4, 0], [-13827.3, 8498.5, 4, 0], [-12444, 7960, 11, 0], [-12479.2, 8001.7, 2.6, 0]];

@@ -1,7 +1,7 @@
 // Berlin Life — zehlendorf/taut: the Waldsiedlung round Onkel Toms Hütte (1926 to 1932, Bruno Taut with Hugo Häring and Otto Rudolf Salvisberg). Built by hand is one street of it, Am Wieselbau: 32 small houses
 // in five rows with flat roofs under the pines, the side of the evening sun in warm red, the side of the morning in cool green, white bands of attic windows, doors in turn blue, yellow and red.
 // Something to do: the house painter has primed one door and lost his list. Which colour comes next stands in the row. save: doors, doorDay, wage
-import { Skin, frame, rect, out, plates, noise, near, rnd, clamp, PI, THREE } from './lib.js';
+import { Skin, frame, rect, out, plates, noise, near, PI, THREE } from './lib.js';
 import { Build, M, many, put } from '../kit.js';
 import { Walker } from '../../people/Crowd.js';
 
@@ -47,4 +47,3 @@ export class Painter {
   }
   drop() { this.w?.drop(); }
 }
-void rnd; void clamp;

@@ -1,6 +1,6 @@
 // Berlin Life — zehlendorf/folk: who is about on the shore of the Schlachtensee. Forty people on their way round it, joggers, couples, people with a dog, always at the place where the clock puts them, so that
 // everybody meets the same ones. On hot days towels on the meadows and heads in the water, on cold days gulls on the edge of the ice. Dog = the dogs, also the one that walks with you (round.js).
-import { Skin, along, ROUND, NIGHT, near, rnd, clamp, mix, PI, TAU, THREE } from './lib.js';
+import { Skin, along, ROUND, rnd, clamp, mix, PI, TAU, THREE } from './lib.js';
 import { Build, M, many } from '../kit.js';
 import { Walker } from '../../people/Crowd.js';
 import { StillCrowd } from '../../people/StillCrowd.js';
@@ -43,15 +43,14 @@ export class Folk {
       this.meadow(R); }
     for (const [i, o] of this.on) { const [s, v, d] = this.where(i, T); o.w.forEach((w, n) => { const side = d * (0.55 + n * 0.85), p = along(s, side), q = along(s + d * 2.4, side); if (Math.hypot(w.pos.x - p[0], w.pos.z - p[1]) > 3) { w.pos.x = p[0]; w.pos.z = p[1]; w.yaw = w.face = Math.atan2(p[2] * d, p[3] * d); w.v = v; } w.pace = v * (1 + clamp(Math.hypot(q[0] - w.pos.x, q[1] - w.pos.z) - 2.4, -0.3, 0.6)); w.target = q; w.update(dt, eye, 60); });
       if (o.dog !== undefined) { const D = this.dogs[o.dog], p = along(s + d * (1.6 + Math.sin(T * 0.3 + i) * 1.4), d * (1.6 + Math.sin(T * 0.21 + i) * 0.8)); if (o.fresh || Math.hypot(D.x - p[0], D.z - p[1]) > 8) { D.put(p[0], p[1], Math.atan2(p[2] * d, p[3] * d)); o.fresh = false; } D.to(dt, p[0], p[1], 3.4); D.pose(dt, { sniff: Math.sin(T * 0.3 + i) < -0.75, happy: 0.7 }); } }
-    this.crowd.update(dt); if (this.heads?.count) { const m = new THREE.Matrix4(); this.swim.forEach(([a, b, c], i) => { const w = T * 0.12 + i * 2; this.heads.setMatrixAt(i, m.makeTranslation(a + Math.sin(w) * 5, Math.sin(T * 1.7 + i) * 0.03, b + Math.cos(w * 0.8) * 4)); void c; }); this.heads.instanceMatrix.needsUpdate = true; }
+    this.crowd.update(dt); if (this.heads?.count) { const m = new THREE.Matrix4(); this.swim.forEach(([a, b], i) => { const w = T * 0.12 + i * 2; this.heads.setMatrixAt(i, m.makeTranslation(a + Math.sin(w) * 5, Math.sin(T * 1.7 + i) * 0.03, b + Math.cos(w * 0.8) * 4)); }); this.heads.instanceMatrix.needsUpdate = true; }
   }
   /** What somebody close by calls out to you, once in a while. */
   hello(x, z) { for (const [i, o] of this.on) { const w = o.w[0]; if (!o.hi && Math.hypot(w.pos.x - x, w.pos.z - z) < 3.4) { o.hi = true; if (rnd(i, 11, this.ctx.clock.dayNumber) < 0.6) return HI[(i * 7 + this.ctx.clock.dayNumber) % HI.length]; } } return null; }
   meadow(R) {
-    const h = this.ctx.hour, sun = R.temp > 18 && R.rain < 0.1 && h > 9.5 && h < 20.5, full = sun ? clamp((R.temp - 15) / 9) * clamp(1.25 - Math.abs(h - 15) / 6) : 0, ice = R.temp < 3, key = `${full.toFixed(1)}|${this.ctx.clock.dayNumber % 11}|${ice}`; if (key === this.key) return; this.key = key; const D = this.ctx.clock.dayNumber % 11, L = [], C = [], S = this.ctx.city.stream; this.swim = []; void S;
+    const h = this.ctx.hour, sun = R.temp > 18 && R.rain < 0.1 && h > 9.5 && h < 20.5, full = sun ? clamp((R.temp - 15) / 9) * clamp(1.25 - Math.abs(h - 15) / 6) : 0, ice = R.temp < 3, key = `${full.toFixed(1)}|${this.ctx.clock.dayNumber % 11}|${ice}`; if (key === this.key) return; this.key = key; const D = this.ctx.clock.dayNumber % 11, L = [], C = []; this.swim = [];
     MEADOWS.forEach(([s, side, len, n], q) => { for (let i = 0; i < n; i++) { if (rnd(i, q, D) > full) continue; const p = along(s + (rnd(i, q + 1, D) - 0.5) * len * 2, side * (0.55 + rnd(i, q + 2, D) * 1.1)), a = rnd(i, q + 3, D) * TAU; L.push([p[0], 0.035, p[1], a, 1, 1, 1, ['#d9534a', '#3f7fa8', '#e8c24a', '#f1ece0', '#5f9a6b', '#a868a0'][(i * 5 + q) % 6]]); C.push([p[0], 0.03, p[1], a, i % 4 ? 'floor' : i % 8 ? 'phone' : 'stand', i * 5 + q * 11 + D]); } for (let i = 0; i < n * 0.45; i++) if (rnd(i, q + 7, D) < full) { const p = along(s + (rnd(i, q + 8, D) - 0.5) * len * 1.5, -(16 + rnd(i, q + 9, D) * 22)); this.swim.push(p); } });
     this.crowd.set(C); this.towels?.removeFromParent(); this.towels?.geometry.dispose(); this.towels = null; if (L.length) { this.towels = many(new Build().box('#ffffff', 0.85, 0.02, 1.8).mesh(M.plain()).geometry, M.plain(), L, false); this.root.add(this.towels); } this.heads ||= (() => { const k = new Skin(); k.ball('#d8a88a', 0.11, 0, 0.1, 0, 10).add(new THREE.SphereGeometry(0.115, 10, 6, 0, TAU, 0, PI * 0.5), '#4a3322', 0, 0.12, 0); const m = new THREE.InstancedMesh(k.mesh(M.plain(), false).geometry, M.plain(), 24); m.frustumCulled = false; m.count = 0; this.root.add(m); return m; })(); this.heads.count = Math.min(24, this.swim.length); this.swim.length = this.heads.count;
   }
   drop() { for (const o of this.on.values()) for (const w of o.w) w.drop(); this.on.clear(); this.crowd.dispose(); }
 }
-void NIGHT; void near;
