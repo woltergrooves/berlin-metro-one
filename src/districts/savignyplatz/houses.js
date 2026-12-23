@@ -27,13 +27,14 @@ function row(K, list, X, Z) {
 }
 
 // ── The front gardens of Mommsenstraße: a low wall with iron on it, box, roses, a path to each gate ──
-const GARDEN = [[-6028, 1687.4], [-5917, 1700.2]];   // along the feet of the houses
+/** Along the feet of our houses, in pieces that leave gates and shops free. */
+const GARDEN = [[-6027.8, 1685.4], [-5916.8, 1698.2]], BEDS = [[6.4, 14.6], [22.4, 27.4], [31.8, 37.6], [42.4, 47.9], [52.4, 58.6], [63.2, 67.4]];
 function gardens(K, X, Z) {
   const W = plane([GARDEN[0][0] - X, GARDEN[0][1] - Z], [GARDEN[1][0] - X, GARDEN[1][1] - Z]), G = ['#4a6338', '#587043', '#435a35', '#637a48'], R = ['#b23440', '#d8a0ae', '#e8ddcc', '#c0603a'], D = 2.1; let n = 0;
-  for (let u = 0.4; u < W.L - 5; u += 6.6) { const a = u, e = u + 5; const [x, , z] = W.P((a + e) / 2, 0, D / 2 + 0.15); K.p.box('#5a4a34', e - a, 0.14, D, x, 0.03, z, W.yaw); bump(K.s, '#a89c86', W, a - 0.1, e + 0.1, 0, 0.42, D + 0.36, D + 0.12); railing(K, W, a, e, 0.42, D + 0.24, { h: 0.62, gap: 0.24, side: false }); for (const q of [a, e]) { const [px, , pz] = W.P(q, 0, D + 0.24); K.s.box('#a89c86', 0.3, 1.2, 0.3, px, 0, pz, W.yaw).box('#bfb49e', 0.38, 0.08, 0.38, px, 1.2, pz, W.yaw); }
-    { const [bx, , bz] = W.P((a + e) / 2, 0, D - 0.12); K.s.box(G[2], e - a - 0.3, 0.42, 0.34, bx, 0.1, bz, W.yaw); } for (let i = 0; i < 9; i++) { const [bx, , bz] = W.P(a + 0.35 + i * 0.54, 0, D - 0.12); bush(K.s, G[(i + n) % 4], bx, 0.22, bz, 0.3, i + n, 0.8); } for (let i = 0; i < 6; i++) { const q = a + 0.5 + i * 0.8, r = 0.3 + rnd(i, n, 2) * 0.18, [bx, , bz] = W.P(q, 0, 0.7 + rnd(i, n) * 0.6), y = 0.45 + rnd(n, i) * 0.4; bush(K.s, G[(i * 3 + n) % 4], bx, y - r * 0.6, bz, r, i * 3 + n); for (let j = 0; j < 5; j++) K.p.add(new THREE.OctahedronGeometry(0.065), R[n % 4], bx + Math.cos(j * 1.3 + i) * r * 0.9, y + 0.1 + (j % 3) * 0.1, bz + Math.sin(j * 1.3 + i) * r * 0.9); } n++; }
+  for (const [a, e] of BEDS) { const [x, , z] = W.P((a + e) / 2, 0, D / 2 + 0.15); K.p.box('#5a4a34', e - a, 0.14, D, x, 0.03, z, W.yaw); bump(K.s, '#a89c86', W, a - 0.1, e + 0.1, 0, 0.42, D + 0.36, D + 0.12); railing(K, W, a, e, 0.42, D + 0.24, { h: 0.62, gap: 0.24, side: false }); for (const q of [a, e]) { const [ex, , ez] = W.P(q, 0, D / 2 + 0.12); K.s.box('#a89c86', 0.2, 0.42, D + 0.24, ex, 0, ez, W.yaw); const [px, , pz] = W.P(q, 0, D + 0.24); K.s.box('#a89c86', 0.3, 1.2, 0.3, px, 0, pz, W.yaw).box('#bfb49e', 0.38, 0.08, 0.38, px, 1.2, pz, W.yaw); }
+    { const [bx, , bz] = W.P((a + e) / 2, 0, D - 0.12); K.s.box(G[2], e - a - 0.3, 0.42, 0.34, bx, 0.1, bz, W.yaw); } for (let i = 0; i < 9; i++) { const [bx, , bz] = W.P(a + 0.35 + i * (e - a - 0.7) / 8, 0, D - 0.12); if (i % 4 === 1) bush(K.s, G[(i + n) % 4], bx, 0.24, bz, 0.3, i + n, 0.8, 24); } for (let i = 0; i < 6; i++) { const q = a + 0.5 + i * (e - a - 1) / 5, r = 0.3 + rnd(i, n, 2) * 0.18, [bx, , bz] = W.P(q, 0, 0.7 + rnd(i, n) * 0.6), y = 0.45 + rnd(n, i) * 0.4; bush(K.s, G[(i * 3 + n) % 4], bx, y - r * 0.6, bz, r, i * 3 + n, 1, 36); for (let j = 0; j < 5; j++) K.p.add(new THREE.TetrahedronGeometry(0.085), R[n % 4], bx + Math.cos(j * 1.3 + i) * r * 0.9, y + 0.1 + (j % 3) * 0.1, bz + Math.sin(j * 1.3 + i) * r * 0.9); } n++; }
 }
-export const GARDENS = () => { const W = plane(...GARDEN), L = []; for (let u = 0.4; u < W.L - 5; u += 6.6) { const c = [[u, 0], [u, 2.4], [u + 5, 2.4], [u + 5, 0]].map(([a, q]) => W.P(a, 0, q)); for (let i = 0; i < 3; i++) L.push([c[i][0], c[i][2], c[i + 1][0], c[i + 1][2]]); } return L; };
+export const GARDENS = () => { const W = plane(...GARDEN), L = []; for (const [u, e] of BEDS) { const c = [[u, 0], [u, 2.4], [e, 2.4], [e, 0]].map(([a, q]) => W.P(a, 0, q)); for (let i = 0; i < 3; i++) L.push([c[i][0], c[i][2], c[i + 1][0], c[i + 1][2]]); } return L; };
 
 // ── Grand fronts ──
 /** o: h eaves · base height of the shop zone · n bays · kinds 'arch' | 'gate' · pil pilasters · J floors · roof { h, in, col } · bay(i) a bow window over all floors */
@@ -94,9 +95,9 @@ const CUMB = { n: 'Haus Cumberland', x: -6186, z: 1899, yaw: 0, far: 1200, near:
   roofCumb(K, at, h); g.add(put(sign('CUMBERLAND', 9, 0.7, { color: '#5a4a2c', font: '600 {s}px Georgia, serif', day: 0.1, night: 0.8, pad: 0.02 }), ...W.P(W.L / 2, 6.95, 0.36), W.yaw)); K.into(g);
 } };
 const ovalGeo = () => new THREE.CylinderGeometry(0.75, 0.75, 0.1, 20).rotateX(PI / 2).scale(1, 0.72, 1);
-/** The closed rings of its walls become holes in the roof. */
-function roofCumb(K, at, h) { const O = out([[-6213.8, 1902.1], [-6157, 1889.1], [-6165.9, 1967], [-6158.7, 2047.3], [-6224.6, 2051.9]].map(([x, z]) => at((x - ORIGIN[0]) * 10, (z - ORIGIN[1]) * 10))), Y = [[[-6201, 1924.5], [-6175, 1920], [-6178.5, 1951], [-6199.8, 1945.5]], [[-6209, 1961], [-6177, 1966.8], [-6181.5, 2004], [-6215.5, 1997.5]]].map(R => out(R.map(([x, z]) => at((x - ORIGIN[0]) * 10, (z - ORIGIN[1]) * 10)))); cap(K.s, '#6d6a66', O, h - 0.05, Y); }
+/** The pieces of its walls joined to rings: the first is the outline, the others are the yards and become holes in the roof. */
+function roofCumb(K, at, h) { const rest = HOUSES.CUMB[0][1].map(([, , , ...p]) => p.flatMap((v, i) => (i % 2 ? [] : [[v, p[i + 1]]]))), R = []; while (rest.length) { const c = rest.shift(); for (;;) { const e = c.at(-1), i = rest.findIndex(q => Math.hypot(q[0][0] - e[0], q[0][1] - e[1]) < 3); if (i < 0) break; c.push(...rest.splice(i, 1)[0].slice(1)); } R.push(c.slice(1).map(p => at(...p))); } cap(K.s, '#6d6a66', R[0], h - 0.05, R.slice(1)); }
 
-const mark = (n, k, X, Z, more) => ({ n, x: X, z: Z, yaw: 0, far: 560, near: 1, make(g) { const K = new Kits(X, Z); row(K, HOUSES[k], X, Z); more?.(K, X, Z); K.into(g); } });
-export const HOUSE_MARKS = [mark('Bleibtreustraße', 'BLEIB', -6062, 1518), mark('Mommsenstraße', 'MOMM', -5975, 1682, gardens), IDUNA, DAMM52, UHLAND, CUMB];
+const mark = (n, k, X, Z, far = 560) => ({ n, x: X, z: Z, yaw: 0, far, near: 1, make(g) { const K = new Kits(X, Z); k ? row(K, HOUSES[k], X, Z) : gardens(K, X, Z); K.into(g); } });
+export const HOUSE_MARKS = [mark('Bleibtreustraße', 'BLEIB', -6062, 1518), mark('Mommsenstraße', 'MOMM', -5975, 1682), mark('Mommsenstraße, Vorgärten', '', -5992, 1691, 190), IDUNA, DAMM52, UHLAND, CUMB];
 export const HOUSE_SKIP = ['BLEIB', 'MOMM', 'IDUNA', 'DAMM52', 'UHLAND', 'CUMB'].flatMap(k => GONE[k]);
