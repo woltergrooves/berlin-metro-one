@@ -26,17 +26,18 @@ import { SkyDome } from './Outdoor.js';
 
 const STORE_KEY = 'berlinLife.quality';
 export const PROFILES = {
-  laag:   { label: 'Low',   pixelRatio: 1.0,  shadows: false, env: false, envIntensity: 0 },
-  midden: { label: 'Medium', pixelRatio: 1.35, shadows: true, still: true, shadowSize: 2048, env: true,  envIntensity: 1.0 },
-  hoog:   { label: 'High',   pixelRatio: 1.5,  shadows: true,  env: true,  envIntensity: 1.0, shadowSize: 2048 },
-  ultra:  { label: 'Ultra',  pixelRatio: 1.7,  shadows: true, still: true, env: true, envIntensity: 1.0, shadowSize: 4096, post: true },   // PostFX.js: only when you choose it
+  laag:   { label: 'Low',   pixelRatio: 1.3,  shadows: false, env: false, envIntensity: 0 },
+  midden: { label: 'Medium', pixelRatio: 1.6, shadows: true, still: true, shadowSize: 2048, env: true,  envIntensity: 1.0 },
+  hoog:   { label: 'High',   pixelRatio: 1.8,  shadows: true,  env: true,  envIntensity: 1.0, shadowSize: 2048 },
+  ultra:  { label: 'Ultra',  pixelRatio: 2,  shadows: true, still: true, env: true, envIntensity: 1.0, shadowSize: 4096, post: true },   // PostFX.js: only when you choose it
 };
 
 const isMobile = () => (globalThis.matchMedia?.('(pointer: coarse)').matches) || /iPad|iPhone|iPod/i.test(navigator.userAgent);
 
-// iPad: 1.5 in every setting but Low. It was 1.85 for a day (speed test of 22 Dec 2026), but the city has grown: on 23 Dec 1.85 gave 40 to 42 pictures a second on High and Medium. Not measured on an iPhone: that keeps the profile's own value.
-const isPad = () => /iPad/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-const sharpness = prof => Math.min(globalThis.devicePixelRatio || 1, prof.env && isPad() ? 1.5 : prof.pixelRatio) * FrameGovernor.scale;
+// Phones and tablets, every setting but Low: 2 = on an iPad every point of the screen its own (nothing is stretched, so nothing is soft). It was 1.5 for one evening
+// (23 Dec 2026, for the speed) and that looked out of focus: the player wants it sharp. At 1.85 an iPad drew 40 to 42 pictures a second on High and Medium in the
+// heaviest street, so this costs speed there; FrameGovernor may give back a little, never so much that you see it. An iPhone (3 points per point) has about half as many to draw as an iPad at 2.
+const sharpness = prof => Math.min(globalThis.devicePixelRatio || 1, prof.env && (isMobile() || /Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 2 : prof.pixelRatio) * FrameGovernor.scale;
 
 function storedQuality() {
   try { const q = localStorage.getItem(STORE_KEY); if (q && PROFILES[q]) return q; } catch {}
