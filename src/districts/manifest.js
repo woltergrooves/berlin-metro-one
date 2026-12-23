@@ -46,5 +46,8 @@ export const META = [
   {"id":"nikolaiviertel","name":"Nikolaiviertel and Fischerinsel","x":150,"z":450,"r":750,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
   {"id":"kulturforum","name":"Potsdamer Platz and Kulturforum","x":-2350,"z":1150,"r":850,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
   {"id":"bergmannkiez","name":"Bergmannkiez","x":-1000,"z":3050,"r":750,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
-  {"id":"boxhagen","name":"Boxhagener Kiez and RAW","x":3600,"z":1100,"r":900,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]}
+  {"id":"boxhagen","name":"Boxhagener Kiez and RAW","x":3600,"z":1100,"r":900,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"helmholtz","name":"Kollwitzplatz and Helmholtzplatz","x":800,"z":-2500,"r":900,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"graefekiez","name":"Graefekiez and Landwehrkanal","x":300,"z":2900,"r":800,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"rixdorf","name":"Rixdorf and Reuterkiez","x":2100,"z":3900,"r":1100,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]}
 ];

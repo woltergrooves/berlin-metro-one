@@ -56,6 +56,9 @@ const LOAD = {
   kulturforum: () => import('./kulturforum/index.js'),
   bergmannkiez: () => import('./bergmannkiez/index.js'),
   boxhagen: () => import('./boxhagen/index.js'),
+  helmholtz: () => import('./helmholtz/index.js'),
+  graefekiez: () => import('./graefekiez/index.js'),
+  rixdorf: () => import('./rixdorf/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */
