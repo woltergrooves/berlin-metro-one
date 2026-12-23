@@ -19,7 +19,7 @@ export const HOUSES = [
 ];
 const wayIn = (a, b) => { const w = WAYS.find(q => q[0] === 'Sophienstraße'), L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; return [(w[2][0] - a[0]) * t[0] + (w[2][1] - a[1]) * t[1], w[3] + 0.4]; };
 export const STRASSE = {
-  n: 'Sophienstraße', x: O[0], z: O[1], yaw: 0, far: 520, near: 26,
+  n: 'Sophienstraße', x: O[0], z: O[1], yaw: 0, far: 360, near: 26,
   make(g) {
     const k = new Skin(...O), gl = new Skin(...O), p = new Skin(...O), glow = new Skin(...O), S = new Sheet(); for (const [a, b, h, no, fl, n, col, trim, wood, plan, sign] of HOUSES) this.house(k, gl, p, glow, S, a, b, h, no, fl, n, col, trim, wood, plan, sign); this.portal(k, gl, p, S);
     g.add(k.mesh(M.stone()), gl.mesh(M.glass()), p.mesh(M.plain()), glow.mesh(M.glow(), false), S.mesh(picture, { day: 0.12, night: 0.45 }));

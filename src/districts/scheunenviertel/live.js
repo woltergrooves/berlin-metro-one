@@ -30,11 +30,13 @@ const ROUND = {
   VIII: [['The eighth yard', 'Behind the wall stands the tower of the Sophienkirche. For a while nobody says anything, and that is you.'], ['The eighth yard', 'The last one. You look back, and eight yards are one row of light.']],
 };
 
+/** Tiles that have their trees and their churchyard already: they may outlive a nap of this district. */
+const trees = new WeakSet(), trees2 = new WeakSet(), green = new WeakSet();
 const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > z !== P[j][1] > z && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const box = id => onWall(id, ...SWITCH[id], id === 'I' ? 1.7 : 1.2), KINO = onWall('I', 3, 9.8, 1.7), PROBE = onWall('II', 8, 2.8, 3.2), JOINER = onWall('VII', 9, 4.1, 1.9), POTTER = onWall('III', 10, 4.4, 1.7), JUGGLER = onWall('I', 4, 9.4, 3), FOUNT = [-453, -599.4], CAFE = onWall('I', 3, 19.7, 2.3);
 
 export function create(ctx) {
-  const root = new THREE.Group(), S = ctx.city.stream, save = ctx.save, me = ctx.game.player, ways = new Ways(ctx), trees = new WeakSet(), trees2 = new WeakSet(), green = new WeakSet(), held = new Map(), crowds = {}, W = {}, timers = new Set(), song = new StreetMusic(); root.name = 'District_Scheunenviertel'; ctx.city.root.add(root);
+  const root = new THREE.Group(), S = ctx.city.stream, save = ctx.save, me = ctx.game.player, ways = new Ways(ctx), held = new Map(), crowds = {}, W = {}, timers = new Set(), song = new StreetMusic(); root.name = 'District_Scheunenviertel'; ctx.city.root.add(root);
   let slow = 0, px = 0, pz = 0, T = 0, mk = null, dk = null, dead = false, dance = null, balls = null;
   const later = (f, ms) => { const t = setTimeout(() => { timers.delete(t); if (!dead) f(); }, ms); timers.add(t); }, title = (a, b, ms = 7500) => ctx.title().show(a, b, ms), day = () => ctx.clock.dayNumber, wd = () => ctx.clock.weekday, h = () => ctx.hour, dry = () => ctx.season.rain < 0.25 && ctx.season.snowing < 0.3, warm = () => ctx.season.temp > 12;
   // ── Ground: the churchyard is a yard, not a house ──
@@ -60,7 +62,7 @@ export function create(ctx) {
   const kino = () => { if (!ctx.pay(900, 'the cinema')) return; ctx.enterRoom(() => new Kino({ ctx, seen: () => { const f = (save.film ||= { n: 0 }); f.n++; const first = f.day !== day(); f.day = day(); ctx.store(); ctx.time(25); if (first) ctx.rep(1, 'Two people clapped. One of them was you'); } }), 'Hofkino', { x: KINO[0], z: KINO[1], yaw: KINO[2] }); };
 
   // ── By the river: you dance too ──
-  const join = () => { const G = ctx.ground(); if (!G || G.act) return; const [cx, cz] = onDeck(0.9, -1.5); who('mate', true, { x: cx, z: cz, yaw: 0, kind: ['f_sweater', 'm_shirt', 'f_long'][day() % 3], seed: 8860 + day() % 3 }); me.pitch = 0; dance = { n: 'tanz-am-ufer', x: cx, z: cz, yaw: me.yaw, t: 0, f: t => { const w = -t * 0.42, a = me.yaw0 + t * 0.8 + Math.sin(t * 1.5) * 0.25, r = 1.3; dance.now = [cx + Math.sin(w) * r, cz + Math.cos(w) * r, a]; return { x: dance.now[0], z: dance.now[1], y: 1.66 + Math.abs(Math.sin(t * 3.1)) * 0.035, turn: a, pitch: -0.05, end: t > 24 }; } }; me.yaw0 = me.yaw; G.act = dance; title(DANCES[wd()] || 'Tanz am Ufer', 'Somebody holds out a hand and does not ask whether you can.', 5000); };
+  const join = () => { const G = ctx.ground(); if (!G || G.act) return; const [cx, cz] = onDeck(0.9, -1.5); who('mate', true, { x: cx, z: cz, yaw: 0, kind: ['f_sweater', 'm_shirt', 'f_long'][day() % 3], seed: 8860 + day() % 3 }); me.pitch = 0; dance = { n: 'tanz-am-ufer', x: 0, z: 0, yaw: 0, t: 0, f: t => { const w = -t * 0.42, a = me.yaw0 + t * 0.8 + Math.sin(t * 1.5) * 0.25, r = 1.3; dance.now = [cx + Math.sin(w) * r, cz + Math.cos(w) * r, a]; return { x: dance.now[0], z: dance.now[1], y: 1.66 + Math.abs(Math.sin(t * 3.1)) * 0.035, turn: a, pitch: -0.05, end: t > 24 }; } }; me.yaw0 = me.yaw; G.act = dance; title(DANCES[wd()] || 'Tanz am Ufer', 'Somebody holds out a hand and does not ask whether you can.', 5000); };
   const after = () => { dance = null; who('mate', false); ctx.time(12); const r = (save.river ||= { n: 0 }); r.n++; const first = r.day !== day(); r.day = day(); ctx.store(); title('One more?', ['“You looked at the museum the whole time. It did not move.”', '“Three steps were new. I will remember them.”', '“My name is on the list for Friday. Now yours is too.”'][r.n % 3], 7000); if (first) ctx.rep(1, 'You danced by the Spree'); };
 
   function clear(g) { g.removeFromParent(); g.traverse(o => { o.geometry?.dispose(); if (o.material && !o.material.userData.shared) o.material.dispose(); }); }
