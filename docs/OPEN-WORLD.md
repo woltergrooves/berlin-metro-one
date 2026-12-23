@@ -169,3 +169,17 @@ Ideas only: no code, text, voice or model was taken over. Also read: `mrdoob/slo
 - `src/city/CityRoofs.js`: doors in about one courtyard in three; the deck lies on the real roof (height from a small picture taken from above, because the triangles only live on the graphics card). `perch` in Walk3D keeps you up there. Save section `roofs`.
 - `src/city/CityToday.js`: one task a day, the same for everybody; elsewhere in the game `BerlinToday?.count('roof')` and so on. Save section `today`. `src/city/CityLost.js`: the Zufallstaxi; your own money is kept in the save section `lost`.
 - `tools/city/build_shopkinds.py`: key `s` in the place files = what kind of shop it is (Overture Maps).
+
+## Real timetable, one city above and below, the way (roadmap 28, 23 Dec 2026)
+- `src/state/Timetable.js` (`BerlinTimetable`): the real VBB timetable of a normal week, four kinds of day (weekday, Friday, Saturday, Sunday). `each(line, fn)` gives every trip under way, `where()` the place on the line, `next(line, stop)` the board. On nights without a U-Bahn the weekend night service runs, so nobody is stuck. Built with `tools/city/timetable_days.py` and `build_timetable.py`; new year = new reference days there.
+- `src/city/CityRail.js` draws the trains, trams and buses of that timetable in the open city; `src/systems/RealService.js` gives the same trips to the trains in the metro worlds, so the train on the map is the train at your platform. The clock runs faster while you wait and at one second per second when a train is near (`clock.pace`).
+- Riding out of a tunnel: `RealService.daylight` → `BerlinWalk3D.surface(id, x, z)`: you go on in the open city in the same train, get off at an elevated station onto its platform, or dive back into the tunnel.
+- Map in the metro: `Walk3D.below(p)` says where you are in the city; `CityMap` shows it in the small map and in the big one. Labels of lines stand at fixed places (`MapLines.spots`), whatever the zoom.
+- Route: `src/city/RouteWorker.js` (A* over all streets and paths, on foot, by bike or by car) with `public/assets/city/w/` from `tools/city/build_ways.py`. In Walk3D there are two goals: `mine` (your own, stays until you remove it or arrive, is saved) and `job` (work, people). Nothing else may take away `mine`.
+
+## Radio: phone, off, song and programme (23 Dec 2026)
+- App Radio on the phone (`BerlinRadio.page`), button ⏻ in the bar. On the phone it plays everywhere, also in the metro.
+- `api/now.js` is a Vercel function: song and programme of 33 stations in one answer, kept 25 seconds at the edge. New station = one line in `S`, with the same name as in `CarRadio.js`. Unknown = the station simply shows its own line.
+
+## Districts (roadmap 17 to 23, 23 Dec 2026)
+- `src/districts/<id>/`, collected in `src/districts/index.js`: kreuzberg, friedrichshain, mitte, prenzlauerberg, city_west, neukoelln, outer. How it works and the rules: `docs/DISTRICTS.md`. Pictures: `tools/district/look.mjs`.

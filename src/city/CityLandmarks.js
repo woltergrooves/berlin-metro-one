@@ -50,7 +50,9 @@ const ALL = [...LIST, ...DISTRICT_MARKS];
 export class CityLandmarks {
   constructor(group) { this.group = group; this.live = new Map(); }
   update(x, z, t) {
-    for (const l of ALL) { const d = Math.hypot(l.x - x, l.z - z), g = this.live.get(l); if (!g && d < l.far) { const n = new THREE.Group(); n.name = 'City_' + l.n; n.position.set(l.x, 0, l.z); n.rotation.y = l.yaw || 0; n.userData.mark = l; try { l.make(n); } catch (e) { console.error('[City]', l.n, e); } this.group.add(n); this.live.set(l, n); return; } if (g && d > l.far + 600) { g.removeFromParent(); g.traverse(o => { o.geometry?.dispose(); if (o.material?.userData?.shared) return; o.material?.map?.dispose(); o.material?.dispose(); }); this.live.delete(l); } if (g && l.lights) l.lights.visible = t % 2 < 1; }
+    let next = null, nd = Infinity;   // one new building per call, the nearest first
+    for (const l of ALL) { const d = Math.hypot(l.x - x, l.z - z), g = this.live.get(l); if (!g && d < l.far && d < nd) { next = l; nd = d; } if (g && d > l.far + 600) { g.removeFromParent(); g.traverse(o => { o.geometry?.dispose(); if (o.material?.userData?.shared) return; o.material?.map?.dispose(); o.material?.dispose(); }); this.live.delete(l); } if (g && l.lights) l.lights.visible = t % 2 < 1; }
+    if (!next) return; const l = next, n = new THREE.Group(); n.name = 'City_' + l.n; n.position.set(l.x, 0, l.z); n.rotation.y = l.yaw || 0; n.userData.mark = l; try { l.make(n); } catch (e) { console.error('[City]', l.n, e); } this.group.add(n); this.live.set(l, n);
   }
   name(x, z) { let b = null; for (const l of ALL) if (Math.hypot(l.x - x, l.z - z) < (l.near || 45)) b = l.n; return b; }
 }

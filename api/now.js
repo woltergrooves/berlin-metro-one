@@ -32,7 +32,7 @@ const S = {
   radio3: both(RBBSHOW('radiodrei'), ICY(RBB('rbbkultur'))), 'Klassik Radio': SABC('klassikr-live'),
 };
 /** A stream that only says its own name says nothing. */
-const flat = v => v.toLowerCase().replace(/vom rbb|berlin|live|radio(?=\s|$)|[^a-z0-9äöüß]/g, ''), itself = (v, k) => { const f = flat(v); return !f || f === flat(k) || f === k.toLowerCase().replace(/[^a-z0-9äöüß]/g, ''); };
+const flat = v => v.toLowerCase().replace(/vom rbb|berlin|live|radio(?=\s|$)|[^a-z0-9äöüß]/g, ''), itself = (v, k) => { const f = flat(v); return !f || /^(www\.|https?:)/i.test(v) || f === flat(k) || f === k.toLowerCase().replace(/[^a-z0-9äöüß]/g, ''); };
 export async function GET() {
   const s = {}; await Promise.all(Object.entries(S).map(async ([k, f]) => { try { const r = await f(), o = {}; for (const q of ['song', 'show']) if (r[q] && !itself(r[q], k)) o[q] = r[q].slice(0, 110); if (o.show && o.show === o.song) delete o.song; if (o.song || o.show) s[k] = o; } catch { /* that one stays silent */ } }));
   return new Response(JSON.stringify({ t: Date.now(), s }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=20', 'cdn-cache-control': 'public, s-maxage=25, stale-while-revalidate=180' } });

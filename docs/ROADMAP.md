@@ -29,10 +29,10 @@
 14 sharing one city · 15 out together · 16 Zwartrijder, the group game
 
 ## Part 5 — District by district
-17 Kreuzberg · 18 Friedrichshain · 19 government quarter and Museumsinsel · 20 Prenzlauer Berg · 21 Zoo and Ku'damm · 22 Neukölln and Tempelhofer Feld · 23 Westend, Grunewald and Köpenick
+✅ (23 Dec 2026, first version of all seven) 17 Kreuzberg · 18 Friedrichshain · 19 government quarter and Museumsinsel · 20 Prenzlauer Berg · 21 Zoo and Ku'damm · 22 Neukölln and Tempelhofer Feld · 23 Westend, Grunewald and Köpenick
 
 ## Part 6 — Depth
-24 storylines · 25 jobs at the BVG · 26 time window · 27 on the water · 28 real VBB times · 29 finishing the network
+24 storylines · 25 jobs at the BVG · 26 time window · 27 on the water · 28 real VBB times ✅ (23 Dec 2026) · 29 finishing the network
 
 ## Part 7 — Travel, and Part 8 — a lived-in city
 30 BER · 31 the flight · 32 Amsterdam · 33 next city · 34–37 many players

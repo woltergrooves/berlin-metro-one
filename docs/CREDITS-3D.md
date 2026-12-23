@@ -143,3 +143,16 @@ Pitches, playgrounds, garden houses, pools, piers, works of art, memorials, mark
 ## What kind of shop it is
 
 Where OpenStreetMap only says "shop" or "food", the kind comes from Overture Maps places, release 2026-12-16.0 (© Overture Maps Foundation, overturemaps.org; data by Meta and Microsoft, CDLA-Permissive-2.0, and Foursquare, Apache 2.0). Only the kind was taken over, for 3,091 shops; names and places stay those of OpenStreetMap.
+
+## Timetable and ways
+
+`public/assets/city/timetable.json` and `lines.json`: VBB Verkehrsverbund Berlin-Brandenburg, GTFS open data (https://www.vbb.de/vbbgtfs), CC BY 4.0. Changed: one normal week (Wed 10, Fri 12, Sat 6 and Sun 7 February 2027), only the lines of the game, times packed.
+`public/assets/city/w/` (network of streets and paths for the route) and `rails_1.json` (missing viaduct tracks): © OpenStreetMap contributors (ODbL), extract by BBBike.
+
+## Districts
+
+Everything in `src/districts/` is drawn in code for this game, from the outlines and heights of the official building model (Geoportal Berlin, dl-de/zero-2-0) and OpenStreetMap (ODbL). Murals, posters, music and texts there are our own. No logos, no photos of artworks.
+
+## Song and programme of the radio stations
+
+`api/now.js` reads what the broadcasters publish themselves (text in the stream, the "now playing" of their player, their programme page) and shows it as it is. Nothing is stored beyond a cache of 25 seconds.

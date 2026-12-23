@@ -45,6 +45,7 @@ People: MakeHuman community assets — base, skins, hair and clothes CC0 (Data C
 Street and façade materials, sky and some objects: Poly Haven (CC0). Footsteps: OpenGameArt (CC0).<br>
 City sounds: field recordings by Peter Cusack, Peter Stets and Thijs Geritz, Radio Aporee / Internet Archive (public domain); U8 platform by Peter Cusack, CC BY 3.0.<br>
 Radio: live streams come straight from the stations themselves; Delay FM is satire of our own, with computer-made voices (Kokoro, Apache 2.0).<br>
+Timetable: VBB Verkehrsverbund Berlin-Brandenburg, open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), changed for the game. Lines, tracks and the network of ways: © OpenStreetMap contributors, ODbL.<br>
 Terrain: DGM1, Geoportal Berlin, dl-de/zero-2-0.<br>
 Old photos of Berlin (c. 1890–1900): Photochrom prints, Library of Congress, Prints and Photographs Division, no known restrictions.<br>
 The city: Geoportal Berlin — 3D building model LoD2, road survey 2014, street lighting, street and park trees, building ages, ALKIS, aerial photo TrueDOP 2026 (<a href="https://www.govdata.de/dl-de/zero-2-0" target="_blank" rel="noopener">dl-de/zero-2-0</a>), simplified for the game.<br>
