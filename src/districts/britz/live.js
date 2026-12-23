@@ -7,7 +7,7 @@ import { Walker } from '../../people/Crowd.js';
 import { season } from '../../state/Season.js';
 import { clamp, eur, hhmm, mix, rnd, PI, TAU } from './lib.js';
 import { door, OUT, INN, PASS } from './taut.js';
-import { SPOT, pump, MILL } from './village.js';
+import { SPOT, MILL } from './village.js';
 import { IDEAL_DOOR } from './towers.js';
 import { DIAL, solar, bloom, BEDS } from './garten.js';
 import { Bahn } from './bahn.js';
@@ -18,7 +18,7 @@ import { ROOMS } from './layers.js';
 import { Snd } from './sounds.js';
 
 export const ITEMS = [['br-kuchen', 'Plum cake from the third staircase', 320, '🍰'], ['br-brot', 'Bread from the Britzer Mühle', 480, '🍞'], ['br-mehl', 'Mill flour, one kilo', 290, '🌾'], ['br-futter', 'Paper bag of goat feed', 100, '🥕']];
-const near = (x, z, p, r) => Math.hypot(x - p[0], z - p[1]) < r, FLAT = door(2), INFO = [2640.4, 7922.6], PUMPS = [[2469.4, 8015.6, 0.9], [SPOT.pump[0], SPOT.pump[1], 0.6]], mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+const near = (x, z, p, r) => Math.hypot(x - p[0], z - p[1]) < r, FLAT = door(2), INFO = [2640.4, 7922.6], PUMPS = [[2469.4, 8015.6], SPOT.pump];
 /** The fence of the paddock, four corners, and the place where you lean on it. */
 const PEN = [[1908.8, 8237], [1944.6, 8264.9], [1935.1, 8277.2], [1899, 8249.3]], FEED = [1928.6, 8251.2], IDEAL_AT = [IDEAL_DOOR[0], IDEAL_DOOR[1]];
 
@@ -63,7 +63,7 @@ export function create(ctx) {
   const dial = () => ({ text: '☀️ Read the sundial', fn: () => { const H = h(), t = solar(H), up = H > season.rise + 0.3 && H < season.down - 0.3, d = Math.round((H - t) * 60), D = Math.floor(d / 60); if (!up) return title('No sun', 'The sundial has closed. It is the only clock in Berlin that keeps to its working hours.', 6500); if (season.grey > 0.7) return title('Cloudy', `It must be about ${hhmm(t)} up there. Down here the mast has no shadow and no opinion.`, 6500); title(`The shadow says ${hhmm(t)}`, `Your clock says ${hhmm(H)}. The difference is ${D ? `${D} hour${D > 1 ? 's' : ''} and ` : ''}${Math.abs(d % 60)} minutes, and the sun is not the one that is wrong.${d > 60 ? ' One hour of it is summer time, the rest is because noon comes from Görlitz.' : ' Noon has to come over from Görlitz first, that takes a while.'}`, 9500); if (save.dial !== day()) { save.dial = day(); ctx.store(); ctx.time(2); } } });
   const FL = { tulip: ['Tulips', 'Eight hundred of them, and behind the hill there are more. An old man bends down to every colour and says good morning.'], dahlia: ['Dahlias', 'As big as plates, and they know it. A sign asks you not to pick any. Under it somebody has written: not even one?'], summer: ['Roses', 'Every bush has a name on a small plate. Most of them are countesses. One is called Uwe.'], green: ['Not yet', 'Green tips, close together. Give them two weeks and a little rain.'], bare: ['Earth', 'Forty thousand bulbs lie in this park and wait. You can stand here and be the only one who knows.'] };
   const flower = () => ({ text: '🌷 Look at the beds', fn: () => title(...FL[bloom()], 7500) });
-  const PM = new Build(); for (const [x, z, y] of PUMPS) pump(PM, x, z, y); const pumps = PM.mesh(M.metal()); root.add(pumps); let pull = 0, last = 0; const pumping = i => ({ text: season.temp < 0 ? '🧊 The pump is frozen' : '💧 Pump', fn: () => { if (season.temp < 0) return title('Frozen', 'The lever moves by a centimetre. The pump lets you know that it is a pump and no hero.', 5500); const t = Date.now(); if (t - last > 5000) pull = 0; if (t - last < 350) return; last = t; Snd.pump(++pull); if (pull === 6) { const P = (save.pump ||= { n: 0 }); P.n++; ctx.store(); title(i ? 'Alt-Rudow, corner of Kappenstraße' : 'Straßenbrunnen, depth 21 metres', i ? 'On the sixth stroke it comes, ice cold and a little brown, then clear. A dog has been waiting for exactly you.' : 'On the sixth stroke it comes. Berlin has about two thousand of these, in case the other water stops one day. Not for drinking, says the sign. For feet it says nothing.', 8000); } } });
+  let pull = 0, last = 0; const pumping = i => ({ text: season.temp < 0 ? '🧊 The pump is frozen' : '💧 Pump', fn: () => { if (season.temp < 0) return title('Frozen', 'The lever moves by a centimetre. The pump lets you know that it is a pump and no hero.', 5500); const t = Date.now(); if (t - last > 5000) pull = 0; if (t - last < 350) return; last = t; Snd.pump(++pull); if (pull === 6) { const P = (save.pump ||= { n: 0 }); P.n++; ctx.store(); title(i ? 'Alt-Rudow, corner of Kappenstraße' : 'Straßenbrunnen, depth 21 metres', i ? 'On the sixth stroke it comes, ice cold and a little brown, then clear. A dog has been waiting for exactly you.' : 'On the sixth stroke it comes. Berlin has about two thousand of these, in case the other water stops one day. Not for drinking, says the sign. For feet it says nothing.', 8000); } } });
 
   // ── Through the horseshoe ──
   const ways = PASS.map(i => { const a = OUT[i], b = INN[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return { out: [a[0] - n[0] * 2, a[1] - n[1] * 2], in: [b[0] + n[0] * 2.2, b[1] + n[1] * 2.2], yaw: Math.atan2(-n[0], -n[1]) }; }), pass = (x, z) => { for (const w of ways) for (const [p, q, y, t] of [[w.out, w.in, w.yaw, 'Into the horseshoe'], [w.in, w.out, w.yaw + PI, 'Out to the street']]) if (near(x, z, p, 2.6)) return { text: `Through the passage · ${t.toLowerCase()}`, fn: () => { Snd.clunk(); ctx.through({ x: q[0], z: q[1], yaw: y }, t); } }; return null; };
@@ -81,6 +81,6 @@ export function create(ctx) {
       if (near(x, z, SPOT.mill, 3.2)) return millAt(); if (near(x, z, [MILL.x - 8.8, MILL.z - 3], 3.2)) return brake(); if (near(x, z, FEED, 4.2)) return goats(); if (near(x, z, IDEAL_AT, 3.8)) return roof.open ? { text: '🔑 Up to the roof with Frau Kossack', fn: () => { key?.drop(); key = null; roof.start(); } } : { text: '🔑 The roof', fn: () => title('Fritz-Erler-Allee 120', 'Frau Kossack has the key, and Frau Kossack has gone home. From nine in the morning until the sun is down.', 7000) }; if (near(x, z, PUMPS[1], 3)) return pumping(1); return null;
     },
     status: () => ({ train: !!bahn.g, herd: herd?.length || 0, roof: roof.on, turning: turning(), wind: Math.round(season.wind) }),
-    sleep() { dead = true; for (const t of timers) clearTimeout(t); bahn.drop(); roof.sleep(); key?.drop(); if (herd) for (const a of herd) a.o.geometry.dispose(); pumps.geometry.dispose(); root.removeFromParent(); },
+    sleep() { dead = true; for (const t of timers) clearTimeout(t); bahn.drop(); roof.sleep(); key?.drop(); if (herd) for (const a of herd) a.o.geometry.dispose(); root.removeFromParent(); },
   };
 }
