@@ -14,9 +14,26 @@ export function lanes(E, nav, mask, draw) {
     if (e.cls > 4 && e.cls !== 8 || e.p.length < 2) continue; const S = []; let painted = 0;
     for (let i = 1; i < e.p.length; i++) { const [ax, az] = e.p[i - 1], [bx, bz] = e.p[i], L = Math.hypot(bx - ax, bz - az); if (L < 0.5) continue; const ux = (bx - ax) / L, uz = (bz - az) / L, n = Math.max(1, Math.round(L / 2.5));
       for (let q = i === 1 ? 0 : 1; q <= n; q++) { const x = ax + ux * L * q / n, z = az + uz * L * q / n, s = { x, z, nx: -uz, nz: ux, a: 0, b: 0, ok: road(x, z) }; if (s.ok) { let hit = false; for (; s.b < 12 && road(x - uz * (s.b + 0.5), z + ux * (s.b + 0.5)); s.b += 0.5); for (; s.a < 12 && road(x + uz * (s.a + 0.5), z - ux * (s.a + 0.5)); s.a += 0.5); for (let o = -s.a + 1.2; o < s.b - 1; o += 0.8) { const c = at(x - uz * o, z + ux * o); if (c >= 0 && mask[c]) hit = true; } if (hit) { painted++; s.ok = false; } } S.push(s); } }
-    if (S.length < 8 || painted > S.length * 0.3) continue; const W = S.map(s => s.a + s.b).sort((a, b) => a - b), w = W[W.length * 0.4 | 0], mid = S.map(s => (s.b - s.a) / 2).sort((a, b) => a - b)[S.length >> 1]; if (w < 5.5) continue;
+    if (S.length < 5 || painted > S.length * 0.8) continue; const W = S.map(s => s.a + s.b).sort((a, b) => a - b), w = W[W.length * 0.4 | 0], mid = S.map(s => (s.b - s.a) / 2).sort((a, b) => a - b)[S.length >> 1]; if (w < 5.5) continue;
     let n = e.lanes || Math.max(e.one ? 1 : 2, Math.round((w - (w > 9 ? 2 : 0)) / LANE)); n = Math.min(n, Math.floor(w / 2.7)); if (n < 2) continue; const lw = Math.min(3.6, w / n), O = []; for (let k = 1; k < n; k++) O.push(mid + (k - n / 2) * lw);
-    for (let i = 0, from = -1; i <= S.length; i++) { const s = S[i], ok = s && s.ok && s.a + s.b < w * 1.4 && s.a + s.b > w * 0.75; if (ok && from < 0) from = i; if (!ok && from >= 0) { const R = S.slice(from + 2, i - 2); from = -1; if (R.length > 4) for (const o of O) { const l = []; for (const q of R) l.push(q.x + q.nx * o, q.z + q.nz * o); draw(l, 0.13, 3, e.one || Math.abs(o - mid) > 0.5 ? 6 : 4); } } }
+    for (let i = 0, from = -1; i <= S.length; i++) { const s = S[i], ok = s && s.ok && s.a + s.b < Math.min(w * 1.6, e.lanes ? e.lanes * 4.4 + 6 : 17) && s.a + s.b > w * 0.72; if (ok && from < 0) from = i; if (!ok && from >= 0) { const R = S.slice(from + (from ? 1 : 0), i - (i < S.length ? 1 : 0)); from = -1; if (R.length > 3) for (const o of O) { const l = []; for (const q of R) l.push(q.x + q.nx * o, q.z + q.nz * o); draw(l, 0.15, 3, !e.one && n > 3 && Math.abs(o - mid) < 0.5 ? 0 : e.one || Math.abs(o - mid) > 0.5 ? 5 : 3); } } }
+  }
+}
+
+/** Crossings for people on foot that the survey left out (RoadMend.js): two dashed lines, and a stop line on the side where the cars come from. */
+export function crossings(furt, E, nav, mask, draw) {
+  const at = (x, z) => { const i = Math.floor(x + 250), j = Math.floor(z + 250); return i < 0 || j < 0 || i > 499 || j > 499 ? -1 : j * 500 + i; }, road = (x, z) => { const k = at(x, z); return k >= 0 && nav[k] === 1; };
+  const near = (x, z) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const k = at(x + a, z + b); if (k >= 0 && mask[k]) return true; } return false; };
+  for (const { L, u, m } of furt) {
+    // the edges come from half square metres: where they are nearly straight they become straight
+    for (const l of L) { const [ax, az] = l[0], [bx, bz] = l.at(-1), D = Math.hypot(bx - ax, bz - az) || 1; if (l.every(([x, z]) => Math.abs((bx - ax) * (z - az) - (bz - az) * (x - ax)) / D < 1.1)) { const a = l[0], b = l.at(-1); l.length = 0; l.push(a, b); } }
+    const got = []; for (const l of L) { let run = []; const end = () => { if (run.length > 6) got.push(run); run = []; }; for (let i = 1; i < l.length; i++) { const [ax, az] = l[i - 1], [bx, bz] = l[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az))); for (let q = 0; q <= n; q++) { const x = ax + (bx - ax) * q / n, z = az + (bz - az) * q / n; if (road(x, z) && !near(x, z)) run.push(x, z); else end(); } } end(); } for (const r of got) draw(r, 0.14, 0.5, 0.3);
+    let e = null, bd = 1; for (const q of E) if (q.cls < 7 || q.cls === 8) for (let i = 1; i < q.p.length; i++) { const [ax, az] = q.p[i - 1], [bx, bz] = q.p[i], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((m[0] - ax) * dx + (m[1] - az) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(m[0] - ax - dx * t, m[1] - az - dz * t); if (d < bd) { bd = d; e = q; } } if (!e) continue;
+    // the stop line: before the crossing as the cars come (never on the side of the junction, where the road is wide), on their half of the road
+    for (const f of e.one ? [-1] : [-1, 1]) {
+      const l = L[f < 0 ? 0 : 1], c = (l[0][0] + l.at(-1)[0] - 2 * m[0]) / 2 * u[0] + (l[0][1] + l.at(-1)[1] - 2 * m[1]) / 2 * u[1], X = m[0] + u[0] * (c + f * 5.5), Z = m[1] + u[1] * (c + f * 5.5), rx = u[1] * f, rz = -u[0] * f, ext = (s, back = 0) => { let o = 0; while (o < 20 && road(X + u[0] * f * back + rx * s * (o + 0.5), Z + u[1] * f * back + rz * s * (o + 0.5))) o += 0.5; return o; }; if (!road(X, Z)) continue; const r = ext(1), q = ext(-1); if (r + q > 19 || r + q < 3.5 || ext(1, 9) + ext(-1, 9) > r + q + 3) continue;
+      const d0 = e.one ? -q + 0.3 : 0.15, d1 = r - 0.3, P = d => { const x = X + rx * d, z = Z + rz * d, a = l[0], b = l.at(-1), dx = b[0] - a[0], dz = b[1] - a[1], D = u[0] * dz - u[1] * dx, t = Math.abs(D) < 1e-3 ? 0 : ((a[0] - x) * dz - (a[1] - z) * dx) / D; return [x + u[0] * (t + f * 1.2), z + u[1] * (t + f * 1.2)]; }; if (d1 - d0 < 1.8) continue; const A = P(d0), B = P(d1), n = Math.ceil(d1 - d0); if (Math.hypot(A[0] - m[0], A[1] - m[1]) > 22 || Math.hypot(B[0] - m[0], B[1] - m[1]) > 22) continue; let ok = true; for (let i = 0; i <= n && ok; i++) { const x = A[0] + (B[0] - A[0]) * i / n, z = A[1] + (B[1] - A[1]) * i / n; if (!road(x, z) || i % 2 && at(x + u[0] * f * 2, z + u[1] * f * 2) >= 0 && mask[at(x + u[0] * f * 2, z + u[1] * f * 2)] && mask[at(x, z)]) ok = false; } if (ok) draw([...A, ...B], 0.4, 1, 0);
+    }
   }
 }
 
@@ -49,13 +66,13 @@ export function raised(L) {
 }
 
 /** Kerbs: wherever a raised surface (rings = [outer, hole …], flat numbers) borders on the carriageway: a face, the stone on top, and a gutter of small setts. */
-export function kerbs(rings, nav, F, high) {
+export function kerbs(rings, nav, F, high, gone = null) {
   const at = (x, z) => { const i = Math.floor(x + 250), j = Math.floor(z + 250); return i < 0 || j < 0 || i > 499 || j > 499 || high[(z + 250) * 2 | 0][(x + 250) * 2 | 0] ? 0 : nav[j * 500 + i]; };
   rings.forEach((R, r) => {
     const n = R.length / 2; let A = 0; for (let i = 0, j = n - 1; i < n; j = i++) A += R[j * 2] * R[i * 2 + 1] - R[i * 2] * R[j * 2 + 1]; const s = (A > 0 ? -1 : 1) * (r ? -1 : 1); let run = [];   // s: is the road on the right of the line (-dz, dx)?
     const done = () => { if (run.length >= 4) { if (s > 0) { F.strip(run, 0, 0.32, 0, 0, 8); F.strip(run, 0, 0, 0.1, 0, 32); F.strip(run, -0.15, 0, 0.1, 0.1, 33); } else { F.strip(run, -0.32, 0, 0, 0, 8); F.strip(run, 0, 0, 0, 0.1, 32); F.strip(run, 0, 0.15, 0.1, 0.1, 33); } } run = []; };
     for (let q = 0; q < n; q++) { const i = q * 2, j = (q + 1) % n * 2, ax = R[i], az = R[i + 1], dx = R[j] - ax, dz = R[j + 1] - az, L = Math.hypot(dx, dz); if (L < 0.02) continue; const nx = -dz / L * s, nz = dx / L * s, k = Math.ceil(L / 8);
-      for (let c = 0; c < k; c++) { const mx = ax + dx * (c + 0.5) / k, mz = az + dz * (c + 0.5) / k, ok = L < 0.8 && run.length ? true : (at(mx + nx * 0.9, mz + nz * 0.9) === 1 || at(mx + nx * 0.5, mz + nz * 0.5) === 1) && at(mx + nx * 1.6, mz + nz * 1.6) === 1; if (!ok) { done(); continue; } if (!run.length) run.push(ax + dx * c / k, az + dz * c / k); run.push(ax + dx * (c + 1) / k, az + dz * (c + 1) / k); } }
+      for (let c = 0; c < k; c++) { const mx = ax + dx * (c + 0.5) / k, mz = az + dz * (c + 0.5) / k, ok = L < 0.8 && run.length ? true : (at(mx + nx * 0.9, mz + nz * 0.9) === 1 || at(mx + nx * 0.5, mz + nz * 0.5) === 1) && at(mx + nx * 1.6, mz + nz * 1.6) === 1; if (!ok || gone?.(mx, mz)) { done(); continue; } if (!run.length) run.push(ax + dx * c / k, az + dz * c / k); run.push(ax + dx * (c + 1) / k, az + dz * (c + 1) / k); } }
     done();
   });
 }

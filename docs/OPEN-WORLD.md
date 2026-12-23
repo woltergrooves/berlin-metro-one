@@ -41,7 +41,6 @@ Pictures: `build_facades.py`, `build_ground_trees.py`, `build_sky.py`.
   ground. Further away: only the direction. `BerlinWalk3D.goTo(x, z, name)`, `.way()`, `.map()`.
 - Pictures from the tiles themselves (`tools/city/build_map.py`): `m/a` 1 m, `m/b` 4 m, `m/r` walking (branch `city-tiles`), `map0.webp`,
   `map.json`, `map_names.json` in this branch. Run it after every new set of tiles.
-- `src/city/CityGrass.js`: blades of grass on the lawns within 15 m.
 
 ## Driving, things to do, the way out (22 Dec 2026)
 - `src/city/CityDrive.js`: every parked car and every e-scooter that stands in the street can be used. Scooter: first person, 22 km/h.
@@ -204,6 +203,22 @@ Design: `docs/superpowers/specs/2026-12-23-open-air-stations-design.md`. Round 2
 - `road()` and `pave()` in `CityMaterials.js` make wheel tracks, seams, dirt, leaves and puddles along the kerb of it. Bike paths are red.
 - Streets that run on into the next tile: key `x` in `p/<i>_<j>.json`, made by `tools/city/build_roads_more.mjs`. Run it after `build_places.py`.
 - Bike, scooter and car are as fast on grass or pavement as on asphalt (wish of the player).
+
+## The road made whole (23 Dec 2026, late evening)
+- `src/city/RoadMend.js`, once per tile in the worker, before anything is painted. The survey of 2014 leaves pedestrian crossings, building sites of that year and tram tracks out of the carriageway: pale strips and raised slabs lay across wide streets. Rule: the middle of a street where cars drive is carriageway. `mend` finds what interrupts it, follows it to both kerbs and puts `nav` right as well. Islands where people wait stay. Small holes in a pavement become the pit of a tree (earth), wide strips between the lanes become grass.
+- `RoadLook.crossings` paints the two dashed lines and the stop line of such a crossing, `lanes` fills in lane lines per piece of street. Paint is brighter and 14 to 15 cm wide. Hatched areas (`hatch`) used to be solid white.
+- Nothing stands on the carriageway: `CityLife.kerbside` moves lamps, signs and bollards at most 2.3 m, bus stops at most 16 m (the map puts them in the middle of the lane), and leaves out the rest. Things of `PlaceMesh` and fences on a road are left out.
+- Puddles showed made-up lit windows: rows of pale blocks on a wet road in the dark. Gone (`groundMat`, `lights_fragment_end`); a puddle only mirrors the sky now. **Look at wet streets in the dark too**: pictures in dry weather did not show it.
+- Shelters of a stop that the survey counts as houses were drawn as garages: left out. `CityGrass.js` (tufts) is gone, wish of the player.
+- The high houses of the skyline (`City_Tall`) stood in the same plane as the real ones: `CityStream.towers` hides them where the tile is there.
+
+## Ordinary houses by rule (step B, 23 Dec 2026)
+Compared with the oblique photographs of 2025 (only looked at): Bötzowstraße (1900), Grellstraße (twenties and fifties), Mehrower Allee (slabs), Strausberger Platz. In `CityWorker.build`:
+- Old houses: two out of three have a strip of tiles with dormers along the street (`roofBand`), red or slate, the flat roof behind it. The wall below is 2.7 m lower. Four out of ten have closed balconies.
+- Twenties to sixties: balconies also on the garden side, balustrades often brick red, end walls painted and one in three in a pastel colour (`gable`) instead of old brick.
+- Slabs: six out of ten have the bays of their loggias in one colour from top to bottom (`STAIR`).
+- The number of a house comes from its place, no longer from the last letter of its id (that gave only sixteen kinds per street).
+- Which house has what is chance, except where OpenStreetMap knows the colour.
 
 ## Pictures of places (23 Dec 2026)
 - `src/street/PlaceTitle.js` shows the logo of the neighbourhood next to the little map, every time you cross into it (player, 23 Dec 2026: own drawings and letters as in GTA VI, in the colours of the game; no aerial picture, no funny line). `public/assets/places/logo/<slug>.webp` come from `tools/city/logos/build.mjs`: `motifs.mjs` = 103 drawings, `spec.mjs` = one line per place (drawing, colours, letters). **New neighbourhood: add a line to `spec.mjs` and run `build.mjs`** (makes only what is missing; without a line it guesses). No file = the name in letters.
