@@ -16,6 +16,9 @@ const mats = {};
 function array(d, srgb) { const t = new THREE.DataArrayTexture(d.data, d.size, d.size, d.depth); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 6; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; }
 export function setArrays(a) { U.facC.value = array(a[0], true); U.facN.value = array(a[1], false); U.gndC.value = array(a[2], true); U.gndN.value = array(a[3], false); }
 const std = (name, extra) => { const m = new THREE.MeshStandardMaterial({ name, roughness: 0.9, metalness: 0, ...extra }); m.userData.outdoor = true; return m; };
+/** The colour of a roof in the data is the mean of the whole roof on an air photograph: red tiles and grey felt together came out pink. Flat roofs go back to grey felt, slopes that were reddish back to tiles (seen on the oblique photographs of 2025: Berlin is red and grey). */
+const ROOFC = `vec3 roofC(vec3 t, float up) { float l = dot(t, vec3(.3, .59, .11)), w = (t.r - .5 * (t.g + t.b)) / max(l, .02), slope = smoothstep(.978, .9, up), red = smoothstep(.07, .36, w), green = smoothstep(.05, .22, (t.g - max(t.r, t.b)) / max(l, .02));
+  vec3 grey = l * vec3(.99, 1., 1.02) * mix(.72, .62, slope), felt = mix(grey, t, .22 + .5 * green), tile = vec3(.40, .10, .062) * clamp(l / .3, .55, 1.25); return mix(felt, mix(mix(grey, t, .45 + .4 * green), tile, red), slope); }\n`;
 const HASH = 'float h1(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }\n';
 
 // Behind a shop window: a room of one bay with shelves, a lit ceiling and things in the window, traced per pixel (no extra triangles).
@@ -53,7 +56,7 @@ function wallsMat(holes) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { night: U.night, facC: U.facC, facN: U.facN, gndC: U.gndC, gndN: U.gndN, sunW: U.sun, eye: U.eye, gaps: U.gaps });
     s.vertexShader = 'attribute vec2 aU; attribute vec4 aK; attribute vec3 aT; varying vec2 vU; varying vec3 vT, vWn, vWp; flat varying vec3 vL; varying float vG;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvU = aU / 256.;' + (holes ? '' : ' if (position.y == 0.) { transformed.y -= 24.; vU.y -= .18; }') + ' vL = aK.xyz; vG = aK.w / 255.; vT = pow(mix(vec3(dot(aT, vec3(.3, .55, .15))), aT, aK.x > 13.5 && aK.x < 15.5 ? 1. : .74), vec3(1.9)); vWn = normal; vWp = (modelMatrix * vec4(position, 1.)).xyz;');
-    s.fragmentShader = (!holes && LOOK3D.deep ? '#define DEEP\n' : '') + 'precision highp sampler2DArray; uniform sampler2DArray facC, facN, gndC, gndN; uniform float night; uniform vec3 sunW, eye; varying vec2 vU; varying vec3 vT, vWn, vWp; flat varying vec3 vL; varying float vG; vec4 fN; float lit; vec3 litC; float shd; vec3 room; float inR; vec3 aptL, tagC; float aptK, tagK;\n' + HASH + (holes ? 'uniform vec4 gaps[12];\n' : ROOM) + s.fragmentShader
+    s.fragmentShader = (!holes && LOOK3D.deep ? '#define DEEP\n' : '') + 'precision highp sampler2DArray; uniform sampler2DArray facC, facN, gndC, gndN; uniform float night; uniform vec3 sunW, eye; varying vec2 vU; varying vec3 vT, vWn, vWp; flat varying vec3 vL; varying float vG; vec4 fN; float lit; vec3 litC; float shd; vec3 room; float inR; vec3 aptL, tagC; float aptK, tagK;\n' + HASH + ROOFC + (holes ? 'uniform vec4 gaps[12];\n' : ROOM) + s.fragmentShader
       .replace('#include <color_fragment>', holes ? `
         if (vWp.y < 2.2) for (int i = 0; i < 12; i++) { if (gaps[i].z <= 0.) break; if (distance(vWp.xz, gaps[i].xy) < gaps[i].z) discard; }   // run down by a car (CityPhysics.js)
         { vec2 q = vec2(vU.x * 3., vU.y); float w = fwidth(q.x) * 1.2, bar = abs(fract(q.x / .13) - .5) * .13; float a = vL.x > 17.5 ? step(.86, q.y) + step(abs(q.y - .45), .06) + step(abs(fract(q.x / 1.6) - .5) * 1.6, .035) : 1. - smoothstep(.009, .009 + w, bar); a += step(.955, q.y) + step(q.y, .05); a = max(a, smoothstep(.10, .22, w) * .42);
@@ -77,7 +80,7 @@ function wallsMat(holes) {
             } }
 #endif
 
-          float roof = step(13.5, L) * step(L, 15.5); c.rgb *= mix(vec3(1.), t * mix(1.5, 1.6, roof), roof > .5 ? 1. : c.a); c.rgb = mix(c.rgb, tagC, tagK);
+          float roof = step(13.5, L) * step(L, 15.5); if (roof > .5) t = roofC(t, vWn.y); c.rgb *= mix(vec3(1.), t * mix(1.5, 1.6, roof), roof > .5 ? 1. : c.a); c.rgb = mix(c.rgb, tagC, tagK);
           float st = mod(vL.z, 2.); float sh = mix(st > .5 ? .8 : .6, 1., smoothstep(0., st > .5 ? .34 : .8, vG)); c.rgb *= roof > .5 ? 1. : sh; if (hedge) { vec2 hq = (abs(vWn.y) > .5 ? vWp.xz : vec2(vWp.x + vWp.z, vWp.y)) / 1.3; vec3 lf = texture(gndC, vec3(hq, 7.)).rgb, l2 = texture(gndC, vec3(hq * 2.7 + .3, 7.)).rgb; c.rgb = lf * l2 * 9. * vec3(.62, .8, .5) * mix(.45, 1.1, vG); fN = vec4(texture(gndN, vec3(hq, 7.)).xy, .95, 0.); }
           if (bsW.x > .01) { float up = smoothstep(.3, .62, vWn.y), sn = texture(gndC, vec3(mod(vWp.xz, 480.) * .21, 8.)).g / .36; c.rgb = mix(c.rgb, vec3(.70, .745, .81), up * smoothstep(0., .3, bsW.x * 1.25 - .28 * sn)); fN.z = mix(fN.z, .9, up * bsW.x); }
           diffuseColor.rgb = c.rgb * mix(1., .8, bsW.y * roof);
@@ -248,7 +251,7 @@ export function farMat() {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { night: U.night });
     s.vertexShader = 'attribute vec3 aT; varying vec3 vT, vLp, vWn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvT = aT * aT; vLp = position / 4.; vWn = normal;');
-    s.fragmentShader = 'uniform float night; varying vec3 vT, vLp, vWn; float fl;\n' + HASH + s.fragmentShader.replace('#include <color_fragment>', `vec2 c = vec2(dot(vLp.xz, vec2(vWn.z, -vWn.x)) / 3., vLp.y / 3.4), f = fract(c); float up = step(.5, vWn.y), win = (1. - up) * step(.22, f.x) * step(f.x, .74) * step(.25, f.y) * step(f.y, .78), aa = clamp(1.4 - fwidth(c.x) * 1.6, 0., 1.); win = mix(.27, win, aa) * (1. - up); diffuseColor.rgb = vT * mix(1., .34, win) * mix(mix(.7, 1., clamp(vLp.y / 14., 0., 1.)), 1., up); fl = win * step(1. - night * .4, h1(floor(c) + floor(vLp.xz / 40.))) * night;`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vec3(1., .72, .4) * fl * .8;');
+    s.fragmentShader = 'uniform float night; varying vec3 vT, vLp, vWn; float fl;\n' + HASH + ROOFC + s.fragmentShader.replace('#include <color_fragment>', `vec2 c = vec2(dot(vLp.xz, vec2(vWn.z, -vWn.x)) / 3., vLp.y / 3.4), f = fract(c); float up = step(.5, vWn.y), win = (1. - up) * step(.22, f.x) * step(f.x, .74) * step(.25, f.y) * step(f.y, .78), aa = clamp(1.4 - fwidth(c.x) * 1.6, 0., 1.); win = mix(.27, win, aa) * (1. - up); diffuseColor.rgb = (up > .5 ? roofC(vT, normalize(vWn).y) : vT) * mix(1., .34, win) * mix(mix(.7, 1., clamp(vLp.y / 14., 0., 1.)), 1., up); fl = win * step(1. - night * .4, h1(floor(c) + floor(vLp.xz / 40.))) * night;`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vec3(1., .72, .4) * fl * .8;');
   };
   m.customProgramCacheKey = () => 'city-far'; return (mats.far = m);
 }
