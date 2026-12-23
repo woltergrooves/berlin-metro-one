@@ -1,7 +1,6 @@
 // Berlin Life — rixdorf/garden: the green and quiet places. Comenius-Garten (the eight schools of a life after Jan Amos Comenius, seen from the lane as an old farm garden), Böhmischer Gottesacker (1751, flat
 // stones, everybody the same) and the terraces of the Rollberg estate: balconies with plants along the real outlines. Positions from OpenStreetMap; the statue in the garden is still in copyright and left out.
-import { Skin, THREE, M, PI, TAU, frame, rnd, plates, line } from './lib.js';
-import { many } from '../kit.js';
+import { Skin, THREE, M, PI, TAU, frame, rnd, plates, line, many } from './lib.js';
 import { season } from '../../state/Season.js';
 
 const kits = (o, n = 3) => Array.from({ length: n }, () => new Skin(o.x, o.z)), WOOD = '#7a5a3a', STONE = '#a39b8c';

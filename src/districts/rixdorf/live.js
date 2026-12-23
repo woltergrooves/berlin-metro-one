@@ -1,7 +1,6 @@
 // Berlin Life — rixdorf/live: what answers while you are near (index.js → create). The bale race (game.js), the carriage and its horses (coach.js), the doors of the four rooms (rooms.js), the eight stones of the
 // Comenius garden, oil lamps for the Christmas market, a bench in the Passage under the rehearsal rooms of the opera, three counters on the Sonnenallee. Everything follows from clock, weekday and season.
-import { THREE, M, Skin, near, seat, tone, noise, rnd } from './lib.js';
-import { many } from '../kit.js';
+import { THREE, M, Skin, near, seat, tone, noise, rnd, many } from './lib.js';
 import { Popraci } from './game.js';
 import { Carriage } from './coach.js';
 import { Sudhaus, Orangerie, Saal, Stall } from './rooms.js';

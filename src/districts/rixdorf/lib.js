@@ -1,7 +1,7 @@
 // Berlin Life — rixdorf/lib: tools of this quarter. Skin, brick, plates, tone, noise, ride and seat come from the districts Spandau, Tegel and Zehlendorf (own copy, so that no district needs another).
 // New here: horse(), coach(), ridge(), line(). Skin takes CITY metres and moves them to the origin of the mark. Outlines run with the outside on the right hand (out() turns them round).
 import * as THREE from 'three';
-import { Build, M, picture, sign, put } from '../kit.js';
+import { Build, M, picture, sign, put, many as copies } from '../kit.js';
 import { Ambience } from '../../systems/Ambience.js';
 
 export const PI = Math.PI, TAU = PI * 2, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k;
@@ -68,6 +68,8 @@ export function brick(kind = 'day') {
     m.onBeforeCompile = s => { s.vertexShader = HEAD + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nkN = mat3(modelMatrix) * normal; kW = (modelMatrix * vec4(position, 1.)).xyz;'); s.fragmentShader = HEAD + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + PATTERN); }; m.customProgramCacheKey = () => 'rix-brick-' + kind; return m; })());
 }
 
+/** many() of the kit for geometry without colours of its own: with a material that wants them it would turn black. */
+export function many(geo, mat, L, shadow) { if (!geo.attributes.color) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3)); return copies(geo, mat, L, shadow); }
 /** Short sounds, only while the ears of the player are open. */
 const audio = f => { const c = Ambience.ctx; if (c && c.state === 'running' && Ambience.master) try { f(c, Ambience.master, c.currentTime + 0.02); } catch { /* no sound then */ } };
 export const tone = (hz, t0 = 0, len = 0.4, vol = 0.08, type = 'sine') => audio((c, out, t) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(0, t + t0); g.gain.linearRampToValueAtTime(vol, t + t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + t0 + len); o.connect(g).connect(out); o.start(t + t0); o.stop(t + t0 + len + 0.05); });
