@@ -1,0 +1,35 @@
+// Berlin Life — gruenau/ferry: the two little electric ferries of the BVG in this corner. F12 across the Dahme between Grünau and Wendenschloss, F21 between Schmöckwitz and Krampenburg. While you are not on
+// board they go to and fro by the clock of the phone, the same for everybody. save: f12, f21
+import { Snd, clamp, mix, near, ride, smooth, PI } from './lib.js';
+import { Walker } from '../../people/Crowd.js';
+import { StillCrowd } from '../../people/StillCrowd.js';
+import { LAND, ferry, land } from './town.js';
+
+const LINES = [{ a: 0, b: 1, via: [], len: 46, idle: 80 }, { a: 2, b: 3, via: [[15852, 15330], [15950, 15010]], len: 72, idle: 130 }].map(l => { const P = [land(l.a, 13.7), land(l.a, 30), ...l.via, land(l.b, 30), land(l.b, 13.7)], S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return { ...l, P, S, L: S[S.length - 1], ya: LAND[l.a].yaw + PI / 2, yb: LAND[l.b].yaw + PI / 2 }; });
+const turned = a => Math.atan2(Math.sin(a), Math.cos(a));
+/** Where the boat of line l is at k = 0 … 1, and how it lies. */
+function pos(l, k) { const s = smooth(k) * l.L; let i = 1; while (i < l.P.length - 1 && l.S[i] < s) i++; const t = (s - l.S[i - 1]) / (l.S[i] - l.S[i - 1] || 1), a = l.P[i - 1], b = l.P[i], q = l.P[Math.min(l.P.length - 1, i + 1)], w = Math.atan2(b[0] - a[0], b[1] - a[1]), w2 = Math.atan2(q[0] - b[0], q[1] - b[1]); let yaw = w + turned((i + 1 < l.P.length ? w2 : w) - w) * smooth(clamp((t - 0.6) / 0.4)) * 0.5; const e = clamp(s / 46), f = clamp((l.L - s) / 46), flat = d => { const o = turned(d - yaw); return Math.abs(o) > PI / 2 ? turned(o + PI) : o; }; yaw += flat(l.ya) * (1 - smooth(e)) + flat(l.yb) * (1 - smooth(f)); return { x: mix(a[0], b[0], t), z: mix(a[1], b[1], t), yaw }; }
+const TALK = [
+  [[0.3, 'F12', s => (s.temp > 15 ? 'It hums like a refrigerator that likes its work. A boy asks where the engine is. The skipper points at the roof, and at the sun.' : 'It hums like a refrigerator that likes its work. On the window somebody has drawn a fish with one finger, from the inside.')], [0.72, 'Wendenschloss ahead', () => 'On the one bank they say it is lovely over there. On the other bank they say it too. The boat has no opinion.']],
+  [[0.25, 'F21', () => 'Behind you Schmöckwitz, two roofs and a tree. In front of you a lot of forest that comes down to the water to look who is coming.'], [0.66, 'The Große Krampe', s => (s.month > 3 && s.month < 11 ? 'On the right the Krampe opens, three kilometres long and as wide as a good throw. Tents between the trees, and a smell of coffee from a camping stove.' : 'On the right the Krampe opens, three kilometres long. In winter it belongs to the herons. They have taken places at equal distances.')]],
+];
+export class Ferries {
+  constructor(ctx, root) { this.ctx = ctx; this.root = root; this.B = [null, null]; this.on = null; }
+  runs(i) { const h = this.ctx.hour; return this.ctx.season.temp > -5 && (i ? h >= 9 && h < 18.5 : h >= 6 && h < 20.5); }
+  boat(i) { if (this.B[i]) return this.B[i]; const g = ferry(), b = (this.B[i] = { g }); this.root.add(g); b.man = new Walker(g, { x: 0, y: 0.62, z: 4.2, yaw: PI, kind: i ? 'f_office' : 'm_old', seed: 7810 + i }); b.crowd = new StillCrowd(g, { max: 10, shadow: false }); const n = 3 + (this.ctx.clock.dayNumber + i) % 4; b.crowd.set(Array.from({ length: n }, (_, k) => { const e = k % 2 ? 1 : -1; return [e * 1.52, 0.68, -2.9 + (k >> 1) * 1.75 + (k % 3) * 0.3, -e * PI / 2, 'sit', 41 + k * 7 + i]; })); return b; }
+  at(x, z) {
+    const i = LAND.findIndex((q, n) => near(x, z, land(n, -2.6), 4.4)); if (i < 0) return null; const q = LAND[i], n = i > 1 ? 1 : 0; if (!this.runs(n)) return { text: `⛴ ${q.line}`, fn: () => this.ctx.title().show(q.line, this.ctx.season.temp <= -5 ? 'The boat is frozen in at its pontoon. A note says that one may take the bus. Under it, in pen: “or a run-up”.' : `The first one goes at ${n ? 'nine' : 'six'}. The pontoon rocks a little and practises.`, 7000) };
+    return { text: `⛴ ${q.line} to ${q.to} · €4.00`, fn: () => this.sail(i, n) };
+  }
+  sail(i, n) {
+    const c = this.ctx; if (!c.pay(400, 'a BVG ticket')) return; const l = LINES[n], back = i === l.b, b = this.boat(n), wait = 3 + (Math.floor(c.clock.minute) % 7); c.time(wait); Snd.wheel(1); Snd.bell(620, 0.5); const T = (this.on = { n, i, back, told: 0, k: 0 }); let hum = 0; c.title().show(`${LAND[i].line} · ${wait} minutes later`, n ? 'A flat boat with a roof full of solar cells. “Two bicycles, one pram, one wedding dress in a bag,” says the skipper. “Room for you too.”' : 'A flat boat with a roof full of solar cells. The skipper lets the chain down and nods at everybody, one after the other, like a pastor.', 7000);
+    T.act = ride(c, { n: 'gruferry', f: t => { const k = clamp((t - 1.6) / l.len); T.k = back ? 1 - k : k; const p = pos(l, T.k); b.p = p; if (t > hum) { hum = t + 1.8; Snd.hum(k > 0.02 && k < 0.97 ? 1 : 0.4); } const w = TALK[n][T.told]; if (w && k > w[0]) { T.told++; c.title().show(w[1] === 'Wendenschloss ahead' && back ? 'Grünau ahead' : w[1], w[2](c.season), 8500); } const me = c.game.player.position, r = c.city.root.position; me.x = r.x + p.x; me.z = r.z + p.z; const next = pos(l, clamp(T.k + (back ? -0.02 : 0.02))), a = k > 0.985 ? T.a : Math.atan2(next.x - p.x, next.z - p.z); T.a = a ?? p.yaw; const s = Math.sin(p.yaw), q = Math.cos(p.yaw), e = Math.cos(T.a - p.yaw) >= 0 ? 1 : -1, u = 5.3 * e, v = 0.9 * e; return { x: p.x + s * u + q * v, z: p.z + q * u - s * v, y: 2.16 + Math.sin(t * 0.8) * 0.02, turn: T.a, end: k >= 1 || T.skip }; } }, () => ({ text: '⏭ To the other side', fn: () => { T.skip = true; } }));
+  }
+  landed() { const T = this.on, c = this.ctx, l = LINES[T.n], j = T.back ? l.a : l.b, p = land(j, -3), s = c.save, k = T.n ? 'f21' : 'f12'; this.on = null; this.B[T.n].p = null; s[k] = (s[k] || 0) + 1; c.store(); c.time(T.n ? 14 : 5); Snd.wheel(0.8); c.through({ x: p[0], z: p[1], yaw: LAND[j].yaw }, LAND[j].n); }
+  update(dt, eye, x, z) {
+    if (this.on && this.ctx.ground()?.act !== this.on.act) this.landed(); LINES.forEach((l, i) => { const m = l.P[l.P.length >> 1], ride0 = this.on?.n === i; if (!ride0 && (!near(x, z, m, 800) || !this.runs(i))) { if (this.B[i]) this.B[i].g.visible = false; return; } const b = this.boat(i); b.g.visible = true; let p = ride0 ? b.p : null; if (!p) { const Q = (l.len * 1.6 + l.idle) * 2, t = Date.now() / 1000 % Q, h = Q / 2, w = t % h, k = clamp((w - l.idle) / (l.len * 1.6)); p = pos(l, t < h ? k : 1 - k); } b.g.position.set(p.x, 0.05 + Math.sin(performance.now() / 900) * 0.02, p.z); b.g.rotation.y = p.yaw; b.man.update(dt, new b.g.position.constructor(eye.x - p.x, eye.y, eye.z - p.z), 60); b.crowd.update(dt); });
+  }
+  sleep() { if (this.on) { this.on = null; this.ctx.ground()?.stop?.(); } for (const b of this.B) if (b) { b.man.drop(); b.crowd.dispose(); b.g.traverse(o => o.geometry?.dispose()); b.g.removeFromParent(); } }
+  status() { return this.on ? [this.on.n, +this.on.k.toFixed(2)] : this.B.filter(b => b?.g.visible).length; }
+}
+export { LINES, pos };
