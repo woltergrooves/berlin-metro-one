@@ -5,7 +5,7 @@ import { track, on, STOPS } from './bahn.js';
 import { PI, TAU, clamp, rnd } from './lib.js';
 import { season } from '../../state/Season.js';
 
-export const DIAL = { x: 643.5, z: 9228, lat: 52.434, lon: 13.42 }, BEDS = [[676, 9252, 0.5], [681, 9240, 0.3], [668, 9262, 0.8], [612, 9252, -0.8], [606, 9240, -0.4], [623, 9262, -1.1]];
+export const DIAL = { x: 643.5, z: 9222.5, lat: 52.434, lon: 13.42 }, BEDS = [[686, 9231, 0.05], [686, 9238, 0.05], [685, 9245, 0.05], [602, 9229, -0.05], [602, 9236, -0.05], [602, 9243, -0.05]];
 const RAD = PI / 180;
 /** Direction of an hour line, from north towards east, for true solar time h. */
 export const line = h => { const a = (h - 12) * 15 * RAD; return Math.atan2(Math.sin(DIAL.lat * RAD) * Math.sin(a), Math.cos(a)); };
