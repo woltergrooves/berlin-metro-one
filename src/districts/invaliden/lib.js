@@ -62,16 +62,17 @@ export function fronts() {
           // far away: the average
           float far = smoothstep(.45, 1.3, ef), ar = a.x * a.y / (kS.y * kS.z) * (b.w > .5 ? .9 : 1.); vec3 av = mix(gc * .95, wall * .5, .25); inner = mix(inner, av, far); hole = mix(hole, ar, far); ga = mix(ga, .7, far); kLit = mix(kLit, b.z * .8, far);
           wall = mix(wall, inner, hole); kG = hole * ga; kLit *= kG; kSh = c.w; }
-        diffuseColor.rgb = wall; }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .09, kG);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, kSh, kG);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += kWarm * kLit * night * .6;');
+        diffuseColor.rgb = wall; }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .09, kG);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, kSh, kG);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += kWarm * kLit * night * .6 + diffuseColor.rgb * vec3(1., .8, .55) * kS.w * (1. - kG) * night * (1. - abs(kN.y)) * mix(.75, .3, smoothstep(0., 24., kW.y));');
   };
   mat.customProgramCacheKey = () => 'invaliden-fronts'; mat.userData.outdoor = mat.userData.shared = true; return mat;
 }
 
 // ── Collecting faces ──
 const COL = new Map(), rgb = c => { let q = COL.get(c); if (!q) { const k = new THREE.Color(c), h = k.getHSL({}, THREE.SRGBColorSpace); if (h.s > 0.3) k.setHSL(h.h, 0.3 + (h.s - 0.3) * 0.5, h.l, THREE.SRGBColorSpace); COL.set(c, q = [k.r, k.g, k.b]); } return q; };
+/** faces.lit = 1: what comes after it is floodlit at night, like M.lit() of the kit. */
 export class Faces {
   constructor() { this.P = []; this.N = []; this.C = []; this.T = []; this.S = []; }
-  tri(a, b, c, n, col, st, ta = [0, 0], tb = ta, tc = ta, cell = [3, 3]) { this.P.push(...a, ...b, ...c); const k = rgb(col); for (let i = 0; i < 3; i++) { this.N.push(...n); this.C.push(...k); this.S.push(st, cell[0], cell[1], 0); } this.T.push(...ta, ...tb, ...tc); }
+  tri(a, b, c, n, col, st, ta = [0, 0], tb = ta, tc = ta, cell = [3, 3]) { this.P.push(...a, ...b, ...c); const k = rgb(col); for (let i = 0; i < 3; i++) { this.N.push(...n); this.C.push(...k); this.S.push(st, cell[0], cell[1], this.lit || 0); } this.T.push(...ta, ...tb, ...tc); }
   quad(a, b, c, d, n, col, st, ta, tb, tc, td, cell) { this.tri(a, b, c, n, col, st, ta, tb, tc, cell); this.tri(a, c, d, n, col, st, ta, tc, td, cell); }
   /** Wall from A to B (the outside on the right hand), y0 to y1, drawn in a style; from = where the storeys begin, st = their height. */
   wall(A, B, y0, y1, col, name, { from = y0, st, bay } = {}) { const L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (L < 0.03 || y1 - y0 < 0.03) return; const s = S[name], b0 = bay || s.bay, h = st || s.st, n = L < s.w[0] + 0.35 ? 0 : Math.max(1, Math.round(L / b0)), b = n ? L / n : b0, id = n ? s.i : S[BLIND[s.look] || 'blind'].i, e = n ? 0 : 0.001, N = [-(B[1] - A[1]) / L, 0, (B[0] - A[0]) / L], u0 = n ? 0 : e, u1 = n || L / b0 * 0.04 + e, v0 = (y0 - from) / h, v1 = (y1 - from) / h; this.quad([A[0], y0, A[1]], [B[0], y0, B[1]], [B[0], y1, B[1]], [A[0], y1, A[1]], N, col, id, [u0, v0], [u1, v0], [u1, v1], [u0, v1], [b, h]); }
@@ -87,7 +88,7 @@ export class Relief {
   quad(a, b, c, d, n, col) { const k = rgb(col); this.P.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < 6; i++) { this.N.push(...n); this.C.push(...k); } }
   /** Box on the wall e: from u0 to u1 along it, y0 to y1, standing out from d0 to d. */
   on(e, u0, u1, y0, y1, d, col, d0 = 0, lite = false) { const q = (u, y, w) => [e.a[0] + e.t[0] * u + e.n[0] * w, y, e.a[1] + e.t[1] * u + e.n[1] * w], n = [e.n[0], 0, e.n[1]], t = [e.t[0], 0, e.t[1]]; this.quad(q(u0, y0, d), q(u1, y0, d), q(u1, y1, d), q(u0, y1, d), n, col); this.quad(q(u0, y1, d), q(u1, y1, d), q(u1, y1, d0), q(u0, y1, d0), [0, 1, 0], col); if (lite) return; this.quad(q(u0, y0, d0), q(u1, y0, d0), q(u1, y0, d), q(u0, y0, d), [0, -1, 0], col); this.quad(q(u0, y0, d0), q(u0, y0, d), q(u0, y1, d), q(u0, y1, d0), t.map(v => -v), col); this.quad(q(u1, y0, d), q(u1, y0, d0), q(u1, y1, d0), q(u1, y1, d), t, col); }
-  mesh() { const g = new THREE.BufferGeometry(); for (const [k, v] of [['position', this.P], ['normal', this.N], ['color', this.C]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, 3)); const m = new THREE.Mesh(g, M.stone()); m.castShadow = m.receiveShadow = true; return m; }
+  mesh(mat = M.stone()) { const g = new THREE.BufferGeometry(); for (const [k, v] of [['position', this.P], ['normal', this.N], ['color', this.C]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, 3)); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m; }
 }
 export const edge = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return { a, b, l, t, n: [-t[1], t[0]], yaw: Math.atan2(-t[1], t[0]) }; };
 
