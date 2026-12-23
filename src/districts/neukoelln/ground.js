@@ -22,7 +22,7 @@ export const asphalt = () => own('asphalt', `{ ${TURN} w = mod(w, 4800.); float 
 /** Concrete slabs of 5 m, every one its own grey, weeds and tar in the joints. */
 export const slabs = () => own('slabs', `{ ${TURN} w = mod(w, 4800.); vec2 q = floor(w / 5.), f = abs(fract(w / 5.) - .5) * 5.; float r = fract(sin(dot(q, vec2(12.9, 78.2))) * 43758.5), e = max(f.x, f.y), n = texture(gndC, vec3(w * .11, 8.)).g; diffuseColor.rgb *= .84 + .2 * r + .22 * n; vec3 j = mix(vec3(.05, .05, .05), vec3(.09, .12, .035), step(.36, n)); diffuseColor.rgb = mix(diffuseColor.rgb, j, smoothstep(2.40 - .05 * n, 2.46, e) * smoothstep(120., 25., far) * .85); }`);
 /** Old paint: worn through where the wheels went. */
-export const paintMat = () => own('paint', `{ vec2 w = mod(kW.xz, 480.); float n = texture(gndC, vec3(w * .21, 8.)).g, k = texture(gndC, vec3(w * .9, 1.)).g; if (n * .7 + k * .45 < .21) discard; diffuseColor.rgb *= .8 + .35 * n; }`, { polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+export const paintMat = () => own('paint', `{ vec2 w = mod(kW.xz, 480.); float n = texture(gndC, vec3(w * .21, 8.)).g, k = texture(gndC, vec3(w * .9, 1.)).g; if (n * .7 + k * .45 < .165) discard; diffuseColor.rgb *= .8 + .35 * n; }`, { polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
 
 // ── Markings: a runway has its own axes, u along (from a to b), v to the right ──
 export const RUNWAYS = { north: { a: [-1190, 4968.3], b: [506, 4883.7], w: 43, names: ['09L', '27R'] }, south: { a: [-1340, 5386.3], b: [592, 5352.8], w: 42, names: ['09R', '27L'] } };
