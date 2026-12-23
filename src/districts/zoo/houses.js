@@ -26,13 +26,16 @@ function antelope(g) {
 }
 
 // ── The hippo house: two domes of glass that flow into one another ──
+const HIPPO_IN = -0.517;
+/** Before the door of the hippo house (local). */
+export const HIPPO_DOOR = [-9.75 + Math.sin(HIPPO_IN) * 1.9, 12 + Math.cos(HIPPO_IN) * 1.9, HIPPO_IN];
 export const DOMES = [[-10.5, -7.5, 15.4, 8.4], [10.5, 12.6, 12.4, 6.6]];
 const shell = (x, z) => { const f = ([a, b, r, h]) => h * (1 - ((x - a) ** 2 + (z - b) ** 2) / (r * r)), t = clamp(((x + 10.5) * 21 + (z + 7.5) * 20.1) / (21 * 21 + 20.1 * 20.1)), c = 3.6 * (1 - ((x + 10.5 - 21 * t) ** 2 + (z + 7.5 - 20.1 * t) ** 2) / 81), k = 1.1; return k * Math.log(Math.exp(f(DOMES[0]) / k) + Math.exp(f(DOMES[1]) / k) + Math.exp(c / k)); };
 function hippo(g) {
   const k = new Build(), c = new Build(), m = new Build(), OUT = [[-4917.6, 1009], [-4921.6, 1021.5], [-4919.9, 1033], [-4908.5, 1035], [-4906.5, 1039.3], [-4897, 1044.7], [-4890.4, 1058.4], [-4878, 1058.3], [-4872, 1049.1], [-4863.8, 1041.1], [-4870.2, 1030.3], [-4881.8, 1025.2], [-4882.2, 1017.3], [-4889.2, 1005.8], [-4895.9, 999.5], [-4907, 1001]], P = local(OUT, HIPPO.x, HIPPO.z); k.slab('#b9b1a0', P, 2.2, 0); for (const s of sides(P)) { rot(k, '#8f8877', s.L + 0.3, 0.5, 0.5, s, 0, 0, 0.1); rot(k, '#d8d2c4', s.L + 0.4, 0.28, 0.9, s, 0, 2.2, 0.1); if (s.L > 6) for (let i = 0; i < 3; i++) rot(k, '#6f8f5c', s.L / 4, 0.7 + rnd(i, s.i) * 0.6, 0.7, s, (i - 1) * s.L / 3.4, 2.3, -0.8); }
   const q = 2.1, C = Math.SQRT1_2, pt = (i, j) => { const u = i * q, v = j * q, x = (u - v) * C, z = (u + v) * C, h = shell(x, z); return [x, Math.max(0, h) + 2.4, z, h]; }, V = [], I = [], key = new Map(), id = (i, j) => { const s = i + ',' + j; if (!key.has(s)) { const p = pt(i, j); key.set(s, V.length / 3); V.push(p[0], p[1], p[2]); } return key.get(s); };
   for (let i = -16; i < 16; i++) for (let j = -16; j < 16; j++) { const a = pt(i, j), b = pt(i + 1, j), d = pt(i, j + 1), e = pt(i + 1, j + 1); if (a[3] > 0 || b[3] > 0) m.bar('#eceeea', a.slice(0, 3), b.slice(0, 3), 0.075); if (a[3] > 0 || d[3] > 0) m.bar('#eceeea', a.slice(0, 3), d.slice(0, 3), 0.075); if (Math.max(a[3], b[3], d[3], e[3]) <= 0) continue; const A = id(i, j), B = id(i + 1, j), D = id(i, j + 1), E = id(i + 1, j + 1); I.push(A, D, B, B, D, E); }
-  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); G.setIndex(I); G.computeVertexNormals(); c.add(G, '#a9cdd2'); k.box('#4c4a44', 7, 3.1, 1, -14.6, 0, 9.3, 0.55).box('#e8e4d8', 8, 0.4, 3, -14.9, 3.1, 9.6, 0.55); c.box('#3a4a50', 3, 2.5, 0.1, -14.8, 0.1, 9.9, 0.55); g.add(k.mesh(M.stone()), c.mesh(M.clear(), false), m.mesh(M.metal(), false), put(sign('FLUSSPFERDE', 4.6, 0.5, { color: '#f4f0e2', night: 0.8, pad: 0.04 }), -15.7, 3.3, 11.02, 0.55));
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); G.setIndex(I); G.computeVertexNormals(); c.add(G, '#a9cdd2'); k.at(-9.75, 0, 12, HIPPO_IN).box('#4c4a44', 7, 3.1, 1, 0, 0, 0.1).box('#e8e4d8', 8, 0.4, 3, 0, 3.1, 0.6).at(); c.at(-9.75, 0, 12, HIPPO_IN).box('#a9c4cc', 3, 2.5, 0.1, 0, 0.1, 0.66).at(); g.add(k.mesh(M.stone()), c.mesh(M.clear(), false), m.mesh(M.metal(), false), put(sign('FLUSSPFERDE', 4.6, 0.5, { color: '#f4f0e2', night: 0.8, pad: 0.04 }), -9.75 + Math.sin(HIPPO_IN) * 2.13, 3.32, 12 + Math.cos(HIPPO_IN) * 2.13, HIPPO_IN));
 }
 
 // ── Panda pavilion: red columns, a roof with corners that look up ──

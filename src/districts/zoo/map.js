@@ -33,4 +33,6 @@ export const MEALS = [
 /** The meal that is going on now (20 minutes), or the next one. */
 export const mealAt = h => MEALS.find(m => h >= m.h && h < m.h + 0.34), nextMeal = h => MEALS.find(m => m.h > h);
 export const hhmm = h => `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
-export const LOCK = { x: -4930, z: 768, yaw: 0.3875 }, KRUG = { x: -4922.3, z: 790.5, yaw: 0.3927 }, WITT = { x: -4474.8, z: 1854.7, yaw: -0.349 }, AMERIKA = { x: -5312, z: 1306, yaw: -0.663 }, CLOCK_DOOR = { x: -4848.5, z: 1530.5, yaw: Math.PI };
+export const LOCK = { x: -4930, z: 768.6, yaw: -0.3978 }, KRUG = { x: -4922.3, z: 790.5, yaw: -0.3978 }, WITT = { x: -4474.8, z: 1854.7, yaw: -0.349 }, AMERIKA = { x: -5312, z: 1306, yaw: -0.663 }, CLOCK_DOOR = { x: -4848.5, z: 1530.5, yaw: Math.PI };
+/** The way of the cart, kitchen to elephants. */
+export const ROUTE = [[-4826, 1134], [-4829, 1142], [-4852, 1152], [-4872, 1169], [-4890, 1184], [-4910, 1184.5], [-4923, 1184], [-4927, 1190], [-4929, 1206], [-4932.5, 1212]];
