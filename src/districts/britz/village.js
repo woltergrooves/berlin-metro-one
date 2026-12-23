@@ -54,7 +54,7 @@ function britz(g) {
 }
 
 /** The Dutch mill: brick base, gallery, twelve shingled sides that lean inwards, cap with fantail. g.userData.sails turns, g.userData.wheel is the fantail. */
-export const MILL = { x: 1504.2, z: 9759.7, deck: 6.4, hub: 18.2, yaw: 0.62 };
+export const MILL = { n: 'Britzer Mühle', x: 1504.2, z: 9759.7, deck: 6.4, hub: 18.2, yaw: 0.62 };
 function mill(g) {
   const k = new Build(), gl = new Build(), w = new Build(), pol = (r, y, i) => { const a = (i + 0.5) / 12 * TAU; return [Math.cos(a) * r, y, Math.sin(a) * r]; }, wall = (col, r0, y0, r1, y1) => { const q = new THREE.CylinderGeometry(r1, r0, y1 - y0, 12, 1, true, PI / 12); k.add(q, col, 0, (y0 + y1) / 2, 0); }; void pol;
   wall('#a48a7c', 6.9, 0, 6.5, 6.4); wall('#8d8577', 7, 0, 6.98, 0.6); wall('#5f5044', 5.25, 6.5, 3.25, 17.3); for (let i = 1; i < 14; i++) { const t = i / 14, r = 5.25 - 2 * t; wall(i % 2 ? '#574a3f' : '#6a5a4c', r + 0.05, 6.5 + 10.8 * t - 0.06, r + 0.035, 6.5 + 10.8 * t); }
@@ -75,5 +75,5 @@ export function pump(k, x, z, yaw) { k.at(x, 0, z, yaw).cyl('#38503c', 0.3, 0.26
 export const VILLAGE_SKIP = [[1830.7, 8100.7, 8], [1823.9, 8122, 11], [1891.9, 8195, 26], [1805.7, 8199, 11], [1840.8, 8229.4, 11], [1753.2, 7992.8, 15], [1506.2, 9759.6, 26], [5826.1, 11367.4, 15]];
 export const VILLAGE_MARKS = [
   { n: 'Schloss Britz', x: 1836, z: 8105, yaw: 0, far: 1100, near: 36, make: schloss }, { n: 'Gutshof Britz', x: 1870, z: 8195, yaw: 0, far: 800, near: 50, make: farm }, { n: 'Dorfkirche Britz', x: 1753, z: 7993, yaw: 0, far: 1200, near: 24, make: britz },
-  { n: 'Britzer Mühle', x: MILL.x, z: MILL.z, yaw: 0, far: 1800, near: 40, make: mill }, { n: 'Dorfkirche Rudow', x: 5826, z: 11368, yaw: 0, far: 1200, near: 30, make: rudow },
+  { n: MILL.n, x: MILL.x, z: MILL.z, yaw: 0, far: 1800, near: 40, make: mill }, { n: 'Dorfkirche Rudow', x: 5826, z: 11368, yaw: 0, far: 1200, near: 30, make: rudow },
 ];

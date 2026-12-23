@@ -7,7 +7,7 @@ import { Walker } from '../../people/Crowd.js';
 import { season } from '../../state/Season.js';
 import { clamp, eur, hhmm, mix, rnd, PI, TAU } from './lib.js';
 import { door, OUT, INN, PASS } from './taut.js';
-import { SPOT, pump, VILLAGE_MARKS, MILL } from './village.js';
+import { SPOT, pump, MILL } from './village.js';
 import { IDEAL_DOOR } from './towers.js';
 import { DIAL, solar, bloom, BEDS } from './garten.js';
 import { Bahn } from './bahn.js';
@@ -43,7 +43,7 @@ export function create(ctx) {
   const info = () => { const ok = sun() && (wd() === 4 || wd() === 6) && h() >= 14 && h() < 18; return ok ? { text: 'ℹ️ Infostation', fn: () => ctx.enterRoom(() => new Info(ctx), 'Infostation Hufeisensiedlung', { x: INFO[0], z: INFO[1], yaw: -PI / 2 }) } : { text: 'ℹ️ Infostation: closed', fn: () => title('Infostation Hufeisensiedlung', 'April to October, Friday and Sunday from two to six. In the window stands a model of the whole estate, and on it a cat.', 7500) }; };
 
   // ── Mill ──
-  const mark = () => ctx.city.marks?.live.get(MILLM), MILLM = VILLAGE_MARKS.find(m => m.n === 'Britzer Mühle'); let vane = 0, loose = false; const millOpen = () => sun() ? h() >= 10 && h() < 18 : wd() >= 5 && h() >= 11 && h() < 15, windy = () => season.wind >= 15 && season.wind < 60, turning = () => millOpen() && (windy() || loose && season.wind >= 8);
+  const mark = () => { for (const [k, g] of ctx.city.marks?.live || []) if (k.n === MILL.n) return g; return null; }; let vane = 0, loose = false; const millOpen = () => sun() ? h() >= 10 && h() < 18 : wd() >= 5 && h() >= 11 && h() < 15, windy = () => season.wind >= 15 && season.wind < 60, turning = () => millOpen() && (windy() || loose && season.wind >= 8);
   const millAt = () => (!millOpen() ? { text: 'Britzer Mühle: closed', fn: () => title('Britzer Mühle', sun() ? 'The miller comes at ten and goes at six. The mill stays.' : 'In winter Saturday and Sunday, eleven to three. A mill does not like frost in its joints.', 7000) } : { text: '🌾 Into the mill', fn: () => ctx.enterRoom(() => new Mill(ctx, turning()), 'Britzer Mühle', { x: SPOT.mill[0], z: SPOT.mill[1], yaw: 0 }) });
   const brake = () => { const w = Math.round(season.wind); if (windy()) return { text: 'Listen to the sails', fn: () => { Snd.sail(1); title(`${w} kilometres an hour`, 'Four sails, one after the other, like somebody turning very large pages.', 6000); } }; if (w < 8) return { text: 'The brake rope', fn: () => title(`${w} kilometres an hour`, '“You can pull as much as you like,” says the miller from the window. “Without wind it is a tower with ideas.”', 6500) }; return { text: loose ? 'Pull the brake' : 'Let the brake go', fn: () => { loose = !loose; Snd.creak(); if (loose) { title('It creaks, and then it goes', `${w} kilometres an hour, that is just enough to turn empty. The miller puts his head out and gives you a thumb.`, 7000); if (save.brake !== day()) { save.brake = day(); ctx.store(); ctx.rep(1); } } } }; };
 
@@ -71,7 +71,7 @@ export function create(ctx) {
 
   return {
     update(dt, eye, x, z) {
-      px = x; pz = z; bahn.update(dt, eye, x, z); roof.update(dt, eye); key?.update(dt, eye, 50); const m = near(x, z, [MILL.x, MILL.z], 1500) && mark(); if (m?.userData.sails) { const v = turning() ? clamp(season.wind / 22, 0.5, 1.5) : 0; vane += (v - vane) * Math.min(1, dt * 0.35); m.userData.sails.rotation.z -= vane * dt * 1.15; m.userData.wheel.rotation.x += dt * season.wind * 0.05; if (vane > 0.25 && near(x, z, [MILL.x, MILL.z], 45)) { sail -= dt * vane; if (sail < 0) { sail = 1.36; Snd.sail(0.7 * (1 - Math.hypot(x - MILL.x, z - MILL.z) / 60)); } } }
+      px = x; pz = z; bahn.update(dt, eye, x, z); roof.update(dt, eye); key?.update(dt, eye, 50); const m = near(x, z, [MILL.x, MILL.z], 1500) ? mark() : null; if (m?.userData.sails) { const v = turning() ? clamp(season.wind / 22, 0.5, 1.5) : 0; vane += (v - vane) * Math.min(1, dt * 0.35); m.userData.sails.rotation.z -= vane * dt * 1.15; m.userData.wheel.rotation.x += dt * season.wind * 0.05; if (vane > 0.25 && near(x, z, [MILL.x, MILL.z], 45)) { sail -= dt * vane; if (sail < 0) { sail = 1.36; Snd.sail(0.7 * (1 - Math.hypot(x - MILL.x, z - MILL.z) / 60)); } } }
       beasts(dt); if ((slow -= dt) > 0) return; slow = 0.8; keyed();
     },
     at(x, z) {
