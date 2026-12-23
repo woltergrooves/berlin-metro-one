@@ -191,7 +191,7 @@ Ideas only: no code, text, voice or model was taken over. Also read: `mrdoob/slo
 - Bike, scooter and car are as fast on grass or pavement as on asphalt (wish of the player).
 
 ## Pictures of places (23 Dec 2026)
-- `src/street/PlaceTitle.js` shows name, line and picture at the top in the middle. `public/assets/places/view/<slug>.webp`, taken in our own city: `tools/city/place_pictures.mjs`, then `place_pictures.py`. A new place without a picture shows only the words.
+- `src/street/PlaceTitle.js` shows only the name, small, next to the little map; a Kiez every time you cross into it (wish of the player, 23 Dec 2026: no aerial picture, no funny line). The pictures in `public/assets/places/view/` are no longer used: do not make new ones.
 
 ## False towers (23 Dec 2026)
 The official survey (LoD2) gave thousands of sheds, summer houses and house corners the height of the tree above them: they stood in the villa streets as towers of 12 to 27 m. `tools/city/build_low.mjs` lists slim, tall blocks, `build_low.py` compares them with OpenStreetMap (towers, churches, chimneys, flats and offices stay) and writes key `l` = [block, height in dm, …] into `public/assets/city/p/<tile>.json`. `CityWorker.build` scales walls and roof. 20,706 blocks, among them pairs and groups of huts that "proved" each other right; groups with one part over 90 m² are left alone, since those are real villas with turrets. **Run both again after `build_places.py`.**
@@ -215,3 +215,8 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 - Nothing of this is saved: a tile that comes back is whole again. Damage to the car is step 13d; `blow(d)` already knows how hard and is the place to begin.
 - Buttons: hand brake = the round jump button while you drive, or space; `Easy driving` above the radio, or H. The speed test prints what the physics cost in your last drive.
 - `car_wagon` is drawn from both sides (bumper, lamps and grille were built inside out).
+
+## Start, saves and loading (23 Dec 2026)
+- `src/systems/SpawnPoint.js` is the only owner of where you start. New save = at your front door, Rosa-Luxemburg-Platz. Continue = where this save stopped (section `location`: street or platform). Nothing else may place the player at the start.
+- `src/ui/LoadingScreen.js`: the game starts behind the card and the Start button works only when people, trains and your surroundings are there. `clock.hold` keeps time still until then.
+- `Store.js` and `Clock.js` are read by some modules before the save is chosen, so `SaveSlotBootV1` calls `reloadStore()` and `clock.reload()` after the choice. Without that the game played last is written into the chosen save. A module that keeps something from the store must read it after the choice.
