@@ -1,7 +1,7 @@
 // Berlin Life — kulturforum/towers: Potsdamer Platz. Kollhoff-Tower (1999, dark brick, viewing platform), BahnTower (2000, glass, half round), Ritz-Carlton and Beisheim Center (2004), the two glass
 // halls over the station (2006), the traffic tower (1924, copy of 1997), segments of the Wall, Weinhaus Huth (1912, Conrad Heidenreich and Paul Michel). Outlines and heights: data.js.
 import { Build, M, sign, put, THREE } from '../kit.js';
-import { Shell, skin, cell, parts, grow, ledge, out, PI, TAU, rnd } from './lib.js';
+import { Shell, skin, cell, parts, grow, half, ledge, out, PI, TAU, rnd } from './lib.js';
 import { KOLL, BAHN, RITZ, BEIS, HUTH, PIANO } from './data.js';
 import { show } from './forum.js';
 
@@ -71,8 +71,12 @@ const huth = { n: 'Weinhaus Huth', x: -2295, z: 1179, yaw: 0, far: 700, near: 26
 } };
 // ── The tower across the street (Renzo Piano, late 1990s): terracotta, and towards the square a wedge of pure glass ──
 const piano = { n: 'Potsdamer Platz 11', x: -2257, z: 1145, yaw: 0, far: 2200, near: 34, make(g) {
-  const S = parts(PIANO, { t: { skin: 'terra', col: '#c4a084', roof: '#8c8474', under: '#8c7a68', from: 7.6 }, p: { skin: 'sheer', col: '#a9b2b4', roof: '#8d8579', under: '#9aa09f' } }), k = new Build(), P = '#b3937a', a = new Shell(), ss = { bay: 3.6, st: 7.4 }; for (const r of PIANO) { const Q = poly(r); if (r[2] < 20) continue; Q.forEach((p, i) => { const q = Q[(i + 1) % Q.length], L = Math.hypot(p[0] - q[0], p[1] - q[1]); if (L > 3) ledge(k, r[0] === 't' ? P : '#c3c8c9', [p[0], r[2] + 0.2, p[1]], [q[0], r[2] + 0.2, q[1]], 0.4, 0.3); }); }
+  const S = parts(PIANO.filter(r => r[2] !== 69.5), { t: { skin: 'terra', col: '#c4a084', roof: '#8c8474', under: '#8c7a68', from: 7.6 }, p: { skin: 'sheer', col: '#a9b2b4', roof: '#8d8579', under: '#9aa09f' } }), k = new Build(), P = '#b3937a', a = new Shell(), ss = { bay: 3.6, st: 7.4 }; for (const r of PIANO) { const Q = poly(r); if (r[2] < 20) continue; Q.forEach((p, i) => { const q = Q[(i + 1) % Q.length], L = Math.hypot(p[0] - q[0], p[1] - q[1]); if (L > 3) ledge(k, r[0] === 't' ? P : '#c3c8c9', [p[0], r[2] + 0.2, p[1]], [q[0], r[2] + 0.2, q[1]], 0.4, 0.3); }); }
   for (const r of PIANO) if (r[0] === 't' && !r[1]) a.ring(grow(poly(r), 0.1), 0, 7.4, '#9c8472', ss);
-  for (let y = 11; y < 74; y += 3.65) k.bar('#c9cecf', [30.6, y, -35.9], [37.5, y - 0.4, -42.6], 0.1); show(g, S); g.add(a.mesh(skin('shop')), k.mesh(M.stone()));
+  for (let y = 11; y < 74; y += 3.65) k.bar('#c9cecf', [30.6, y, -35.9], [37.5, y - 0.4, -42.6], 0.1); 
+  // the tower itself: the front third is the wedge of glass, behind it storeys of terracotta rods, the joint between them is a pier from the ground to the roof
+  const W = poly(PIANO.find(r => r[2] === 69.5)), dir = [0.69, -0.724], o = [27.3 - dir[0] * 27, -28.9 - dir[1] * 27], F = half(W, o, dir), B = half(W, o, [-dir[0], -dir[1]]), G = S.get('sheer') || S.set('sheer', new Shell()).get('sheer'), R = new Shell(), T = S.get('plain') || S.set('plain', new Shell()).get('plain'); S.set('rod', R);
+  G.ring(F, 0, 71.2, '#a9b2b4', { ...cell('sheer') }); T.cap(F, 71.2, '#8d8579'); a.ring(B, 0, 7.4, '#9c8472', ss); R.ring(B, 7.4, 69.5, '#c9a88c', { ...cell('rod'), from: 7.4 }); T.cap(B, 69.5, '#8d8579'); const E = grow(B, 0.12); B.forEach((p, i) => { const j = (i + 1) % B.length, q = E[j], L = Math.hypot(B[j][0] - p[0], B[j][1] - p[1]); if (L > 3) for (let y = 7.4; y < 70; y += 3.65) ledge(k, P, [E[i][0], y, E[i][1]], [q[0], y, q[1]], 0.26, 0.3); if (L > 4) ledge(k, P, [E[i][0], 70.3, E[i][1]], [q[0], 70.3, q[1]], 0.8, 0.4); });
+  for (const p of F) if (B.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.01)) k.box(P, 0.9, 71.4, 0.9, p[0], 0, p[1], 0.76); show(g, S); g.add(a.mesh(skin('shop')), k.mesh(M.stone()));
 } };
 export const TOWERS = [kollhoff, piano, bahn, ritz, beis, hall('Bahnhof Potsdamer Platz', -2217.9, 1014.2), hall('Bahnhof Potsdamer Platz, Südhalle', -2204, 1138.2), verkehr, mauer, huth];
