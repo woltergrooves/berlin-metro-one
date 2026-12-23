@@ -7,7 +7,7 @@ import { Snd, frame, clamp, mix, angle, clearTrees, turnHands, PI, TAU } from '.
 import { Market } from './market.js';
 import { BellRoom, Cab, ringing } from './rooms.js';
 import { RS, RT } from './rathaus.js';
-import { MA, KK, DK, PLAQUE } from './kiez.js';
+import { KK, DK, PLAQUE } from './kiez.js';
 import { MO, TOP, BATTLES, LONG, EDDY, along, hill, waterAt, running, setFlow, waterMesh } from './viktoria.js';
 import { DR, LO, GT, CAB, YARD, MEET, REST, inYard } from './sued.js';
 
@@ -72,11 +72,11 @@ export function create(ctx) {
     [-3588, 4166, 7, 'Look up', 'Gasometer Schöneberg', () => '78 metres, built up to 1910. Inside there was a tank that rose when it was full and sank when Schöneberg cooked. Since 1995 there has been no gas in it. Now people sit in there and answer emails.', 10000],
     [-1858, 3264, 9, 'Look at the fisherman', 'Der seltene Fang', () => 'Ernst Herter, 1896. He has a mermaid in his net. She is furious. He looks like somebody who has ordered soup and got a letter.'],
     [...DK.to(0, 15.6), 4.5, 'Look up at the church', 'Dorfkirche Schöneberg', () => 'From 1766. The one before it burned down in the Seven Years’ War. It is older than nearly everything you can see from here, and it still looks as if it had just come from the hairdresser.'],
-    [...MA.to(0, -41), 6, 'Read the board', 'St. Matthias', () => 'From 1919 to 1929 the priest here was Clemens August von Galen. Later, as bishop of Münster, he spoke out from the pulpit against the murder of sick people. That was in 1941.', 10000],
-    [...UF.to(0, 4), 5, () => `Compare your watch: ${Math.floor(hour())}:${String(Math.floor(C.minute % 60)).padStart(2, '0')}`, 'Ullsteinhaus', () => 'Eugen Schmohl, 1927, for newspapers, magazines and books. The Ullstein family, who were Jewish, were forced to sell everything in 1934. The clinker is so hard that no poster ever stuck to it.', 10000],
+    [-3730.6, 2548.6, 6, 'Read the board', 'St. Matthias', () => 'From 1919 to 1929 the priest here was Clemens August von Galen. Later, as bishop of Münster, he spoke out from the pulpit against the murder of sick people. That was in 1941.', 10000],
+    [...UF.to(0, 6), 7.5, () => `Compare your watch: ${Math.floor(hour())}:${String(Math.floor(C.minute % 60)).padStart(2, '0')}`, 'Ullsteinhaus', () => 'Eugen Schmohl, 1927, for newspapers, magazines and books. The Ullstein family, who were Jewish, were forced to sell everything in 1934. The clinker is so hard that no poster ever stuck to it.', 10000],
     [-1704, 7112, 9, 'Look at the cranes', 'Tempelhofer Hafen', () => 'The Teltow canal opened in 1906. These cranes lifted flour, bricks and coal for half a century. Today they have a very good view of a car park.'],
     [...TF.to(-10, 0.1), 5, 'Look up at the tower', 'Rathaus Tempelhof', () => 'Ready in 1938, and you can see it. The wing on the left was put next to it in the sixties and has been trying to look friendly ever since.'],
-    [-3560.4, 6570.6, 4, 'Read the board', 'Wasserturm', () => 'Steam locomotives drink. The water for them stood up there, so that it came down by itself. The tower is made of steel, and it has decided to be red.'],
+    [-3563, 6567, 7, 'Read the board', 'Wasserturm', () => 'Steam locomotives drink. The water for them stood up there, so that it came down by itself. The tower is made of steel, and it has decided to be red.'],
     [-3488.6, 6426.2, 3, 'Read the board', 'Tempelhof marshalling yard', () => 'Opened in 1889, closed in 1952. On this disc engines were turned round by hand. The trees between the rails are as old as the silence.'],
   ];
   const look = (x, z) => { for (const [X, Z, r, b, t, l, ms] of LOOK) if (Math.abs(X - x) < r && Math.abs(Z - z) < r && Math.hypot(X - x, Z - z) < r) return { text: typeof b === 'function' ? b() : b, fn: () => title(t, l(), ms || 9000) }; return null; };
