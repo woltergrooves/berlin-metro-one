@@ -78,6 +78,8 @@ export class CityPhysics {
     for (const c of this.shape(n, body, 0.27)) { c.setMass(0); c.setFriction(0.3); } const L = hl * 2, W = hw * 2; body.setAdditionalMassProperties(m, { x: 0.05, y: cg, z: 0 }, { x: m * (W * W + h * h) / 12, y: m * (L * L + W * W) / 12 * 1.1, z: m * (L * L + h * h) / 12 }, { x: 0, y: 0, z: 0, w: 1 }, true);
     this.me = { body, n, hl, hw, m, cg, wb: L * 0.58, steer: 0, slip: 0, rough: 0, tipped: 0, v, side: 0, air: 0 }; this.idle = 0; this.wait = 0; this.gather(); this.read(); return this.me;
   }
+  /** A push in m/s: somebody or something soft that is not a body in here (CityBodies.js). */
+  push(vx, vz) { const o = this.me; if (o) o.body.applyImpulse({ x: vx * o.m, y: 0, z: vz * o.m }, true); }
   /** You get out: the car becomes a parked one again (CityDrive.stop puts it in the list). */
   leave() { if (!this.me) return; this.world.removeRigidBody(this.me.body); this.me = null; this.wait = 0; }
   add(key, o, x, y, z, a, desc) {
@@ -174,7 +176,7 @@ export class CityPhysics {
     }
   }
   /** A car of the traffic is hit: from now on it is a loose car. */
-  knock(o) { const c = o.c; o.path = false; o.still = false; o.body.setBodyType(R.RigidBodyType.Dynamic, true); c.crash = { t: 0, still: false }; }
+  knock(o) { const c = o.c; if (c.cop && !c.crash && this.me && Math.hypot(this.me.v, this.me.side) > 2.5) this.city.law?.report('ram', c.x, c.z, { by: c }); o.path = false; o.still = false; o.body.setBodyType(R.RigidBodyType.Dynamic, true); c.crash = { t: 0, still: false }; }
   // ── Low fences: a piece of up to 3 m gives way. The wall gets a hole (also for you on foot), the picture as well (U.gaps), and two panels fly off ──
   breakFence(s, q, L, ux, uz, m, n) {
     const S = this.city.stream, sign = m.vx * Math.cos(m.a) + m.vz * Math.sin(m.a) < 0 ? -1 : 1, px = m.x + Math.cos(m.a) * m.o.hl * sign + this.ox - s[0], pz = m.z + Math.sin(m.a) * m.o.hl * sign + this.oz - s[1], at = clamp(px * ux + pz * uz, 0, L), a = at - 1.5 < 0.35 ? 0 : at - 1.5, b = L - at - 1.5 < 0.35 ? L : at + 1.5, was = s.slice(0, 5), h = s[4], P = k => [was[0] + ux * k, was[1] + uz * k];

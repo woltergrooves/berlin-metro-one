@@ -10,11 +10,12 @@
 //
 //   People.preload(ids?)          start loading (returns a Promise)
 //   People.spawn({ seed, kind })  → Figure or null while the models are still loading
-//   figure.update(dt, { speed, sit, phone, talk, look, crank }) · figure.release()
+//   figure.update(dt, { speed, sit, phone, talk, look, crank, down, rise }) · figure.release()   (down 0 … 1 = lying on the ground, rise 0 … 1 = crouching while getting up: Walker.tumble)
 //   BerlinPeople.status()
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { UNIFORM, CLOTH, dressPolice } from './PoliceOutfit.js';
 
 const BASE = new URL('/assets/people/', location.href);
 const CROWD = ['m_parka', 'f_sweater', 'm_hoodie', 'f_long', 'm_shirt', 'f_stripe', 'm_suit', 'f_office', 'm_old', 'f_old', 'm_club', 'f_club'];
@@ -34,6 +35,7 @@ function loadManifest() {
 function loadModel(id) {
   if (!models.has(id)) {
     const entry = { ready: false, scene: null, tex: null };
+    if (UNIFORM[id]) { entry.p = loadModel(UNIFORM[id].base).p.then(b => { if (!b) { models.delete(id); return null; } Object.assign(entry, { scene: b.scene, tex: b.tex, info: { ...b.info, fixed: true }, ready: true }); return entry; }); models.set(id, entry); return entry; }   // the same body in other clothes
     entry.p = loadManifest().then(() => loader.loadAsync(new URL(id + '.glb', BASE).href)).then(g => { prepare(id, entry, g.scene); entry.ready = true; return entry; })
       .catch(e => { counts.errors.push(id + ': ' + String(e.message || e)); models.delete(id); return null; });
     models.set(id, entry);
@@ -56,7 +58,7 @@ function prepare(id, entry, scene) {
 }
 
 // ── Material: one program for everybody, tints as uniforms ───────────────────────────────────────────────
-function material(id, entry, top, bottom) {
+function material(id, entry, top, bottom, shoes = null) {
   const key = `${id}|${top}|${bottom}`;
   if (mats.has(key)) return mats.get(key);
   const T = manifest.tiles, a = entry.info.avg || {}, U = {
@@ -65,6 +67,7 @@ function material(id, entry, top, bottom) {
   };
   if (top != null) { const c = new THREE.Color(top); U.uTop.value.set(c.r, c.g, c.b, 1); }
   if (bottom != null) { const c = new THREE.Color(bottom); U.uBottom.value.set(c.r, c.g, c.b, 1); }
+  if (shoes != null) { U.uShoeTile = { value: new THREE.Vector4(...T.shoes) }; U.uShoe = { value: new THREE.Color(shoes) }; }
   const m = new THREE.MeshStandardMaterial({ name: 'Person', map: entry.tex, roughness: 0.86, metalness: 0, alphaTest: 0.42, side: THREE.DoubleSide });
   m.userData.people = true;
   m.onBeforeCompile = s => {
@@ -74,8 +77,9 @@ function material(id, entry, top, bottom) {
         float pl = dot(diffuseColor.rgb, vec3(.2126,.7152,.0722));
         if (uTop.a > .5 && inTile(vMapUv, uTopTile)) diffuseColor.rgb = uTop.rgb * clamp(pl / uAvg.x, .12, 2.2);
         else if (uBottom.a > .5 && inTile(vMapUv, uBottomTile)) diffuseColor.rgb = uBottom.rgb * clamp(pl / uAvg.y, .12, 2.2);`);
+    if (shoes != null) s.fragmentShader = 'uniform vec4 uShoeTile; uniform vec3 uShoe;\n' + s.fragmentShader.replace('float pl = dot', 'if (inTile(vMapUv, uShoeTile)) diffuseColor.rgb = uShoe * (.5 + diffuseColor.g);\n        float pl = dot');
   };
-  m.customProgramCacheKey = () => 'berlin-person';
+  m.customProgramCacheKey = () => (shoes != null ? 'berlin-person-shoes' : 'berlin-person');
   mats.set(key, m); return m;
 }
 const lin = v => Math.max(0.02, Math.pow(v, 2.2));
@@ -140,13 +144,13 @@ export class Figure {
     this.Q = {}; for (const n of NAMES) this.Q[n] = new THREE.Quaternion();
     this.shadow = contactShadow(); this.root.add(this.shadow);
     this.phone = phoneMesh(); this.root.add(this.phone);
-    this.k = { walk: 0, sit: 0, phone: 0, pocket: 0, talk: 0, pose: 0 }; this.pose = null; this.phase = 0; this.t = 0; this.lookYaw = 0; this.lookPitch = 0; this.lookT = 0; this.lookTo = [0, 0]; this.lodD = 0;
+    this.k = { walk: 0, sit: 0, phone: 0, pocket: 0, talk: 0, pose: 0 }; this.pose = null; this.phase = 0; this.t = 0; this.lookYaw = 0; this.lookPitch = 0; this.lookT = 0; this.lookTo = [0, 0]; this.lodD = 0; if (UNIFORM[id]) dressPolice(this, manifest.tiles.top, [manifest.tiles.head, manifest.tiles.hair]);
   }
   dress(seed, plain = false) {
     this.seed = seed; const r = mulberry(seed * 7919 + 13), e = models.get(this.id);
     let top = null, bottom = null;
     if (!this.info.fixed && !plain) { top = TOPS[(r() * TOPS.length) | 0]; bottom = BOTTOMS[(r() * BOTTOMS.length) | 0]; }
-    const m = material(this.id, e, top, bottom); for (const x of this.meshes) x.material = m;
+    const uni = UNIFORM[this.id], m = uni ? material(this.id, e, CLOTH.top, CLOTH.bottom, CLOTH.shoes) : material(this.id, e, top, bottom); for (const x of this.meshes) x.material = m;
     const s = 0.965 + r() * 0.07; this.scale = s; this.body.scale.setScalar(s);
     this.phase = r(); this.t = r() * 40; this.sway = 0.7 + r() * 0.6; this.lean = r() < 0.5 ? -1 : 1; this.pockets = r() < (this.info.g === 'male' ? 0.4 : 0.2);
     for (const k in this.k) this.k[k] = 0; this.shadow.visible = true; this.root.visible = true; this.phone.visible = false; return this;
@@ -193,6 +197,7 @@ export class Figure {
       let ank = rad(curve(FOOT, ph + o)) * amp;
       const floor = s.seat !== undefined && s.seat < 0.25; hip = ease(hip, rad(floor ? (out * this.lean > 0 ? 118 : 92) : 83), S); knee = ease(knee, rad(floor ? (out * this.lean > 0 ? 96 : 14) : 86 + 6 * this.lean * out), S);   // on the ground: one leg straight, one knee up
       if (bike) { const a = s.crank + (side === 'l' ? 0 : Math.PI), fz = (0.17 + 0.165 * Math.sin(a)) / this.scale, fy = hipAt - (0.38 + 0.165 * Math.cos(a)) / this.scale, T = this.thigh, C = this.shin, D = Math.min(T + C - 0.004, Math.hypot(fz, fy)); hip = Math.atan2(fz, fy) + Math.acos(Math.min(1, (T * T + D * D - C * C) / (2 * T * D))); knee = Math.PI - Math.acos(Math.max(-1, (T * T + C * C - D * D) / (2 * T * C))); }
+      if (s.down) { hip = ease(hip, out > 0 ? 0.42 : 0.08, s.down); knee = ease(knee, out > 0 ? 0.85 : 0.18, s.down); } if (s.rise) { hip += 1.5 * s.rise; knee += 2.05 * s.rise; }
       const splay = bike ? out * 0.02 : out * (0.03 * I + 0.09 * S - 0.01 * W), toe = out * (0.14 - 0.06 * W);
       e3(_q, -hip, toe * 0.5, splay); Q['thigh_' + side].copy(_q).multiply(this.down['t' + side]);
       e3(_q, -hip + knee, toe * 0.7, splay * 0.4); Q['calf_' + side].copy(_q).multiply(this.down['c' + side]);
@@ -215,6 +220,7 @@ export class Figure {
       if (K.talk > 0.01 && side === (this.lean > 0 ? 'l' : 'r')) { const g = K.talk * (0.6 + 0.4 * Math.sin(t * 0.9)); ua = ease(ua, -0.38 + 0.12 * Math.sin(t * 2.7), g); el = ease(el, 1.25 + 0.25 * Math.sin(t * 3.4), g); }
       if (K.pose > 0.01) {   // hands on an instrument: left = the neck, right = the strings or the bow
         const j = K.pose, L = side === 'l', v = this.pose === 'violin', st = this.stroke = Math.sin(t * (v ? 3.1 : 8.6)); ua = ease(ua, L ? (v ? -0.8 : -0.5) : (v ? -0.92 - st * 0.16 : -0.02), j); el = ease(el, L ? (v ? 1.62 : 1.5) : (v ? 1.35 - st * 0.3 : 1.25 + st * 0.09), j); inn = ease(inn, L ? (v ? 0.25 : -0.12 + Math.sin(t * 0.8) * 0.08) : (v ? 0.42 : 1.0), j); ab = ease(ab, L ? (v ? 0.25 : 0.32) : (v ? 0.5 : 0.28), j); }
+      if (s.down) { ua = ease(ua, out > 0 ? -0.9 : -0.25, s.down); el = ease(el, out > 0 ? 0.9 : 0.35, s.down); ab = ease(ab, 0.62, s.down); inn = ease(inn, 0, s.down); } if (s.rise) { ua = ease(ua, -0.75, s.rise); el = ease(el, 0.35, s.rise); }
       if (bike) { ua = -0.85; el = 0.35; ab = 0.1; inn = 0.02; }
       const tw = -1.15 * (1 - hold) - 0.1 * hold + 0.75 * S * (1 - hold);              // thumbs forward, palms to the body
       e3(_q, ua, -yaw * 0.8, out * ab); Q['upperarm_' + side].copy(_q).multiply(this.down['u' + side]);

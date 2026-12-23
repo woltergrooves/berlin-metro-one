@@ -226,10 +226,19 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 - A wall that belongs to a thing carries `s.own = true` and is kept in `q.seg`, so that it can go away with the thing. A thing that has moved has `q.rot` (used by `Props` and the shapes of `CityLife`), `q.tip` (on its side: you cannot get in), `q.down` (lamp or traffic light is out).
 - **Traffic** follows its route until it is hit (`c.crash`); after 5 s still and on its wheels it drives on (`CityLife.onward`). Buses and trams are immovable. Parked cars pushed onto the road are seen by the traffic (`life.strays`).
 - **Low fences** (the ones you can jump over) break above 11 km/h: at most 12 holes in the city at a time (`U.gaps`, cut out in the fence material), the oldest is mended.
-- For people the car still brakes by itself, whatever the grip. The second half of 8c replaces that (`stop` in `CityDrive.car`).
+- Only with "Easy driving" the car still brakes for people by itself (`stop` in `CityDrive.car`); otherwise see the next chapter.
 - Nothing of this is saved: a tile that comes back is whole again. Damage to the car is step 13d; `blow(d)` already knows how hard and is the place to begin.
 - Buttons: hand brake = the round jump button while you drive, or space; `Easy driving` above the radio, or H. The speed test prints what the physics cost in your last drive.
 - `car_wagon` is drawn from both sides (bumper, lamps and grille were built inside out).
+
+## People, cyclists and the police (roadmap 8c, second half, 23 Dec 2026)
+- `src/city/CityBodies.js`: you and the people are solid for each other, on foot, by bike, scooter and car. `mover` = something fast: who sees it coming jumps aside (`Walker.leap`), who does not falls and gets up again (`Walker.knock`, both in `src/people/Crowd.js`, pose in `People.js`: `down`, `rise`). No blood. Children, animals (`CityAnimals.flee`) and officers are always in time. `unseat` = off the bike; the bike stays lying there. `among` = the others with each other: room between passers-by, traffic and cyclists stop for people on the road (`life.onRoad`, `life.fallen`).
+- It works on every `Walker` in sight (`Walker.live`), whoever made it. A child is a walker with `size` below 0.85.
+- `src/city/CityPolice.js`: one case at a time (`report`, fines and texts in `LAW`). Witness → call → patrol van with its own way (`CityRoute`, car) → two officers walk up to you → a scene of `Encounters` (`talk`) → fine, or a letter later (`police-letter`). A stolen car stays behind (`q.locked`). A car you parked yourself is yours to take again (`q.mine`). Out of sight long enough, or down into the U-Bahn = lost; after hurting somebody a letter follows anyway.
+- The van is a car of the traffic with `c.cop`; on a call also `c.siren` (drives through red, traffic makes room: `life.siren`). An ordinary patrol passes now and then (`CityLife.spawnCar`).
+- Looks: `src/city/PoliceVan.js` (foil laid over `car_van` by position on the body, light bar, sign) and `src/people/PoliceOutfit.js` (`UNIFORM`: which body wears it; the vest is cut out of the figure's own pullover). After photographs; no maker's badge and no city arms.
+- Buses and trams follow the timetable to the second and do not stop for people.
+- Console: `BerlinWalk3D.law().status()`, `.report('steal', x, z)`, `BerlinWalk3D.bodies().stats`.
 
 ## Start, saves and loading (23 Dec 2026)
 - `src/systems/SpawnPoint.js` is the only owner of where you start. New save = at your front door, Rosa-Luxemburg-Platz. Continue = where this save stopped (section `location`: street or platform). Nothing else may place the player at the start.

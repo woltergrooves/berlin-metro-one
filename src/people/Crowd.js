@@ -72,9 +72,29 @@ export class Walker {
     this.parent = parent; this.pos = new THREE.Vector3(x, y, z); this.yaw = this.face = yaw; this.pace = speed; this.v = 0; this.seed = seed; this.kind = kind; this.fig = null; this.sit = false; this.phone = false; this.talk = false; this.target = null; this.seat = undefined;
   }
   to(x, z) { this.target = [x, z]; this.sit = false; }
+  /** Pushed over by something that comes with the speed (vx, vz): down, a moment on the ground, up again. Whoever moves this person otherwise goes on afterwards. */
+  knock(vx, vz) { if (this.hurt) return false; const v = Math.hypot(vx, vz) || 1, d = Math.atan2(vx, vz), back = Math.cos(angle(this.yaw - d)) < 0; this.hurt = { t: 0, vx, vz, yaw: back ? d + Math.PI : d, side: back ? -1 : 1, lie: 1.7 + (this.seed % 7) * 0.22 + Math.min(1.2, v * 0.12), sat: this.sit && [this.pos.x, this.pos.z, this.yaw] }; this.spring = null; this.sit = false; this.v = 0; return true; }
+  /** Out of the way with a jump: v metres per second for T seconds. */
+  leap(vx, vz, T) { if (this.hurt || this.spring) return false; this.spring = { t: 0, vx, vz, T, sat: this.sit && [this.pos.x, this.pos.z, this.yaw] }; this.sit = false; return true; }
+  /** A step that stops at walls and fences (Walker.guard is set by the open city). */
+  shift(dx, dz) { const x = this.pos.x + dx, z = this.pos.z + dz, q = Walker.guard?.(this.pos.x, this.pos.z, x, z); if (q) { this.pos.x = q[0]; this.pos.z = q[1]; } else { this.pos.x = x; this.pos.z = z; } }
+  /** While falling, lying, getting up or jumping. */
+  tumble(dt, eye) {
+    const h = this.hurt, s = this.spring, r = this.fig?.root; let down = 0, rise = 0, speed = 0;
+    if (h) {
+      h.t += dt; const v = Math.hypot(h.vx, h.vz), k = Math.max(0, v - 7.5 * dt) / (v || 1); this.shift(h.vx * dt, h.vz * dt); h.vx *= k; h.vz *= k; this.yaw += angle(h.yaw - this.yaw) * (1 - Math.exp(-dt * 14)); const F = 0.42, U = 1.7, u = (h.t - F - h.lie) / U;
+      if (h.t < F) down = (h.t / F) ** 1.7; else if (u <= 0) down = 1; else if (u < 1) { const e = u * u * (3 - 2 * u); down = 1 - e; rise = Math.sin(Math.min(1, u * 1.1) * Math.PI) ** 1.3; } else { this.hurt = null; this.shaken = performance.now(); this.resit(h.sat); }
+    } else { s.t += dt; this.shift(s.vx * dt, s.vz * dt); this.yaw += angle(Math.atan2(s.vx, s.vz) - this.yaw) * (1 - Math.exp(-dt * 12)); speed = Math.min(4.2, Math.hypot(s.vx, s.vz)); if (s.t > s.T) { this.spring = null; this.shaken = performance.now(); this.resit(s.sat); } }
+    this.face = this.yaw; const d = Math.hypot(this.pos.x - eye.x, this.pos.y + 1.5 - eye.y, this.pos.z - eye.z); this.dist = d; if (!r) return; const a = down * Math.PI / 2 * 0.97 * (h ? h.side : 1);
+    r.position.set(this.pos.x, this.pos.y + down * 0.13 + (s ? Math.sin(Math.min(1, s.t / s.T) * Math.PI) * 0.14 : 0), this.pos.z); r.rotation.set(a, this.yaw, 0, 'YXZ'); this.fig.shadow.visible = down < 0.25; this.fig.update(dt, { speed, down, rise, lod: d });
+    if (!this.hurt && !this.spring) { r.rotation.set(0, this.yaw, 0, 'XYZ'); this.fig.shadow.visible = true; }
+  }
+  /** Somebody who sat goes back and sits down again. */
+  resit(q) { if (q && Math.hypot(q[0] - this.pos.x, q[1] - this.pos.z) < 6) this.seatAt = { t: 2.5, q }; }
   /** eye = camera in the coordinates of `parent`; returns true when the target is reached. */
   update(dt, eye, range = RANGE) {
-    let done = false;
+    let done = false; if ((this.hurt || this.spring) && (this.fig || (this.dist ?? 99) < range)) { this.tumble(dt, eye); if (this.fig || this.hurt?.t > 5) return false; }
+    if (this.seatAt && (this.seatAt.t -= dt) < 0) { const { q } = this.seatAt, d = Math.hypot(q[0] - this.pos.x, q[1] - this.pos.z); if (d > 0.1 && this.seatAt.t > -9) { this.target = [q[0], q[1]]; } else { this.target = null; this.pos.x = q[0]; this.pos.z = q[1]; this.face = q[2]; this.sit = true; this.seatAt = null; } }
     if (this.target) {
       const dx = this.target[0] - this.pos.x, dz = this.target[1] - this.pos.z, d = Math.hypot(dx, dz);
       if (d < 0.06) { this.target = null; done = true; }
@@ -88,14 +108,17 @@ export class Walker {
     this.yaw += angle(this.face - this.yaw) * (1 - Math.exp(-dt * 6));
     const d = Math.hypot(this.pos.x - eye.x, this.pos.y + 1.5 - eye.y, this.pos.z - eye.z); this.dist = d;
     if (d > range) { this.drop(); return done; }
-    if (!this.fig) { this.fig = People.spawn({ seed: this.seed, kind: this.kind }); if (!this.fig) return done; this.parent.add(this.fig.root); }
+    if (!this.fig) { this.fig = People.spawn({ seed: this.seed, kind: this.kind }); if (!this.fig) return done; this.parent.add(this.fig.root); Walker.live.add(this); }
     const r = this.fig.root; r.position.copy(this.pos); r.rotation.y = this.yaw;
     if (d < 24 || (tick + this.seed) % 2) this.fig.update(d < 24 ? dt : dt * 2, { speed: this.v > 0.08 ? this.v : 0, sit: this.sit, seat: this.seat, phone: this.phone && !this.target, talk: this.talk, pose: this.pose, lod: d, look: this.target ? null : headYaw(this.pos.x, this.pos.z, this.yaw, eye) });
     return done;
   }
   /** Move to another parent (train ⇄ platform), keeping the figure. */
   move(parent, x, y, z, yaw = this.yaw) { this.parent = parent; this.pos.set(x, y, z); this.yaw = this.face = yaw; this.target = null; if (this.fig) { parent.add(this.fig.root); this.fig.root.position.copy(this.pos); } }
-  drop() { this.fig?.release(); this.fig = null; }
+  drop() { Walker.live.delete(this); if (this.fig && (this.hurt || this.spring)) { this.fig.root.rotation.set(0, 0, 0, 'XYZ'); this.fig.shadow.visible = true; } this.fig?.release(); this.fig = null; }
+  /** Everybody who can be seen now, wherever they belong. */
+  static live = new Set();
+  static guard = null;
 }
 
 void People.preload().catch(e => console.warn('[Berlin Life] people not loaded', e));
