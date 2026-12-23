@@ -192,3 +192,6 @@ Ideas only: no code, text, voice or model was taken over. Also read: `mrdoob/slo
 
 ## Pictures of places (23 Dec 2026)
 - `src/street/PlaceTitle.js` shows name, line and picture at the top in the middle. `public/assets/places/view/<slug>.webp`, taken in our own city: `tools/city/place_pictures.mjs`, then `place_pictures.py`. A new place without a picture shows only the words.
+
+## False towers (23 Dec 2026)
+The official survey (LoD2) gave thousands of sheds, summer houses and house corners the height of the tree above them: they stood in the villa streets as towers of 12 to 27 m. `tools/city/build_low.mjs` lists slim, tall blocks, `build_low.py` compares them with OpenStreetMap (towers, churches, chimneys, flats and offices stay) and writes key `l` = [block, height in dm, …] into `public/assets/city/p/<tile>.json`. `CityWorker.build` scales walls and roof. 16,290 blocks. **Run both again after `build_places.py`.**

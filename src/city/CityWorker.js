@@ -101,7 +101,9 @@ function above(l, cut) {
 function grown(t, G) { const n = t.g.length, m = G.length / 5; if (!m) return t; const v = new Float32Array((n + m) * 2), r = { v, h: new Float32Array(n + m), c: new Float32Array(n + m), g: new Uint8Array(n + m) }; v.set(t.v); r.h.set(t.h); r.c.set(t.c); r.g.set(t.g); for (let i = 0; i < m; i++) { v[(n + i) * 2] = G[i * 5]; v[(n + i) * 2 + 1] = G[i * 5 + 1]; r.h[n + i] = G[i * 5 + 2] * 5; r.c[n + i] = G[i * 5 + 3] * 10; r.g[n + i] = G[i * 5 + 4]; } return r; }
 function build(T, detail, skip = [], D = null) {
   const out = [], W = [0, 1, 2, 3].map(() => new Buf()), DT = [0, 1, 2, 3].map(() => new Buf(1024)), FE = [0, 1, 2, 3].map(() => new Buf(512)), FD = [0, 1, 2, 3].map(() => new Buf(256)), S = [0, 1, 2, 3].map(() => new Flat()), at = (x, z) => (x > 0 ? 1 : 0) + (z > 0 ? 2 : 0);
-  const bs0 = T.get('bs'), st2 = new Uint8Array(bs0.length), bs = bs0, bt = T.get('bt'), br = T.get('br'), bh = T.get('bh'), wn = T.get('wn'), wb = T.get('wb'), wy = T.get('wy'), wv = T.get('wv'), wf = T.get('wf'), nc = wn.length;
+  const bs0 = T.get('bs'), st2 = new Uint8Array(bs0.length), bs = bs0, bt = T.get('bt'), br = T.get('br'), bh = Uint16Array.from(T.get('bh')), wn = T.get('wn'), wb = T.get('wb'), wy = Uint16Array.from(T.get('wy')), wv = T.get('wv'), wf = T.get('wf'), nc = wn.length, pn = T.get('pn'), pf = T.get('pf'), pb = T.get('pb'), pv = T.get('pv');
+  // Sheds and summer houses under trees: the survey gave them the height of the tree (tools/city/build_low.py: block, real height in dm)
+  if (D?.l) { const low = new Map(); for (let i = 0; i < D.l.length; i += 2) { const b = D.l[i]; if (bh[b] > D.l[i + 1] * 2) { low.set(b, D.l[i + 1] * 2 / bh[b]); bh[b] = D.l[i + 1] * 2; } } for (let c = 0; c < nc; c++) { const f = low.get(wb[c]); if (f) { wy[c] *= f; wy[nc + c] *= f; } } for (let k = 0, o = 0; k < pn.length; o += pn[k++]) { const f = low.get(pb[k]); if (f) for (let i = 0; i < pn[k]; i++) pv[(o + i) * 3 + 2] *= f; } }
   for (let b = 0; b < bs.length; b++) if (bs[b] < 3 && bh[b] > 27 * 20) st2[b] = 3; else if (bs[b] === 7 && bh[b] > 12.5 * 20) st2[b] = 2; else if (bs[b] === 5 && bh[b] < 32 * 20) st2[b] = [5, 11, 5, 4, 5][bt[b] % 5]; else st2[b] = bs[b];
   const tone = {}, TH = [0, 1, 2, 3].map(() => new Buf(2048)), TL = [0, 1, 2, 3].map(() => new Buf(256)), PANEL = [[214, 178, 92], [186, 104, 78], [122, 146, 168], [142, 160, 120], [226, 220, 206], [198, 148, 88], [168, 92, 88], [206, 200, 188]]; for (let i = 0, c = D?.c || []; i < c.length; i += 2) tone[c[i]] = [parseInt(c[i + 1].slice(0, 2), 16), parseInt(c[i + 1].slice(2, 4), 16), parseInt(c[i + 1].slice(4, 6), 16)];   // the real colour of the house, where somebody has noted it (OpenStreetMap)
   const col = b => { if (tone[b]) return tone[b]; const P = PAL[st2[b]]; return P.length ? P[bt[b] % P.length] : [215, 210, 200]; }, segs = [], yard = b => { const s = st2[b]; return s <= 2 || s === 11 ? 12 : s; };
@@ -155,7 +157,6 @@ function build(T, detail, skip = [], D = null) {
     o++;
   }
   // Roofs (0), gables (1), undersides (2)
-  const pn = T.get('pn'), pf = T.get('pf'), pb = T.get('pb'), pv = T.get('pv');
   for (let k = 0, o = 0; k < pn.length; k++) {
     const n = pn[k], f = pf[k], b = pb[k], V = pv.subarray(o * 3, (o + n) * 3); o += n; if (away[b]) continue; down(b); let nx = 0, ny = 0, nz = 0;   // pv holds x, z, y. Newell normal.
     for (let i = 0; i < n; i++) { const a = i * 3, c = (i + 1) % n * 3, ax = V[a], az = V[a + 1], ay = V[a + 2], cx = V[c], cz = V[c + 1], cy = V[c + 2]; nx += (ay - cy) * (az + cz); ny += (az - cz) * (ax + cx); nz += (ax - cx) * (ay + cy); }
