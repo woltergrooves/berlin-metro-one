@@ -14,7 +14,7 @@ export function baleMesh(col = '#c93a2e') {
 }
 export class Popraci {
   constructor(ctx, root) { Object.assign(this, { ctx, root, me: ctx.game.player, on: null, stage: null, key: '', t: 0 }); this.rest = baleMesh(); this.rest.position.set(START[0] + 2.2, R, START[1] + 1.2); this.rest.rotation.y = 0.9; root.add(this.rest); this.mobile = matchMedia?.('(pointer:coarse)').matches; }
-  /** The festival: a Saturday in September, noon to seven. The day before the barriers are already there. */
+  /** The festival: a Saturday of the game while the real date is 4 to 21 September, noon to seven. */
   fest() { const { season, clock } = this.ctx, h = clock.minute / 60; return season.month === 9 && season.md >= 904 && season.md <= 921 && clock.weekday === 5 && h >= 12 && h < 19; }
   market() { const { season, clock } = this.ctx; return season.month === 12 && clock.weekday > 3 && season.md < 1220; }
   at(x, z) {

@@ -47,7 +47,7 @@ export function create(ctx) {
       for (const c of COUNTER) if (near(x, z, c.p, 2.6)) { const h = ctx.hour < 4 ? ctx.hour + 24 : ctx.hour; return h >= c.a && h < c.b ? { text: c.text, fn: () => { if (globalThis.BerlinStreet?.buy({ kind: 'fair', name: c.q[3] }, c.id) !== false) ctx.time(3); } } : null; }
       return null;
     },
-    sleep() { race.sleep(); car.sleep(); song = null; if (lights) { lights.g.removeFromParent(); lights = null; } root.traverse(o => o.geometry?.dispose?.()); root.removeFromParent(); },
+    sleep() { race.sleep(); car.sleep(); song = null; root.traverse(o => o.geometry?.dispose?.()); root.removeFromParent(); lights = null; },
     status: () => ({ race: race.on ? +race.on.L[0].b.s.toFixed(0) : race.fest() ? 'festival' : 'practice', best: S().pop?.best || null, ride: car.on ? Math.round(car.on.s) : null, lamps: lights ? lit().length : null, t: Math.round(t) }),
   };
 }

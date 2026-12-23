@@ -1,5 +1,5 @@
 // Berlin Life — rixdorf/race: Popráci, the straw bale race round the Richardplatz, as numbers only (no pictures in here, it runs in node). The real one is on a Saturday in September; the word is Czech and means
-// after work. One round is 330 metres of cobbles. A bale rolls by itself for about as long as a good intention: it wants a push each time the red mark comes over the top, and in the bends it wants to go straight on.
+// after work. One round is 340 metres of cobbles. A bale rolls by itself for about as long as a good intention: it wants a push each time the red mark comes over the top, and in the bends it wants to go straight on.
 import { line, clamp } from './lib.js';
 
 export const TRACK = line([[2476, 5098.2], [2463.5, 5099.8], [2440, 5103], [2415.4, 5106.4], [2404.5, 5106.6], [2398.6, 5101.5], [2395.9, 5094.9], [2399.4, 5088.2], [2408.7, 5083.4], [2444.4, 5068.9], [2475.7, 5056.1], [2489.1, 5050.4], [2515.4, 5039.5], [2524.7, 5039.8], [2531.3, 5045], [2534.4, 5053], [2535.3, 5066], [2535.2, 5078], [2531.5, 5087], [2520.9, 5091.5], [2503, 5094.1]], true);

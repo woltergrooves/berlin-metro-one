@@ -1,4 +1,4 @@
-// Berlin Life — rixdorf/town: the big street. Magdalenenkirche (1879, brick, a west tower of 50 m with four corner turrets and an eight-sided spire), Alte Post (1907, corner with a round hall and scrolled gables),
+// Berlin Life — rixdorf/town: the big street. Magdalenenkirche (1879, brick, a west tower of 50 m with four corner turrets and an eight-sided spire), Alte Post (imperial post office, corner with a round hall and scrolled gables),
 // the front house of the Saalbau (1876) and the Passage with its yard between Karl-Marx-Straße and Richardstraße (1910): cinema below, opera under the roof. Outlines from OpenStreetMap and the survey.
 import { Skin, THREE, M, PI, TAU, out, grow, frame, ridge, door, board, brick, plates } from './lib.js';
 
