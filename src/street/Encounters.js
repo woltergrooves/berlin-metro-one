@@ -2,6 +2,7 @@
 //
 // One system decides what happens: by kind of place (SPOT), hour, weekday and district (DISTRICTS). New things need content only:
 //   src/data/encounters.js   scenes that come and go        src/data/regulars.js   people with a name, a place and a day of their own
+//   src/data/rides.js        people on trains, trams and buses (OnTheWay.js)
 // There is no menu. You walk up to somebody, the one yellow button starts it, and everything is said and chosen in the 3D world (Bubble.js).
 // A scene is an async function: `const a = await c.ask('Text', ['Yes', 'No'])` → 0, 1. Walking away ends it (the promise never comes back).
 // Choices have consequences: money, time, your name in the Kiez (rep), and things that come back on a later day (c.later).
@@ -19,13 +20,15 @@ import { REGULARS as REGULARS1 } from '../data/regulars.js';
 import { onDistrict, DISTRICT_FACES } from '../districts/index.js';
 import { BUILD } from './EncounterKit.js';
 import { StreetMusic } from '../systems/StreetMusic.js';
+import { QUEUED_RIDES } from '../data/rides.js';
+import { OnTheWay } from './OnTheWay.js';
 
 // name, x, z, how much happens there (1 = every few streets)
 export const DISTRICTS = [['Mitte', -250, -250, 1], ['Prenzlauer Berg', 1150, -2350, 0.6], ['Friedrichshain', 3300, 600, 0.6], ['Kreuzberg', 350, 2650, 0.6], ['Wedding', -3150, -3350, 0.35], ['Gesundbrunnen', -1150, -3700, 0.35], ['Moabit', -4600, -1200, 0.35], ['Tiergarten', -3400, 650, 0.35], ['Neukölln', 2350, 4800, 0.5], ['Schöneberg', -3500, 4100, 0.4], ['Charlottenburg', -6900, 550, 0.35], ['Wilmersdorf', -6000, 3800, 0.3], ['Lichtenberg', 6400, 700, 0.25], ['Pankow', -100, -5600, 0.25], ['Treptow', 4500, 3800, 0.3], ['Tempelhof', -1300, 6100, 0.25], ['Steglitz', -5300, 7300, 0.2], ['Spandau', -14000, -1300, 0.2], ['Köpenick', 11800, 8200, 0.2], ['Marzahn', 11000, -2900, 0.2], ['Reinickendorf', -4800, -6300, 0.2]];
 export const districtOf = (x, z) => { let b = DISTRICTS[0], bd = 1e9; for (const d of DISTRICTS) { const q = Math.hypot(d[1] - x, d[2] - z); if (q < bd) { bd = q; b = d; } } return bd < 9000 ? b : ['Berlin', x, z, 0.15]; };
 export const NAME = [[-40, 'Bad news in the Kiez'], [-12, 'Somebody to watch'], [0, 'A stranger'], [8, 'A familiar face'], [25, 'Known in the Kiez'], [55, 'One of us'], [100, 'Kiezlegende']];
 export const standing = r => { let b = NAME[0][1]; for (const [n, t] of NAME) if (r >= n) b = t; return b; };
-const SCENES = [...MITTE, ...SCENES_BERLIN], QUEUED = { ...QUEUED1, ...QUEUED_BERLIN }, REGULARS = [...REGULARS1], FACES = [...REGULARS1, ...DISTRICT_FACES], TOWN = 'ABCDEFMSPR-', SPOT = { play: /^(swing|slide|seesaw|tower|spring)$/, pitch: /^(goal|hoop)$/, hut: /^hut$/, pier: /^pier$/, market: /^market$/ };
+const SCENES = [...MITTE, ...SCENES_BERLIN], QUEUED = { ...QUEUED1, ...QUEUED_BERLIN, ...QUEUED_RIDES }, REGULARS = [...REGULARS1], FACES = [...REGULARS1, ...DISTRICT_FACES], TOWN = 'ABCDEFMSPR-', SPOT = { play: /^(swing|slide|seesaw|tower|spring)$/, pitch: /^(goal|hoop)$/, hut: /^hut$/, pier: /^pier$/, market: /^market$/ };
 // how much happens by kind of block: the old quarters are never quiet, the forest nearly always
 const LIVELY = { A: 1, B: 0.95, C: 0.9, M: 0.8, F: 0.65, E: 0.7, D: 0.65, S: 0.6, P: 0.8, O: 0.7, K: 0.8, G: 0.45, V: 0.4, I: 0.45, Z: 0.5, L: 0.35, W: 0.4, Y: 0.6, R: 0.4 };
 const GONE = Symbol('gone'), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0], euro = c => `€${(c / 100).toFixed(2)}`, angle = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -35,7 +38,7 @@ export class Encounters {
   /** o: { city, game, go(x, z, name), stop(), cityOf, place() → name of the station you are near } */
   constructor(o) {
     Object.assign(this, o); this.root = new THREE.Group(); this.root.name = 'Encounters'; o.city.root.add(this.root); this.kit = new Kit(this.root); this.live = new Map(); this.music = new StreetMusic(); this.t = 0; this.walked = 60; this.need = 45; this.quiet = 0;
-    const s = readSection('encounters') || {}; this.save = { rep: 0, seen: {}, flags: {}, queue: [], people: {}, ...s }; this.bubble = new Bubble({ parent: this.root, player: o.game.player, camera: o.game.camera }); this.shoutBoard = new Board(this.root); this.shoutT = 0; this.talk = null; this.head = new THREE.Vector3();
+    const s = readSection('encounters') || {}; this.save = { rep: 0, seen: {}, flags: {}, queue: [], people: {}, ...s }; this.bubble = new Bubble({ parent: this.root, player: o.game.player, camera: o.game.camera }); this.shoutBoard = new Board(this.root); this.shoutT = 0; this.talk = null; this.head = new THREE.Vector3(); this.aboard = new OnTheWay(this);
     addEventListener('pointerdown', e => { this.down = [e.clientX, e.clientY, performance.now()]; }, true); addEventListener('pointerup', e => { const d = this.down; if (!d || !this.bubble.on || e.target?.closest?.('button') || performance.now() - d[2] > 350 || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 12) return; const i = this.bubble.hit(e.clientX, e.clientY); if (i >= 0) { this.bubble.sel = i; this.choose(i); } }, true);
   }
   store() { writeSection('encounters', this.save); }
@@ -90,11 +93,15 @@ export class Encounters {
     }
     if (music !== this.sound) { this.sound = music; music ? this.music.play(music.def.music) : this.music.stop(); } if (music) this.music.place(md, angle(Math.atan2(music.x - x, music.z - z) - p.yaw - Math.PI));
     const T = this.talk; if (T) { const o = T.o; if (Math.hypot(T.ax() - x, T.az() - z) > (T.reach || 5.2)) this.abort(); else { const A = this.anchor(T.who, o); if (this.bubble.on) { this.bubble.anchor = A; this.bubble.update(dt, eye); } T.mode?.tick?.(dt, x, z); } }
+    this.calls(dt, eye);
+  }
+  /** What somebody has just called out hangs over their head for a moment. */
+  calls(dt, eye) {
     if (this.shoutT > 0) { this.shoutT -= dt; const A = this.anchor(this.shoutBy), d = Math.hypot(A.x - eye.x, A.z - eye.z); if (this.shoutT <= 0 || this.bubble.on || d > 14 || d < 0.6) { this.shoutT = 0; this.shoutBoard.hide(); } else { const wide = Math.min(0.62, 1.5 / Math.max(1.6, d)); this.shoutBoard.put(eye, Math.atan2(A.x - eye.x, A.z - eye.z), Math.atan2(A.y + 0.42 - eye.y, d) + wide * this.shoutBoard.h / 2048, wide, Math.min(d, 3)); } }
   }
   /** Things in somebody's hands move with the figure. */
   hold(w) { if (!w.held) return; if (!w.fig) { w.held.removeFromParent(); return; } if (w.held.parent !== w.fig.root) w.fig.root.add(w.held); const b = w.held.userData.bow; if (b) { const q = 0.13 + 0.12 * (w.fig.stroke || 0); b.position.set(0.1 - q * 0.68, 1.5, 0.24 + q * 0.73); } }
-  anchor(w, o) { if (w) return { x: w.pos.x, y: (w.sit ? 1.25 : 1.68) + 0.1, z: w.pos.z }; return { x: o.x, y: o.def.high ?? 0.6, z: o.z }; }
+  anchor(w, o) { if (w) return { x: w.pos.x, y: (w.sit ? 1.25 : 1.68) + 0.1 + (w.aboard ? w.pos.y : 0), z: w.pos.z }; return { x: o.x, y: o.def.high ?? 0.6, z: o.z }; }
   shout(w, text) { this.shoutBy = w; this.shoutT = 3.6; this.shoutBoard.draw(text, w.bubbleName || '', 'say'); }
   greet(r) { const m = this.person(r.id); if (!m.met) return r.call; const away = clock.dayNumber - m.last; return r.hello?.(m, away, this.save) || (away > 2 ? `There you are again!` : 'Hey, you!'); }
   // ── The one button ──
@@ -134,21 +141,20 @@ export class Encounters {
       later: q => { const day = clock.dayNumber + (q.in || 0); E.save.queue.push({ id: `${q.s}-${day}-${(Math.random() * 1e6) | 0}`, s: q.s, day, until: day + (q.days ?? 6), x: q.x, z: q.z, yaw: q.yaw, data: q.data || {} }); E.store(); },
       /** A house door between r0 and r1 metres from here → { x, z, name } */
       door: (r0, r1) => E.door(o.x, o.z, r0, r1), go: (x, z, name) => E.go(x, z, name), arrived: () => E.stop?.(), nearest: kind => E.city.stations.places.map(p => [Math.hypot(p.x - o.x, p.z - o.z), p]).filter(q => kind !== 'far' || q[0] > 160).sort((a, b) => a[0] - b[0]),
-      leave: (who = null, pace = 1.4) => { o.cast.forEach((w, i) => { if (who !== null && who !== i) return; w.p = { ...w.p, still: true }; w.sit = false; w.pose = null; w.gone = true; w.pace = pace; E.stroll(w); }); }, walk: (who, dx, dz) => { const w = o.cast[who]; w.sit = false; w.to(...o.world(dx, dz)); }, hide: n => { if (o.props?.[n]) o.props[n].visible = false; }, show: n => { if (o.props?.[n]) o.props[n].visible = true; }, drop: () => E.drop(o.key), told: () => { o.told = true; }, sound: () => E.music,
+      stay: () => { o.stay = true; }, leave: (who = null, pace = 1.4) => { if (o.aboard) { o.leave = true; return; } o.cast.forEach((w, i) => { if (who !== null && who !== i) return; w.p = { ...w.p, still: true }; w.sit = false; w.pose = null; w.gone = true; w.pace = pace; E.stroll(w); }); }, walk: (who, dx, dz) => { const w = o.cast[who]; w.sit = false; w.to(...o.world(dx, dz)); }, hide: n => { if (o.props?.[n]) o.props[n].visible = false; }, show: n => { if (o.props?.[n]) o.props[n].visible = true; }, drop: () => E.drop(o.key), told: () => { o.told = true; }, sound: () => E.music,
     }; return c;
   }
   door(x, z, r0, r1) { const D = []; for (const [t] of this.city.life.lists) for (let i = 0; i < t.doors.length; i += 2) { const a = t.doors[i] + t.cx, b = t.doors[i + 1] + t.cz, d = Math.hypot(a - x, b - z); if (d > r0 && d < r1) D.push([a, b, t]); } for (let i = 0; i < 40 && D.length; i++) { const q = pick(D), [a, b] = this.city.stream.freeNear(q[0], q[1]); if (Math.hypot(a - q[0], b - q[1]) > 4) continue; const n = this.city.life.street(a, b) || ''; if (n) return { x: a, z: b, yaw: Math.atan2(a - q[0], b - q[1]), name: `${n} ${1 + ((Math.abs(a * 7 + b * 3) | 0) % 96)}` }; } return null; }
   stroll(w) { const S = this.city.stream; let best = null; for (let k = 0; k < 24; k++) { const a = k * 0.262, x = w.pos.x + Math.sin(a) * 24, z = w.pos.z + Math.cos(a) * 24, n = S.nav(x, z); if (n !== 2 && n !== 6 || S.crosses(w.pos.x, w.pos.z, x, z)) continue; let q = Math.random() * 4 + Math.hypot(x - this.px, z - this.pz) * 0.4; for (let r = 4; r < 24; r += 4) if (S.nav(w.pos.x + Math.sin(a) * r, w.pos.z + Math.cos(a) * r) === 1) q -= 3; if (!best || q > best[0]) best = [q, x, z]; } if (best) w.to(best[1], best[2]); }
   ball() { if (!this._ball) { const k = this.kit; this._ball = k.mesh(new THREE.SphereGeometry(0.026, 12, 8), k.c('#fff6e0', 0.5), 0, 0, 0, this.root); this._ball.scale.setScalar(1.6); } return this._ball; }
   flash() { const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:50;pointer-events:none;transition:opacity .35s'; document.body.append(d); requestAnimationFrame(() => requestAnimationFrame(() => { d.style.opacity = 0; })); setTimeout(() => d.remove(), 420); this.music.tick(0.6); }
-  // ── In a tram, bus or train: somebody comes to look at your ticket ──
-  ride(dt, q, eye) {
-    this.eye = eye; const R = (this.rideState ||= { t: 0, at: 28 + Math.random() * 45, will: Math.random() < 0.38 || this.forceCheck, done: false }); this.forceCheck = false; R.t += dt; const def = QUEUED.inspection;
-    if (!R.done && R.will && R.t > R.at && q.stop === null && !this.live.has('tram')) { R.done = true; const o = this.add('tram', def, { x: q.x, z: q.z, yaw: q.yaw }, { fixed: true, data: { line: q.line, kind: q.kind } }); this.begin(o); }
-    const o = this.live.get('tram'); if (!o) return; o.x = q.x; o.z = q.z; o.cast.forEach((w, i) => { const f = 1.15 - i * 0.1, s = i ? -0.75 : 0.35, fx = -Math.sin(q.yaw), fz = -Math.cos(q.yaw); w.pos.set(q.x + fx * f + -fz * s, q.y + (this.floor || 0), q.z + fz * f + fx * s); w.face = w.yaw = Math.atan2(q.x - w.pos.x, q.z - w.pos.z); w.talk = o.speaker === w; w.update(dt, eye, 20); }); this.px = q.x; this.pz = q.z; const T = this.talk; if (T?.o === o) { const A = this.anchor(T.who, o); A.y += q.y; if (this.bubble.on) { this.bubble.anchor = A; this.bubble.update(dt, eye); } T.mode?.tick?.(dt, q.x, q.z); }
-  }
-  rideOver() { this.rideState = null; if (this.talk?.o.key === 'tram') this.abort(); this.drop('tram'); }
+  // ── In a tram, bus or train (OnTheWay.js) ──
+  ride(dt, R) { this.aboard.update(dt, R); this.px = R.x; this.pz = R.z; }
+  rideOver() { this.aboard.over(); }
   sleep() { this.abort(); this.rideOver(); for (const k of [...this.live.keys()]) this.drop(k); this.music.stop(); this.shoutBoard.hide(); this.walked = 40; this.px = undefined; }
+  queued(id) { return QUEUED[id]; }
+  /** Balloons hang in the same group as the people who talk. */
+  seatBubble(root) { for (const b of [this.bubble.say, ...this.bubble.ans, this.shoutBoard]) if (b.o.parent !== root) root.add(b.o); }
   force(id) { const s = SCENES.find(q => q.id === id) || QUEUED[id], at = this.spot(s.at || ['walk'], this.px, this.pz, 3, 40) || this.spot(['walk'], this.px, this.pz, 3, 40); if (!at) return null; for (const [k, o] of this.live) if (!o.fixed) this.drop(k); return this.add('s:' + id, { id, ...s }, at); }
   /** For the map: the people you know, where they are at this hour. */
   onMap() { const h = clock.minute / 60, L = []; for (const r of FACES) { if (!this.save.people[r.id]?.met) continue; const q = r.day.find(d => (h >= d[0] && h < d[1]) || (h + 24 >= d[0] && h + 24 < d[1])); if (q) L.push({ k: 'people', name: r.name, x: q[2], z: q[3], emoji: '🙂', colour: '#2fa36b', label: 'Here now' }); } return L; }

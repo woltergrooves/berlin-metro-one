@@ -2,9 +2,11 @@
 // car, at any distance. The searching happens in RouteWorker.js over the nets from OpenStreetMap (public/assets/city/nav and w2, made by tools/city/build_nav.py).
 //   route()    → points [x, z] along the streets, exactly to the point you asked for, with
 //                k  what kind of piece ends at a point (bits: build_nav.py) · l  metres from the start · t  seconds from the start · m  the turns { i, k: kind, n: street, x: exit }
+//                w  seconds more because the streets are full (state/Rush.js), from the start
 //                q  the line as you drive it, on the right-hand side of the road: [x, z, metres from the start, x and z of the middle of the street]
 //   follow()   where on the way you are, how far and how long still, and which turn comes next
 //   streets()  what lies in a square of 500 m, for the screen in the car (NavScreen.js)
+import { clock } from '../state/Clock.js';
 const base = new URL('/assets/city/', location.href).href, wait = new Map(); let worker = null, no = 0;
 function ask(o, ms = 25000) {
   if (!worker) { worker = new Worker(new URL('./RouteWorker.js', import.meta.url), { type: 'module' }); worker.onmessage = ({ data }) => { wait.get(data.id)?.(data.r); wait.delete(data.id); }; worker.onerror = e => { console.error('[City] way', e.message); for (const f of wait.values()) f(null); wait.clear(); worker = null; }; }
@@ -12,7 +14,7 @@ function ask(o, ms = 25000) {
 }
 /** a = which way the car points (map angle), so that the way does not begin with turning round. */
 export async function route(ax, az, bx, bz, mode = 'foot', a = null) {
-  const r = await ask({ what: 'way', ax, az, bx, bz, mode, a }); if (!r?.P) return null; const P = []; for (let i = 0; i < r.P.length; i += 2) P.push([r.P[i], r.P[i + 1]]); return line(P, r.K, r.O, r.T, r.M, mode);
+  const r = await ask({ what: 'way', ax, az, bx, bz, mode, a, now: [clock.minute, clock.weekday] }); if (!r?.P) return null; const P = []; for (let i = 0; i < r.P.length; i += 2) P.push([r.P[i], r.P[i + 1]]); return Object.assign(line(P, r.K, r.O, r.T, r.M, mode), { w: r.W });
 }
 /** Lengths, and the line on the right-hand side of the road. Also for a straight line that did not come from the worker. */
 export function line(P, k = P.map(() => 0), o = null, t = null, m = [], mode = 'foot') {
@@ -27,12 +29,12 @@ export function line(P, k = P.map(() => 0), o = null, t = null, m = [], mode = '
 }
 const seat = (Q, s, j = 2) => { let a = 0, b = Q.length - 1; while (a < b - 1) { const m = (a + b) >> 1; if (Q[m][j] <= s) a = m; else b = m; } return a; };
 /** Where on the way you are. from = the piece you were on (you go forwards, also where the way passes the same corner twice).
- *  → off: metres beside it · s: metres done · left: metres still · sec: seconds still · aim: the point a little ahead · rest: the line from here on · turn: { m, d, then } the next turn and the one right after it */
+ *  → off: metres beside it · s: metres done · left: metres still · sec: seconds still on a free road · late: seconds more in the traffic · aim: the point a little ahead · rest: the line from here on · turn: { m, d, then } the next turn and the one right after it */
 export function follow(P, x, z, ahead = 22, from = 1) {
   let bd = 1e9, bi = 1, bt = 0; const look = (a, b) => { for (let i = Math.max(1, a); i < Math.min(P.length, b); i++) { const [ax, az] = P[i - 1], dx = P[i][0] - ax, dz = P[i][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(x - ax - dx * t, z - az - dz * t) + (i < from ? 6 : i > from + 40 ? 8 : 0); if (d < bd - 0.3) { bd = d; bi = i; bt = t; } } };
   look(from - 3, from + 40); if (bd > 24) look(1, P.length); const cx = P[bi - 1][0] + (P[bi][0] - P[bi - 1][0]) * bt, cz = P[bi - 1][1] + (P[bi][1] - P[bi - 1][1]) * bt, s = P.l[bi - 1] + (P.l[bi] - P.l[bi - 1]) * bt, Q = P.q, at = v => { const i = seat(Q, v), a = Q[i], b = Q[i + 1] || a, f = Math.max(0, Math.min(1, (v - a[2]) / (b[2] - a[2] || 1))); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, v, a[3] + (b[3] - a[3]) * f, a[4] + (b[4] - a[4]) * f]; };
-  const total = P.l.at(-1), rest = [at(s), ...Q.slice(seat(Q, s) + 1)]; if (P.mode !== 'car') rest.k = [0, ...P.k.slice(seat(Q, s) + 1)]; let turn = null; for (let i = 0; i < P.m.length; i++) { const d = P.l[P.m[i].i] - s; if (d > 1 || i === P.m.length - 1) { const n = P.m[i + 1], g = n ? P.l[n.i] - P.l[P.m[i].i] : 1e9; turn = { m: P.m[i], d: Math.max(0, d), then: g < 90 ? n : null }; break; } }
-  return { off: Math.hypot(cx - x, cz - z), s, left: total - s, sec: P.t.at(-1) - P.t[bi - 1] - (P.t[bi] - P.t[bi - 1]) * bt, aim: at(Math.min(total, s + ahead)), rest, turn, i: bi, ux: P[bi][0] - P[bi - 1][0], uz: P[bi][1] - P[bi - 1][1] };
+  const total = P.l.at(-1), still = L => (L ? L.at(-1) - L[bi - 1] - (L[bi] - L[bi - 1]) * bt : 0), rest = [at(s), ...Q.slice(seat(Q, s) + 1)]; if (P.mode !== 'car') rest.k = [0, ...P.k.slice(seat(Q, s) + 1)]; let turn = null; for (let i = 0; i < P.m.length; i++) { const d = P.l[P.m[i].i] - s; if (d > 1 || i === P.m.length - 1) { const n = P.m[i + 1], g = n ? P.l[n.i] - P.l[P.m[i].i] : 1e9; turn = { m: P.m[i], d: Math.max(0, d), then: g < 90 ? n : null }; break; } }
+  return { off: Math.hypot(cx - x, cz - z), s, left: total - s, sec: still(P.t), late: still(P.w), aim: at(Math.min(total, s + ahead)), rest, turn, i: bi, ux: P[bi][0] - P[bi - 1][0], uz: P[bi][1] - P[bi - 1][1] };
 }
 /** Streets, water and parks in the square (i, j) of 500 m; null while it is on its way. */
 const squares = new Map(); export function streets(i, j) { const k = i + '_' + j; let q = squares.get(k); if (!q) { squares.set(k, q = { v: null }); if (squares.size > 40) squares.delete(squares.keys().next().value); ask({ what: 'cell', i, j }).then(v => { if (v) q.v = v; else squares.delete(k); }); } return q.v; }

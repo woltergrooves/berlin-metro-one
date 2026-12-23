@@ -38,11 +38,11 @@ export class HandHeld {
     const s = readSection('sprays'); this.sprays = Array.isArray(s?.list) ? s.list : []; this.left = s?.left ?? SPRAYS; this.player.onView = dt => { try { this.view(dt); } catch (e) { if (!this.broken) console.error('[Hand]', e); this.broken = true; this.root.visible = false; } };
   }
   say(t) { this.game.ui?.notify?.(t); }
-  get ticket() { const t = this.game.metroEconomy?.ticket; if (!t) return null; const n = t.type === 'AB' ? t.remainingMinutes ?? 0 : t.remainingStops ?? 0; return n > 0.05 ? { text: t.type === 'AB' ? 'Berlin AB' : 'Kurzstrecke', rest: t.type === 'AB' ? `${Math.ceil(n)} min left` : `${n} stop${n === 1 ? '' : 's'} left` } : null; }
+  get ticket() { const t = this.game.metroEconomy?.ticket; if (!t) return null; if (t.abo) return { text: 'BVG-Abo', rest: 'valid everywhere' }; const n = t.type === 'AB' ? t.remainingMinutes ?? 0 : t.remainingStops ?? 0; return n > 0.05 ? { text: t.type === 'AB' ? 'Berlin AB' : 'Kurzstrecke', rest: t.type === 'AB' ? `${Math.ceil(n)} min left` : `${n} stop${n === 1 ? '' : 's'} left` } : null; }
   // ── Taking and putting away ──
   /** From the wheel. id = thing in the bag, 'ticket' or 'camera'. */
   use(id) {
-    const what = USE[id]; if (!what) return; if (what === 'eat' || what === 'drink') return this.consume(id, what); if (held.id === what) return this.away();
+    const what = USE[id]; if (!what) return; if (W()?.wheel?.()) return this.say('Hands on the wheel · park first'); if (what === 'eat' || what === 'drink') return this.consume(id, what); if (held.id === what) return this.away();
     if (W()?.busy?.()) return this.say('You need your hands free for that'); if (what === 'ticket' && !this.ticket) return this.say('No valid ticket · buy one at a machine or on the tram');
     this.away(); if (this.bite) { this.bite.g.visible = false; this.bite = null; } held.id = what; this.id = id; this.now = this.model(what === 'umbrella' ? 'open' : id); this.now.visible = true; this.rise = 0; noise(0.09, what === 'umbrella' ? 500 : 1800, 0.05);
     if (what === 'camera') { this.finder(true); this.say('📷 Tap the button for a picture'); } else if (what === 'spray') this.say('🎨 Stand in front of a wall and tap the button'); else if (what === 'umbrella' && season.rain < 0.05 && season.snowing < 0.05) this.say('☂️ It is not even raining');

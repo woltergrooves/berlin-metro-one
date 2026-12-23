@@ -54,6 +54,9 @@ import { KIEZ } from './PlaceTitle.js';
 import { H } from '../city/CityHeights.js';
 import { PostFX } from '../state/PostFX.js';
 import { Encounters } from './Encounters.js';
+import { ahead as stopsAhead } from './OnTheWay.js';
+import { inRing, jam } from '../state/Rush.js';
+import { FLOOR } from '../people/Crowd.js';
 import { Finds } from './Finds.js';
 import { Crossing } from './Crossing.js';
 import { held } from '../state/Held.js';
@@ -264,7 +267,7 @@ function below(p) {
 function near3(w) { const c = build(); if (game.player.__walk3d || !c.stations.places.length) return; c.root.visible = false; idleSince = performance.now(); c.stream.update(w.x, w.z); H.update(w.x, w.z); c.stream.finish(2); }
 /** The train you are in comes to daylight: the ride goes on in the city, in the same train. */
 async function surface(id, x, z) {
-  if (surface.busy || !city?.rail.lines || !city.stream.loaded(x, z, 90)) return false; { const { l, P, t } = TT.trip(id); if (TT.at(l, TT.where(l, P, t)[0])[2] < 0) return false; }   // by the timetable it is still in the tunnel: up there you would stand without a train
+  if (surface.busy || life2?.talk || !city?.rail.lines || !city.stream.loaded(x, z, 90)) return false; { const { l, P, t } = TT.trip(id); if (TT.at(l, TT.where(l, P, t)[0])[2] < 0) return false; }   // by the timetable it is still in the tunnel: up there you would stand without a train
   surface.busy = true;
   try { fade(true, ''); await new Promise(r => setTimeout(r, 90)); if (game.player.__walk3d) return false; const { l } = TT.trip(id); TT.run(true); ctx = { name: 'Berlin', line: l.ref, returnKind: 'u8', index: 18 }; const go = arrive(x, z, true); city.rail.lastNear = 0; city.rail.start({ id, l }); riding = { yaw: null }; status.rides++; await go; document.documentElement.classList.remove('bl-metro'); under = null; return true; } catch (e) { console.error('[City] daylight', e); return false; } finally { setTimeout(() => fade(false), 60); setTimeout(() => { surface.busy = false; }, 1500); }
 }
@@ -317,24 +320,26 @@ let way = null, trail = null, wayRun = 0, wayAt = 0, mine = null, job = null, vi
 // How fast you really are compared with what the way reckons with (speed limits, lights): learned while you go, so that the minutes on the signs are right.
 const PACE = { car: 1.25, bike: 1, foot: 1, ...(readSection('waypoint')?.pace || {}) };
 try { mine = readSection('waypoint')?.goal || null; } catch { mine = null; }
-const mode = () => (drive?.kind === 'car' ? 'car' : drive?.kind ? 'bike' : 'foot'), keep = () => writeSection('waypoint', { goal: mine, pace: PACE }), secs = w => w.sec / (PACE[w.how] || 1);
+const mode = () => (drive?.kind === 'car' ? 'car' : drive?.kind ? 'bike' : 'foot'), keep = () => writeSection('waypoint', { goal: mine, pace: PACE }), secs = w => w.sec / (PACE[w.how] || 1) + (w.late || 0), full = (x, z) => inRing(x, z) && jam(clock.minute, clock.weekday) > 0.15;
 /** The goal has changed: look for the way again. The old line disappears only when there is a new goal. */
 function aimAt() { const t = job || mine; if (t === target) return; target = t; way = null; if (t !== mine || !t) via = null; wayRun++; trail?.set(null); if (game?.player.__walk3d && city) { compass(...local()); reroute(); } }
 /** reach = how close counts as there. hold: a job decides itself when you have arrived (courier, taxi, time trial). own: you chose it yourself on the map. */
 async function goTo(tx, tz, name, { hold = false, own = false, by = null } = {}) {
   const s = SIGHTS.find(q => q.name === name && Math.hypot(q.x - tx, q.z - tz) < 5), t = { x: tx, z: tz, name, hold, reach: s ? Math.max(11, Math.min(40, s.r * 0.5)) : 9 }; if (own) { mine = t; job = null; keep(); } else job = t; target = null; via = null; if (own && game.player.__walk3d && city && !drive?.kind && by !== 'foot') { const [x, z] = local(), q = byRail(x, z, tx, tz); if (q && (by === 'rail' || q.sec + 60 < Math.hypot(tx - x, tz - z) * 1.22 / 6.2)) via = q.via; } aimAt(); if (!game.player.__walk3d) return belowGoal(t);
-  const run = wayRun; for (let i = 0; i < 60 && !way && run === wayRun && target === t; i++) await new Promise(r => setTimeout(r, 100)); if (target !== t) return; game.ui?.notify?.(via ? `${name} · fastest by train · first to ${via.name}, then ${via.text}` : `${name} · ${far(way ? way.left : Math.hypot(tx - local()[0], tz - local()[1]))}${way && !way.air ? ` · ${long(secs(way))}` : ''} · follow the blue arrows`);
+  const run = wayRun; for (let i = 0; i < 60 && !way && run === wayRun && target === t; i++) await new Promise(r => setTimeout(r, 100)); if (target !== t) return; game.ui?.notify?.(via ? `${name} · fastest by train · first to ${via.name}, then ${via.text}` : `${name} · ${far(way ? way.left : Math.hypot(tx - local()[0], tz - local()[1]))}${way && !way.air ? ` · ${long(secs(way))}` : ''} ${way?.late > 45 ? ` (${long(way.late)} of it in traffic)` : ''} · follow the blue arrows`);
 }
 /** Chosen in the metro: the BVG app says which train, the arrows go on where you come up. */
 function belowGoal(t) { let b = null, bd = 1e9; for (const p of city?.stations.places || []) { const d = Math.hypot(p.x - t.x, p.z - t.z); if (d < bd && p.l.some(l => l[0] !== 'S2' || bd > 900)) { bd = d; b = p; } } if (b && under?.place === b || b && city && !under && Math.hypot(b.x - local()[0], b.z - local()[1]) < 300) return; if (b) globalThis.BerlinPhoneNetz?.setDest?.(b.n); game.ui?.notify?.(`📍 ${t.name}${b ? ` · get off at ${b.n}` : ''}`); }
 /** From here to there with U-Bahn and S-Bahn: walk to a station, ride, walk on. → { sec, via: { x, z, name, to, text } } or null (also when nothing runs at night). */
 function byRail(x, z, tx, tz) {
   const N = globalThis.BerlinPhoneNetz; if (!N?.plan || !city?.stations.entries || globalThis.BerlinRealService?.closed?.()) return null; const near = (a, b) => { const M = new Map(); for (const e of city.stations.entries) { const d = Math.hypot(e.x - a, e.z - b), q = M.get(e.place); if (!q || d < q.d) M.set(e.place, { d, e, p: e.place }); } return [...M.values()].sort((u, v) => u.d - v.d).slice(0, 4).filter(q => q.d < 2600); }; let best = null;
-  for (const a of near(x, z)) for (const b of near(tx, tz)) { if (a.p === b.p) continue; const walk = (a.d + b.d) * 1.25 / 6.2; if (best && walk > best.sec) continue; const r = N.plan(a.p.n, b.p.n); if (!r?.legs?.length) continue; const sec = walk + r.minutes * 60 + 150; if (!best || sec < best.sec) best = { sec, via: { x: a.e.x, z: a.e.z, name: a.p.n, to: b.p.n, text: r.legs.map(g => N.label?.[g.chip || g.line] || g.chip || g.line).join(' + ') } }; } return best;
+  for (const a of near(x, z)) for (const b of near(tx, tz)) { if (a.p === b.p) continue; const walk = (a.d + b.d) * 1.25 / 6.2; if (best && walk > best.sec) continue; const r = N.plan(a.p.n, b.p.n); if (!r?.legs?.length) continue; const sec = walk + 60 + r.legs.reduce((s, g) => s + 30 + g.via.reduce((q, n, i) => q + (i ? (open2(g.line, n) && open2(g.line, g.via[i - 1]) ? 110 : 16) : 0), 0), 0); if (!best || sec < best.sec) best = { sec, via: { x: a.e.x, z: a.e.z, name: a.p.n, to: b.p.n, text: r.legs.map(g => N.label?.[g.chip || g.line] || g.chip || g.line).join(' + ') } }; } return best;
 }
+/** Is this station above ground? There a train takes as long as in the timetable; in the tunnel it takes a quarter of a minute to the next station (TrainTimeline.js). */
+const open2 = (line, name) => { if (line === 'U8') return false; if (line === 'U2') return hasOpen('U2', game.stations.findIndex(s => s.name === name)); const s = globalThis.BerlinLines?.[line]?.stations?.find(q => q.name === name); return s ? s.kind !== 'tunnel' : hasOpen('U1', globalThis.BerlinLines?.U1?.stations?.findIndex(q => q.name === name)); };
 /** For the card on the map: every way to get there with its time, the fastest one you can take now first. */
 async function waysTo(tx, tz) {
-  if (!game.player.__walk3d || !city) return []; const [x, z] = local(), how = mode(), L = [], add = (k, icon, text, sec, m, can) => L.push({ k, icon, text, sec, m, can }), one = async (k, icon, text, can) => { const P = await route(x, z, tx, tz, k, k === 'car' && drive.kind === 'car' ? drive.a : null).catch(() => null); if (P) add(k, icon, text, P.t.at(-1) / (PACE[k] || 1), P.l.at(-1), can); };
+  if (!game.player.__walk3d || !city) return []; const [x, z] = local(), how = mode(), L = [], add = (k, icon, text, sec, m, can) => L.push({ k, icon, text, sec, m, can }), one = async (k, icon, text, can) => { const P = await route(x, z, tx, tz, k, k === 'car' && drive.kind === 'car' ? drive.a : null).catch(() => null); if (P) add(k, icon, text + (P.w?.at(-1) > 45 ? ` · ${long(P.w.at(-1))} in traffic` : ''), P.t.at(-1) / (PACE[k] || 1) + (P.w?.at(-1) || 0), P.l.at(-1), can); };
   await Promise.all([one('foot', '🚶', 'On foot', how === 'foot'), one('car', '🚗', how === 'car' ? 'By car' : 'With a car', how === 'car'), how === 'bike' && one('bike', '🚲', drive.kind === 'scooter' ? 'E-scooter' : 'By bike', true)]); const r = byRail(x, z, tx, tz); if (r) add('rail', '🚇', r.via.text, r.sec, 0, how === 'foot'); return L.sort((a, b) => b.can - a.can || a.sec - b.sec);
 }
 /** Nothing in between: no house, no fence. */
@@ -357,7 +362,7 @@ function stepWay(x, z, t) {
   if (t - (stepWay.t || 0) > 45) {
     const dt = Math.min(0.5, (t - (stepWay.t || t)) / 1000), car = drive.kind === 'car', was = way.sec, P0 = stepWay.P; stepWay.t = t; stepWay.P = way.P; Object.assign(way, follow(way.P, x, z, drive.kind ? 40 : 22, way.i || 1));
     // the real pace, from a good minute of moving along the way
-    if (P0 === way.P && way.off < 15 && !way.air && (car ? drive.speed > 1.5 : true)) { const g = was - way.sec; if (g > 0 && g < 30) { stepWay.g = (stepWay.g || 0) + g; stepWay.d = (stepWay.d || 0) + dt; } if (stepWay.d > 40) { PACE[way.how] = Math.max(0.6, Math.min(2.6, PACE[way.how] * 0.7 + stepWay.g / stepWay.d * 0.3)); stepWay.g = stepWay.d = 0; if (mine) keep(); } } else if (P0 !== way.P) stepWay.g = stepWay.d = 0;
+    if (P0 === way.P && way.off < 15 && !way.air && (car ? drive.speed > 1.5 && !full(x, z) : true)) { const g = was - way.sec; if (g > 0 && g < 30) { stepWay.g = (stepWay.g || 0) + g; stepWay.d = (stepWay.d || 0) + dt; } if (stepWay.d > 40) { PACE[way.how] = Math.max(0.6, Math.min(2.6, PACE[way.how] * 0.7 + stepWay.g / stepWay.d * 0.3)); stepWay.g = stepWay.d = 0; if (mine) keep(); } } else if (P0 !== way.P) stepWay.g = stepWay.d = 0;
     // off the way, or driving away from it: look again from here
     const l = Math.hypot(way.ux, way.uz) || 1, back = car && drive.v > 3 && (Math.cos(drive.a) * way.ux + Math.sin(drive.a) * way.uz) / l < -0.45; stepWay.b = back ? (stepWay.b || 0) + dt : 0; if ((way.off > (car ? 24 : 30) || stepWay.b > 1.6) && t - wayAt > 1500 && !inside && !perch && !(fly?.on && fly.h > 15)) { stepWay.b = 0; reroute(); }
     if (t - (stepWay.c || 0) > 160) { stepWay.c = t; compass(x, z); }
@@ -382,8 +387,18 @@ function ride(p) {
   const q = city.rail.passenger();
   if (q?.over && q.under) { if (ride.dark !== q.id && globalThis.BerlinRealService?.dive(q.id)) { fade(false); return null; } if (ride.dark !== q.id) { ride.dark = q.id; fade(true, 'Tunnel'); } const o = city.rail.vehicles.find(v => v.id === q.id); action('', null); if (o) { setPos(o.P[0], o.P[1], AREA.y + EYE); return [o.P[0], o.P[1]]; } }
   if (ride.dark && q && !q.over) { ride.dark = null; fade(false); }
-  if (!q || q.over) { if (ride.dark) { ride.dark = null; fade(false); } stopRide(q); return null; } if (riding.yaw === null) { if (!riding.keep) { p.yaw = q.yaw; p.pitch = 0; } } else { let d = q.yaw - riding.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d; } riding.yaw = q.yaw; setPos(q.x, q.z, AREA.y + q.y + EYE - 0.15); riding.q = q; H.floor = Math.min(0, q.h); { const n = performance.now(); life2.floor = -0.15; life2.ride(Math.min(0.1, (n - (ride.t || n)) / 1000), q, _e.set(q.x, q.y + EYE - 0.15, q.z)); ride.t = n; const h = life2.at(q.x, q.z); if (h?.hold) { action(h.text, h.fn); return [q.x, q.z]; } }
+  if (!q || q.over) { if (ride.dark) { ride.dark = null; fade(false); } stopRide(q); return null; } if (riding.yaw === null) { if (!riding.keep) { p.yaw = q.yaw; p.pitch = 0; } } else { let d = q.yaw - riding.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d; } riding.yaw = q.yaw; setPos(q.x, q.z, AREA.y + q.y + EYE - 0.15); riding.q = q; H.floor = Math.min(0, q.h); { const n = performance.now(); const R = city.rail.ride, u = q.kind === 'u', fx = -Math.sin(q.yaw), fz = -Math.cos(q.yaw), ox = u ? R.ox : 0, oz = u ? R.oz : 0; life2.ride(Math.min(0.1, (n - (ride.t || n)) / 1000), { id: q.id, s: q.s, l: R.l, stop: !!q.stop, x: q.x, z: q.z, eye: _e.set(q.x, q.y + EYE - 0.15, q.z), host: life2.root, at: { x: q.x - fx * ox + fz * oz, y: q.y - 0.15, z: q.z - fz * ox - fx * oz }, f: [fx, fz], r: [-fz, fx], ox, oz, lo: -9.5, hi: 9.5, fix: !u }); ride.t = n; const h = life2.aboard.at(); if (h && (h.hold || !q.stop)) { action(h.text, h.fn); return [q.x, q.z]; } }
   { const T = game.metroEconomy?.ticket, ok = T && (T.type === 'AB' ? (T.remainingMinutes ?? 0) > 0 : (T.remainingStops ?? 0) > 0); if (!q.stop && !ok) action('🎫 Buy a ticket · AB €4.00', buyTicket); else action(q.stop ? `Get off · ${q.stop.replace(/^(S\+U|S|U) /, '')}` : '', () => { if (q.kind === 'u' && getOff(q)) return; q.h < 1 || q.kind === 't' || q.kind === 'b' ? stopRide(q) : toPlatform(q); }); } if (q.end && q.stop) { game.ui?.notify?.(`${q.stop} · last stop`); if (q.kind === 'u' && getOff(q)) return null; if (q.h < 1 || q.kind === 't' || q.kind === 'b') stopRide(q); else toPlatform(q); return null; } return [q.x, q.z];
+}
+/** Below ground: the same people get on (OnTheWay.js). After the player has moved, so that nobody shakes. */
+let below2 = null, hushed = false;
+/** The bars at the top make room for what somebody says (HudSkin.js). */
+const hush = on => { if (on !== hushed) { hushed = on; document.documentElement.classList.toggle('bl-talk', on); } };
+function company(p, dt) {
+  const w = p.__walk3d || !life2 ? null : under; if (!w?.riding || !w.id) { if (below2?.on) { below2.on = false; hush(false); life2.rideOver(); action('', null); } return; } if (!below2) { below2 = { g: new THREE.Group(), on: false }; below2.g.name = 'Prop_Company'; game.scene.add(below2.g); }
+  const t = p.__lineTrain, r = p.__lineRide, a = p.activeTrain, P = p.position, o = t ? { ox: r.ox, oz: r.oz, f: [1, 0], r: [0, 1], m: r.ox > 0 ? 12.5 : -12.5 } : a ? { ox: P.z - a.group.position.z, oz: P.x - a.trackX, f: [0, 1], r: [1, 0], m: 0 } : { ox: p.__u8LocalX ?? 0, oz: p.__u8LocalZ ?? 0, f: [1, 0], r: [0, 1], m: 0 }; below2.on = true;
+  life2.ride(Math.min(0.1, dt), { id: w.id, s: w.s, l: w.l, stop: t ? t.state !== 'cruising' : (a?.timeline || globalThis.__berlinMetroU8Train?.userData?.u8?.service?.timeline)?.state !== 'cruising', x: w.x, z: w.z, eye: game.camera.position, host: below2.g, at: { x: P.x - o.f[0] * o.ox - o.r[0] * o.oz, y: P.y - EYE + (t?.template?.userData?.cabs ? 0 : FLOOR), z: P.z - o.f[1] * o.ox - o.r[1] * o.oz }, f: o.f, r: o.r, ox: o.ox, oz: o.oz, lo: o.m - 9.5, hi: o.m + 9.5, quiet: !t });
+  const h = life2.aboard.at(); action(h?.text || '', h?.fn); hush(!!life2.talk);
 }
 function buyTicket() { if (!globalThis.BerlinStreet?.charge(400, 'the ticket')) return; const s = game.metroEconomy; s.ticket = { type: 'AB', remainingMinutes: 120, boughtAt: game.phase12State?.minutes ?? 0 }; globalThis.BerlinStreet.earn(0); game.ui?.notify?.('🎫 AB ticket · two hours'); }
 /** Through a gate into a yard, or back out. */
@@ -435,7 +450,7 @@ function panel(title, text, opts) {
 // ── Install ──
 function installHooks(g) {
   g.goOutside = enter;
-  const p = g.player, move0 = p.updateMovement; p.updateMovement = function (delta) { if (this.__walk3d) return move(this, delta); return move0.call(this, delta); };
+  const p = g.player, move0 = p.updateMovement; p.updateMovement = function (delta) { if (this.__walk3d) return move(this, delta); return move0.call(this, delta); }; const update0 = p.update; p.update = function (delta) { update0.call(this, delta); company(this, delta); };
   const hud = g.ui; if (hud?.updatePlayer) { const h0 = hud.updatePlayer.bind(hud), q = id => document.querySelector(id); let hudAt = 0, hudKey = ''; hud.updatePlayer = function (player, ...args) {
     if (player?.__walk3d) { const t = performance.now(), k = `${inside}|${riding?.q?.stop}|${riding?.q?.next}|${streetName}`; if (k === hudKey && t - hudAt < 500) return; hudKey = k; hudAt = t; }   // every text change makes the browser lay out the page again
     h0(player, ...args); if (!player?.__walk3d) return; const badge = q('#hud')?.querySelector?.('.station-chip .u-badge'); if (badge) { badge.textContent = riding?.q?.line || (perch?.platform ? perch.p.line : 'B'); badge.style.background = '#224f86'; badge.style.color = '#fff'; } q('#routeProgress')?.classList?.add('hidden');
@@ -451,7 +466,9 @@ async function install() {
 install().catch(e => { status.error = String(e); console.error('[City]', e); });
 
 globalThis.BerlinWalk3D = {
-  setAt: (x, z) => setPos(x, z), finds: () => finds, hop, support, busy, at: () => (game?.player.__walk3d && city ? local() : null), inside: () => inside, bike: () => drive?.kind === 'bike', car: () => !!drive?.physical, handBrake: on => { if (drive) drive.hand = !!on; },
+  setAt: (x, z) => setPos(x, z), finds: () => finds, hop, support, busy, at: () => (game?.player.__walk3d && city ? local() : null), inside: () => inside, bike: () => drive?.kind === 'bike', car: () => !!drive?.physical, wheel: () => drive?.kind === 'car',
+  /** On a train, tram or bus: { line, next: the stops still to come }, else null. */
+  aboard: () => { const q = game?.player.__walk3d ? riding?.q && city.rail.ride && { l: city.rail.ride.l, s: riding.q.s, id: riding.q.id } : under?.riding && under; return q ? { line: q.l.ref, next: stopsAhead(q.l, q.s, q.id) } : null; }, meet: id => life2?.aboard.force(id), handBrake: on => { if (drive) drive.hand = !!on; },
   /** Press the yellow button, but only when its words fit. */
   press: re => { if (!actionFn || !re.test(actionText || '')) return false; actionFn(); return true; },
   surface, near3, riding: () => !!riding, open: (line, i, k) => { if (!hasOpen(line, i) || performance.now() - (onto.failed || -1e9) < 60000) return false; void onto(line, i, k); return true; },

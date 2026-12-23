@@ -9,6 +9,7 @@
 // • Leest de lijnen live uit het spel (BerlinLines), dus nieuwe lijnen en geopende overstappen komen er vanzelf bij.
 import { U8_STOPS } from './U8FullLineVisual.js';
 import { U3_ROUTE } from '../data/u3.js';
+import { ABO } from './Phase1315V1.js';
 
 const ORDER = ['U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9', 'S5', 'S41', 'S2'];
 const COLORS = { U1: '#55a822', U2: '#da421e', U3: '#16683d', U4: '#ffd900', U5: '#7e5330', U6: '#8c6dab', U7: '#528dba', U8: '#224f86', U9: '#f3791d', S5: '#eb7405', S41: '#ad5937', S2: '#007734', S42: '#cb6418' };
@@ -90,8 +91,8 @@ function plan(net, from, to) {
     }
     return {
       minutes, legs: legs.map(g => {
-        const names = L[g.line].names, R = RING[g.line];
-        return { line: g.line, chip: R ? (g.sign > 0 ? R.cw : R.ccw) : g.line, sign: g.sign, from: names[g.from], to: names[g.to], stops: g.stops,
+        const names = L[g.line].names, R = RING[g.line], via = Array.from({ length: g.stops + 1 }, (_, k) => names[(g.from + g.sign * k + names.length) % names.length]);
+        return { line: g.line, chip: R ? (g.sign > 0 ? R.cw : R.ccw) : g.line, sign: g.sign, from: names[g.from], to: names[g.to], stops: g.stops, via,
           dir: R ? (g.sign > 0 ? 'Ring ↻' : 'Ring ↺') : g.sign > 0 ? names[names.length - 1] : names[0] };
       }),
     };
@@ -117,6 +118,7 @@ const CSS = `
 #phoneBodyV2 .bnz-sum{display:flex;justify-content:space-between;align-items:center;font:600 14px -apple-system,system-ui,Arial;margin-top:4px}
 #phoneBodyV2 .bnz-sum span{color:#98989f;font-weight:500;font-size:12px}
 #phoneBodyV2 .bnz-x{border:0;background:none;color:#0a84ff;font:15px -apple-system,system-ui,Arial;padding:4px 0}
+#phoneBodyV2 .bnz-abo{width:100%;border:0;border-radius:10px;background:#ffd60a;color:#1a1a1a;padding:12px;font:700 15px -apple-system,system-ui,Arial}
 #phoneBodyV2 .bnz-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 #phoneBodyV2 .bnz-chips button{border:0;padding:0;background:none;border-radius:6px;opacity:.55}
 #phoneBodyV2 .bnz-chips button.on{opacity:1;box-shadow:0 0 0 2px #fff}
@@ -162,7 +164,7 @@ function render(s, body, game) {
     const p = game?.player;
     ui.sel = p?.__line || (Number.isInteger(p?.__u8FullStation) ? 'U8' : 'U2');
   }
-  const sig = [from, ui.dest, ui.sel, job, net.lines.map(l => l.id + l.names.length + (l.ride ? '' : '-')).join()].join('|');
+  const sig = [from, ui.dest, ui.sel, job, !!s?.abo, net.lines.map(l => l.id + l.names.length + (l.ride ? '' : '-')).join()].join('|');
   const root = body.querySelector(':scope > .bnz');
   if (root && root.__sig === sig) return true;          // niets veranderd: niet opnieuw opbouwen (scroll/invoer blijven)
   if (root && root.contains(document.activeElement)) return true;   // tijdens typen niets weggooien
@@ -172,6 +174,7 @@ function render(s, body, game) {
   const others = n => (net.byName.get(norm(n)) || []).map(m => m.line).filter((id, k, a) => id !== line.id && a.indexOf(id) === k);
   const r = ui.dest && from ? plan(net, from, ui.dest) : null;
   body.innerHTML = `<div class="bnz">
+    <div class="bnz-card">${s?.abo ? '<h4>🎫 BVG-Abo</h4><div class="bnz-from" style="margin:0">Valid on every train, tram and bus. Just get on.</div>' : `<h4>🎫 BVG-Abo · €${(ABO / 100).toFixed(0)}, once</h4><div class="bnz-from">Pay once and never buy a ticket again: U-Bahn, S-Bahn, tram and bus.</div><button class="bnz-abo" data-act="abo">Get the Abo</button>`}</div>
     <div class="bnz-card"><h4>🧭 Plan a route</h4>
       <div class="bnz-from">From: <b>${esc(from || 'unknown')}</b> 📍</div>
       ${ui.dest ? `<div style="display:flex;justify-content:space-between;align-items:center"><div class="bnz-from" style="margin:0">To: <b>${esc(ui.dest)}</b>${ui.dest === job ? ' 📦' : ''}</div><button class="bnz-x" data-act="clear">Change</button></div>${routeHtml(r, from, ui.dest)}`
@@ -189,6 +192,7 @@ function render(s, body, game) {
   body.scrollTop = scroll;
   nr.querySelectorAll('[data-line]').forEach(b => b.onclick = () => { ui.sel = b.dataset.line; nr.__sig = ''; render(s, body, game); body.scrollTop = 0; });
   nr.querySelectorAll('[data-stop]').forEach(b => b.onclick = () => { ui.dest = b.dataset.stop; ui.q = ''; nr.__sig = ''; render(s, body, game); body.scrollTop = 0; });
+  nr.querySelector('[data-act="abo"]')?.addEventListener('click', () => { if (game.buyAbo?.()) { nr.__sig = ''; render(s, body, game); } });
   nr.querySelector('[data-act="clear"]')?.addEventListener('click', () => { ui.dest = null; ui.q = ''; nr.__sig = ''; render(s, body, game); body.querySelector('.bnz-in')?.focus(); });
   const inp = nr.querySelector('.bnz-in');
   if (inp) {

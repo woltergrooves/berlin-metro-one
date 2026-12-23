@@ -2,6 +2,8 @@
 // time trial (CityPoints.js), and people wave at you when you drive a car. Courier and taxi work with real places and streets, time trials past
 // real stations, and sixty sights to find. Money goes through BerlinStreet (wallet), progress is kept in the save (section `sandbox`).
 import { special } from '../state/SpecialDay.js';
+import { clock } from '../state/Clock.js';
+import { inRing, jam } from '../state/Rush.js';
 import * as THREE from 'three';
 import { Walker } from '../people/Crowd.js';
 import { readSection, writeSection } from '../state/Store.js';
@@ -46,7 +48,7 @@ export class CityPlay {
   taxi() {
     const me = this.me(), S = this.city.stream, L = []; for (const [t] of this.city.life.lists) for (const e of t.edges || []) if (e.cls < 7 && e.name) { const i = 1 + ((Math.random() * (e.p.length - 1)) | 0), a = e.p[i - 1], b = e.p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, d = Math.hypot(b[0] - me.x, b[1] - me.z); if (d < 110 || d > 460) continue; for (let r = 2; r < 16; r++) { const x = b[0] - (b[1] - a[1]) / l * r, z = b[1] + (b[0] - a[0]) / l * r; if (S.nav(x, z) === 2 && S.nav(x + (b[1] - a[1]) / l * 1.2, z - (b[0] - a[0]) / l * 1.2) !== 3 && S.free(x, z)) { L.push({ x, z, name: e.name }); break; } } }
     if (!L.length) return; const p = pick(L), T = [...this.city.stations.places.map(q => ({ name: q.n, x: q.x, z: q.z })), ...SIGHTS].map(q => [Math.hypot(q.x - p.x, q.z - p.z), q]).filter(q => q[0] > 700 && q[0] < 3400), [l, to] = pick(T);
-    const w = new Walker(this.city.root, { x: p.x, y: 0.1, z: p.z, yaw: Math.random() * 6.28, speed: 1.3 }); w.phone = true; this.job = { kind: 'taxi', step: 0, x: p.x, z: p.z, to, len: l, pay: Math.round((430 + l * 1.3 * 0.23) / 10) * 10, walker: w, limit: 60 + l * 1.4 / 7 }; this.light(p.x, p.z, 1.6, '#f0b400', 9); if (!this.toldTaxi) { this.toldTaxi = true; this.notify(`🚕 Somebody is waving in ${p.name} · stop next to them to earn money`); }
+    const w = new Walker(this.city.root, { x: p.x, y: 0.1, z: p.z, yaw: Math.random() * 6.28, speed: 1.3 }); w.phone = true; this.job = { kind: 'taxi', step: 0, x: p.x, z: p.z, to, len: l, pay: Math.round((430 + l * 1.3 * 0.23) / 10) * 10, walker: w, limit: 60 + l * 1.4 / 7 * (inRing(p.x, p.z) ? 1 + 2 * jam(clock.minute, clock.weekday) : 1) }; this.light(p.x, p.z, 1.6, '#f0b400', 9); if (!this.toldTaxi) { this.toldTaxi = true; this.notify(`🚕 Somebody is waving in ${p.name} · stop next to them to earn money`); }
   }
   // ── Time trial ──
   race(r) {

@@ -70,7 +70,7 @@ export const SCENES = [
         if (r.people === 1 && r.sight) { await c.ask('“Perfetto! This one goes on the fridge.”'); c.rep(2, 'A good eye'); if (r.far > 1.6) c.earn(200, '📷 They insist'); return c.leave(); }
         const t = r.people < 1 ? (r.sight ? '“The tower is beautiful. But where are we?”' : '“That is … a very nice pavement.”') : '“Lovely of us, but the tower is not in it.”'; if (await c.ask(t, ['Again', 'It is art']) === 1) { await c.ask('“Ah. Berlin.”'); return c.leave(); } }
     } },
-  { id: 'fahrschein', w: 0.9, hours: [9, 23], again: 3, at: ['station', 'stop'], cast: [{ k: 'm_old', seed: 402, at: [0, 0] }], call: ['Tageskarte? Halber Preis.', 'Psst. Ticket?'], label: 'A ticket?',
+  { id: 'fahrschein', when: () => !globalThis.__berlinMetroGame?.metroEconomy?.abo, w: 0.9, hours: [9, 23], again: 3, at: ['station', 'stop'], cast: [{ k: 'm_old', seed: 402, at: [0, 0] }], call: ['Tageskarte? Halber Preis.', 'Psst. Ticket?'], label: 'A ticket?',
     async talk(c) {
       const a = await c.ask('“AB, still good for today, I am going home. Two euros. A new one costs four, as you know.”', ['Deal · €2', 'Let me see the stamp', 'No, thanks']); if (a === 2) return;
       const good = Math.random() < 0.6, T = () => { const s = c.E.game.metroEconomy; if (s) { s.ticket = { type: 'AB', remainingMinutes: good ? 100 : 0.01, boughtAt: c.E.game.phase12State?.minutes ?? 0, used: true }; } };
