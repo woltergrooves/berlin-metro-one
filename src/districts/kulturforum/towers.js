@@ -71,7 +71,8 @@ const huth = { n: 'Weinhaus Huth', x: -2295, z: 1179, yaw: 0, far: 700, near: 26
 } };
 // ── The tower across the street (Renzo Piano, late 1990s): terracotta, and towards the square a wedge of pure glass ──
 const piano = { n: 'Potsdamer Platz 11', x: -2257, z: 1145, yaw: 0, far: 2200, near: 34, make(g) {
-  const S = parts(PIANO, { t: { skin: 'terra', col: '#c08a66', roof: '#8c8474', under: '#8c7a68', from: 7.6 }, p: { skin: 'sheer', col: '#a9b2b4', roof: '#8d8579', under: '#9aa09f' } }), k = new Build(), P = '#b5805e'; for (const r of PIANO) { const Q = poly(r); if (r[2] < 20) continue; Q.forEach((p, i) => { const q = Q[(i + 1) % Q.length], L = Math.hypot(p[0] - q[0], p[1] - q[1]); if (L > 3) ledge(k, r[0] === 't' ? P : '#c3c8c9', [p[0], r[2] + 0.2, p[1]], [q[0], r[2] + 0.2, q[1]], 0.4, 0.3); }); }
-  for (let y = 11; y < 74; y += 3.65) k.bar('#c9cecf', [30.6, y, -35.9], [37.5, y - 0.4, -42.6], 0.1); show(g, S); g.add(k.mesh(M.stone()));
+  const S = parts(PIANO, { t: { skin: 'terra', col: '#c4a084', roof: '#8c8474', under: '#8c7a68', from: 7.6 }, p: { skin: 'sheer', col: '#a9b2b4', roof: '#8d8579', under: '#9aa09f' } }), k = new Build(), P = '#b3937a', a = new Shell(), ss = { bay: 3.6, st: 7.4 }; for (const r of PIANO) { const Q = poly(r); if (r[2] < 20) continue; Q.forEach((p, i) => { const q = Q[(i + 1) % Q.length], L = Math.hypot(p[0] - q[0], p[1] - q[1]); if (L > 3) ledge(k, r[0] === 't' ? P : '#c3c8c9', [p[0], r[2] + 0.2, p[1]], [q[0], r[2] + 0.2, q[1]], 0.4, 0.3); }); }
+  for (const r of PIANO) if (r[0] === 't' && !r[1]) a.ring(grow(poly(r), 0.1), 0, 7.4, '#9c8472', ss);
+  for (let y = 11; y < 74; y += 3.65) k.bar('#c9cecf', [30.6, y, -35.9], [37.5, y - 0.4, -42.6], 0.1); show(g, S); g.add(a.mesh(skin('shop')), k.mesh(M.stone()));
 } };
 export const TOWERS = [kollhoff, piano, bahn, ritz, beis, hall('Bahnhof Potsdamer Platz', -2217.9, 1014.2), hall('Bahnhof Potsdamer Platz, Südhalle', -2204, 1138.2), verkehr, mauer, huth];
