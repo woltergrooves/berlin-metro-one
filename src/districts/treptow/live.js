@@ -15,7 +15,7 @@ import { EI } from './spreepark.js';
 const near = (x, z, p, r) => Math.hypot(x - p[0], z - p[1]) < r, PIER = [4741, 3752], EIER = EI.to(12.6, -6), STONES = [4564.9, 3829.7];
 export const ITEMS = [['tp-kaffee', 'Coffee on the terrace', 380, '☕'], ['tp-eier', 'Eggs in mustard sauce', 1290, '🥚'], ['tp-suppe', 'Pea soup with bread', 890, '🥣'], ['tp-ticket', 'Ticket for the big wheel, 1 Mark', 100, '🎟']];
 /** Round the island by boat, checked against the water: from the hire pier under the bridge and back. */
-const LAP = [[4746, 3745], [4770, 3772], [4803, 3780], [4834, 3772], [4872, 3768], [4912, 3757], [4946, 3727], [4950, 3688], [4934, 3640], [4896, 3604], [4846, 3580], [4796, 3572], [4752, 3586], [4736, 3620], [4738, 3668], [4738, 3710], [4744, 3740]];
+const LAP = [[4746, 3745], [4770, 3772], [4803, 3780], [4834, 3772], [4872, 3768], [4912, 3757], [4946, 3727], [4950, 3688], [4934, 3640], [4896, 3604], [4846, 3580], [4796, 3572], [4752, 3586], [4752, 3618], [4757, 3664], [4752, 3708], [4744, 3740]];
 const READING = [['Soviet War Memorial', 'Opened on 8 May 1949. More than 7000 soldiers of the Red Army who fell in the battle for Berlin are buried here.'], ['Sixteen stones', 'Eight on each side of the lawns, for the sixteen republics the Soviet Union had when this place was built.']];
 
 export function create(ctx) {
