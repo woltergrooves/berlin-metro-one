@@ -1,6 +1,7 @@
 // Berlin Life — districts/mitte/skips: the survey blocks that stand where our own buildings stand, each found by the smallest circle that hits nothing else.
 // [x, z, radius, 1 = you can walk through]. Made from the outlines (`foot`) of the marks and the walls in public/assets/city/t2.
 export const SKIPS = [
+  [-488.6, 21.9, 34, 0],   // Berliner Dom
   [-633.37,-3.14,28,0],   // Altes Museum
   [-666.19,-153.22,0.16,0], [-696.27,-220.35,0.45,0], [-701.65,-211.01,8.29,0], [-660.35,-158.32,10.41,0],   // Alte Nationalgalerie
   [-668.92,-69.28,0.09,0], [-661.14,-213.77,1.76,0],   // Kolonnadenhof

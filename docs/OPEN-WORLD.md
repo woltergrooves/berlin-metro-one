@@ -183,3 +183,12 @@ Ideas only: no code, text, voice or model was taken over. Also read: `mrdoob/slo
 
 ## Districts (roadmap 17 to 23, 23 Dec 2026)
 - `src/districts/<id>/`, collected in `src/districts/index.js`: kreuzberg, friedrichshain, mitte, prenzlauerberg, city_west, neukoelln, outer. How it works and the rules: `docs/DISTRICTS.md`. Pictures: `tools/district/look.mjs`.
+
+## Roads and pavements (23 Dec 2026)
+- `src/city/RoadLook.js`, once per tile in the worker: `lanes` paints lane lines where the survey of 2014 has none, `kerbs` puts a stone kerb and a gutter of small setts wherever a raised surface borders on the carriageway, `field` writes per square metre the distance to the kerb, the street (every street has its own shade of asphalt) and the distance to its middle into the picture that also holds the shade of the houses.
+- `road()` and `pave()` in `CityMaterials.js` make wheel tracks, seams, dirt, leaves and puddles along the kerb of it. Bike paths are red.
+- Streets that run on into the next tile: key `x` in `p/<i>_<j>.json`, made by `tools/city/build_roads_more.mjs`. Run it after `build_places.py`.
+- Bike, scooter and car are as fast on grass or pavement as on asphalt (wish of the player).
+
+## Pictures of places (23 Dec 2026)
+- `src/street/PlaceTitle.js` shows name, line and picture at the top in the middle. `public/assets/places/view/<slug>.webp`, taken in our own city: `tools/city/place_pictures.mjs`, then `place_pictures.py`. A new place without a picture shows only the words.

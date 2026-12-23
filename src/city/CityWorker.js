@@ -8,6 +8,7 @@ import { SKINS, front } from './MitteHouses.js';
 import { Cuts, DEEP } from './CityCuts.js';
 import { places } from './PlaceMesh.js';
 import { cutTile } from './CutMesh.js';
+import { edges, lanes, field, kerbs, raised } from './RoadLook.js';
 import { buildHouses, GONE, SOLID, LOOK, PLAZA, FOUNTAIN, SITE, NOFENCE, OPEN } from './CityHouses.js';
 
 const BAY = 3, LEVEL = 3.4;
@@ -108,16 +109,23 @@ function build(T, detail, skip = [], D = null) {
   const X0 = (T.m.i + 0.5) * 500, Z0 = (T.m.j + 0.5) * 500, away = new Uint8Array(bs.length), nav = T.get('nav').slice(); const sk0 = skip.filter(q => Math.abs(q[0] - X0) < 320 && Math.abs(q[1] - Z0) < 320);
   if (sk0.length) { for (let c = 0, o = 0; c < nc; c++) { const x = wv[o * 2] + X0, z = wv[o * 2 + 1] + Z0; for (const q of sk0) { let far = 0; for (let i = 0; i <= wn[c]; i++) far = Math.max(far, Math.hypot(wv[(o + i) * 2] + X0 - q[0], wv[(o + i) * 2 + 1] + Z0 - q[1])); if (Math.hypot(x - q[0], z - q[1]) < q[2] * 1.7 && far < q[2] * 1.8) away[wb[c]] = 1; } o += wn[c] + 1; }
     for (const [x, z, r, open] of sk0) if (open) for (let i = 0; i < 250000; i++) if (nav[i] === 3 && Math.hypot(i % 500 + X0 - 250 - x, (i / 500 | 0) + Z0 - 250 - z) < r * 1.35) nav[i] = 2; }
+  // Room for the railway (tools/city/build_rail_room.mjs): arches that CityRail builds, halls that begin at the deck, openings where a track goes through a wall
+  const deck = new Map(D?.v?.h.map(q => [q[0], q[1] / 10])), hole = new Map(); for (const [k, ...q] of D?.v?.o || []) (hole.get(k) || hole.set(k, []).get(k)).push(q.map(v => v / 10)); if (D?.v) { const free = new Set([...D.v.a, ...deck.keys()]), rings = []; for (let c = 0, o = 0; c < nc; c++) { if (free.has(wb[c]) && wy[c] < 50) rings.push(Array.from(wv.subarray(o * 2, (o + wn[c] + 1) * 2))); o += wn[c] + 1; } if (rings.length) { const M = raised([rings]); for (let k = 0; k < 250000; k++) if (nav[k] === 3 && M[(k / 500 | 0) * 2 + 1][k % 500 * 2 + 1]) nav[k] = 2; } for (const b of D.v.a) away[b] = 1; }
   const alex = modelled(X0, Z0, wn, wb, wv, away, nav, st2, tone, segs);
   // Railway below the street: which houses stand down there
   const mid = []; if (Cuts.has(T.m.i, T.m.j)) for (let c = 0, o = 0; c < nc; c++) { const q = (mid[wb[c]] ||= [0, 0, 0]); for (let i = 0; i < wn[c]; i++) { q[0] += wv[(o + i) * 2]; q[1] += wv[(o + i) * 2 + 1]; q[2]++; } o += wn[c] + 1; } for (const q of mid) if (q) { q[0] /= q[2]; q[1] /= q[2]; }
   const cut = cutTile(T.m.i, T.m.j, nav, T.m.pl, mid), down = b => { if (cut) { const y = cut.sink(b); for (const q of [...W, ...DT, ...FD]) q.dy = y; } };
   // Walls
   for (let c = 0, o = 0, e = 0; c < nc; c++) {
-    const n = wn[c], b = wb[c]; if (away[b]) { o += n + 1; e += n; continue; } down(b); const y0 = wy[c] / 20, y1 = wy[nc + c] / 20, st = st2[b], seed = bt[b], H = y1 - y0, C = col(b), g0 = y0 < 0.6; let u = (seed * 7) % 8;
+    const n = wn[c], b = wb[c]; if (away[b]) { o += n + 1; e += n; continue; } down(b); const y1 = wy[nc + c] / 20, y0 = Math.max(wy[c] / 20, deck.get(b) ?? -99), st = st2[b], seed = bt[b], H = y1 - y0, C = col(b), g0 = y0 < 0.6; let u = (seed * 7) % 8;
+    if (y1 < y0 + 0.4) { o += n + 1; e += n; continue; }
     for (let i = 0; i < n; i++, e++, o++) {
       const x0 = wv[o * 2], z0 = wv[o * 2 + 1], x1 = wv[o * 2 + 2], z1 = wv[o * 2 + 3], L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.05) continue; const nx = (z1 - z0) / L, nz = -(x1 - x0) / L, f = wf[e] === 2 && y0 < y1 * 0.5 && H > 5 ? 1 : wf[e], B = W[at((x0 + x1) / 2, (z0 + z1) / 2)];
-      if (y0 < 2.2) segs.push(x0, z0, x1, z1);
+      const gap = hole.get(e), inside = deck.has(b); if (y0 < 2.2) { if (!gap || gap[0][2] > 2) segs.push(x0, z0, x1, z1); else { let s = 0; for (const [a, q] of [...gap, [L, L]]) { if (a - s > 0.2) segs.push(x0 + (x1 - x0) * s / L, z0 + (z1 - z0) * s / L, x0 + (x1 - x0) * a / L, z0 + (z1 - z0) * a / L); s = q; } } }
+      if (gap || inside) {   // the same wall in pieces round the openings; a hall also has an inner side
+        const lay = f === 2 || H < 2.1 || L < 1.15 ? 16 : f === 1 ? yard(b) : st, nb = lay === 16 ? L / BAY * 0.05 : Math.max(1, Math.round(L / BAY)), nr = lay === 16 ? 0.06 : Math.max(1, Math.round(H / LEVEL)), piece = (s0, s1, ya, yb) => { if (s1 - s0 < 0.05 || yb - ya < 0.05) return; for (const s of inside ? [1, -1] : [1]) { const P = (q, y) => B.v(x0 + (x1 - x0) * q / L, y, z0 + (z1 - z0) * q / L, nx * s, 0, nz * s, u + nb * (1 - q / L), (y0 < 0.6 ? 0 : 1) + nr * (y - y0) / H, lay, seed, 0, y < 0.6 ? 0 : 200, ...C), k0 = P(s0, ya); P(s1, ya); P(s1, yb); P(s0, yb); if (s > 0) B.i.push(k0, k0 + 2, k0 + 1, k0, k0 + 3, k0 + 2); else B.i.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3); } };
+        let s = 0; for (const [a, q, lo, hi] of gap || []) { piece(s, a, y0, y1); piece(a, q, y0, Math.min(y1, lo)); piece(a, q, Math.min(y1, Math.max(hi, y0)), y1); s = q; } piece(s, L, y0, y1); u = (u + Math.ceil(nb)) % 8; continue;
+      }
       let lay = f === 2 ? 13 : f === 1 ? yard(b) : st, bays, rows, v0; if (lay === 5 && H < 4) lay = 2;
       if (f === 2 || H < 2.1 && lay !== 9 || L < 1.15 && lay !== 5) {      // no window fits: plain plaster of the same colour
         bays = L / BAY; rows = H / LEVEL; v0 = y0 / LEVEL; const pl = f === 2 && (st < 3 || st === 12) ? 13 : st === 8 || st === 10 || st === 6 ? st : 16, k0 = B.v(x0, y0, z0, nx, 0, nz, u + (pl === 13 ? bays : 0.06), pl === 13 ? v0 : 0.02, pl, seed, 2, g0 ? 0 : 60, ...C), a1 = B.v(x1, y0, z1, nx, 0, nz, u, pl === 13 ? v0 : 0.02, pl, seed, 2, g0 ? 0 : 60, ...C), a2 = B.v(x1, y1, z1, nx, 0, nz, u, pl === 13 ? v0 + rows : 0.02 + 0.06, pl, seed, 2, 255, ...C), a3 = B.v(x0, y1, z0, nx, 0, nz, u + (pl === 13 ? bays : 0.06), pl === 13 ? v0 + rows : 0.08, pl, seed, 2, 255, ...C); B.i.push(k0, a2, a1, k0, a3, a2); u = (u + 1) % 8; continue;
@@ -168,10 +176,12 @@ function build(T, detail, skip = [], D = null) {
   if (alex) for (const q of PL) { const R = []; for (const [x, z] of q.p) R.push(x - X0, z - Z0); S[at(R[0], R[1])].poly([R], 0, 10); }
   const sk = T.get('sk'), sn = T.get('sn'), sr = T.get('sr'), sv = T.get('sv'), later = []; o = 0; let ri = 0;
   for (let k = 0; k < sk.length; k++) { const R = []; for (let r = 0; r < sn[k]; r++) { const n = sr[ri++]; R.push(Array.from(sv.subarray(o * 2, (o + n) * 2))); o += n; } let mx = 0, mz = 0; const q = R[0]; for (let i = 0; i < q.length; i += 2) { mx += q[i]; mz += q[i + 1]; } const c = at(mx, mz); if (sk[k] < 10 || sk[k] === 19) S[c].poly(R, 0, sk[k]); else later.push([c, R, sk[k]]); }
-  const lk = T.get('lk'), ln = T.get('ln'), lv = T.get('lv'); o = 0; for (let k = 0; k < lk.length; k++) { const n = ln[k], l = lv.subarray(o * 2, (o + n) * 2); o += n; const F = S[at(l[0], l[1])], t = lk[k]; if (t === 1) F.paint(l, 0.12, 0.5, 0.25, 31); else if (t === 2) F.paint(l, 0.13, 3, 4.5, 31); else if (t === 3) F.paint(l, 0.5, 1, 0, 31); else if (t === 4) F.paint(l, 0.11, 0.5, 0.35, 31); else F.paint(l, 0.12, 1, 0, 31); }
-  const zn = T.get('zn'), zv = T.get('zv'); o = 0; for (let k = 0; k < zn.length; k++) { const q = Array.from(zv.subarray(o * 2, (o + zn[k]) * 2)); o += zn[k]; S[at(q[0], q[1])].poly([q], 0, 31); }
+  const mask = new Uint8Array(250000), spot = (x, z) => { const i = Math.floor(x + 250), j = Math.floor(z + 250); if (i >= 0 && j >= 0 && i < 500 && j < 500) mask[j * 500 + i] = 1; }, along = l => { for (let i = 0; i < l.length; i += 2) { spot(l[i], l[i + 1]); if (i) { const dx = l[i] - l[i - 2], dz = l[i + 1] - l[i - 1], n = Math.ceil(Math.hypot(dx, dz)); for (let q = 1; q < n; q++) spot(l[i] - dx * q / n, l[i + 1] - dz * q / n); } } }, NET = edges(T.m, T.get('gv'), D?.x);
+  const lk = T.get('lk'), ln = T.get('ln'), lv = T.get('lv'); o = 0; for (let k = 0; k < lk.length; k++) { const n = ln[k], l = lv.subarray(o * 2, (o + n) * 2); o += n; along(l); const F = S[at(l[0], l[1])], t = lk[k]; if (t === 1) F.paint(l, 0.12, 0.5, 0.25, 31); else if (t === 2) F.paint(l, 0.13, 3, 4.5, 31); else if (t === 3) F.paint(l, 0.5, 1, 0, 31); else if (t === 4) F.paint(l, 0.11, 0.5, 0.35, 31); else F.paint(l, 0.12, 1, 0, 31); }
+  const zn = T.get('zn'), zv = T.get('zv'); o = 0; for (let k = 0; k < zn.length; k++) { const q = Array.from(zv.subarray(o * 2, (o + zn[k]) * 2)); o += zn[k]; along(q); S[at(q[0], q[1])].poly([q], 0, 31); }
+  try { lanes(NET, nav, mask, (l, w, on, off) => S[at(l[0], l[1])].paint(l, w, on, off, 31)); } catch (e) { console.error('[City] lanes', T.m.i, T.m.j, e); }
   for (const [c, R, k] of later) S[c].poly(R, 0.1, k);
-  const kn = T.get('kn'), kv = T.get('kv'); o = 0; for (let k = 0; k < kn.length; k++) { const l = kv.subarray(o * 2, (o + kn[k]) * 2); o += kn[k]; const F = S[at(l[0], l[1])]; F.strip(l, 0, 0, 0, 0.1, 32); F.strip(l, 0, 0.16, 0.1, 0.1, 33); }
+  { const high = raised(later.map(q => q[1])); for (const [c, R] of later) kerbs(R, nav, S[c], high); }
   // tram rails in the road
   const rk = T.get('rk'), rn = T.get('rn'), rv = T.get('rv'), rails = []; o = 0; for (let k = 0; k < rk.length; k++) { const l = Array.from(rv.subarray(o * 2, (o + rn[k]) * 2)); o += rn[k]; const y = rk[k] >> 2, t = rk[k] & 3; if (t === 3) { for (const s of [-0.72, 0.72]) S[at(l[0], l[1])].strip(l, s - 0.04, s + 0.04, 0.01, 0.01, 34); } else if (y === 0) for (const l1 of cut ? above(l, cut) : [l]) { const F = S[at(l1[0], l1[1])]; F.strip(l1, -1.7, 1.7, 0, 0, 35); for (const s of [-0.72, 0.72]) F.strip(l1, s - 0.05, s + 0.05, 0.02, 0.02, 34); } rails.push([t, y, l]); }
   // What stands on the ground: pitches, playgrounds, garden houses, building sites … (PlaceMesh.js)
@@ -189,8 +199,9 @@ function build(T, detail, skip = [], D = null) {
   // ── Shade: how much sky a spot on the street sees (1 m, blurred mass of the houses) + water mask ──
   const N = 500, Hh = new Float32Array(N * N); for (let i = 0; i < N * N; i++) Hh[i] = nav[i] === 3 ? 1 : 0;
   const blur = (src, r) => { const a = new Float32Array(N * N), b = new Float32Array(N * N), w = 1 / (2 * r + 1); for (let y = 0; y < N; y++) { let s = 0; for (let x = -r; x <= r; x++) s += src[y * N + Math.min(N - 1, Math.max(0, x))]; for (let x = 0; x < N; x++) { a[y * N + x] = s * w; s += src[y * N + Math.min(N - 1, x + r + 1)] - src[y * N + Math.max(0, x - r)]; } } for (let x = 0; x < N; x++) { let s = 0; for (let y = -r; y <= r; y++) s += a[Math.min(N - 1, Math.max(0, y)) * N + x]; for (let y = 0; y < N; y++) { b[y * N + x] = s * w; s += a[Math.min(N - 1, y + r + 1) * N + x] - a[Math.max(0, y - r) * N + x]; } } return b; };
-  const b1 = blur(Hh, 2), b2 = blur(blur(Hh, 7), 5), ao = new Uint8Array(N * N * 2); let wat = Hh; const anyW = T.m.water; if (anyW) { for (let i = 0; i < N * N; i++) Hh[i] = nav[i] === 4 ? 1 : 0; wat = blur(Hh, 1); }
-  for (let i = 0; i < N * N; i++) { ao[i * 2] = 255 * Math.max(0.42, 1 - 0.42 * b1[i] - 0.5 * b2[i]); ao[i * 2 + 1] = anyW ? wat[i] * 255 : 0; }
+  const b1 = blur(Hh, 2), b2 = blur(blur(Hh, 7), 5), ao = new Uint8Array(N * N * 4); let wat = Hh; const anyW = T.m.water; if (anyW) { for (let i = 0; i < N * N; i++) Hh[i] = nav[i] === 4 ? 1 : 0; wat = blur(Hh, 1); }
+  for (let i = 0; i < N * N; i++) { ao[i * 4] = 255 * Math.max(0.42, 1 - 0.42 * b1[i] - 0.5 * b2[i]); ao[i * 4 + 1] = anyW ? wat[i] * 255 : 0; }
+  field(NET, nav, ao, blur);
   // things and trees that would stand inside a modelled house or the fountain
   const keep = {}, sieve = (v, list) => { const V = T.get(v), n = V.length / 2, ok = []; for (let i = 0; i < n; i++) { const x = V[i * 2] + X0, z = V[i * 2 + 1] + Z0; if (!(alex && (hits(SO, x, z) || Math.hypot(x - FOUNTAIN[0], z - FOUNTAIN[1]) <= FOUNTAIN[2] + 0.5)) && !(cut && cut.isOpen(V[i * 2], V[i * 2 + 1]))) ok.push(i); } if (ok.length === n) return; for (const k of [v, ...list]) { const a = T.get(k), w = a.length / n; if (w !== Math.round(w)) return; const c = new a.constructor(ok.length * w); ok.forEach((o, i) => { for (let q = 0; q < w; q++) c[i * w + q] = a[o * w + q]; }); keep[k] = c; } };
   if (alex || cut) { sieve('ov', ['ok', 'oy']); sieve('tv', ['th', 'tc', 'tg']); }

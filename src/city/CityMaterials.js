@@ -96,8 +96,9 @@ function wallsMat(holes) {
 }
 // kind → [layer, metres per repeat, r, g, b, roughness]
 const K = []; const k = (i, l, t, r, g, b, ro = 0.93) => { K[i] = [l, t, r, g, b, ro]; };
-k(0, 0, 3.2, 2.05, 2, 1.93, .88); k(1, 1, 3, .9, .89, .87); k(2, 2, 1.9, 1.12, 1.1, 1.07, .8); k(3, 3, 1.6, 1.05, 1.02, .99); k(4, 0, 3.2, 1.8, 1.76, 1.7); k(5, 1, 3, .82, .81, .79); k(6, 2, 1.9, 1.02, 1, .97, .85); k(7, 3, 1.6, 1.02, .95, .9);
-k(10, 4, 1.05, 1, .99, .96); k(11, 5, 1.25, .92, .91, .88); k(12, 3, 1.6, 1.02, .98, .94); k(13, 2, 1.35, .9, .88, .85); k(14, 6, 2.0, .84, .79, .71); k(15, 0, 3, 1.5, 1.48, 1.46); k(16, 3, 1.3, 1.25, .82, .74); k(17, 3, 1.6, .95, .93, .9); k(18, 7, 2.2, .95, 1, .9); k(19, 6, 1.8, .62, .6, .56);
+k(0, 0, 3.2, 1.86, 1.86, 1.82, .88); k(8, 3, .92, .96, .94, .91, .9);   // 8 = the gutter: a row of small setts along the kerb
+ k(1, 1, 3, .9, .89, .87); k(2, 2, 1.9, 1.12, 1.1, 1.07, .8); k(3, 3, 1.6, 1.05, 1.02, .99); k(4, 0, 3.2, 1.8, 1.76, 1.7); k(5, 1, 3, .82, .81, .79); k(6, 2, 1.9, 1.02, 1, .97, .85); k(7, 3, 1.6, 1.02, .95, .9);
+k(10, 4, 1.05, 1.1, 1.08, 1.03); k(11, 5, 1.25, .84, .83, .81); k(12, 3, 1.6, 1.02, .98, .94); k(13, 2, 1.35, .9, .88, .85); k(14, 6, 2.0, .84, .79, .71); k(15, 0, 3, 1.5, 1.48, 1.46); k(16, 3, 1.3, 1.42, .74, .62); k(17, 3, 1.6, .95, .93, .9); k(18, 7, 2.2, .95, 1, .9); k(19, 6, 1.8, .62, .6, .56);
 k(30, 0, 9, .1, .14, .13, .07); k(31, 1, 3, 1.75, 1.75, 1.7, .7); k(32, 1, 1.1, .74, .73, .71, .8); k(33, 1, 1.1, 1.12, 1.1, 1.06, .8); k(34, 1, 9, .95, .93, .9, .28); k(35, 6, 1.5, .5, .45, .4);
 // Surfaces of PlaceMesh (SURF): here r, g, b is the colour itself, the picture only gives the grain.
 k(36, 8, 1.1, .56, .45, .30, .97); k(37, 7, 1.7, .082, .155, .042, .95); k(38, 7, .9, .05, .15, .055, .9); k(39, 8, 1.4, .42, .15, .08, .95); k(40, 1, .8, .36, .10, .07, .85); k(41, 1, .8, .07, .16, .31, .85); k(42, 1, 1.6, .16, .16, .165, .9); k(43, 8, .7, .42, .39, .34, .95);
@@ -109,10 +110,23 @@ const WORN = `float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. -
 vec3 worn(vec3 c, vec2 p, float aa, float fd, inout float ro) {
   vec2 ce = floor(p / 9.), lo = (fract(p / 9.) - .5) * 9.; float r = h1(ce + .5), fade = smoothstep(75., 45., fd);
   if (r < .4) { float an = h1(ce + 7.) * 3.1416; lo += (vec2(h1(ce + 1.), h1(ce + 2.)) - .5) * 3.; lo = mat2(cos(an), sin(an), -sin(an), cos(an)) * lo; vec2 e = abs(lo) - vec2(.5 + 2.1 * h1(ce + 3.), .35 + .7 * h1(ce + 4.)); float ed = max(e.x, e.y); c *= mix(1., r < .24 ? .7 : 1.18, (1. - smoothstep(-aa, aa, ed)) * fade); c = mix(c, vec3(.022), (1. - smoothstep(.018, .026 + aa, abs(ed))) * clamp(.05 / aa, 0., 1.) * .7 * fade); }
-  if (fd < 34.) { float n = vn(p * .55) * .65 + vn(p * 1.9 + 5.) * .35, near = smoothstep(34., 18., fd); c *= 1. - .6 * near * (1. - smoothstep(.003, .009 + aa * .5, abs(n - .5))) * clamp(.03 / aa, 0., 1.) * smoothstep(.5, .6, vn(p * .07 + 9.));
-    float tn = vn(p * .4 + 60.) * .7 + vn(p * 1.3 + 20.) * .3, tw = abs(tn - .5) / max(length(vec2(dFdx(tn), dFdy(tn))), 1e-5) * aa * .8; float tar = near * (1. - smoothstep(.022, .034 + aa, tw)) * smoothstep(.6, .66, vn(p * .06 + 40.)); c = mix(c, vec3(.03), tar * .6); ro = mix(ro, .42, tar);
+  if (fd < 34.) { float n = vn(p * .55) * .65 + vn(p * 1.9 + 5.) * .35, near = smoothstep(34., 18., fd); c *= 1. - .28 * near * (1. - smoothstep(.003, .009 + aa * .5, abs(n - .5))) * clamp(.03 / aa, 0., 1.) * smoothstep(.5, .6, vn(p * .07 + 9.));
     ce = floor(p / 15.); if (h1(ce + 31.) < .42) { lo = (fract(p / 15.) - .5) * 15. + (vec2(h1(ce + 32.), h1(ce + 33.)) - .5) * 8.; float l = length(lo), k = 1. - smoothstep(.33, .335 + aa, l); if (l < .5) { float w = step(.5, fract(lo.x / .07)) * step(.5, fract(lo.y / .07)), rim = smoothstep(.27, .275 + aa, l) * (1. - smoothstep(.295, .3 + aa, l)); vec3 iron = vec3(.105, .1, .095) * mix(.75 + .7 * w, 1., clamp(aa * 40., 0., 1.)) * (1. - .65 * rim); c = mix(c * (1. - .35 * (1. - smoothstep(.36, .46, l))), iron, k); ro = mix(ro, .46, k); } } }
   return c;
+}
+/** The carriageway: d = metres to the kerb, st = which street, m = metres from its middle, bu = traffic. Wheel tracks per lane, seams between two strips of asphalt, dirt and leaves in the gutter. */
+vec3 road(vec3 c, vec2 p, float d, float m, float st, float bu, float fall, float fd, float aa, inout float ro) {
+  c *= mix(vec3(.80, .81, .83), vec3(1.2, 1.17, 1.12), st); float soft = smoothstep(140., 60., fd), l = abs(fract(m / 3.3) - .5), rough = vn(p * .31) * .6 + vn(p * 1.7 + 3.) * .4;
+  float tr = smoothstep(.13, .03, abs(l - .235)) * smoothstep(.5, 1.4, d) * bu * soft * mix(.5, 1., rough); c *= 1. - .2 * tr; ro -= .16 * tr; c *= 1. - .13 * smoothstep(.09, .0, l) * smoothstep(.8, 1.5, d) * bu * soft * rough;
+  if (fd < 45.) { float sm = abs(fract(m / 3.3 + .5) - .5) * 3.3, on = smoothstep(.50, .56, vn(p * .045 + 11. + st * 40.)) * smoothstep(1.2, 1.8, d) * step(.01, bu); c = mix(c, vec3(.028), (1. - smoothstep(.016, .026 + aa, sm)) * clamp(.045 / aa, 0., 1.) * on * .6 * smoothstep(45., 25., fd)); }
+  float e = smoothstep(1.15, .05, d + (vn(p * .8) - .5) * .9); c = mix(c, c * vec3(.60, .555, .49), e * .8 * smoothstep(200., 90., fd)); ro += .06 * e;
+  if (fd < 40. && e > .05) { vec2 g = mat2(.8, .6, -.6, .8) * p * 8.5, ce = floor(g), o = fract(g) - .5 - (vec2(h1(ce + 5.), h1(ce + 7.)) - .5) * .5; float r = h1(ce + 2.), an = r * 90., lf = step(1. - e * (.02 + .5 * fall), r) * step(length(mat2(cos(an), sin(an), -sin(an), cos(an)) * o * vec2(1., 1.9)), .3); c = mix(c, mix(vec3(.16, .085, .03), vec3(.30, .19, .05), h1(ce + 9.)) * mix(.55, 1.1, fall), lf * .85 * smoothstep(40., 22., fd)); }
+  return c;
+}
+/** The pavement: slabs that were not all laid in the same year, the worn way in the middle, dirt along the kerb. */
+vec3 pave(vec3 c, vec2 p, float d, float shade, float fd) {
+  float f = smoothstep(90., 40., fd), r = vn(p * .22) * .55 + vn(p * 1.1 + 4.) * .45; c *= mix(1., mix(.86, 1.12, r), f); c = mix(c, c * vec3(.74, .72, .68), f * .8 * smoothstep(.55, .0, d + (r - .5) * .5));
+  c = mix(c, c * vec3(.80, .79, .76), f * smoothstep(.62, .45, shade + (r - .5) * .12)); return c;
 }
 vec3 gum(vec3 c, vec2 p, float aa, float fd) { vec2 ce = floor(p / .42); float r = h1(ce + 3.); if (r < .17) { float l = length((fract(p / .42) - .5) * .42 + (vec2(h1(ce + 5.), h1(ce + 6.)) - .5) * .26), R = .01 + .018 * h1(ce + 8.); c *= mix(1., r < .1 ? .72 : 1.18, (1. - smoothstep(R, R + .004 + aa, l)) * clamp(R / aa, 0., 1.) * smoothstep(12., 6., fd)); } return c; }
 `;
@@ -142,7 +156,7 @@ export function groundMat(cover, ao, street, cut = null) {   // one per tile: th
     s.vertexShader = (street ? 'attribute float aS; flat varying vec4 vC; flat varying vec3 vL;\n' + arr(['vec3', 'KL'], q => `vec3(${F(q[0])},${F(1 / q[1])},${F(q[5])})`) + arr(['vec3', 'KC'], q => `vec3(${F(q[2])},${F(q[3])},${F(q[4])})`) : '') + 'varying vec3 vWp; varying vec2 vQ;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ = position.xz; vWp = (modelMatrix * vec4(position, 1.)).xyz;' + (street ? 'int ki = int(aS + .5); vC = vec4(KC[ki], aS); vL = KL[ki];' : ''));
     s.fragmentShader = (street && LOOK3D.deep ? '#define DEEP\n' : '') + (cut ? 'uniform sampler2D cutT;\n' : '') + GCOMMON + (street ? WORN : '') + (street ? 'flat varying vec4 vC; flat varying vec3 vL; uniform float time, rain, night; uniform vec3 eye;\n' : 'uniform sampler2D covT;\n') + s.fragmentShader
       .replace('#include <color_fragment>', street ? `
-        vec2 q = vWp.xz; float kind = vC.w; vec2 a0 = texture2D(aoT, vQ / 500. + .5).rg;
+        vec2 q = vWp.xz; float kind = vC.w; vec4 a0 = texture2D(aoT, vQ / 500. + .5);
         if (kind > 29.5 && kind < 30.5) {   // water lies lower: look down into the basin
           vec3 d = normalize(vWp - eye); vec2 h = d.xz / max(-d.y, .02) * .8; float hl = length(h), wet = texture2D(aoT, (vQ + h) / 500. + .5).g; if (hl > 60.) wet = 1.; float cal = clamp(14. / (hl + 8.), .12, 1.); vec2 w = q + h;
           vec2 r = vec2(sin(w.x * 1.3 + time * .9) + sin(w.y * 2.1 - time * 1.1 + w.x * .6), cos(w.y * 1.7 + time * .8) + sin(w.x * 2.6 + time * 1.3)) * .012 + (textureLod(gndN, vec3(w * .11 + time * .012, 6.), 1.).xy - .5) * .16; r *= cal; gN = vec3(r.x, 1., r.y); gR = .07;
@@ -158,13 +172,21 @@ export function groundMat(cover, ao, street, cut = null) {   // one per tile: th
             if (kind > 44.5 && kind < 45.5) { float b = (q.x * .8 + q.y * .6) / .15, w = fwidth(b); diffuseColor.rgb *= (.8 + .4 * h1(vec2(floor(b), 2.))) * mix(1., .35, (1. - smoothstep(.04, .04 + w, abs(fract(b) - .5) * 2. - .9 + .04)) < .5 ? 1. - clamp(w, 0., 1.) : 0.); }
             if (kind > 43.5 && kind < 44.5) { vec2 r = (textureLod(gndN, vec3(q * .4 + time * .05, 6.), 1.).xy + textureLod(gndN, vec3(q.yx * .27 - time * .04, 6.), 1.).xy - 1.) * .35; gN = normalize(vec3(r.x, 1., r.y)); diffuseColor.rgb *= .85 + .5 * smoothstep(.02, .2, length(r)); }
           }
+          float fd = length(vWp - eye), aa = max(fwidth(vQ.x), fwidth(vQ.y)) + .0015;
+          if (vL.x < .5 && kind < 9.5) { diffuseColor.rgb = road(diffuseColor.rgb, vQ, a0.b * 12.75, a0.a * 15.94, fract(a0.g / .1505 * .999), a0.a > .98 ? 0. : a0.g > .148 ? 1. : .35, bsW.w, fd, aa, gR);
 #ifdef DEEP
-          { float fd = length(vWp - eye), aa = max(fwidth(vQ.x), fwidth(vQ.y)) + .0015; if (vL.x < .5 && kind < 9.5 && fd < 75.) diffuseColor.rgb = worn(diffuseColor.rgb, vQ, aa, fd, gR); else if (kind > 9.5 && kind < 13.5 && fd < 12.) diffuseColor.rgb = gum(diffuseColor.rgb, vQ, aa, fd); }
+            if (fd < 22.) { vec3 sp = vec3(q * 1.37, 0.); diffuseColor.rgb *= mix(1., clamp(texture(gndC, sp).g / max(textureLod(gndC, sp, 7.).g, .02), .45, 1.9), .55 * smoothstep(22., 8., fd)); }
+#endif
+          }
+          if (kind > 9.5 && kind < 17.5) diffuseColor.rgb = pave(diffuseColor.rgb, vQ, a0.b * 12.75, a0.r, fd);
+          if (kind > 32.5 && kind < 33.5 && fd < 30.) { float j = abs(fract(q.x * .8 + q.y * .6) - .5) * 1.; diffuseColor.rgb *= mix(1., .55, (1. - smoothstep(.006, .012 + aa, .5 - j)) * clamp(.02 / aa, 0., 1.)) * mix(.86, 1.1, h1(vec2(floor(q.x * .8 + q.y * .6 + .5), 4.))); }
+#ifdef DEEP
+          { if (vL.x < .5 && kind < 9.5 && fd < 75.) diffuseColor.rgb = worn(diffuseColor.rgb, vQ, aa, fd, gR); else if (kind > 9.5 && kind < 13.5 && fd < 12.) diffuseColor.rgb = gum(diffuseColor.rgb, vQ, aa, fd); }
 #endif
         }
         diffuseColor.rgb *= mix(1., a0.r, .3);
         if (kind < 29.5 || kind > 30.5) {
-          float nz = vn(vQ * .23) * .65 + vn(vQ * .9 + 7.) * .35, wt = bsW.y * (kind > 43.5 && kind < 44.5 ? 0. : 1.), flat1 = kind < 13.5 || kind > 35.5 && kind < 43.5 ? 1. : .4;
+          float nz = vn(vQ * .23) * .65 + vn(vQ * .9 + 7.) * .35 + (kind < 9.5 ? .13 * smoothstep(1.4, .1, a0.b * 12.75) : 0.), wt = bsW.y * (kind > 43.5 && kind < 44.5 ? 0. : 1.), flat1 = kind < 13.5 || kind > 35.5 && kind < 43.5 ? 1. : .4;
           if (wt > .01) { diffuseColor.rgb *= mix(1., .58, wt * (gR > .5 ? 1. : .4)); gR = mix(gR, .34, wt * .85); float pud = smoothstep(.60, .64, nz) * flat1 * smoothstep(.35, .9, wt) * smoothstep(90., 60., length(vWp - eye));
             if (pud > .5) { gR = .05; vec2 rp = vec2(0.); if (rain > .02 && length(vWp - eye) < 26.) for (int i = 0; i < 2; i++) { vec2 g = vQ * 2.6 + float(i) * 17.3, ce = floor(g); float ph = fract(time * 1.5 + h1(ce + 5.)), r = h1(ce + floor(time * 1.5 + h1(ce + 5.))); if (r < rain * .9) { vec2 l = fract(g) - .5 - (vec2(h1(ce + 2.), h1(ce + 3.)) - .5) * .5; float dd = length(l), w = dd - ph * .42; rp += l / max(dd, .01) * sin(w * 60.) * smoothstep(.08, .0, abs(w)) * (1. - ph) * .22; } } gN = normalize(vec3(rp.x, 1., rp.y)); diffuseColor.rgb *= .55; } }
           if (bsW.x > .01) { float road = kind < 9.5 ? 1. : 0., walk = kind > 9.5 && kind < 13.5 ? 1. : 0., k = smoothstep(.0, .35, bsW.x * 1.15 - nz * (road > .5 ? 1.95 : walk > .5 ? 1.35 : .25)) * (road > .5 ? .7 : .94); vec3 sc = mix(vec3(.40, .425, .46), vec3(.30, .30, .30), road * .6 + walk * .25) * mix(.88, 1.08, vn(vQ * 5.)); diffuseColor.rgb = mix(diffuseColor.rgb, sc, k); gR = mix(gR, .9, k); gN = normalize(mix(gN, vec3((vn(vQ * 3.) - .5) * .35, 1., (vn(vQ * 3. + 9.) - .5) * .35), k)); }
