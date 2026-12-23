@@ -29,4 +29,4 @@ const ROWS = [
   ['Planufer', 478, 2745, 26, [7516, 7209, 7494, 10667]], ['Planufer 92', 562, 2712, 1, [10672, 10713, 10638, 10822]], ['Planufer, Kottbusser Damm', 640, 2680, 1, [10749, 11015, 11012, 10424, 10938, 11103]], ['Graefestraße', 626, 2862, 30, [10756, 10837, 11077, 10552]], ['Dieffenbachstraße', 552, 3006, 30, [11843, 11093]],
   ['Oranienplatz, Ostseite', 543, 1910, 1, [9393, 9532, 9104]], ['Rio-Reiser-Platz', 953, 2146, 30, [10092, 9738, 9996, 9964, 10320, 9817]],
 ];
-export const HOUSES = ROWS.map(([n, x, z, near, L]) => ({ n, x, z, yaw: 0, far: 900, near, make(g) { const K = new Kits(x, z); for (const id of L) house(K, id, STYLE[id]); K.into(g); } }));
+export const HOUSES = ROWS.map(([n, x, z, near, L]) => ({ n, x, z, yaw: 0, far: n[0] === 'R' ? 600 : 900, near, make(g) { const K = new Kits(x, z); for (const id of L) house(K, id, STYLE[id]); K.into(g); } }));

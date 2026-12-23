@@ -1,7 +1,7 @@
 // Berlin Life — graefekiez/michael: St.-Michael-Kirche (August Soller, 1851 to 1861): the front with its great arch and the open gable for the bells, the nave that has had no
 // roof since the war and is a garden now, transept, crossing and dome, which were repaired. And the Engelbecken before it: once a harbour of the
 // Luisenstadt canal, today a pool with reeds, fountains and turtles. Outlines and heights: OpenStreetMap and LoD2 Berlin 2026.
-import { Kits, PI, TAU, plane, bump, rnd, shade } from './lib.js';
+import { Kits, PI, TAU, plane, rnd, shade } from './lib.js';
 import { put, sign, many, THREE } from '../kit.js';
 
 export const CH = { x: 726.6, z: 1355.9, yaw: -0.4384 }, c0 = Math.cos(CH.yaw), s0 = Math.sin(CH.yaw);
@@ -32,14 +32,13 @@ export const CHURCH = { n: 'St.-Michael-Kirche', x: CH.x, z: CH.z, yaw: CH.yaw, 
 } };
 
 // ── The pool ──
-export const POOL = [[627.2, 1467.3], [630.1, 1466.8], [651, 1476.5], [656.8, 1476.7], [659.8, 1481.6], [665, 1483.3], [672, 1482.6], [674.6, 1486.8], [700.7, 1499.3], [700.3, 1504.6], [703.6, 1509], [673.7, 1572.2], [666, 1582], [657.5, 1585.5], [648.8, 1583.5], [594.5, 1558.4], [587.6, 1552.6], [584.8, 1544.8], [586.4, 1536.6], [617.3, 1469.9], [622.6, 1469.3]];
-/** The jets stand in two rows along the long sides. */
-export const JETS = [[637.1, 1482.4], [627.9, 1501.6], [674.2, 1536], [623, 1511.7], [688.6, 1506.1], [608.6, 1541.6], [604, 1551], [618.4, 1521.2], [678.7, 1526.6], [613.3, 1531.7], [669.2, 1546.4], [665, 1555.2], [632.8, 1491.3], [684, 1515.7], [659.9, 1565.6]];
+/** The banks with reeds, the water to the right of somebody who walks from the first point to the second. */
+const BANKS = [[706.8, 1511.6, 676.9, 1574.8], [652.0, 1586.1, 597.7, 1561.0], [589.6, 1539.2, 620.5, 1472.5]];
 export const LOGS = [[606, 1530, 0.7], [612.5, 1518.4, -0.4], [668.6, 1561, 2.1]];
 export const BECKEN = { n: 'Engelbecken', x: 646, z: 1527, yaw: 0, far: 700, near: 58, make(g) {
-  const K = new Kits(646, 1527), REED = [], LEAF = [], P = POOL, n = P.length; let at = 0;
-  // a low wall of sandstone round the water, reeds in long tufts along the two sides, lilies in between
-  for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], w = plane(K.to(b), K.to(a)); bump(K.s, '#b7ab94', w, -0.1, w.L + 0.1, 0, 0.24, 0.1, -0.34, true, true, false); K.s.quad('#a3977f', w.P(w.L, 0, -0.34), w.P(0, 0, -0.34), w.P(0, 0.24, -0.34), w.P(w.L, 0.24, -0.34)); for (let u = 0.6; u < w.L; u += 0.5) { at++; const side = i === 9 || i === 10 || i === 14 || i === 18; if (side ? Math.sin(u * 0.32 + i) > -0.45 : i === 13 && Math.sin(u * 0.4) > 0.5) { const p = w.P(u, 0, 0.5 + rnd(at) * 1.5); REED.push([p[0], 0, p[2], rnd(at, 1) * 6, 0.8 + rnd(at, 2) * 0.7, 0.7 + rnd(at, 3) * 0.75, 1, ['#7d8a45', '#96944f', '#6f7f3c', '#a99a5c'][at % 4]]); } } }
+  const K = new Kits(646, 1527), REED = [], LEAF = []; let at = 0;
+  // the city draws the water and its stone edge: here only the reeds, in long tufts in the water along the two sides and in the south, and lilies
+  for (const [ax, az, bx, bz] of BANKS) { const w = plane([ax - 646, az - 1527], [bx - 646, bz - 1527]); for (let u = 0.6; u < w.L; u += 0.5) { at++; if (Math.sin(u * 0.32 + ax) < -0.45) continue; const p = w.P(u, 0, 0.5 + rnd(at) * 1.5); REED.push([p[0], 0, p[2], rnd(at, 1) * 6, 0.8 + rnd(at, 2) * 0.7, 0.7 + rnd(at, 3) * 0.75, 1, ['#7d8a45', '#96944f', '#6f7f3c', '#a99a5c'][at % 4]]); } }
   for (let i = 0; i < 210; i++) { const c = [[622, 1540], [672, 1513], [642, 1562], [613, 1556], [688, 1520], [650, 1493]][i % 6], a = i * 2.4, r = Math.sqrt(rnd(i, 7)) * 5.5; LEAF.push([c[0] + Math.cos(a) * r - 646, 0.03 + (i % 5) * 0.004, c[1] + Math.sin(a) * r - 1527, a, 0.7 + rnd(i) * 0.6, 1, 0.7 + rnd(i) * 0.6, ['#4c6f3a', '#5d7f42', '#6b7d3c'][i % 3]]); }
   const blade = new THREE.BufferGeometry(), v = []; for (let k = 0; k < 7; k++) { const a = k * 0.9, x = Math.cos(a) * 0.14, z = Math.sin(a) * 0.14, l = 1.5 + (k * 37 % 10) * 0.08, dx = Math.cos(a) * 0.3, dz = Math.sin(a) * 0.3; v.push(x - 0.025, 0, z, x + 0.025, 0, z, x + dx, l, z + dz, x + 0.025, 0, z, x - 0.025, 0, z, x + dx, l, z + dz); } blade.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); blade.computeVertexNormals(); g.add(many(blade, plain(), REED, false)); const leaf = new THREE.CircleGeometry(0.26, 9, 0.25, 5.8).rotateX(-PI / 2); g.add(many(leaf, plain(), LEAF, false));
   for (const [x, z, a] of LOGS) { K.at(x, z, a); K.p.add(new THREE.CylinderGeometry(0.17, 0.22, 3.2, 8).rotateZ(PI / 2), '#6b5a45', 0, 0.12, 0).add(new THREE.CylinderGeometry(0.05, 0.08, 0.9, 6).rotateZ(0.7), '#6b5a45', 0.9, 0.45, 0); K.at(); }
