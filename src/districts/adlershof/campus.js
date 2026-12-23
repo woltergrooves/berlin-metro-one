@@ -43,7 +43,7 @@ function amoeba(K, P, H, storeys, turn) {
   const sh = (H - 0.9) / storeys; let j = 0; K.block('plain', '#d5d6d0', P, H - 0.25, H - 0.05); K.block('stone', '#777b7b', P, -0.6, 0.12);
   K.ring(Q, (W, k) => {
     const i = j++, u = i / n, c = BLIND[Math.floor(((u + turn) % 1) * 2 * BLIND.length) % BLIND.length], c2 = BLIND[Math.floor(((u + turn) % 1) * 2 * BLIND.length + 1) % BLIND.length];
-    for (let s = 0; s < storeys; s++) { const y = 0.45 + s * sh, h = sh - 0.4, r = rnd(i, s, turn), down = r < 0.62 ? h : h * (0.25 + 0.6 * rnd(i, s, 8)); k.pane('glass', '#33434b', W, h, 0, y, 0.0); if (r < 0.86) k.pane('plain', r < 0.3 ? c2 : c, W * 0.86, down, 0, y + h - down, 0.012); k.pane('clear', '#b9d3da', W, h, 0, y, 0.2); }
+    for (let s = 0; s < storeys; s++) { const y = 0.45 + s * sh, h = sh - 0.4, r = rnd(i, s, turn), down = r < 0.62 ? h : h * (0.25 + 0.6 * rnd(i, s, 8)); k.pane('glass', '#33434b', W, h, 0, y, 0.0); if (r < 0.86) k.pane('lit', r < 0.3 ? c2 : c, W * 0.86, down, 0, y + h - down, 0.012); k.pane('clear', '#b9d3da', W, h, 0, y, 0.2); }
     for (let s = 0; s <= storeys; s++) k.metal.box('#dfe1dc', W + 0.04, 0.3, 0.42, 0, 0.12 + s * sh, 0.06); k.metal.box('#e4e6e1', W + 0.04, 0.55, 0.46, 0, H - 0.55, 0.06); k.metal.box('#cfd3d0', 0.06, H - 0.6, 0.12, -W / 2, 0.12, 0.2);
   });
 }
