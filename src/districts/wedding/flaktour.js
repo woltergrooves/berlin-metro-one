@@ -47,7 +47,7 @@ export class FlakTour extends Room {
   /** out(x) = leave by the ladder, onto the deck. */
   constructor(ctx, winter, up) {
     super({ name: 'Flakturm', W: 26, D: 40, H: 14, wall: null, floor: null, ceiling: null }); Object.assign(this, { ctx, winter, up, lamp: false, heard: new Set(), n: {}, where: 'start' }); U.lamp.value = 0; U.base.value = 0.16; U.red.value = winter ? 0.75 : 0;
-    this.mesh(); this.wire(); if (globalThis.__wdLamp) this.helmet();
+    this.mesh(); this.wire();
   }
   mesh() {
     const F = new Faces(), k = new Build(), r = new Build(), C = [0.42, 0.4, 0.37], G = [0.36, 0.35, 0.33], D = [0.3, 0.29, 0.27], N = (x, y, z) => { const t = 0.8 + rnd(Math.round(x), Math.round(y), Math.round(z)) * 0.35; return [C[0] * t, C[1] * t, C[2] * t]; };
@@ -83,7 +83,7 @@ export class FlakTour extends Room {
     const lines = this.winter ? COUNT : SAY, add = (id, x, y, z, reach, gx, gz, yaw) => this.spot(x, y, z, () => { const i = this.n[id] || 0, L = lines[id][1]; return !this.lamp && id !== 'start' ? 'First a helmet' : i >= L.length ? `${lines[id][0]} · again` : i ? `Listen on (${i + 1} of ${L.length})` : lines[id][0]; }, () => this.hear(id, lines[id], gx, gz, yaw), reach);
     this.spot(1.25, 0.9, 16.6, () => (this.lamp ? 'Lamp off, lamp on' : 'Take a helmet with a lamp'), () => this.helmet(), 2);
     add('start', -1.2, 1.5, 15.2, 2.2, -1.2, 15.2, 0.5); add('wall', 0.75, 1.4, 11.6, 1.7, 0, 9.4, 0); add('void', 0, 0.2, 5.4, 2.6, 0, 3.6, 0); add('built', 3.9, 0.5, 1.6, 2.4, 3.6, -0.9, -1); add('people', -3.4, 0.7, -6.4, 2.5, -1.7, -4.3, -2.4); add('boys', 0, 2.6, -8.9, 2.3, 0, -8.2, 0); add('bats', -2.4, 2.4, -15.2, 2.6, -1.1, -13.4, 0.6);
-    this.spot(1.7, 1.3, -19, () => (this.heard.size > 4 ? 'Up the ladder, into the open' : 'The ladder goes up to the deck'), () => { if (!this.lamp) return this.ctx.say('It is pitch dark here'); this.done(); this.up(); }, 2); this.guide = this.person({ x: -1.2, z: 15.2, yaw: 0.6, kind: 'f_office', seed: 8812, speed: 1.05 });
+    this.spot(1.7, 1.3, -19, () => (this.heard.size > 4 ? 'Up the ladder, into the open' : 'The ladder goes up to the deck'), () => { if (!this.lamp) return this.ctx.say('It is pitch dark here'); this.done(); this.up(); }, 2); this.guide = this.person({ x: -1.2, z: 15.2, yaw: 0.6, kind: 'f_sweater', seed: 8812, speed: 1.05 });
   }
   helmet() { this.lamp = !this.lamp; if (this.hats[0]) this.hats[0].visible = !this.lamp; if (this.lamp && !this.told) { this.told = true; this.ctx.title().show(this.winter ? 'Red light' : 'Helmet on', this.winter ? 'It does not wake them. Look where you want to see.' : 'The lamp shines where you look. Behind the next wall there is nothing else.', 5000); } }
   hear(id, [name, L], gx, gz, yaw) { if (!this.lamp && id !== 'start') return this.ctx.say('The helmets are on the table by the door'); const i = (this.n[id] || 0) % L.length; if (this.where !== id) { this.where = id; this.guide.to(gx, gz); this.gy = yaw; } this.ctx.title().show(name, L[i], 4200 + L[i].length * 45); this.n[id] = i + 1; if (i + 1 === L.length && !this.heard.has(id)) { this.heard.add(id); this.ctx.time(6); if (this.heard.size === 7) this.done(); } }
