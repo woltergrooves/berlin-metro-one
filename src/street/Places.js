@@ -18,7 +18,7 @@ const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^
 // items: [id, name, price in cents, emoji]. What you buy goes into the bag.
 const KINDS = {
   spati:  { label: 'Späti', emoji: '🏪', color: '#f2c230', group: 'eten', hours: [6, 26], pfand: true, items: [
-    ['mate', 'Club-Mate', 220, '🧉'], ['sterni', 'Sternburg', 130, '🍺'], ['wasser', 'Wasser', 120, '💧'], ['cola', 'Cola', 180, '🥤'], ['chips', 'Chips', 250, '🥔'], ['kaugummi', 'Kaugummi', 100, '🟢']] },
+    ['mate', 'Club-Mate', 220, '🧉'], ['sterni', 'Sternburg', 130, '🍺'], ['wasser', 'Wasser', 120, '💧'], ['cola', 'Cola', 180, '🥤'], ['chips', 'Chips', 250, '🥔'], ['kaugummi', 'Kaugummi', 100, '🟢'], ['schirm', 'Umbrella', 690, '☂️'], ['taschenlampe', 'Torch', 790, '🔦']] },
   super:  { label: 'Supermarkt', emoji: '🛒', color: '#f2c230', group: 'eten', hours: [7, 22], pfand: true, items: [
     ['broetchen', 'Brötchen', 45, '🥖'], ['banane', 'Banane', 35, '🍌'], ['wasser', 'Wasser', 50, '💧'], ['pasta', 'Pasta', 129, '🍝'], ['kaese', 'Käse', 249, '🧀']] },
   bakery: { label: 'Bäckerei', emoji: '🥐', color: '#e8a54b', group: 'eten', hours: [6, 18], items: [
@@ -32,9 +32,9 @@ const KINDS = {
     ['bier', 'Bier', 450, '🍺'], ['radler', 'Radler', 420, '🍋'], ['mate', 'Club-Mate', 350, '🧉']] },
   club:   { label: 'Club', emoji: '🎧', color: '#7c4dbd', group: 'uit', hours: [23, 31], club: { cost: 1500, minutes: 180 } },
   mall:   { label: 'Department store', emoji: '🏬', color: '#4f8fd6', group: 'winkel', hours: [10, 20], sit: 30, items: [
-    ['parfum', 'Parfum', 3900, '🧴'], ['pralinen', 'Pralinen', 1290, '🍫'], ['schal', 'Schal', 2900, '🧣'], ['jacket', 'Jacke', 8900, '🧥']] },
+    ['parfum', 'Parfum', 3900, '🧴'], ['pralinen', 'Pralinen', 1290, '🍫'], ['schal', 'Schal', 2900, '🧣'], ['jacket', 'Jacke', 8900, '🧥'], ['schirm', 'Umbrella', 1490, '☂️']] },
   clothes:{ label: 'Clothing', emoji: '👕', color: '#4f8fd6', group: 'winkel', hours: [11, 20], items: [
-    ['shirt', 'Vintage Shirt', 1800, '👕'], ['cap', 'Cap', 1400, '🧢'], ['tote', 'Tote Bag', 900, '👜'], ['jacket', 'Jacke', 4500, '🧥']] },
+    ['shirt', 'Vintage Shirt', 1800, '👕'], ['cap', 'Cap', 1400, '🧢'], ['tote', 'Tote Bag', 900, '👜'], ['jacket', 'Jacke', 4500, '🧥'], ['spray', 'Spray can', 590, '🎨']] },
   books:  { label: 'Books & records', emoji: '📚', color: '#4f8fd6', group: 'winkel', hours: [10, 20], items: [
     ['buch', 'Buch', 1200, '📕'], ['platte', 'Schallplatte', 2200, '💿'], ['postkarte', 'Postkarte', 150, '💌']] },
   culture:{ label: 'Culture', emoji: '🎭', color: '#3fa7a0', group: 'zien', hours: [10, 23], ticket: { cost: 1200, minutes: 90 } },
@@ -142,7 +142,7 @@ const CSS = `#bls-sheet{position:fixed;left:50%;bottom:0;transform:translateX(-5
 #bls-sheet header{display:flex;align-items:center;gap:8px;padding:14px 8px 6px 18px}#bls-sheet header b{flex:1;font-size:18px;letter-spacing:-.01em}#bls-sheet .x{width:44px;height:44px;border:0;background:none;font-size:17px;color:#555b62;cursor:pointer}
 #bls-sheet .scroll{overflow:auto;-webkit-overflow-scrolling:touch;padding:0 18px calc(18px + env(safe-area-inset-bottom))}#bls-sheet p{margin:0 0 8px}#bls-sheet .muted{color:#5b6068;font-size:13px;margin:2px 0}
 #bls-sheet .c{display:block;width:100%;margin:8px 0 0;padding:12px 14px;min-height:46px;border:0;border-radius:5px;background:#fff;box-shadow:0 0 0 1px #0000001f;color:inherit;font:700 15px/1.3 inherit;font-family:inherit;text-align:left;cursor:pointer}#bls-sheet .c small{display:block;color:#5b6068;font-weight:500}#bls-sheet .c.end{background:#f0c419}
-#bls-sheet .r{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #0001}#bls-sheet .r i{font-style:normal;font-size:20px;width:28px;text-align:center}#bls-sheet .r span{flex:1}#bls-sheet h4{margin:16px 0 2px;font-size:14px}`;
+#bls-sheet .r{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #0001}#bls-sheet .r i{font-style:normal;font-size:20px;width:28px;text-align:center}#bls-sheet .r span{flex:1}#bls-sheet .w{min-height:44px;padding:0 12px;border:0;border-radius:4px;background:#0000000f;color:#5b6068;font:600 13px/1.2 inherit;font-family:inherit;cursor:pointer}#bls-sheet .w.on{background:#f0c419;color:#17191c}#bls-sheet h4{margin:16px 0 2px;font-size:14px}`;
 function sheet(title, html) {
   if (!ui) { const st = document.createElement('style'); st.textContent = CSS; document.head.append(st); const el = document.createElement('div'); el.id = 'bls-sheet'; el.innerHTML = '<header><b></b><button class="x" aria-label="Close">✕</button></header><div class="scroll"></div>'; for (const ev of ['pointerdown', 'touchstart', 'touchmove']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true }); document.body.append(el); ui = { el, title: el.querySelector('b'), body: el.querySelector('.scroll') }; el.querySelector('.x').onclick = closeSheet; }
   ui.title.textContent = title; ui.body.innerHTML = html; ui.body.scrollTop = 0; ui.el.classList.add('on'); document.documentElement.classList.add('bl-sheet');
@@ -159,13 +159,18 @@ const stories = () => { try { return (globalThis.BerlinCityDiscovery?.activities
 function found() { const L = globalThis.BerlinStreetLife, F = globalThis.BerlinFinds; if (!L || !F) return ''; const w = L.known(); return `<h4>In the Kiez</h4><div class="r"><i>🤝</i><span>${esc(L.status().name)}<div class="muted">${w.length ? `You know ${esc(w.join(', '))}` : 'Nobody knows your name yet.'}</div></span></div>${[['photo', '📷', 'Old photos'], ['graffiti', '🎨', 'Graffiti'], ['yard', '🚪', 'Courtyards']].map(([k, e, n]) => `<div class="r"><i>${e}</i><span>${n}</span><b>${F.count(k)} / ${F.total(k)}</b></div>`).join('')}`; }
 function bag() {
   const s = econ(), items = Object.entries(s?.surfaceItems || {}).filter(([, n]) => n > 0), stamps = Object.values(street().stamps);
-  sheet('Bag', `<div class="muted">${euro(s?.balanceCents)} · ${s?.pfand || 0} empties for Pfand</div>${items.map(([id, n]) => { const [name, e] = ITEM_NAMES[id] || [id.replaceAll('_', ' '), '📦']; return `<div class="r"><i>${e}</i><span>${esc(name)}</span><b>${n}</b></div>`; }).join('') || '<p class="muted">Nothing in it yet.</p>'}${found()}<h4>Berlin Stamps · ${stamps.length}</h4>${stamps.slice(-40).reverse().map(x => `<div class="r"><i>📸</i><span>${esc(x.name)}<div class="muted">${esc(x.station || '')} · day ${x.day}</div></span></div>`).join('') || '<p class="muted">Collect them at the sights.</p>'}`);
+  const w = globalThis.BerlinWheel, sw = id => (w?.can(id) ? `<button class="w${w.has(id) ? ' on' : ''}" data-w="${esc(id)}" aria-pressed="${w.has(id)}">${w.has(id) ? 'In the wheel' : 'Not in the wheel'}</button>` : '');
+  sheet('Bag', `<div class="muted">${euro(s?.balanceCents)} · ${s?.pfand || 0} empties for Pfand</div>${(w?.own() || []).map(([id, name, e]) => `<div class="r"><i>${e}</i><span>${name}</span>${sw(id)}</div>`).join('')}${items.map(([id, n]) => { const [name, e] = nameOf(id); return `<div class="r"><i>${e}</i><span>${esc(name)}</span>${sw(id)}<b>${n}</b></div>`; }).join('') || '<p class="muted">Nothing in it yet.</p>'}${found()}<h4>Berlin Stamps · ${stamps.length}</h4>${stamps.slice(-40).reverse().map(x => `<div class="r"><i>📸</i><span>${esc(x.name)}<div class="muted">${esc(x.station || '')} · day ${x.day}</div></span></div>`).join('') || '<p class="muted">Collect them at the sights.</p>'}`);
+  ui.body.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => { if (!w.toggle(b.dataset.w)) return; const y = ui.body.scrollTop; bag(); ui.body.scrollTop = y; }; });
 }
+const nameOf = id => ITEM_NAMES[id] || [id.replaceAll('_', ' '), '📦'];
 
 export const BerlinStreet = {
   load: loadPack, at, kind: k => KINDS[k] || null, item: (k, id) => KINDS[k]?.items?.find(q => q[0] === id) || null, fromSign, isOpen, outdoors, buy, act, story, stories, bag, closeSheet, sheetOpen: () => !!ui?.el.classList.contains('on'),
   /** Wallet for the open city: earn(cents), charge(cents, what) → false when there is not enough. */
   earn: c => { const e = econ(); if (!e) return false; e.balanceCents = (e.balanceCents || 0) + c; saveEcon(e); return true; }, charge: pay, balance: () => econ()?.balanceCents || 0, pfand: () => econ()?.pfand || 0,
+  /** Things in the bag: how many, use one up, [name, emoji] (ItemWheel.js, HandHeld.js). */
+  has: id => econ()?.surfaceItems?.[id] || 0, take: id => { const s = econ(); if (!(s?.surfaceItems?.[id] > 0)) return false; s.surfaceItems[id]--; saveEcon(s); return true; }, nameOf,
   /** Bottles picked up on the street (Walk3D). */
   addPfand: n => { const e = econ(); if (!e) return 0; e.pfand = (e.pfand || 0) + n; saveEcon(e); notify(`♻ ${n} empty bottle${n > 1 ? 's' : ''} · ${e.pfand} in your bag`); return e.pfand; },
   status: () => ({ ...status, stations: packs.size }),

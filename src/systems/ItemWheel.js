@@ -1,0 +1,76 @@
+// Berlin Life — ItemWheel (23 Dec 2026, roadmap 8b): two round buttons, jump and the wheel with eight things you can use.
+//   hold     the wheel opens; push your thumb towards a thing and let go. Letting go in the middle closes it again
+//   tap      does what the thing in your hand is for (picture, spray, put away); with empty hands the wheel opens and stays open
+//   Mac      hold Q and move the mouse, let go; or Q and then 1–8. Space jumps
+// The bag (Places.js) stays the full list. Here are only the ids of your eight places, save section `wheel` { slots: [id | null × 8], off: [ids you took out] }.
+// Something new that can be used takes a free place by itself. What it does: HandHeld.js (USE). Console: BerlinWheel.status().
+import { Tick } from '../state/Tick.js';
+import { readSection, writeSection } from '../state/Store.js';
+import { held } from '../state/Held.js';
+import { HandHeld, USE } from '../street/HandHeld.js';
+
+const N = 8, OWN = { phone: ['Phone', '📱'], camera: ['Camera', '📷'], ticket: ['Ticket', '🎫'] }, ICON = { umbrella: '☂️', torch: '🔦', camera: '📷', ticket: '🎫', spray: '🎨' }, HOLD = 170, REACH = 24;
+let game = null, hand = null, jump = null, btn = null, wheel = null, svg = null, state = null, open = false, sticky = false, hot = -1, drag = null, was = '';
+const S = () => globalThis.BerlinStreet, can = id => !!(OWN[id] || USE[id]), count = id => (OWN[id] ? 1 : S()?.has(id) || 0), nameOf = id => OWN[id] || S()?.nameOf(id) || [id, '📦'], save = () => writeSection('wheel', state);
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+
+function load() { const s = readSection('wheel') || {}; state = { slots: Array.from({ length: N }, (_, i) => (s.slots ? s.slots[i] ?? null : ['phone', 'camera', 'ticket'][i] ?? null)), off: s.off || [] }; for (let i = 0; i < N; i++) if (state.slots[i] && !can(state.slots[i])) state.slots[i] = null; }
+/** Things from the bag find a free place; something that is used up makes room when all places are taken. */
+function sync() {
+  const items = game?.metroEconomy?.surfaceItems; if (!items) return; let changed = false;
+  for (const id in items) { if (!(items[id] > 0) || !USE[id] || state.slots.includes(id) || state.off.includes(id)) continue; let i = state.slots.indexOf(null); if (i < 0) i = state.slots.findIndex(q => !count(q)); if (i < 0) break; state.slots[i] = id; changed = true; } if (changed) save();
+}
+function toggle(id) { const i = state.slots.indexOf(id); if (i >= 0) { state.slots[i] = null; if (!state.off.includes(id)) state.off.push(id); } else { let k = state.slots.indexOf(null); if (k < 0) k = state.slots.findIndex(q => !count(q)); if (k < 0) { game.ui?.notify?.('All eight places are taken · take something out first'); return false; } state.slots[k] = id; state.off = state.off.filter(q => q !== id); } save(); return true; }
+
+function use(i) {
+  const id = state.slots[i]; if (!id) return; if (!count(id)) return game.ui?.notify?.(`No ${nameOf(id)[0]} left`);
+  if (id === 'phone') { if (document.pointerLockElement) document.exitPointerLock?.(); document.querySelector('#phoneBtnV2')?.click(); } else hand.use(id); face();
+}
+
+// ── The wheel ──
+const CSS = `.blRound{position:fixed;z-index:16018;display:none;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:#16191dd9;color:#fff;box-shadow:0 0 0 2px #ffffff30,0 4px 14px #0008;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.blRound svg{width:26px;height:26px;pointer-events:none}.blRound:active,.blRound.on{background:#f0c419;color:#16191d}.blRound:focus-visible{outline:3px solid #f0c419;outline-offset:3px}
+#blWheelBtn{right:66px;bottom:66px;font-size:25px;line-height:1}#blWheelBtn.full{box-shadow:0 0 0 3px #f0c419,0 4px 14px #0008}#blJump{right:130px;bottom:62px;width:60px;height:60px}#blJump svg{width:30px;height:30px}
+@media (orientation:portrait) and (max-width:760px){#blJump{right:8px;bottom:134px;width:56px;height:56px}#blJump.bike{display:none!important}}
+html.bl-map .blRound,html.bl-sheet .blRound,html.bl-map #blWheel,html.bl-map #blPhoto{display:none!important}
+#blWheel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:16021;display:none;--w:min(86vw,72vh,400px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#blWheel.on{display:block}#blWheel svg{display:block;width:var(--w);height:var(--w);touch-action:none;cursor:pointer;filter:drop-shadow(0 6px 22px #000a)}
+#blWheel path{fill:#16191de6;stroke:#ffffff2b;stroke-width:1.5}#blWheel g.hot path{fill:#f0c419}#blWheel g.now path{stroke:#f0c419;stroke-width:4}#blWheel text{text-anchor:middle;pointer-events:none;font:700 15px var(--hudfont,"Helvetica Neue",Arial,sans-serif);fill:#fff}#blWheel .e{font-size:40px}#blWheel .q{font-size:14px;fill:#c9ced4}#blWheel g.hot .q{fill:#16191d}#blWheel g.none{opacity:.45}#blWheel circle{fill:#0d0f12f2;stroke:#ffffff2b;stroke-width:1.5}#blWheel .c1{font-size:18px}#blWheel .c2{font-size:13px;font-weight:500;fill:#c9ced4}`;
+const at = (x, y) => Math.floor(((Math.atan2(x, -y) / (2 * Math.PI) + 1 + 0.5 / N) % 1) * N);
+const HINT = { eat: 'eat it', drink: 'drink it', umbrella: 'open it', torch: 'switch it on', ticket: 'hold it up', camera: 'take pictures', spray: 'leave your tag' };
+function paint() {
+  const p = (a, d) => `${(Math.sin(a) * d).toFixed(1)} ${(-Math.cos(a) * d).toFixed(1)}`, R = 197, r = 74, id = hot >= 0 ? state.slots[hot] : null, now = held.id;
+  svg.innerHTML = state.slots.map((q, i) => { const a = (i - 0.5) / N * 2 * Math.PI, b = (i + 0.5) / N * 2 * Math.PI, m = i / N * 2 * Math.PI, x = (Math.sin(m) * 138).toFixed(1), y = -Math.cos(m) * 138, n = q ? count(q) : 0, [name, e] = q ? nameOf(q) : ['Empty', ''];
+    return `<g role="option" aria-label="${esc(name)}" class="${i === hot ? 'hot ' : ''}${q && now && USE[q] === now ? 'now ' : ''}${q && !n ? 'none' : ''}"><path d="M${p(a, r)}L${p(a, R)}A${R} ${R} 0 0 1 ${p(b, R)}L${p(b, r)}A${r} ${r} 0 0 0 ${p(a, r)}Z"/>${q ? `<text class="e" x="${x}" y="${(y + 14).toFixed(1)}">${e}</text>${OWN[q] ? '' : `<text class="q" x="${x}" y="${(y + 35).toFixed(1)}">${n}</text>`}` : ''}</g>`; }).join('')
+    + `<circle r="68"/><text class="c1" y="0">${esc(cut(id ? nameOf(id)[0] : hot >= 0 ? 'Empty' : sticky ? 'Choose' : 'Push and let go', 15))}</text><text class="c2" y="20">${esc(id ? (id === 'phone' ? 'open it' : now && USE[id] === now ? 'put it away' : count(id) ? HINT[USE[id]] : 'none left') : hot >= 0 ? 'fill it in the bag' : sticky ? 'middle = close' : '')}</text>`;
+}
+function show(on, stay = false) { if (on && !ready()) return; open = on; sticky = on && stay; hot = -1; game.input.still = on; wheel.classList.toggle('on', on); btn.classList.toggle('on', on); if (on) { sync(); paint(); } }
+function pick(i) { if (i !== hot) { hot = i; if (open) paint(); } }
+function done() { const i = hot; show(false); if (i >= 0) use(i); }
+/** Short press: use what is in your hand, or leave the wheel open. */
+function tap() { if (!hand.act()) show(true, true); face(); }
+
+const ready = () => !!game && !document.querySelector('#boot:not(.hidden)') && getComputedStyle(document.querySelector('#phoneModalV2') || document.head).display === 'none';
+function face() { if (!btn) return; const k = held.id || ''; if (k === was) return; was = k; btn.innerHTML = k ? ICON[k] : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M9 6V4a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 4v2M5 13h14M10 13v2h4v-2"/></svg>'; btn.classList.toggle('full', !!k); btn.setAttribute('aria-label', k ? `Use the ${k}; hold for your things` : 'Your things: hold and choose'); }
+function build() {
+  const st = document.createElement('style'); st.textContent = CSS; document.head.append(st); const mk = (id, label) => { const b = document.createElement('button'); b.id = id; b.className = 'blRound'; b.type = 'button'; b.setAttribute('aria-label', label); return b; };
+  jump = mk('blJump', 'Jump'); jump.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>'; btn = mk('blWheelBtn', 'Your things'); wheel = document.createElement('div'); wheel.id = 'blWheel'; wheel.innerHTML = '<svg viewBox="-200 -200 400 400" role="listbox" aria-label="Your things"></svg>'; svg = wheel.firstChild;
+  jump.addEventListener('pointerdown', e => { e.preventDefault(); game.player.jump.press(); });
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); if (open) { show(false); drag = null; return; } try { btn.setPointerCapture(e.pointerId); } catch { /* a pointer that is already gone */ } drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: setTimeout(() => drag && show(true), HOLD) }; });
+  btn.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const x = e.clientX - drag.x, y = e.clientY - drag.y, d = Math.hypot(x, y); if (!open && d > REACH) { clearTimeout(drag.t); show(true); } if (open) pick(d > REACH ? at(x, y) : -1); });
+  btn.addEventListener('pointerup', e => { if (!drag || e.pointerId !== drag.id) return; clearTimeout(drag.t); drag = null; if (open) done(); else tap(); }); btn.addEventListener('pointercancel', () => { if (drag) clearTimeout(drag.t); drag = null; show(false); });
+  const slice = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 400 - 200, y = (e.clientY - r.top) / r.height * 400 - 200, d = Math.hypot(x, y); return d < 72 || d > 205 ? -1 : at(x, y); }; let down = false;
+  svg.addEventListener('pointerdown', e => { e.preventDefault(); down = true; pick(slice(e)); }); svg.addEventListener('pointermove', e => { if (down || e.pointerType === 'mouse') pick(slice(e)); }); svg.addEventListener('pointerup', e => { if (!down) return; down = false; pick(slice(e)); done(); }); svg.addEventListener('pointercancel', () => { down = false; pick(-1); });
+  document.addEventListener('pointerdown', e => { if (open && sticky && !wheel.contains(e.target) && e.target !== btn && !e.target.closest?.('#leftZone')) show(false); }, { passive: true });
+  for (const el of [jump, btn, wheel]) for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'click']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true }); document.body.append(jump, btn, wheel); face();
+}
+function keys() {
+  let q = 0, mx = 0, my = 0; const no = e => /^(input|textarea|select)$/i.test(e.target?.tagName) || e.target?.isContentEditable || e.metaKey || e.ctrlKey || e.altKey;
+  addEventListener('keydown', e => { if (no(e) || e.repeat) return; if (e.code === 'KeyQ') { if (open) return show(false); q = performance.now(); mx = my = 0; show(true); } else if (open && /^Digit[1-8]$/.test(e.code)) { hot = +e.code[5] - 1; q = 0; done(); } else if (open && e.key === 'Escape') show(false); });
+  addEventListener('keyup', e => { if (e.code !== 'KeyQ' || !q) return; const quick = performance.now() - q < 260; q = 0; if (!open) return; if (hot >= 0) return done(); show(false); if (quick) { tap(); if (open && document.pointerLockElement) document.exitPointerLock?.(); } });
+  addEventListener('mousemove', e => { if (!q || !open) return; mx += e.movementX || 0; my += e.movementY || 0; const d = Math.hypot(mx, my); if (d > 90) { mx *= 90 / d; my *= 90 / d; } pick(d > 18 ? at(mx, my) : -1); }); addEventListener('blur', () => { q = 0; if (open) show(false); });
+}
+function look() { if (!game) return; const on = ready(), W = globalThis.BerlinWalk3D, out = game.player.__walk3d, bike = out && W?.bike?.(), busy = out && W?.busy?.(); if (!on && open) show(false); jump.classList.toggle('bike', !!bike); const j = on && (!busy || bike) ? 'grid' : 'none', b = on ? 'grid' : 'none'; if (jump.style.display !== j) jump.style.display = j; if (btn.style.display !== b) btn.style.display = b; face(); }
+
+/** For the bag: a switch behind everything that can be used. */
+globalThis.BerlinWheel = { can, has: id => !!state?.slots.includes(id), toggle, own: () => Object.entries(OWN).map(([id, [n, e]]) => [id, n, e]), use: id => { const i = state.slots.indexOf(id); if (i >= 0) use(i); }, status: () => ({ slots: [...state.slots], held: held.id, open, sprays: hand?.sprays.length, left: hand?.left, air: game?.player.air, y: game?.player.jump.y }), hand: () => hand };
+globalThis.BerlinJump = () => ready() && game.player.jump.press();
+(async () => { for (let i = 0; i < 900; i++) { const g = globalThis.__berlinMetroGame; if (g?.player?.jump && g.scene && g.ui && globalThis.BerlinStreet) { game = g; load(); hand = new HandHeld(g); build(); keys(); sync(); document.addEventListener('metro-economy-changed', () => { sync(); if (open) paint(); }); Tick.every('item-wheel', 250, look); return; } await Tick.sleep(150, 'boot.ItemWheel'); } })().catch(e => console.error('[Berlin Life] ItemWheel', e));

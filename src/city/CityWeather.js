@@ -6,6 +6,7 @@ import { season } from '../state/Season.js';
 import { U } from './CityMaterials.js';
 import { Ambience } from '../systems/Ambience.js';
 import { People } from '../people/People.js';
+import { held } from '../state/Held.js';
 
 export class CityWeather {
   constructor(group) {
@@ -19,12 +20,12 @@ export class CityWeather {
     m.userData.outdoor = true; const o = this.m = new THREE.Mesh(g, m); o.name = 'City_Weather'; o.frustumCulled = false; o.renderOrder = 5; group.add(o); this.s = null;
   }
   update(dt, night, covered) {
-    this.on = true; const k = Math.max(season.rain, season.snowing), u = this.u; U.rain.value = season.rain; this.m.visible = k > 0.03; this.sound(covered); if (!this.m.visible) return; this.m.geometry.instanceCount = Math.round(this.n * Math.min(1, 0.25 + k)); u.snow.value = season.snowing > season.rain ? 1 : 0; u.t.value = (u.t.value + dt) % 3600; u.fall.value = u.t.value; const w = Math.min(9, season.wind / 3.6); u.wind.value.set(w * 0.8, w * 0.35); u.near.value = covered ? 2.6 : 0.3; u.light.value = 1 - night * 0.75;
+    this.on = true; const k = Math.max(season.rain, season.snowing), u = this.u; U.rain.value = season.rain; this.m.visible = k > 0.03; this.sound(covered); if (!this.m.visible) return; this.m.geometry.instanceCount = Math.round(this.n * Math.min(1, 0.25 + k)); u.snow.value = season.snowing > season.rain ? 1 : 0; u.t.value = (u.t.value + dt) % 3600; u.fall.value = u.t.value; const w = Math.min(9, season.wind / 3.6); u.wind.value.set(w * 0.8, w * 0.35); u.near.value = covered ? 2.6 : held.dry ? 1.15 : 0.3; u.light.value = 1 - night * 0.75;
   }
-  /** Rain on the street: noise in two bands, softer inside a vehicle. */
+  /** Rain on the street: noise in two bands, softer inside a vehicle, a dull drumming under an umbrella. */
   sound(covered) {
     const c = Ambience.ctx; if (!c || c.state !== 'running') return; if (!this.s) { if (season.rain < 0.05) return; const b = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < 0.02 ? 1 : 0.34); const s = c.createBufferSource(); s.buffer = b; s.loop = true; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3400; f.Q.value = 0.35; const g = c.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(Ambience.master); s.start(); this.s = { f, g }; }
-    this.s.g.gain.setTargetAtTime(document.hidden || !this.on ? 0 : 0.12 * season.rain * (covered ? 0.5 : 1), c.currentTime, 0.8); this.s.f.frequency.setTargetAtTime(covered ? 900 : 3400, c.currentTime, 0.5);
+    this.s.g.gain.setTargetAtTime(document.hidden || !this.on ? 0 : 0.12 * season.rain * (covered ? 0.5 : held.dry ? 1.25 : 1), c.currentTime, 0.8); this.s.f.frequency.setTargetAtTime(covered ? 900 : held.dry ? 1700 : 3400, c.currentTime, 0.5);
   }
   sleep() { this.on = false; if (this.s) this.s.g.gain.setTargetAtTime(0, Ambience.ctx.currentTime, 0.4); }
 }

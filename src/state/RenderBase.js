@@ -19,6 +19,7 @@ import { StationLight } from './StationLight.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { season, weatherOn } from './Season.js';
+import './Torch.js';
 import { Tick } from './Tick.js';
 import { clock } from './Clock.js';
 import { SkyDome } from './Outdoor.js';

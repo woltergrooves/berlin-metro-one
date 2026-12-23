@@ -24,7 +24,7 @@ export class InputController {
     this.bindDesktop();
   }
 
-  /** WASD/pijltjes = lopen, klik rechts (muis) = muis-kijken (Esc = los), E/Enter/spatie = actie, P = telefoon. */
+  /** WASD/pijltjes = lopen, klik rechts (muis) = muis-kijken (Esc = los), E/Enter = actie, spatie = springen, P = telefoon (Q = inventariswiel: ItemWheel.js). */
   bindDesktop() {
     const MOVE = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
     const typing = (e) => { const t = e.target; return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); };
@@ -35,9 +35,11 @@ export class InputController {
         this.keys.add(MOVE[e.code]); this.applyKeys(); e.preventDefault(); return;
       }
       if (e.repeat) return;
-      if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') {
-        const b = document.querySelector('#interactionButton');
-        if (visible(b)) { b.click(); e.preventDefault(); }
+      if (e.code === 'KeyE' || e.code === 'Enter') {
+        const go = document.querySelector('#walk3dGo'), b = go && go.style.display === 'block' ? go : document.querySelector('#interactionButton');   // outside: the yellow button (position: fixed, so no offsetParent)
+        if (b === go ? b : visible(b)) { b.click(); e.preventDefault(); }
+      } else if (e.code === 'Space') {
+        document.activeElement?.blur?.(); e.preventDefault(); globalThis.BerlinJump?.();
       } else if (e.code === 'KeyP') {
         const m = document.querySelector('#phoneModalV2'), open = m && getComputedStyle(m).display !== 'none';
         const b = document.querySelector(open ? '#phoneCloseV2' : '#phoneBtnV2');
@@ -154,6 +156,7 @@ export class InputController {
     const result = { x: this.lookX, y: this.lookY };
     this.lookX = 0;
     this.lookY = 0;
+    if (this.still) result.x = result.y = 0;   // the mouse is choosing in the wheel
     return result;
   }
 

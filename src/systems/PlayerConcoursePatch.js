@@ -55,7 +55,7 @@ function moveInsideU8(player, delta) {
   let localX = player.position.x + movement.x - train.position.x;
   let localZ = player.position.z + movement.z - train.position.z;
   localX = Math.max(-10.7, Math.min(10.7, localX));
-  const canUseDoor = u8DoorOpen(train) && nearDoorX(localX, train);
+  const canUseDoor = !player.air && u8DoorOpen(train) && nearDoorX(localX, train);
   localZ = Math.max(-1.25, Math.min(canUseDoor ? 3 : 1.25, localZ));
   if (canUseDoor && localZ > 1.8) {
     player.__u8Active = false;
@@ -104,7 +104,7 @@ PlayerController.prototype.updateMovement = function concourseAndU8Movement(delt
   let nx = this.position.x + movement.x;
   let nr = this.position.z + movement.z - z0;
 
-  if (current.id === 'u8' && nr < current.minZ) {
+  if (current.id === 'u8' && nr < current.minZ && !this.air) {
     const train = u8Train();
     if (train && u8DoorOpen(train)) {
       const localX = nx - train.position.x;

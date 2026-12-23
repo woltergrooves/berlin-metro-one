@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { computeLook, computeMoveDelta } from './motion.js';
+import { Jump } from './Jump.js';
 
 export class PlayerController {
   constructor(camera, input) {
@@ -13,6 +14,9 @@ export class PlayerController {
     this.route = [];
     this.activeTrain = null;
     this.lastTrainPositions = new Map();
+    this.air = false;            // off the ground (Jump.js): no boarding, no leaving a train
+    this.jump = new Jump(this);
+    this.onView = null;          // set by HandHeld.js: called when the camera of this frame is in place
   }
 
   get inTrain() { return Boolean(this.activeTrain); }
@@ -41,12 +45,15 @@ export class PlayerController {
   update(delta) {
     this.applyTrainMotion();
     this.updateView();
+    this.jump.step(delta);
     this.updateMovement(delta);
     this.updateBoardingState();
     this.camera.position.copy(this.position);
+    this.camera.position.y += this.jump.eye;
     this.camera.rotation.order = 'YXZ';
     this.camera.rotation.y = this.yaw;
     this.camera.rotation.x = this.pitch;
+    this.onView?.(delta);
   }
 
   applyTrainMotion() {
@@ -91,7 +98,7 @@ export class PlayerController {
       const train = this.activeTrain;
       const relativeZ = nextZ - train.group.position.z;
       const localNextX = nextX - train.trackX;
-      const canUseDoor = train.doorsOpen && train.isDoorCorridor(nextZ);
+      const canUseDoor = !this.air && train.doorsOpen && train.isDoorCorridor(nextZ);
 
       let minLocalX = -1.4;
       let maxLocalX = 1.4;
@@ -114,7 +121,7 @@ export class PlayerController {
     let minX = -1.85;
     let maxX = 7.2;
     for (const train of this.trains) {
-      const atOpenDoor = train.doorsOpen && train.state === 'boarding' && train.isAtStation(station.z) && train.isDoorCorridor(nextZ);
+      const atOpenDoor = !this.air && train.doorsOpen && train.state === 'boarding' && train.isAtStation(station.z) && train.isDoorCorridor(nextZ);
       if (!atOpenDoor) continue;
       if (train.doorSide > 0) minX = Math.min(minX, train.trackX - 1.4);
       if (train.doorSide < 0) maxX = Math.max(maxX, train.trackX + 1.4);
@@ -125,6 +132,7 @@ export class PlayerController {
   }
 
   updateBoardingState() {
+    if (this.air) return;
     if (this.activeTrain) {
       const train = this.activeTrain;
       const relZ = this.position.z - train.group.position.z;

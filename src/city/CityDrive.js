@@ -1,6 +1,6 @@
 // Berlin Life — CityDrive (Dec 2026): take a shared e-scooter or a parked car and drive through the open city.
 // Bike: every bike that stands in the street; first person over the bar or from behind (double tap, V), a bell people step aside for (yellow
-// button, B), a small hop (space), rolls on when you stop pedalling. Up to 26 km/h.
+// button, B), a small hop (jump button, space), rolls on when you stop pedalling. Up to 26 km/h.
 // Scooter: first person, up to 22 km/h. Car: camera behind it, up to 58 km/h, slower off the road, brakes by itself for people.
 // The vehicle is the very one that stood there; it stays where you leave it (until the tile is thrown away).
 import * as THREE from 'three';
@@ -59,11 +59,11 @@ export class CityDrive {
   }
   // ── Bike ──
   keys() {
-    const no = e => this.kind !== 'bike' || /^(input|textarea)$/i.test(e.target?.tagName) || e.metaKey || e.ctrlKey; addEventListener('keydown', e => { if (no(e) || e.repeat) return; if (e.code === 'KeyB') this.ring(); else if (e.code === 'KeyV') this.look(); else if (e.code === 'Space') this.hop(); });
+    const no = e => this.kind !== 'bike' || /^(input|textarea)$/i.test(e.target?.tagName) || e.metaKey || e.ctrlKey; addEventListener('keydown', e => { if (no(e) || e.repeat) return; if (e.code === 'KeyB') this.ring(); else if (e.code === 'KeyV') this.look(); });
     let at = 0, down = null; addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, performance.now()]; }, true); addEventListener('pointerup', e => { const n = performance.now(), d = down; if (no(e) || !d || n - d[2] > 260 || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 12 || e.target?.closest?.('button, #cityMap')) return; if (n - at < 330) { at = 0; this.look(); } else at = n; }, true);
   }
   look() { this.behind = !this.behind; try { localStorage.setItem('berlin-bike-view', this.behind ? 'behind' : 'bar'); } catch {} }
-  hop() { if (!this.hopY && this.v > 0.5) this.hopV = 2.1; }
+  hop() { if (!this.hopY && this.v > 0.5) this.hopV = 2.1; }   // called by Walk3D.hop
   /** The bell: two strokes. Whoever walks in front of you steps aside. → how many heard it */
   ring() {
     this.rang = performance.now(); let n = 0; setTimeout(() => n && globalThis.BerlinToday?.count('bell', n), 50); const { life, stream } = this.city, fx = -Math.sin(this.h), fz = -Math.cos(this.h); for (const q of life.people) { const p = q.w.pos, dx = p.x - this.x, dz = p.z - this.z, u = dx * fx + dz * fz, w = -dx * fz + dz * fx; if (u < 0.5 || u > 15 || Math.abs(w) > 2.4) continue; n++; for (const s of w >= 0 ? [1, -1] : [-1, 1]) { const x = p.x - fz * s * 1.8 + fx * 0.6, z = p.z + fx * s * 1.8 + fz * 0.6; if (stream.free(x, z, 0.4) && stream.nav(x, z) !== 1) { q.w.to(x, z); q.rest = 0; break; } } }

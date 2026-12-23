@@ -50,6 +50,7 @@ import { PostFX } from '../state/PostFX.js';
 import { Encounters } from './Encounters.js';
 import { Finds } from './Finds.js';
 import { Crossing } from './Crossing.js';
+import { held } from '../state/Held.js';
 
 const AREA = new THREE.Vector3(-3000, 0, -14000), ROOM = new THREE.Vector3(0, -60, 0), EYE = CONFIG.player.eyeHeight;
 let game = null, city = null, ctx = null, ui = null, room = null, inside = false, shop = null, riding = null, lastTint = 0, idleSince = 0, spotsFor = new Map(), run = 0, stairY = 0, streetName = '', target = null;
@@ -135,12 +136,25 @@ function camera(on) { const c = game.camera; if (!c) return; if (on) { c.__near 
 // ── Walking ──
 function move(p, delta) {
   if (riding || auto || ground2?.act && !ground2.act.ball) return; if (fly?.on) { const q = fly.move(p, Math.min(0.1, delta), ...local()); if (!fly.on) return; setPos(...q); p.__speed = Math.min(30, fly.v); p.__flyH = fly.h; return; } if (drive?.kind) { const [a, b] = local(), q = drive.kind === 'car' ? drive.car(p, delta) : drive.kind === 'bike' ? drive.bike(p, Math.min(0.1, delta), a, b) : drive.scooter(p, delta, a, b); setPos(q[0], q[1]); p.__speed = city.life.speed = drive.speed; return; } const f = p.input.moveY, s = p.input.moveX, len = Math.hypot(f, s); if (len < 0.02) { run = 0; return; } if (descend.busy) return;
-  run = f > 0.8 ? run + delta : 0; const speed = CONFIG.player.speed * (inside ? 0.85 : 1.1 + Math.min(0.75, Math.max(0, run - 1.6) * 0.5)), k = speed * delta / Math.max(1, len), mx = (s * Math.cos(p.yaw) - f * Math.sin(p.yaw)) * k, mz = (-s * Math.sin(p.yaw) - f * Math.cos(p.yaw)) * k; let [x, z] = local();   // straight on for a while = a brisk pace
+  run = f > 0.8 ? run + delta : 0; const speed = CONFIG.player.speed * (inside ? 0.85 : 1.1 + Math.min(0.75, Math.max(0, run - 1.6) * 0.5)) * held.pace, k = speed * delta / Math.max(1, len), mx = (s * Math.cos(p.yaw) - f * Math.sin(p.yaw)) * k, mz = (-s * Math.sin(p.yaw) - f * Math.cos(p.yaw)) * k; let [x, z] = local();   // straight on for a while = a brisk pace
   if (inside) { const [a, b] = room.resolve(x - insideAt[0], z - insideAt[1], x - insideAt[0] + mx, z - insideAt[1] + mz); if (room.leaving(a, b)) return goOutside(); setPos(a + insideAt[0], b + insideAt[1]); return; }
   if (perch) { setPos(...perch.resolve(x, z, x + mx, z + mz)); return; }
-  const st = city.stream, n = Math.max(1, Math.ceil(Math.hypot(mx, mz) / 0.15)); for (let i = 0; i < n; i++) { const [rx, rz, hit] = st.resolve(x, z, x + mx / n, z + mz / n); if (hit) status.blocked++; x = rx; z = rz; }
+  const st = city.stream, over = p.jump.over, n = Math.max(1, Math.ceil(Math.hypot(mx, mz) / 0.15)); for (let i = 0; i < n; i++) { const [rx, rz, hit] = st.resolve(x, z, x + mx / n, z + mz / n, 0.34, over); if (hit) status.blocked++; x = rx; z = rz; }
   const q = city.stations.stairs(x, z); stairY = q ? q.depth : 0; setPos(x, z); if (q?.in) { if (q.e.up || linesOf(q.e).length > 1) descend(q.e); else auto = { e: q.e, from: 3.9, to: 5.5, t: 0, T: 0.55, down: true }; }
 }
+
+// ── Jumping (Jump.js) ──
+/** How high you can jump here, in metres; 0 = not now. On a bike the bike hops. */
+function hop() {
+  if (!city || auto || descend.busy || fly?.on || ground2?.act || entering) return 0; if (drive?.kind) { if (drive.kind === 'bike') drive.hop(); return 0; } return riding ? 0.16 : inside ? 0.32 : perch ? 0.5 : 0.95;
+}
+/** What is under your feet when they are y metres up: the seat of a bench, else the ground (0). */
+function support(y) {
+  if (y < 0.3 || !city || inside || riding || perch || auto || fly?.on || drive?.kind) return 0; const [x, z] = local();
+  for (const [t, L] of city.life.lists) { if (t.d > 5) continue; for (const q of L.bench_city || []) { const dx = x - q[0], dz = z - q[2]; if (dx * dx + dz * dz > 1.2) continue; const c = Math.cos(q[3]), s = Math.sin(q[3]); if (Math.abs(dx * c - dz * s) < 0.95 && Math.abs(dx * s + dz * c) < 0.42) return 0.45; } } return 0;
+}
+/** Your hands are not free: you drive, sit, fly or hold an old photo. */
+const busy = () => !!(drive?.kind || ground2?.act || fly?.on || auto || finds?.view);
 
 // ── God mode: fly over the city (GOD menu, key F) ──
 let fly = null;
@@ -348,7 +362,9 @@ async function install() {
 install().catch(e => { status.error = String(e); console.error('[City]', e); });
 
 globalThis.BerlinWalk3D = {
-  setAt: (x, z) => setPos(x, z), finds: () => finds,
+  setAt: (x, z) => setPos(x, z), finds: () => finds, hop, support, busy, at: () => (game?.player.__walk3d && city ? local() : null), inside: () => inside, bike: () => drive?.kind === 'bike',
+  /** Press the yellow button, but only when its words fit. */
+  press: re => { if (!actionFn || !re.test(actionText || '')) return false; actionFn(); return true; },
   surface, near3, riding: () => !!riding, leaveCity: () => { if (!game.player.__walk3d) return false; ride.dark = null; hide(); return true; }, under: () => under,
   roofs: () => roofs, today: () => today, lost: () => lost, days: () => days,
   status: () => ({ ...status, name: inside ? shop?.name : streetName || status.place || 'Berlin', active: !!game?.player?.__walk3d, at: game?.player?.__walk3d ? local().map(v => Math.round(v * 10) / 10) : null, inside, riding: riding?.q?.line || null, stream: city?.stream.stats, life: city?.life.stats, rail: city?.rail.stats }),
