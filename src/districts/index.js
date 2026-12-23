@@ -63,6 +63,12 @@ const LOAD = {
   savignyplatz: () => import('./savignyplatz/index.js'),
   zoo: () => import('./zoo/index.js'),
   linden: () => import('./linden/index.js'),
+  marienviertel: () => import('./marienviertel/index.js'),
+  mauerpark: () => import('./mauerpark/index.js'),
+  checkpoint: () => import('./checkpoint/index.js'),
+  friedrichstadt: () => import('./friedrichstadt/index.js'),
+  invaliden: () => import('./invaliden/index.js'),
+  technikmuseum: () => import('./technikmuseum/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */
