@@ -1,6 +1,7 @@
 // Berlin Life — RealService (23 Dec 2026): the trains at the platforms run to the real timetable (src/state/Timetable.js), on all lines, below and above ground.
 //   On a platform   the next real departures are given to the trains of that line; the boards show them. While nothing is coming the clock runs faster, so a wait of five
 //                   minutes takes about fifteen seconds; as soon as a train is near, a second is a second again.
+//   After the last  no train for a long time: the boards are empty, the clock keeps its usual pace and closed() says when the first one goes. You are stranded: wait, walk, or find a night tram or bus.
 //   In a train      the train drives as it always did and the clock keeps up with it: at every stop it is exactly as late as the timetable says.
 //   Between worlds  a train that comes to daylight goes on in the open city, and back into the tunnel here: the same trip, the same train (Walk3D.surface / dive).
 // where() tells the map where you are, also below ground.
@@ -12,8 +13,8 @@ import { TrainTimeline } from './TrainTimeline.js';
 import { WORLDS, ALL_TRAINS } from '../lines/LineTrains.js';
 import { U8_STOPS, U8_ALEX_INDEX } from './U8FullLineVisual.js';
 
-const APPROACH = CONFIG.train.approachDistance / CONFIG.train.approachSpeed, LEAD = APPROACH + 1.2, bare = s => s.replace(/^(S\+U|U\+S|S|U) /, ''), STAND = CONFIG.train.openDelaySeconds + CONFIG.train.doorOpenSeconds;
-let game = null, at = '', here = null, seen = 0;
+const APPROACH = CONFIG.train.approachDistance / CONFIG.train.approachSpeed, LEAD = APPROACH + 1.2, NIGHT = 2700, bare = s => s.replace(/^(S\+U|U\+S|S|U) /, ''), STAND = CONFIG.train.openDelaySeconds + CONFIG.train.doorOpenSeconds;
+let game = null, at = '', here = null, seen = 0, shut = null;
 const made = new WeakMap(), status = { on: false, trips: 0, up: 0, down: 0, error: null };
 /** Everything about one train: its timeline, its line in the timetable, which stop each of its stations is. */
 function adapt(tl, ref, stations, train) {
@@ -28,27 +29,28 @@ function context(p) {
 }
 const now = () => clock.totalMinutes * 60;
 function shown(a) { const t = a.train; t.door = 0; if (t.setDoors) { t.group.position.z = a.tl.z; t.setDoors(false); t.updateDisplays(true); } t.setDestination?.(); t.place?.(); }
-function park(a) { const tl = a.tl; tl.hold = true; tl.trip = null; tl.state = 'waiting-to-approach'; tl.stateTime = 0; tl.waitSeconds = 1e9; tl.doorsOpen = false; a.train.door = 0; if (a.train.setDoors) a.train.setDoors(false); }
+function park(a) { const tl = a.tl; tl.hold = true; tl.over = false; tl.trip = null; tl.state = 'waiting-to-approach'; tl.stateTime = 0; tl.waitSeconds = 1e9; tl.doorsOpen = false; a.train.door = 0; if (a.train.setDoors) a.train.setDoors(false); }
 /** This train drives this trip. d = a departure from TT.next(). */
-function give(a, d) { const last = d.P.idx.at(-1), e = a.stop.indexOf(last); a.tl.hold = false; a.tl.trip = { id: d.id, dest: bare(d.dest), end: e >= 0 ? e : -1, P: d.P, start: now() + d.in - d.P.A[d.j] }; status.trips++; }
+function give(a, d) { const last = d.P.idx.at(-1), e = a.stop.indexOf(last); a.tl.hold = false; a.tl.over = false; a.tl.trip = { id: d.id, dest: bare(d.dest), end: e >= 0 ? e : -1, P: d.P, start: now() + d.in - d.P.A[d.j] }; status.trips++; }
 const pos = (a, i) => a.tl.trip?.P.idx.indexOf(a.stop[i]) ?? -1;
 
 function dispatch(c) {
   if (c.key !== at) { at = c.key; for (const a of c.list) park(a); }
-  const G = new Map(); let busy = false, wait = 1e9;
+  const G = new Map(); let busy = false, wait = 1e9, first = '';
   for (const a of c.list) { const i = c.i(a.train), tl = a.tl; if (!tl.hold && (!tl.trip || tl.state === 'recycling' || tl.state === 'cruising' && (tl.segmentOriginIndex !== i || tl.routeProgress > 0.6) || tl.currentStationIndex !== i && tl.state !== 'cruising')) park(a); a.i = i; const k = a.ref + a.tl.direction; if (!G.has(k)) G.set(k, []); G.get(k).push(a); if (!tl.hold) busy = true; }
   for (const L of G.values()) {
     const a0 = L[0]; if (!a0.r || a0.i < 0 || a0.stop[a0.i] < 0) { for (const a of L) a.tl.plan = { index: a.i, in: Infinity, dest: null }; continue; }
     const D = TT.next(a0.r.l, a0.stop[a0.i], 6, 0), used = new Set(L.map(a => a.tl.trip?.id)); let rest = D.filter(d => !used.has(d.id));
     for (const d of [...rest]) { if (d.in > LEAD) break; const a = L.find(q => q.tl.hold); if (!a) break; give(a, d); a.tl.resetToApproachAt(a.i, Math.max(0, d.in - APPROACH)); shown(a); busy = true; rest = rest.filter(q => q !== d); }
-    if (rest[0]) wait = Math.min(wait, rest[0].in - LEAD); let k = 0;
-    for (const a of L) { const tl = a.tl; if (tl.trip && tl.state !== 'cruising') { tl.plan = { index: a.i, in: /approach/.test(tl.state) ? tl.secondsUntilCurrentArrival : 0, dest: tl.trip.dest }; continue; } const d = rest[k++]; tl.plan = { index: a.i, in: d ? d.in : Infinity, dest: d ? bare(d.dest) : null }; }
+    if (rest[0] && rest[0].in - LEAD < wait) { wait = rest[0].in - LEAD; first = a0.ref; } let k = 0;
+    for (const a of L) { const tl = a.tl; if (tl.trip && tl.state !== 'cruising') { tl.plan = { index: a.i, in: /approach/.test(tl.state) ? tl.secondsUntilCurrentArrival : 0, dest: tl.trip.dest }; continue; } const n = rest[k++], d = n && n.in < NIGHT ? n : null; tl.plan = { index: a.i, in: d ? d.in : Infinity, dest: d ? bare(d.dest) : null }; }
   }
-  clock.pace = busy || wait > 1e8 ? 1 : Math.max(1, Math.min(120, 1 + wait / 3));
+  shut = !busy && wait > NIGHT && wait < 1e8 ? { line: first, at: now() + wait + LEAD } : null;
+  clock.pace = shut ? null : busy || wait > 1e8 ? 1 : Math.max(1, Math.min(120, 1 + wait / 3));
 }
 /** The clock keeps up with the train you are in. */
 function follow(a) {
-  const tl = a.tl; if (!tl.trip) { const i = tl.currentStationIndex, d = a.r && a.stop[i] >= 0 ? TT.next(a.r.l, a.stop[i], 1, 40)[0] : null; if (!d || d.in > 900) { clock.pace = 1; return; } give(a, d); }
+  const tl = a.tl; if (!tl.trip) { const i = tl.currentStationIndex, d = a.r && a.stop[i] >= 0 ? TT.next(a.r.l, a.stop[i], 1, 40)[0] : null; if (!d || d.in > 900) { if (a.stop[i] >= 0 && tl.state !== 'cruising' && (!d || d.in > NIGHT)) tl.over = true; clock.pace = 1; return; } give(a, d); }   // over: that was the last one, everybody out
   clock.pace = 0; const T = tl.trip, i = tl.currentStationIndex, j = pos(a, tl.state === 'cruising' ? tl.segmentOriginIndex : i), { A, D } = T.P; if (j < 0) { clock.pace = 1; return; } if (j === A.length - 1 && tl.destinationIndex !== null) { tl.trip = null; return; } let t = D[j];
   if (tl.state === 'cruising') { const n = Math.min(A.length - 1, j + 1); t = D[j] + (A[n] - D[j]) * tl.routeProgress; } else if (/approach/.test(tl.state)) t = A[j]; else if (/opening/.test(tl.state)) t = A[j]; else if (tl.state === 'boarding') t = A[j] + (D[j] - A[j]) * Math.min(1, tl.stateTime / STAND);
   const d = T.start + t - now(); if (d > 0 && d < 3600) clock.advance(d / 60); else if (d < -240) T.start = now() - t;   // you made it wait (a conversation, the phone): it is late now
@@ -66,7 +68,7 @@ function daylight(a, w) {
   const l = a.r.l, tl = a.tl; if (tl.state !== 'cruising' || !tl.trip || tl.routeProgress < 0.1 || tl.routeProgress > 0.8) return; const n = a.stop[tl.segmentDestinationIndex]; if (!(n >= 0)) return; const e = l.stops[n][0]; if (e < w.s) return; for (let s = w.s; s <= e; s += 40) if (TT.at(l, s)[2] < 0) return; globalThis.BerlinWalk3D?.surface?.(tl.trip.id, w.x, w.z).then(ok => { if (ok) status.up++; });
 }
 function frame() {
-  const p = game.player; if (!TT.lines) return; if (p.__walk3d) { TT.run(true); at = ''; here = null; const R = globalThis.BerlinWalk3D?.riding?.(); clock.pace = R ? 0 : null; if (R) { const d = TT.S - clock.minute * 60; if (d > 0 && d < 900) clock.advance(d / 60); else TT.again(); } return; }
+  const p = game.player; if (!TT.lines) return; shut = null; if (p.__walk3d) { TT.run(true); at = ''; here = null; const R = globalThis.BerlinWalk3D?.riding?.(); clock.pace = R ? 0 : null; if (R) { const d = TT.S - clock.minute * 60; if (d > 0 && d < 900) clock.advance(d / 60); else TT.again(); } return; }
   TT.run(false); const c = context(p); here = c; if (!c) { clock.pace = 1; at = ''; return; } if (c.rider) { at = ''; if (c.rider.r) { follow(c.rider); for (const a of c.list) if (a !== c.rider && !a.tl.hold && !a.tl.trip) park(a); const t = performance.now(); if (t - seen > 200) { seen = t; const w = where(); if (w?.l) { daylight(c.rider, w); if (globalThis.BerlinWalk3D?.near3 && near(c.rider, w)) globalThis.BerlinWalk3D.near3(w); } } } else clock.pace = 1; } else dispatch(c);
 }
 /** Is the next stretch above ground? Then the city there is made ready. */
@@ -84,9 +86,11 @@ function dive(id) {
 }
 async function boot() {
   for (let i = 0; i < 900; i++) { const g = globalThis.__berlinMetroGame; if (g?.player && g.trains && Array.isArray(g.u8Trains) && globalThis.BerlinLines?.U1) { game = g; break; } await Tick.sleep(200, 'boot.RealService'); } if (!game) return;
-  await TT.load(); TrainTimeline.real = true; status.on = true; clock.subscribe(() => { if (Math.abs(TT.S - clock.minute * 60) > 7200 && game.player.__walk3d && !globalThis.BerlinWalk3D?.riding?.()) TT.again(); });
+  await TT.load(); TrainTimeline.real = true; status.on = true; clock.subscribe(() => { const off = Math.abs(TT.S - clock.minute * 60); if ((off > 7200 || off > 1800 && Math.floor(clock.minute / 60) === 2) && game.player.__walk3d && !globalThis.BerlinWalk3D?.riding?.()) TT.again(); });
   Tick.frame('RealService', { before: () => { try { frame(); } catch (e) { if (!status.error) console.error('[Berlin Life] real service', e); status.error = String(e); clock.pace = null; } } }); console.info('[Metro] real timetable ready');
 }
 boot().catch(e => { status.error = String(e); });
-export const RealService = { where, dive, status: () => ({ ...status, at, pace: clock.pace, S: Math.round(TT.S), rider: here?.rider?.tl.trip || null, plan: here?.list.map(a => [a.ref, a.tl.direction, a.tl.hold ? 'parked' : a.tl.state, a.tl.trip?.dest || '', Math.round(a.tl.plan?.in ?? -1), a.tl.plan?.dest]) }) };
+/** After the last train: { line, time } of the first one in the morning, for the display and the route bar. Else null. */
+function closed() { if (!shut) return null; const m = Math.floor(shut.at / 60 - clock.totalMinutes + clock.minute + 0.01), t = ((m % 1440) + 1440) % 1440; return { line: shut.line, time: `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }; }
+export const RealService = { where, dive, closed, status: () => ({ ...status, at, pace: clock.pace, S: Math.round(TT.S), rider: here?.rider?.tl.trip || null, plan: here?.list.map(a => [a.ref, a.tl.direction, a.tl.hold ? 'parked' : a.tl.state, a.tl.trip?.dest || '', Math.round(a.tl.plan?.in ?? -1), a.tl.plan?.dest]) }) };
 globalThis.BerlinRealService = RealService;

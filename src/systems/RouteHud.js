@@ -145,6 +145,8 @@ function update(game) {
       : `On the U8 · <b>${haltes(leg.stops)}</b> to go to ${esc(leg.to)}<small>${r.legs[1] ? `change there to the ${esc(r.legs[1].chip || r.legs[1].line)}` : '🧭 ' + esc(dest)} · ${mins}</small>`);
   }
   // Op het perron / in de hal.
+  const shut = globalThis.BerlinRealService?.closed();
+  if (shut) return show(leg.chip || leg.line, `<b>No more trains tonight</b><small>first ${esc(shut.line)} at ${shut.time} · M trams and buses run all night · 🧭 ${esc(dest)}</small>`, 'warn');
   const verb = here && here !== leg.line ? 'Transfer: take' : 'Take';
   return show(leg.chip || leg.line, `${verb} the <b>${esc(leg.chip || leg.line)}</b> towards <b>${esc(leg.dir)}</b><small>${haltes(leg.stops)} · get off at ${esc(leg.to)}${then(r, 1)} · ${mins}</small>`);
 }
