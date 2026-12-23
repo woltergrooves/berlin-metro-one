@@ -415,6 +415,23 @@ Preußensiedlung|gable|YBR|k
 Falkenhöhe|sunflower|YGT|o
 Klosterviertel|spires|RTS|k
 Ceciliengärten|cherry|MYR|f
+Riehmers Hofgarten|horse|OYP|f
+Spektefeld|sunhill|GLY|o
+Planufer|harbour|BYR|o
+Paul-Lincke-Ufer|sail|BRY|p
+Oranienplatz|spring|OLR|f
+Rio-Reiser-Platz|note|RYK|m
+Moritzplatz|ubahn|YBR|s
+Kollwitzplatz|market|RYG|b
+Helmholtzplatz|thermo|ORL|s
+Böhmisch-Rixdorf|barn|WRT|k
+Richardplatz|anvil|OSR|k
+Karl-Marx-Straße|neon|RYB|z
+Hackescher Markt|arches|RYP|f
+Savignyplatz|lampold|VYR|l
+Zoologischer Garten|elephant|GYR|c
+Breitscheidplatz|church|SPB|s
+Kantstraße|news|RYB|s
 `;
 const HEX = { Y: '#f0c419', B: '#1b4b9a', G: '#2f8a4e', R: '#b8322a', T: '#8a5a3c', S: '#98a0a8', P: '#2f7f7c', O: '#cf7f33', L: '#86b4d6', V: '#6d4580', N: '#28563a', M: '#dc8f92', W: '#f6f4ec', K: '#33373d' };
 const FONT = { a: 'anton^', s: 'staatliches^', l: 'limelight^', g: 'sedgwick-ave-display', m: 'permanent-marker', o: 'oleo-script', b: 'lobster', p: 'pacifico', f: 'abril-fatface', k: 'pirata-one', r: 'rye', h: 'alfa-slab-one', t: 'righteous', c: 'chango', x: 'orbitron', j: 'black-ops-one^', u: 'bungee^', w: 'bowlby-one^', n: 'germania-one', z: 'bangers^' };
