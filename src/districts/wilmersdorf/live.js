@@ -4,9 +4,9 @@
 import { THREE } from '../kit.js';
 import { frame, NIGHT, TIME, wipe } from './lib.js';
 import { Wiese } from './wiese.js';
-import { DISHES } from './thai.js';
+import { DISHES, VAN } from './thai.js';
 import { Boule, Wedding } from './play.js';
-import { Flea, FLEA, BOX, PAV_DOOR } from './ubahn.js';
+import { Flea, FLEA, FY, BOX, PAV_DOOR } from './ubahn.js';
 import { RUEDI, WEIN, Wine, wineOpen, freeTable, jets, LIDO, KIOSK, JUMP, lidoOpen, leap } from './platz.js';
 import { RAT_DOOR, STAGE_DOOR } from './town.js';
 import { Moschee, Buehne } from './rooms.js';
@@ -33,7 +33,10 @@ export function create(ctx) {
   const root = new THREE.Group(); root.name = 'District_Wilmersdorf'; ctx.city.root.add(root); const S = ctx.city.stream, season = ctx.season, C = ctx.clock, save = ctx.save, title = (t, l, ms = 8000) => ctx.title().show(t, l, ms), air = new Air(), timers = new Set(); let px = 0, pz = 0, slow = 0, dead = false, flea = null, wine = null, jet = null, glass = false, read = 0, sq = 0, jumping = null;
   const later = (f, ms) => { const t = setTimeout(() => { timers.delete(t); if (!dead) f(); }, ms); timers.add(t); }, day = () => C.dayNumber, o = { ctx, root, later, air }, wiese = new Wiese(o), boule = new Boule(o), wedding = new Wedding(o);
   const buy = (id, where, t, l) => () => { if (globalThis.BerlinStreet?.buy({ kind: 'fair', name: where }, id)) title(t, l, 7000); }, shut = (t, n, l) => ({ text: t, fn: () => title(n, l, 7000) }), fleaOn = () => C.weekday > 4 && ctx.hour >= 10 && ctx.hour < 16;
-  const held = new Map(), solid = L => { for (const q of L) { if (Math.abs(q[0] - px) > 200 || Math.abs(q[1] - pz) > 200) continue; const t = S.tileAt(q[0], q[1]); if (t?.done && held.get(q) !== t && S.block(...q)) held.set(q, t); } }, POOL = [[-6442, 4988, -6430, 4988], [-6430, 4988, -6427.4, 5004], [-6427.4, 5004, -6432, 5017], [-6432, 5017, -6445, 5019], [-6439, 4990, -6439, 5010]], HUTS = [[KIOSK[0] - 1.6, KIOSK[1] - 2.1, KIOSK[0] - 1.6, KIOSK[1] + 2.1], [-8612, 2638.6, -8619.6, 2640.2], [BOX[0] - 0.5, BOX[1], BOX[0] + 0.5, BOX[1]]];
+  // walls that the tiles forget when they go, and that go when the market does; parked cars give way to the tables and come back in the evening
+  const held = new Map(), away = 1e9, solid = L => { for (const q of L) { if (Math.abs(q[0] - px) > 200 || Math.abs(q[1] - pz) > 200) continue; const t = S.tileAt(q[0], q[1]), h = held.get(q); if (t?.done && h?.[0] !== t) { const w = S.block(...q); if (w) held.set(q, [t, w]); } } }, open = L => { for (const q of L || []) { const w = held.get(q)?.[1]; if (w) w[0] = w[2] = away; held.delete(q); } };
+  let bays = []; const tidy = (tag, inside) => { for (const [t] of ctx.city.life?.lists || []) for (let i = (t.parked?.length || 0) - 1; i >= 0; i--) { const q = t.parked[i]; if (!inside(q[0], q[2])) continue; t.parked.splice(i, 1); const old = (q.seg || []).map(s => [...s]); for (const s of q.seg || []) s[0] = s[2] = away; bays.push([tag, t, q, old]); ctx.city.life.pkN = 99; } }, back = tag => { for (const [g, t, q, old] of bays) if (!tag || g === tag) { (q.seg || []).forEach((s, i) => Object.assign(s, old[i])); t.parked?.push(q); } bays = bays.filter(b => tag && b[0] !== tag); if (ctx.city.life) ctx.city.life.pkN = 99; }, LOT = frame(...FLEA, FY), onLot = (x, z) => { const [u, v] = LOT.from(x, z); return Math.abs(u) < 21 && Math.abs(v) < 8.5; }; o.open = open;
+  const POOL = [[-6442, 4988, -6430, 4988], [-6430, 4988, -6427.4, 5004], [-6427.4, 5004, -6432, 5017], [-6432, 5017, -6445, 5019], [-6439, 4990, -6439, 5010]], HUTS = [[KIOSK[0] - 1.6, KIOSK[1] - 2.1, KIOSK[0] - 1.6, KIOSK[1] + 2.1], [-8612, 2638.6, -8619.6, 2640.2], [BOX[0] - 0.5, BOX[1], BOX[0] + 0.5, BOX[1]]];
 
   function drink() {
     const E = ctx.life2(), T = freeTable(day()), i = ((day() % 4) + 4) % 4; if (!E || E.talk) return; E.begin({ key: 'wi:tisch', def: { title: '', high: 1.35, talk: async c => {
@@ -46,10 +49,10 @@ export function create(ctx) {
   return {
     update(dt, eye, x, z, night) {
       px = x; pz = z; NIGHT.value = night; TIME.value = (performance.now() / 1000) % 3600; wiese.where(x, z); wiese.update(dt, eye, x, z); boule.update(dt, eye, x, z); wedding.update(dt, eye, x, z); flea?.update(dt, eye, x, z); wine?.update(dt, eye); jet?.update(performance.now() / 1000); if ((slow -= dt) > 0) return; slow = 0.7;
-      const f = fleaOn() && near(x, z, FLEA, 150) && S.loaded(...FLEA, 20); if (f && !flea) flea = new Flea(root, S, day()); else if (!f && flea) { flea.drop(); flea = null; }
-      const w = near(x, z, WEIN, 150) && season.md >= 513 && season.md <= 920, on = wineOpen(season, ctx.hour), key = w ? `${on}${day()}` : null; if (key !== (wine?.key ?? null) && !ctx.life2()?.talk) { wine?.drop(); wine = null; if (w) { wine = new Wine(root, day(), on, season.rain); wine.key = key; } }
+      const f = fleaOn() && near(x, z, FLEA, 150) && S.loaded(...FLEA, 20); if (f && !flea) flea = new Flea(root, S, day()); else if (!f && flea) { open(flea.walls); flea.drop(); flea = null; back('flea'); } if (flea) tidy('flea', onLot);
+      const w = near(x, z, WEIN, 150) && season.md >= 513 && season.md <= 920, on = wineOpen(season, ctx.hour), key = w ? `${on}${day()}` : null; if (key !== (wine?.key ?? null) && !ctx.life2()?.talk) { if (wine) open(wine.walls); wine?.drop(); wine = null; if (w) { wine = new Wine(root, day(), on, season.rain); wine.key = key; } }
       const j = near(x, z, [RUEDI.x, RUEDI.z], 110) && season.month > 3 && season.month < 11 && ctx.hour > 8 && ctx.hour < 22; if (j && !jet) jet = jets(root); else if (!j && jet) { jet.drop(); jet = null; } air.set('water', jet ? Math.max(0, 1 - Math.hypot(x - RUEDI.x, z - RUEDI.z) / 30) * 0.03 : 0);
-      if (wiese.m) solid(wiese.m.walls); if (flea) solid(flea.walls); if (wine) solid(wine.walls); if (near(x, z, [RUEDI.x, RUEDI.z], 120)) solid(POOL); solid(HUTS);
+      if (wiese.m) { solid(wiese.m.walls); tidy('van', (a, b) => near(a, b, VAN, 4.6)); } else if (bays.some(b => b[0] === 'van')) back('van'); if (flea) solid(flea.walls); if (wine) solid(wine.walls); if (near(x, z, [RUEDI.x, RUEDI.z], 120)) solid(POOL); solid(HUTS);
     },
     at(x, z) {
       const a = wiese.at(x, z) || boule.at(x, z) || wedding.at(x, z); if (a) return a;
@@ -70,7 +73,7 @@ export function create(ctx) {
         if (near(x, z, JUMP, 3.2)) return on && season.temp > 14 ? { text: '💦 Run and jump', fn: start } : shut('The jetty', 'Halensee', 'The water is black and smooth and has got time until May.'); if (near(x, z, [-8619, 2608], 4) && on) return { text: 'Lie down', fn: () => { ctx.time(30); title('Half an hour', ['The sun comes through the leaves in coins. Beside you two ladies talk about a third one, who is swimming.', 'Behind the trees the trains to the west go by. You decide with every single one that you do not have to be on it.', 'Somebody reads aloud to somebody. You hear only the full stops.'][day() % 3], 8500); } };
       } return null;
     },
-    sleep() { dead = true; for (const t of timers) clearTimeout(t); wiese.sleep(); boule.drop(); wedding.drop(); flea?.drop(); wine?.drop(); jet?.drop(); flea = wine = jet = null; air.stop(); wipe(root); },
+    sleep() { dead = true; for (const t of timers) clearTimeout(t); wiese.sleep(); boule.drop(); wedding.drop(); flea?.drop(); wine?.drop(); jet?.drop(); flea = wine = jet = null; air.stop(); for (const q of [...held.keys()]) open([q]); back(); wipe(root); },
     status: () => ({ hour: +ctx.hour.toFixed(2), wiese: wiese.status(), flea: !!flea, wine: wine?.key, glass, boule: boule.game && { n: boule.game.n, lay: boule.game.lay.length }, wedding: wedding.n, walls: held.size }),
   };
 }

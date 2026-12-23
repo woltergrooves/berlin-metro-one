@@ -35,7 +35,7 @@ export class Wiese {
   title(n, l, ms = 8000) { this.ctx.title().show(n, l, ms); }
   // ── Every frame ──
   update(dt, eye, x, z) {
-    const d = Math.hypot(x - WIESE[0], z - WIESE[1]), want = d < 170 && this.isOpen() && this.ctx.city.stream.loaded(WIESE[0], WIESE[1], 24), key = want ? this.day : null; if (key !== this.key && !(this.m && want && this.ctx.life2()?.talk)) { this.key = key; if (this.m) { this.m.drop(); this.m = null; if (!want) this.lose(); } if (want) this.m = new Market(this.o.root, this.day, this.ctx.season.rain); }
+    const d = Math.hypot(x - WIESE[0], z - WIESE[1]), want = d < 170 && this.isOpen() && this.ctx.city.stream.loaded(WIESE[0], WIESE[1], 24), key = want ? this.day : null; if (key !== this.key && !(this.m && want && this.ctx.life2()?.talk)) { this.key = key; if (this.m) { this.o.open(this.m.walls); this.m.drop(); this.m = null; if (!want) this.lose(); } if (want) this.m = new Market(this.o.root, this.day, this.ctx.season.rain); }
     if (this.tray) { this.tray.t += dt; if (d > 130) { this.lose(); this.ctx.say('You eat it on the way. It would have liked a blanket'); } } this.carry(eye, x, z);
     if (!this.m) { this.o.air.set('crowd', 0); this.o.air.set('sizzle', 0); return; } this.m.update(dt, eye, x, z, this.ctx.clock.minute); const n = Math.max(0, 1 - d / 75); this.o.air.set('crowd', n * 0.05); let q = 99; for (const p of this.m.pots) q = Math.min(q, Math.hypot(p[0] - x, p[1] - z)); this.o.air.set('sizzle', Math.max(0, 1 - q / 11) * 0.022);
     const E = this.ctx.life2(); for (const w of [...Object.values(this.m.men), ...Object.values(this.m.hosts)]) w.talk = E?.talk?.who === w;
