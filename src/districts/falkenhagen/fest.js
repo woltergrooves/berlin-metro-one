@@ -1,9 +1,8 @@
-// Berlin Life — falkenhagen/fest: the long Saturday on the lawn north of the lake. From eleven on tables, a grill, a tent and pennants between the trees; everybody brings something from home. Fuller in
-// summer, smaller in winter with punch and a fire basket, and every Saturday of the year. Who sits where follows from day and hour. All people in here are invented.
+// Berlin Life — falkenhagen/fest: the long Saturday on the lawn north of the lake, all year round: tables, grill, tent, pennants, in the cold punch and a fire basket. Who sits where follows from day and hour.
 import { Walker } from '../../people/Crowd.js';
 import { StillCrowd } from '../../people/StillCrowd.js';
 import { season } from '../../state/Season.js';
-import { Skin, plates, rnd, near, M, THREE, PI, TAU, mix } from './lib.js';
+import { Skin, wipe, plates, rnd, near, M, THREE, PI, TAU, mix } from './lib.js';
 import { steg, STEG } from './park.js';
 import { PITCH, GOAL } from './spiel.js';
 
@@ -12,8 +11,8 @@ export const LAWN = [-16351, -3368.5], TABLE = [-16351, -3366.4], GRILL = [-1634
 export const DISHES = [
   ['Börek, one metre', 'Rolled by three generations in the kitchen of Haus 12. The youngest one is six and responsible for the ends.'], ['Kartoffelsalat', 'There are four of them, and none of the four cooks has said a word about it. They only watch which bowl empties first.'],
   ['Pierogi', 'Under a tea towel, so that they stay warm and so that nobody counts them.'], ['Jollof rice', 'In a pot that needs two people to carry it. Next to it lies a spoon, and beside the spoon a note: “Slowly.”'], ['Frikadellen', 'Made by Herr Brandt’s mother, eighty-eight, who sits next to them and counts along.'],
-  ['Watermelon', 'Cut into boats. The crew are raisins.'], ['Tabbouleh', 'More parsley than anything else. “That is not a salad with parsley,” says the lady behind it, “that is parsley with a salad.”'], ['Käsekuchen', 'Without a base. In Haus 3 people have moved out because of this question.'],
-  ['Piroggen with cabbage', 'From the fourth floor. The bowl goes back washed, that is the only rule of the fourth floor.'], ['Pickled gherkins', 'From somebody’s cellar, in a jar as large as a bucket. The lid could only be opened by the whole table.'], ['Bánh xèo', 'Fried on a camping stove, eaten standing up. There is no other way, it shouts when it is lying down.'], ['Rote Grütze', 'In a washing-up bowl, a new one, she says, really a new one.'],
+  ['Watermelon', 'Cut into boats. The crew are raisins.'], ['Tabbouleh', 'More parsley than anything else. “That is not a salad with parsley,” says the lady behind it, “that is parsley with a salad.”'], ['Käsekuchen', 'Without a base. In Haus 3 this is a serious question.'],
+  ['Piroggen with cabbage', 'From the fourth floor. The bowl goes back washed, that is the only rule of the fourth floor.'], ['Pickled gherkins', 'From a cellar, in a jar as large as a bucket. It took four people to open it.'], ['Bánh xèo', 'Fried on a camping stove and eaten standing up.'], ['Rote Grütze', 'In a washing-up bowl. A new one, she says.'],
 ];
 const COLS = ['#d9b060', '#c8562f', '#7a9a45', '#e8dfc4', '#a8322f', '#e6c23a', '#5f7f3f', '#c98a4a', '#efe7d2', '#8a4a3a'];
 export const open = (wd, h) => wd === 5 && h >= HOURS[0] && h < HOURS[1];
@@ -50,6 +49,6 @@ export class Fest {
     this.t += dt; const dark = night > 0.35 || cold && h > 16; this.f.visible = dark; this.f.scale.set(1, 0.85 + Math.sin(this.t * 9) * 0.12 + Math.sin(this.t * 23) * 0.06, 1); this.f.rotation.y = this.t * 1.4; if (this.wild > 0) this.wild = Math.max(0, this.wild - dt); const key = `${day}:${Math.floor(h * 2)}:${dark}:${this.wild > 0}`; if (key !== this.key) { this.key = key; this.C.set(this.crowd(day, h, dark)); } this.C.update(dt, this.t * 2.2); for (const w of this.W) w.update(dt, eye, 50);
   }
   cheer() { this.wild = 2.4; }
-  drop() { this.g?.traverse(q => { q.geometry?.dispose(); if (q.material && !q.material.userData?.shared) { q.material.map?.dispose(); q.material.dispose(); } }); this.g?.removeFromParent(); this.f?.geometry.dispose(); this.f?.removeFromParent(); this.C?.dispose(); for (const w of this.W) w.drop(); this.W = []; this.g = null; }
+  drop() { wipe(this.g); wipe(this.f); this.C?.dispose(); for (const w of this.W) w.drop(); this.W = []; this.g = null; }
 }
 

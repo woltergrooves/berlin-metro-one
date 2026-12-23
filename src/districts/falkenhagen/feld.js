@@ -1,5 +1,4 @@
-// Berlin Life — falkenhagen/feld: the everyday things of the Falkenhagener Feld. The door of the Stadtteilbibliothek in the flat building at the foot of the tower on Westerwaldstraße (18 storeys, the survey has it),
-// with a canopy, a bicycle stand and a flap for books at night; and on the path south of the lake, where the gardens of the settler houses begin, a shelf where people put what they have too much of.
+// Berlin Life — falkenhagen/feld: the door of the Stadtteilbibliothek on Westerwaldstraße, with a canopy, a bicycle stand and a flap for books at night, and on the path south of the lake a swap shelf.
 import { Skin, plates, bench, rnd, M, PI } from './lib.js';
 import { season } from '../../state/Season.js';
 

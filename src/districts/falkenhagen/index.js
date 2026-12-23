@@ -1,6 +1,6 @@
-// Berlin Life — district Falkenhagener Feld and Spektefeld. What belongs in here: docs/DISTRICTS.md. The centre lies 400 m further north-east than the lake asks for, so that the Johannesstift is awake as well.
-//   park.js  the Spektesee, stage, climbing tower, labyrinth, trailer · fest.js  the long Saturday · spiel.js  tournament of the staircases · tun.js  tug, climb, labyrinth, angler · bahn.js  goods train · zoo.js  goats
-//   kirchen.js  St. Markus, Jeremia · stift.js, stiftdata.js  Stiftskirche, Advent market · feld.js  library, swap shelf · rooms.js  library and Stiftskirche inside · live.js  everything you can do · stories.js · lib.js · data.js
+// Berlin Life — district Falkenhagener Feld and Spektefeld: docs/DISTRICTS.md. The centre lies 400 m north-east of the lake, so that the Johannesstift is awake as well.
+//   park.js  the Spektesee, stage, climbing tower, labyrinth, trailer · fest.js  the long Saturday · spiel.js  penalties · tun.js  tug, climb, labyrinth, angler · bahn.js  goods train · zoo.js  goats
+//   kirchen.js  St. Markus, Jeremia · stift.js, stiftdata.js  Stiftskirche, Advent market · feld.js  library, swap shelf · rooms.js  both rooms · live.js  everything you can do · stories.js · lib.js · data.js
 import { KIRCHEN, KIRCHEN_SKIP } from './kirchen.js';
 import { STIFT_MARKS, STIFT_SKIP } from './stift.js';
 import { PARK } from './park.js';
