@@ -2,7 +2,7 @@
 // Marlis Quandt is invented. What she tells about typed papers, carbon copies, the counting of the votes in May 1989 is how it was.
 import { Room } from '../Room.js';
 import { THREE } from '../kit.js';
-import { rnd, eur, PI } from './lib.js';
+import { rnd, PI } from './lib.js';
 
 const chair = (k, g, x, z, yaw, c) => { const s = Math.sin(yaw), o = Math.cos(yaw), m = k.c(c, 0.7); k.box(m, 0.42, 0.04, 0.42, x, 0.45, z, g); const b = k.box(m, 0.42, 0.45, 0.04, x - s * 0.2, 0.72, z - o * 0.2, g); b.rotation.y = yaw; for (const [u, v] of [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]]) k.box(m, 0.035, 0.44, 0.035, x + u, 0.22, z + v, g); };
 const round = (k, g, x, z, r, h, c) => { k.mesh(new THREE.CylinderGeometry(r, r, 0.04, 22), k.c(c, 0.5), x, h, z, g); k.mesh(new THREE.CylinderGeometry(0.035, 0.05, h, 8), k.c('#2c3032', 0.4, 0.6), x, h / 2, z, g); };
@@ -79,4 +79,3 @@ export class Quandt extends Room {
     show(['“We typed. That was all. Poems, reports about the air in Bitterfeld, a talk that somebody had given in a church. Six carbons, seven sheets, and on the first line: for church use only. Then each of the seven typed it again. You can work it out yourself.”', '“On the seventh of May 1989 there were local elections. You folded your paper and put it in, that was called voting. But we knew the law: the counting is public. So we went and stood there. Two in every polling station. And we counted along.”', '“In the evening we sat on this floor with the slips and added up. In the news they said nearly ninety-nine per cent. We had another number. Not a great one. But it was a real one, and we had seen it being made.”', '“They came once. Two gentlemen, very polite, they wiped their feet. They took the machine and left the cushion. The next one was from my aunt. It has no ß. If you find a paper from the summer of eighty-nine without an ß, it is by me.”', '“And then it went quickly, and in the end everybody was allowed to say everything, and I stood in the copy shop in Schönhauser Allee. Ten pfennigs a sheet. The hundredth was as black as the first. I cried like a child, and the girl gave me a discount.”'][q.p] || '“I have told you everything. Now you tell me something.” You tell her about the market. She wants to know all of it, also the price of the kale.'); if (q.p < 5) { q.p++; if (q.p === 5) c.rep(3, 'Marlis has told you everything'); } q.d = d; c.time(20); c.store();
   }
 }
-void eur;
