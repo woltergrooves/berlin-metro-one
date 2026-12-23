@@ -90,7 +90,7 @@ export const regulars = [
       else await c.ask(['“Today Pohl corrected me. In front of the hippos. It was wonderful.”', '“The trainee asked me why she turns her back to the gate. I said: guess. He held a wet finger in the air. That one can stay.”', '“Two giraffes, one branch, no quarrel. I have written it down. It goes under rare events.”'][c.day % 3]);
     } },
   { id: 'zo-ahrens', name: 'Kalle Ahrens', k: 'm_old', seed: 9950, stranger: 'The man who greets every boat', call: 'Look out, he is coming in too steep.',
-    day: [[9, 12.5, -4944, 772], [14, 18.5, -4940, 774]],
+    day: [[9, 12.5, -4953.3, 767.3], [14, 18.5, -4956, 766.2]],
     hello: (m, d) => (d > 4 ? 'You have missed eleven boats.' : m.k.part > 3 ? 'Ahoy, colleague.' : 'Ahoy. Two so far, one of them crooked.'),
     async talk(c, m) {
       if (c.first) { c.told(); await c.ask('“Ahrens. Kalle. Forty years on the water, coal and gravel, Hamburg to Berlin. Now I watch how the others do it.”', ['And how do they do it?']); await c.ask('“With a glass in their hand.”'); }
