@@ -1,5 +1,5 @@
 // Berlin Life — kulturforum/a_lib: whole houses from the outlines in a_data.js. raise() stacks the levels, gives them a front (lib.js skin), a glazed ground floor with piers, a band of stone
-// at every storey that really stands out from the wall, and a parapet. Flat faces only. two() makes two marks of every house: the walls, seen from far (100 to 900 triangles), and what stands out from them, only within 200 m.
+// at every storey that really stands out from the wall, and a parapet. Flat faces only. fuse() joins the walls of many houses, seen from far, near() keeps what stands out from them, only within 200 m.
 import { M, sign, put, THREE } from '../kit.js';
 import { Shell, skin, cell, grow, PI } from './lib.js';
 
@@ -19,8 +19,12 @@ export function door(s, e, u, col, seed = 0) { const dark = ['#22282a', '#2c2622
 export const close = m => { m.userData.close = true; return m; };
 /** Every Shell becomes one mesh, 'plain' is the stone of the kit, 'fine' the same stone, only close by. */
 export const show = (g, S) => { for (const [n, s] of S) if (s.P.length) { const m = s.mesh(n === 'plain' || n === 'fine' ? M.stone() : skin(n)); g.add(n === 'fine' ? close(m) : m); } return g; };
-/** One house, two marks: all of it but the close things, and the close things alone (within 200 m of its middle). */
-export const two = m => { const part = want => g => { m.make(g); for (const c of [...g.children]) if (!!c.userData.close !== want) { g.remove(c); c.geometry?.dispose(); if (c.material && !c.material.userData.shared) c.material.dispose(); } }; return [{ ...m, make: part(false) }, { ...m, n: m.n + ', close by', far: m.close || 200, near: 0.01, make: part(true) }]; };
+const part = (m, want, g) => { m.make(g); for (const c of [...g.children]) if (!!c.userData.close !== want) { g.remove(c); c.geometry?.dispose(); if (c.material && !c.material.userData.shared) c.material.dispose(); } return g; };
+/** Many houses in one draw call per material: the walls of a whole quarter are one mark, seen from far. */
+export const fuse = (n, x, z, far, list) => ({ n, x, z, yaw: 0, far, near: 0.01, make(g) { const by = new Map(); for (const m of list) for (const c of part(m, false, new THREE.Group()).children) { const l = by.get(c.material) || by.set(c.material, []).get(c.material); c.geometry = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry; c.geometry.translate(m.x - x + c.position.x, c.position.y, m.z - z + c.position.z); l.push(c); }
+  for (const [mat, l] of by) { const G = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color', 'uv']) { if (!l.every(c => c.geometry.attributes[k])) continue; const w = l[0].geometry.attributes[k].itemSize, a = new Float32Array(l.reduce((s, c) => s + c.geometry.attributes[k].array.length, 0)); let o = 0; for (const c of l) { a.set(c.geometry.attributes[k].array, o); o += c.geometry.attributes[k].array.length; } G.setAttribute(k, new THREE.BufferAttribute(a, w)); } for (const c of l) c.geometry.dispose(); const m = new THREE.Mesh(G, mat); m.castShadow = m.receiveShadow = true; g.add(m); } } });
+/** What stands out from one house (bands, piers, doors, names), only within 200 m of its middle. This mark carries the name. The city keeps a mark for 600 m more, so the LOD hides it. */
+export const near = m => ({ ...m, far: 200, make: g => { const L = new THREE.LOD(); L.addLevel(part(m, true, new THREE.Group()), 0); L.addLevel(new THREE.Group(), 230); g.add(L); } });
 export const shells = () => { const S = new Map(); return { S, of: n => { let s = S.get(n); if (!s) S.set(n, (s = new Shell())); return s; } }; };
 /** The house. o: skin, col (or a function of the level) · roof · base { h, skin, col, pier: colour, gap, deep } · line: colour of the bands, step: every how many storeys, d: how far they stand out ·
  *  st, bay: instead of those of the skin · side(e, level) → { skin, col } for single walls, null = as the others · deep: how far the ground floor stands back (an arcade on round columns). */

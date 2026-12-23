@@ -4,10 +4,10 @@
 import { Build, M } from '../kit.js';
 import { Shell, skin, cell, parts, half, out, PI } from './lib.js';
 import * as D from './a_data.js';
-import { SERIF, pts, edges, on, band, pier, show, shells, raise, drum, word, close, two } from './a_lib.js';
+import { SERIF, pts, edges, on, band, pier, show, shells, raise, drum, word, close, fuse, near } from './a_lib.js';
 
 const TERRA = '#c9a88c', TERRA2 = '#bf9d84', SAND = '#d6ccb8', ZINC = '#8f948f';
-const mark = (n, d, far, near, make, x = d[0], z = d[1]) => ({ n, x, z, yaw: 0, far, near, make });
+const mark = (n, d, far, close, make, x = d[0], z = d[1]) => ({ n, x, z, yaw: 0, far, near: close, make });
 /** A flat glass canopy over a door: in the middle of wall e at u. */
 const canopy = (k, c, e, u, w, y = 3.4, out = 2.2) => { const [x, z] = on(e, u, out / 2), a = on(e, u - w / 2 + 0.3, 0), b = on(e, u + w / 2 - 0.3, 0); c.box('#c6d5d8', w, 0.05, out, x, y, z, e.yaw); k.box('#6d7375', w + 0.1, 0.12, 0.1, ...((p) => [p[0], y - 0.04, p[1]])(on(e, u, out)), e.yaw); for (const p of [a, b]) k.bar('#6d7375', [p[0], y + 1.2, p[1]], [p[0] + e.n[0] * out, y + 0.05, p[1] + e.n[1] * out], 0.05); };
 /** The wall of an outline that comes nearest to a point (local axes). */
@@ -39,19 +39,20 @@ const atrium = { n: 'Atrium Tower', x: D.ATRIUM[0], z: D.ATRIUM[1], yaw: 0, far:
 const METAL = '#b8b09c', theater = mark('Theater am Potsdamer Platz', D.THEAT, 1500, 46, g => {
   const S = parts(D.THEAT[2].map(([t, d, q, ...v]) => [t === 24 ? 'v' : 'w', 0, t, d, q, ...v]), { v: { skin: 'sheer', col: '#c3c9c6', roof: METAL }, w: { skin: 'gold', col: '#bdb5a3', roof: METAL } }, { rim: '#d2ccbb' }), k = new Build(), P = pts(D.THEAT[2][1].slice(3)), e = edges(P).find(q => q.a[0] > 15 && q.b[0] > 15);
   // steel trees in front of the glass, the doors, the name
-  if (e) { for (let i = 0; i <= 5; i++) { const u = 1 + i * (e.l - 2) / 5, [x, z] = on(e, u, 1.1), h = 13.8; k.cyl('#d5d8d7', 0.2, 0.16, h, x, 0, z, 10); } const [x, z] = on(e, e.l / 2); word(g, 'THEATER AM POTSDAMER PLATZ', 17, 1, x, 4.4, z, e.yaw, { night: 1 }); k.box('#8b9295', e.l * 0.7, 0.18, 2.6, ...(p => [p[0], 3.6, p[1]])(on(e, e.l / 2, 1.3)), e.yaw); } show(g, S); g.add(k.mesh(M.metal()));
+  if (e) { for (let i = 0; i <= 5; i++) { const u = 1 + i * (e.l - 2) / 5, [x, z] = on(e, u, 1.1), h = 13.8; k.cyl('#d5d8d7', 0.2, 0.16, h, x, 0, z, 10); } const [x, z] = on(e, e.l / 2); word(g, 'THEATER AM POTSDAMER PLATZ', 17, 1, x, 4.35, z, e.yaw, { night: 1, d: 2.5 }); k.box('#8b9295', e.l * 0.7, 0.18, 2.6, ...(p => [p[0], 3.6, p[1]])(on(e, e.l / 2, 1.3)), e.yaw); } show(g, S); g.add(k.mesh(M.metal()));
 });
 const spielbank = mark('Spielbank Berlin', D.SPIEL, 1200, 34, g => {
   const S = parts(D.SPIEL[2].map(([t, d, q, ...v]) => ['w', 0, t, d, q, ...v]), { w: { skin: 'gold', col: '#bd937e', roof: METAL } }, { rim: '#d2ccbb' }), gl = new Shell();
   // towards the street a long band of glass on the ground, the name in light
-  const e = edges(out([[19.3, 58.5], [15.3, 41.1], [9.8, 42.1], [0.2, -11.6], [-2.6, -23.8], [-10, 58]])).find(q => q.l > 50); if (e) { const c = cell('shop'); for (const [y, h] of [[0, 4.4]]) gl.wall(on(e, 0, 0.12), on(e, e.l, 0.12), y, y + h, '#6f5a4c', { ...c, st: h }); band(gl, e, 4.4, 4.75, 0.9, '#b8b09c', 0, e.l); const [x, z] = on(e, e.l * 0.3); word(g, 'SPIELBANK BERLIN', 11, 1.1, x, 6.2, z, e.yaw, { color: '#ffd98a', night: 1 }); } show(g, S); g.add(gl.mesh(skin('shop')));
+  for (const e of edges(out([[19.3, 58.5], [15.3, 41.1], [10.8, 42], [0.6, -11.6], [-2.6, -23.8], [-8.6, -60], [-18, -40], [-10, 58]]))) { if (e.l < 30 || e.n[0] < 0.6) continue; const c = cell('shop'); gl.wall(on(e, 0.6, 0.12), on(e, e.l - 0.6, 0.12), 0.5, 4.4, '#6f5a4c', { ...c, st: 3.9, from: 0.5 }); band(gl, e, 4.4, 4.75, 0.9, '#b8b09c', 0, e.l); const [x, z] = on(e, e.l * (e.l > 50 ? 0.3 : 0.5)); word(g, 'SPIELBANK BERLIN', 11, 1.1, x, 6.2, z, e.yaw, { color: '#ffd98a', night: 1 }); }
+  show(g, S); g.add(gl.mesh(skin('shop')));
 });
 // Red sandstone, narrow windows in calm rows, the corner to the square cut round
 const hyatt = mark('Grand Hyatt', D.HYATT, 1100, 46, g => {
   const H = raise(D.HYATT, { skin: 'red', col: '#b58f82', roof: '#8a857b', edge: '#c29f92', line: '#c29f92', step: 4, d: 0.12, base: { h: 5.4, col: '#a37f73', pier: '#b58f82', gap: 5.1 } }), k = new Build(), c = new Build(); show(g, H.S); const { e, u } = over(g, D.HYATT, 'GRAND HYATT', 7.2, 0.8, -2472, 1200, 6, { font: SERIF, color: '#f1dfb4' }); canopy(k, c, e, u, 9, 4.1, 3.6); over(g, D.HYATT, 'GRAND HYATT', 9, 1, -2440, 1222, 26.4, { font: SERIF, color: '#f1dfb4' }); g.add(close(k.mesh(M.metal())), close(c.mesh(M.clear(), false)));
 });
 // ── The houses along Alte Potsdamer Straße, Eichhornstraße and Voxstraße in their terracotta ──
-const terra = (n, d, near, o = {}, more) => mark(n, d, o.far || 800, near, g => { const H = raise(d, { skin: 'rod', col: TERRA, roof: ZINC, line: '#b3937a', edge: '#b3937a', base: { h: 5.1, col: '#8f7a68', pier: '#b3937a', gap: 8.1 }, ...o }); more?.(g, H); show(g, H.S); });
+const terra = (n, d, r, o = {}, more) => mark(n, d, o.far || 800, r, g => { const H = raise(d, { skin: 'rod', col: TERRA, roof: ZINC, line: '#b3937a', edge: '#b3937a', base: { h: 5.1, col: '#8f7a68', pier: '#b3937a', gap: 8.1 }, ...o }); more?.(g, H); show(g, H.S); });
 // north: glass to Potsdamer Straße, the other sides in ochre stone (colours as noted in the map)
 const vox = mark('House between Varian-Fry-Straße and Voxstraße', D.VOX, 800, 0.01, g => { const H = raise(D.VOX, { skin: 'lime', col: '#d2b496', roof: ZINC, line: '#c0a385', step: 1, d: 0.1, base: { h: 5, col: '#a88764', pier: '#c0a385', gap: 6.6 }, side: e => (e.n[1] < -0.7 && e.l > 5 ? { skin: 'sheer', col: '#a9bcc8', line: '#b7c4cb' } : null) }); show(g, H.S); });
 const cine = mark('House of the CinemaxX', D.CINE, 800, 0.01, g => { const H = raise(D.CINE, { skin: 'rod', col: '#cdb08f', roof: ZINC, line: '#b89c7e', step: 2, base: { h: 2.3, col: '#8f7a68' }, edge: '#b89c7e' }); const P = pts(D.CINE[2][1].slice(2)); for (const e of edges(P)) if (e.l > 6) { band(H.fi, e, 5.2, 5.7, 0.5, '#b89c7e'); H.of('shop').wall(on(e, 0, 0.1), on(e, e.l, 0.1), 0, 5.2, '#7c6c5e', { bay: 3.6, st: 5.2 }); } show(g, H.S); });
@@ -80,7 +81,7 @@ const playce = mark('The Playce', D.MALL, 900, 30, g => {
 
 // ── Volksbank, two houses with a front of brown and rose ceramic in stripes, the top storeys of glass moving in a slow wave ──
 const wave = (H, d, y0, y1) => { const s = H.of('sheer'), c = cell('sheer'); for (const e of edges(foot(d))) { if (e.l < 26) continue; const n = Math.round(e.l / 3), f = i => { const u = i / n * e.l, env = Math.min(1, u / 5, (e.l - u) / 5); return on(e, u, 0.12 + env * (0.75 + 0.75 * Math.sin(u / 15 * 2 * PI))); }; for (let i = 0; i < n; i++) { const A = f(i), B = f(i + 1), P = [A, B, on(e, (i + 1) / n * e.l), on(e, i / n * e.l)], q = (p, y) => [p[0], y, p[1]]; s.wall(A, B, y0, y1, '#b3a9a2', { ...c, st: 3.6, from: y0, n: 2 }); H.pl.quad(q(A, y1), q(B, y1), q(P[2], y1), q(P[3], y1), '#8a7468').quad(q(P[3], y0), q(P[2], y0), q(B, y0), q(A, y0), '#8a7468'); } } };
-const bank = (n, d, near, name) => mark(n, d, 900, near, g => { const H = raise(d, { skin: 'stripes', col: '#c6aca0', roof: '#8f8a80', edge: '#6a4c43', base: { h: 5.4, col: '#6a4c43', pier: '#6a4c43', gap: 7.2 } }), top = d[2][0][1]; wave(H, d, top - 7.6, top + 0.2); show(g, H.S); if (name) over(g, d, 'Berliner Volksbank', 8, 0.9, ...name, 6.2); });
+const bank = (n, d, r, name) => mark(n, d, 900, r, g => { const H = raise(d, { skin: 'stripes', col: '#c6aca0', roof: '#8f8a80', edge: '#6a4c43', base: { h: 5.4, col: '#6a4c43', pier: '#6a4c43', gap: 7.2 } }), top = d[2][0][1]; wave(H, d, top - 7.6, top + 0.2); show(g, H.S); if (name) over(g, d, 'Berliner Volksbank', 8, 0.9, ...name, 6.2); });
 const banks = [bank('Berliner Volksbank', D.BANK1, 40, [-2404, 1522]), bank('Schellingstraße, south side', D.BANK2, 0.01)];
 
 // ── Park Kolonnaden along the lawn: at the crossing a head house with a round front of glass, behind it four houses of brick whose ground floor stands back behind columns ──
@@ -97,6 +98,7 @@ const meister = mark('Meistersaal', D.MEIST, 700, 24, g => {
   const H = raise(D.MEIST, { skin: 'hall1913', col: '#cfc3a8', roof: '#77736b', edge: '#ddd2b8', base: { h: 5.6, col: '#b7ab8f' }, doors: 0 }), e = wallAt(foot(D.MEIST), -16, -8).e, k = new Build(), n = Math.max(1, Math.round(e.l / 3.1)); for (let i = 0; i <= n; i++) { const u = Math.min(e.l - 0.45, Math.max(0.45, i * e.l / n)); pier(H.fi, e, u, 0.72, 0.4, 6.4, 19.6, '#ddd2b8'); const [x, z] = on(e, u, 0.2); k.box('#e6dcc4', 1, 0.6, 0.75, x, 19.4, z, e.yaw); } band(H.pl, e, 5.5, 6.4, 0.5, '#ddd2b8'); band(H.pl, e, 20, 21.2, 0.7, '#ddd2b8'); show(g, H.S);
   const u = e.l * 0.42, [x, z] = on(e, u, 0.1); k.box('#ddd2b8', 4.6, 4.9, 0.5, x, 0, z, e.yaw).box('#4a3426', 2.4, 3.6, 0.6, x, 0.1, z, e.yaw); g.add(close(k.mesh(M.stone()))); word(g, 'MEISTERSAAL', 4, 0.5, x, 4.1, z, e.yaw, { color: '#3b3226', font: SERIF, day: 0, night: 0.5, d: 0.3 });
 });
-export const A_HOUSES = [atrium, theater, spielbank, hyatt, vox, cine, keil, rund, bohne, imax, sued, ...link, playce, ...banks, kopf, ...kolos, ...gates, meister].flatMap(two);
+const DAIMLER = [theater, spielbank, hyatt, vox, cine, keil, rund, bohne, imax, sued, ...link, playce, ...banks], PARK = [kopf, ...kolos, meister];
+export const A_HOUSES = [fuse('Atrium Tower, walls', atrium.x, atrium.z, 2600, [atrium]), fuse('Marlene-Dietrich-Platz and Linkstraße', -2400, 1290, 1500, DAIMLER), fuse('Park Kolonnaden, all houses', -2175, 1310, 1200, PARK), fuse('Leipziger Platz, west corners', -2105, 1045, 1200, gates), ...[atrium, ...DAIMLER, ...PARK, ...gates].map(near)];
 /** Lines shown at a house: only what is certain. */
 export const A_SIGHT = { 'Atrium Tower': 'Renzo Piano, 1997. Terracotta, 106 metres, and a green cube on top.', 'Theater am Potsdamer Platz': 'Folded roofs of metal, a front of glass. Every February the Berlinale moves in.', 'Spielbank Berlin': 'The roof is folded, the hands inside are not.', 'Grand Hyatt': 'Rafael Moneo built it in red sandstone.', 'Berliner Volksbank': 'Arata Isozaki, brown and rose ceramic. The top storeys make waves.', 'The Playce': 'The old Arkaden, three storeys under one long roof.', 'Park Kolonnaden': 'A round front of glass, and behind it four houses in a row along the lawn.', Meistersaal: '1913. Concerts upstairs, and later a famous recording studio beside the Wall.' };
