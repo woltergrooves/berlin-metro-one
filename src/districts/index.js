@@ -42,6 +42,9 @@ const LOAD = {
   gruenau: () => import('./gruenau/index.js'),
   lichterfelde: () => import('./lichterfelde/index.js'),
   staaken: () => import('./staaken/index.js'),
+  rahnsdorf: () => import('./rahnsdorf/index.js'),
+  wilmersdorf: () => import('./wilmersdorf/index.js'),
+  oberschoeneweide: () => import('./oberschoeneweide/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */

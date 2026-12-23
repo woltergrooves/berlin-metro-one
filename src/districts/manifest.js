@@ -32,5 +32,8 @@ export const META = [
   {"id":"mahlsdorf","name":"Mahlsdorf and Kaulsdorf","x":14700,"z":2500,"r":2700,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
   {"id":"gruenau","name":"Grünau and Schmöckwitz","x":14500,"z":14500,"r":3500,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
   {"id":"lichterfelde","name":"Lankwitz and Lichterfelde","x":-5500,"z":10200,"r":2700,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
-  {"id":"staaken","name":"Staaken and Heerstraße","x":-16500,"z":-300,"r":2600,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]}
+  {"id":"staaken","name":"Staaken and Heerstraße","x":-16500,"z":-300,"r":2600,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"rahnsdorf","name":"Rahnsdorf and Müggelheim","x":19000,"z":10600,"r":3500,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"wilmersdorf","name":"Wilmersdorf and Halensee","x":-6900,"z":3500,"r":2500,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"oberschoeneweide","name":"Oberschöneweide and Köllnische Vorstadt","x":7900,"z":6500,"r":2000,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]}
 ];
