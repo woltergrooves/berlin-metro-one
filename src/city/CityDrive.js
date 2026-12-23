@@ -8,7 +8,7 @@ import { Props } from '../state/Props.js';
 import { contactShadow } from '../people/People.js';
 import { Rider } from './CityRiders.js';
 const LEN = { car_hatch: 4.1, car_sedan: 4.7, car_wagon: 4.8, car_van: 5.1, car_old: 4.4, car_suv: 4.7 }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-export const TARIFF = { bike: { start: 50, minute: 10, name: 'bike' }, scooter: { start: 100, minute: 25, name: 'e-scooter' }, car: { start: 100, minute: 39, name: 'car' } };
+export const TARIFF = { bike: { start: 0, minute: 0, name: 'bike' }, scooter: { start: 100, minute: 25, name: 'e-scooter' }, car: { start: 0, minute: 0, name: 'car' } };
 
 export class CityDrive {
   constructor(city) { this.city = city; this.keys(); try { this.behind = localStorage.getItem('berlin-bike-view') === 'behind'; } catch {} this.kind = null; this.v = 0; this.a = 0; this.stats = { rides: 0, bumps: 0, metres: 0 }; }
