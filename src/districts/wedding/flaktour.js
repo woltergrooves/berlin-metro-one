@@ -47,7 +47,7 @@ export class FlakTour extends Room {
   /** out(x) = leave by the ladder, onto the deck. */
   constructor(ctx, winter, up) {
     super({ name: 'Flakturm', W: 26, D: 40, H: 14, wall: null, floor: null, ceiling: null }); Object.assign(this, { ctx, winter, up, lamp: false, heard: new Set(), n: {}, where: 'start' }); U.lamp.value = 0; U.base.value = 0.16; U.red.value = winter ? 0.75 : 0;
-    this.mesh(); this.wire();
+    this.mesh(); this.wire(); if (globalThis.__wdLamp) this.helmet();
   }
   mesh() {
     const F = new Faces(), k = new Build(), r = new Build(), C = [0.42, 0.4, 0.37], G = [0.36, 0.35, 0.33], D = [0.3, 0.29, 0.27], N = (x, y, z) => { const t = 0.8 + rnd(Math.round(x), Math.round(y), Math.round(z)) * 0.35; return [C[0] * t, C[1] * t, C[2] * t]; };
