@@ -47,6 +47,8 @@ export const settle = (x, z) => Promise.all(META.filter(d => Math.hypot(d.x - x,
 const AHEAD = 900, all = k => META.flatMap(d => d[k]), join = k => Object.assign({}, ...META.map(d => d[k]));
 /** Survey blocks that a hand-made building replaces: [x, z, radius, 1 = you can walk through]. */
 export const DISTRICT_SKIP = all('skip');
+// Neighbours that stood partly inside such a circle and must stay: the middle of the survey block (find them with tools/district/lost.mjs).
+DISTRICT_SKIP.push(...[[-10039, -2382], [-8212, -7285], [-8214, -7327], [-7777, -3846], [-3722, -5679], [-3775, -5687], [-3600, 2148], [-3634, 2111], [-3697, 2202], [-3771, 2588], [-1679, 7331], [-16782, 9712], [7684, 10094], [-1601, 9833], [5403, -855], [-4822, 1555], [-4780, 1607], [683, 2238], [726, 2248]].map(q => [...q, -1]));
 /** Hand-made buildings: { n name, x, z, yaw, far, ready() → its code is there, make(group) } */
 export const DISTRICT_MARKS = META.flatMap(d => d.marks.map((m, i) => ({ ...m, ready: () => !!have(d.id), make(g) { const q = got.get(d.id).marks[i]; q.shown = this; q.make(g); if (q.lights) this.lights = q.lights; } })));
 /** People with a name, as far as the map needs them: { id, name, day }. */
