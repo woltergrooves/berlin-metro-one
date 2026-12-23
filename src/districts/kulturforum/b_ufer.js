@@ -51,6 +51,6 @@ const W = o => ({ f: 'wing', col: '#cdc5b2', roof: '#85584a', base: [5, 'marb', 
 const h117 = mark('h117', 'Reichpietschufer', 500, 0, { a: W({ roof: '#6f6a64' }), b: { f: 'plain', col: '#b9b2a1', roof: '#8a857b', rf: 'roof' } });
 
 // ── Memorial of the Bundeswehr (Andreas Meck, 2009): a long open hall of concrete, its walls of bronze ──
-const ehr = mark('ehr', 'Ehrenmal der Bundeswehr', 500, 28, { a: { f: 'bronze', col: '#7f6a4c', roof: '#a5a29a', h: 9.5, cor: [0.35, 0.7, '#a5a29a'], base: [0.5, 'plain', '#a5a29a'] } }, q => { const A = [-3362.9, 1227.7], B = [-3373.9, 1256.5]; q.at(A, B); q.k.box('#a5a29a', 0.5, 9.3, 0.9, -15.2, 0, 0.2).box('#a5a29a', 0.5, 9.3, 0.9, 15.2, 0, 0.2).box('#a5a29a', 0.5, 9.3, 0.9, 4, 0, 0.2).box('#8f8c85', 33, 0.06, 5, 0, 0.05, 2.8); });
+const ehr = mark('ehr', 'Ehrenmal der Bundeswehr', 500, 28, { a: { f: 'bronze', col: '#8f7d61', roof: '#a5a29a', h: 9.5, cor: [0.35, 0.7, '#a5a29a'], base: [0.5, 'plain', '#a5a29a'] } }, q => { const A = [-3362.9, 1227.7], B = [-3373.9, 1256.5]; q.at(A, B); q.k.box('#a5a29a', 0.5, 9.3, 0.9, -15.2, 0, 0.2).box('#a5a29a', 0.5, 9.3, 0.9, 15.2, 0, 0.2).box('#a5a29a', 0.5, 9.3, 0.9, 4, 0, 0.2).box('#8f8c85', 33, 0.06, 5, 0, 0.05, 2.8); });
 const koeb = mark('koeb', 'Hiroshimastraße', 600, 0, { a: { f: 'hotel', col: '#c4b9a2', roof: '#8a8780', base: [4.4, 'shop', '#a69b84'], par: 0.6, cor: [0.1, 0.25, '#d3c9b3'], sunk: 0.3 }, b: { f: 'wall', col: '#8d9290', roof: '#8a8780' } });
 export const UFER = [wzb, shell, hotel, comb, bend, bendo, h117, ehr, koeb];

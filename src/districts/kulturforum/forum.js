@@ -1,10 +1,10 @@
 // Berlin Life — kulturforum/forum: the west side of Potsdamer Straße. Philharmonie (Hans Scharoun, 1963) and Kammermusiksaal with every fold of their roofs · St.-Matthäus-Kirche (Friedrich August
-// Stüler, 1846) · Staatsbibliothek (Scharoun, 1978) · the shell of the museum "berlin modern" as it stood at the end of 2026 (topping out October 2025) · memorial at Tiergartenstraße 4 ·
-// the embassies of Japan and Italy. Outlines and heights from data.js. Works of art that are still protected are left out.
+// Stüler, 1846) · Staatsbibliothek (Scharoun, 1978) · the shell of the museum "berlin modern" as it stood at the end of 2026 (topping out October 2025) · memorial at Tiergartenstraße 4.
+// Outlines and heights from data.js. Works of art that are still protected are left out.
 import { Build, M, sign, put, THREE } from '../kit.js';
 import { Shell, skin, cell, parts, grow, half, inside, ledge, out, PI, rnd } from './lib.js';
 import { detail } from './b_lib.js';
-import { PHIL, KMS, STABI, MODERN, JAPAN, ITALY } from './data.js';
+import { PHIL, KMS, STABI, MODERN } from './data.js';
 
 /** Every Shell becomes one mesh; 'plain' is the stone of the kit. */
 export const show = (g, S) => { for (const [n, s] of S) g.add(s.mesh(n === 'plain' ? M.stone() : skin(n), n !== 'pane')); return g; };
@@ -26,7 +26,7 @@ export const octagon = r => out(Array.from({ length: 8 }, (_, i) => { const a = 
 const arch = (w, h) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h - w / 2); s.absarc(0, h - w / 2, w / 2, 0, PI, false); s.lineTo(-w / 2, 0); return s; };
 /** A round-arched window lying on a wall: surround of red brick, dark pane, a bar in the middle. ry = where it looks. */
 function bow(k, gl, w, h, x, y, z, ry, { col = '#a5654a', d = 0.13, bar = true, pane = '#2c3236' } = {}) { const o = arch(w + 0.36, h + 0.18), i = arch(w, h); o.holes.push(new THREE.Path(i.getPoints(4).reverse())); const c = Math.cos(ry), s = Math.sin(ry), q = e => [x + s * e, z + c * e]; k.add(new THREE.ExtrudeGeometry(o, { depth: d, bevelEnabled: false, curveSegments: 4 }), col, x, y, z, ry); const [a, b] = q(0.035); gl.add(new THREE.ShapeGeometry(i, 4), pane, a, y, b, ry); if (bar) { const [e, f] = q(0.07); k.box('#4a3a30', 0.07, h - 0.1, 0.05, e, y, f, ry).box('#4a3a30', w, 0.06, 0.05, e, y + h * 0.55, f, ry); } }
-export const matthaeus = { n: 'St.-Matthäus-Kirche', x: CHURCH.x, z: CHURCH.z, yaw: CHURCH.yaw, far: 1100, near: 34, make(g) {
+export const matthaeus = { n: 'St.-Matthäus-Kirche', x: CHURCH.x, z: CHURCH.z, yaw: CHURCH.yaw, far: 800, near: 34, make(g) {
   const b = new Shell(), t = new Shell(), k = new Build(), gl = new Build(), { W, D, tz, deck } = CHURCH, w = W / 3, E = 13.2, R = 17.9, Y = '#d2b482', RED = '#9a5038', a = W / 2, d = D / 2, roof = '#59645f';
   for (let i = 0; i < 3; i++) { const x0 = -a + i * w, xm = x0 + w / 2, x1 = x0 + w;   // gables at both ends, then the two slopes
     b.quad([x0, 0, d], [x1, 0, d], [x1, E, d], [x0, E, d], Y).tri([x0, E, d], [x1, E, d], [xm, R, d], Y).quad([x1, 0, -d], [x0, 0, -d], [x0, E, -d], [x1, E, -d], Y).tri([x1, E, -d], [x0, E, -d], [xm, R, -d], Y);
@@ -72,12 +72,4 @@ const t4 = { n: 'Tiergartenstraße 4', x: T4.x, z: T4.z, yaw: T4.yaw, far: 420, 
   const k = new Build(), c = new Build(); k.box('#55585a', 34, 0.05, 9, 0, 0.1, 1).box('#3f4244', 24.4, 0.14, 0.5, 0, 0.1, 0); c.box('#6fb7dd', 24, 3.1, 0.1, 0, 0.2, 0); for (let i = 1; i < 8; i++) k.box('#dfeaf0', 0.03, 3.1, 0.12, -12 + i * 3, 0.2, 0); k.box('#4a4d4f', 27, 0.5, 0.35, 0, 0.1, 5.2); const top = new THREE.BoxGeometry(27, 0.06, 0.85).rotateX(0.5); k.add(top, '#5c6062', 0, 0.78, 5.2); for (let i = 0; i < 9; i++) { const p = new THREE.BoxGeometry(2.3, 0.02, 0.62).rotateX(0.5); k.add(p, '#d9dcd8', -12 + i * 3, 0.825, 5.215); } g.add(k.mesh(M.stone()), c.mesh(M.clear(), false));
 } };
 
-// ── Two embassies at Tiergartenstraße, both built around 1940 and reopened after 2000 ──
-const flag = (k, x, z, H, cols, disc) => { k.cyl('#c9cccd', 0.07, 0.05, H, x, 0, z, 8); if (disc) { k.box('#f4f3ee', 2.4, 1.6, 0.04, x + 1.25, H - 1.9, z); for (const s of [-1, 1]) k.add(new THREE.CircleGeometry(0.48, 20), '#b5162b', x + 1.25, H - 1.1, z + s * 0.03, s < 0 ? PI : 0); } else cols.forEach((c, i) => k.box(c, 0.8, 1.6, 0.04, x + 0.45 + i * 0.8, H - 1.9, z)); };
-const japan = { n: 'Botschaft von Japan', x: -3443, z: 1050, yaw: 0, far: 700, near: 50, make(g) {
-  const S = parts(JAPAN, { s: { skin: 'calm', col: '#d8cfba', roof: '#8b8a82' } }), k = new Build(), y = 18.3 * PI / 180; show(g, S); k.at(-16.6, 0, -41.1, PI + 0 - -y); k.box('#cfc5ae', 47, 0.7, 0.8, 0, 15.9, 0.1).box('#b9af98', 47.4, 1, 0.5, 0, 0, 0.15); k.box('#ded5c1', 9, 9.4, 1.6, 0, 0, 0.5).box('#3a332c', 4.4, 5.6, 0.2, 0, 0.4, 1.35).box('#bfb59d', 10, 0.8, 2.2, 0, 9.4, 0.7).box('#cfc5ae', 7, 0.4, 3, 0, 0, 1.9); for (const s of [-1, 1]) k.box('#b9af98', 0.8, 9.4, 0.3, s * 3.4, 0, 1.4); k.at(); flag(k, -19, -47.6, 13, null, true); g.add(k.mesh(M.stone()));
-} };
-const italy = { n: 'Botschaft von Italien', x: -3337, z: 1046, yaw: 0, far: 700, near: 46, make(g) {
-  const S = parts(ITALY, { r: { skin: 'villa', col: '#b98270', roof: '#7a7468' } }), k = new Build(), y = 18.7 * PI / 180, T = '#d9cdb4'; show(g, S); k.at(11.7, 0, -38.2, PI + y); k.box('#a99e88', 21.6, 1.1, 5.4, 0, 0, 2.5).columns(T, 6, 3.5, 0.62, 13.4, 0, 1.1, 4.2, 'doric').box(T, 21.4, 1.7, 5.6, 0, 14.5, 2.4).box('#c2b69d', 22, 0.5, 6.2, 0, 16.2, 2.5).box('#8a5546', 19.6, 13, 0.1, 0, 1.2, 0.12).box('#2c2a28', 3, 6.2, 0.2, 0, 1.2, 0.2); for (const s of [-1, 1]) k.box('#2c2a28', 1.9, 4.6, 0.2, s * 5.8, 2, 0.2).box(T, 2.5, 0.35, 0.4, s * 5.8, 6.7, 0.2); k.stairs('#a99e88', 9, 6, 0, 0, 7.1, 0.18, 0.32); k.at(); flag(k, 22.5, -45, 13, ['#2f7d4a', '#f1efe8', '#b8322e']); g.add(k.mesh(M.stone()));
-} };
-export const FORUM = [phil, kms, matthaeus, stabi, modern, t4, japan, italy];
+export const FORUM = [phil, kms, matthaeus, stabi, modern, t4];

@@ -6,13 +6,13 @@ import { inside, rnd } from './lib.js';
 
 const CON = '#a7a39a', mark = (id, n, far, near, style, f) => ({ n, ...spot(id), far, near, make: g => { work(g, id, style, f); } });
 
-const kgm = mark('kgm', 'Kunstgewerbemuseum', 1000, 56, { a: { f: 'kgm', col: '#744636', roof: '#8d8b85', par: 1.2, pc: CON, cor: [0.08, 1.2, CON], sunk: 0.8 }, b: { f: 'plain', col: CON, roof: CON } }, q => {
+const kgm = mark('kgm', 'Kunstgewerbemuseum', 1000, 56, { a: { f: 'kgm', col: '#65402f', roof: '#8d8b85', par: 1.2, pc: CON, cor: [0.08, 1.2, CON], sunk: 0.8 }, b: { f: 'plain', col: CON, roof: CON } }, q => {
   // long windows only here and there: the rest of the house is closed, because of the light
-  for (const [A, B, u0, u1, y0, y1] of [[[-2763.7, 1015.1], [-2756.4, 996.5], 3, 17, 5.25, 10.5], [[-2786.4, 1053.3], [-2781.8, 1041], 1.5, 11.5, 5.25, 10.5], [[-2777.8, 1030.2], [-2773.1, 1018.1], 2, 11, 10.5, 15.75], [[-2793.7, 981.5], [-2821.2, 970.8], 6, 24, 10.5, 15.75], [[-2845.4, 1029.2], [-2821.7, 1038.5], 4, 20, 10.5, 15.75], [[-2764.8, 984.2], [-2779.8, 978.4], 2, 14, 5.25, 10.5]]) q.over(A, B, u0, u1, y0, y1, 'kgmw', '#744636', 0.05);
+  for (const [A, B, u0, u1, y0, y1] of [[[-2763.7, 1015.1], [-2756.4, 996.5], 3, 17, 5.25, 10.5], [[-2786.4, 1053.3], [-2781.8, 1041], 1.5, 11.5, 5.25, 10.5], [[-2777.8, 1030.2], [-2773.1, 1018.1], 2, 11, 10.5, 15.75], [[-2793.7, 981.5], [-2821.2, 970.8], 6, 24, 10.5, 15.75], [[-2845.4, 1029.2], [-2821.7, 1038.5], 4, 20, 10.5, 15.75], [[-2764.8, 984.2], [-2779.8, 978.4], 2, 14, 5.25, 10.5]]) q.over(A, B, u0, u1, y0, y1, 'kgmw', '#65402f', 0.05);
   // the entrance on the side of the square: glass between two walls of concrete, a heavy slab above, wide steps
   const A = [-2821.8, 1038.8], B = [-2808.4, 1044]; q.at(A, B); const G = []; door(q.k, G, { x: 1, w: 8.4, h: 3, n: 6, roof: 0, steps: 3, stone: '#9c978d' }); panes(q.gl, G); q.k.box(CON, 12.6, 1.5, 4.4, 1, 3.7, 2.2).box(CON, 0.7, 3.7, 4.2, -5, 0, 2.1).box(CON, 0.7, 3.7, 4.2, 7, 0, 2.1); letters(q, A, B, 'KUNSTGEWERBEMUSEUM', 10.4, 0.8, 1, 4.05, 4.46);
   // stair towers at the corners and boxes with glass on the roof
-  q.off(); for (const [x, z, w, d, h] of [[-2829, 984, 9, 8, 2.6], [-2769, 1000, 8, 8, 2.2], [-2826, 1026, 10, 6, 2.4], [-2790, 1040, 6, 9, 2.8]]) q.k.box('#6c4233', w, h, d, x - q.m.x, 20.2, z - q.m.z, -0.37).box(CON, w + 0.3, 0.4, d + 0.3, x - q.m.x, 20.2 + h, z - q.m.z, -0.37);
+  q.off(); for (const [x, z, w, d, h] of [[-2829, 984, 9, 8, 2.6], [-2769, 1000, 8, 8, 2.2], [-2826, 1026, 10, 6, 2.4], [-2790, 1040, 6, 9, 2.8]]) q.k.box('#5f3c2d', w, h, d, x - q.m.x, 20.2, z - q.m.z, -0.37).box(CON, w + 0.3, 0.4, d + 0.3, x - q.m.x, 20.2 + h, z - q.m.z, -0.37);
   for (let i = 0; i < 4; i++) for (const s of [0, 1]) { const x = -2815 + i * 11 + s * 3 - q.m.x, z = (s ? 1036 : 983) + i * 4.2 - q.m.z; if (s && i > 1) continue; q.k.box(CON, 6.4, 0.9, 3, x, 20.2, z, -0.37); q.gl.box('#6f858c', 6, 0.3, 2.6, x, 21.1, z, -0.37); }
 });
 
