@@ -43,12 +43,14 @@ export function create(ctx) {
 
   // ── Walls that the tiles forget when they go ──
   const WALLS = [...ZIT_WALLS, ...SIEMENS_WALLS], held = new Map(), solid = () => { for (const q of WALLS) { if (Math.abs(q[0] - px) > 240 || Math.abs(q[1] - pz) > 240) continue; const t = S.tileAt(q[0], q[1]); if (t?.done && held.get(q) !== t && S.block(...q)) held.set(q, t); } }, stallWalls = STALLS.map(([u, v]) => [...MF.to(u + MF.l / 2 - 1.6, v), ...MF.to(u + MF.l / 2 + 1.6, v)]);
+  /** The map draws the wall of the fortress straight across the gateway as well: that piece must not stop anybody (the tile keeps its own list, new when it comes back). */
+  let gated = null; const openGate = () => { const [gx, gz] = [-13230.4, -2613.9]; if (!near(px, pz, [gx, gz], 200)) return; const t = S.tileAt(gx, gz); if (!t?.done || gated === t) return; const G = S.gridOf(t); if (!G) return; gated = t; const at = (a, b) => Math.hypot(a - gx, b - gz) < 0.7; for (const [k, l] of G) if (l.some(s => at(s[0], s[1]) || at(s[2], s[3]))) G.set(k, l.filter(s => !at(s[0], s[1]) && !at(s[2], s[3]))); };
   const hands = night => { const m = ctx.clock.minute; for (const k of [RATHAUS, NIKOLAI, TURM]) for (const [h, q, mat] of ctx.city.marks?.live.get(k)?.userData.clocks || []) { h.rotation.z = -(m / 720) * TAU; q.rotation.z = -(m % 60) / 60 * TAU; mat.emissiveIntensity = 0.1 + night * 0.75; } };
   const inGate = (x, z) => { const F = GATE.F, u = (x - F.a[0]) * F.c + (z - F.a[1]) * F.s, v = (x - F.a[0]) * F.s - (z - F.a[1]) * F.c; return Math.abs(u - GATE.u) < 2.2 && v > 4 && v < 13.5; };
 
   return {
     update(dt, eye, x, z, night) {
-      px = x; pz = z; climb.update(dt); if (plat?.act && ctx.ground().act !== plat.act) leftPlatform(); if (keeper) keeper.update(dt, eye, 60); if (mk) for (const w of mk.men) w.update(dt, eye, 40); flock?.update(dt); if ((slow -= dt) > 0) return; slow = 0.7; solid(); hands(night);
+      px = x; pz = z; climb.update(dt); if (plat?.act && ctx.ground().act !== plat.act) leftPlatform(); if (keeper) keeper.update(dt, eye, 60); if (mk) for (const w of mk.men) w.update(dt, eye, 40); flock?.update(dt); if ((slow -= dt) > 0) return; slow = 0.7; openGate(); solid(); hands(night);
       const k = keyDay() && near(x, z, KEY, 130); if (k && !keeper) keeper = new Walker(root, { x: KEY[0] + 1.2, y: 0.1, z: KEY[1] - 1.2, yaw: 0.9, kind: 'm_old', seed: 9520 }); else if (!k && keeper && !plat) { keeper.drop(); keeper = null; }
       const o = market() && near(x, z, STAND, 170); if (o && !mk) { mk = stalls(); for (const q of stallWalls) S.block(...q); } else if (!o && mk) closeMarket();
       const f = dusk() && near(x, z, [-13225, -2590], 260); if (f && !flock) { flock = new Flock(root, 54, fly, { mat: M.plain() }); if (save.dusk !== ctx.clock.dayNumber) { save.dusk = ctx.clock.dayNumber; ctx.store(); later(() => title('They are coming out', 'One, then five, then you stop counting. The midges over the moat have a bad quarter of an hour.', 8000), 4500); } } else if (!f && flock) { flock.drop(); flock = null; }
@@ -71,7 +73,7 @@ export function create(ctx) {
       { const dx = -9413 - x, dz = -1880 - z, d = Math.hypot(dx, dz); if (d > 24 && d < 210 && me.pitch > 0.12) { const a = Math.atan2(-dx, -dz) - me.yaw; if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.16) return { text: '🕰 Compare your watch', fn: () => { const m = Math.floor(ctx.clock.minute), h = Math.floor(m / 60) % 24, q = m % 60; if (q < 4) Snd.bell(); title(`${h}:${String(q).padStart(2, '0')}, says the tower`, q < 4 ? 'On the hour. Somewhere in the works a door opens, out of habit.' : q > 54 ? 'Nearly the hour. For fifty years this was the moment when a few thousand people began to walk faster.' : 'The faces are seven metres across. Nobody in Siemensstadt could ever say they had not seen it.', 7500); } }; } }
       return null;
     },
-    sleep() { dead = true; for (const t of timers) clearTimeout(t); timers.clear(); climb.sleep(); if (plat) { const a = plat.act; plat = null; if (a && ctx.ground()?.act === a) ctx.ground().stop(); } keeper?.drop(); closeMarket(); flock?.drop(); root.removeFromParent(); held.clear(); },
+    sleep() { dead = true; for (const t of timers) clearTimeout(t); timers.clear(); climb.sleep(); if (plat) { const a = plat.act; plat = null; if (a && ctx.ground()?.act === a) ctx.ground().stop(); } keeper?.drop(); closeMarket(); flock?.drop(); root.removeFromParent(); held.clear(); gated = null; },
     status: () => ({ climbing: climb.on, market: !!mk, keeper: !!keeper, flock: !!flock, walls: held.size }),
   };
 }

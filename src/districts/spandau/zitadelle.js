@@ -114,7 +114,7 @@ export const RAVELIN = { n: 'Ravelin Schweinekopf', x: -13378, z: -2682, far: 90
 } };
 
 export const ZIT_MARKS = [ZITADELLE, HOF, TORHAUS, JULIUSTURM, RAVELIN];
-export const ZIT_SKIP = [[-13188.3, -2706.4, 98, 0], [-13379.4, -2677.3, 26.6, 0], ...[1, 5, 9, 13, 17].map(v => [...GATE.F.to(GATE.u, v).map(q => +q.toFixed(1)), 2.4, 1])];
+export const ZIT_SKIP = [[-13188.3, -2706.4, 98, 0], [-13379.4, -2677.3, 26.6, 0], ...[1, 5, 9, 13, 17].map(v => [...GATE.F.to(GATE.u, v).map(q => +q.toFixed(1)), v === 1 ? 3.6 : 2.4, 1])];
 /** Walls you bump into: the sides of the passage, the inner edges of the masses that the survey does not know, the well. */
-export const ZIT_WALLS = [...[-1, 1].map(q => [...GATE.F.to(GATE.u + q * (GATE.w / 2 + 0.1), -0.6), ...GATE.F.to(GATE.u + q * (GATE.w / 2 + 0.1), GATE.long + 0.4)]), ...[KRONPRINZ, BRANDENBURG, NORTH, WEST, EAST, SOUTH, CASE, KOENIGIN].flatMap(P => P.map((a, i) => [...a, ...P[(i + 1) % P.length]])), ...[-1, 1].map(q => [...GATE.F.to(GATE.u + q * 2.3, -8), ...GATE.F.to(GATE.u + q * 2.3, -0.4)]), ...[0, 1, 2, 3].map(i => { const a = i * PI / 2, b = a + PI / 2; return [-13239.7 + Math.cos(a) * 1.7, -2705.1 + Math.sin(a) * 1.7, -13239.7 + Math.cos(b) * 1.7, -2705.1 + Math.sin(b) * 1.7]; })];
+export const ZIT_WALLS = [[...GATE.F.to(-3, 0), ...GATE.F.to(GATE.u - 2.1, 0)], [...GATE.F.to(GATE.u + 2.1, 0), ...GATE.F.to(20, 0)], ...[-1, 1].map(q => [...GATE.F.to(GATE.u + q * (GATE.w / 2 + 0.1), -0.6), ...GATE.F.to(GATE.u + q * (GATE.w / 2 + 0.1), GATE.long + 0.4)]), ...[KRONPRINZ, BRANDENBURG, NORTH, WEST, EAST, SOUTH, CASE, KOENIGIN].flatMap(P => P.map((a, i) => [...a, ...P[(i + 1) % P.length]])), ...[-1, 1].map(q => [...GATE.F.to(GATE.u + q * 2.3, -8), ...GATE.F.to(GATE.u + q * 2.3, -0.4)]), ...[0, 1, 2, 3].map(i => { const a = i * PI / 2, b = a + PI / 2; return [-13239.7 + Math.cos(a) * 1.7, -2705.1 + Math.sin(a) * 1.7, -13239.7 + Math.cos(b) * 1.7, -2705.1 + Math.sin(b) * 1.7]; })];
 void rnd;
