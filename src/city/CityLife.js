@@ -56,7 +56,7 @@ export class CityLife {
   pool(n) { return (this.pools[n] ||= Props.pool(this.group, n, Math.ceil((MAX[n] || 10) * (this.mobile ? 0.8 : 1)), { cast: !/stand|bike/.test(n) })); }
   // ── A new tile: turn its data into lists ──
   prepare(t) {
-    const stops = [], L = {}, add = (n, x, z, yaw, y = 0.1, s = 1, c = null) => (L[n] ||= []).push([x, y, z, yaw, s, c]), o = t.objects, ox = t.cx, oz = t.cz, S = this.stream;
+    const stops = [], L = {}, S = this.stream, add = (n, x, z, yaw, y = 0.1, s = 1, c = null) => { if (S.nav(x, z) !== 1) (L[n] ||= []).push([x, y, z, yaw, s, c]); }, o = t.objects, ox = t.cx, oz = t.cz;
     for (let i = 0; i < o.k.length; i++) { const k = o.k[i], n = KIND[k]; if (!n) continue; let x = o.v[i * 2] + ox, z = o.v[i * 2 + 1] + oz, nv = S.nav(x, z); const a = o.y[i] / 256 * Math.PI * 2; if (nv === 3) continue; if (nv === 1) { const q = this.kerbside(x, z, k === 20 ? 16 : 2.3); if (!q || k === 20 && stops.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < 9)) continue; [x, z] = q; nv = S.nav(x, z); } if (k === 20) stops.push([x, z]); add(n, x, z, a, nv === 1 ? 0 : 0.1, n === 'lamp_old' ? 0.9 : 1, n === 'bin' ? '#ee7a12' : null);
       if (n === 'stand') { const h = hash(x, z); if (h > 0.3) add(h > 0.65 ? 'bike' : 'bike_old', x + Math.cos(a) * 0.17, z - Math.sin(a) * 0.17, a + (h > 0.5 ? Math.PI : 0)); } if (/xlitfass|shelter|dumpster|xarm|xtop|xlsa|phone|post|cabinet/.test(n)) { const r = n === 'xlitfass' ? 0.66 : n === 'dumpster' ? 0.7 : 0.16; for (const [a1, b1, a2, b2] of [[-r, -r, r, -r], [r, -r, r, r], [r, r, -r, r], [-r, r, -r, -r]]) { const s = S.block(x + a1, z + b1, x + a2, z + b2); if (s) { s.own = true; (L[n].at(-1).seg ||= []).push(s); } } } }
     // at the house doors: bikes, bins, plants
