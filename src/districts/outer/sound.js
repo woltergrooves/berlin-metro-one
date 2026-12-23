@@ -1,0 +1,34 @@
+// Berlin Life — outer/sound: a full stadium, a whistle, clapping on the beat, singing without words, and what an old receiver catches. All worked out here,
+// nothing is downloaded. Uses the one audio context of the city (Ambience.js); without it everything stays silent.
+import { Ambience } from '../../systems/Ambience.js';
+
+const f = n => 440 * 2 ** ((n - 69) / 12); let noise = null;
+const hiss = c => { if (noise && noise.sampleRate === c.sampleRate) return noise; const b = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = b.getChannelData(0); let a = 0, e = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; a = a * 0.97 + w * 0.09; e = e * 0.6 + w * 0.4; d[i] = a * 1.4 + e * 0.35; } return (noise = b); };
+export class Crowd {
+  constructor() { this.on = false; }
+  start() { const c = Ambience.ctx; if (this.on || !c) return this.on; this.on = true; this.c = c; const g = (this.out = c.createGain()); g.gain.value = 0; g.connect(Ambience.master); const s = (this.src = c.createBufferSource()); s.buffer = hiss(c); s.loop = true; this.lv = []; for (const [hz, q, v] of [[420, 0.7, 1], [950, 1.1, 0.7], [2300, 1.4, 0.18]]) { const b = c.createBiquadFilter(), k = c.createGain(); b.type = 'bandpass'; b.frequency.value = hz; b.Q.value = q; k.gain.value = v; s.connect(b).connect(k).connect(g); this.lv.push([k, v]); } s.start(); return true; }
+  /** level 0–1: how near you are, joy 0–1: how loud they are. */
+  set(level, joy) { if (!this.on) return; const t = this.c.currentTime; this.out.gain.setTargetAtTime(document.hidden ? 0 : level * (0.09 + joy * 0.34), t, joy > 0.5 ? 0.12 : 0.6); this.lv[1][0].gain.setTargetAtTime(0.5 + joy * 1.5, t, 0.2); this.level = level; }
+  burst(hz, q, len, vol, at = 0, type = 'bandpass') { if (!this.on || !this.level) return; const c = this.c, t = c.currentTime + at, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = hiss(c); b.type = type; b.frequency.value = hz; b.Q.value = q; g.gain.setValueAtTime(vol * this.level, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(b).connect(g).connect(Ambience.master); s.start(t, Math.random() * 2); s.stop(t + len + 0.05); }
+  /** Many hands: not one of them exactly on time. */
+  clap(v = 1) { for (let i = 0; i < 5; i++) this.burst(1300 + i * 260, 1.6, 0.07, 0.34 * v, Math.random() * 0.05); }
+  drum() { this.tone(62, 0.22, 0.5, 'sine', 40); }
+  tone(hz, len, vol, type = 'sine', to = 0, at = 0) { if (!this.on || !this.level) return; const c = this.c, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(hz, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * this.level, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(Ambience.master); o.start(t); o.stop(t + len + 0.05); }
+  whistle(n = 1) { for (let i = 0; i < n; i++) for (const hz of [2850, 2990]) this.tone(hz, i === n - 1 ? 0.75 : 0.22, 0.07, 'square', 0, i * 0.34); }
+  /** A thousand throats on one note: eight rough voices through the shape of an open mouth. */
+  sing(note, len, v = 1) { if (!this.on || !this.level) return; const c = this.c, t = c.currentTime, m = c.createGain(); m.gain.setValueAtTime(0.0001, t); m.gain.linearRampToValueAtTime(0.055 * v * this.level, t + 0.09); m.gain.setValueAtTime(0.055 * v * this.level, t + len * 0.75); m.gain.linearRampToValueAtTime(0.0001, t + len + 0.1); for (const [hz, q] of [[520, 4], [900, 5], [2500, 6]]) { const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = hz; b.Q.value = q; m.connect(b).connect(Ambience.master); } for (let i = 0; i < 8; i++) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f(note - (i % 3 === 0 ? 12 : 0)) * (1 + (Math.random() - 0.5) * 0.026), t); o.connect(m); o.start(t + Math.random() * 0.05); o.stop(t + len + 0.15); } }
+  stop() { if (!this.on) return; this.on = false; const s = this.src, g = this.out; g.gain.setTargetAtTime(0, this.c.currentTime, 0.3); setTimeout(() => { try { s.stop(); } catch { /* already stopped */ } g.disconnect(); }, 1600); }
+}
+// ── What the antennas heard: four channels ──
+export class Receiver {
+  constructor() { this.timer = null; }
+  play(kind) {
+    this.stop(); const c = Ambience.ctx; if (!c) return; const g = (this.g = c.createGain()); g.gain.value = 0.5; g.connect(Ambience.master); const s = (this.s = c.createBufferSource()), b = c.createBiquadFilter(), n = c.createGain(); s.buffer = hiss(c); s.loop = true; b.type = 'bandpass'; b.frequency.value = 1500; b.Q.value = 0.8; n.gain.value = 0.1; s.connect(b).connect(n).connect(g); s.start(); this.b = b; let i = 0;
+    const beep = (hz, len, vol = 0.12, type = 'sine', at = 0) => { const t = c.currentTime + at, o = c.createOscillator(), e = c.createGain(); o.type = type; o.frequency.value = hz; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(vol, t + 0.005); e.gain.setValueAtTime(vol, t + len); e.gain.linearRampToValueAtTime(0, t + len + 0.008); o.connect(e).connect(g); o.start(t); o.stop(t + len + 0.05); };
+    // C Q and our own call sign in Morse · a voice that is only a melody of formants · teleprinter · a radar that sweeps round
+    const MORSE = '-.-. --.-   -... . .-. .-.. .. -.   -.- ', step = { morse: [95, () => { const ch = MORSE[i % MORSE.length]; if (ch === '.') beep(720, 0.05); else if (ch === '-') { beep(720, 0.15); } i++; }], voice: [170, () => { if (Math.random() < 0.72) { const h = 105 + 45 * Math.sin(i * 0.7) + Math.random() * 25, v = 0.05 + Math.random() * 0.05; for (const m of [3, 5, 8, 13]) beep(h * m, 0.09 + Math.random() * 0.06, v / Math.sqrt(m), 'triangle'); } b.frequency.setTargetAtTime(900 + 500 * Math.sin(i * 0.21), c.currentTime, 0.1); i++; }], printer: [62, () => { beep(Math.random() < 0.5 ? 1275 : 1445, 0.055, 0.08, 'square'); i++; }], radar: [900, () => { beep(1900, 0.03, 0.14); beep(1900, 0.02, 0.05, 'sine', 0.24 + 0.1 * Math.sin(i * 0.8)); i++; }] }[kind]; if (step) this.timer = setInterval(() => { if (!document.hidden) step[1](); }, step[0] * (kind === 'morse' ? 1.6 : 1));
+  }
+  /** A clap under the dome comes back eleven times. */
+  echo() { const c = Ambience.ctx; if (!c) return; for (let i = 0; i < 12; i++) { const t = c.currentTime + i * (0.075 + i * 0.004), s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = hiss(c); b.type = 'bandpass'; b.frequency.value = 1900 - i * 95; b.Q.value = 2; g.gain.setValueAtTime(0.5 * 0.76 ** i, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09 + i * 0.012); s.connect(b).connect(g).connect(Ambience.master); s.start(t, Math.random()); s.stop(t + 0.4); } }
+  stop() { clearInterval(this.timer); this.timer = null; const { s, g } = this; this.s = this.g = null; if (s) { try { s.stop(); } catch { /* gone */ } g.disconnect(); } }
+}
