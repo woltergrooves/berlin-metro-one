@@ -6,6 +6,8 @@ import { sign, put } from '../kit.js';
 
 export const MAR = [-1631, 8857], FEL = [-3027, 11863], RADE = [-163, 14221], MLG = [-2188, 8261];
 /** Where one stands to read or look. */
+/** The egg machine of the farm in Alt-Marienfelde. */
+export const EGG = [-3071, 11882];
 export const MAR_AT = [-1651, 8851], FEL_AT = [-3029, 11873.5], RADE_AT = [-184, 14216], MLG_AT = [-2189, 8235.5];
 const STONE = '#8f8a80', TILE = '#6b4336', OAK = '#4a3524', PLASTER = '#ddd2ba', GLASS = '#25303a';
 
@@ -28,7 +30,8 @@ function marienfelde(g) {
   const [ox, oz] = FEL, w = new Skin(ox, oz), r = new Skin(ox, oz), p = new Skin(ox, oz), gl = new Skin(ox, oz), F = frame([-3039.6, 11866.3], [-3019.7, 11867.9]), win = { ww: 0.8, wh: 1.7, sill: 2.7, rows: 1, head: 0.4, deep: 0.5, col: STONE, frame: '#4a4640', bars: [1, 3], pane: GLASS };
   const T = rect(F, 0, 6.6, 0, 10.1), N = rect(F, 6.6, 19.9, 0, 10.1), C = rect(F, 19.9, 26, 1.1, 9); w.house(gl, T, 0, 11.6, { ...win, sides: (i, L) => ({ n: L > 8 ? 3 : 2, ww: 0.55, wh: 1.2, sill: 9, head: 0.27, frame: null, pane: '#1a1c1e' }) }); w.house(gl, N, 0, 6, { ...win, sides: (i, L) => (L > 11 ? { n: 4, skip: q => q === 0 } : null) }); w.house(gl, C, 0, 5.3, { ...win, sides: (i, L) => (L < 7 ? { n: 2 } : null) }); apse(w, r, gl, F.to(26, 5.05), 3, PI / 2 + 0.08, 4.4, 6.9, STONE, TILE);
   { const t = [T[1], T[2], T[3], T[0]]; r.roof(t, 11.6, 6, { over: 0.3, col: TILE, wall: STONE, ridge: '#5d3126' }); } gables(w, r, N, 6, 7.4, TILE, STONE); gables(w, r, C, 5.3, 5.6, TILE, STONE); const V = rect(F, -3, 0, 2.9, 7.3); w.house(gl, V, 0, 2.7, { n: 0, col: STONE }); r.roof([V[1], V[2], V[3], V[0]].map((q, i, a) => a[i]), 2.7, 2.2, { over: 0.25, col: TILE, wall: STONE }); const S = rect(F, 20.3, 24.6, -3.6, 1.1); w.house(gl, S, 0, 2.9, { ...win, ww: 0.5, wh: 0.9, sill: 1.3, head: 0.25, sides: () => ({ n: 1 }) }); r.roof(S, 2.9, 2.6, { over: 0.25, col: TILE, wall: STONE });
-  door(w, p, N[0], N[1], 1.9, 1.4, 2.6, '#a39a88'); door(w, p, V[3], V[0], 2.2, 1.3, 2.3, '#8d8372'); const [x, z] = w.l(...F.to(3.3, 5.05)); p.cyl('#3a3a38', 0.035, 0.03, 1.7, x, 17.5, z, 5).ball('#c9a53c', 0.2, x, 17.8, z, 8).box('#3a3a38', 0.95, 0.42, 0.04, x + 0.4, 18.7, z); g.add(w.mesh(boulders()), r.mesh(brick()), p.mesh(M.plain()), gl.mesh(M.glass(), false));
+  door(w, p, N[0], N[1], 1.9, 1.4, 2.6, '#a39a88'); door(w, p, V[3], V[0], 2.2, 1.3, 2.3, '#8d8372'); const [x, z] = w.l(...F.to(3.3, 5.05)); p.cyl('#3a3a38', 0.035, 0.03, 1.7, x, 17.5, z, 5).ball('#c9a53c', 0.2, x, 17.8, z, 8).box('#3a3a38', 0.95, 0.42, 0.04, x + 0.4, 18.7, z); { const [a, b] = w.l(...EGG), y = -0.5; p.at(a, 0, b, y + PI).box('#e8c22d', 1.5, 1.95, 0.75, 0, 0.1, 0).box('#3a3a38', 1.6, 0.12, 0.85, 0, 0, 0).box('#6b5a3a', 1.9, 0.1, 1.3, 0, 2.2, 0.15).at(); for (let i = 0; i < 12; i++) { const u = -0.45 + (i % 4) * 0.3, e = 0.5 + Math.floor(i / 4) * 0.42; const c = [a - u * Math.cos(y) - Math.sin(y) * 0.385, b + u * Math.sin(y) - Math.cos(y) * 0.385]; gl.box('#5a6a70', 0.25, 0.32, 0.02, c[0], e, c[1], y); } const s = sign('FRISCHE EIER', 1.4, 0.3, { bg: '#2f5b46', night: 1 }); g.add(put(s, a - Math.sin(y) * 0.39, 1.86, b - Math.cos(y) * 0.39, y + PI)); }
+  g.add(w.mesh(boulders()), r.mesh(brick()), p.mesh(M.plain()), gl.mesh(M.glass(), false));
 }
 function lichtenrade(g) {
   const [ox, oz] = RADE, w = new Skin(ox, oz), r = new Skin(ox, oz), p = new Skin(ox, oz), gl = new Skin(ox, oz), F = frame([-171, 14226.4], [-151.3, 14224.7]), win = { n: 4, ww: 1, wh: 2.2, sill: 2, rows: 1, head: 0.7, point: true, deep: 0.45, col: STONE, frame: '#4a4640', bars: [1, 3], pane: GLASS };
@@ -37,7 +40,7 @@ function lichtenrade(g) {
   door(w, p, T[3], T[0], 3.15, 1.4, 2.7, '#7c4636'); door(w, p, N[0], N[1], 2.4, 1.3, 2.5, '#7c4636'); g.add(w.mesh(boulders()), r.mesh(brick()), p.mesh(M.plain()), gl.mesh(M.glass(), false)); const b = new Skin(ox, oz); for (const [X, Z, y] of POND_BENCH) bench(b, X - ox, Z - oz, y); g.add(b.mesh(M.plain()));
 }
 /** Benches on the north shore of the village pond, looking south over the water. */
-export const POND_BENCH = [[-128, 14268, 0], [-112, 14267.4, 0]];
+export const POND_BENCH = [[-160, 14268.9, 0], [-173, 14268.9, 0]];
 function luther(g) {
   const [ox, oz] = MLG, w = new Skin(ox, oz), r = new Skin(ox, oz), p = new Skin(ox, oz), gl = new Skin(ox, oz), F = frame([-2198.5, 8251.4], [-2197.1, 8273.2]), B = '#665046', wide = 18.4, m = wide / 2, N = rect(F, 0, 21.8, 0, wide), T = rect(F, -9.2, -1, m - 5.8, m + 5.8);
   w.house(gl, N, 0, 12.6, { col: B, ww: 1.3, wh: 6.6, sill: 3.4, rows: 1, head: 0, deep: 0.5, frame: '#3a3530', bars: [1, 5], pane: GLASS, sides: (i, L) => (L > 20 ? { n: 6 } : null) }); r.roof(N, 12.6, 8, { over: 0.3, col: '#5e3a30', wall: B }); w.house(gl, rect(F, -1, 0, m - 6.4, m + 6.4), 0, 12.6, { n: 0, col: B }); { const c = F.to(21.8, m), n = 11, a0 = Math.atan2(F.s, F.c) + PI / 2, P = Array.from({ length: n + 1 }, (_, i) => { const a = a0 - PI * i / n; return [c[0] + Math.cos(a) * 7.4, c[1] + Math.sin(a) * 7.4]; }); for (let i = 0; i < n; i++) { w.plain(P[i], P[i + 1], 0, 12, B); r.tri([P[i][0], 12, P[i][1]], [P[i + 1][0], 12, P[i + 1][1]], [c[0], 15.4, c[1]], '#5e3a30'); } }
