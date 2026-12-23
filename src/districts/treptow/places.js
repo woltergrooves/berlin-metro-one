@@ -5,9 +5,9 @@ import { Works, frame, PI, TAU } from './lib.js';
 
 const ROOF = '#7b7c79', LIME = '#d6cdb9';
 // ── Archenhold-Sternwarte (1909, Reimer & Körte). Local x east, z south. ──
-export const ST = { x: 4538.5, z: 3829, pivot: [4537.2, 3846.5], door: { x: 4563.2, z: 3829.5, yaw: -PI / 2 } };
+export const ST = { x: 4538.5, z: 3829, pivot: [4537.2, 3846.5], door: { x: 4563.2, z: 3829.5, yaw: PI / 2 } };
 export const PLACE_SKIP = [[4538.7, 3825.3, 12.8], [4552.7, 3841.1, 6.2], [4523, 3841.7, 6.5], [4537.2, 3847.6, 5.9], [4549.7, 3851.2, 2], [4510.4, 3827.5, 5.3], [4545.5, 3837.6, 3.4],
-  [4774.3, 4105.3, 24.3], [4737.8, 4087.9, 11.3], [3561.3, 2745.2, 14], [4850.3, 3731.5, 7.9, 1], [4849.2, 3720.8, 8.6, 1], [4826.6, 3815.3, 2.1, 1]];
+  [4774.3, 4105.3, 24.3], [4737.8, 4087.9, 11.3], [3561.3, 2745.2, 14], [4850.3, 3731.5, 7.9, 1], [4849.2, 3720.8, 8.6, 1], [4865.2, 3720.8, 4.2], [4826.6, 3815.3, 2.1, 1]];
 export const STERN = { n: 'Archenhold-Sternwarte', x: ST.x, z: ST.z, yaw: 0, far: 1500, near: 40, make(g) {
   const k = new Works(), gl = new Works(), m = new Works(), C = '#ddd3bd', TR = '#eee7d6', L = P => P.map(([x, z]) => [x - ST.x, z - ST.z]), H = 9.9;
   const body = L([[4517.3, 3819.1], [4559.8, 3819.5], [4559.7, 3851.8], [4517, 3851.6]]), std = { h: H, col: C, trim: TR, frame: '#f4f0e4', pitch: 3.5, margin: 0.8, deep: 0.26, base: 1.2, baseCol: '#a39c8e', cornice: 0.6, band: 5.2, rows: [{ y: 1.7, h: 2.5, w: 1.35, bars: [2, 3], head: 0.18 }, { y: 6, h: 2.2, w: 1.35, bars: [2, 3], head: 0.18 }] };
@@ -36,6 +36,8 @@ export const ABTEI = { n: 'Abteibrücke', x: AB.x, z: AB.z, yaw: AB.yaw, far: 13
   tower(39.6, 7, 4.5, 11, 'hip', 16.4); tower(-39.2, 6.2, 5.6, 11.6, 'saddle', 15.8);
   // the Kulturhaus grown on to the island tower: rounded towards the garden, steep tiled roof
   const P = [[4860.1, 3729.6], [4858.9, 3726.4], [4857.4, 3724.2], [4855.3, 3722.8], [4852.6, 3722], [4851.8, 3726.4], [4849.6, 3726.6], [4847.5, 3727.7], [4846, 3729.2], [4845.2, 3731.2], [4844.5, 3734], [4843.6, 3739.9], [4858.1, 3742.4], [4860.2, 3732.4]].map(p => AB.from(...p)); k.ring(gl, P, (i, l) => ({ h: 9.6, col: PLA, trim: C2, frame: '#f0ebdd', base: 0.9, baseCol: CO, pitch: 2.9, margin: 0.4, rows: l > 2.4 ? [{ y: 1.3, h: 2, w: 1.2, arch: 0.3, bars: [2, 3] }, { y: 5.4, h: 1.7, w: 1.1, bars: [2, 3] }] : [], cornice: 0.35 })); const [cx, cz] = AB.from(4852.4, 3733.2); k.lid(T, P, 9.5, 0.2).frus(T, cx, cz + 0.6, 0, 16.4, 16.8, 9.5, 7, 6, 15.6, '#744d42'); for (const q of [-3.4, 3.4]) k.box(PLA, 1.7, 1.6, 1.8, cx + q, 10.8, cz + 6.4).gable(T, 1.8, 1, 2.2, cx + q, 12.4, cz + 6.4, PI / 2); k.box('#8f4634', 0.9, 3.4, 0.9, cx + 2, 14, cz - 1);
+  // the annex behind it: two storeys and a saddle roof
+  { const [ax, az] = AB.from(4865.1, 3720.7), r = [[-3, -5.85], [3, -5.85], [3, 5.85], [-3, 5.85]].map(([u, v]) => [ax + u, az + v]); k.ring(gl, r, { h: 5.8, col: PLA, trim: C2, frame: '#f0ebdd', pitch: 2.6, margin: 0.4, base: 0.6, baseCol: CO, rows: [{ y: 1, h: 1.6, w: 1.1 }, { y: 3.8, h: 1.3, w: 1.1 }] }).saddle(T, ax, az, PI / 2, 11.7, 6, 5.8, 3, PLA, 0.35); }
   g.add(k.mesh(M.stone()), gl.mesh(M.glass()), w.mesh(M.metal()), put(sign('INSEL DER JUGEND', 3.3, 0.34, { color: '#4a3a2c', font: '600 {s}px Georgia, serif', day: 0.05, night: 0.5 }), 0, 4.72, 41.9, 0));
 } };
 

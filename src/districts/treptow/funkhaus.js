@@ -4,7 +4,7 @@
 import { M, sign, put } from '../kit.js';
 import { Works, frame, PI } from './lib.js';
 
-export const A = frame(6155.4, 4557.6, -0.0769), B0 = [6095, 4705], DOOR = { x: 6087.6, z: 4688.9, yaw: -0.76 };
+export const A = frame(6155.4, 4557.6, -0.0769), B0 = [6095, 4705], DOOR = { x: 6087.6, z: 4688.9, yaw: 2.3816 };
 export const FUNK_SKIP = [[6155.3, 4557.5, 36.9], [6128.9, 4559.7, 37.7], [6149.9, 4632.3, 8.3], [6127.2, 4628.6, 1.4], [6105.9, 4717.8, 11.6], [6077.5, 4700.6, 20], [6134.3, 4728, 20.7], [6142, 4700.8, 10.3], [6062.3, 4669.6, 12.9], [6146.8, 4671.7, 17.8, 1]];
 const CL = '#66483f', CL2 = '#574038', LI = '#cdc4b0', WHF = '#e9e6dc', BR = '#7a5b4e', ROOF = '#6d6e6c';
 
@@ -37,7 +37,7 @@ export const BLOCK_B = { n: 'Funkhaus Nalepastraße', x: B0[0], z: B0[1], yaw: 0
   // corridor on posts from the tower of Block A
   const c = frame(6146.9 - B0[0], 4671.8 - B0[1], -0.0769), cor = [[-2.6, -29.8], [2.6, -29.8], [2.6, 29.8], [-2.6, 29.8]].map(p => c.to(...p)); k.ring(gl, cor, i => (i % 2 ? { ...brick, y0: 4, h: 4, margin: 0.4, pitch: 2.9, rows: [{ y: 1.1, h: 1.9, w: 2.2, bars: [2, 1] }], col: '#d6ccb6' } : { ...brick, y0: 4, h: 4, col: '#d6ccb6' })).lid(ROOF, cor, 7.95, 0.3).lid('#9b968b', cor, 3.75, 0.27); for (let i = 0; i < 8; i++) for (const s of [-1.9, 1.9]) { const [x, z] = c.to(s, -26 + i * 7.6); k.box('#bdb5a4', 0.42, 3.8, 0.42, x, 0, z, c.yaw); }
   // the door in the inner bend: walnut, brass handles, a thin roof with lamps, three steps
-  { const [x, z] = [6084.8 - B0[0], 4691.6 - B0[1]], y = PI + DOOR.yaw; k.at(x, 0, z, y); m.at(x, 0, z, y); gl.at(x, 0, z, y); k.box(LI, 4.8, 4.4, 0.35, 0, 0, 0.1).box('#a9a294', 5, 0.14, 2.2, 0, 0.02, 1.1).box('#a9a294', 4.6, 0.14, 1.6, 0, 0.16, 0.8).box('#d9d2c1', 5.8, 0.22, 2.8, 0, 3.75, 1.5); for (const q of [-1.6, 0, 1.6]) { k.box('#5a3822', 1.35, 3, 0.1, q, 0.3, 0.3); gl.box('#3b2f24', 0.8, 1.7, 0.04, q, 1.35, 0.37); m.box('#c9a34a', 0.05, 0.7, 0.08, q + 0.5, 1.2, 0.42); } for (const q of [-2.3, 2.3]) m.cyl('#c9a34a', 0.06, 0.06, 3.6, q, 0.15, 2.6, 8); k.at(); m.at(); gl.at(); g.add(put(sign('BLOCK B', 2.6, 0.42, { color: '#4a3a2c', day: 0.05, night: 0.5 }), x + Math.sin(y) * 0.34, 4.12, z + Math.cos(y) * 0.34, y), put(sign('HÖRSPIEL · STUDIO H', 2.9, 0.24, { color: '#ffe2a8', bg: '#2a2622', day: 0.3, night: 1.2 }), x + Math.sin(y) * 2.93, 3.86, z + Math.cos(y) * 2.93, y)); }
+  { const [x, z] = [6084.8 - B0[0], 4691.6 - B0[1]], y = DOOR.yaw; k.at(x, 0, z, y); m.at(x, 0, z, y); gl.at(x, 0, z, y); k.box(LI, 4.8, 4.4, 0.35, 0, 0, 0.1).box('#a9a294', 5, 0.14, 2.2, 0, 0.02, 1.1).box('#a9a294', 4.6, 0.14, 1.6, 0, 0.16, 0.8).box('#d9d2c1', 5.8, 0.22, 2.8, 0, 3.75, 1.5); for (const q of [-1.6, 0, 1.6]) { k.box('#5a3822', 1.35, 3, 0.1, q, 0.3, 0.3); gl.box('#3b2f24', 0.8, 1.7, 0.04, q, 1.35, 0.37); m.box('#c9a34a', 0.05, 0.7, 0.08, q + 0.5, 1.2, 0.42); } for (const q of [-2.3, 2.3]) m.cyl('#c9a34a', 0.06, 0.06, 3.6, q, 0.15, 2.6, 8); k.at(); m.at(); gl.at(); g.add(put(sign('BLOCK B', 2.6, 0.42, { color: '#4a3a2c', day: 0.05, night: 0.5 }), x + Math.sin(y) * 0.34, 4.12, z + Math.cos(y) * 0.34, y), put(sign('HÖRSPIEL · STUDIO H', 2.9, 0.24, { color: '#ffe2a8', bg: '#2a2622', day: 0.3, night: 1.2 }), x + Math.sin(y) * 2.93, 3.86, z + Math.cos(y) * 2.93, y)); }
   g.add(k.mesh(M.stone()), gl.mesh(M.glass()), m.mesh(M.gold()));
 } };
 export const FUNK_MARKS = [BLOCK_A, BLOCK_B];
