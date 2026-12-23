@@ -3,7 +3,7 @@
 //   shell   what one sees from outside (part of the east side of the square) · innards   everything within, only drawn when you are close
 //   CELLS   where you can stand: [u0, u1, v0, v1, height at v0, height at v1], axes of the square (lib.js PLATZ); neighbours overlap and stairs are slopes · BLOCKS  [u0, u1, v0, v1, from, to] in the way
 import { THREE, sign, put, picture } from '../kit.js';
-import { Kits, PLATZ, plane, sheet, bump, yardside, spandrel, archring, casement, rnd, PI } from './lib.js';
+import { Kits, Works, PLATZ, plane, sheet, bump, yardside, spandrel, archring, casement, rnd, PI } from './lib.js';
 
 export const GV = 9.48, FLOOR = k => 0.12 + 3.6 * k, CELLAR = -2.58, LOFT = FLOOR(5), DECK = 24.5;
 /** In front of the gate, on the pavement. */
@@ -92,5 +92,6 @@ export function innards(g) {
   { const y = 0.12, u0 = 86.12, u1 = 95.28, v0 = -6.2, v1 = -1.32, C = '#d6cbb2'; floor('#9a8058', u0, u1, v0, v1, y); wall([u0, v0], [u1, v0], 0, 4.3, C); wall([u0, v1], [u0, v0], 0, 4.3, C); wall([u1, v0], [u1, v1], 0, 4.3, C); wall([u1, v1], [u0, v1], 0, 4.3, C, [[0.6, 1.7, 0.95, 3.2], [2, 3.5, 0, 2.6], [4, 6.3, 0.95, 3.2], [6.7, 9, 0.95, 3.2]].map(([a, e, b, t]) => [9.28 - e, 9.28 - a, b, t])); ceil('#d9cfb8', u0, u1, v0, v1, 4.15);
     box(i, '#a98352', 3.8, 0.12, 0.8, 89.2, -5.7, y + 0.78); for (const u of [87.6, 90.8]) box(i, '#8a6a42', 0.14, 0.78, 0.6, u, -5.7, y); box(i, '#7a5c3c', 0.3, 0.2, 0.25, 87.5, -5.2, y + 0.72); box(i, '#8a6a42', 4.4, 0.05, 0.3, 89.2, -6.05, 2.1); for (let q = 0; q < 12; q++) box(q % 3 ? i : K.m, q % 3 ? '#7a4a2c' : '#a4abad', 0.05, 0.22 + rnd(q, 3) * 0.2, 0.05, 87.3 + q * 0.34, -6.1, 1.55); for (let q = 0; q < 5; q++) box(i, ['#c09a66', '#a27c4b', '#8a6038'][q % 3], 3, 0.05, 0.24, 93.3, -5.9, y + 0.1 + q * 0.09);
     box(K.m, '#5a6a62', 1.5, 0.8, 0.8, 93.1, -3.8, y); box(K.m, '#8d9698', 1.7, 0.05, 1, 93.1, -3.8, y + 0.8); K.m.cyl('#aeb4b4', 0.2, 0.2, 0.02, ...P(93.1, -3.8, y + 0.9), 18); for (const [u, v, r] of [[91.2, -1.75, 0.2], [92.4, -1.7, 2.9], [93.8, -1.75, 0.6]]) { const [x, z] = at(u, v); i.at(x, y, z, Y + r).box('#8a5a34', 0.42, 0.04, 0.42, 0, 0.44, 0).box('#8a5a34', 0.4, 0.09, 0.03, 0, 0.82, -0.19); for (const a of [-0.18, 0.18]) for (const b of [-0.18, 0.18]) i.box('#7a4d2c', 0.035, b < 0 ? 0.9 : 0.44, 0.035, a, 0, b); i.at(); } bulb(89.2, -4, 3.7); bulb(93, -3.6, 3.7); }
-  K.into(g);
+  // the street lies over the cellar stairs and is drawn late (order 500): a lid that only counts as depth keeps it out of the opening
+  K.into(g); const L = new Works(), m = new THREE.MeshBasicMaterial({ name: 'District_Lid', colorWrite: false }); m.userData.outdoor = true; floor('#000', 54.12, 57.28, -1.88, 1.46, 0.09, L); g.add(Object.assign(L.mesh(m, false), { renderOrder: 400 }));
 }
