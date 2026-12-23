@@ -1,13 +1,15 @@
 // Berlin Life — graefekiez/small: the small things. Boule on the Paul-Lincke-Ufer (you throw against two regulars, Rüdiger comments from his bench), the green street pumps and the thirsty tree beside
 // them, the box “Zu verschenken” in the Graefestraße, turtles in the Engelbecken, the beds of the Prinzessinnengärten, fifty metres in the Prinzenbad.
 // save: boule [won, lost], pump, water { day, n }, box (day), turtles { day, seen }, bed (day), jars, lanes
-import { Kits, Snd, TAU, PI, clamp, mix, near, rnd, ride, Works } from './lib.js';
+import { Kits, Snd, TAU, PI, clamp, mix, near, rnd, ride, clearTrees, Works } from './lib.js';
 import { LOGS } from './michael.js';
 import { M, put, sign, many, THREE } from '../kit.js';
 import { Walker } from '../../people/Crowd.js';
 
 /** The pitch: a strip of gravel between the promenade and the quay. u along it, away from the end you throw from. East of it begins a wall of the city. */
 export const PITCH = { x: 932.3, z: 2665.45, ux: 0.866, uz: 0.5, on: [925.4, 2661.4] };
+/** Where the balls lie and people throw: no trunks here, the row beside it stays. */
+const onPitch = (x, z) => Math.abs((x - PITCH.x) * PITCH.ux + (z - PITCH.z) * PITCH.uz) < 7.8 && Math.abs((z - PITCH.z) * PITCH.ux - (x - PITCH.x) * PITCH.uz) < 2.4;
 const city = (u, v) => [PITCH.x + PITCH.ux * u - PITCH.uz * v, PITCH.z + PITCH.uz * u + PITCH.ux * v], yawP = Math.atan2(PITCH.ux, PITCH.uz);
 export const PUMPS = [[946, 2663.3, 'Paul-Lincke-Ufer'], [643.2, 2645.5, 'Planufer'], [235.3, 2728, 'Planufer 86'], [397.9, 2026.7, 'Segitzdamm']];
 export const BOX = [588.5, 2905.6], TURTLE = [606.5, 1503.5], BED = [140.5, 1822], GATE = [-212.4, 2406], LANE = [[-292.6, 2465], [-289, 2418.4]];
@@ -68,7 +70,7 @@ export class Small {
   /** Turtles come out when the sun is warm: how many sit on the logs now. */
   turtles() { const s = this.ctx.season, h = this.ctx.hour; if (s.temp < 14 || s.rain > 0.1 || h < 9 || h > 18.5) return 0; return 3 + Math.floor(rnd(this.day, Math.floor(h / 2)) * 5); }
   show() { const n = this.turtles(); if (this.shown === n) return; this.shown = n; this.T?.removeFromParent(); this.T = null; if (!n) return; const k = new Works(); for (let i = 0; i < n; i++) { const L = LOGS[i % 3], u = -1.2 + (i / 3 | 0) * 0.62 + (i % 3) * 0.2, x = L[0] + Math.cos(L[2]) * u - 612, z = L[1] - Math.sin(L[2]) * u - 1520; k.at(x, 0.32, z, L[2] + (i % 2 ? 1.2 : 1.9)); k.add(new THREE.SphereGeometry(1, 10, 6, 0, TAU, 0, PI / 2).scale(0.13, 0.09, 0.17), ['#4d5638', '#5a5a3a', '#434b34'][i % 3]).box('#6f6a42', 0.2, 0.03, 0.28, 0, -0.01, 0).ball('#7a7440', 0.04, 0, 0.06, 0.21, 7).box('#c23a2a', 0.075, 0.012, 0.02, 0, 0.07, 0.22); k.at(); } this.T = k.mesh(M.plain()); this.T.position.set(612, 0, 1520); this.g.add(this.T); }
-  update(dt, eye) { this.boule.update(dt, eye); if ((this.tick -= dt) < 0) { this.tick = 3; this.show(); this.jets(); } if (this.lane && this.ctx.ground()?.act !== this.lane) { this.lane = null; const L = this.laps || 1; this.ctx.time(L * 3); this.ctx.through({ x: GATE[0], z: GATE[1], yaw: 1.14 }, 'Prinzenstraße'); this.late = setTimeout(() => { if (!this.dead) this.title(`${L * 50} metres`, L > 7 ? 'Your fingers are like raisins. The lifeguard nods at you. She has never done that before.' : L > 1 ? 'Chips with red and white, wet hair, the U1 above the hedge. This is the south of France, people say here. They have been to neither.' : 'One lane. “It is more than those who are at home,” says the lifeguard.', 8000); }, 700); } }
+  update(dt, eye) { this.boule.update(dt, eye); if ((this.tick -= dt) < 0) { this.tick = 3; this.show(); this.jets(); clearTrees(this.ctx.city.stream, PITCH.x, PITCH.z, 9, onPitch); } if (this.lane && this.ctx.ground()?.act !== this.lane) { this.lane = null; const L = this.laps || 1; this.ctx.time(L * 3); this.ctx.through({ x: GATE[0], z: GATE[1], yaw: 1.14 }, 'Prinzenstraße'); this.late = setTimeout(() => { if (!this.dead) this.title(`${L * 50} metres`, L > 7 ? 'Your fingers are like raisins. The lifeguard nods at you. She has never done that before.' : L > 1 ? 'Chips with red and white, wet hair, the U1 above the hedge. This is the south of France, people say here. They have been to neither.' : 'One lane. “It is more than those who are at home,” says the lifeguard.', 8000); }, 700); } }
   /** In the warm half of the year the city runs the jets itself. Nothing to add but the sound close by. */
   jets() { const p = this.ctx.game.player.position, r = this.ctx.city.root.position; if (this.ctx.season.month > 3 && this.ctx.season.month < 11 && near(p.x - r.x, p.z - r.z, TURTLE, 26)) Snd.gush(); }
   at(x, z) {

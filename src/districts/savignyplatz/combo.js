@@ -1,0 +1,57 @@
+// Berlin Life — savignyplatz/combo: a jazz quartet that is worked out note by note while it plays: walking bass (plucked string of StreetMusic.js), piano, ride cymbal and brushes, a saxophone.
+// Nothing is downloaded and no known tune is used: twelve bars of blues and a turnaround belong to everybody, all lines are our own. The same evening sounds the same on every device.
+//   set(mode, { day, tune })  'check' | 'swing' | 'ballad' | 'jam' | 'late' | null     beat()  beats since the start     level(v)  how loud     key(i)  the player strikes one of the five notes
+//   tune = [[beat, 0…4, length], …] inside 16 beats: what the player once played; from then on the band opens the evening with it
+import { StreetMusic } from '../../systems/StreetMusic.js';
+import { Ambience } from '../../systems/Ambience.js';
+import { rnd } from './lib.js';
+
+const hz = n => 440 * 2 ** ((n - 69) / 12), BPM = { check: 60, swing: 138, ballad: 62, jam: 132, late: 58 }, F = [[41, 7], [46, 7], [41, 7], [41, 7], [46, 7], [46, 7], [41, 7], [38, 7], [43, 0], [36, 7], [41, 7], [36, 7]], VAMP = [[41, 7], [41, 7], [46, 7], [36, 7]], BALLAD = [[46, 1], [43, 0], [36, 0], [41, 7], [38, 0], [43, 7], [36, 0], [41, 7]];
+export const KEYS = [65, 68, 70, 72, 75], KEYN = ['F', 'A♭', 'B♭', 'C', 'E♭'];
+const SCALE = [58, 60, 63, 65, 68, 70, 72, 75, 77, 80], CELLS = [[[0, 0.6], [0.66, 0.3], [1, 0.6], [1.66, 0.9], [3, 0.6]], [[0.66, 0.3], [1, 0.3], [1.66, 0.3], [2, 0.3], [2.66, 1]], [[1, 0.9], [2.66, 0.3], [3, 0.8]], [[0, 0.3], [0.33, 0.3], [0.66, 0.3], [1, 1.6]], [[0, 2.4]], []];
+/** The band's own theme for the first number, until you have given it a better one. */
+export const THEME = [[0, 3, 0.6], [0.66, 4, 0.3], [1, 3, 0.9], [2.66, 2, 0.3], [3, 0, 1.4], [6.66, 1, 0.3], [7, 2, 0.6], [8, 3, 0.5], [9.66, 0, 1.6]];
+/** What the saxophone asks in the session: [beat, note, length]. */
+export const CALLS = [[[0, 65, 0.6], [0.66, 68, 0.3], [1, 70, 0.9], [2.66, 72, 1.2], [6, 72, 0.6], [6.66, 70, 0.3], [7, 68, 0.6], [8, 65, 1.6]], [[0, 77, 0.6], [1.66, 75, 0.3], [2, 72, 0.6], [3.66, 70, 0.3], [4, 72, 2], [8.66, 75, 0.3], [9, 72, 0.6], [9.66, 70, 0.3], [10, 68, 0.6], [11, 65, 1.8]], [[0, 60, 0.3], [0.66, 63, 0.3], [1, 65, 0.9], [4, 60, 0.3], [4.66, 63, 0.3], [5, 65, 0.9], [8, 60, 0.3], [8.66, 63, 0.3], [9, 65, 0.3], [9.66, 68, 0.3], [10, 70, 0.3], [10.66, 72, 1.8]]];
+const SONG = [[[0, 74, 2.4], [2.5, 72, 0.5], [3, 70, 1]], [[0, 67, 3]], [[0, 75, 2.4], [2.5, 74, 0.5], [3, 72, 1]], [[0, 69, 3]], [[0, 77, 1.9], [2, 74, 1], [3, 72, 1]], [[0, 71, 3]], [[0, 72, 1.4], [1.5, 75, 1], [2.5, 74, 0.5], [3, 67, 1]], [[0, 69, 1], [1, 72, 1], [2, 65, 1.9]]];
+/** Session: four bars alone, three times question and answer, then your phrase from everybody. In bars. */
+export const JAM = { in: 4, turn: 8, rounds: 3, head: 28, end: 36 };
+
+export class Combo extends StreetMusic {
+  constructor() { super(); this.mode = null; this.tones = new Map(); this.sim = 0; this.vol = 0.4; this.echo = null; }
+  set(mode, { day = 0, tune = null } = {}) { if (mode === this.mode) return; this.stop(); this.mode = mode; this.day = day; this.tune = tune; this.n = 0; this.sim = 0; this.echo = null; if (!mode || !this.out()) return; this.t0 = this.ctx.currentTime + 0.25; this.timer = setInterval(() => this.feed(), 90); }
+  stop() { super.stop(); this.mode = null; this.hum(false); }
+  get bar() { return 240 / (BPM[this.mode] || 60); }
+  /** Beats since the start; without sound it runs on the time of the room. */
+  beat() { const c = this.ctx; return (this.timer && c?.state === 'running' ? c.currentTime - this.t0 : this.sim) * (BPM[this.mode] || 60) / 60; }
+  level(v, dt = 0) { this.sim += dt; if (this.g && this.timer) { this.g.gain.setTargetAtTime(document.hidden ? 0 : v, this.ctx.currentTime, 0.25); this.lp.frequency.setTargetAtTime(7600, this.ctx.currentTime, 0.3); } }
+  feed() {
+    const c = this.ctx; if (!c || c.state !== 'running' || !this.mode) return; const D = this.bar; if (this.t0 + this.n * D < c.currentTime - 0.6) this.t0 = c.currentTime + 0.1 - this.n * D;
+    while (this.t0 + this.n * D < c.currentTime + 0.6) { const T = this.t0 + this.n * D, q = D / 4; for (const [i, b, n, v, l] of this.compose(this.n)) { const at = Math.max(c.currentTime + 0.01, T + b * q + rnd(this.n, b, n) * 0.012); i === 'b' ? this.string(n, at, v, l * q) : i === 'p' ? this.piano(n, at, v, l * q) : i === 's' ? this.horn(n, at, v, l * q) : this.hit(i, at, v); } this.n++; }
+  }
+  compose(n) {
+    const L = [], m = this.mode, d = this.day, r = (a, b = 0) => rnd(n * 1.7 + a, d, b); if (m === 'check') { if (n % 4 === 0) [40, 45, 50, 55].forEach((q, i) => L.push(['b', i, q, 0.5, 1])); if (n % 4 === 2) L.push(['ride', 0, 1, 0.5], ['snare', 1, 1, 0.3], ['snare', 1.25, 2, 0.2], ['snare', 1.5, 3, 0.35]); if (n % 4 === 3) L.push(['p', 0, 70, 0.4, 2], ['p', 1, 70, 0.4, 2], ['p', 2, 71, 0.25, 1]); return L; }
+    const slow = m === 'ballad' || m === 'late', C = slow ? BALLAD : m === 'jam' ? VAMP : F, [root, q] = C[n % C.length], [next] = C[(n + 1) % C.length], third = q ? 4 : 3, sev = q === 1 ? 11 : 10; let V = [root + third, root + sev, root + 14].map(x => x + 12); if (V[0] > 62) V = V.map(x => x - 12);
+    if (slow) { L.push(['b', 0, root, 0.62, 2], ['b', 2, root + 7 > 50 ? root - 5 : root + 7, 0.5, 1.8]); V.forEach((x, i) => L.push(['p', 0.04 * i + (n % 2 ? 0.5 : 0), x, 0.3, 3])); for (let i = 0; i < 4; i++) L.push(['brush', i, i, i % 2 ? 0.5 : 0.32]); if (m === 'ballad' && (n >> 3) % 3 !== 1) for (const [b, x, l] of SONG[n % 8]) L.push(['s', b, x, 0.5, l]); else if (r(3) > 0.4) L.push(['p', 1.5, V[1] + 12, 0.26, 1], ['p', 2.5, V[2] + 12, 0.24, 1.5]); return L; }
+    const app = next > root ? next - 1 : next + 1, walk = [[root, root + third, root + 7, app], [root, root + 2, root + third, app], [root, root + 7, root + sev - 12 + (root < 43 ? 12 : 0), app]][Math.floor(r(1) * 3)]; walk.forEach((x, i) => L.push(['b', i, x, 0.62, 0.9])); for (const b of [0, 1, 1.66, 2, 3, 3.66]) L.push(['ride', b, b, b % 1 ? 0.24 : 0.42]); L.push(['hat', 1, 1, 0.3], ['hat', 3, 3, 0.3]);
+    const comp = [[[0, 0.9], [1.66, 0.3]], [[0.66, 0.3], [2.66, 0.4]], [[1.66, 0.4], [3.66, 0.3]], [[0, 0.3], [2, 0.3]]][Math.floor(r(2) * 4)], fill = (P, s, v = 0.62) => { for (const [b, x, l] of P) if (b >= s && b < s + 4) L.push(['s', b - s, x, v, l]); };
+    if (m === 'jam') { const J = JAM; if (n >= J.end) { if (n === J.end) { L.length = 0; for (const x of [41, 53]) L.push(['b', 0, x, 0.8, 3]); for (const x of [57, 63, 67, 72]) L.push(['p', 0, x, 0.45, 3.5]); L.push(['s', 0, 77, 0.6, 3], ['crash', 0, 1, 0.8]); } else L.length = 0; return L; } const k = n - J.in, yours = k >= 0 && k < J.rounds * J.turn && k % J.turn >= 4; if (!yours) for (const [b, l] of comp) for (const x of V) L.push(['p', b, x, 0.2, l]); if (k >= 0 && k < J.rounds * J.turn && k % J.turn < 4) fill(CALLS[(Math.floor(k / J.turn) + d) % 3], (k % J.turn) * 4); if (n >= J.head && this.echo) fill(this.echo.map(([b, i, l]) => [b, KEYS[i], l]), (n - J.head) % 4 * 4, 0.7); return L; }
+    const ch = Math.floor(n / 12) % 4, b0 = n % 12; if (ch !== 3 || b0 > 3) for (const [b, l] of comp) for (const x of V) L.push(['p', b, x, 0.2, l]); if (!b0) L.push(['crash', 0, 2, 0.5]);
+    if (ch === 0) fill((this.tune || THEME).map(([b, i, l]) => [b, KEYS[i], l]), b0 % 4 * 4); else { let i = 2 + Math.floor(r(5) * 5); for (const [b, l] of CELLS[Math.floor(r(6) * 6)]) { i = Math.max(0, Math.min(9, i + Math.round((r(7, b) - 0.5) * 4.4))); L.push(ch === 3 ? ['p', b, SCALE[i] + (SCALE[i] < 66 ? 12 : 0), 0.4, l + 0.3] : ['s', b, SCALE[i], 0.55, l]); } } return L;
+  }
+  piano(n, at, v, l) {
+    const c = this.ctx; let b = this.tones.get(n); if (!b) { const sr = 22050, N = sr * 1.9 | 0, w = hz(n) * Math.PI * 2 / sr; b = c.createBuffer(1, N, sr); const d = b.getChannelData(0); for (let k = 1; k < 7; k++) { if (hz(n) * k > 9000) break; const a = 0.5 / k ** 1.5, dec = 1 / (sr * (0.95 / (1 + k * 0.32)) * (72 / n)), wk = w * k * (1 + 0.0004 * k * k); for (let i = 0; i < N; i++) d[i] += Math.sin(wk * i) * a * Math.exp(-i * dec); } for (let i = 0; i < 60; i++) d[i] *= i / 60; for (let i = 0; i < 700; i++) d[N - 1 - i] *= i / 700; this.tones.set(n, b); }
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.setValueAtTime(v, at); g.gain.setTargetAtTime(0, at + Math.max(0.12, l), 0.09); s.connect(g).connect(this.g); s.start(at); s.stop(at + l + 0.8);
+  }
+  horn(n, at, v, l) {
+    const c = this.ctx, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), p = c.createBiquadFilter(), lp = c.createBiquadFilter(), lf = c.createOscillator(), lg = c.createGain(), f = hz(n), e = at + l * 0.94; o.type = 'sawtooth'; o2.type = 'square'; o.frequency.setValueAtTime(f * 0.97, at); o.frequency.linearRampToValueAtTime(f, at + 0.06); o2.frequency.value = f; p.type = 'peaking'; p.frequency.value = 820; p.Q.value = 1.1; p.gain.value = 9; lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, at); lp.frequency.linearRampToValueAtTime(900 + 1500 * v, at + 0.09); lf.frequency.value = 5.1; lg.gain.setValueAtTime(0, at); lg.gain.linearRampToValueAtTime(l > 0.7 ? f * 0.007 : 0, at + Math.min(l, 0.7)); lf.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+    const m = c.createGain(); m.gain.value = 0.25; o.connect(p); o2.connect(m).connect(p); p.connect(lp).connect(g).connect(this.g); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v * 0.17, at + 0.05); g.gain.setValueAtTime(v * 0.15, Math.max(at + 0.06, e - 0.04)); g.gain.linearRampToValueAtTime(0, e + 0.07); for (const q of [o, o2, lf]) { q.start(at); q.stop(e + 0.12); }
+  }
+  hit(kind, at, v) {
+    const c = this.ctx; if (!this.noise) { this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const [f, q, t, a, up] = { ride: [7200, 1.4, 0.34, 0.16, 0.002], hat: [9200, 0.8, 0.05, 0.2, 0.002], snare: [1900, 0.7, 0.13, 0.35, 0.002], brush: [3600, 0.5, 0.42, 0.13, 0.16], crash: [5600, 0.5, 1.4, 0.2, 0.004] }[kind];
+    const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noise; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(v * a, at + up); g.gain.exponentialRampToValueAtTime(0.0001, at + up + t); s.connect(b).connect(g).connect(this.g); s.start(at, rnd(at) * 0.6); s.stop(at + up + t + 0.05); if (kind === 'ride' || kind === 'crash') { const o = c.createOscillator(), h = c.createGain(); o.type = 'square'; o.frequency.value = 3140; h.gain.setValueAtTime(v * 0.012, at); h.gain.exponentialRampToValueAtTime(0.0001, at + 0.22); o.connect(h).connect(this.g); o.start(at); o.stop(at + 0.25); }
+  }
+  key(i) { const c = this.ctx; if (c?.state === 'running' && this.g) this.piano(KEYS[i], c.currentTime + 0.005, 0.7, 0.8); }
+  /** The beer cooler: half a tone above everything the ballad wants. */
+  hum(on) { if (on === !!this.h) return; if (!on) { for (const o of this.h.o) o.stop(); this.h.g.disconnect(); this.h = null; return; } const c = this.ctx; if (c?.state !== 'running') return; const g = c.createGain(); g.gain.value = 0.026; g.connect(Ambience.master); this.h = { g, o: [[123.5, 1], [247, 0.8], [494, 0.18]].map(([f, a]) => { const o = c.createOscillator(), q = c.createGain(); o.type = 'triangle'; o.frequency.value = f; q.gain.value = a; o.connect(q).connect(g); o.start(); return o; }) }; }
+}

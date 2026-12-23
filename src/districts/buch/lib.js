@@ -152,3 +152,5 @@ export class Patient extends Walker {
   drop() { if (this.gown) { for (const o of this.gown.parts) { o.removeFromParent(); o.geometry.dispose(); } this.gown.mats.forEach(m => m.dispose()); this.gown = null; } super.drop(); }
 }
 export { THREE, M };
+/** Trees of the city that stand where none can stand: test(x, z) says which, inside r metres round (x, z). The tile forgets it when it goes, so call it again now and then. */
+export function clearTrees(S, x, z, r, test) { const seen = new Set(); let n = 0; for (const [a, b] of [[-r, -r], [r, -r], [-r, r], [r, r], [0, 0]]) { const t = S.tileAt(x + a, z + b); if (!t?.treeA || seen.has(t)) continue; seen.add(t); const A = t.treeA; let hit = false; for (let i = 0; i < A.length; i += 4) if (A[i + 2] > 0.02 && Math.abs(A[i] + t.cx - x) < r && Math.abs(A[i + 1] + t.cz - z) < r && test(A[i] + t.cx, A[i + 1] + t.cz)) { A[i + 2] = 0.01; A[i + 3] = 0.01; hit = true; n++; } if (hit) t.root?.traverse(o => { if (o.name === 'City_Trees' && o.geometry.attributes.iA) o.geometry.attributes.iA.needsUpdate = true; }); } return n; }

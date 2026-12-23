@@ -1,7 +1,7 @@
 // Berlin Life — Boxhagener Kiez: the furniture of the squares (Wühlischplatz, Traveplatz, Annemirl-Bauer-Platz), the yard street Helenenhof, the lamps between the trees
 // and the crates of the late shops. Playgrounds, table tennis, pumps and paths are in the city already; every bench here stands where the map has one.
 import { M, THREE, many, put, sign } from '../kit.js';
-import { Low, rnd, PI } from './low.js';
+import { Low, bloom, rnd, PI } from './low.js';
 
 // x, z, which way you look
 const WUE = [3767.9, 1391.5, 2.2, 3783.1, 1411.3, 2.2, 3810, 1417.2, 4.15, 3811.9, 1414.4, 4.15, 3813.8, 1411.7, 4.15, 3815.7, 1408.3, 4.15, 3801.9, 1381, 5.88, 3772.2, 1368.3, 5.88, 3754.4, 1364.3, 0.73, 3784.2, 1412.9, 2.2, 3773.9, 1368.9, 5.88, 3799.5, 1379.8, 5.88];
@@ -33,7 +33,7 @@ function helenen(g) {
     k.at(x - cx, 0, z - cz, yaw).plate('#2c3230', [[-2.7, 3.3], [-1.4, 3.75], [0, 3.9], [1.4, 3.75], [2.7, 3.3], [2.7, 3.38], [1.4, 3.84], [0, 4.0], [-1.4, 3.84], [-2.7, 3.38]], 0.03, -0.03).at(x - cx, 0, z - cz, yaw + PI).plate('#2c3230', [[-2.7, 3.3], [-1.4, 3.75], [0, 3.9], [1.4, 3.75], [2.7, 3.3], [2.7, 3.38], [1.4, 3.84], [0, 4.0], [-1.4, 3.84], [-2.7, 3.38]], 0.03, 0.02); for (const r of [0, PI]) g.add(put(sign('HELENENHOF', 2.6, 0.42, { color: '#2c2a24', bg: '#e6dcc2', font: '700 {s}px Georgia, serif', day: 0.12, night: 0.4 }), x - cx + Math.sin(yaw + r) * 0.05, 3.45, z - cz + Math.cos(yaw + r) * 0.05, yaw + r)); }
   // washing between two frames on the lawn, a tub with geraniums, bicycle hoops
   const W = [[3702, 1470.4], [3708, 1465.2]], y = Math.atan2(W[1][0] - W[0][0], W[1][1] - W[0][1]) - PI / 2; for (const [x, z] of W) for (const r of [0, PI / 2, PI, -PI / 2]) k.at(x - cx, 0, z - cz, y + r).bx('#4f6a5a', -0.03, 0, 0.03, 2.0, 0.03, 0.01, 'u'); k.side([W[0][0] - cx, W[0][1] - cz], [W[1][0] - cx, W[1][1] - cz]); const Q = Math.hypot(W[1][0] - W[0][0], W[1][1] - W[0][1]); for (const v of [1.98]) k.bx('#d9d6cc', 0, v, Q, v + 0.015, 0.008, -0.008); for (let i = 0; i < 8; i++) { const u = 0.4 + i * (Q - 0.9) / 8, h = 0.55 + rnd(i, 2) * 0.6, c = ['#e9e6dc', '#7f9ab0', '#c8685a', '#e9e6dc', '#d9b45a', '#5a7a68', '#e9e6dc', '#8a6a8a'][i]; k.rect(c, u, 1.97 - h, u + 0.5, 1.97, 0.01); const a = k.v(u + 0.5, 1.97 - h, -0.01), b = k.v(u, 1.97 - h, -0.01), d = k.v(u, 1.97, -0.01), e = k.v(u + 0.5, 1.97, -0.01); k.quad(c, a, b, d, e); }
-  for (const [x, z] of [[3700.5, 1462.5], [3737, 1487.5], [3727, 1493]]) for (let r = 0; r < 4; r++) k.at(x - cx, 0, z - cz, 0.7 + r * PI / 2).bx('#8a5a3e', -0.5, 0, 0.5, 0.48, 0.5, 0.42, 'u').bx('#4c7038', -0.42, 0.48, 0.42, 0.8, 0.42, 0, 'u').rect('#c8443a', -0.3, 0.6, -0.1, 0.76, 0.43).rect('#c8443a', 0.12, 0.54, 0.32, 0.7, 0.43).cap('#547a3e', [[-0.42, -0.42], [0.42, -0.42], [0.42, 0.42], [-0.42, 0.42]].map(([a, b]) => [x - cx + a, z - cz + b]), 0.8);
+  for (const [x, z] of [[3700.5, 1462.5], [3737, 1487.5], [3727, 1493]]) for (let r = 0; r < 4; r++) { k.at(x - cx, 0, z - cz, 0.7 + r * PI / 2).bx('#8a5a3e', -0.5, 0, 0.5, 0.48, 0.5, 0.42, 'u'); const n = bloom(1), h = n ? 0.8 : 0.42; if (n) k.bx('#4c7038', -0.42, 0.48, 0.42, 0.8, 0.42, 0, 'u'); if (n > 1) k.rect('#c8443a', -0.3, 0.6, -0.1, 0.76, 0.43).rect('#c8443a', 0.12, 0.54, 0.32, 0.7, 0.43); k.cap(n ? '#547a3e' : '#3d3027', [[-0.42, -0.42], [0.42, -0.42], [0.42, 0.42], [-0.42, 0.42]].map(([a, b]) => [x - cx + a, z - cz + b]), h); }
   g.add(k.mesh(M.plain()), l.mesh(M.glow(), false), benches(HEL, cx, cz));
 }
 

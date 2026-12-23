@@ -4,7 +4,7 @@
 import { THREE, picture } from '../kit.js';
 import { Walker } from '../../people/Crowd.js';
 import { StillCrowd } from '../../people/StillCrowd.js';
-import { Pots, drop, rnd, eur, near, wrap, clamp, smooth, PI } from './lib.js';
+import { Pots, Hold, drop, rnd, eur, near, wrap, clamp, smooth, PI } from './lib.js';
 import { MINE, VAN, ROWS, SMALL, COFFEE, FISH, open, spot, rows, posts, awning, crate, van } from './stalls.js';
 
 /** What lies on the counter: [name, one of them, cents a kilo, gram a handful, colours, size, x on the counter]. From behind, x > 0 is on your left. */
@@ -23,7 +23,7 @@ const round10 = c => Math.round(c / 10) * 10;
 
 export class Market {
   constructor(ctx, root, seat) {
-    Object.assign(this, { ctx, root, seat, g: null, k: 0, slow: 0, load: null, t: 0, folk: [], cust: null }); this.crowd = new StillCrowd(root, { max: 30 }); this.S = ctx.city.stream;
+    Object.assign(this, { ctx, root, seat, g: null, k: 0, slow: 0, load: null, t: 0, folk: [], cust: null }); this.crowd = new StillCrowd(root, { max: 30 }); this.S = ctx.city.stream; this.hold = new Hold(this.S);
   }
   get now() { const c = this.ctx; return open(c.clock.weekday, c.hour); }
   /** The morning, or null. Another day: it is over. */
@@ -36,6 +36,10 @@ export class Market {
     this.clear(); const g = this.g = new THREE.Group(); this.root.add(g); const v = new Pots(); v.at(VAN.x, 0.1, VAN.z, VAN.yaw); van(v, '#e6e4da'); v.into(g); rows(g, ROWS); this.mine = new THREE.Group(); this.mine.position.set(MINE.x, 0.1, MINE.z); this.mine.rotation.y = MINE.yaw; g.add(this.mine); this.stall(); this.mine.visible = !this.gone;
     for (const q of [FISH, COFFEE, ...ROWS.slice(1, 5)]) { const [x, z] = spot(q.kind === 'kaffee' ? -0.4 : 0, q.kind === 'kaffee' ? -0.25 : -0.72, q); this.folk.push(Object.assign(new Walker(g, { x, y: q.kind === 'kaffee' ? 0.4 : 0.1, z, yaw: q.yaw, seed: 8200 + this.folk.length * 7, kind: ['m_old', 'f_office', 'f_sweater', 'm_hoodie', 'f_old', 'm_shirt'][this.folk.length] }), { talk: this.folk.length % 2 === 1 })); }
     this.detlef = this.folk[0]; this.ulla = new Walker(g, { x: spot(0.6, -0.72)[0], y: 0.1, z: spot(0.6, -0.72)[1], yaw: MINE.yaw, seed: 8111, kind: 'f_stripe' }); this.folk.push(this.ulla);
+  }
+  /** Counters and vans are solid while they stand: [half along, back, front] by kind. Where one serves, behind the counter, it stays open. */
+  solid(x, z) {
+    const R = (q, k) => [q.x, q.z, q.yaw, ...({ blumen: [-1.65, -0.1, 1.65, 1.5], kaffee: [-1.55, -0.8, 2.65, 0.95], van: [-1.05, -2.5, 1.05, 2.7] }[k] || [-1.7, -0.05, 1.7, 1.05])], W = (k, on, q, kind) => this.hold.set(k, on, R(q, kind), x, z); W('mine', !!this.g && !this.gone && this.bench?.visible !== false, MINE); W('van', !!this.g, VAN, 'van'); ROWS.forEach((q, i) => W('k' + i, !!this.g, q, q.kind)); SMALL.forEach((q, i) => W('h' + i, !!this.h, q, q.kind));
   }
   clear() { if (this.seat.now()?.stall) this.seat.leave(); this.carry(null); this.cust?.fig.drop(); this.leaving?.fig.drop(); this.leaving = null; this.cust = null; for (const w of this.folk) w.drop(); this.folk = []; if (this.g) drop(this.g); this.g = this.mine = this.slate = this.top = this.goods = this.bench = null; this.crowd.clear(); this.key = ''; }
   /** Our stall: the frame with its awning (folds up at the end), the counter, slate, scales, cash box. */
@@ -108,7 +112,7 @@ export class Market {
   }
   // ── Every frame ──
   update(dt, eye, x, z) {
-    this.t += dt; const n = this.now, d = Math.hypot(x - MINE.x, z - MINE.z), d2 = Math.hypot(x - 689, z + 2680); if ((this.slow -= dt) < 0) { this.slow = 0.5; const want = n.k && d < 190 && this.S.loaded(MINE.x, MINE.z, 30); if (want && !this.g) this.build(); else if (this.g && (d > 230 || !n.k)) { this.clear(); if (!n.k && this.job) { this.ctx.save.market = null; this.ctx.store(); if (d < 60) this.say('Ulla', '“Closing time. We will do the rest next week, both of us.”'); } } const small = n.h && d2 < 170; if (small && !this.h) { this.h = rows(this.root, SMALL); } else if (this.h && !small && (!n.h || d2 > 210)) { drop(this.h); this.h = null; } if (this.g || this.h) this.people(n, d < 200); }
+    this.t += dt; const n = this.now, d = Math.hypot(x - MINE.x, z - MINE.z), d2 = Math.hypot(x - 689, z + 2680); if ((this.slow -= dt) < 0) { this.slow = 0.5; const want = n.k && d < 190 && this.S.loaded(MINE.x, MINE.z, 30); if (want && !this.g) this.build(); else if (this.g && (d > 230 || !n.k)) { this.clear(); if (!n.k && this.job) { this.ctx.save.market = null; this.ctx.store(); if (d < 60) this.say('Ulla', '“Closing time. We will do the rest next week, both of us.”'); } } const small = n.h && d2 < 170; if (small && !this.h) { this.h = rows(this.root, SMALL); } else if (this.h && !small && (!n.h || d2 > 210)) { drop(this.h); this.h = null; } if (this.g || this.h) this.people(n, d < 200); this.solid(x, z); }
     this.crowd.update(dt); const act = this.seat.now(); if (act?.tick && act.n === 'hh-table') act.tick(act.t); if (!this.g) return;
     if (this.fresh) { this.fresh = false; this.draw(); const j = this.job; if (j?.step === 'break' && !this.detlef.target && near(this.detlef.pos.x, this.detlef.pos.z, spot(0, -0.72, FISH), 0.5)) this.home(this.detlef, { ...MINE, u: 0 }); }
     if (this.fold) { this.fold = Math.max(0, this.fold - dt / 1.6); const k = smooth(this.fold); this.top.scale.set(1, 0.3 + k * 0.7, 0.08 + k * 0.92); this.top.position.y = (1 - k) * 1.6; if (!this.fold) this.top.visible = false; } else if (this.top.visible && this.top.scale.z !== 1) { this.top.scale.set(1, 1, 1); this.top.position.y = 0; }
@@ -118,6 +122,6 @@ export class Market {
   }
   /** People with bags and lists. The full hour decides who is there. */
   people(n, nearK) { const h = Math.floor(this.ctx.hour * 2), key = `${n.k}|${n.h}|${nearK}|${h}|${!!this.g}|${!!this.h}`; if (key === this.key) return; this.key = key; const L = []; const add = (Q, max) => Q.forEach((q, i) => { for (let k = 0; k < max; k++) { if (rnd(i * 5 + k, h, 3) > 0.62) continue; const [x, z] = spot(((k % 3) - 1) * 0.95 + rnd(i, k) * 0.3, 1.95 + (k > 1 ? 0.75 : 0) + rnd(k, i) * 0.3, q); L.push([x, 0.1, z, q.yaw + PI + (rnd(i, k, h) - 0.5) * 0.9, k % 3 === 1 ? 'talk' : 'stand', 400 + i * 17 + k * 5]); } }); if (n.k && nearK && this.g) add(ROWS, 3); if (n.h && this.h) { add(SMALL, 3); SMALL.forEach((q, i) => { const [x, z] = spot(0, -0.72, q); L.push([x, 0.1, z, q.yaw, i % 2 ? 'talk' : 'stand', 600 + i * 11]); }); } ROWS.slice(5).forEach((q, i) => { if (n.k && this.g && q.kind !== 'kaffee') { const [x, z] = spot(0, -0.72, q); L.push([x, 0.1, z, q.yaw, 'stand', 700 + i * 13]); } }); this.crowd.set(L); }
-  sleep() { this.clear(); if (this.h) { drop(this.h); this.h = null; } this.crowd.dispose(); }
+  sleep() { this.hold.rest(); this.clear(); if (this.h) { drop(this.h); this.h = null; } this.crowd.dispose(); }
   status() { return { open: this.now, job: this.job, cust: this.cust && { st: this.cust.st, w: this.cust.w, here: this.cust.here } }; }
 }

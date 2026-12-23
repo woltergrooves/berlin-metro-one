@@ -6,7 +6,7 @@ import { Carriage } from './coach.js';
 import { Sudhaus, Orangerie, Saal, Stall } from './rooms.js';
 import { KINDL_DOOR } from './kindl.js';
 import { STABLE, KING, SCHOOL_SIGN } from './village.js';
-import { SCHOOLS, GOD_AT } from './garden.js';
+import { SCHOOLS, GOD_AT, Gates } from './garden.js';
 import { SHOPS, at as shopAt } from './shops.js';
 import { LOG } from './race.js';
 
@@ -15,7 +15,7 @@ const SAAL_IN = { x: 1993.6, z: 4766.4, yaw: -1.18 }, ORANGE = { x: 1814.2, z: 5
 export const LAMPS = [[2434, 5097.6], [2452, 5107.4], [2486, 5103.6], [2507, 5100.4], [2540, 5089], [2524, 5064.5], [2500, 5056.4], [2470, 5067.4]];
 const DOORS = [[KINDL_DOOR, 2.4], [SAAL_IN, 2.2], [ORANGE, 2.6], [STABLE, 2.2]].map(([d, m]) => front(d, m));
 export function create(ctx) {
-  const root = new THREE.Group(); root.name = 'Rixdorf'; ctx.city.root.add(root); const { clock, season } = ctx, race = new Popraci(ctx, root), car = new Carriage(ctx, root), S = () => ctx.save, show = (n, l, ms = 8000) => ctx.title().show(n, l, ms), day = () => clock.dayNumber; let slow = 0, lights = null, song = null, t = 0;
+  const root = new THREE.Group(); root.name = 'Rixdorf'; ctx.city.root.add(root); const { clock, season } = ctx, race = new Popraci(ctx, root), car = new Carriage(ctx, root), gates = new Gates(ctx.city), S = () => ctx.save, show = (n, l, ms = 8000) => ctx.title().show(n, l, ms), day = () => clock.dayNumber; let slow = 0, lights = null, song = null, t = 0;
   // ── Oil lamps ── on the days of the market (Friday to Sunday in the first half of December, as the city has it): eight on posts for you, forty small ones along the paths that burn from dusk
   const market = () => season.month === 12 && season.md < 1220 && clock.weekday > 3, lit = () => { const l = S().lamps; return l && l.day === day() ? l.on : []; };
   function lamps(x, z) {
@@ -35,7 +35,7 @@ export function create(ctx) {
   ];
   const COUNTER = [[SHOPS[1], 'rx-knafeh', '🍮 Knafeh, warm · €4.50', 10, 24], [SHOPS[0], 'rx-manakish', '🫓 Manakish with thyme · €3', 7, 22], [SHOPS[2], 'rx-saft', '🥤 Pomegranate, pressed · €3.50', 9, 23]].map(([q, id, text, a, b]) => ({ q, p: shopAt(q, 1.9, 1.7), id, text, a, b }));
   return {
-    update(dt, eye, x, z) { t += dt; race.update(dt, eye, x, z); car.update(dt, eye, x, z); sing(dt); if ((slow -= dt) <= 0) { slow = 0.7; lamps(x, z); const p = S().pop; LOG.best = p?.best || null; LOG.n = p?.n || 0; LOG.win = p?.win || 0; if (song && ctx.ground().act !== song.act) song = null; } },
+    update(dt, eye, x, z) { t += dt; race.update(dt, eye, x, z); car.update(dt, eye, x, z); sing(dt); gates.show(x, z); if ((slow -= dt) <= 0) { slow = 0.7; gates.open(x, z); lamps(x, z); const p = S().pop; LOG.best = p?.best || null; LOG.n = p?.n || 0; LOG.win = p?.win || 0; if (song && ctx.ground().act !== song.act) song = null; } },
     at(x, z) {
       if (race.on || car.on) return null; const a = race.at(x, z) || car.at(x, z); if (a) return a; for (const [i, d] of DOORS.entries()) if (near(x, z, d, 3)) return open[i]();
       if (market() && ctx.hour > 14.5 && ctx.hour < 18.5 && lights) { const L = lit(); for (const [i, p] of LAMPS.entries()) if (!L.includes(i) && near(x, z, p, 2.2)) return { text: '🔥 Light the oil lamp', fn: () => light(i) }; }
@@ -46,7 +46,7 @@ export function create(ctx) {
       for (const c of COUNTER) if (near(x, z, c.p, 2.6)) { const h = ctx.hour < 4 ? ctx.hour + 24 : ctx.hour; return h >= c.a && h < c.b ? { text: c.text, fn: () => { if (globalThis.BerlinStreet?.buy({ kind: 'fair', name: c.q[3] }, c.id) !== false) ctx.time(3); } } : null; }
       return null;
     },
-    sleep() { race.sleep(); car.sleep(); song = null; root.traverse(o => o.geometry?.dispose?.()); root.removeFromParent(); lights = null; },
+    sleep() { gates.show(0, 0, false); race.sleep(); car.sleep(); song = null; root.traverse(o => o.geometry?.dispose?.()); root.removeFromParent(); lights = null; },
     status: () => ({ race: race.on ? +race.on.L[0].b.s.toFixed(0) : race.fest() ? 'festival' : 'practice', best: S().pop?.best || null, ride: car.on ? Math.round(car.on.s) : null, lamps: lights ? lit().length : null, t: Math.round(t) }),
   };
 }
