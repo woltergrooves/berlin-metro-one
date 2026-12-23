@@ -4,7 +4,7 @@
 import { M, THREE, sign, put, many } from '../kit.js';
 import { Works, frame, rnd, bench, post, PI, TAU } from './lib.js';
 
-export const DR = { x: -3471.2, z: 6422.4, r: 10.6 }, LO = frame(-3484.2, 6453.4, 1.174), WT = { x: -3551.8, z: 6568.3 }, GT = { x: -3661.5, z: 6632.6, yaw: 1.05 }, CAB = LO.to(-6.6, 2.9);
+export const DR = { x: -3471.2, z: 6422.4, r: 10.6 }, LO = frame(-3484.2, 6453.4, 1.174), WT = { x: -3551.8, z: 6568.3 }, GT = { x: -3661.5, z: 6632.6, yaw: -1.03 }, CAB = LO.to(-6.6, 2.9);
 export const SUED_SKIP = [[-3551.8, 6568.4, 3.5]];
 /** Direction of the bridge (yaw) when nobody has touched it today, and the one at which it meets the rails of the locomotive. */
 export const REST = day => 1.174 + 0.7 + rnd(day, 12) * 1.7, MEET = 1.174;
