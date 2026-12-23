@@ -21,7 +21,7 @@ import { Snd } from './sounds.js';
 export const ITEMS = [['kh-loch', 'Punched ticket of the park railway', 450, '🎫'], ['kh-eis', 'Two scoops from the Prinzenviertel', 340, '🍨'], ['kh-wurst', 'Bockwurst from the grandstand', 380, '🌭']];
 const near = (x, z, p, r) => Math.hypot(x - p[0], z - p[1]) < r, hm = m => `${Math.floor(m / 60)}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
 /** Points on the platform at Wuhlheide, u metres along it. */
-const PL = u => [9757.7 + 0.8058 * u + 0.72, 5870.3 + 0.5922 * u - 0.98], CAB = PL(9), SEATS = PL(20), TAIL = PL(35), STAND = [7772.5, 5082.6], TOP = [7762.4, 5087.6];
+const PL = u => [9757.7 + 0.8058 * u + 0.72, 5870.3 + 0.5922 * u - 0.98], CAB = PL(9), SEATS = PL(20), TAIL = PL(35), STAND = [7786.5, 5082.5], TOP = [7762.4, 5087.6];
 
 export function create(ctx) {
   const root = new THREE.Group(); root.name = 'District_Koenigsheide'; ctx.city.root.add(root); const S = ctx.city.stream, C = ctx.clock, save = ctx.save, title = (t, l, ms = 7500) => ctx.title().show(t, l, ms), me = ctx.game.player;
