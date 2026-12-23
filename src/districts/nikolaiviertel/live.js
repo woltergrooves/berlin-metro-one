@@ -1,0 +1,67 @@
+// Berlin Life — nikolaiviertel/live: what you can do here. Round with the night watchman (watch.js) · the Nikolaikirche with its organ (nave.js) · dig on the Molkenmarkt, two inns, play the
+// bells of the Parochialkirche (rooms.js) · take the line of a boat in the Mühlendamm lock · pump out an old barge in the harbour · things to read. The bells play on the hour, clocks show
+// the time of the game. save: { ticket, read, hymn, round, dig, bells, inn, lock: { n, c }, pump: { day, n }, wall, seen }
+import { THREE } from '../kit.js';
+import { season } from '../../state/Season.js';
+import { NIGHT, TAU, clamp, eur, hhmm } from './lib.js';
+import { CHURCH, DOOR } from './church.js';
+import { EPH, NUSS, GER } from './lanes.js';
+import { STADTHAUS, PAROCHIAL, STADT, PARO, KLO, INST, WALL_LINES } from './kloster.js';
+import { Lock, LOCK_SPOT, HAFEN_SPOT, DIG_SPOT, MUSEUM_SPOT } from './water.js';
+import { Round, START } from './watch.js';
+import { Nave } from './nave.js';
+import { DigTent, Inn, Cabin, FOOD } from './rooms.js';
+import { Snd } from './sounds.js';
+
+export const ITEMS = [...Object.entries(FOOD).map(([id, [n, c]]) => [id, n, c, { 'nv-molle': '🍺', 'nv-bulette': '🍽️', 'nv-solei': '🥚', 'nv-eisbein': '🍖' }[id]]), ['nv-laterne', 'Small tin lantern', 900, '🏮']];
+const near = (x, z, p, r) => Math.hypot(x - p[0], z - p[1]) < r, PUMP = [246.4, 643.6], WALL = [385.4, 296], KNOB = [-104.6, 320.4];
+
+export function create(ctx) {
+  const root = new THREE.Group(); root.name = 'District_Nikolaiviertel'; ctx.city.root.add(root); const S = ctx.city.stream, save = ctx.save, me = ctx.game.player, title = (t, l, ms = 8500) => ctx.title().show(t, l, ms); let px = 0, pz = 0, slow = 0, hour = Math.floor(ctx.hour), help = { c: -1, k: 0 };
+  const ride = (act, button) => { const G = ctx.ground(); if (!G.nikolaiAt) { const own = G.at.bind(G); G.nikolaiAt = true; G.at = (x, z) => { const b = G.act?.n === 'nikolai-watch' ? G.act.button() : null; return b ? { ...b, hold: true } : own(x, z); }; } me.pitch = 0; me.__speed = 0; act.t = 0; act.button = button; G.act = act; return act; };
+  const lock = new Lock(root), round = new Round(ctx, root, ride);
+  // ── Opening times ──
+  const day = () => ctx.clock.weekday, h = () => ctx.hour, church = () => h() >= 10 && h() < 18, digging = () => day() < 5 && h() >= 8 && h() < 16, bells = () => [1, 3, 5].includes(day()) && h() >= 15 && h() < 18, nuss = () => h() >= 12, inst = () => day() < 6 && h() >= 17.5, sluice = () => { const s = season.month >= 4 && season.month <= 10, su = day() === 6; return h() >= (su ? 7 : 6) && h() < (s ? 24 : su ? 19 : 20); };
+  const shut = (t, a, b) => ({ text: t, fn: () => title(a, b, 7000) }), room = (text, make, name, x, z, yaw, before) => ({ text, fn: () => { if (before && !before()) return; ctx.enterRoom(make, name, { x, z, yaw }); } });
+  const ticket = () => { if (save.ticket === ctx.clock.dayNumber) return true; if (!ctx.pay(700, 'the Nikolaikirche')) return false; save.ticket = ctx.clock.dayNumber; ctx.store(); return true; };
+  // ── The line of the boat ──
+  const line = () => {
+    if (!sluice()) return shut('⚓ Lock Mühlendamm', 'Nothing more today', season.month >= 4 && season.month <= 10 ? 'In summer they lock from six in the morning until midnight, on Sundays from seven.' : 'In winter they lock from six to eight in the evening, on Sundays from seven to seven.'); const q = Lock.state(0, ctx.clock.minute), c = Math.floor(ctx.clock.minute / 150) + ctx.clock.dayNumber * 10; if (help.c !== c) help = { c, k: 0 };
+    if (q.phase === 'locked') { if (help.k === 0) return { text: '⚓ Catch the line', fn: () => { help.k = 1; Snd.rope(); ctx.say('“Hepp!” Wet, heavy, caught'); } }; if (help.k === 1) return { text: '⚓ Twice round the bollard', fn: () => { help.k = 2; Snd.rope(); title('Belayed', q.back ? '“Hold it, do not tie it. The water goes down under us by a metre and a half. If you tie it we will be hanging there like washing.”' : '“Hold it, do not tie it. The water comes up under us by a metre and a half, and the line goes slack. Keep taking it in.”', 7000); } }; return { text: '⚓ Give a little', fn: () => { Snd.rope(); ctx.say('The line creaks and gives'); } }; }
+    if (q.phase === 'out' && help.k === 2) return { text: '⚓ Let go', fn: () => { help.k = 3; Snd.splash(); Snd.engine(); const s = (save.lock ||= { n: 0 }); s.n++; ctx.store(); ctx.earn(200); title('Spreeaue, homeward', s.n === 1 ? '“Thank you, land!” The skipper throws you two euros, wrapped in a paper napkin. Forty people wave at you who have done nothing for it.' : ['The skipper lifts two fingers. By now that is a greeting between colleagues.', '“Next time you get a cap,” calls the skipper. He always says that.', 'A child on the upper deck salutes. You salute back.'][s.n % 3], 8500); ctx.rep(s.n === 1 ? 3 : 1, s.n === 1 ? 'You can hold a line' : ''); } };
+    const m = Math.max(1, Math.round(q.in)); return { text: `⚓ Next boat in the lock: ${m} min`, fn: () => title('Schleuse Mühlendamm', `The Spree is higher on the eastern side, for the ships that has to be sorted out here. Two chambers, a good hundred and thirty metres of room, twelve wide. The Spreeaue comes into the front one in ${m} minutes. Stay here if you have hands free.`, 9500) };
+  };
+  // ── The bilge of the Hoffnung ──
+  const pump = () => { const p = (save.pump ||= {}); if (p.day !== ctx.clock.dayNumber) { p.day = ctx.clock.dayNumber; p.n = 0; } if (p.n >= 12) return shut('The Hoffnung is dry', 'Dry until tomorrow', 'A wooden deck, iron ribs, and somewhere between them a place that nobody has found for a hundred years. She draws water like others draw a pension.'); return { text: p.n ? `Pump · ${p.n} of 12` : 'Pump out the Hoffnung', fn: () => { p.n++; Snd.splash(); ctx.store(); if (p.n === 1) title('Hand pump', 'A plate says: twelve strokes a day, thank you. Barges like this one brought the bricks that Berlin is made of.', 7500); else if (p.n === 12) { p.all = (p.all || 0) + 1; ctx.store(); ctx.time(10); ctx.rep(p.all === 1 ? 3 : 1, p.all === 1 ? 'A ship floats because of you' : ''); title('Twelve', 'Now the pump sucks air. The Hoffnung has come up by the thickness of a coin. She does not say anything about it.', 7500); } } }; };
+  // ── Walls of the ruin, forgotten by the tiles when they go ──
+  const held = new Map(), walls = () => { if (!near(px, pz, [292, 114], 200)) return; for (const q of KLO.walls) { const [a, b] = q, t = S.tileAt?.(a[0], a[1]); if (t?.done && held.get(q) !== t && S.block(a[0], a[1], b[0], b[1])) held.set(q, t); } for (const Q of WALL_LINES) for (let i = 0; i + 1 < Q.length; i++) { const q = Q[i], t = S.tileAt?.(q[0], q[1]); if (t?.done && held.get(q) !== t && S.block(q[0], q[1], Q[i + 1][0], Q[i + 1][1])) held.set(q, t); } };
+  const hands = night => { const m = ctx.clock.minute; for (const k of [CHURCH, STADTHAUS, PAROCHIAL]) for (const [a, b, mat] of ctx.city.marks?.live.get(k)?.userData.clocks || []) { a.rotation.z = -(m / 720) * TAU; b.rotation.z = -(m % 60) / 60 * TAU; mat.emissiveIntensity = 0.1 + night * 0.7; } };
+  /** On the hour: the carillon from nine to seven with a tune, the church always strikes. */
+  const toll = H => { const a = Math.hypot(px - PARO.tower[0], pz - PARO.tower[1]), b = Math.hypot(px + 89, pz - 286), v = (d, r) => clamp(1 - d / r) ** 1.6; if (H >= 9 && H <= 19 && a < 330) Snd.tune(H < 12 ? 'lobe' : H < 17 ? 'freude' : 'danket', 0.17 * v(a, 330)); else if (b < 260 && !round.on) Snd.strike(H % 12 || 12, 0.16 * v(b, 260)); };
+
+  return {
+    update(dt, eye, x, z, night) { px = x; pz = z; NIGHT.value = night; lock.update(ctx.clock.minute, sluice()); round.update(dt, eye, x, z); if ((slow -= dt) > 0) return; slow = 0.6; walls(); hands(night); const H = Math.floor(ctx.hour); if (H !== hour) { const one = (H - hour + 24) % 24 === 1; hour = H; if (one) toll(H); } },
+    at(x, z) {
+      if (round.on) return null; if (x < 30) {
+        if (z > 420 || z < 200) return null; if (near(x, z, START, 4)) return round.open() ? { text: '🏮 Round with the night watchman', fn: () => round.start() } : { text: 'A note on the fountain', fn: () => title('Nachtwächter', 'Every evening from eight until midnight, from this fountain, once round the church. Wear good shoes. It takes place in the rain as well.', 7500) };
+        if (near(x, z, DOOR, 3.6)) return church() ? room(`⛪ Nikolaikirche${save.ticket === ctx.clock.dayNumber ? '' : ` · ${eur(700)}`}`, () => new Nave(ctx), 'Nikolaikirche', DOOR[0], DOOR[1], Math.PI / 2, ticket) : shut('⛪ Nikolaikirche: 10 to 18', 'Nikolaikirche', 'Closed. Behind the door it is as quiet as in a church.');
+        if (near(x, z, NUSS.door, 3.4)) return nuss() ? room('🍺 Zum Nußbaum', () => new Inn(ctx, 'nuss'), 'Zum Nußbaum', NUSS.door[0], NUSS.door[1], -2.15) : shut('🍺 Zum Nußbaum: from 12', 'Zum Nußbaum', 'The chairs are standing on the tables and are not to be disturbed.');
+        if (near(x, z, KNOB, 3.2)) return { text: 'Knoblauchhaus', fn: () => title('Knoblauchhaus, 1761', 'Built for Johann Christian Knoblauch, who made needles. The family stayed until the nineteen twenties. Inside it is still the Biedermeier: striped sofas, thin cups, everybody sits up straight. Thursday to Sunday, 10 to 18.', 11000) };
+        if (near(x, z, EPH.spot, 3.6)) return { text: 'Ephraim-Palais', fn: () => title('Ephraim-Palais, 1766', 'Berliners called it the prettiest corner of the city. The corner was carted off in 1936, and came back in 1987, in the same stones. Tuesday to Sunday 10 to 18, Wednesday 12 to 20.', 10500) };
+        if (near(x, z, GER.spot, 3.2)) return { text: 'Gerichtslaube', fn: () => title('Gerichtslaube', 'In the Middle Ages the court of the town sat under arches like these, at the old town hall. In 1871 the real hall was moved to the park of Babelsberg, where it still stands. This one serves dumplings.', 10500) };
+        if (near(x, z, [-185.6, 340.8], 3.4)) return { text: 'Saint George', fn: () => title('Saint George', 'A bronze by August Kiss. It stood in a courtyard of the palace, then in the Volkspark Friedrichshain, since 1987 here. The dragon has been losing for a hundred and seventy years and has never let go of the horse.', 10500) }; return null;
+      }
+      if (near(x, z, LOCK_SPOT, 7)) return line(); if (near(x, z, PUMP, 3.6)) return pump();
+      if (near(x, z, DIG_SPOT, 4.4)) return digging() ? room('🪣 Help on the dig', () => new DigTent(ctx), 'Grabung Molkenmarkt', DIG_SPOT[0], DIG_SPOT[1], 0) : shut('🪣 Dig: Monday to Friday 8 to 16', 'Grabung Molkenmarkt', 'The tents are tied up. What has waited since the thirteenth century can also wait for Monday.');
+      if (near(x, z, HAFEN_SPOT, 3.4)) return { text: 'Historischer Hafen', fn: () => title('Historischer Hafen', 'Old barges from the Spree, the Havel and the Oder, looked after by a club. Berlin was built from boats, people say: the bricks came by water from the Mark, and there was never a day when nobody was unloading.', 10500) };
+      if (near(x, z, MUSEUM_SPOT, 5)) return { text: 'Märkisches Museum', fn: () => title('Märkisches Museum, 1908', 'Ludwig Hoffmann took a church, a castle and a town hall from the Mark Brandenburg and put them round one courtyard. Each part looks older than the other. Closed for building work, they are planning to open again in 2028.', 11000) };
+      if (near(x, z, STADT.door, 5)) return { text: 'Altes Stadthaus', fn: () => title('Altes Stadthaus, 1911', 'The Rotes Rathaus had become too small, so the city built a second one, with a tower of eighty metres. On top stands Fortuna. She was gone for decades and came back in 2004. In the time of the GDR the Council of Ministers sat here.', 11000) };
+      if (near(x, z, PARO.door, 4)) return bells() ? room('🔔 Up to the bell player', () => new Cabin(ctx), 'Parochialkirche · Carillon', PARO.door[0], PARO.door[1], Math.PI / 2) : shut('🔔 Carillon: Tue, Thu, Sat 15 to 18', 'Parochialkirche', 'The bells play by themselves on the hour, from nine to seven. For the other times you need Herr Ziegler and his key.');
+      if (near(x, z, INST.door, 3.4)) return inst() ? room('🍺 Zur letzten Instanz', () => new Inn(ctx, 'inst'), 'Zur letzten Instanz', INST.door[0], INST.door[1], Math.PI / 2) : shut('🍺 Zur letzten Instanz: Mon to Sat, from 17:30', 'Zur letzten Instanz', 'Closed. In the evening there is light behind the small windows again.');
+      if (near(x, z, WALL, 5)) return { text: 'Put your hand on the wall', fn: () => { const n = (save.wall = (save.wall || 0) + 1); ctx.store(); title(n === 1 ? 'The first wall of Berlin' : 'Cold', n === 1 ? 'Fieldstones, thirteenth century. For hundreds of years houses leaned on it and used it as a back wall, and nobody saw it any more. When the houses were gone after the war, it was still there.' : 'It has been here for longer than the word Berlin has been on any stone. You take your hand away again.', 9500); } };
+      if (near(x, z, KLO.in, 5)) return { text: 'Klosterkirche', fn: () => title('Franziskaner-Klosterkirche', 'Grey friars built it from the middle of the thirteenth century. Later there was a school next door, Schinkel and Bismarck sat in it. In April 1945 bombs hit the church. It was left like this, so that one can see it.', 11000) };
+      return null;
+    },
+    sleep() { round.sleep(); lock.drop(); held.clear(); root.removeFromParent(); }, status: () => ({ round: !!round.on, lock: Lock.state(0, ctx.clock.minute).phase, t: hhmm(ctx.hour), walls: held.size }),
+  };
+}
