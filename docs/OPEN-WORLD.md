@@ -136,7 +136,7 @@ right), `skin(line, distance, wall => …)`, an entry in `SKINS` (you walk into 
 ## Animals and car radio (22 Dec 2026)
 - `src/city/CityAnimals.js`: flocks, dogs and the fox come from a hash of place and day (same for everybody). `Beast` is any four-legged animal.
 - `src/systems/CarRadio.js` (new on 23 Dec 2026): 35 live stations of Berlin in four groups plus "My music" (files in IndexedDB on the device), chosen in a wheel. New station = one line in `GROUPS` (https, at most 10 per group). The four stations that were worked out in code are gone (player's wish).
-- **Delay FM** (satire): texts in `tools/radio/scripts.py`, built with `tools/radio/build_radio.py` into one loop, `public/assets/radio/delay.mp3`; the game starts it at the place that fits the clock.
+- **Delay FM** (satire, programme of 29 minutes): texts, voices and songs in `tools/radio/scripts.py`; `voices.py` speaks the lines (slow, keeps what is finished), `build_radio.py` mixes them into `public/assets/radio/delay/` and writes `src/data/delayFm.js`. The parts follow the real clock, the same for everybody. In the part with `request` your own music from "Mine" plays, never longer than the song it replaces. New block = one more `dict(song=…, talk=[…])`; songs only with CC0 or CC BY, makers in the credits. Spotify is not possible: its rules forbid use in games.
 
 ## Ideas from "Ride a bike through New York" (22 Dec 2026)
 

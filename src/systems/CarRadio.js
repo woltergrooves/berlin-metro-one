@@ -1,11 +1,13 @@
 // Berlin Life — CarRadio (22 Dec 2026, new on 23 Dec): the radio in every car and taxi you drive, and in your headphones on the bike or scooter.
 // Live stations of Berlin: the public streams of the broadcasters themselves, straight from them to your device; nothing is stored or passed on.
-// Delay FM is our own (satire, tools/radio): one loop that follows the real clock, so everybody who tunes in at the same moment hears the same.
+// Delay FM is our own (satire, tools/radio): a breakfast show with songs, in parts that follow the real clock, so everybody who tunes in at the same
+// moment hears the same. The one exception is the listener's request: there your own music plays, if you have any (never longer than the song it replaces).
 // "My music" plays files from your own device; they stay on it (IndexedDB) and are never sent anywhere.
 // Tap the name (or press R) = the wheel: slide to a station and let go. ‹ › = station before and next. Middle of the wheel = off and on.
 // Console: BerlinRadio.status(), .tune(i or name), .open().
 import { Tick } from '../state/Tick.js';
 import { Ambience } from './Ambience.js';
+import { DELAY_FM } from '../data/delayFm.js';
 
 // Per group: [name, what you see next to it, stream, two lines in the wheel]. All https, all heard on 23 Dec 2026.
 const RBB = id => `https://dispatcher.rndfnk.com/rbb/${id}/live/mp3/mid`, FLUX = id => `https://streams.fluxfm.de/${id}/mp3-128/audio/`;
@@ -28,12 +30,13 @@ const GROUPS = [
   ['Talk', [
     ['rbb24 Inforadio', '93.1 · news', RBB('inforadio'), 'rbb24|Inforadio'], ['Deutschlandfunk', '97.7 · news', 'https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3', 'Deutsch-|landfunk'], ['Deutschlandfunk Kultur', '89.6 · culture', 'https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3', 'DLF|Kultur'],
     ['Deutschlandfunk Nova', 'talk, music', 'https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3', 'DLF|Nova'], ['BBC World Service', 'news in English', 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', 'BBC World|Service'], ['radio3', '92.4 · classical', RBB('rbbkultur')],
-    ['Klassik Radio', 'classical', 'https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3', 'Klassik|Radio'], ['Delay FM', 'traffic news, sort of', '/assets/radio/delay.mp3', 'Delay|FM'],
+    ['Klassik Radio', 'classical', 'https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3', 'Klassik|Radio'], ['Delay FM', 'traffic news, sort of', '/assets/radio/delay/', 'Delay|FM'],
   ]],
 ];
 const LIST = GROUPS.flatMap(([, s], g) => s.map(q => ({ name: q[0], info: q[1], url: q[2], label: q[3] || q[0].replace(' ', '|'), group: g, own: q[2][0] === '/' })));
 const MINE = LIST.length, MY = GROUPS.length, STORE = 'berlin-radio', KEY = 'berlin-radio-station';
-let on = -1, was = 0, driving = false, mine = [], track = 0, db = null, air = null, state = '', url = '', ui = null, wheel = null, tab = 0, away = 0, hiss = null;
+const ROUND = DELAY_FM.reduce((n, q) => n + q.len, 0);
+let part = -1, from = 0, request = false, on = -1, was = 0, driving = false, mine = [], track = 0, db = null, air = null, state = '', url = '', ui = null, wheel = null, tab = 0, away = 0, hiss = null;
 
 // ── Your own files ──
 const store = () => (db ||= new Promise((ok, no) => { const r = indexedDB.open(STORE, 1); r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'name' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
@@ -48,14 +51,19 @@ const title = i => (mine[i]?.name || '').replace(/\.[a-z0-9]+$/i, '');
 function player() {
   if (air) return air; air = new Audio(); air.preload = 'none';
   const say = s => () => { if (on >= 0 && air.getAttribute('src')) { state = s; draw(); } };
-  air.onplaying = () => { hush(); say('')(); }; air.onwaiting = air.onstalled = say('Tuning'); air.onerror = say('No reception'); air.onended = () => { if (on === MINE) { track = (track + 1) % mine.length; start(); draw(); } };
-  air.onloadedmetadata = () => { if (LIST[on]?.own && Number.isFinite(air.duration)) try { air.currentTime = (Date.now() / 1000) % air.duration; } catch { /* starts at the beginning */ } };
+  air.onplaying = () => { hush(); say('')(); }; air.onwaiting = air.onstalled = say('Tuning'); air.onerror = say('No reception'); air.onended = () => { if (on === MINE) { track = (track + 1) % mine.length; start(); draw(); } else if (LIST[on]?.own) nextPart(); };
+  air.onloadedmetadata = () => { if (LIST[on]?.own && from > 0.5 && from < air.duration - 1) try { air.currentTime = from; } catch { /* starts at the beginning */ } };
   return air;
 }
 function stop() { hush(); if (!air) return; air.pause(); air.removeAttribute('src'); air.load(); if (url) { URL.revokeObjectURL(url); url = ''; } }
-function start() {
-  const a = player(), S = LIST[on]; if (url) { URL.revokeObjectURL(url); url = ''; } if (on === MINE) { if (!mine.length) return; url = URL.createObjectURL(mine[track % mine.length].blob); }
-  state = on === MINE ? '' : 'Tuning'; a.loop = !!S?.own; a.src = S ? S.url : url; a.volume = 0.7; if (S) crackle();
+/** Delay FM: which part is on the air now, and how far it is. */
+function onAir() { let t = (Date.now() / 1000) % ROUND; for (part = 0; part < DELAY_FM.length - 1 && t >= DELAY_FM[part].len; part++) t -= DELAY_FM[part].len; from = t; }
+function nextPart() { part = (part + 1) % DELAY_FM.length; from = 0; start(false); draw(); }
+const songNow = () => { const q = LIST[on]?.own && DELAY_FM[part]; return !q || q.song === undefined || !air || air.currentTime < q.song ? '' : request ? 'a listener’s request' : `${q.title} · ${q.by}`; };
+function start(tuning = true) {
+  const a = player(), S = LIST[on]; if (S?.own && tuning) onAir(); request = !!(S?.own && DELAY_FM[part].request && mine.length); if (url) { URL.revokeObjectURL(url); url = ''; } if (on === MINE) { if (!mine.length) return; url = URL.createObjectURL(mine[track % mine.length].blob); }
+  if (request) url = URL.createObjectURL(mine[Math.floor(Date.now() / 1000 / ROUND) % mine.length].blob);
+  state = on === MINE || !tuning ? '' : 'Tuning'; a.src = request || !S ? url : S.own ? `${S.url}${DELAY_FM[part].file}.mp3` : S.url; a.volume = 0.7; if (S && tuning) crackle();
   const mineNow = a.getAttribute('src'); a.play()?.catch?.(e => { if (e?.name === 'NotAllowedError') addEventListener('pointerdown', () => { if (driving && on >= 0 && a.getAttribute('src') === mineNow) a.play()?.catch?.(() => {}); }, { once: true, capture: true }); });
 }
 /** The hiss between two stations, until the new one is there. */
@@ -111,7 +119,7 @@ function later(ms) { clearTimeout(away); if (ms) away = setTimeout(() => open(fa
 function open(yes = true) { if (!ui) draw(); later(0); if (yes && !driving) return; if (yes) { tab = on === MINE ? MY : LIST[on < 0 ? was : on]?.group ?? 0; if (document.pointerLockElement) document.exitPointerLock?.(); } wheel.style.display = yes ? 'flex' : 'none'; ui.style.visibility = yes ? 'hidden' : ''; if (yes) paint(-1); }
 function paint(hot) {
   if (!isOpen()) return; const S = slices(), N = S.length, R = 197, r = 72, p = (a, d) => `${(Math.sin(a) * d).toFixed(1)} ${(-Math.cos(a) * d).toFixed(1)}`, h = S[hot];
-  const say = h ? [h.name, h.info] : hot === -2 ? [on < 0 ? 'Turn on' : 'Turn off', ''] : on < 0 ? ['Radio off', 'tap to turn on'] : [nameOf(on), state || (on === MINE ? 'My music' : LIST[on].info)];
+  const say = h ? [h.name, h.info] : hot === -2 ? [on < 0 ? 'Turn on' : 'Turn off', ''] : on < 0 ? ['Radio off', 'tap to turn on'] : [nameOf(on), state || (on === MINE ? 'My music' : songNow() || LIST[on].info)];
   wheel.querySelector('svg').innerHTML = S.map((q, i) => {
     const a = (i - 0.5) / N * 2 * Math.PI, b = (i + 0.5) / N * 2 * Math.PI, m = i / N * 2 * Math.PI, big = N === 1 ? 1 : 0, L = q.label.split('|'), x = Math.sin(m) * 139, y = -Math.cos(m) * 139;
     const d = big ? `M0 ${-R}A${R} ${R} 0 1 1 -0.1 ${-R}Z` : `M${p(a, r)}L${p(a, R)}A${R} ${R} 0 ${b - a > Math.PI ? 1 : 0} 1 ${p(b, R)}L${p(b, r)}A${r} ${r} 0 ${b - a > Math.PI ? 1 : 0} 0 ${p(a, r)}Z`;
@@ -119,10 +127,11 @@ function paint(hot) {
   }).join('') + `<circle r="66"/><text class="c1" y="0" ${say[0].length > 12 ? 'textLength="116" lengthAdjust="spacingAndGlyphs"' : ''}>${esc(cut(say[0], 18))}</text><text class="c2" y="20">${esc(cut(say[1], 18))}</text>`;
   wheel.querySelectorAll('.tabs button').forEach((t, i) => t.classList.toggle('on', i === tab));
 }
-function draw() { if (!ui) build(); ui.style.display = driving ? 'flex' : 'none'; if (!driving && isOpen()) open(false); ui.querySelector('.n').textContent = `📻 ${state && on >= 0 ? `${state} · ` : ''}${nameOf(on)}`; paint(-1); }
+function draw() { if (!ui) build(); ui.style.display = driving ? 'flex' : 'none'; if (!driving && isOpen()) open(false); ui.querySelector('.n').textContent = `📻 ${state && on >= 0 ? `${state} · ` : ''}${nameOf(on)}${songNow() ? ` · ${songNow()}` : ''}`; paint(-1); }
 
 addEventListener('keydown', e => { if (!driving || e.repeat || e.metaKey || e.ctrlKey || /^(input|textarea)$/i.test(e.target?.tagName)) return; if (e.code === 'KeyR') open(!isOpen()); else if (e.key === 'Escape' && isOpen()) open(false); });
-Tick.every('car-radio', 300, () => { const W = globalThis.BerlinWalk3D, p = globalThis.__berlinMetroGame?.player, now = !!p?.__walk3d && !!W?.drive?.()?.kind; if (now === driving) return; driving = now; if (now) tune(saved()); else { stop(); draw(); } });
+let shown = '';
+Tick.every('car-radio', 300, () => { if (driving && LIST[on]?.own) { if (request && air.currentTime > DELAY_FM[part].len) nextPart(); if (songNow() !== shown) { shown = songNow(); draw(); } } const W = globalThis.BerlinWalk3D, p = globalThis.__berlinMetroGame?.player, now = !!p?.__walk3d && !!W?.drive?.()?.kind; if (now === driving) return; driving = now; if (now) tune(saved()); else { stop(); draw(); } });
 document.addEventListener('visibilitychange', () => { if (!driving || on < 0) return; if (document.hidden) { hush(); if (on === MINE) air?.pause(); else stop(); } else if (on === MINE) air?.play()?.catch?.(() => {}); else tune(on); });
 loadMine();
-globalThis.BerlinRadio = { stations: LIST.map(s => s.name), status: () => ({ on, name: nameOf(on), state, driving, mine: mine.length }), tune, open };
+globalThis.BerlinRadio = { stations: LIST.map(s => s.name), status: () => ({ on, name: nameOf(on), state, driving, mine: mine.length, part, song: songNow() }), tune, open };
