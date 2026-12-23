@@ -1,0 +1,21 @@
+// Berlin Life — koenigsheide/sounds: whistles, rail joints, the horn of the engine, hooves on sand, an owl, birds on the lake, and an organ with three stops. All worked out here.
+// Uses the one audio context of the city (Ambience.js); without it everything stays silent and everything else works.
+import { Ambience } from '../../systems/Ambience.js';
+
+let noise = null; const R = (a, b) => a + Math.random() * (b - a);
+const hiss = c => { if (noise?.sampleRate === c.sampleRate) return noise; const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return (noise = b); };
+function n(hz, q, len, vol, at = 0, type = 'bandpass', rise = 0.003, to = 0) { const c = Ambience.ctx; if (!c) return; const t = c.currentTime + at, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = hiss(c); s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(hz, t); if (to) f.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(f).connect(g).connect(Ambience.master); s.start(t, R(0, 1.5)); s.stop(t + len + 0.05); }
+function o(hz, len, vol, at = 0, type = 'sine', to = 0, rise = 0.004) { const c = Ambience.ctx; if (!c) return; const t = c.currentTime + at, s = c.createOscillator(), g = c.createGain(); s.type = type; s.frequency.setValueAtTime(hz, t); if (to) s.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + rise); g.gain.setValueAtTime(vol, t + Math.max(rise, len * 0.6)); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(g).connect(Ambience.master); s.start(t); s.stop(t + len + 0.05); }
+export const Snd = {
+  /** The conductor's whistle: a pea in it, so it trembles. */
+  whistle: () => { for (let i = 0; i < 12; i++) o(i % 2 ? 2950 : 2720, 0.05, 0.09, i * 0.045, 'triangle'); },
+  horn: steam => { if (steam) { n(900, 1, 0.9, 0.08, 0, 'bandpass', 0.05); for (const f of [560, 705, 838]) o(f, 0.9, 0.07, 0, 'sine', 0, 0.06); } else for (const f of [370, 466]) o(f, 0.75, 0.07, 0, 'square', 0, 0.03); },
+  joint: v => { n(260, 1.4, 0.07, 0.16 * v); n(260, 1.4, 0.07, 0.11 * v, 0.11); }, chuff: v => n(500, 0.7, 0.16, 0.13 * v, 0, 'bandpass', 0.02), hum: v => o(78, 0.6, 0.05 * v, 0, 'sawtooth', 0, 0.15), brake: () => n(2400, 7, 1.3, 0.05, 0, 'bandpass', 0.3, 1700), punch: () => { n(1900, 3, 0.03, 0.3); n(700, 2, 0.05, 0.2, 0.05); }, points: () => { n(300, 1.5, 0.16, 0.5); o(95, 0.2, 0.35, 0, 'triangle', 60); n(2100, 3, 0.05, 0.16, 0.12); },
+  hoof: k => { n(180, 1.2, 0.07, 0.24 * k); n(900, 1, 0.03, 0.05 * k); }, snort: () => n(520, 0.8, 0.5, 0.16, 0, 'bandpass', 0.06, 260), broom: () => n(3200, 0.7, 0.28, 0.06, 0, 'bandpass', 0.08), bell: () => { for (const [f, v, l] of [[880, 0.14, 1.4], [1320, 0.07, 1], [2210, 0.04, 0.6]]) o(f, l, v); },
+  /** What you hear over the water. */
+  bird: k => { if (k === 'reed') for (let i = 0; i < 9; i++) n(3400 + (i % 3) * 500, 5, 0.06, 0.05, i * 0.13); else if (k === 'coot') { o(1050, 0.09, 0.09, 0, 'square', 820); o(1050, 0.09, 0.05, 0.6, 'square', 820); } else if (k === 'grebe') for (let i = 0; i < 4; i++) o(330, 0.3, 0.05, i * 0.42, 'sawtooth', 280); else if (k === 'heron') n(700, 3, 0.4, 0.14, 0, 'bandpass', 0.02, 420); else if (k === 'king') { o(5200, 0.18, 0.06, 0, 'sine', 4500); o(5200, 0.14, 0.04, 0.3, 'sine', 4500); } else for (let i = 0; i < 3; i++) o(620, 0.13, 0.08, i * 0.24, 'sawtooth', 480); },
+  /** One note of the organ. stops: which rows of pipes are drawn. */
+  pipe: (hz, len, at, stops) => { if (stops[0]) { o(hz, len, 0.05, at, 'triangle', 0, 0.05); n(hz * 2, 9, 0.06, 0.02, at); } if (stops[1]) { o(hz * 2, len, 0.028, at, 'sine', 0, 0.04); o(hz * 4, len, 0.012, at, 'sine', 0, 0.03); } if (stops[2]) { o(hz / 2, len, 0.07, at, 'sine', 0, 0.09); o(hz * 1.002, len, 0.012, at, 'sawtooth', 0, 0.06); } },
+  /** A concert behind a wall of earth: you hear the bass and the people. */
+  bowl: k => { o(k % 4 === 3 ? 65 : 55, 0.24, 0.13, 0, 'sine', 45); if (k % 2) n(1500, 0.8, 0.05, 0.02); if (k % 32 === 31) n(900, 0.5, 2.6, 0.09, 0, 'bandpass', 0.7); },
+};
