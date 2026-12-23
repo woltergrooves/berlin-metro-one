@@ -35,5 +35,6 @@ export const META = [
   {"id":"staaken","name":"Staaken and Heerstraße","x":-16500,"z":-300,"r":2600,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
   {"id":"rahnsdorf","name":"Rahnsdorf and Müggelheim","x":19000,"z":10600,"r":3500,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
   {"id":"wilmersdorf","name":"Wilmersdorf and Halensee","x":-6900,"z":3500,"r":2500,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
-  {"id":"oberschoeneweide","name":"Oberschöneweide and Köllnische Vorstadt","x":7900,"z":6500,"r":2000,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]}
+  {"id":"oberschoeneweide","name":"Oberschöneweide and Köllnische Vorstadt","x":7900,"z":6500,"r":2000,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]},
+  {"id":"westend","name":"Westend and Charlottenburg-Nord","x":-9300,"z":-600,"r":2300,"live":0,"skip":[],"marks":[],"kiez":{},"sight":{},"items":[],"faces":[]}
 ];
