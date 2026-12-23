@@ -3,7 +3,7 @@
 import { put, sign } from '../kit.js';
 import { Skin, plates, bench, mix, smooth, clamp, noise, pick, rnd, near, M, PI, THREE } from './lib.js';
 
-export const GUT = [-797, -11020], ENTRY = [-776, -11100], NOTICE = [-797, -11030], LIE = [-832, -10961], SHOP = [-826, -11124.5];
+export const GUT = [-797, -11020], ENTRY = [-780.7, -11088], NOTICE = [-797, -11030], LIE = [-832, -10961], SHOP = [-826, -11124.5];
 const at = (p, o) => [p[0] - o[0], p[1] - o[1]];
 function yard(g) {
   const p = new Skin(...GUT), k = new Skin(...GUT), O = '#8a7452'; const [tx, tz] = [0, 0]; p.at(tx, 0, tz, 0.2).box(O, 5.4, 0.07, 0.9, 0, 0.74, 0); for (const x of [-2.2, 0, 2.2]) p.box('#5f5340', 0.08, 0.74, 0.7, x, 0, 0); for (const z of [-0.85, 0.85]) { p.box(O, 5.2, 0.06, 0.32, 0, 0.44, z); for (const x of [-2.1, 2.1]) p.box('#5f5340', 0.07, 0.44, 0.28, x, 0, z); } for (let i = 0; i < 7; i++) p.cyl(['#e9e4d6', '#7fa3b0', '#c98a5a'][i % 3], 0.13, 0.15, 0.025, -2.1 + i * 0.7, 0.81, i % 2 ? 0.2 : -0.2, 14); p.cyl('#c9b27a', 0.13, 0.16, 0.12, 0.35, 0.81, 0, 14); for (let i = 0; i < 6; i++) p.ball(i % 2 ? '#b3322c' : '#8fae3c', 0.045, 0.35 + Math.cos(i) * 0.07, 0.95, Math.sin(i) * 0.07, 8); p.at();

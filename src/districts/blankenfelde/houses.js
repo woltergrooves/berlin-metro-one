@@ -26,6 +26,8 @@ function glasshouse(g) {
   // what stands behind the panes: palms, a banana, big leaves against the glass
   for (const [x, z, h] of [[-19.6, -1.6, 6.8], [-16.2, 1.7, 5.4], [-21, 2.6, 4.2]]) { p.cyl('#7b6448', 0.17, 0.1, h, x, 0, z, 7); for (let i = 0; i < 13; i++) { const a = i / 13 * TAU + x, L = 1.9 + rnd(i, x) * 0.6; let q = [x, h, z]; for (let j = 1; j < 5; j++) { const r = L * j / 4, n = [x + Math.cos(a) * r, h + 0.75 * Math.sin(j * 0.75) - j * j * 0.045, z + Math.sin(a) * r]; p.bar(j % 2 ? '#4d7a3a' : '#3f6a31', q, n, 0.04, 0.5 - j * 0.06); q = n; } } }
   for (let i = 0; i < 46; i++) { const tall = i < 16, x = tall ? -22.4 + rnd(i, 1) * 8.6 : -11.8 + rnd(i, 1) * 23, z = (rnd(i, 2) - 0.5) * (tall ? 8.6 : 7.4), h = tall ? 1 + rnd(i, 3) * 2.6 : 0.7 + rnd(i, 3) * 1.5; for (let k = 0; k < 5; k++) { const a = k * 1.26 + i; p.bar(['#466f35', '#5a8740', '#38602f'][(i + k) % 3], [x, 0.4, z], [x + Math.cos(a) * h * 0.4, 0.4 + h, z + Math.sin(a) * h * 0.4], 0.03, 0.34); } }
+  // one lamp that somebody has left on
+  { const l = new Build(); l.ball('#ffd79a', 0.16, 8.5, 2.7, 0, 10).ball('#ffd79a', 0.16, -17, 3.4, 0, 10); g.add(l.mesh(M.glow(), false)); }
   g.add(f.mesh(M.metal()), c.mesh(M.clear(), false), s.mesh(M.stone()), t.mesh(brick()), gl.mesh(M.glass(), false), p.mesh(leaf())); g.add(put(sign('Schaugewächshaus', 3.6, 0.42, { color: '#4a4436' }), 25.33, 3.5, -1, PI / 2), put(sign('Geschlossen bis auf Weiteres.\nBitte klopfen.', 0.62, 0.3, { bg: '#f3eeda', color: '#2f3a30', font: '600 {s}px Arial, sans-serif', night: 0.1 }), 25.27, 1.75, 0.35, PI / 2));
 }
 /** The triangles of a Skin as geometry for another Build (glass). */
