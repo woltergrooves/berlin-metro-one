@@ -7,6 +7,7 @@ import { HEIDE_MARKS, HEIDE_SKIP } from './heide.js';
 import { HALT_MARKS, HALT_SKIP } from './halt.js';
 import { RENN_MARKS, RENN_SKIP } from './renn.js';
 import { create, ITEMS } from './live.js';
+import { scenes, queued, regulars, lines, kiez, sight } from './stories.js';
 
 // The radius is a little over the 2.5 km of the plan: the FEZ and the southern loop of the park railway lie 2.8 km from the middle.
-export default { id: 'koenigsheide', name: 'Karlshorst and Biesdorf', x: 9500, z: 3900, r: 3000, skip: [...KARL_SKIP, ...HEIDE_SKIP, ...HALT_SKIP, ...RENN_SKIP], marks: [...KARL_MARKS, ...HEIDE_MARKS, ...HALT_MARKS, ...RENN_MARKS], create, scenes: [], queued: {}, regulars: [], kiez: {}, sight: {}, lines: [], items: ITEMS };
+export default { id: 'koenigsheide', name: 'Karlshorst and Biesdorf', x: 9500, z: 3900, r: 3000, skip: [...KARL_SKIP, ...HEIDE_SKIP, ...HALT_SKIP, ...RENN_SKIP], marks: [...KARL_MARKS, ...HEIDE_MARKS, ...HALT_MARKS, ...RENN_MARKS], create, scenes, queued, regulars, kiez, sight, lines, items: ITEMS };

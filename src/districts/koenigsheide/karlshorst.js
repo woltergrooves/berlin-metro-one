@@ -55,7 +55,7 @@ function stein(g) {
   w.cyl('#2f3a34', 0.09, 0.06, 3.1, 4, 0, 0, 10).cyl('#2f3a34', 0.2, 0.12, 0.5, 4, 0, 0, 10).cyl('#2f3a34', 0.16, 0.24, 0.1, 4, 3.1, 0, 6).spire('#2f3a34', 0.36, 0.26, 4, 3.72, 0, 6); const l = new Skin(); l.cyl('#ffd9a0', 0.15, 0.24, 0.5, 4, 3.2, 0, 6); g.add(k.mesh(M.stone()), w.mesh(M.plain()), l.mesh(M.glow(), false)); g.add(put(plate(0.86, 0.5, '#5a5348', [['25. Mai 1895', 0.2, '#f0e8d4'], ['Kolonie Karlshorst', 0.17, '#f0e8d4', 600]]), 0, 0.72, 0.6, 0));
 }
 
-export const KARL_SKIP = [[8835.6, 3870.1, 14.6], [8852.4, 3879.9, 7.2], [8815.6, 3878, 3.2], [7920.9, 4363.8, 18.2], [7935.3, 4353.3, 11.4], [7910.4, 4384, 9.6], [7915.1, 4336.1, 4.8], [8076.8, 3962.2, 9], [8061.5, 3958.6, 4.2], [8063.1, 3951, 2.2], [8058.7, 3965.3, 3], [8057.8, 3958, 1.7], [8089, 3954.2, 2]];
+export const KARL_SKIP = [[8835.6, 3870.1, 13.9], [8852.4, 3879.9, 7.1], [8815.6, 3878, 3.3], [7920.9, 4363.8, 19.2], [7935.3, 4353.3, 11.7], [7910.4, 4384, 10], [7915.1, 4336.1, 4.6], [8076.8, 3962.2, 9.4], [8061.5, 3958.6, 4.3], [8063.1, 3951, 2.2], [8058.7, 3965.3, 3.2], [8057.8, 3958, 1.7], [8089, 3954.2, 2.1]];
 export const KARL_MARKS = [
   { n: 'Museum Berlin-Karlshorst', x: MUSEUM[0], z: MUSEUM[1], yaw: 0, far: 900, near: 44, make: museum }, { n: 'Theater Karlshorst', x: THEATER[0], z: THEATER[1], yaw: 0, far: 1100, near: 46, make: theater },
   { n: 'Kirche Zur frohen Botschaft', x: KIRCHE[0], z: KIRCHE[1], yaw: 0, far: 1500, near: 34, make: kirche }, { n: 'Kolonie Karlshorst', x: STEIN[0], z: STEIN[1], yaw: 0.6, far: 300, near: 22, make: stein },
