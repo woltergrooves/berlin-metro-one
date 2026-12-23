@@ -1,7 +1,7 @@
 // Berlin Life — plays every street scene of every district without a page: all answers, all branches, all the regulars over many days.
 //   node tools/district/scenes.mjs [id id …]      finds: errors in talk(), scenes that can never start, figures and things that do not exist, answers that do not fit, long dashes
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), none = () => {}, log = console.log; console.log = console.info = none;
+const repo = process.env.REPO || path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), none = () => {}, log = console.log; console.log = console.info = none;
 Object.assign(globalThis, { addEventListener: none, removeEventListener: none, dispatchEvent: none, innerWidth: 900, innerHeight: 600, matchMedia: () => ({ matches: false, addEventListener: none }), location: new URL('https://x.test/'), requestAnimationFrame: none }); globalThis.window = globalThis; Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => null, setItem: none, removeItem: none } });
 const any = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 1 : k === Symbol.iterator ? undefined : k === 'then' ? undefined : any()), apply: () => any(), construct: () => any(), set: () => true });
 globalThis.document = { addEventListener: none, removeEventListener: none, hidden: false, visibilityState: 'visible', documentElement: { style: {} }, body: any(), head: any(), querySelector: () => null, getElementById: () => null, createElement: () => any() };
