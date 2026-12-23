@@ -22,7 +22,7 @@ Dit hoort bij `STATUS-fase-1.md`. Hier staat per ronde de versie om naar terug t
 | 13 ✅ 18:44 | bergmannkiez, graefekiez + acht wijklogo's | a8041d3f | dpl_3DzPy1dqEGnzLt9mSazM624PTuq5 |
 | 14 ✅ 19:38 | rixdorf, helmholtz + uitgang van de Nikolaikirche hersteld, zes wijklogo's | d027d93d | dpl_CNgmTVmStZKjJJxi8HWkDs8pYFSc |
 | 15 ✅ 20:07 | savignyplatz, zoo, kleine fouten in tien wijken, daken van heel Berlijn rood en grijs | ace9670a | dpl_rcQjdXQ9VtkZ1JGGeGvekvmjxecz |
-| 16 | kleur en licht naar de luchtfoto's, grijze platte daken op de handgemaakte rijen, twee wijklogo's | zie git | zie Vercel |
+| 16 ✅ 20:38 | kleur en licht naar de luchtfoto's, grijze platte daken op de handgemaakte rijen, twee wijklogo's | fc45675c | dpl_B5LnKNZ8NhzFsDrKxmuQyjdRwnFM |
 
 ## Stand 23 december, 20:30
 Alle acht wijken van chat 2 staan live. Kulturforum en de rest van Mitte: `docs/LOG-mitte.md` (chat 1). Van `wip/` blijft alleen het gereedschap staan, omdat chat 1 het nog gebruikt.
