@@ -64,10 +64,15 @@ export class MapLines {
     if (l.spots) return l.spots; const L = (l.n - 1) * STEP, out = [], shift = ((i * 5) % 7 - 3) * 45; for (let lev = 0, d = L; d > 150; lev++, d /= 2) for (let a = 0; a < 2 ** lev; a++) out.push({ k: Math.max(1, Math.min(l.n - 2, Math.round((L * (a + 0.5) / 2 ** lev + shift) / STEP))), d }); return (l.spots = out);
   }
   /** The numbers along the lines. at(x, z) → screen point; free(x, y, halfW, halfH) → is there room. every = how many pixels apart they should be at least. */
-  badges(g, box, px, w, at, free, { kinds = k => k === 'u' || k === 'l', only = null, every = 250, size = 11, font = 'Arial' } = {}) {
+  badges(g, box, px, w, at, free, o = {}) { this.stamp(g, this.choose(g, box, px, w, at, free, o), o.size || 11, o.font); }
+  /** Which numbers there is room for: [line, text, x, y, half width, x and z on the ground]. */
+  choose(g, box, px, w, at, free, { kinds = k => k === 'u' || k === 'l', only = null, every = 250, size = 11, font = 'Arial' } = {}) {
     const gap = w * 1.12 / px, W = [], C = [], pad = size * 0.42, m = 40 / px; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${size}px ${font}`;
     this.all.forEach((l, i) => { if (!kinds(l.k) || only && l.ref !== only || !this.seen(l, box)) return; for (const { k, d } of this.spots(l, i)) { if (d * px < every && d < (l.n - 1) * STEP) break; const x = l.x[k], z = l.z[k]; if (x < box[0] - m || x > box[2] + m || z < box[1] - m || z > box[3] + m) continue; const T = l.k === 't' || l.k === 'b', t = T && l.with[k]; if (t && t[0] !== l.ref) continue; C.push([d, i, l, x + (T ? 0 : l.ox[k] * gap), z + (T ? 0 : l.oz[k] * gap), t ? (t.length > 4 ? t.slice(0, 4).join(' ') + ' …' : t.join(' ')) : l.ref]); } });
-    C.sort((a, b) => b[0] - a[0] || a[1] - b[1]); for (const [, , l, x, z, text] of C) { const [a, b] = at(x, z), hw = g.measureText(text).width / 2 + pad; if (free(a, b, hw + 2, size * 0.75 + 2)) W.push([l, text, a, b, hw]); }
+    C.sort((a, b) => b[0] - a[0] || a[1] - b[1]); for (const [, , l, x, z, text] of C) { const [a, b] = at(x, z), hw = g.measureText(text).width / 2 + pad; if (free(a, b, hw + 2, size * 0.75 + 2)) W.push([l, text, a, b, hw, x, z]); } return W;
+  }
+  stamp(g, W, size, font = 'Arial') {
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${size}px ${font}`;
     for (const [l, text, a, b, hw] of W) { const h = size * 0.75; g.beginPath(); g.roundRect ? g.roundRect(a - hw, b - h, hw * 2, h * 2, l.k === 'l' ? h : 3) : g.rect(a - hw, b - h, hw * 2, h * 2); g.fillStyle = l.col; g.strokeStyle = '#fff'; g.lineWidth = size * 0.28; g.stroke(); g.fill(); g.fillStyle = l.ref === 'U4' ? '#16191d' : '#fff'; g.fillText(text, a, b + size * 0.06); }
   }
 }

@@ -150,7 +150,7 @@ Where OpenStreetMap only says "shop" or "food", the kind comes from Overture Map
 ## Timetable and ways
 
 `public/assets/city/timetable.json` and `lines.json`: VBB Verkehrsverbund Berlin-Brandenburg, GTFS open data (https://www.vbb.de/vbbgtfs), CC BY 4.0. Changed: one normal week (Wed 10, Fri 12, Sat 6 and Sun 7 February 2027), only the lines of the game, times packed.
-`public/assets/city/w/` (network of streets and paths for the route) and `rails_1.json` (missing viaduct tracks): © OpenStreetMap contributors (ODbL), extract by BBBike.
+`public/assets/city/nav/` and `w2/` (networks of streets and paths for the navigation) and `rails_1.json` (missing viaduct tracks): © OpenStreetMap contributors (ODbL), extract by BBBike.
 
 ## Districts
 

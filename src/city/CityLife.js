@@ -102,15 +102,17 @@ export class CityLife {
     for (let i = this.cars.length - 1; i >= 0; i--) {
       const c = this.cars[i], de = Math.hypot(c.x - this.eye.x, c.z - this.eye.z); if (de > 270 || c.dead || c.stuck > 40 && de > 60) { this.cars.splice(i, 1); continue; } if (c.crash) { if (c.crash.still && !c.tip && (c.crash.t += dt) > 5) this.onward(c); continue; } while (c.path.length - c.k < 5 && c.edge) { const n = c.path.length; this.route(c); if (c.path.length === n && !c.edge) break; if (c.path.length === n) { c.edge = null; } }
       const look = 2.4 + c.v * 0.45; let g = c.path[c.k]; while (g && Math.hypot(g[0] - c.x, g[1] - c.z) < look) { c.k++; g = c.path[c.k]; } if (!g) { c.dead = true; continue; } if (c.k > 24) { c.path.splice(0, 16); c.k -= 16; }
-      const want2 = Math.atan2(g[1] - c.z, g[0] - c.x), da = Math.atan2(Math.sin(want2 - c.a), Math.cos(want2 - c.a)), fx = Math.cos(c.a), fz = Math.sin(c.a); let gap = 60, soft = false;
+      const want2 = Math.atan2(g[1] - c.z, g[0] - c.x), da = Math.atan2(Math.sin(want2 - c.a), Math.cos(want2 - c.a)), fx = Math.cos(c.a), fz = Math.sin(c.a); let gap = c.halt ? 0 : 60, soft = false;
       for (const o of all) { if (o === c) continue; const dx = o.x - c.x, dz = o.z - c.z; if (dx * dx + dz * dz > 900) continue; const f = dx * fx + dz * fz, l = Math.abs(-dx * fz + dz * fx); if (f > 0 && f < 26 && l < 1.8 + f * 0.045) { const q = f - (c.h.len + o.h.len) / 2, same = Math.cos(o.a - c.a) > 0.3; if (!same && c.seed > (o.seed ?? 1e9)) continue; if (q < gap) { gap = q; soft = !same; } } }
       { const dx = this.eye.x - c.x, dz = this.eye.z - c.z, f = dx * fx + dz * fz, l = Math.abs(-dx * fz + dz * fx); if (f > 0 && f < 20 && l < 1.8 && !this.riding) { gap = Math.min(gap, f - c.h.len / 2 - 1.3); soft = false; } }
       { const s = this.signals.gap(c.x, c.z, fx, fz, c.v, c.h.len); if (s < gap) { gap = s; soft = false; } }   // red light
       let goal = Math.min(c.vmax, c.vmax / (1 + Math.abs(da) * 3.2), Math.max(0, (gap - 1.8) * 0.8)); if (goal < 0.3) { c.stuck += dt; if (soft && c.stuck > 3.5) goal = 2.2; } else c.stuck = Math.max(0, c.stuck - dt * 3);
-      c.v += Math.max(-7.5 * dt, Math.min(2.4 * dt, goal - c.v)); c.a += Math.max(-1.5 * dt, Math.min(1.5 * dt, da * Math.min(1, dt * (1.5 + c.v * 0.45)))) * (c.v > 0.3 ? 1 : 0); c.x += Math.cos(c.a) * c.v * dt; c.z += Math.sin(c.a) * c.v * dt;
+      c.v += Math.max((c.halt ? -11 : -7.5) * dt, Math.min(2.4 * dt, goal - c.v)); c.a += Math.max(-1.5 * dt, Math.min(1.5 * dt, da * Math.min(1, dt * (1.5 + c.v * 0.45)))) * (c.v > 0.3 ? 1 : 0); c.x += Math.cos(c.a) * c.v * dt; c.z += Math.sin(c.a) * c.v * dt;
     }
     this.stats.cars = this.cars.length;
   }
+  /** You have taken this car: the driver stands next to it and walks off. */
+  driverOut(c) { const s = Math.sin(c.a), k = Math.cos(c.a); for (const m of [-1.6, 1.6, -2.3, 2.3]) { const x = c.x - s * m, z = c.z + k * m; if (!this.stream.free(x, z, 0.4)) continue; const w = new Walker(this.group, { x, y: this.stream.nav(x, z) === 1 ? 0 : 0.1, z, yaw: Math.atan2(c.x - x, c.z - z), speed: 1.5 }); this.people.unshift({ w, rest: 3.5, fail: 0 }); return; } }
   /** After a blow, and once the driver has got over it: back to the route. */
   onward(c) { c.crash = c.rot = null; c.y = c.v = c.stuck = 0; let b = c.k, bd = 1e9; for (let k = Math.max(0, c.k - 1); k < Math.min(c.path.length, c.k + 8); k++) { const d = Math.hypot(c.path[k][0] - c.x, c.path[k][1] - c.z); if (d < bd) { bd = d; b = k; } } c.k = Math.min(c.path.length - 1, b + 1); }
   drawCars(night) {

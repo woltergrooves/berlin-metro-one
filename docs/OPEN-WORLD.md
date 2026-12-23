@@ -187,7 +187,7 @@ Design: `docs/superpowers/specs/2026-12-23-open-air-stations-design.md`. Round 2
 - Riding out of a tunnel: `RealService.daylight` → `BerlinWalk3D.surface(id, x, z)`: you go on in the open city in the same train, get off at an elevated station onto its platform, or dive back into the tunnel.
 - Your line on the map while you ride (23 Dec 2026): `MapTrip` in `MapLines.js`, made by `CityMap.trip(me)` from `me().trip = { l, id, s }` (U-Bahn, S-Bahn, tram and bus, above and below ground). The trip of this very train from its first to its last stop: what is behind you pale, what is to come bright, all other lines dimmed. Opening the big map while you ride shows the whole trip.
 - Map in the metro: `Walk3D.below(p)` says where you are in the city; `CityMap` shows it in the small map and in the big one. Labels of lines stand at fixed places (`MapLines.spots`), whatever the zoom.
-- Route: `src/city/RouteWorker.js` (A* over all streets and paths, on foot, by bike or by car) with `public/assets/city/w/` from `tools/city/build_ways.py`. In Walk3D there are two goals: `mine` (your own, stays until you remove it or arrive, is saved) and `job` (work, people). Nothing else may take away `mine`.
+- Route: see "Navigation" below. In Walk3D there are two goals: `mine` (your own, stays until you remove it or arrive, is saved) and `job` (work, people). Nothing else may take away `mine`.
 
 ## Radio: phone, off, song and programme (23 Dec 2026)
 - App Radio on the phone (`BerlinRadio.page`), button ⏻ in the bar. On the phone it plays everywhere, also in the metro.
@@ -236,3 +236,13 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 ## The screen (23 Dec 2026)
 - Top left `CleanHudV1.js`: a sign (street sign outside, line badge + station below ground) and one thin dark strip: day, time, money, and ticket / empty bottles only when you have them, bag. A job is a yellow strip under it. Top right the little map with the logo beside it, below ground the departure board above it.
 - One look, in `HudSkin.js`: cream signs with ink letters, dark strips `#14171b`, BVG yellow only for what you can do or earn. Corners 5 px, no blur, no pills. New elements follow this.
+
+## Navigation (23 Dec 2026)
+- **Nets:** `tools/city/build_nav.py` (scan, car, foot) from OpenStreetMap: `nav/car.bin` (all streets for cars: directions, speed limits, lights, forbidden turns, names, lane offset, water and parks) and `w2/` (feet and bikes, squares of 2 km). Every piece is laid over the ground of the game (picture `nav` in `t2`; version 2 keeps the difference with the row above), so a tunnel or passage that the game has not got is never part of a way. Run it again after new tiles.
+- **Search:** `RouteWorker.js`. By car from piece to piece over the whole city (needed for forbidden turns), cost = seconds: limit (at most 58 km/h, what a car does here), lights 6 s, turns 2 to 7 s, turning round 45 s. Compared with a full search on 60 trips: always the same time. On foot and by bike the shortest way is the fastest.
+- **Line:** `CityRoute.js` `line()` puts the way on the right-hand side (`P.q`); before a turn to the left on a one-way street with more lanes it goes to the left lane. `follow()` tells place, rest, seconds and next turn. Off the way by 24 m, or 1.6 s against its direction: a new way from there.
+- **Minutes:** `PACE` in `Walk3D.js` learns how fast you really are (section `waypoint`). The card on the map shows every way there is (`waysTo`); on foot the U-Bahn or S-Bahn is chosen when that is faster (`byRail`, `via`), not at night when nothing runs.
+- **Screens:** `NavScreen.js` = on the dashboard (canvas, 25 times a second), `NavSign.js` = over the picture when you look from outside or hold the phone upright. In the driver's seat the car buttons move up (`html.bl-seat`).
+- **Smooth maps:** `CityMap.js` draws what stands still once and only turns or shifts it; what moves is drawn every frame. Trains between two looks at the timetable run on along their own line (`moving`).
+- **Taking a car from the traffic:** `CityDrive.find` also sees moving cars, `seize` makes it brake (`c.halt`), `grabbed` puts you in when it stands, `CityLife.driverOut` lets the driver get out.
+- Test: `tools/city/play-nav.mjs <url> <folder>`; a picture of the dashboard with a way: `cab.way` in `tools/city/shots.mjs`.
