@@ -1,0 +1,30 @@
+// Berlin Life — technikmuseum/flugzeug: the Douglas C-47 "Skytrain" above the canal, one of the "Rosinenbomber" of the airlift. True measures: span 29 m, length 19.6 m, two radial engines
+// with three blades each, the wing with its straight middle and swept outer panels. Plain silver, only the round national marking of the time.
+import { THREE, picture } from '../kit.js';
+import { hull, loft, rod, PI, TAU } from './lib.js';
+
+const SILVER = '#d9dde0', DULL = '#b4babf', DARK = '#23282c';
+// ── A wing section: chord c, front edge at z, thickness t ──
+const foil = (x, y, z, c, t) => { const U = [[1, 0], [0.8, 0.035], [0.55, 0.066], [0.3, 0.08], [0.12, 0.062], [0.03, 0.034], [0, 0], [0.03, -0.022], [0.15, -0.036], [0.4, -0.04], [0.75, -0.018]]; return U.map(([a, b]) => [x, y + b * c * t, z - a * c]); };
+/** Adds the whole aeroplane to `k` (metal) and `gl` (glass); nose towards +z, middle of the wing near the origin. */
+export function c47(k, gl) {
+  k.add(hull([[9.75, -0.22, 0.04, 0.04], [9.55, -0.22, 0.4, 0.4], [9.05, -0.2, 0.74, 0.76], [8.2, -0.12, 1.0, 1.05], [7.3, -0.02, 1.13, 1.24], [6.2, 0.04, 1.22, 1.4], [4, 0.05, 1.25, 1.45], [0, 0.05, 1.25, 1.45], [-2.6, 0.1, 1.17, 1.35], [-5, 0.28, 0.92, 1.08], [-7.2, 0.5, 0.6, 0.76], [-8.8, 0.68, 0.3, 0.46], [-9.7, 0.8, 0.08, 0.2], [-9.85, 0.82, 0.02, 0.04]], 20), SILVER);
+  // hump and windscreen of the cockpit
+  k.add(hull([[8.15, 0.75, 0.3, 0.16], [7.55, 0.92, 0.72, 0.42], [6.7, 0.98, 0.8, 0.52], [5.6, 0.96, 0.62, 0.48], [4.6, 0.9, 0.3, 0.4]], 14), SILVER); for (const s of [-1, 1]) { const q = new THREE.PlaneGeometry(0.62, 0.42); q.rotateX(-0.72); q.rotateY(s * 0.42); gl.add(q, '#1c242a', s * 0.32, 1.22, 7.72); const w = new THREE.PlaneGeometry(0.9, 0.36); w.rotateY(s * PI / 2 - s * 0.12); gl.add(w, '#1c242a', s * 0.82, 1.1, 6.85); }
+  // wing: straight middle, swept outer panels, round tips
+  for (const s of [-1, 1]) { const S = [foil(0, -0.95, 2.75, 4.45, 1.05), foil(s * 4.1, -0.95, 2.7, 4.35, 1.05), foil(s * 9, -0.52, 1.35, 2.95, 1), foil(s * 13.1, -0.17, 0.25, 1.75, 0.95), foil(s * 14.2, -0.08, -0.22, 1.0, 0.8), foil(s * 14.55, -0.05, -0.55, 0.3, 0.5)]; k.add(loft(s > 0 ? S : S.slice().reverse()), SILVER); for (const x of [6.5, 10.5]) k.box(DULL, 0.03, 0.02, x < 8 ? 3 : 2.1, s * x, x < 8 ? -0.5 : -0.2, x < 8 ? 0.2 : -0.35);
+    // engine: ring cowling, dark cylinders behind it, pod running back over the wing, half-hidden wheel
+    const X = s * 2.95, Y = -0.72; k.add(hull([[3.4, Y, 0.72, 0.72], [2.6, Y, 0.74, 0.78], [0.8, Y + 0.02, 0.62, 0.72], [-1.4, Y + 0.1, 0.3, 0.4], [-2.1, Y + 0.14, 0.03, 0.05]], 14).translate(X, 0, 0), SILVER); { const p = [[0.6, 4.55], [0.69, 4.68], [0.77, 4.5], [0.79, 4.1], [0.77, 3.5], [0.7, 3.38]].map(([r, z]) => new THREE.Vector2(r, z)), g = new THREE.LatheGeometry(p.reverse(), 20); g.rotateX(PI / 2); k.add(g, DULL, X, Y, 0); } rod(k, DARK, 0.62, 0.1, X, Y, 4.2, 'z', 18); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; k.box('#4c5256', 0.16, 0.16, 0.24, X + Math.cos(a) * 0.4, Y + Math.sin(a) * 0.4 - 0.08, 4.3); } rod(k, DULL, 0.17, 0.62, X, Y, 4.6, 'z', 12, 0.12);
+    for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + 0.5 * s, g = new THREE.BoxGeometry(0.21, 1.6, 0.05); g.translate(0, 0.95, 0); g.rotateY(0.42); g.rotateZ(a); k.add(g, '#2b2f33', X, Y, 4.82); const t = new THREE.BoxGeometry(0.2, 0.16, 0.055); t.translate(0, 1.68, 0); t.rotateY(0.42); t.rotateZ(a); k.add(t, '#d9b13c', X, Y, 4.82); }
+    rod(k, '#1d1f21', 0.56, 0.3, X, -1.66, 1.75, 'x', 18); rod(k, DULL, 0.24, 0.34, X, -1.66, 1.75, 'x', 12);
+    // tail plane
+    const T = [foil(0, 0.86, -6.95, 2.05, 0.9), foil(s * 2.4, 0.9, -7.15, 1.65, 0.9), foil(s * 3.7, 0.92, -7.5, 1.05, 0.9), foil(s * 4.05, 0.92, -7.9, 0.35, 0.6)]; k.add(loft(s > 0 ? T : T.slice().reverse()), SILVER); for (let i = 0; i < 7; i++) { const q = new THREE.PlaneGeometry(0.42, 0.36); q.rotateY(s * PI / 2); gl.add(q, '#1f272c', s * 1.262, 0.42, 4.6 - i * 1.02); } }
+  // fin with its long fillet, rudder line, tail wheel, cargo door on the left
+  { const L = [[-3.9, 1.2], [-6.2, 1.62], [-7.35, 3.1], [-7.8, 3.52], [-8.5, 3.62], [-9.15, 3.35], [-9.6, 2.5], [-9.72, 1.4], [-9.5, 0.7], [-6, 0.7]], f = new THREE.ExtrudeGeometry(new THREE.Shape(L.map(p => new THREE.Vector2(-p[0], p[1]))), { depth: 0.12, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 1 }); f.translate(0, 0, -0.06); f.rotateY(PI / 2); k.add(f, SILVER); k.box(DULL, 0.25, 2.6, 0.04, 0, 0.9, -8.45); rod(k, '#1d1f21', 0.2, 0.14, 0, -0.38, -8, 'x', 12); k.bar(DULL, [0, 0.1, -7.7], [0, -0.38, -8], 0.08); k.box(DULL, 0.02, 1.75, 0.03, 1.2, -0.55, -1.6).box(DULL, 0.02, 1.75, 0.03, 1.12, -0.5, -3.7); }
+  k.bar(DULL, [0, 1.45, 5], [0, 2.1, 5.1], 0.04).bar('#6c7276', [0, 2.1, 5.1], [0, 3.5, -8], 0.015);
+}
+/** The round marking with star and bars, four times: both flanks, left wing above, right wing below. */
+export function roundels(M) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 256; c.height = 128; x.fillStyle = '#1d2c50'; x.beginPath(); x.arc(128, 64, 46, 0, 7); x.fill(); x.fillRect(34, 46, 188, 36); x.fillStyle = '#f2f3f1'; x.fillRect(40, 52, 176, 24); x.fillStyle = '#1d2c50'; x.beginPath(); x.arc(128, 64, 42, 0, 7); x.fill(); x.fillStyle = '#f2f3f1'; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, r = i % 2 ? 15.5 : 40; x.lineTo(128 + Math.cos(a) * r, 64 + Math.sin(a) * r); } x.fill();
+  const m = picture(c, 1, 1, { day: 0.06, night: 0.1, cut: true, rough: 0.5 }).material, o = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), m, 4), q = new THREE.Matrix4(), r = new THREE.Matrix4(), s = new THREE.Matrix4(); [[1.0, 0.42, -4.6, 0, PI / 2, 2.2, 1.1], [-1.0, 0.42, -4.6, 0, -PI / 2, 2.2, 1.1], [10.2, -0.21, -0.35, -PI / 2, 0, 3.4, 1.7], [-10.2, -0.55, -0.35, PI / 2, 0, 3.4, 1.7]].forEach(([a, b, d, rx, ry, w, h], i) => { r.makeRotationFromEuler(new THREE.Euler(rx, ry, 0, 'YXZ')); s.makeScale(w, h, 1); o.setMatrixAt(i, q.makeTranslation(a, b, d).multiply(r).multiply(s).premultiply(M)); }); o.computeBoundingSphere(); return o;
+}
