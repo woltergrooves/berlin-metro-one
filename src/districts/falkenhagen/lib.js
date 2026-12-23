@@ -126,3 +126,13 @@ export const chalk = (k, a, b, w = 0.1, col = '#f0efe6', y = 0.02) => { const l 
 /** A picture that changes: draw(g, w, h) paints it again. */
 export function screen(w, h, px, draw, o = {}) { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); const m = picture(c, w, h, { day: 0.08, night: 0.4, ...o }); m.again = (...a) => { draw(c.getContext('2d'), c.width, c.height, ...a); m.material.map.needsUpdate = true; if (m.material.emissiveMap) m.material.emissiveMap.needsUpdate = true; }; return m; }
 export { THREE, M, many, picture };
+/** Walls round things that only stand here for some hours. S = the stream; a rectangle is [x, z, yaw, u0, v0, u1, v1], u along it, v to its front. They come only when nobody stands inside, and go with rest(). */
+export class Hold {
+  constructor(S) { this.S = S; this.M = new Map(); }
+  set(key, on, r, px, pz) {
+    let o = this.M.get(key); if (!on) { if (o?.on) { o.on = false; for (const e of o.L) if (e.q) e.q[0] = e.q[2] = 1e9; } return; } const [x, z, yaw, u0, v0, u1, v1] = r, c = Math.cos(yaw), s = Math.sin(yaw); if (!o?.on) { const dx = px - x, dz = pz - z, u = dx * c - dz * s, v = dx * s + dz * c; if (u > u0 - 0.45 && u < u1 + 0.45 && v > v0 - 0.45 && v < v1 + 0.45) return; }
+    if (!o) { const P = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => [x + c * u + s * v, z - s * u + c * v]); this.M.set(key, o = { on: false, L: P.map((p, i) => ({ c: [...p, ...P[(i + 1) % 4]], q: null, tile: null })) }); }
+    for (const e of o.L) { const t = this.S.tileAt(e.c[0], e.c[1]); if (!t?.done) continue; if (e.tile !== t) { e.q = this.S.block(...e.c); e.tile = e.q ? t : null; } else if (!o.on) Object.assign(e.q, e.c); } o.on = true;
+  }
+  rest() { for (const k of this.M.keys()) this.set(k, false); }
+}

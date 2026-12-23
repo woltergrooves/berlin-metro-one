@@ -3,7 +3,7 @@
 // save: kittel, served, lent, walks, met, plan, books, brought, exact, sticks, lab …
 import { NIGHT, TIME, near, noise, tone, mix, clamp, rnd, smooth, brick, THREE, M, Skin, PI } from './lib.js';
 import { WARD, PLACES, SEATS, BOARD, green } from './houses.js';
-import { STICKS, VOSS_AT, CHURCH_AT, PARK_WALLS } from './schloss.js';
+import { STICKS, VOSS_AT, CHURCH_AT, PARK_WALLS, dryTrees } from './schloss.js';
 import { KAROW_AT, BLANK_AT, CASE_AT, TABLE } from './villages.js';
 import { HAUS, LAB } from './campus.js';
 import { Pond, Count, HIDE_AT, POND_WALLS, herdAt, fenceAt } from './teiche.js';
@@ -24,7 +24,7 @@ const READ = [
 const TABLES = [['A jar without a label', 'It is January. Somebody has cleared out the cellar. The jar is red, that is all that is certain.'], ['Seed packets, opened', '“Still good, I think,” it says on them. Nasturtium, or radish.'], ['A bundle of willow twigs', 'With a note: put into water, then into the ground, then wait. In this order.'], ['Rhubarb', 'Eleven sticks with leaves like umbrellas. Whoever has a garden has too much of it, whoever has none does not know the problem.'], ['Tomato plants', 'Each in its own yoghurt pot, each with a name. You take Ursula.'], ['A lettuce', 'Including the snail. The snail is asleep and is part of the present.'], ['Redcurrants', 'In a hat. The hat, says the note, is also free.'], ['Courgettes', 'Fourteen of them. Nobody is watching. All the curtains are moving.'], ['Plums', 'A bucket full, with wasps. You negotiate with the wasps.'], ['A pumpkin', 'As big as a car tyre. Next to it lies a second note: “We also have a wheelbarrow, but please bring it back.”'], ['Quinces', 'They smell of a room in which somebody was very nice to you. They are as hard as stone.'], ['Quince jelly', 'So that is what became of them. “2026, a good year, a lot of quinces,” it says in pencil.']];
 
 export function create(ctx) {
-  const root = new THREE.Group(); root.name = 'District_Buch'; ctx.city.root.add(root); const S = ctx.city.stream, season = ctx.season, me = ctx.game.player, title = (t, l, ms = 8000) => ctx.title().show(t, l, ms); let px = 0, pz = 0, slow = 0, leaf = null, leafM = 0, pond = null, race = null, rd = 0; const first = k => { const s = ctx.save, d = ctx.clock.dayNumber; if (s[k + 'Day'] === d) return false; s[k + 'Day'] = d; s[k] = (s[k] || 0) + 1; ctx.store(); return true; };
+  const root = new THREE.Group(); root.name = 'District_Buch'; ctx.city.root.add(root); const S = ctx.city.stream, season = ctx.season, me = ctx.game.player, title = (t, l, ms = 8000) => ctx.title().show(t, l, ms); let px = 0, pz = 0, slow = 0, trees = 0, leaf = null, leafM = 0, pond = null, race = null, rd = 0; const first = k => { const s = ctx.save, d = ctx.clock.dayNumber; if (s[k + 'Day'] === d) return false; s[k + 'Day'] = d; s[k] = (s[k] || 0) + 1; ctx.store(); return true; };
   /** Eyes on something that moves; button() is what the yellow button says meanwhile. */
   const seat = { me, ride(act, button) { const G = ctx.ground(); if (!G.buAt) { const own = G.at.bind(G); G.buAt = true; G.at = (x, z) => { const b = G.act?.bu?.(); return b ? { ...b, hold: true } : own(x, z); }; } me.pitch = 0; me.__speed = 0; act.t = 0; act.x = act.z = act.yaw = 0; act.bu = button; G.act = act; return act; } };
   const count = new Count(ctx, root, seat, title, first), out = new Outing(ctx, root, seat, title), held = new Map(), WALLS = [...PARK_WALLS, ...POND_WALLS], solid = () => { for (const q of WALLS) { if (Math.abs(q[0] - px) > 150 || Math.abs(q[1] - pz) > 150) continue; const t = S.tileAt(q[0], q[1]); if (t?.done && held.get(q) !== t && S.block(...q)) held.set(q, t); } };
@@ -43,7 +43,7 @@ export function create(ctx) {
 
   return {
     update(dt, eye, x, z, night) {
-      px = x; pz = z; NIGHT.value = night || 0; TIME.value = (performance.now() / 1000) % 3600; out.update(dt, eye, x, z); count.update(); if (race && ctx.ground()?.act?.n !== 'busticks') race.stop(); if (pond) { pond.update(ctx.clock.dayNumber, season.month, ctx.hour, performance.now() / 1000); if (ctx.ground()?.act?.n !== 'bufence' && pond.pull) pond.pull = Math.max(0, pond.pull - dt * 0.1); } if ((slow -= dt) > 0) return; slow = 0.7; solid();
+      px = x; pz = z; NIGHT.value = night || 0; TIME.value = (performance.now() / 1000) % 3600; out.update(dt, eye, x, z); count.update(); if (race && ctx.ground()?.act?.n !== 'busticks') race.stop(); if (pond) { pond.update(ctx.clock.dayNumber, season.month, ctx.hour, performance.now() / 1000); if (ctx.ground()?.act?.n !== 'bufence' && pond.pull) pond.pull = Math.max(0, pond.pull - dt * 0.1); } if ((slow -= dt) > 0) return; slow = 0.7; solid(); if ((trees -= 0.7) <= 0) { trees = 3; dryTrees(S, x, z); }
       if (near(x, z, [6840, -12500], 420)) { if (leafM !== season.month) { if (leaf) wipe(leaf); leaf = green(season.month); leaf.position.set(6840, 0, -12500); root.add(leaf); leafM = season.month; } } else if (leaf) { wipe(leaf); leaf = null; leafM = 0; }
       const p = near(x, z, [3900, -11290], 330); if (p && !pond) pond = new Pond(root); else if (!p && pond && !near(x, z, [3900, -11290], 400)) { pond.drop(); pond = null; }
     },

@@ -2,7 +2,7 @@
 import { Walker } from '../../people/Crowd.js';
 import { StillCrowd } from '../../people/StillCrowd.js';
 import { season } from '../../state/Season.js';
-import { Skin, wipe, plates, rnd, near, M, THREE, PI, TAU, mix } from './lib.js';
+import { Skin, Hold, wipe, plates, rnd, near, M, THREE, PI, TAU, mix } from './lib.js';
 import { steg, STEG } from './park.js';
 import { PITCH, GOAL } from './spiel.js';
 
@@ -35,8 +35,10 @@ function build(cold) {
 /** Flames and smoke: a few sheets that move. */
 function fire() { const k = new Skin(); for (let i = 0; i < 5; i++) k.spire(['#ff8a2a', '#ffb347', '#ff6a1c'][i % 3], 0.1 + rnd(i) * 0.05, 0.45 + rnd(i, 2) * 0.3, Math.cos(i * 1.26) * 0.1, 0, Math.sin(i * 1.26) * 0.1, 5); const m = k.mesh(M.glow(), false); return m; }
 
+/** What is solid while it stands: the three tables with their benches, the grill, the table in the tent. */
+const SOLID = [[...LAWN, 0, -3.55, -0.95, 3.55, 0.95], [...GRILL, 0, -0.8, -0.4, 0.8, 0.4], [...TENT, 0, -1.2, 0.33, 1.2, 1.07]];
 export class Fest {
-  constructor(root) { this.root = root; this.g = null; this.W = []; this.wild = 0; }
+  constructor(root, S) { this.root = root; this.hold = new Hold(S); this.g = null; this.W = []; this.wild = 0; }
   crowd(day, h, dark) {
     const cold = this.cold, n = h < 12 ? 0.5 : h < 20 ? 1 : 0.7, L = [], [tx, tz] = LAWN, take = i => rnd(day % 997, i, 7) < n * (cold ? 0.62 : 1), S = i => Math.floor(rnd(day % 991, i, 2) * 900) + i; for (let i = 0; i < 12; i++) if (take(i)) L.push([tx - 3.1 + (i % 6) * 1.2, 0, tz + (i < 6 ? -0.8 : 0.8), i < 6 ? 0 : PI, 'sit', S(i)]);
     if (!cold && !dark) [[-7.4, 6.2], [-6.6, 6.7], [-2.3, 7.4], [-1.5, 7.8], [4.3, 6.5], [5, 7.1]].forEach(([x, z], i) => { if (take(i + 20)) L.push([tx + x, 0.03, tz + z, 0.4 + i * 0.9, 'floor', S(i + 20)]); }); [[-9.4, -1.2], [-8.6, -0.8], [-10.2, -0.2], [7.8, -1.4], [8.6, -2.2], [1.5, -4.6], [2.3, -4.3]].forEach(([x, z], i) => { if (take(i + 30)) L.push([tx + x, 0, tz + z, i < 3 ? [1, -1.2, 2.2][i] : [-1.6, -2.4, 1.2, -1.5][i - 3], 'talk', S(i + 30)]); }); if (dark) for (let i = 0; i < 9; i++) if (take(i + 40)) { const a = i / 9 * TAU, r = 1.9 + (i % 2) * 0.4; L.push([FIRE[0] + Math.cos(a) * r, 0, FIRE[1] + Math.sin(a) * r, Math.atan2(-Math.cos(a), -Math.sin(a)), i % 3 ? 'stand' : 'talk', S(i + 40)]); }
@@ -46,9 +48,9 @@ export class Fest {
   update(dt, eye, x, z, night, day, wd, h) {
     const on = open(wd, h) && near(x, z, LAWN, 260); if (!on) { if (this.g) this.drop(); return; } const cold = season.temp < 9; if (this.g && this.cold !== cold) this.drop();
     if (!this.g) { this.cold = cold; this.g = build(cold); this.f = fire(); this.root.add(this.g, this.f); this.f.position.set(FIRE[0], 0.42, FIRE[1]); this.C = new StillCrowd(this.root, { max: 90, shadow: false }); this.key = ''; this.W = [[GRILL[0] + 0.1, GRILL[1] - 0.75, 0, 'm_shirt', 6301], [TENT[0], TENT[1] - 0.1, 0, 'f_long', 6302]].map(([a, b, yaw, kind, seed]) => new Walker(this.root, { x: a, z: b, yaw, kind, seed })); this.t = 0; }
-    this.t += dt; const dark = night > 0.35 || cold && h > 16; this.f.visible = dark; this.f.scale.set(1, 0.85 + Math.sin(this.t * 9) * 0.12 + Math.sin(this.t * 23) * 0.06, 1); this.f.rotation.y = this.t * 1.4; if (this.wild > 0) this.wild = Math.max(0, this.wild - dt); const key = `${day}:${Math.floor(h * 2)}:${dark}:${this.wild > 0}`; if (key !== this.key) { this.key = key; this.C.set(this.crowd(day, h, dark)); } this.C.update(dt, this.t * 2.2); for (const w of this.W) w.update(dt, eye, 50);
+    if ((this.w = (this.w || 0) - dt) < 0) { this.w = 0.6; SOLID.forEach((r, i) => this.hold.set(i, true, r, x, z)); } this.t += dt; const dark = night > 0.35 || cold && h > 16; this.f.visible = dark; this.f.scale.set(1, 0.85 + Math.sin(this.t * 9) * 0.12 + Math.sin(this.t * 23) * 0.06, 1); this.f.rotation.y = this.t * 1.4; if (this.wild > 0) this.wild = Math.max(0, this.wild - dt); const key = `${day}:${Math.floor(h * 2)}:${dark}:${this.wild > 0}`; if (key !== this.key) { this.key = key; this.C.set(this.crowd(day, h, dark)); } this.C.update(dt, this.t * 2.2); for (const w of this.W) w.update(dt, eye, 50);
   }
   cheer() { this.wild = 2.4; }
-  drop() { wipe(this.g); wipe(this.f); this.C?.dispose(); for (const w of this.W) w.drop(); this.W = []; this.g = null; }
+  drop() { this.hold.rest(); wipe(this.g); wipe(this.f); this.C?.dispose(); for (const w of this.W) w.drop(); this.W = []; this.g = null; }
 }
 

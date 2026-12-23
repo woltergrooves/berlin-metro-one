@@ -3,6 +3,8 @@
 import { PI, Skin, kits, canvas, THREE, M } from './lib.js';
 import { picture, put, sign } from '../kit.js';
 
+/** The survey has a tower of 22 m here, three metres wide, right in front of the locomotive: a tree or a mast, not a house. */
+export const CANAL_SKIP = [[-6764.1, 9709, 3.3, 1]];
 export const LOK = { n: 'Treidellokomotive', x: -6770.5, z: 9702, yaw: 2.59 }, TRAM = { n: 'Erste elektrische Straßenbahn', x: -5845.5, z: 10057.4, yaw: 1.5 };
 const local = m => { const o = kits({ x: 0, z: 0 }); return { ...o, finish(g) { o.done(g); return g; }, m }; };
 export const board = (g, x, z, yaw, w, h, draw, y = 1.1) => { const k = new Skin(); for (const s of [-1, 1]) k.box('#4c5450', 0.07, y + h + 0.05, 0.07, s * (w / 2 + 0.02), 0, 0); k.box('#4c5450', w + 0.1, 0.05, 0.1, 0, y + h, 0).box('#3a413e', w, h, 0.04, 0, y, -0.03); const m = k.mesh(M.metal()), q = new THREE.Group(); q.add(m, put(picture(canvas(Math.round(560 * w / h), 560, draw), w, h, { day: 0.05, night: 0.14 }), 0, y + h / 2, 0.01)); g.add(put(q, x, 0, z, yaw)); };
