@@ -1,11 +1,12 @@
 // Berlin Life — CityLandmarks (Dec 2026): buildings everybody knows, made by hand at their surveyed place.
 // The survey has only blocks for them; SKIP tells the tile worker which blocks to leave out (x, z, radius, open = you can walk through).
+// The fifth is the tower of the Rotes Rathaus: the survey has it 10 m too high (with the flagpole), MitteHouses.js makes the whole tower.
 // Shapes and proportions from published dimensions (heights, diameters); no photos of others used.
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 import { DISTRICT_SKIP, DISTRICT_MARKS } from '../districts/index.js';
 
-export const SKIP = [[80.5, -156.9, 14, 0], [-2082.1, 301.3, 13, 1], [-3959.7, 454.8, 10, 0], [-8866.2, 1396, 7, 0], ...DISTRICT_SKIP];
+export const SKIP = [[80.5, -156.9, 14, 0], [-2082.1, 301.3, 13, 1], [-3959.7, 454.8, 10, 0], [-8866.2, 1396, 7, 0], [-4.1, 99, 6, 0], ...DISTRICT_SKIP];
 const C = c => new THREE.Color(c);
 class Kit {
   constructor() { this.g = []; }

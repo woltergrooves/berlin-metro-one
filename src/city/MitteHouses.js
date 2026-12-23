@@ -96,7 +96,10 @@ export function buildMitte({ house, Wall, face, cap, block, storeys, shops, hex,
     skin(RTOWER, 0.35, w => { const m = w.L / 2; w.rect(0, w.L, 26, 70, 0, BRICK, R); for (const [y0, y1] of [[31, 40], [43, 52]]) for (const q of [-1, 0, 1]) { const s = m + q * 3.4; w.glass(s - 0.75, s + 0.75, y0, y1, 0.04, PANE.dark, 1).box(s - 1.1, s - 0.75, y0 - 0.4, y1 + 0.6, 0, 0.26, BRICK, T).box(s + 0.75, s + 1.1, y0 - 0.4, y1 + 0.6, 0, 0.26, BRICK, T).box(s - 1.1, s + 1.1, y1, y1 + 0.8, 0, 0.3, BRICK, T); }
       for (let q = 0; q < 20; q++) { const a = q / 20 * Math.PI * 2, e = (q + 1) / 20 * Math.PI * 2, P = (r, x, d) => w.p(m + Math.cos(x) * r, 60.5 + Math.sin(x) * r, d); face([P(0, a, 0.2), P(2.3, a, 0.2), P(2.3, e, 0.2), P(0, e, 0.2)], w.n, [[0, 0], [0.1, 0], [0.1, 0.1], [0, 0.1]], PLAIN, [236, 232, 218]); face([P(2.3, a, 0.3), P(2.75, a, 0.3), P(2.75, e, 0.3), P(2.3, e, 0.3)], w.n, [[0, 0], [0.1, 0], [0.1, 0.1], [0, 0.1]], PLAIN, [52, 44, 40]); } w.box(m - 0.1, m + 0.1, 60.5, 62.4, 0.2, 0.26, PLAIN, [30, 28, 28]).box(m, m + 1.3, 60.4, 60.6, 0.2, 0.26, PLAIN, [30, 28, 28]);
       for (const y of [28.5, 41, 54.5, 65.5]) w.box(0, w.L, y, y + 0.8, 0, 0.45, PANEL, T); w.box(0, w.L, 69, 70.6, -0.6, 0.7, BRICK, T); for (const s of [0, w.L - 1.7]) w.box(s, s + 1.7, 27, 73.5, 0, 0.55, BRICK, R, 'b'); });
-    rod(-4.1, 99.1, 0.16, 70, 92, PLAIN, [198, 200, 200], 6);
+    // the top: a deck behind a parapet, a square turret on every corner and the low house under the flagpole
+    block(RTOWER, 69, 70.2, BRICK, R, [112, 104, 98]); const M = [-4.1, 99.05], at = (k, r) => RTOWER.map(([x, z]) => [k[0] + (x - M[0]) * r, k[1] + (z - M[1]) * r]);
+    for (const [i, a] of RTOWER.entries()) { const b = RTOWER[(i + 1) % 4], q = (p, f) => [M[0] + (p[0] - M[0]) * f, M[1] + (p[1] - M[1]) * f]; block(at(q(a, 0.94), 0.15), 69.5, 73.9, BRICK, R, T); block(at(q(a, 0.94), 0.18), 73.9, 74.4, BRICK, T, T); block([q(a, 1.03), q(b, 1.03), q(b, 0.97), q(a, 0.97)], 70, 71.7, BRICK, L, T); }
+    block(at(M, 0.34), 70, 73.2, BRICK, R, T); rod(-4.1, 99.1, 0.16, 73, 92, PLAIN, [198, 200, 200], 6);
   });
   // ── Alexa (2007): a windowless wall in dusty red, folded in tall steps like a wireless set of the 1920s ──
   house('Alexa', () => {
