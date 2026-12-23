@@ -1,6 +1,6 @@
 // Berlin Life — CityRiders (22 Dec 2026): people on bikes in the traffic. They use the same street network as the cars, ride on the right near the
 // kerb, stop at red lights and behind whatever stands in their way; the cars see them as traffic. `Rider` = one figure on one bike, also used for
-// yourself when you look at your own bike from behind (CityDrive.js).
+// yourself, for a view of your own bike from outside (not used now).
 import { Props } from '../state/Props.js';
 import { People } from '../people/People.js';
 export const SEAT = 0.9;
