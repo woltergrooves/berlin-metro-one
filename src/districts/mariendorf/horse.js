@@ -4,7 +4,7 @@
 import { THREE } from '../kit.js';
 import { Skin, loft, hide, plates, TAU, PI, clamp } from './lib.js';
 
-export const COATS = { bay: '#7a4526', dark: '#4a2d1e', black: '#2e2826', chestnut: '#a35a2c', grey: '#cbc6bc', liver: '#5f3322' };
+export const COATS = { bay: '#55331f', dark: '#35231a', black: '#231f1d', chestnut: '#744427', grey: '#aaa59b', liver: '#46291d' };
 const HOOF = '#3b332c', MANE = '#33241c', STRAP = '#16130f', L1 = 0.52, STRIDE = 5.8;
 /** One horse without its legs. tack: harness, bridle and blinkers for the race. */
 function body(tack) {
