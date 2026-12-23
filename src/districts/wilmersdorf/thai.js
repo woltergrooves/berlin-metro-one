@@ -6,7 +6,7 @@ import { Walker } from '../../people/Crowd.js';
 import { StillCrowd } from '../../people/StillCrowd.js';
 import { Works, Boards, wipe, rnd, clamp, PI, TAU } from './lib.js';
 
-export const WIESE = [-6440, 2847], VAN = [-6421.6, 2850], open = (season, weekday, hour) => season.month >= 4 && season.month <= 10 && weekday >= 4 && hour >= 10 && hour < 20;
+export const WIESE = [-6440, 2847], VAN = [-6414.4, 2850], open = (season, weekday, hour) => season.month >= 4 && season.month <= 10 && weekday >= 4 && hour >= 10 && hour < 20;
 /** id, name, person, seed, sign, colour of the tent, what is on the plate [item id, name, cents, sign]. */
 export const TRADERS = {
   malee: { n: 'Khun Malee', k: 'f_long', seed: 9721, sign: 'SOM TAM\nPapayasalat', col: '#b8332a', dish: 0 }, somchai: { n: 'Khun Somchai', k: 'm_shirt', seed: 9722, sign: 'MOO PING\nSpieße mit Klebreis', col: '#efe9da', dish: 1 }, nok: { n: 'Khun Nok', k: 'f_sweater', seed: 9723, sign: 'KHANOM KROK\nKokosküchlein', col: '#2f7a5a', dish: 2 },
@@ -18,10 +18,10 @@ const ZS = [2831.6, 2836.1, 2840.6, 2845.1, 2849.6, 2854.1, 2858.6, 2863.1];
 /** The tents: { x, z, yaw = where the customers stand, t = id or null, text }. */
 export const STALLS = (() => { const L = [], W = ['arthit', null, 'malee', null, 'dao', null, 'somsri', null], E = [null, 'pim', null, 'somchai', '-', 'nok', null, null]; let r = 0; for (const [side, ids] of [[-1, W], [1, E]]) ids.forEach((id, i) => { if (id === '-') return; const q = id ? null : REST[r++ % REST.length]; L.push({ x: side < 0 ? -6440.6 : -6431.5, z: ZS[i] + (side < 0 ? 0 : -0.4), yaw: side < 0 ? PI / 2 : -PI / 2, t: id, text: id ? TRADERS[id].sign : q[0], col: id ? TRADERS[id].col : q[1], i: L.length }); }); return L; })();
 /** On the lawn: [x, z, turn, colour, people, host]. */
-export const BLANKETS = [[-6449, 2834, 0.3, '#a8443a', 3, 'plant'], [-6455.5, 2838.5, -0.4, '#3f6a86', 4, null], [-6448.6, 2842.5, 0.9, '#c9a24a', 2, 'cross'], [-6456, 2847.5, 0.2, '#5a7d4a', 3, null], [-6449.3, 2851, -0.2, '#7a4f86', 3, 'party'], [-6455.4, 2856.5, 0.7, '#b86a3a', 2, 'nine'], [-6448.2, 2860, 0.1, '#46707a', 4, null]];
+export const BLANKETS = [[-6449, 2834, 0.3, '#a8443a', 3, 'plant'], [-6462.6, 2841.8, -0.4, '#3f6a86', 4, null], [-6448.6, 2842.5, 0.9, '#c9a24a', 2, 'cross'], [-6462.7, 2851, 0.2, '#5a7d4a', 3, null], [-6449.3, 2851, -0.2, '#7a4f86', 3, 'party'], [-6463.4, 2858.6, 0.7, '#b86a3a', 2, 'nine'], [-6448.2, 2860, 0.1, '#46707a', 4, null]];
 export const HOSTS = { plant: ['f_club', 9731, 'Jule'], cross: ['m_old', 9732, 'Herr Bartz'], party: ['f_long', 9733, 'Selin'], nine: ['m_parka', 9734, 'Torben'] };
 /** What stands behind the van: eggs, water, coconuts. */
-export const PILES = { khai: [-6426.3, 2846.6], nam: [-6426.2, 2849.7], maphrao: [-6426.3, 2852.8] };
+export const PILES = { khai: [-6418.4, 2846.8], nam: [-6418.3, 2849.8], maphrao: [-6418.4, 2852.8] };
 const at = (q, u, v) => { const c = Math.cos(q.yaw), s = Math.sin(q.yaw); return [q.x + u * c + v * s, q.z - u * s + v * c]; };
 export const front = (id, v = 2) => { const q = STALLS.find(s => s.t === id); return at(q, 0, v); };
 
@@ -65,7 +65,7 @@ export class Market {
     this.smoke = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 7, 5), Object.assign(new THREE.MeshBasicMaterial({ color: '#e9ebea', transparent: true, opacity: 0.09, depthWrite: false }), { userData: { outdoor: true } }), 14); this.smoke.frustumCulled = false; this.smoke.renderOrder = 5; this.g.add(this.smoke); this.pots = [at(STALLS.find(s => s.t === 'somchai'), -0.4, 0.95), at(STALLS.find(s => s.t === 'dao'), -0.8, 0.95), at(STALLS.find(s => s.t === 'pim'), -0.6, 0.95)];
     this.g.add(k.mesh(M.plain()), c.mesh(M.plain()), B.mesh({ day: 0.1, night: 0.5 })); this.many = new StillCrowd(this.g, { max: 110, shadow: false }); this.many.set(crowd); this.count = crowd.length;
     for (let i = 0; i < (full === 1 ? 4 : 1); i++) this.walk.push(new Walker(this.g, { x: -6436 + (i % 2), y: 0, z: 2833 + i * 8, yaw: 0, seed: 9740 + i, speed: 0.75 }));
-    this.walls = [...STALLS.map(q => [...at(q, -1.75, 1), ...at(q, 1.75, 1)]), [VAN[0] - 1, VAN[1] - 3, VAN[0] - 1, VAN[1] + 2.8], ...Object.values(PILES).map(([x, z]) => [x + 0.5, z - 0.4, x + 0.5, z + 0.4])];
+    this.walls = [...STALLS.map(q => [...at(q, -1.75, 1), ...at(q, 1.75, 1)]), [VAN[0] - 1.1, VAN[1] - 3, VAN[0] - 1.1, VAN[1] + 2.8], ...Object.values(PILES).map(([x, z]) => [x + 0.5, z - 0.4, x + 0.5, z + 0.4])];
   }
   /** ages: seconds in the pan per pair, null = not there. Without a list: a quiet pan, all of them golden. */
   cook(ages) { const X = new THREE.Matrix4(), C = new THREE.Color(), RAW = new THREE.Color('#f4eedd'), GO = new THREE.Color('#dba145'), DARK = new THREE.Color('#7a4418'), BL = new THREE.Color('#1f1612'); for (let i = 0; i < 16; i++) { const p = i >> 1, a = ages ? ages[p] : 6.5, r = p < 5 ? 0.29 : 0.12, w = (p < 5 ? p / 5 : (p - 5) / 3 + 0.12) * TAU + (i % 2 ? 0.24 : -0.24) * (p < 5 ? 1 : 2.4), s = a === null || a === undefined || a < 0 ? 0.001 : Math.min(1, 0.4 + a); X.makeScale(s, s, s).setPosition(this.pan[0] + Math.cos(w) * r, this.pan[1], this.pan[2] + Math.sin(w) * r); this.cakes.setMatrixAt(i, X); const q = a || 0; if (q < 6) C.copy(RAW).lerp(GO, clamp((q - 1.5) / 4.5)); else if (q < 9) C.copy(GO).lerp(DARK, clamp((q - 7.6) / 1.4)); else C.copy(DARK).lerp(BL, clamp((q - 9) / 1.5)); this.cakes.setColorAt(i, C); } this.cakes.instanceMatrix.needsUpdate = true; if (this.cakes.instanceColor) this.cakes.instanceColor.needsUpdate = true; }
