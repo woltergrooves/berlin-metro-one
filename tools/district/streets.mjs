@@ -1,0 +1,6 @@
+// node streets.mjs <x> <z> <radius> : names of the streets near a spot with their course (city metres), and the shops and names the map data has there
+import fs from 'node:fs'; import path from 'node:path'; const R0 = path.join(import.meta.dirname, '../../public/assets/city/p'), [X, Z, R] = process.argv.slice(2).map(Number), out = new Map(), rest = [];
+for (let i = Math.floor((X - R) / 500); i <= Math.floor((X + R) / 500); i++) for (let j = Math.floor((Z - R) / 500); j <= Math.floor((Z + R) / 500); j++) { const f = `${R0}/${i}_${j}.json`; if (!fs.existsSync(f)) continue; const d = JSON.parse(fs.readFileSync(f)), cx = (i + 0.5) * 500, cz = (j + 0.5) * 500;
+  if (process.env.K) console.log(f, Object.entries(d).map(([k, v]) => k + ': ' + JSON.stringify(v).slice(0, 220)).join('\n'));
+  for (const r of d.x || []) { const P = r.slice(5), Q = []; for (let k = 0; k + 1 < P.length; k += 2) Q.push([P[k] / 4 + cx, P[k + 1] / 4 + cz]); if (!r[3] || !Q.some(p => Math.hypot(p[0] - X, p[1] - Z) < R)) continue; (out.get(r[3]) || out.set(r[3], []).get(r[3])).push(`w${r[4] / 2}: ` + Q.map(p => p.map(v => v.toFixed(0)).join(',')).join(' ')); } }
+for (const [n, l] of out) console.log(`${n}\n   ${l.join('\n   ')}`.slice(0, 700));

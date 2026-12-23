@@ -8,10 +8,28 @@ Schuine luchtfotos van heel Berlijn uit 2025, vier richtingen: https://www.busin
 ## Terugdraaien (alias berlin-metro-one.vercel.app hierheen)
 | Gebied | Commit | Deployment |
 |---|---|---|
-| voor gebied 1 | a9c553d | dpl_XEHbZAztRCot6Lb3KqC6aCoxNSTt |
+| voor gebied 1 (met werk van chat 2) | a8041d3 | dpl_3DzPy1dqEGnzLt9mSazM624PTuq5 |
+| 1 Kulturforum en Potsdamer Platz, live 23 dec | 02011e1 | dpl_97MpqKeYeZP2A8QCnhwJuHorAomj |
 
 ## Gebied 1: Kulturforum en Potsdamer Platz
 Mappen: `src/districts/kulturforum` (westkant, kamers, mensen) en `src/districts/potsdamerplatz` (huizen ten oosten van de Potsdamer Straße).
+
+### Te doen in de game
+- Philharmonie (-2702,972): foyer, concert do t/m za om 20 uur van september t/m juni, lunchconcert woensdag 13 uur. Leeszaal Staatsbibliothek (-2651,1292), orgel en toren van St. Matthäus, zwanen (-2550,1499), skateboard op de Piazzetta (-2832,1203) bij droog weer 13-20 uur, lift van de Kollhoff-Tower, verkeerstoren, wippen in het Tilla-Durieux-Park. Alleen kijken en lezen: Tiergartenstraße 4, binnenhof van het Bendlerblock (-3072,1236).
+
+### Verzonnen of niet nagezocht
+- Plattegrond en inrichting van alle kamers, concertdagen en programma, kaartje van 16 euro, uren en ingang van de bibliotheek, uren van de verkeerstoren. Uren en 9 euro van het Panoramapunkt: uit het hoofd.
+- Vensterindeling, deuren en belettering van de meeste huizen, het precieze verloop van de Muurlijn. Architecten en bouwjaren: algemene kennis, geen bron kunnen openen.
+
+### Bekende fouten
+- De Piazzetta loopt maar 1 m op (hoogtekaart van de stad). Smalle gouden kieren in het dak van de Philharmonie. Klein detail verdwijnt voorbij 200 m. Kanaalkant ten zuiden van de Staatsbibliothek, Schöneberger Ufer, Köthener Straße en ministerie Stresemannstraße: nog standaardhuizen.
+- `kulturforum` is 311 KB code (doel 200). Driehoeken in beeld: 1 tot 3 % meer dan ervoor, tekenopdrachten 60 tot 170 meer. De grote concertzaal is zwaar (ca. 250.000 driehoeken). Niet op een iPad gemeten.
+- Niet op beeld gezien: uitzicht van het platform naar oost en zuid, foyer in de pauze, Schellingstraße vanaf de stoep, sneeuw.
+
+### Voor de volgende chat
+- Werkplaats volgens `wip/nachtrun/README.md`, werkwijze per gebied in `docs/MITTE-BRIEF.md`. In een verse kopie eerst: `git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'`, anders ziet `ship.sh` niet wat de andere chat pusht.
+- Eerst per straat de luchtfotos bekijken, dan pas bouwen. Dat scheelde hier een hele verbeterronde.
+- Volgende gebied: 2 Unter den Linden, Friedrichstraße, Gendarmenmarkt.
 
 ### Huizenlijst oost
 #### Houses along the streets of kf-a (Potsdamer Platz and south of it)
