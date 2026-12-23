@@ -2,7 +2,7 @@
 // at Sigismundstraße, Kunstbibliothek and Kupferstichkabinett, the two houses at Stauffenbergstraße in front of the gallery, Musikinstrumenten-Museum (Hans Scharoun and Edgar Wisniewski, 1984).
 // Outlines and heights: official survey. Colours and the rhythm of the fronts: from memory, without photos.
 import { door, fence, hoist, letters, panes, spot, work } from './b_lib.js';
-import { PI, inside, rnd } from './lib.js';
+import { inside, rnd } from './lib.js';
 
 const CON = '#a7a39a', mark = (id, n, far, near, style, f) => ({ n, ...spot(id), far, near, make: g => { work(g, id, style, f); } });
 
@@ -23,7 +23,7 @@ const STONE = '#bdb5a5', hall = mark('hall', 'Museen am Kulturforum', 800, 40, {
 });
 
 // Gemäldegalerie: calm walls with flat pilasters over a dark foot, daylight comes in through the roof
-const TER = '#c8a77f', gg = mark('gg', 'Gemäldegalerie', 1000, 60, { a: { f: 'gg', col: TER, roof: '#8f9391', rf: 'tin', base: [3.1, 'rust', '#938c7f'], cor: [0.5, 0.65, '#b99b76'], par: 0.9 }, p: { f: 'villa', col: '#c4b08a', roof: '#5b5c5c', rf: 'tin', base: [3.2, 'rust', '#b8a581'], cor: [0.4, 0.5, '#d2c19c'] }, q: { f: 'villa', col: '#c4b08a', roof: '#5b5c5c', cor: [0.25, 0.35, '#d2c19c'] } }, q => {
+const TER = '#c8a77f', gg = mark('gg', 'Gemäldegalerie', 800, 60, { a: { f: 'gg', col: TER, roof: '#8f9391', rf: 'tin', base: [3.1, 'rust', '#938c7f'], cor: [0.5, 0.65, '#b99b76'], par: 0.9 }, p: { f: 'villa', col: '#c4b08a', roof: '#5b5c5c', rf: 'tin', base: [3.2, 'rust', '#b8a581'], cor: [0.4, 0.5, '#d2c19c'] }, q: { f: 'villa', col: '#c4b08a', roof: '#5b5c5c', cor: [0.25, 0.35, '#d2c19c'] } }, q => {
   // lanterns of glass over the rooms, in rows as the rooms lie
   const P = [[-3014, 1093], [-2920, 1122], [-2932, 1150], [-2946, 1183], [-3035, 1157]].map(p => q.h(...p)), a = 0.293, c = Math.cos(a), s = Math.sin(a); for (let i = -9; i < 10; i++) for (let j = -7; j < 8; j++) { const u = i * 7.4, v = j * 7, x = u * c - v * s - 12, z = u * s + v * c - 6; if (!inside(P, x, z) || Math.abs(j) === 1 && i % 3 === 0) continue; q.k.box('#a5a8a4', 5.2, 0.7, 5, x, 17.6, z, -a); q.gl.gable('#8fa3a8', 4.9, 1.5, 4.7, x, 18.3, z, -a); }
   // Villa Parey: door and bay to the street, the holes of the war left as they were
@@ -44,7 +44,7 @@ const cafe = mark('cafe', 'Pavillon', 400, 0, { a: { f: 'big', col: CON, roof: '
 
 // Musikinstrumenten-Museum and the institute behind it: pale walls, saw-tooth roofs with the glass to the north
 const PALE = '#d6d3c8', sim = mark('sim', 'Musikinstrumenten-Museum', 900, 44, { a: { f: 'sim', col: PALE, roof: '#9ea2a1', rf: 'tin', par: 0.7, cor: [0.1, 0.3, '#b3b5b0'], sunk: 0.4 }, b: { f: 'sim', col: '#cbc9c0', roof: '#979c9c', rf: 'simr', par: 1, pf: 'simr', pc: '#a2a7a6', sunk: 0.4 }, c: { f: 'simr', col: '#a2a7a6', roof: '#8f9595' } }, q => {
-  for (let i = 0; i < 9; i++) { const f = i / 8, x = -2562 - f * 7 - q.m.x, z = 903 + f * 56 - q.m.z, w = 16 + f * 12; q.t.prism('#a2a7a6', [[-2.4, 0], [2.2, 0], [2.2, 2.6]], w, x, 14.7, z, PI / 2 - 0.05); q.gl.box('#8aa0a6', w - 0.6, 2, 0.08, x + w / 2 - 0.4, 15, z - 2.24, -0.05); }
-  const B = [-2535.2, 936.3]; q.at([-2534.7, 946.7], B); const G = []; door(q.k, G, { x: 0, w: 6, h: 2.9, n: 4, roof: 3, rc: '#a2a7a6', steps: 1 }); panes(q.gl, G); letters(q, [-2534.7, 946.7], B, 'MUSIKINSTRUMENTEN-MUSEUM', 8.4, 0.55, 0, 3.95, 0.1); q.off(); hoist(q.g, q.t, [['de', ...q.h(-2527.5, 936), 9]]);
+  for (let i = 0; i < 8; i++) { const f = i / 8, x = -2564 - f * 5 - q.m.x, z = 905 + f * 56 - q.m.z, w = 12 + f * 9; q.k.box('#a2a7a6', w, 0.8, 3.6, x, 14.7, z, -0.12); q.gl.gable('#8aa0a6', w - 0.4, 1.3, 3.3, x, 15.5, z, -0.12); }
+  const B = [-2535.2, 936.3]; q.at([-2534.7, 946.7], B); const G = []; door(q.k, G, { x: 0, w: 6, h: 2.9, n: 4, roof: 3, rc: '#a2a7a6', steps: 1 }); panes(q.gl, G); letters(q, [-2534.7, 946.7], B, 'MUSIKINSTRUMENTEN-MUSEUM', 8.4, 0.55, 0, 3.95, 0.2); q.off(); hoist(q.g, q.t, [['de', ...q.h(-2527.5, 936), 9]]);
 });
 export const MUSEUMS = [kgm, hall, gg, gont, kk, cafe, sim];

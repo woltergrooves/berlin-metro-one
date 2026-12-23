@@ -36,7 +36,7 @@ const FL = '#e2ddd0', comb = mark('comb', 'Hitzigallee', 600, 0, { a: { f: 'flat
 const LIM = '#c9c0ab', bend = mark('bend', 'Bendlerblock', 1000, 0, { a: { f: 'mar', col: LIM, roof: '#87564a', man: [18.5, 3.2], base: [4.7, 'marb', '#b9af98'], cor: [0.7, 0.7, '#d6cdb8'] }, b: { f: 'mar', col: LIM, roof: '#87564a', base: [4.7, 'marb', '#b9af98'], cor: [0.6, 0.6, '#d6cdb8'] }, c: { f: 'plain', col: '#b9af98', roof: '#8a857b' } }, q => {
   // six tall columns on the middle part of the front to the canal
   const A = [-3290.9, 1377.5], B = [-3271.9, 1385.3], T = '#d6cdb8'; q.at(A, B); q.k.box('#b9af98', 20.6, 4.9, 2, 0, 0, 1); for (let i = 0; i < 6; i++) { const x = -8.6 + i * 3.44; q.k.box(T, 1.5, 0.5, 1.5, x, 4.9, 1.1).cyl(T, 0.6, 0.5, 10.7, x, 5.4, 1.1, 16).box(T, 1.4, 0.5, 1.4, x, 16.1, 1.1); if (i < 5) q.k.box('#3b3028', 1.7, 3.2, 0.1, x + 1.72, 0.6, 1.99); } q.k.box(T, 20.8, 1.9, 2.3, 0, 16.6, 1.1).box(T, 21.6, 0.4, 3, 0, 18.5, 1.2); q.off();
-  fence(q.k, q.h(-3318, 1365.5), q.h(-3292, 1376.3), { h: 2.1, gap: 0.2 }); fence(q.k, q.h(-3267, 1387.6), q.h(-3245, 1396.6), { h: 2.1, gap: 0.2 }); hoist(q.g, q.t, [['de', ...q.h(-3268.5, 1391), 12]]);
+  fence(q.k, q.h(-3318, 1365.5), q.h(-3292, 1376.3), { h: 2.1 }); fence(q.k, q.h(-3267, 1387.6), q.h(-3245, 1396.6), { h: 2.1 }); hoist(q.g, q.t, [['de', ...q.h(-3268.5, 1391), 12]]);
 });
 /** Middle of the gate at Stauffenbergstraße, on the outer wall and on the side of the courtyard (city metres). */
 export const GATE = [-3089.35, 1229.35], INNER = [-3104.3, 1225.1];
