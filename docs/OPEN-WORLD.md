@@ -89,6 +89,7 @@ One button (`#walk3dGo`) names what you stand at (outside) or look at (inside). 
   asked for shader messages (`localStorage 'berlin-shader-log' = '1'` brings them back).
 - **Speed test:** `src/systems/SpeedTest.js`. Link with `?speedtest`, or GOD menu → Speed test. A fixed round (three walks, one drive), then more and more
   people, things, triangles and sharpness until it is no longer smooth. The result is a text to copy; `localStorage 'berlin-speedtest'` keeps the last one.
+  Not smooth? Then it takes things away, and compares sharpness, the passes of Ultra and the settings High and Medium on the same spot (test 2, 23 Dec 2026).
   iPad, 22 Dec 2026 (sharpness 1.50): 60 fps everywhere. Room, each measured on its own: sharpness 1.85 or more, +30 people, +500 things,
   +1.6 million triangles. Together: count on about half (estimate). So the iPad now draws at 1.85, and WebGPU is not needed. The iPhone was not measured.
   `CityLife.extra` (more people) and `.testMinutes` (crowd of 17:30) exist for this.

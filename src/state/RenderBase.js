@@ -245,6 +245,8 @@ export const RenderBase = {
     globalThis.BerlinMaterials?.rescan?.();   // G3a: laag → midden zet Lambert-materialen direct om
     return true;
   },
+  /** The speed test: another setting for a moment, without remembering it. */
+  trial(q) { if (PROFILES[q] && game) { quality = q; applyQuality(); } },
   status() {
     const r = game?.renderer;
     return { quality, auto: !storedQuality(), environment: current, toneMapping: 'Neutral', exposure: r?.toneMappingExposure,
