@@ -1,8 +1,8 @@
 // Berlin Life — Passing: somebody says something while you go past (idea after "Ride a bike through New York", Dec 2026; own lines in src/data/passing.js).
 // Uses the board of Encounters.shout, so there is only ever one voice in the street. Rare on foot, more often on a bike, always when you ring your bell.
 import { LINES as LINES1, BELL } from '../data/passing.js';
-import { DISTRICT_LINES } from '../districts/index.js';
-const LINES = [...LINES1, ...DISTRICT_LINES];
+import { onDistrict } from '../districts/index.js';
+const LINES = [...LINES1]; onDistrict(d => LINES.push(...(d.lines || [])));
 import { districtOf } from './Encounters.js';
 import { clock } from '../state/Clock.js';
 export class Passing {

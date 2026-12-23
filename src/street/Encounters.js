@@ -16,7 +16,7 @@ import { clock } from '../state/Clock.js';
 import { SCENES as MITTE, QUEUED as QUEUED1 } from '../data/encounters.js';
 import { SCENES_BERLIN, QUEUED_BERLIN } from '../data/encountersBerlin.js';
 import { REGULARS as REGULARS1 } from '../data/regulars.js';
-import { DISTRICT_SCENES, DISTRICT_QUEUED, DISTRICT_REGULARS } from '../districts/index.js';
+import { onDistrict, DISTRICT_FACES } from '../districts/index.js';
 import { BUILD } from './EncounterKit.js';
 import { StreetMusic } from '../systems/StreetMusic.js';
 
@@ -25,11 +25,12 @@ export const DISTRICTS = [['Mitte', -250, -250, 1], ['Prenzlauer Berg', 1150, -2
 export const districtOf = (x, z) => { let b = DISTRICTS[0], bd = 1e9; for (const d of DISTRICTS) { const q = Math.hypot(d[1] - x, d[2] - z); if (q < bd) { bd = q; b = d; } } return bd < 9000 ? b : ['Berlin', x, z, 0.15]; };
 export const NAME = [[-40, 'Bad news in the Kiez'], [-12, 'Somebody to watch'], [0, 'A stranger'], [8, 'A familiar face'], [25, 'Known in the Kiez'], [55, 'One of us'], [100, 'Kiezlegende']];
 export const standing = r => { let b = NAME[0][1]; for (const [n, t] of NAME) if (r >= n) b = t; return b; };
-const SCENES = [...MITTE, ...SCENES_BERLIN, ...DISTRICT_SCENES], QUEUED = { ...QUEUED1, ...QUEUED_BERLIN, ...DISTRICT_QUEUED }, REGULARS = [...REGULARS1, ...DISTRICT_REGULARS], TOWN = 'ABCDEFMSPR-', SPOT = { play: /^(swing|slide|seesaw|tower|spring)$/, pitch: /^(goal|hoop)$/, hut: /^hut$/, pier: /^pier$/, market: /^market$/ };
+const SCENES = [...MITTE, ...SCENES_BERLIN], QUEUED = { ...QUEUED1, ...QUEUED_BERLIN }, REGULARS = [...REGULARS1], FACES = [...REGULARS1, ...DISTRICT_FACES], TOWN = 'ABCDEFMSPR-', SPOT = { play: /^(swing|slide|seesaw|tower|spring)$/, pitch: /^(goal|hoop)$/, hut: /^hut$/, pier: /^pier$/, market: /^market$/ };
 // how much happens by kind of block: the old quarters are never quiet, the forest nearly always
 const LIVELY = { A: 1, B: 0.95, C: 0.9, M: 0.8, F: 0.65, E: 0.7, D: 0.65, S: 0.6, P: 0.8, O: 0.7, K: 0.8, G: 0.45, V: 0.4, I: 0.45, Z: 0.5, L: 0.35, W: 0.4, Y: 0.6, R: 0.4 };
 const GONE = Symbol('gone'), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0], euro = c => `€${(c / 100).toFixed(2)}`, angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 
+onDistrict(d => { SCENES.push(...(d.scenes || [])); Object.assign(QUEUED, d.queued); REGULARS.push(...(d.regulars || [])); });   // a district brings its own scenes and people when its code arrives
 export class Encounters {
   /** o: { city, game, go(x, z, name), stop(), cityOf, place() → name of the station you are near } */
   constructor(o) {
@@ -148,7 +149,7 @@ export class Encounters {
   sleep() { this.abort(); this.rideOver(); for (const k of [...this.live.keys()]) this.drop(k); this.music.stop(); this.shoutBoard.hide(); this.walked = 40; this.px = undefined; }
   force(id) { const s = SCENES.find(q => q.id === id) || QUEUED[id], at = this.spot(s.at || ['walk'], this.px, this.pz, 3, 40) || this.spot(['walk'], this.px, this.pz, 3, 40); if (!at) return null; for (const [k, o] of this.live) if (!o.fixed) this.drop(k); return this.add('s:' + id, { id, ...s }, at); }
   /** For the map: the people you know, where they are at this hour. */
-  onMap() { const h = clock.minute / 60, L = []; for (const r of REGULARS) { if (!this.save.people[r.id]?.met) continue; const q = r.day.find(d => (h >= d[0] && h < d[1]) || (h + 24 >= d[0] && h + 24 < d[1])); if (q) L.push({ k: 'people', name: r.name, x: q[2], z: q[3], emoji: '🙂', colour: '#2fa36b', label: 'Here now' }); } return L; }
-  known() { return REGULARS.filter(r => this.save.people[r.id]?.met).map(r => r.name); }
+  onMap() { const h = clock.minute / 60, L = []; for (const r of FACES) { if (!this.save.people[r.id]?.met) continue; const q = r.day.find(d => (h >= d[0] && h < d[1]) || (h + 24 >= d[0] && h + 24 < d[1])); if (q) L.push({ k: 'people', name: r.name, x: q[2], z: q[3], emoji: '🙂', colour: '#2fa36b', label: 'Here now' }); } return L; }
+  known() { return FACES.filter(r => this.save.people[r.id]?.met).map(r => r.name); }
   status() { return { rep: this.save.rep, name: standing(this.save.rep), live: [...this.live].map(([k, o]) => `${k} ${Math.round(Math.hypot(o.x - this.px, o.z - this.pz))} m`), queue: this.save.queue, seen: this.save.seen, walked: Math.round(this.walked), need: Math.round(this.need) }; }
 }

@@ -1,31 +1,45 @@
 // Berlin Life — districts: every district is one folder of its own (src/districts/<id>/index.js) and brings along what is only true there. How: docs/DISTRICTS.md.
-//   this file only collects: buildings for CityLandmarks and the tile worker, scenes and people for Encounters, words for PlaceTitle and Passing,
-//   and it wakes up the live part of a district (create → update, at, sleep) when you come near.
+//   manifest.js (made by tools/district/manifest.mjs) holds what the city must know at once: where the buildings stand, which survey blocks they replace, names, things for sale.
+//   The code of a district is loaded on approach. onDistrict() hands its scenes, people and lines to Encounters and Passing. The live part (create → update, at, sleep) wakes up when you are inside.
 import { light } from './kit.js';
 import { readSection, writeSection } from '../state/Store.js';
 import { clock } from '../state/Clock.js';
 import { season } from '../state/Season.js';
-import kreuzberg from './kreuzberg/index.js';
-import friedrichshain from './friedrichshain/index.js';
-import mitte from './mitte/index.js';
-import prenzlauerberg from './prenzlauerberg/index.js';
-import city_west from './city_west/index.js';
-import neukoelln from './neukoelln/index.js';
-import outer from './outer/index.js';
-import marzahn from './marzahn/index.js';
-import lichtenberg from './lichtenberg/index.js';
-import treptow from './treptow/index.js';
-import spandau from './spandau/index.js';
-import tegel from './tegel/index.js';
-import wedding from './wedding/index.js';
+import { META } from './manifest.js';
 
-export const DISTRICTS = [kreuzberg, friedrichshain, mitte, prenzlauerberg, city_west, neukoelln, outer, marzahn, lichtenberg, treptow, spandau, tegel, wedding];
-const all = k => DISTRICTS.flatMap(d => d[k] || []), join = k => Object.assign({}, ...DISTRICTS.map(d => d[k] || {}));
+// Every district is a package of its own: it is fetched when you come near, or when one of its buildings comes into sight.
+const LOAD = {
+  kreuzberg: () => import('./kreuzberg/index.js'),
+  friedrichshain: () => import('./friedrichshain/index.js'),
+  mitte: () => import('./mitte/index.js'),
+  prenzlauerberg: () => import('./prenzlauerberg/index.js'),
+  city_west: () => import('./city_west/index.js'),
+  neukoelln: () => import('./neukoelln/index.js'),
+  outer: () => import('./outer/index.js'),
+  marzahn: () => import('./marzahn/index.js'),
+  lichtenberg: () => import('./lichtenberg/index.js'),
+  treptow: () => import('./treptow/index.js'),
+  spandau: () => import('./spandau/index.js'),
+  tegel: () => import('./tegel/index.js'),
+  wedding: () => import('./wedding/index.js'),
+};
+const got = new Map(), asked = new Map(), hooks = [];
+/** The code of a district, or null while it is on its way (asking starts it). */
+export function have(id) { const d = got.get(id); if (!d) need(id).catch(() => {}); return d || null; }
+/** The same as a promise. When the line drops it is tried again after 6 seconds. */
+export function need(id) { let p = asked.get(id); if (!p) asked.set(id, p = LOAD[id]().then(m => { const d = m.default; got.set(id, d); for (const f of hooks) try { f(d); } catch (e) { console.error('[District]', id, e); } return d; }).catch(e => { console.warn('[District]', id, 'not loaded', e?.message || e); setTimeout(() => asked.delete(id), 6000); throw e; })); return p; }
+/** f(district) for every district that is there and every one that comes later: scenes, people, lines. */
+export function onDistrict(f) { hooks.push(f); for (const d of got.values()) f(d); }
+/** Everything that can be seen or done from here (for the tools that take pictures). */
+export const settle = (x, z) => Promise.all(META.filter(d => Math.hypot(d.x - x, d.z - z) < d.r + AHEAD || d.marks.some(m => Math.hypot(m.x - x, m.z - z) < (m.far || 1000))).map(d => need(d.id)));
+const AHEAD = 900, all = k => META.flatMap(d => d[k]), join = k => Object.assign({}, ...META.map(d => d[k]));
 /** Survey blocks that a hand-made building replaces: [x, z, radius, 1 = you can walk through]. */
 export const DISTRICT_SKIP = all('skip');
-/** Hand-made buildings: { n name, x, z, yaw, far, make(group) } */
-export const DISTRICT_MARKS = all('marks');
-export const DISTRICT_SCENES = all('scenes'), DISTRICT_QUEUED = join('queued'), DISTRICT_REGULARS = all('regulars'), DISTRICT_KIEZ = join('kiez'), DISTRICT_SIGHT = join('sight'), DISTRICT_LINES = all('lines'), DISTRICT_ITEMS = all('items');
+/** Hand-made buildings: { n name, x, z, yaw, far, ready() → its code is there, make(group) } */
+export const DISTRICT_MARKS = META.flatMap(d => d.marks.map((m, i) => ({ ...m, ready: () => !!have(d.id), make(g) { const q = got.get(d.id).marks[i]; q.make(g); if (q.lights) this.lights = q.lights; } })));
+/** People with a name, as far as the map needs them: { id, name, day }. */
+export const DISTRICT_FACES = all('faces');
+export const DISTRICT_KIEZ = join('kiez'), DISTRICT_SIGHT = join('sight'), DISTRICT_ITEMS = all('items');
 
 export class Districts {
   /** o: { city, game, enterRoom(make, name, door), through(to, name), go, stop, life2(), ground(), finds(), title(), music } → ctx for every district */
@@ -39,7 +53,7 @@ export class Districts {
       rep: (n, why) => { const E = o.life2(); if (!E) return; E.save.rep = Math.max(-60, Math.min(140, E.save.rep + n)); E.store(); if (why) o.game.ui?.notify?.(`${n > 0 ? '👍' : '👎'} ${why}`); } };
   }
   update(dt, eye, x, z, night) {
-    light(night); this.near = null; if ((this.t -= dt) <= 0) { this.t = 0.8; for (const d of DISTRICTS) { if (!d.create) continue; const near = Math.hypot(d.x - x, d.z - z) < d.r, l = this.on.get(d); if (near && !l) { try { this.on.set(d, d.create(this.ctx(d))); } catch (e) { console.error('[District]', d.id, e); this.on.set(d, {}); } } else if (!near && l && Math.hypot(d.x - x, d.z - z) > d.r + 250) { l.sleep?.(); this.on.delete(d); } } }
+    light(night); this.near = null; if ((this.t -= dt) <= 0) { this.t = 0.8; for (const d of META) { const far = Math.hypot(d.x - x, d.z - z), D = far < d.r + AHEAD ? have(d.id) : null; if (!d.live) continue; const near = far < d.r, l = this.on.get(d); if (near && !l) { if (!D) continue; try { this.on.set(d, D.create(this.ctx(d))); } catch (e) { console.error('[District]', d.id, e); this.on.set(d, {}); } } else if (!near && l && Math.hypot(d.x - x, d.z - z) > d.r + 250) { l.sleep?.(); this.on.delete(d); } } }
     for (const [d, l] of this.on) if (l.update) try { l.update(dt, eye, x, z, night); } catch (e) { console.error('[District]', d.id, e); l.update = null; }
   }
   /** The yellow button: { text, fn } or null. */

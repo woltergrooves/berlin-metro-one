@@ -2,6 +2,9 @@
 
 Berlin Life is a 3D browser game of the real Berlin at true scale. Streets, houses (official LoD2 survey), trees, rails, shops with real names, traffic, people, weather and seasons exist everywhere. A district adds what is **only true there**: its famous buildings by hand, its places filled in, and things to do. One district = one folder `src/districts/<id>/`, collected by `src/districts/index.js`. **Work only inside your own folder** (more files are fine), plus your own pictures of nothing: no downloads. If something shared is broken, write it in your report, do not change it.
 
+## Loading (23 Dec 2026)
+The code of a district is fetched when you come within 900 m of its radius, or when one of its buildings is within its `far`. What the city has to know before that (places of the buildings, `skip`, names, things for sale, day plans of the regulars) stands in `src/districts/manifest.js`, made by `node tools/district/manifest.mjs`: run it after every merge and commit the result (`--check` tells whether it is old). `look.mjs` makes a fresh one by itself. So: **a district may do nothing while loading** (no DOM, no canvas, no meshes outside functions), and `skip`, `kiez`, `sight`, `items` and `day` hold plain values, no functions. New district: one line in `LOAD` in `src/districts/index.js`.
+
 ## The order of work
 1. Look at your place as it is (pictures, below) and look up what is really there: survey blocks, OpenStreetMap, and what you know for certain. As true to the real place as possible: right position, size, height, proportions, colours, rhythm of windows and columns.
 2. Buildings people know. Then the ground around them and what makes streets there different. Then what you can do there. Finish one thing before the next: better eight things that are right than twenty half ones.

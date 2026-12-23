@@ -1,0 +1,15 @@
+// Berlin Life — what the city must know of every district before its code is there: node tools/district/manifest.mjs [--check | --print]
+// Writes src/districts/manifest.js (places of the buildings, survey blocks they replace, names, things for sale). The rest of a district is loaded when you come near.
+// Run it after every change to skip, marks, kiez, sight, items or regulars. look.mjs makes its own fresh one, so nobody has to run it while building.
+import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL, fileURLToPath } from 'node:url';
+const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), dir = path.join(repo, 'src/districts'), file = path.join(dir, 'manifest.js'), log = console.log; console.log = console.info = () => {};
+const none = () => {}; Object.assign(globalThis, { addEventListener: none, removeEventListener: none, dispatchEvent: none, innerWidth: 900, innerHeight: 600, matchMedia: () => ({ matches: false, addEventListener: none }) }); globalThis.window = globalThis; globalThis.location ??= new URL('https://x.test/'); Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => null, setItem: none, removeItem: none } });
+globalThis.document = { addEventListener: none, removeEventListener: none, hidden: false, visibilityState: 'visible', documentElement: {}, body: {}, head: { append: none }, querySelector: () => null, getElementById: () => null, createElement(t) { throw new Error(`a <${t}> while loading: districts may only make things inside functions`); } };
+const plain = (v, where) => { const walk = (q, p) => { if (typeof q === 'function') throw new Error(`${where}${p}: a function cannot be in the manifest`); if (q && typeof q === 'object') for (const k in q) walk(q[k], p + '.' + k); }; walk(v, ''); return v; };
+const ids = [...fs.readFileSync(path.join(dir, 'index.js'), 'utf8').matchAll(/import\('\.\/(\w+)\/index\.js'\)/g)].map(m => m[1]), out = [];
+for (const id of ids) { const d = (await import(pathToFileURL(path.join(dir, id, 'index.js')).href)).default;
+  out.push(plain({ id: d.id, name: d.name, x: d.x, z: d.z, r: d.r, live: d.create ? 1 : 0, skip: d.skip || [], marks: (d.marks || []).map(({ n, x, z, yaw, far, near }) => ({ n, x, z, yaw, far, near })), kiez: d.kiez || {}, sight: d.sight || {}, items: d.items || [], faces: (d.regulars || []).map(r => ({ id: r.id, name: r.name, day: r.day })) }, id)); }
+const text = `// Made by tools/district/manifest.mjs, do not edit: what the city knows of every district before its code is loaded.\nexport const META = [\n${out.map(d => '  ' + JSON.stringify(d)).join(',\n')}\n];\n`;
+if (process.argv.includes('--print')) process.stdout.write(text, () => process.exit(0));
+else if (process.argv.includes('--check')) { const ok = fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text; log(ok ? 'manifest ok' : 'manifest is old: node tools/district/manifest.mjs'); process.exit(ok ? 0 : 1); }
+else { fs.writeFileSync(file, text); log(`${out.length} districts, ${out.reduce((n, d) => n + d.marks.length, 0)} buildings, ${(text.length / 1024).toFixed(0)} KB`); process.exit(0); }
