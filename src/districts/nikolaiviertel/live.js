@@ -14,7 +14,7 @@ import { DigTent, Inn, Cabin, FOOD } from './rooms.js';
 import { Snd } from './sounds.js';
 
 export const ITEMS = [...Object.entries(FOOD).map(([id, [n, c]]) => [id, n, c, { 'nv-molle': '🍺', 'nv-bulette': '🍽️', 'nv-solei': '🥚', 'nv-eisbein': '🍖' }[id]]), ['nv-laterne', 'Small tin lantern', 900, '🏮']];
-const near = (x, z, p, r) => Math.hypot(x - p[0], z - p[1]) < r, PUMP = [246.4, 643.6], WALL = [385.4, 296], KNOB = [-104.6, 320.4], STONES = [-106.2, 336.8];
+const near = (x, z, p, r) => Math.hypot(x - p[0], z - p[1]) < r, PUMP = [246.4, 643.6], WALL = [385.4, 296], KNOB = [-104.6, 320.4];
 
 export function create(ctx) {
   const root = new THREE.Group(); root.name = 'District_Nikolaiviertel'; ctx.city.root.add(root); const S = ctx.city.stream, save = ctx.save, me = ctx.game.player, title = (t, l, ms = 8500) => ctx.title().show(t, l, ms); let px = 0, pz = 0, slow = 0, hour = Math.floor(ctx.hour), help = { c: -1, k: 0 };
@@ -47,7 +47,6 @@ export function create(ctx) {
         if (near(x, z, DOOR, 3.6)) return church() ? room(`⛪ Nikolaikirche${save.ticket === ctx.clock.dayNumber ? '' : ` · ${eur(700)}`}`, () => new Nave(ctx), 'Nikolaikirche', DOOR[0], DOOR[1], Math.PI / 2, ticket) : shut('⛪ Nikolaikirche: 10 to 18', 'Nikolaikirche', 'Closed. Behind the door it is as quiet as in a church.');
         if (near(x, z, NUSS.door, 3.4)) return nuss() ? room('🍺 Zum Nußbaum', () => new Inn(ctx, 'nuss'), 'Zum Nußbaum', NUSS.door[0], NUSS.door[1], -2.15) : shut('🍺 Zum Nußbaum: from 12', 'Zum Nußbaum', 'The chairs are standing on the tables and are not to be disturbed.');
         if (near(x, z, KNOB, 3.2)) return { text: 'Knoblauchhaus', fn: () => title('Knoblauchhaus, 1761', 'Built for Johann Christian Knoblauch, who made needles. The family stayed until the nineteen twenties. Inside it is still the Biedermeier: striped sofas, thin cups, everybody sits up straight. Thursday to Sunday, 10 to 18.', 11000) };
-        if (near(x, z, STONES, 3)) return { text: 'Three stones in the pavement', fn: () => title('Stolpersteine', 'Heimann Schendel, born 1885. Marie Johanna Schendel, born 1898. Meta Lesser, born 1879. They lived here. In March 1943 they were deported to Auschwitz and murdered.', 13000) };
         if (near(x, z, EPH.spot, 3.6)) return { text: 'Ephraim-Palais', fn: () => title('Ephraim-Palais, 1766', 'Berliners called it the prettiest corner of the city. The corner was carted off in 1936, and came back in 1987, in the same stones. Tuesday to Sunday 10 to 18, Wednesday 12 to 20.', 10500) };
         if (near(x, z, GER.spot, 3.2)) return { text: 'Gerichtslaube', fn: () => title('Gerichtslaube', 'In the Middle Ages the court of the town sat under arches like these, at the old town hall. In 1871 the real hall was moved to the park of Babelsberg, where it still stands. This one serves dumplings.', 10500) };
         if (near(x, z, [-185.6, 340.8], 3.4)) return { text: 'Saint George', fn: () => title('Saint George', 'A bronze by August Kiss. It stood in a courtyard of the palace, then in the Volkspark Friedrichshain, since 1987 here. The dragon has been losing for a hundred and seventy years and has never let go of the horse.', 10500) }; return null;
