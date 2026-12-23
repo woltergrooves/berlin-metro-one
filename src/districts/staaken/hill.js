@@ -20,6 +20,8 @@ function hut(g) {
 }
 function summit(g) { const k = new Skin(0, 0); for (const [x, z, y] of [[2.6, 3.4, 2.4], [-1.6, 5.6, 3.4]]) k.at(x, 0, z, y).box('#7a5f42', 1.8, 0.06, 0.42, 0, 0.43, 0).box('#7a5f42', 1.8, 0.32, 0.05, 0, 0.62, -0.21).box('#5b5f60', 0.07, 0.43, 0.38, -0.7, 0, 0).box('#5b5f60', 0.07, 0.43, 0.38, 0.7, 0, 0).at(); k.cyl('#8d8f8c', 0.5, 0.42, 0.95, 0, 0, 0, 16).cyl('#b9a266', 0.5, 0.5, 0.05, 0, 0.95, 0, 24); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; k.box('#4a3f28', 0.02, 0.012, i % 2 ? 0.14 : 0.24, Math.sin(a) * 0.3, 1, Math.cos(a) * 0.3, a); } g.add(k.mesh(M.stone())); }
 export const HILL_MARKS = [{ n: 'Bruno-H.-Bürgel-Sternwarte', x: DOME[0], z: DOME[1], yaw: 0, far: 1100, near: 16, make: hut }, { n: 'Hahneberg', x: TOP[0], z: TOP[1], yaw: 0, far: 420, near: 14, make: summit }];
+/** The mark of the dome, to find its lid again (marks.live). */
+export const HUT = HILL_MARKS[0];
 export const HILL_SKIP = [[-17449, -205, 2.4]];
 
 // ── The glider ──

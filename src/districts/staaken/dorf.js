@@ -1,7 +1,7 @@
 // Berlin Life — staaken/dorf: the old village and the edge of the city. The brick village church of Alt-Staaken inside its churchyard wall (15th century, the tower shaped in the 18th), the milestone
 // "III Meilen bis Berlin" on the old road to Hamburg, the marks of the border on Heerstraße and Bergstraße (only looking and reading there), and the board at the Zeppelinpark with a box to crank:
 // airships, giant aeroplanes and silent films, drawn by us. The wall painting inside the church is in copyright and only mentioned.
-import { M, put } from '../kit.js';
+import { M, put, sign, THREE } from '../kit.js';
 import { Skin, brick, plate, board, canvas, rnd, clamp, PI, TAU } from './lib.js';
 
 const RED = '#9c5e49', PALE = '#c4b08c', K = [-18153, -1712];
@@ -18,12 +18,11 @@ function kirche(g) {
 }
 const INFO = [-18132.5, -1697.6];
 /** Milestone: an obelisk of sandstone on a square foot. One Prussian mile = 7532 metres. */
-const STONE = [-18432.6, -1467.6];
-function stone(g) { const k = new Skin(0, 0), S = '#b9ab90'; k.box('#9c917c', 1.5, 0.25, 1.5, 0, -0.1, 0).box(S, 1.15, 0.85, 1.15, 0, 0.15, 0).box('#c8bb9f', 1.3, 0.14, 1.3, 0, 1, 0).cyl(S, 0.56, 0.36, 2, 0, 1.14, 0, 4).cyl('#c8bb9f', 0.4, 0.02, 0.35, 0, 3.14, 0, 4); g.add(k.mesh(M.stone())); g.children[0].rotation.y = 0; const p = plate(0.86, 0.5, '#b9ab90', [['III MEILEN', 0.3, '#4a3f30', 700], ['BIS BERLIN', 0.3, '#4a3f30', 700]], { day: 0.02, night: 0.05 }); put(p, 0, 0.57, 0.585); g.add(p); }
-// ── The border: two steles, a wooden cross. No scene, no money, no joke near them ──
-export const GRENZE = [-17978.5, -985], WOHL = [-17868.2, -1444];
-function stele(g, L) { const k = new Skin(0, 0); k.box('#7c4a33', 0.62, 2.15, 0.09, 0, 0, 0).box('#55575a', 0.9, 0.06, 0.4, 0, 0, 0); g.add(k.mesh(M.metal())); g.add(put(plate(0.5, 0.95, '#d9d4c8', L, { px: 700 }), 0, 1.42, 0.055)); }
-const kreuz = g => { const k = new Skin(0, 0); k.at(2.9, 0, 7.4, 0.35).box('#6a5038', 0.17, 2.3, 0.14, 0, 0, 0).box('#6a5038', 1.15, 0.17, 0.14, 0, 1.55, 0).box('#8d8a80', 1.3, 0.1, 0.9, 0, 0, 0.2); for (let i = 0; i < 9; i++) k.ball(['#e8e4da', '#c9b04a', '#e8e4da'][i % 3], 0.06, -0.35 + i * 0.09, 0.16, 0.4 + (i % 2) * 0.1, 6); k.at(); g.add(k.mesh(M.plain())); stele(g, [['Dieter', 0.085], ['Wohlfahrt', 0.085], ['* 27. Mai 1941', 0.052, '#444', 500], ['† 9. Dezember 1961', 0.052, '#444', 500]]); };
+const STONE = [-18433.3, -1467.3];
+function stone(g) { const k = new Skin(0, 0), S = '#b9ab90'; k.box('#9c917c', 1.9, 0.2, 1.9, 0, -0.1, 0).box(S, 1.5, 1.1, 1.5, 0, 0.1, 0).box('#c8bb9f', 1.66, 0.14, 1.66, 0, 1.2, 0).add(new THREE.CylinderGeometry(0.5, 0.8, 2.3, 4, 1), S, 0, 2.49, 0, PI / 4).add(new THREE.ConeGeometry(0.52, 0.4, 4), '#c8bb9f', 0, 3.84, 0, PI / 4); g.add(k.mesh(M.stone())); const p = sign('III MEILEN\nBIS BERLIN', 1.15, 0.6, { color: '#4a3f30', font: '700 {s}px Georgia, serif', day: 0.02, night: 0.05 }); put(p, 0, 0.66, 0.765); g.add(p); }
+// ── The border: beside the marks that the city has there already a low desk to read at. No scene, no money, no joke near them ──
+export const GRENZE = [-17978.6, -981.4], WOHL = [-17867.6, -1442.6];
+function desk(g, L) { const k = new Skin(0, 0); k.box('#55585a', 0.07, 0.86, 0.07, -0.34, 0, 0).box('#55585a', 0.07, 0.86, 0.07, 0.34, 0, 0); g.add(k.mesh(M.metal())); const p = plate(0.95, 0.56, '#e4dfd2', L, { edge: '#55585a', px: 700 }), b = new Skin(0, 0); b.box('#55585a', 1.02, 0.03, 0.62, 0, -0.03, 0); const t = new THREE.Group(); p.rotation.x = -PI / 2; p.position.y = 0.004; t.add(p, b.mesh(M.metal())); t.position.set(0, 0.92, 0); t.rotation.x = 0.6; g.add(t); }
 
 // ── Zeppelinpark: the board and the box ──
 export const KURBEL = [-18974.6, -1757], KURBEL_AT = [-18972.6, -1757];
@@ -42,6 +41,8 @@ function box(g) {
   const h = new Skin(0, 0); h.box('#b9a266', 0.03, 0.03, 0.12, 0, -0.015, 0.06).box('#b9a266', 0.03, 0.2, 0.03, 0, 0, 0.12).box('#5a3b28', 0.04, 0.04, 0.12, 0, 0.18, 0.18); const m = h.mesh(M.metal()); m.position.set(0, 1.3, -0.48); m.rotation.y = PI; g.add(m); g.userData.crank = m;
   g.add(put(board(1.5, 1.25, (x, W, H) => { x.fillStyle = '#efe9da'; x.fillRect(0, 0, W, H); x.fillStyle = '#2b2a26'; x.font = `800 ${H * 0.085}px Georgia, serif`; x.fillText('Flugplatz Staaken', W * 0.06, H * 0.13); x.font = `500 ${H * 0.047}px Georgia, serif`; const L = ['1915  Der Luftschiffbau Zeppelin baut hier Hallen,', '         so hoch wie Kirchen.', '1917  Riesenflugzeuge, 42 Meter Spannweite.', '1923  Aus der Halle wird ein Filmatelier.', '1925  Fritz Lang dreht hier Teile von „Metropolis“.', '1938  Eine Focke-Wulf Condor startet hier und', '         landet ohne Halt in New York.', 'Heute  Lagerhallen. Auch groß.']; L.forEach((l, i) => x.fillText(l, W * 0.06, H * (0.25 + i * 0.073), W * 0.88)); x.fillStyle = '#8b877b'; x.beginPath(); x.ellipse(W * 0.5, H * 0.89, W * 0.3, H * 0.05, 0, 0, TAU); x.fill(); }, { px: 640 }), 0.06, 1.5, 1.775, PI / 2));
 }
-export const DORF_MARKS = [{ n: 'Dorfkirche Alt-Staaken', x: K[0], z: K[1], yaw: 0, far: 1500, near: 34, make: kirche }, { n: 'Meilenstein', x: STONE[0], z: STONE[1], yaw: 0, far: 260, near: 9, make: stone }, { n: 'Grenzübergang Heerstraße', x: GRENZE[0], z: GRENZE[1] + 0.4, yaw: 0.25, far: 220, near: 12, make: g => stele(g, [['Grenz-', 0.07], ['übergang', 0.07], ['Heerstraße', 0.07], ['bis 1990', 0.05, '#444', 500]]) }, { n: 'Gedenkort Dieter Wohlfahrt', x: WOHL[0], z: WOHL[1], yaw: 1.1, far: 220, near: 12, make: kreuz }, { n: 'Zeppelinpark', x: KURBEL[0], z: KURBEL[1], yaw: 0, far: 300, near: 14, make: box }];
+export const DORF_MARKS = [{ n: 'Dorfkirche Alt-Staaken', x: K[0], z: K[1], yaw: 0, far: 1500, near: 34, make: kirche }, { n: 'Meilenstein', x: STONE[0], z: STONE[1], yaw: 0, far: 260, near: 9, make: stone }, { n: 'Grenzübergang Heerstraße', x: GRENZE[0], z: GRENZE[1], yaw: 0.15, far: 160, near: 12, make: g => desk(g, [['Grenzübergang Heerstraße', 0.13], ['bis 1990', 0.11, '#444', 500]]) }, { n: 'Gedenkort Dieter Wohlfahrt', x: WOHL[0], z: WOHL[1], yaw: 1.1, far: 160, near: 12, make: g => desk(g, [['Dieter Wohlfahrt', 0.15], ['* 27. Mai 1941', 0.11, '#444', 500], ['† 9. Dezember 1961', 0.11, '#444', 500]]) }, { n: 'Zeppelinpark', x: KURBEL[0], z: KURBEL[1], yaw: 0, far: 300, near: 14, make: box }];
 export const DORF_SKIP = [[-18150.3, -1713.9, 5.4], [-18148.9, -1707.1, 2.3], [-18160.8, -1712.5, 2.6]];
-export const CHURCHYARD = INFO, MILE_AT = [-18432.6, -1465.2];
+export const CHURCHYARD = INFO, MILE_AT = [-18433.3, -1464.9];
+/** The mark itself: with it the film box is found again (marks.live). */
+export const BOX = DORF_MARKS.at(-1);
