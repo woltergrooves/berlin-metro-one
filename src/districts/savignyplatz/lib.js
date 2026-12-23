@@ -100,6 +100,8 @@ export function roofs(k, list, X, Z, { roof = '#6a5a52', gable = '#c2b69c', skip
   for (const [f, ...r] of list) { const p = []; for (let i = 0; i < r.length; i += 3) p.push([r[i] / 10 + O[0] - X, r[i + 2] / 10, r[i + 1] / 10 + O[1] - Z]); if (p.length < 3 || skip(f, p)) continue; let nx = 0, ny = 0, nz = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]); }); const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz), flat = ay > ax && ay > az ? q => [q[0], q[2]] : ax > az ? q => [q[1], q[2]] : q => [q[0], q[1]];
     const c = f === 0 ? roof : gable; for (const [a, b, e] of THREE.ShapeUtils.triangulateShape(p.map(q => new THREE.Vector2(...flat(q))), [])) { const A = p[a], B = p[b], C = p[e], up = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]); if (f === 0) up > 0 ? k.tri(c, A, B, C) : k.tri(c, A, C, B); else k.tri(c, A, B, C).tri(c, A, C, B); } }
 }
+/** A shrub: a dark round heart and a skin of small leaves around it, flat by `f`. */
+export const bush = (k, col, x, y, z, r, seed = 0, f = 1, n = Math.round(26 + r * 110)) => { k.add(new THREE.IcosahedronGeometry(r * 0.8, 1).scale(1, f, 1), new THREE.Color(col).multiplyScalar(0.62), x, y + r * f * 0.7, z); const q = new Float32Array(n * 9), N = new Float32Array(n * 9), s = 0.07 + r * 0.13; for (let i = 0; i < n; i++) { const a = i * 2.4 + rnd(i, seed) * 0.9, v = 1 - 1.75 * ((i + 0.5) / n), h = Math.sqrt(Math.max(0, 1 - v * v)), R = r * (0.86 + 0.24 * rnd(seed, i)), nx = Math.cos(a) * h, nz = Math.sin(a) * h, t = rnd(i, seed, 2) * TAU, c = [nx * R, v * R * f, nz * R]; for (let e = 0; e < 3; e++) { const w = t - e * 2.09, o = Math.cos(w) * s, u = Math.sin(w) * s; q.set([c[0] - nz * o - nx * v * u + nx * 0.03, c[1] + h * u, c[2] + nx * o - nz * v * u + nz * 0.03], i * 9 + e * 3); N.set([nx * 0.8, v * 0.7 + 0.45, nz * 0.8], i * 9 + e * 3); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(q, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); return k.add(g, col, x, y + r * f * 0.7, z); };
 export const drop = g => { g?.removeFromParent(); g?.traverse(o => { if (!o.isMesh) return; o.geometry?.dispose(); if (!o.material?.userData?.shared) { o.material?.map?.dispose(); o.material?.dispose?.(); } }); };
 
 // ── Sounds: worked out, nothing is downloaded ──
@@ -112,7 +114,6 @@ export const Snd = {
   door() { puff(300, 0.8, 0.3, 0.2); tone(150, 0.22, 0.1, 0.12, 'triangle', 80); }, knock() { for (const t of [0, 0.17]) puff(240, 3, 0.09, 0.4, t); }, bell() { tone(1320, 0.7, 0.05); tone(1980, 0.5, 0.02, 0.01); tone(1320, 0.8, 0.05, 0.28); },
   wood() { puff(260, 2, 0.12, 0.45); tone(130, 0.14, 0.12, 0.02, 'triangle', 95); }, click() { puff(2600, 4, 0.03, 0.16); }, till() { tone(1560, 0.16, 0.04); tone(2080, 0.28, 0.04, 0.09); }, clink() { tone(2350, 0.5, 0.035); tone(3120, 0.35, 0.02, 0.03); },
   water(t = 0.7) { puff(900, 0.7, t, 0.13); puff(2300, 1.2, t * 0.8, 0.06, 0.05); }, creak() { tone(310, 0.42, 0.03, 0, 'sawtooth', 230); puff(700, 5, 0.3, 0.05); }, crackle() { for (let i = 0; i < 7; i++) puff(3200, 3, 0.02, 0.05, i * 0.09 + (i % 3) * 0.03); },
-
 };
 
 /** Outline in the order plane() wants: walking along it the outside lies to the right of the heart. */

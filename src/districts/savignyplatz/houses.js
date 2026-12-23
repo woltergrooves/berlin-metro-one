@@ -1,9 +1,9 @@
 // Berlin Life — savignyplatz/houses: the stucco rows of Bleibtreustraße and Mommsenstraße with their front gardens, and the corner houses of the Kurfürstendamm with turrets and domes.
 // Outlines, heights and roofs from the survey (survey.js), the fronts are our own drawing in the manner of these houses.
 //   rows      stuck() of lib.js, one colour and rhythm per house      palace()  the grand fronts: arcade of shops, tall pilasters, balustrade, mansard roof with dormers
-//   turret()  a round corner tower with windows all round and a dome on it                      SOLID()   the walls you bump into, since the survey houses are gone
+//   turret()  a round corner tower with windows all round and a dome on it      (the walls of the survey houses stay solid)
 import { ORIGIN, HOUSES, GONE } from './survey.js';
-import { Kits, stuck, yardside, roofs, plane, sheet, bump, reveal, casement, spandrel, archring, railing, cap, out, rnd, PI, TAU } from './lib.js';
+import { Kits, stuck, yardside, roofs, plane, sheet, bump, reveal, casement, spandrel, archring, railing, cap, out, rnd, bush, PI, TAU } from './lib.js';
 import { THREE, sign, put } from '../kit.js';
 
 const SHOPS = [[-6048, 1482], [-6050, 1529], [-6052, 1543], [-6057, 1556], [-6069, 1554], [-6041, 1658], [-6042, 1665], [-6011, 1687], [-5988, 1690], [-5967, 1692], [-5911, 1680], [-5913, 1670]];
@@ -29,9 +29,9 @@ function row(K, list, X, Z) {
 // ── The front gardens of Mommsenstraße: a low wall with iron on it, box, roses, a path to each gate ──
 const GARDEN = [[-6028, 1687.4], [-5917, 1700.2]];   // along the feet of the houses
 function gardens(K, X, Z) {
-  const W = plane([GARDEN[0][0] - X, GARDEN[0][1] - Z], [GARDEN[1][0] - X, GARDEN[1][1] - Z]), G = ['#4f7a3c', '#3f6a34', '#5d8646', '#47733a'], R = ['#c43a48', '#e8b7c2', '#f0e6d8', '#d96a3a'], D = 2.1; let n = 0;
+  const W = plane([GARDEN[0][0] - X, GARDEN[0][1] - Z], [GARDEN[1][0] - X, GARDEN[1][1] - Z]), G = ['#4a6338', '#587043', '#435a35', '#637a48'], R = ['#b23440', '#d8a0ae', '#e8ddcc', '#c0603a'], D = 2.1; let n = 0;
   for (let u = 0.4; u < W.L - 5; u += 6.6) { const a = u, e = u + 5; const [x, , z] = W.P((a + e) / 2, 0, D / 2 + 0.15); K.p.box('#5a4a34', e - a, 0.14, D, x, 0.03, z, W.yaw); bump(K.s, '#a89c86', W, a - 0.1, e + 0.1, 0, 0.42, D + 0.36, D + 0.12); railing(K, W, a, e, 0.42, D + 0.24, { h: 0.62, gap: 0.24, side: false }); for (const q of [a, e]) { const [px, , pz] = W.P(q, 0, D + 0.24); K.s.box('#a89c86', 0.3, 1.2, 0.3, px, 0, pz, W.yaw).box('#bfb49e', 0.38, 0.08, 0.38, px, 1.2, pz, W.yaw); }
-    for (let i = 0; i < 9; i++) { const q = a + 0.35 + i * 0.54, [bx, , bz] = W.P(q, 0, D - 0.12); K.p.box(G[(i + n) % 4], 0.5, 0.5 + rnd(i, n) * 0.08, 0.4, bx, 0.1, bz, W.yaw); } for (let i = 0; i < 6; i++) { const q = a + 0.5 + i * 0.8, r = 0.3 + rnd(i, n, 2) * 0.18, [bx, , bz] = W.P(q, 0, 0.7 + rnd(i, n) * 0.6), y = 0.45 + rnd(n, i) * 0.4; K.p.add(new THREE.IcosahedronGeometry(r, 1), G[(i * 3 + n) % 4], bx, y, bz); for (let j = 0; j < 5; j++) K.p.add(new THREE.OctahedronGeometry(0.065), R[n % 4], bx + Math.cos(j * 1.3 + i) * r * 0.9, y + 0.1 + (j % 3) * 0.1, bz + Math.sin(j * 1.3 + i) * r * 0.9); } n++; }
+    { const [bx, , bz] = W.P((a + e) / 2, 0, D - 0.12); K.s.box(G[2], e - a - 0.3, 0.42, 0.34, bx, 0.1, bz, W.yaw); } for (let i = 0; i < 9; i++) { const [bx, , bz] = W.P(a + 0.35 + i * 0.54, 0, D - 0.12); bush(K.s, G[(i + n) % 4], bx, 0.22, bz, 0.3, i + n, 0.8); } for (let i = 0; i < 6; i++) { const q = a + 0.5 + i * 0.8, r = 0.3 + rnd(i, n, 2) * 0.18, [bx, , bz] = W.P(q, 0, 0.7 + rnd(i, n) * 0.6), y = 0.45 + rnd(n, i) * 0.4; bush(K.s, G[(i * 3 + n) % 4], bx, y - r * 0.6, bz, r, i * 3 + n); for (let j = 0; j < 5; j++) K.p.add(new THREE.OctahedronGeometry(0.065), R[n % 4], bx + Math.cos(j * 1.3 + i) * r * 0.9, y + 0.1 + (j % 3) * 0.1, bz + Math.sin(j * 1.3 + i) * r * 0.9); } n++; }
 }
 export const GARDENS = () => { const W = plane(...GARDEN), L = []; for (let u = 0.4; u < W.L - 5; u += 6.6) { const c = [[u, 0], [u, 2.4], [u + 5, 2.4], [u + 5, 0]].map(([a, q]) => W.P(a, 0, q)); for (let i = 0; i < 3; i++) L.push([c[i][0], c[i][2], c[i + 1][0], c[i + 1][2]]); } return L; };
 
@@ -100,5 +100,3 @@ function roofCumb(K, at, h) { const O = out([[-6213.8, 1902.1], [-6157, 1889.1],
 const mark = (n, k, X, Z, more) => ({ n, x: X, z: Z, yaw: 0, far: 560, near: 1, make(g) { const K = new Kits(X, Z); row(K, HOUSES[k], X, Z); more?.(K, X, Z); K.into(g); } });
 export const HOUSE_MARKS = [mark('Bleibtreustraße', 'BLEIB', -6062, 1518), mark('Mommsenstraße', 'MOMM', -5975, 1682, gardens), IDUNA, DAMM52, UHLAND, CUMB];
 export const HOUSE_SKIP = ['BLEIB', 'MOMM', 'IDUNA', 'DAMM52', 'UHLAND', 'CUMB'].flatMap(k => GONE[k]);
-/** Walls you bump into: [x0, z0, x1, z1] in city metres. */
-export const SOLID = () => Object.values(HOUSES).flat().flatMap(([, walls]) => walls.filter(w => w[0] < 5).flatMap(([, , flags, ...p]) => [...flags].map((_, i) => [p[i * 2] / 10 + ORIGIN[0], p[i * 2 + 1] / 10 + ORIGIN[1], p[i * 2 + 2] / 10 + ORIGIN[0], p[i * 2 + 3] / 10 + ORIGIN[1]]).filter(q => Math.hypot(q[2] - q[0], q[3] - q[1]) > 0.1)));

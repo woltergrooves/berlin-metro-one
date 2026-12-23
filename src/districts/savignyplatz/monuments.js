@@ -67,4 +67,5 @@ const VILLAS = { n: 'Literaturhaus', x: LIT.X, z: LIT.Z, yaw: 0, far: 620, near:
   K.into(g);
 } };
 export const MONUMENTS = [GEMEINDE, KANT17, FUERST, VILLAS], MONUMENT_SKIP = ['GEMEINDE', 'KANT17', 'FUERST', 'LIT', 'GARAGE'].flatMap(k => GONE[k]);
-export const MWALLS = () => [GE, K17, L23, L24, L25, [[-5563.6, 1799], [-5562.5, 1787.6], [-5566.9, 1786.9], [-5568, 1799.4]]].flatMap(P => out(P).map((p, i, O) => [...p, ...O[(i + 1) % O.length]]));
+/** The winter garden and the steps of the Literaturhaus, new in the survey: what you bump into. */
+export const MWALLS = [[-5563.6, 1799, -5562.5, 1787.6], [-5563.6, 1799, -5568, 1799.4], [-5562.5, 1787.6, -5566.9, 1786.9], [-5568.4, 1804.3, -5564, 1803.9], [-5568, 1808, -5563.6, 1807.6], [-5564, 1803.9, -5563.6, 1807.6]];

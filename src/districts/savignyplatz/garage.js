@@ -60,4 +60,3 @@ export class Van {
   update(t, on) { const v = 3.6, D = this.W.down.L / v, s = t % (D + 14); this.g.visible = on && s < D; if (!this.g.visible) return; const a = this.W.down.at(s * v), b = this.W.down.at(Math.min(this.W.down.L, s * v + 2.4)), [x, z] = F.to(a[0], a[2]); this.g.position.set(x, a[1], z); if (Math.hypot(b[0] - a[0], b[2] - a[2]) > 0.3) this.g.rotation.set(0, F.yaw + Math.atan2(b[0] - a[0], b[2] - a[2]), 0); }
   drop() { drop(this.g); }
 }
-export const GWALLS = () => { const O = out(OUTER); return O.map((p, i) => [...p, ...O[(i + 1) % O.length]]); };
