@@ -50,4 +50,6 @@ The json is a list: `{ "n": "name", "x": …, "z": …, "yaw": 0.6, "pitch": 0.1
 
 `node tools/district/scenes.mjs <id>` plays all your street scenes and people without a page: every answer, twelve days in a row. Errors, wrong figures, missing things and scenes that never start show up here (after `node tools/district/manifest.mjs` for a new district; a scene that needs rain or a match may be named, that is fine).
 
+`node tools/district/doors.mjs <repo> <three> <id>` presses every yellow button in June and in December, rides every ride to the end, goes into every room and uses everything in it three times. A few seconds per district. What it names is broken.
+
 Before you finish: `node --check` on every file (copy to .mjs), `npx eslint` as told, `npx vite build`, and commit in your own branch. Do not push, do not deploy.
