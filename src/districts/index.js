@@ -28,6 +28,9 @@ const LOAD = {
   mueggelsee: () => import('./mueggelsee/index.js'),
   wannsee: () => import('./wannsee/index.js'),
   britz: () => import('./britz/index.js'),
+  adlershof: () => import('./adlershof/index.js'),
+  maerkisches: () => import('./maerkisches/index.js'),
+  hohenschoenhausen: () => import('./hohenschoenhausen/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */
