@@ -4,6 +4,7 @@
 //   steering   each hand holds the rim at one spot and goes round with it; when it gets too far from its place it lets go, reaches back and takes a new grip,
 //              never both at once
 //   gears      the right hand goes to the lever when the car changes up or down (gears follow from the speed; the revs drop, you hear it)
+//   navigation NavScreen.js: a screen on top of the dashboard, turned towards you; what it shows is asked from Walk3D.js (`BerlinWalk3D.nav()`)
 //   body       your head leans in a bend and nods when you brake or pull away; wipers in rain and snow
 // CityDrive.js owns the car and calls place(). Metres, x right, y up, −z forward, origin = middle of the car on the ground.
 import * as THREE from 'three';
@@ -12,6 +13,7 @@ import { season } from '../state/Season.js';
 import { clock } from '../state/Clock.js';
 import { U } from './CityMaterials.js';
 import { DriverArm } from './DriverArms.js';
+import { NavScreen } from './NavScreen.js';
 
 /** Per model: eye [x, y, z], top of the dashboard, bonnet [height at the screen, height in front, z of the front], half width, height of the roof. */
 const CAR = {
@@ -52,8 +54,9 @@ export class CarCabin {
     { const mm = this.mat('Mirror', '#c3ccd0', { roughness: 0.05, metalness: 1, envMapIntensity: 1.2 }), q = new Build(), mg = new THREE.Group(); this.mats.push(mm); mg.position.set(0.02, yt - 0.1, ez - 0.44); mg.rotation.set(0.06, -0.36, 0); g.add(mg); q.box('#1c1e20', 0.25, 0.066, 0.022, 0, -0.033, -0.012).box('#1c1e20', 0.02, 0.08, 0.02, 0, 0.02, -0.03); add(mg, q.mesh(vc, false).geometry, vc); add(mg, new THREE.PlaneGeometry(0.236, 0.054), mm, 0, 0, 0.0005); for (const s of [-1, 1]) { const o = add(g, new THREE.PlaneGeometry(0.15, 0.096), mm, s * (w + 0.13), c.dash + 0.043, zs + 0.302); o.rotation.y = s < 0 ? 0.12 : -0.12; } }
     // dials
     const cv = this.cv = document.createElement('canvas'); cv.width = 512; cv.height = 208; this.tx = new THREE.CanvasTexture(cv); this.tx.colorSpace = THREE.SRGBColorSpace; this.tx.anisotropy = 4; const fm = this.fm = new THREE.MeshBasicMaterial({ name: 'Cabin_Dials', map: this.tx, toneMapped: false }); fm.userData.outdoor = true; this.mats.push(fm); const dials = this.dials = new THREE.Group(); dials.position.set(ex, c.dash - 0.035, dz + 0.047); dials.rotation.x = -0.24; g.add(dials); add(dials, new THREE.PlaneGeometry(0.345, 0.14), fm); this.needles = [-0.088, 0.088].map(x => { const o = new THREE.Group(); o.position.set(x, -0.004, 0.004); const nm = this.nm ||= Object.assign(new THREE.MeshBasicMaterial({ name: 'Cabin_Needle', color: '#ff5a36', toneMapped: false }), { userData: { outdoor: true } }); add(o, new THREE.BoxGeometry(0.0032, 0.056, 0.002), nm, 0, 0.022, 0); add(o, new THREE.CylinderGeometry(0.007, 0.007, 0.004, 14).rotateX(Math.PI / 2), leather, 0, 0, 0.002); dials.add(o); return o; }); this.shown = ''; this.face();
-    // middle screen: time and street
-    const sc = this.sc = document.createElement('canvas'); sc.width = 320; sc.height = 160; this.st = new THREE.CanvasTexture(sc); this.st.colorSpace = THREE.SRGBColorSpace; const sm = this.sm = new THREE.MeshBasicMaterial({ name: 'Cabin_Screen', map: this.st, toneMapped: false }); sm.userData.outdoor = true; this.mats.push(sm); { const o = add(g, new THREE.PlaneGeometry(0.2, 0.1), sm, 0.0, c.dash - 0.135, dz + 0.058); o.rotation.x = -0.12; } this.said = '';
+    // the navigation: a screen that stands on the dashboard, turned towards the driver; in the old car a loose one on a foot
+    { const n = this.nav ||= new NavScreen(), W = 0.25, H = W * n.cv.height / n.cv.width, sg = new THREE.Group(), q = new Build(); this.st = new THREE.CanvasTexture(n.cv); this.st.colorSpace = THREE.SRGBColorSpace; this.st.anisotropy = 4; this.st.generateMipmaps = false; this.st.minFilter = THREE.LinearFilter; const sm = this.sm = new THREE.MeshBasicMaterial({ name: 'Cabin_Screen', map: this.st, toneMapped: false }); sm.userData.outdoor = true; this.mats.push(sm);
+      this.sg = sg; this.sgAt = [c.dash, H, dz + 0.07];  sg.rotation.set(-0.1, -0.3, 0, 'YXZ'); g.add(sg); q.box('#0d0f11', W + 0.018, H + 0.018, 0.014, 0, -(H + 0.018) / 2, -0.0085).box('#24282c', W * 0.5, 0.09, 0.02, 0, -H / 2 - 0.075, -0.024); if (c.old) q.cyl('#15181a', 0.045, 0.04, 0.02, 0, -H / 2 - 0.085, -0.03, 20); add(sg, q.mesh(vc, false).geometry, vc); add(sg, new THREE.PlaneGeometry(W, H), sm); n.at = 0; }
     // steering wheel on its column
     const col = this.col = new THREE.Group(); col.position.set(ex, ey - DROP, ez - REACH); col.rotation.x = -TILT; g.add(col); rod(col, V(0, 0, -0.02), V(0, 0, -0.34), 0.032, 0.045, leather); for (const s of [-1, 1]) rod(col, V(s * 0.03, 0.005, -0.075), V(s * 0.135, 0.02, -0.07), 0.006, 0.0045, leather); const wh = this.wh = new THREE.Group(); col.add(wh); add(wh, new THREE.TorusGeometry(RIM, c.old ? 0.0115 : 0.0155, 12, 56), leather); add(wh, new THREE.CylinderGeometry(0.052, 0.06, 0.04, 24).rotateX(Math.PI / 2), leather, 0, 0, -0.012); add(wh, new THREE.CylinderGeometry(0.018, 0.018, 0.004, 20).rotateX(Math.PI / 2), chrome, 0, 0, 0.0095); for (const a of [0, Math.PI, -Math.PI / 2]) { const o = add(wh, new THREE.BoxGeometry(RIM - 0.045, a < 0 ? 0.034 : 0.03, 0.013), c.old ? chrome : leather, Math.cos(a) * (RIM + 0.045) / 2, Math.sin(a) * (RIM + 0.045) / 2, -0.012); o.rotation.z = a; }
     // gear lever
@@ -88,8 +91,10 @@ export class CarCabin {
     // lever: odd gears forward, even ones back, in three gates
     { const k = Math.min(1, Math.max(0, (this.shift - 0.18) / 0.22)), gx = [-0.16, -0.16, 0, 0, 0.16][this.gear - 1], gz = this.gear % 2 ? -0.2 : 0.2, L = this.lever.rotation; L.z += (-gx - L.z) * k * Math.min(1, dt * 16); L.x += (gz - L.x) * k * Math.min(1, dt * 16); }
     // dials
-    const deg = f => (130 - 260 * clamp(f, 0, 1.02)) * Math.PI / 180; this.needles[0].rotation.z = deg(Math.abs(v) * 3.6 / 120); this.needles[1].rotation.z = deg((this.rpm + Math.sin(T * 31) * 14) / 6000); const n = U.night.value; this.vc.emissive.setRGB(0.016 * n, 0.017 * n, 0.02 * n); this.fm.color.setScalar(0.62 + 0.3 * n); this.sm.color.setScalar(0.8 - 0.25 * n);
-    const name = globalThis.BerlinWalk3D?.status?.().name || 'Berlin', said = clock.hhmm + name + this.gear + (v < -0.2); if (said !== this.said) { this.said = said; const q = this.sc.getContext('2d'); q.fillStyle = '#10161c'; q.fillRect(0, 0, 320, 160); q.fillStyle = '#f3f5f2'; q.textAlign = 'left'; q.textBaseline = 'middle'; q.font = '700 46px Arial'; q.fillText(clock.hhmm, 18, 44); q.textAlign = 'right'; q.fillStyle = '#f0d722'; q.fillText(v < -0.2 ? 'R' : Math.abs(v) < 0.3 ? 'N' : this.gear, 302, 44); q.fillStyle = '#9fc3ff'; q.textAlign = 'center'; let f = 34; do q.font = `700 ${f}px Arial`; while (q.measureText(name).width > 290 && (f -= 1) > 14); q.fillText(name, 160, 112); this.st.needsUpdate = true; }
+    const deg = f => (130 - 260 * clamp(f, 0, 1.02)) * Math.PI / 180; this.needles[0].rotation.z = deg(Math.abs(v) * 3.6 / 120); this.needles[1].rotation.z = deg((this.rpm + Math.sin(T * 31) * 14) / 6000); const n = U.night.value; this.vc.emissive.setRGB(0.016 * n, 0.017 * n, 0.02 * n); this.fm.color.setScalar(0.62 + 0.3 * n); this.sm.color.setScalar(0.92 - 0.22 * n);
+    // where the screen stands: always whole in the picture on an iPad, a little higher on a wide phone because of the buttons
+    { const r = innerWidth / innerHeight, [d, H, z] = this.sgAt; this.sg.position.set(r > 1.8 ? 0.02 : 0.045 - Math.max(0, 1.44 - r) * 0.3, d + H * (r > 1.8 ? 0.95 : 0.5), z); }
+    { const w = globalThis.BerlinWalk3D?.nav?.() || {}; if (this.nav.draw({ x: car.x, z: car.z, a: car.a, v, night: n, way: w.way || null, goal: w.goal || null, street: w.street || '', clock: clock.hhmm, gear: v < -0.2 ? 'R' : Math.abs(v) < 0.3 ? 'N' : String(this.gear) })) this.st.needsUpdate = true; }
     // wipers
     const wet = Math.max(season.rain, season.snowing); this.wipe = wet ? this.wipe + dt * (wet > 0.6 ? 5.6 : 3.4) : this.wipe % 6.283 > 0.2 ? this.wipe + dt * 3.4 : 0; const sw = (1 - Math.cos(this.wipe)) / 2 * 1.65; for (const q of this.wipers) q.rotation.z = 0.03 + sw;
     // head

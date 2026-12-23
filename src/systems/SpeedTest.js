@@ -3,6 +3,7 @@
 // Always the same round, walked by itself: Alexanderplatz · Rosa-Luxemburg-Platz · Kottbusser Tor · a drive along Karl-Marx-Allee
 // (the city loads while you move). Then, standing at Kottbusser Tor, more and more is added until the picture is no longer smooth:
 // sharpness, people, separate things, triangles. When the round is not smooth to begin with it takes things away instead, to see what costs most.
+// It also stands still on the same spot in the other graphics settings, and in Ultra without each of its passes: same street, same moment, one difference.
 // Browsers do not tell how busy the graphics card is; adding until it breaks is the honest way to find out.
 //
 // Start: the link with ?speedtest, the button in the GOD menu under Graphics quality, or BerlinSpeedTest.open().
@@ -53,6 +54,18 @@ function extras() {   // plain things in the street in front of you
 }
 async function without(name, re, note) { note('without ' + name); const M = new Set(); W().city().root.traverse(o => { if (!o.isMesh) return; const k = re === 'people' ? o.isSkinnedMesh : re.test(o.name); if (k) for (const m of [o.material].flat()) if (m.visible) M.add(m); }); for (const m of M) m.visible = false; await sleep(700); const r = await measure(1700); for (const m of M) m.visible = true; await sleep(300); return `without ${name}: ${show(r)}`; }
 
+/** The same view with one thing different at a time: sharpness, the passes of Ultra, the other settings. */
+async function compare(q0, pr0, ratio, note, R) {
+  const B = globalThis.BerlinRender, P = globalThis.BerlinPostFX, one = async (name, set) => { if (state.stop) return; note(name); set(); await sleep(2500); R.push(`${name}: ${show(await measure(2500))}`); };   // 2.5 s first: a new setting makes new shaders
+  try {
+    for (const v of [1.5, 1.2, 0.8]) if (v < pr0 - 0.05) await one(`sharpness ${v}`, () => ratio(v));
+    ratio(pr0);
+    if (P?.on) { await one('ultra without corner shade', () => { P.skip = 'ao'; }); await one('ultra without glow', () => { P.skip = 'glow'; }); await one('ultra without smooth edges', () => { P.skip = 'edges'; }); P.skip = null; await one('ultra without all effects', () => P.set(false)); }
+    for (const [q, name] of [['hoog', 'High'], ['midden', 'Medium']]) if (q !== q0) await one(`${name} at ${pr0.toFixed(2)}`, () => { B.trial(q); ratio(pr0); });
+  } finally { if (P) P.skip = null; B.trial(q0); }
+  await sleep(2000); if (!state.stop) R.push(`Standing again: ${show(await measure(2500))}`);   // the same as the first time? Then the device did not slow down from heat
+}
+
 async function run() {
   if (state.on) return; const from = W().origin(); if (!from) { card('Get off first', ['Step out of the train, tram or car and start the test again.'], [['OK', close]]); return; }
   state.on = true; state.stop = false; const g = game(), time = g.phase12State, sp0 = time?.speed ?? 1, note = t => { ui.querySelector('.now').textContent = t; }, R = [], lock = await navigator.wakeLock?.request?.('screen').catch(() => null); let life = null, X = null;
@@ -67,9 +80,9 @@ async function run() {
       const dpr = devicePixelRatio || 1; room.push(await climb('sharpness', [...new Set([1.6, 1.85, 2, 2.4, 2.7, 3, dpr])].filter(v => v > pr0 + 0.01 && v <= dpr + 0.01).sort((a, b) => a - b), v => ratio(v || pr0), note)); room.push(await climb('people', [10, 20, 30, 45, 60, 80], n => { life.extra = n; }, note)); life.extra = 0; await sleep(1500);
       room.push(await climb('things', [100, 200, 350, 500, 750, 1000], n => X.things(n), note)); room.push(await climb('k triangles', [200, 400, 700, 1100, 1600, 2200], n => X.triangles(n), note));
       for (const r of room) if (Number.isFinite(r.max)) R.push(`Room for ${r.name}: ${r.good ? (r.name === 'sharpness' ? '' : '+') + r.good + (r.good === r.max ? ' or more' : '') : 'none'}${r.broke ? ` (then ${r.broke})` : ''}`);
-    } else { note('less sharp'); ratio(0.8); await sleep(700); R.push(`less sharp (0.8): ${show(await measure(1700))}`); ratio(pr0); for (const [n, re] of [['people', 'people'], ['cars and street things', /^(Prop_|City_x)/], ['trees and grass', /Trees|Crowns|Trunks|Grass/], ['skyline', /City_(Far|Tall)/], ['houses', /City_(walls|detail|rail|fence|House)/], ['ground', /City_(Ground|Street)/]]) { if (state.stop) break; R.push(await without(n, re, note)); } }
+    } else { await compare(globalThis.BerlinRender.quality, pr0, ratio, note, R); for (const [n, re] of [['people', 'people'], ['cars and street things', /^(Prop_|City_x)/], ['trees and grass', /Trees|Crowns|Trunks|Grass/], ['skyline', /City_(Far|Tall)/], ['houses', /City_(walls|detail|rail|fence|House)/], ['ground', /City_(Ground|Street)/]]) { if (state.stop) break; R.push(await without(n, re, note)); } }
     if (state.stop) throw 0; const ok = rows.filter(smooth).length, slow = refresh > 30, head = slow ? 'Your device draws 30 pictures a second at most: switch off Low Power Mode and run the test again.' : ok === rows.length && smooth(base) ? 'Smooth everywhere, with room to spare. The numbers below say how much.' : `Smooth in ${ok} of ${rows.length} places. The numbers below say what costs the most.`;
-    const top = `BERLIN LIFE SPEED TEST 1 · ${new Date().toISOString().slice(0, 16)} · ${/iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? 'iPad' : /iPhone/.test(navigator.userAgent) ? 'iPhone' : 'computer'} · ${innerWidth}×${innerHeight} @${devicePixelRatio} · ${globalThis.BerlinRender?.quality} ${pr0.toFixed(2)} · ${(1000 / refresh).toFixed(0)} Hz · in-game ${h}`, st = W().city().stream.stats, ph = W().drive?.()?.phys?.stats, text = [top, ...R, ph?.steps ? `Physics (your last drive): ${ph.ms.toFixed(2)} ms per picture · up to ${ph.most} bodies` : 'Physics: drive a car first, then test again', `Busy per picture (ms): ${busy.join(' · ')}`, `Tiles ${st.loads} · errors ${st.errors}`].join('\n');
+    const top = `BERLIN LIFE SPEED TEST 3 · ${new Date().toISOString().slice(0, 16)} · ${/iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? 'iPad' : /iPhone/.test(navigator.userAgent) ? 'iPhone' : 'computer'} · ${innerWidth}×${innerHeight} @${devicePixelRatio} · ${globalThis.BerlinRender?.quality} ${pr0.toFixed(2)} · ${(1000 / refresh).toFixed(0)} Hz · in-game ${h}`, st = W().city().stream.stats, ph = W().drive?.()?.phys?.stats, text = [top, ...R, ph?.steps ? `Physics (your last drive): ${ph.ms.toFixed(2)} ms per picture · up to ${ph.most} bodies` : 'Physics: drive a car first, then test again', `Busy per picture (ms): ${busy.join(' · ')}`, `Tiles ${st.loads} · errors ${st.errors}`].join('\n');
     state.result = text; try { localStorage.setItem('berlin-speedtest', text); } catch {} finish(); await W().restore(from); result(head, text);
   } catch (e) { finish(); if (W()?.status().active) await W().restore(from).catch(() => {}); if (e) { console.error('[SpeedTest]', e); card('The test stopped', [String(e.message || e)], [['Close', close]]); } else close(); }
   function finish() { state.on = false; X?.drop(); X = null; if (life) { life.testMinutes = null; life.extra = 0; } if (time) time.speed = sp0; FrameGovernor.hold(false); lock?.release?.().catch?.(() => {}); }
@@ -83,7 +96,7 @@ function close() { ui?.remove(); ui = null; }
 function result(head, text) { card('Speed test done', [head], [['Copy the result', async b => { try { await navigator.clipboard.writeText(text); b.textContent = 'Copied ✓'; } catch { const r = document.createRange(); r.selectNodeContents(ui.querySelector('pre')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected · tap Copy'; } }], ['Close', close]], text); }
 export const SpeedTest = {
   get on() { return state.on; }, get result() { return state.result; }, run,
-  open() { if (state.on) return; card('Speed test', ['The game walks a fixed round through the city by itself and measures how smooth it runs. It takes about two minutes.', 'Put your device down and leave the screen alone. Switch off Low Power Mode first. You go back to where you are now.'], [['Start', () => { close(); run(); }], ['Not now', close]]); },
+  open() { if (state.on) return; card('Speed test', ['The game walks a fixed round through the city by itself and measures how smooth it runs. It takes two to three minutes.', 'Put your device down and leave the screen alone. Switch off Low Power Mode first. You go back to where you are now.'], [['Start', () => { close(); run(); }], ['Not now', close]]); },
 };
 globalThis.BerlinSpeedTest = SpeedTest;
 if (new URLSearchParams(location.search).has('speedtest')) (async () => { for (let i = 0; i < 1800; i++) { if (W()?.status().installed && Tick.stats.frames > 90) { await sleep(1200); SpeedTest.open(); return; } await Tick.sleep(500, 'boot.SpeedTest'); } })();

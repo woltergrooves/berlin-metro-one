@@ -1,0 +1,16 @@
+// Berlin Life — NavSign (23 Dec 2026): the next turn as a sign over the picture while you drive: arrow, distance, street, and how long still. Only when the screen in the
+// car (NavScreen.js) is not in view: from outside, or when you hold the phone upright. Walk3D.js decides that. Names are never cut off, they go on to a second line.
+import { sign, TURN, far, long } from './CityRoute.js';
+const CSS = `#navSign{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));z-index:11838;display:none;align-items:center;gap:11px;box-sizing:border-box;max-width:min(380px,calc(100vw - var(--name,300px) - var(--mini,132px) - 70px));min-width:200px;padding:7px 14px 7px 9px;border-radius:5px;background:#14171bee;color:#f6f4ec;box-shadow:inset 0 -3px 0 #f0c419,0 3px 14px #0007;font-family:var(--hudfont,"Helvetica Neue",Arial,sans-serif);pointer-events:none}
+#navSign canvas{flex:none;width:46px;height:46px}#navSign div{min-width:0}#navSign b{display:block;font-size:22px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}#navSign span{display:block;font-size:15px;line-height:1.2;font-weight:700;text-wrap:balance}#navSign small{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#f0c419;font-variant-numeric:tabular-nums}
+html.bl-map #navSign,html.bl-sheet #navSign,html.bl-inside #navSign{display:none!important}
+@media (orientation:portrait) and (max-width:760px){#navSign{left:max(12px,env(safe-area-inset-left));transform:none;top:calc(max(8px,env(safe-area-inset-top)) + 218px);max-width:calc(100vw - 24px);min-width:0}}
+@media (max-height:460px){#navSign{padding:4px 12px 5px 7px}#navSign canvas{width:38px;height:38px}#navSign b{font-size:19px}#navSign span{font-size:14px}}`;
+export class NavSign {
+  constructor() { const st = document.createElement('style'); st.textContent = CSS; document.head.append(st); const e = this.el = document.createElement('div'); e.id = 'navSign'; e.innerHTML = '<canvas width="138" height="138"></canvas><div><b></b><span></span><small></small></div>'; document.body.append(e); this.g = e.firstChild.getContext('2d'); [this.b, this.s, this.m] = e.lastChild.children; this.key = ''; }
+  /** o: { turn: { m, d, then }, sec, left, goal } or null */
+  show(o) {
+    if (!o) { if (this.key) { this.key = ''; this.el.style.display = 'none'; } return; } const { m, d, then } = o.turn, end = m.k === 'end', dist = d < 12 && !end ? 'Now' : far(d), name = end ? `${o.goal || 'Destination'}${m.r ? m.r > 0 ? ' · on your right' : ' · on your left' : ''}` : m.n || (m.k === 'round' ? `Exit ${m.x}` : TURN[m.k]), more = `${long(o.sec)} · ${far(o.left)}${then ? ` · then ${TURN[then.k].toLowerCase()}` : ''}`, key = dist + name + more + m.k; if (key === this.key) return; if (!this.key) this.el.style.display = 'flex'; this.key = key; this.b.textContent = dist; this.s.textContent = name; this.m.textContent = more;
+    if (this.k !== m.k + m.x) { this.k = m.k + m.x; const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 138, 138); g.translate(69, 69); sign(g, m.k, 58, '#f0c419', 'rgba(246,244,236,.4)'); if (m.k === 'round') { g.fillStyle = '#f6f4ec'; g.font = '800 34px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(m.x, 0, -2); } }
+  }
+}
