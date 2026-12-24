@@ -69,7 +69,7 @@ const { money } = await import(src + '/state/Money.js'), { wallet } = await impo
 // ── names ──
 {
   const args = (t, i) => { let deep = 1, q = null; const out = ['']; for (; i < t.length; i++) { const c = t[i]; if (q) { if (c === '\\') { out[out.length - 1] += t.slice(i, i + 2); i++; continue; } if (c === q) q = null; } else if (/['"`]/.test(c)) q = c; else if (/[([{]/.test(c)) deep++; else if (/[)\]}]/.test(c)) { if (!--deep) break; } else if (c === ',' && deep === 1) { out.push(''); continue; } out[out.length - 1] += c; } return out.map(a => a.trim()); }; let n = 0;
-  for (const f of files(src)) { const name = f.slice(src.length + 1); if (!/^(districts|street|data|city)\//.test(name)) continue; const t = fs.readFileSync(f, 'utf8'); for (const m of t.matchAll(/(?:\b(?:c|C|ctx|t)|BerlinStreet\??)\.(pay|charge|earn)(?:\?\.)?\(/g)) { const a = args(t, m.index + m[0].length); if (a[0] === '0') continue; n++; if (!a[1] || a[1] === 'undefined') no('names', `${name}:${t.slice(0, m.index).split('\n').length} ${m[1]}(${a[0]}) has no name`); } } if (n < 300) no('names', `only ${n} places found: the check does not see them any more`);
+  for (const f of files(src)) { const name = f.slice(src.length + 1); if (!/^(districts|street|data|city)\//.test(name)) continue; const t = fs.readFileSync(f, 'utf8'); for (const m of t.matchAll(/(?:\b(?:c|C|ctx|t)|BerlinStreet\??|[Nn]ight2?|this)\.(pay|charge|earn)(?:\?\.)?\(/g)) { const a = args(t, m.index + m[0].length); if (a[0] === '0') continue; n++; if (!a[1] || a[1] === 'undefined') no('names', `${name}:${t.slice(0, m.index).split('\n').length} ${m[1]}(${a[0]}) has no name`); } } if (n < 300) no('names', `only ${n} places found: the check does not see them any more`);
 }
 // ── saves ──
 {
