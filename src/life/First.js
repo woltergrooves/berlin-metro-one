@@ -57,7 +57,7 @@ export class First {
   owed() { return this.o.game.metroEconomy?.home?.rentDebt || 0; }
   onMap() {
     if (!S.on) return []; const L = [], put = (n, line, name, label, icon = 'person') => { const p = this.city.stations.places?.find(q => q.n === n); if (p) { const e = this.city.stations.arrival(p, line) || p; L.push({ k: 'people', name, x: e.x, z: e.z, icon, label }); } };
-    put('Alexanderplatz', 'U2', S.key ? 'Miro' : 'Miro · your key', S.key ? 'In front of the Späti' : 'He will ask you things'); if (is('deniz')) put('Kottbusser Tor', 'U8', 'Deniz', 'Around the exit'); if (is('bike') === 1) put('Rosenthaler Platz', 'U8', 'A blue bicycle', 'On a lamp post', 'bike'); if (is('job') === 1) put('Senefelderplatz', 'U2', 'Viewing for Torben', 'Between 14:00 and 16:30', 'work'); if (is('flyers') === 1) put('Schlesisches Tor', 'U1', 'Flyers for Deniz', 'Leave them at the bar', 'work'); if (!is('paper') && is('office.told')) L.push({ k: 'work', name: 'Bürgeramt Lichtenberg', x: 4830, z: 530, icon: 'office', label: 'Weekdays 8 to 16' }); return L;
+    put('Alexanderplatz', 'U2', S.key ? 'Miro' : 'Miro · your key', S.key ? 'In front of the Späti' : 'He will ask you things'); if (is('deniz')) put('Kottbusser Tor', 'U8', 'Deniz', 'Around the exit'); if (is('bike') === 1) put('Rosenthaler Platz', 'U8', 'A blue bicycle', 'On a lamp post', 'bike'); if (is('job') === 1) put('Senefelderplatz', 'U2', 'Viewing for Torben', 'Between 14:00 and 16:30', 'flag'); if (is('flyers') === 1) put('Schlesisches Tor', 'U1', 'Flyers for Deniz', 'Leave them at the bar', 'parcel'); if (!is('paper') && is('office.told')) L.push({ k: 'work', name: 'Bürgeramt Lichtenberg', x: 4830, z: 530, icon: 'columns', label: 'Weekdays 8 to 16' }); return L;
   }
   // ── Arrival ──
   async wiebke(c) {
@@ -201,7 +201,7 @@ export class First {
   /** What the door in Lichtenberg says in a save with the story. null: the usual one. */
   office(door) { if (!S.on || is('paper') || !officeOpen()) return null; return { text: 'Go in: Bürgeramt', fn: () => this.o.enter(() => this.waiting(door), 'Bürgeramt Lichtenberg', door) }; }
   waiting() {
-    const T = this, n = () => nowNr(clock.minute), my = () => (S.nr?.[0] === clock.dayNumber ? S.nr[1] : 0), mine = () => my() > 0 && n() >= my(); flag('office.told');
+    const T = this, n = () => nowNr(clock.minute), my = () => (is('slot') === clock.dayNumber ? 14 : S.nr?.[0] === clock.dayNumber ? S.nr[1] : 0), mine = () => my() > 0 && n() >= my(); flag('office.told');
     return new Office({ number: () => (clock.minute >= 720 && clock.minute < 765 ? 'PAUSE' : n()), mine, spots(r) {
       r.spot(5.8, 1.1, 5, () => (my() ? `🎫 Your number: ${my()}${mine() ? ' · go in!' : ''}` : '🎫 Pull a number'), () => { if (my()) return; S.nr = [clock.dayNumber, n() + 9 + (clock.livedDay * 7) % 5]; S.store(); note(`🎫 ${S.nr[1]}. Now it is ${n()}. Four minutes a number`); }, 2.3);
       const son = r.person({ x: 0, z: -5.2, yaw: 0, kind: 'm_shirt', seed: 5214, name: 'Herr Wuttke' }), mum = r.person({ x: -3.5, z: 1.15, yaw: 0, kind: 'f_old', seed: 7211, name: 'Frau Wuttke', sit: true, seat: 0.48, watch: false }), kid = r.person({ x: -1.95, z: 2.85, yaw: 0, kind: 'm_hoodie', seed: 12, name: '', sit: true, seat: 0.48, watch: false }), man = r.person({ x: -4.25, z: 4.55, yaw: 0, kind: 'm_suit', seed: 99, sit: true, seat: 0.48, watch: false }); man.name = ''; kid.phone = true;

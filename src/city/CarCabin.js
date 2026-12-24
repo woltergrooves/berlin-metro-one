@@ -76,12 +76,14 @@ export class CarCabin {
   }
   drop() { if (!this.g) return; this.g.removeFromParent(); for (const q of this.geos) q.dispose(); for (const m of this.mats) { m.map?.dispose(); m.dispose(); } this.g = null; this.key = this.key || ''; }
   hide() { if (this.g) this.g.visible = false; }
+  /** The back of the driver's seat: only there when you sit behind it (a taxi). */
+  chair() { if (this.seat1?.parent === this.g) return; const [x, ey, z] = this.c.eye, y = ey - 1.2, k = new Build(); k.bar('#565b61', [x, y + 0.5, z + 0.32], [x, y + 0.98, z + 0.46], 0.47, 0.12).box('#565b61', 0.26, 0.17, 0.1, x, y + 1.02, z + 0.47); this.seat1 = k.mesh(this.vc, false); this.geos.push(this.seat1.geometry); this.g.add(this.seat1); }
 
   /** Runs every frame while you drive, also when you look from behind (the sound needs the revs). */
   drive(dt, v) { const g = gear(v, this.gear); if (g !== this.gear) { this.shift = 0; this.gear = g; } this.shift += dt; const want = this.shift < 0.35 ? this.rpm * 0.93 : revs(v, this.gear); this.rpm += (want - this.rpm) * Math.min(1, dt * 7); this.acc = (this.acc || 0) + ((v - this.v) / Math.max(dt, 0.004) - (this.acc || 0)) * Math.min(1, dt * 5); this.v = v; }
   /** car: { name, col, x, y, z, rot | a }, steer −1…1 (right = +), v m/s. */
   place(dt, car, steer, v) {
-    this.build(car.name, car.col); const g = this.g, c = this.c, T = performance.now() / 1000; g.visible = true; g.position.set(car.x, car.y, car.z); const Q = (this.Q ||= new THREE.Quaternion()), Y = V(0, 1, 0); if (car.rot) Q.copy(car.rot); else Q.setFromAxisAngle(Y, -car.a); g.quaternion.copy(Q).multiply(this.R ||= new THREE.Quaternion().setFromAxisAngle(Y, -Math.PI / 2));
+    this.build(car.name, car.col); const g = this.g, c = this.c, T = performance.now() / 1000; g.visible = true; if (this.rear) this.chair(); if (this.seat1) this.seat1.visible = !!this.rear; g.position.set(car.x, car.y, car.z); const Q = (this.Q ||= new THREE.Quaternion()), Y = V(0, 1, 0); if (car.rot) Q.copy(car.rot); else Q.setFromAxisAngle(Y, -car.a); g.quaternion.copy(Q).multiply(this.R ||= new THREE.Quaternion().setFromAxisAngle(Y, -Math.PI / 2));
     // the wheel: about one and a quarter turn each way; it does not jump
     const goal = -steer * 7.6 / (1 + Math.abs(v) * 0.085), step = clamp(goal - this.wheel, -7.5 * dt, 7.5 * dt); this.wheel += step; this.wh.rotation.z = this.wheel;
     // hands
@@ -105,6 +107,6 @@ export class CarCabin {
     const lat = v * v * steer * 0.012 / (1 + Math.abs(v) * 0.085); this.lean += (clamp(lat, -0.6, 0.6) - this.lean) * Math.min(1, dt * 4); this.nod += (clamp((this.acc || 0) * 0.006, -0.05, 0.03) - this.nod) * Math.min(1, dt * 6);
   }
   /** The camera at the driver's eyes. orbit, pit = where you look; up = the root of the city. */
-  eyes(cam, root, orbit, pit) { const g = this.g, e = this.c.eye, q = V(e[0] - this.lean * 0.05, e[1], e[2] + this.nod * 0.5).applyQuaternion(g.quaternion).add(g.position).add(root), E = new THREE.Euler(-0.11 + pit + this.nod, orbit, -this.lean * 0.05, 'YXZ'); cam.position.copy(q); cam.quaternion.copy(g.quaternion).multiply(new THREE.Quaternion().setFromEuler(E)); }
+  eyes(cam, root, orbit, pit) { const g = this.g, e = this.rear ? [-this.c.eye[0] * 0.95, this.c.eye[1] + 0.02, this.c.eye[2] + 0.98] : this.c.eye, q = V(e[0] - this.lean * 0.05, e[1], e[2] + this.nod * 0.5).applyQuaternion(g.quaternion).add(g.position).add(root), E = new THREE.Euler(-0.11 + pit + this.nod, orbit, -this.lean * 0.05, 'YXZ'); cam.position.copy(q); cam.quaternion.copy(g.quaternion).multiply(new THREE.Quaternion().setFromEuler(E)); }
 }
 export const CABINS = Object.keys(CAR);

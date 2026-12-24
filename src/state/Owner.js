@@ -6,7 +6,7 @@
 export const SECTIONS = {
   wallet: 'me', money: 'me', market: 'me', limits: 'me', clock: 'me', location: 'me', waypoint: 'me', wheel: 'me',
   street: 'me', lost: 'me', today: 'me', sandbox: 'me', roofs: 'me', encounters: 'me', garage: 'me', races: 'me', stunts: 'me',
-  story: 'me',   // roadmap 9 to 9g (src/life, src/phone)
+  story: 'me', kutsche: 'me', phone: 'me', web: 'me',   // roadmap 9 to 9g (src/life, src/phone)
   city: 'city',
   finds: 'both',       // the crates are the city's
   sprays: 'both',      // the tags on the walls are the city's, what is left in the can is yours

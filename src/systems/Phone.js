@@ -10,7 +10,7 @@ const fmt=ms=>{const s=Math.max(0,Math.ceil((ms||0)/1000)),m=Math.floor(s/60),ss
 function read(game){if(game.metroEconomy)return game.metroEconomy;try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}}
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{};document.dispatchEvent(new CustomEvent('metro-economy-changed'))}
 function ticket(s){if(s?.abo)return 'BVG-Abo';if(!s?.ticket)return 'No valid ticket';return s.ticket.type==='AB'?`Berlin AB · ${Math.max(0,Math.ceil(s.ticket.remainingMinutes||0))} min`:`Kurzstrecke · ${Math.max(0,s.ticket.remainingStops||0)} stops`}
-function unread(s){const met=s?.contacts||{};return (s?.messages||[]).filter(m=>!m.read&&met[m.from]?.met).length}
+function unread(s){const met=s?.contacts||{};return (s?.messages||[]).filter(m=>!m.read&&(m.app||met[m.from]?.met)).length}
 function routeTo(dest,line){
   if(!dest)return null;
   if(line==='U8'||U8.includes(dest)){

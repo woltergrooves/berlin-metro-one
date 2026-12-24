@@ -7,6 +7,7 @@ import { Walker } from '../people/Crowd.js';
 import { surface } from '../state/Surface.js';
 import { Props } from '../state/Props.js';
 import { Kit, display, goods, focus, lift } from './RoomKit.js';
+import { extras } from '../life/Bare.js';
 import { board } from './Finds.js';
 import { StreetMusic } from '../systems/StreetMusic.js';
 
@@ -114,7 +115,7 @@ export class Interior {
   }
   // ── Your flat ──
   flat(g) {
-    const { kit: k, W, D, home, upgrades: U } = this, wood = this.wood('#8f6236'), white = k.c('#eeeae0'), S = (x, z, label, fn, reach = 2) => this.spots.push({ x, z, reach, label, fn }), info = () => home.info() || {}, eur = c => `€${(c / 100).toFixed(2)}`;
+    extras(this.kit, g, this.W, this.D); const { kit: k, W, D, home, upgrades: U } = this, wood = this.wood('#8f6236'), white = k.c('#eeeae0'), S = (x, z, label, fn, reach = 2) => this.spots.push({ x, z, reach, label, fn }), info = () => home.info() || {}, eur = c => `€${(c / 100).toFixed(2)}`;
     k.box(k.c('#7d2f2c', 1), 2.3, 0.02, 1.6, 0.3, 0.012, 0.5, g); k.box(k.c('#c9a24b', 1), 2.1, 0.022, 1.4, 0.3, 0.013, 0.5, g); k.box(k.c('#7d2f2c', 1), 1.9, 0.024, 1.2, 0.3, 0.014, 0.5, g);
     // Bed
     const bx = -W / 2 + 0.75, bz = -D / 2 + 1.15; k.box(wood, 1.4, 0.28, 2.1, bx, 0.14, bz, g); k.box(white, 1.3, 0.18, 2.0, bx, 0.37, bz, g); k.box(k.c('#3f5a78', 1), 1.36, 0.1, 1.35, bx, 0.46, bz + 0.33, g); k.box(k.c('#fbf9f2', 1), 1.0, 0.13, 0.42, bx, 0.52, bz - 0.72, g); this.blocks.push([-W / 2, bx + 0.7, -D / 2, bz + 1.05]); S(bx, bz + 0.2, () => 'Sleep until 08:00', () => home.sleep(), 2.2);

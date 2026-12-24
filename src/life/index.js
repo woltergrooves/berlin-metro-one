@@ -7,8 +7,11 @@
 import { reload } from './save.js';
 import { First } from './First.js';
 import { S } from './story.js';
+import { Kutsche } from './Kutsche.js';
+import { Chats } from './Chats.js';
+import { Call } from './Call.js';
 
-const PARTS = [['first', First]];
+const PARTS = [['first', First], ['kutsche', Kutsche], ['chats', Chats], ['call', Call]];
 export class Life {
   /** o: { city, game, life2, points, drive, law, play, goInside, goOutside, inside, room, goTo, teleport, mount, busy, say } */
   constructor(o) {
@@ -32,5 +35,9 @@ export class Life {
   sleep() { this.each(p => void p.sleep?.()); }
   goHome(door) { return !!this.first && !!this.safe('first', () => this.first.goHome(door)); }
   office(door) { return this.first ? this.safe('first', () => this.first.office(door)) : null; }
+  /** You have chosen an answer in a chat app that does something. */
+  answered(act, i, m) { this.each(p => void p.answered?.(act, i, m)); }
+  /** All messages in Taube are gone. */
+  wiped() { this.each(p => void p.wiped?.()); }
   async extra(id, c) { for (const k of this.parts) if (this[k].extra && !this.dead.has(k)) try { if (await this[k].extra(id, c)) return true; } catch (e) { if (typeof e === 'symbol') throw e; console.error('[Life] extra', e); } return false; }
 }
