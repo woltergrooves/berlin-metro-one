@@ -3,6 +3,7 @@
 //   a day   the whole market moves (quiet and wild weeks: calm follows calm, storm follows storm), every paper on top of that by itself, now and then a jump with news
 //   inside  a path from the first price to the last, to the minute. Shares: Monday to Friday 9:00 to 17:30, overnight news shows at the opening. Coins: always
 // It is a fair game before costs: on average nothing goes up by waiting, so sleeping does not pay (tools/economy/check.mjs, `market`). Costs: €1 an order and the gap between buying and selling.
+// Only money with papers can go in (money.clean).
 // Companies are invented. Bitcoin and Ether carry their own names and started from their real price of 23 December 2026; from there on everything is made up.
 // New coins (rug pulls) have their own part below. Numbers n0, n1 … in the save.
 // Save section `market`: { pos: { id: [units, what it cost you in cents, 1 = you know that it has ended] }, gain: what you made or lost by selling }
@@ -113,7 +114,7 @@ export const quote = (p, cents) => ({ at: price(p) * (1 + p.gap), units: Math.ma
 const BOOK = { where: 'Depot', src: 'market' };
 /** For so many cents, the fee included. → '' when it worked, otherwise why not */
 export function buy(p, cents) {
-  cents = Math.floor(cents); if (!isOpen(p)) return `Opens ${opens()}`; if (gone(p)) return 'Trading has stopped'; if (!(cents >= MIN)) return 'From €5.00'; if (money.balance < cents) return 'Not enough money'; const { units } = quote(p, cents), s = own(), q = s.pos[p.id] || [0, 0]; s.pos[p.id] = [q[0] + units, q[1] + cents]; writeSection('market', s, true); money.move(-cents, { ...BOOK, label: `Bought: ${p.name}` }); return '';
+  cents = Math.floor(cents); if (!isOpen(p)) return `Opens ${opens()}`; if (gone(p)) return 'Trading has stopped'; if (!(cents >= MIN)) return 'From €5.00'; if (money.clean < cents) return money.balance < cents ? 'Not enough money' : 'They ask where the money comes from'; const { units } = quote(p, cents), s = own(), q = s.pos[p.id] || [0, 0]; s.pos[p.id] = [q[0] + units, q[1] + cents]; writeSection('market', s, true); money.move(-cents, { ...BOOK, label: `Bought: ${p.name}`, clean: 1 }); return '';
 }
 const stuck = p => !!p.fresh && p.trap && p.rug !== null && now() >= p.rug - 120 && now() < p.rug;
 /** A part of what you have, 0…1. All of something that is worth less than the fee = thrown away, for nothing. What you paid for it comes back as your own money; only the difference is profit or loss. */

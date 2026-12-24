@@ -4,8 +4,9 @@
 //   money.move(-8000, { label: 'Left at home', src: 'lost' })      your own money going somewhere else: a line, but not income and not spending
 //   money.expect('rent', () => [{ label, where, cents, day }])      what is coming; day = null: no date
 // kind  small (default) · pay (a job) · biz (your own shop) · rent · invest (Market.js) · move · test (GOD menu). move and test stay out of the week.
+//       black: money without papers (garage, races). It is part of the balance and goes first when you pay; `black` counts how much is left. Nobody in a shop asks. The depot does.
 // Only this file changes the balance. Old code that still writes balanceCents gets a line too (Wallet.js), with the name "Something else" and a warning in the console.
-// Save section `money`: open = the sum of the lines that have gone, lines (newest first), weeks [monday, in, out]. open + lines is always exactly the balance: both are written in one go.
+// Save section `money`: open = the sum of the lines that have gone, lines (newest first), weeks [monday, in, out], black. open + lines is always exactly the balance: both are written in one go.
 import { wallet } from './Wallet.js';
 import { clock } from './Clock.js';
 import { readSection, writeSection } from './Store.js';
@@ -24,6 +25,7 @@ function line(before, after, e) {
   book ||= fresh(); const cents = after - before, kind = e.kind || 'small', day = clock.dayNumber, src = e.src || 'other';
   if (src === 'other') console.warn('[Berlin Life] Money without a source', cents, e.label || '');
   book.lines.unshift([++book.n, day, Math.floor(clock.minute), cents, tidy(e.label) || tidy(e.where) || 'Something else', e.where || '', src, kind]);
+  const b = book.black || 0; book.black = Math.max(0, Math.min(after, cents > 0 ? b + (kind === 'black' ? cents : e.black || 0) : e.clean ? b : b + cents));   // e.black: so much of what comes back had no papers; e.clean: paid with the rest
   while (book.lines.length > LINES) book.open += book.lines.pop()[3];
   if (!QUIET[kind]) { const monday = day - clock.weekday; let w = book.weeks.find(q => q[0] === monday); if (!w) { book.weeks.unshift(w = [monday, 0, 0]); book.weeks.length = Math.min(book.weeks.length, WEEKS); } if (cents > 0) w[1] += cents; else w[2] -= cents; }
   writeSection('money', book, true);
@@ -47,6 +49,9 @@ const whole = (cents, e) => { const c = Math.round(Number(cents)); if (Number.is
 
 export const money = {
   get balance() { return wallet.cents ?? 0; },
+  /** Money without papers, and what is left when you take that off. */
+  get black() { return book?.black || 0; },
+  get clean() { return money.balance - money.black; },
   /** → what you got */
   earn(cents, e = {}) { const c = whole(cents, e); if (c <= 0) return 0; wallet.change(c, e); return c; },
   /** → false when there is not enough */
@@ -61,7 +66,7 @@ export const money = {
   /** What is coming, soonest first; without a date last. */
   due() { const L = []; for (const [id, fn] of expected) try { L.push(...(fn() || []).filter(q => q.cents > 0)); } catch (e) { console.error('[Berlin Life] Money expected', id, e); } return L.sort((a, b) => (a.day ?? 1e9) - (b.day ?? 1e9)); },
   /** For the check: open + lines, and the balance. */
-  status: () => ({ balance: wallet.cents, booked: book ? sum(book) : null, lines: book?.lines.length || 0, n: book?.n || 0, week: money.week(), due: money.due() }),
+  status: () => ({ balance: wallet.cents, booked: book ? sum(book) : null, black: money.black, lines: book?.lines.length || 0, n: book?.n || 0, week: money.week(), due: money.due() }),
 };
 wallet.keep(line);
 open();
