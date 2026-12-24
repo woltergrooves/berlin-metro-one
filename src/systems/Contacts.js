@@ -1,4 +1,5 @@
 import { Tick } from '../state/Tick.js';
+import { readSection } from '../state/Store.js';
 // Contacten (Miro, Lea, Deniz) — fase 1 stap 5: vervangt ContactsV1 + ContactsV2.
 //
 // Wat hiervan overbleef in het live spel:
@@ -46,6 +47,7 @@ function addMessage(s, id, text, day) {
 
 function dailyText(id, s, day) {
   if (id === 'miro') return day % 2 ? `Day ${day}: I've got courier runs from Alexander again today.` : 'If you need money: check the Späti. New runs.';
+  if (id === 'lea' && readSection('story')?.on) return 'I heard you on the stairs. Third step, it is always the third step.';
   if (id === 'lea') return (s.home?.nextRentDay - day) <= 1 ? 'Small reminder: rent is coming up.' : 'All quiet in the Altbau today.';
   const m = clock.minute;
   return (m >= 1320 || m < 360) ? 'Kotti is still awake. Night work comes later.' : 'I\'ll be around Kotti tonight.';

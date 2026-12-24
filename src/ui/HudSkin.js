@@ -47,6 +47,8 @@ html.bl-talk #dfiV1,html.bl-talk #routeProgress,html.bl-talk #routeHudV1:not(.wa
 
 const CREDITS = `Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).<br>
 People: MakeHuman community assets — base, skins, hair and clothes CC0 (Data Collection AB, J. Palmius, J. Hauquier, MargaretToigo, culturalibre, littleright, RehmanPolanski); clothes by Elvaerwyn, Mindfront, punkduck and janexx, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, resized and recoloured.<br>
+How people walk and stand: 100STYLE (Ian Mason, Sebastian Starke, Taku Komura), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <a href="https://zenodo.org/records/8127870" target="_blank" rel="noopener">source</a>, shortened and put on our own figures.<br>
+Voices in the street: made with Qwen3-TTS (Apache 2.0) from a description, not after real people.<br>
 Street and façade materials, sky and some objects: Poly Haven (CC0). Footsteps: OpenGameArt (CC0).<br>
 City sounds: field recordings by Peter Cusack, Peter Stets and Thijs Geritz, Radio Aporee / Internet Archive (public domain); U8 platform by Peter Cusack, CC BY 3.0.<br>
 Radio: live streams and podcasts come straight from the stations and makers themselves: Berlin Companion, History Flakes, Radio Spaetkauf.<br>

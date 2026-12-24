@@ -90,14 +90,14 @@ export class Encounters {
     let music = null, md = 45; for (const o of this.live.values()) {
       o.t += dt; const d = Math.hypot(o.x - x, o.z - z); for (const w of o.cast) { if (w.gone) { w.update(dt, eye, 80); continue; } const near = d < (o.talking ? 9 : 4.5) && !w.p.still; if (!w.target) w.face = near && !w.sit ? Math.atan2(x - w.pos.x, z - w.pos.z) : w.home; w.phone = !!w.p.phone && d > 5 && !o.talking; w.talk = o.talking ? o.speaker === w : !!w.p.chat; w.update(dt, eye, 80); this.hold(w); }
       if (o.def.music && !o.done && d < md) { md = d; music = o; } o.def.tick?.(o, dt, this, d);
-      if (!o.called && !o.talking && !o.done && o.cast[0] && d < (o.reg ? 8 : 7.5) && !this.talk && this.free(o)) { o.called = true; const t = o.reg ? this.greet(o.reg) : o.def.call && pick([].concat(o.def.call)); if (t) { if (!o.reg) regie.took('scene', { story: !!o.q, group: o.q ? 'story' : 'street' }); this.shout(o.cast[0], t); } }
+      if (!o.called && !o.talking && !o.done && o.cast[0] && d < (o.reg ? 8 : 7.5) && !this.talk && this.free(o)) { o.called = true; const t = o.reg ? this.greet(o.reg) : o.def.call && pick([].concat(o.def.call)); if (t) { if (!o.reg) regie.took('scene', { story: !!(o.q || o.own), group: o.q || o.own ? 'story' : 'street' }); this.shout(o.cast[0], t); } }
     }
     if (music !== this.sound) { this.sound = music; music ? this.music.play(music.def.music) : this.music.stop(); } if (music) this.music.place(md, angle(Math.atan2(music.x - x, music.z - z) - p.yaw - Math.PI));
     const T = this.talk; if (T) { const o = T.o; if (Math.hypot(T.ax() - x, T.az() - z) > (T.reach || 5.2)) this.abort(); else { const A = this.anchor(T.who, o); if (this.bubble.on) { this.bubble.anchor = A; this.bubble.update(dt, eye); } T.mode?.tick?.(dt, x, z); } }
     this.calls(dt, eye);
   }
   /** May they speak to you now (Regie.js)? People with a name may always say hello, except while something else is going on. Whoever is not allowed to just stands there: you can still walk up to them. */
-  free(o) { return o.reg ? !regie.busy('chase') : regie.may('scene', { story: !!o.q, filler: !o.q, ready: this.ready }); }
+  free(o) { return o.reg ? !regie.busy('chase') : regie.may('scene', { story: !!(o.q || o.own), filler: !(o.q || o.own), ready: this.ready }); }
   /** How many things that come back lie ready today. */
   get ready() { return this.save.queue.filter(q => q.day <= clock.livedDay && !/letter$/.test(q.s)).length; }
   /** What somebody has just called out hangs over their head for a moment. */
@@ -119,7 +119,7 @@ export class Encounters {
   begin(o) {
     if (this.talk) return; const c = this.context(o); this.talk = { o, who: o.cast[0] || null, ax: () => (this.talk?.who?.pos.x ?? o.x), az: () => (this.talk?.who?.pos.z ?? o.z), reach: o.def.stayNear }; o.talking = true; this.shoutT = 0; this.shoutBoard.hide(); this.mark(o); const me = o.reg ? this.person(o.reg.id) : null, day = clock.dayNumber;
     if (me) { c.away = me.met ? day - me.last : 0; c.first = !me.met; if (me.last !== day) { me.bond += me.met ? 1 : 0; me.n++; } me.last = day; }
-    Promise.resolve().then(() => o.def.talk(c, me)).catch(e => { if (e !== GONE) console.error('[Encounters]', o.key, e); }).finally(() => { if (me) me.met = 1; this.end(o); });
+    Promise.resolve().then(async () => { if (o.reg && await globalThis.BerlinStory?.extra(o.reg.id, c, me)) return; return o.def.talk(c, me); }).catch(e => { if (e !== GONE) console.error('[Encounters]', o.key, e); }).finally(() => { if (me) me.met = 1; this.end(o); });
   }
   mark(o) { if (o.used) return; o.used = true; if (o.key.startsWith('s:')) { const s = (this.save.seen[o.def.id] ||= [0, 0]); s[0]++; s[1] = clock.dayNumber; } if (o.q) this.save.queue = this.save.queue.filter(q => q !== o.q); this.store(); }
   end(o) { o.talking = false; o.speaker = null; if (!o.reg) o.done = true; else o.called = true; if (this.talk?.o === o) { this.talk = null; this.bubble.close(); } this.quiet = performance.now() + 9000; if (o.key !== 'x:police') regie.over(o.reg ? 'small' : 'scene'); this.store(); }

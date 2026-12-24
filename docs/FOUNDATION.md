@@ -38,6 +38,7 @@ The only file that writes a name, a bond, a fact or the record.
 - **Messages and calls:** `regie.ask({ id, channel: 'mail', who, days, data })`; they wait their turn, also when the game is closed.
 - **A talk is no way out:** you cannot begin one during a chase. One that was going on they let you finish, 90 seconds at most, and nothing runs on. If they break in, it comes again the next day.
 - **Scenes that come back** (`c.later`, `E.later`) count in lived days, in the section `encounters`.
+- **The story of the first weeks** (`src/life/`, roadmap 9): whoever stands there for it (`Stand` in `life/Talk.js`) has `own: true` and counts as story, not as a stranger. Every talk outside the street (a `Talker`) counts as `talk` in `regie.watch`. The rent for Rosa-Luxemburg-Platz goes into the glove box there (`life/First.js`, amount and limit from `HOMES.rosa`), and then `Week.js` does not ask for it. New contacts get their bond with `memory.wire`.
 - **Lines on the screen** wait for each other (`Hud.notify`), 1.6 to 5 seconds each.
 
 ## Whose is it?

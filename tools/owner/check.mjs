@@ -16,7 +16,7 @@ const { SECTIONS, KEYS } = await import(src + '/state/Owner.js');
 
 // ── reading the code ──
 /** Settings of this device: never part of a save, never shared. */
-const DEVICE = /^(berlin-(sharp|heights|easy-drive|car-view|engine|map-off2?|map-photo|speedtest|ambience|steps|announce|radio.*|shader-log|stationlight|season|first-look|loaded-once|walk3d|music.*|en-strings-v1)|berlinLife\.quality|berlin\.safe\.backup.*|berlin-room|berlin-save-slots-v1\.before-format-2)$/;
+const DEVICE = /^(berlin-(voices|sharp|heights|easy-drive|car-view|engine|map-off2?|map-photo|speedtest|ambience|steps|announce|radio.*|shader-log|stationlight|season|first-look|loaded-once|walk3d|music.*|en-strings-v1)|berlinLife\.quality|berlin\.safe\.backup.*|berlin-room|berlin-save-slots-v1\.before-format-2)$/;
 /** Luck in these files is only picture or sound. */
 const LOOK = /(lines\/LineWorld|TexturesV2|GfxV3|VisualPolish|CityFireworks|TrainPolish|CityWeather|\/sounds?\.js|\/snd\.js|systems\/(Ambience|CitySound|StreetMusic|CarRadio)|orchestra|musik|friedrichshain\/music|PoliceVan|people\/People\.js)/;
 const TIME_OK = /^(state\/(City|Season|Store|Clock|SaveFormat|EnglishSaveMigration)|systems\/(SaveSlotBootV1|SafeSaveBootstrapV1|SpeedTest))\.js$/, LUCK_OK = /^state\/(Chance|City)\.js$/, SOUND = /getChannelData|createBufferSource|createOscillator/;
@@ -35,7 +35,7 @@ export function read(rel, text) {
     if (n.type === 'AssignmentExpression' || n.type === 'UpdateExpression') { const t = n.left || n.argument; if (rel !== 'street/Encounters.js' && /^(globalThis|window)\.Berlin\w+\??\.save\b|\bE\.save\./.test(text.slice(t.start, t.end))) hit('foreign', n); }
     if (n.type === 'MemberExpression' && n.property.name === 'dayNumber' && !/^state\//.test(rel)) { let p = n.parent, i = 0; while (p && i++ < 5 && /Binary|Call|Template|Unary|Array/.test(p.type)) { if (p.type === 'BinaryExpression' && p.operator === '%' || p.type === 'CallExpression' && p.arguments.some(a => a.start <= n.start && a.end >= n.end) && /^(h|h1|hash|rnd|pick|seed|rand|roll|noise)$/i.test(p.callee.name || '')) { hit('seed', n, p); break; } p = p.parent; } }
     if (n.type !== 'CallExpression') return; const c = n.callee, name = c.name || c.property?.name, o = c.type === 'MemberExpression' ? text.slice(c.object.start, c.object.end) : '';
-    if (/^(readSection|writeSection)$/.test(name) && rel !== 'state/Store.js') names.push([`§${str(n.arguments[0]) ?? '?'}`, at(n)]);
+    if ((/^(readSection|writeSection)$/.test(name) || name === 'section' && /^(life|phone)\//.test(rel)) && !/^(state\/Store|life\/save)\.js$/.test(rel)) names.push([`§${str(n.arguments[0]) ?? '?'}`, at(n)]);
     if (/localStorage$/.test(o) && /^(get|set)Item$/.test(name) || o === 'indexedDB' && name === 'open' || /^(getItem|setItem)$/.test(c.name || '')) { const k = str(n.arguments[0]); if (k !== null) names.push([k, at(n)]); }
     if ((isRandom(n) || c.type === 'Identifier' && wraps.has(c.name)) && !LUCK_OK.test(rel) && !LOOK.test(rel)) { let p = n, inside = false; while ((p = p.parent)) if (wrapped.includes(p)) inside = true; if (!inside && !audio(n)) hit('luck', n, n.parent); }
     if (rel !== 'state/Clock.js' && (/(^|\.)(\w*[cC]lock|C|__berlinMetroTime)$|^clock\(\)\??$/.test(o.replace(/\?$/, '')) && /^(advance|nextMorning|setHour|setMinute|addMinutes|setDay|setWeekday)$/.test(name))) hit('jump', n);

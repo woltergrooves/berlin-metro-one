@@ -8,6 +8,8 @@
 // (feet do not slide), the pelvis height follows from the legs, arms and shoulders counter-swing. Standing people shift
 // their weight, breathe and look around; there are poses for sitting, using a phone, hands in the pockets and talking.
 //
+// Since 24 Dec 2026 walking and standing are recorded (Motion.js), a way of their own for everybody; the computed pose stays below it for everything else.
+//
 //   People.preload(ids?)          start loading (returns a Promise)
 //   People.spawn({ seed, kind })  → Figure or null while the models are still loading
 //   figure.update(dt, { speed, sit, phone, talk, look, crank, down, rise }) · figure.release()   (down 0 … 1 = lying on the ground, rise 0 … 1 = crouching while getting up: Walker.tumble)
@@ -16,6 +18,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { UNIFORM, CLOTH, dressPolice } from './PoliceOutfit.js';
+import { loadMotion, moment, ready as recorded, turn, wayOf } from './Motion.js';
 
 const BASE = new URL('/assets/people/', location.href);
 const CROWD = ['m_parka', 'f_sweater', 'm_hoodie', 'f_long', 'm_shirt', 'f_stripe', 'm_suit', 'f_office', 'm_old', 'f_old', 'm_club', 'f_club'];
@@ -110,6 +113,7 @@ const curve = (a, p) => { p = (p - Math.floor(p)) * a.length; const i = p | 0, f
 
 const NAMES = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head', 'clavicle_l', 'upperarm_l', 'lowerarm_l', 'hand_l', 'clavicle_r', 'upperarm_r', 'lowerarm_r', 'hand_r',
   'thigh_l', 'calf_l', 'foot_l', 'ball_l', 'thigh_r', 'calf_r', 'foot_r', 'ball_r'];
+const ROW = new Float32Array(64), _m = new THREE.Quaternion(), _n = new THREE.Quaternion(), _d = new THREE.Vector3(), LIMB = [['thigh_', 't', 9], ['calf_', 'c', 15], ['upperarm_', 'u', 27], ['lowerarm_', 'f', 33]];
 const _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
 const Y = new THREE.Vector3(0, 1, 0);
 const ease = (a, b, k) => a + (b - a) * k;
@@ -132,14 +136,14 @@ export class Figure {
     const R = this.rest, dir = (a, b) => _v.copy(R[b].wp).sub(R[a].wp).normalize().clone();
     this.thigh = R.thigh_l.wp.distanceTo(R.calf_l.wp); this.shin = R.calf_l.wp.distanceTo(R.foot_l.wp); this.ankle = R.foot_l.wp.y; this.hipY = R.thigh_l.wp.y;
     // Arms: from the modelled A-pose to hanging down.
-    this.down = {};
+    this.down = {}; this.hang = {};
     for (const s of ['l', 'r']) {
       const out = s === 'l' ? Math.sign(R.upperarm_l.wp.x) : Math.sign(R.upperarm_r.wp.x);
-      this.down['u' + s] = new THREE.Quaternion().setFromUnitVectors(dir('upperarm_' + s, 'lowerarm_' + s), new THREE.Vector3(out * 0.13, -1, -0.03).normalize());
-      this.down['f' + s] = new THREE.Quaternion().setFromUnitVectors(dir('lowerarm_' + s, 'hand_' + s), new THREE.Vector3(out * 0.03, -1, 0.05).normalize());
+      this.down['u' + s] = new THREE.Quaternion().setFromUnitVectors(dir('upperarm_' + s, 'lowerarm_' + s), (this.hang['u' + s] = new THREE.Vector3(out * 0.13, -1, -0.03).normalize()));
+      this.down['f' + s] = new THREE.Quaternion().setFromUnitVectors(dir('lowerarm_' + s, 'hand_' + s), (this.hang['f' + s] = new THREE.Vector3(out * 0.03, -1, 0.05).normalize()));
       this['out' + s] = out;
-      this.down['t' + s] = new THREE.Quaternion().setFromUnitVectors(dir('thigh_' + s, 'calf_' + s), new THREE.Vector3(out * 0.012, -1, 0).normalize());
-      this.down['c' + s] = new THREE.Quaternion().setFromUnitVectors(dir('calf_' + s, 'foot_' + s), new THREE.Vector3(out * 0.012, -1, -0.03).normalize());
+      this.down['t' + s] = new THREE.Quaternion().setFromUnitVectors(dir('thigh_' + s, 'calf_' + s), (this.hang['t' + s] = new THREE.Vector3(out * 0.012, -1, 0).normalize()));
+      this.down['c' + s] = new THREE.Quaternion().setFromUnitVectors(dir('calf_' + s, 'foot_' + s), (this.hang['c' + s] = new THREE.Vector3(out * 0.012, -1, -0.03).normalize()));
     }
     this.Q = {}; for (const n of NAMES) this.Q[n] = new THREE.Quaternion();
     this.shadow = contactShadow(); this.root.add(this.shadow);
@@ -153,7 +157,7 @@ export class Figure {
     const uni = UNIFORM[this.id], m = uni ? material(this.id, e, CLOTH.top, CLOTH.bottom, CLOTH.shoes) : material(this.id, e, top, bottom); for (const x of this.meshes) x.material = m;
     const s = 0.965 + r() * 0.07; this.scale = s; this.body.scale.setScalar(s);
     this.phase = r(); this.t = r() * 40; this.sway = 0.7 + r() * 0.6; this.lean = r() < 0.5 ? -1 : 1; this.pockets = r() < (this.info.g === 'male' ? 0.4 : 0.2);
-    for (const k in this.k) this.k[k] = 0; this.shadow.visible = true; this.root.visible = true; this.phone.visible = false; return this;
+    this.way = undefined; for (const k in this.k) this.k[k] = 0; this.shadow.visible = true; this.root.visible = true; this.phone.visible = false; return this;
   }
   /** Set the total rotation (from the modelled pose, in figure axes) of a bone. */
   apply(n) {
@@ -170,8 +174,10 @@ export class Figure {
     if (s.lod !== undefined) { const far = s.lod > LOD_NEAR ? 1 : 0; if (this.meshes[far].visible !== true) { this.meshes[far].visible = true; this.meshes[1 - far].visible = false; } }
     const t = this.t, W = K.walk * (1 - K.sit), S = K.sit, P = K.phone, I = (1 - W) * (1 - S), Q = this.Q;
     const v = Math.max(speed, 0.3), stride = 1.38 * Math.sqrt(Math.min(2.4, v) / 1.3) * (this.info.h / 1.72), amp = Math.min(1.35, Math.sqrt(v / 1.3)) * W;
-    if (speed > 0.02) this.phase += speed * dt / stride;
-    const ph = this.phase, run = Math.max(0, Math.min(1, (speed - 1.9) / 1.2));
+    const run = Math.max(0, Math.min(1, (speed - 1.9) / 1.2)), free = s.crank === undefined && !s.down && !s.rise && recorded(); if (free && !this.way) this.way = wayOf(this.seed, this.info);
+    const way = free ? this.way : null, leg = (this.thigh + this.shin) * this.scale, wWalk = way ? W * (1 - run) : 0, wStill = way ? I * (1 - K.pose) : 0, rec = Math.min(1, wWalk + wStill);
+    if (speed > 0.02) this.phase += speed * dt / (way ? ease(way.stride * leg * Math.min(1.35, (v / (way.stride * leg / way.time)) ** 0.32), stride, run) : stride);
+    const ph = this.phase;
     // Look around: a new target now and then; down at the phone; or at a given direction.
     if ((this.lookT -= dt) < 0) { this.lookT = 1.4 + Math.random() * 4; this.lookTo = Math.random() < 0.4 ? [0, 0] : [(Math.random() - 0.5) * 1.3, (Math.random() - 0.4) * 0.22]; }
     let ly = this.lookTo[0] * (1 - 0.75 * W) * (1 - P), lp = this.lookTo[1] * (1 - W) + 0.52 * P;
@@ -207,9 +213,6 @@ export class Figure {
       const y = -this.thigh * Math.cos(hip) - this.shin * Math.cos(knee - hip);
       const need = -y; if (need > low) low = need;
     }
-    // Pelvis height: the longest leg touches the ground; sitting: seat height.
-    const standY = low + this.ankle - this.hipY, seat = (s.seat ?? 0.44) / this.scale + 0.085 - this.hipY;
-    this.dy = ease(standY, seat, S);
     // Arms
     for (const side of ['l', 'r']) {
       const o = side === 'l' ? 0.5 : 0, out = side === 'l' ? this.outl : this.outr, sw = Math.cos((ph + o) * Math.PI * 2);
@@ -228,6 +231,21 @@ export class Figure {
       e3(_q, ua - el - 0.06 + 0.35 * hold, out * -inn * 1.1, 0); _q.multiply(_p.setFromAxisAngle(Y, out * tw)); Q['hand_' + side].copy(_q).multiply(this.down['f' + side]);
       e3(Q['clavicle_' + side], 0, Q.spine_03.y * 1.6, 0); Q['clavicle_' + side].copy(Q.spine_03);
     }
+    // The recorded movement over it. Arms that are busy (telephone, talking, an instrument) stay as computed.
+    if (rec > 0.002) {
+      const R = moment(way, ph, wWalk, t + this.seed % 50, wStill, ROW), q3 = i => turn(_m, R[i], R[i + 1], R[i + 2]), up = rec * (1 - 0.75 * P); _n.copy(q3(0)); const chest = q3(3).clone();
+      Q.pelvis.slerp(_n, rec); Q.spine_01.slerp(_q.copy(_n).slerp(chest, 0.35), up); Q.spine_02.slerp(_q.copy(_n).slerp(chest, 0.7), up); Q.spine_03.slerp(chest, up); q3(6); e3(_q, this.lookPitch, this.lookYaw, 0); _m.multiply(_q); Q.head.slerp(_m, up); Q.neck_01.slerp(_q.copy(chest).slerp(_m, 0.45), up);
+      let lowest = -9; for (const [j, side] of ['l', 'r'].entries()) {
+        const out = side === 'l' ? this.outl : this.outr, busy = Math.max(side === 'r' ? P : P * (this.lean > 0 ? 0.85 : 0), side === (this.lean > 0 ? 'l' : 'r') ? K.talk : 0, K.pose), tw = -1.15 + 0.6 * W;
+        for (const [n, h, at] of LIMB) { const i = at + j * 3; _d.set(R[i], R[i + 1], R[i + 2]).normalize(); _m.setFromUnitVectors(this.hang[h + side], _d); if (n === 'lowerarm_') _m.multiply(_n.setFromAxisAngle(Y, out * tw * 0.45)); _m.multiply(this.down[h + side]); Q[n + side].slerp(_m, at > 20 ? rec * (1 - busy) : rec); if (n === 'lowerarm_') { _n.setFromUnitVectors(this.hang[h + side], _d).multiply(_m.setFromAxisAngle(Y, out * tw)).multiply(this.down[h + side]); Q['hand_' + side].slerp(_n, rec * (1 - busy)); } }
+        const f = 21 + j * 3, pit = Math.atan2(R[f + 1], Math.hypot(R[f], R[f + 2])) - way.flat[j], toe = Math.max(-0.5, Math.min(0.5, Math.atan2(R[f], R[f + 2]))); e3(_q, -pit, toe, 0); Q['foot_' + side].slerp(_q, rec); e3(_q, Math.max(0, -pit) * 0.45, toe, 0); Q['ball_' + side].slerp(_q, rec);
+        lowest = Math.max(lowest, -this.thigh * R[10 + j * 3] - this.shin * R[16 + j * 3] + 0.15 * Math.sin(Math.max(0, -pit)));
+        Q['clavicle_' + side].copy(Q.spine_03);
+      } low = ease(low, lowest, rec);
+    }
+    // Pelvis height: the longest leg touches the ground; sitting: seat height.
+    const standY = low + this.ankle - this.hipY, seat = (s.seat ?? 0.44) / this.scale + 0.085 - this.hipY;
+    this.dy = ease(standY, seat, S);
     for (const n of NAMES) this.apply(n);
     const pel = this.bones.pelvis, R = this.rest.pelvis;
     // Pelvis position in the axes of its parent (Root bone may be rotated: go through world axes of the figure).
@@ -247,7 +265,7 @@ function mulberry(a) { a = a >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let
 const mobile = () => globalThis.matchMedia?.('(pointer: coarse)').matches || /iPad|iPhone|iPod/i.test(navigator.userAgent);
 export const People = {
   CROWD,
-  preload(ids = CROWD) { return Promise.all(ids.map(i => loadModel(i).p)); },
+  preload(ids = CROWD) { void loadMotion(); return Promise.all(ids.map(i => loadModel(i).p)); },
   /** A person; kind = a fixed id ('m_staff', 'hoff', …) or nothing for a random passer-by (stable per seed). */
   spawn({ seed = (Math.random() * 1e6) | 0, kind = null, plain = false } = {}) {
     let id = kind;
