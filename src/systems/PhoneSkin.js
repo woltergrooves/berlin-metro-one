@@ -35,7 +35,8 @@ const APPS = [
 const DOCK = ['dial', 'schnack', 'web'];   // dock onderin; de rest staat op het beginscherm
 
 const CSS = `
-#phoneModalV2{background:radial-gradient(ellipse at center,#0000 35%,#0005 100%)!important;padding:0!important}
+#phoneModalV2{background:none!important;padding:0!important}#phoneModalV2>.bl-beside{position:absolute;inset:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#phoneModalV2>.bl-beside:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,#0000 35%,#0005 100%);transition:opacity .35s}html.bl-stroll #phoneModalV2>.bl-beside:before{opacity:0}
 #phoneModalV2>.bl-device{position:absolute;left:0;top:0;transform-origin:0 0;box-sizing:border-box;padding:0;background:none!important;border:0!important;border-radius:var(--round)!important;box-shadow:none!important;overflow:visible!important;display:block!important;opacity:0;font-family:-apple-system,"SF Pro Text",system-ui,Arial,sans-serif}
 #phoneModalV2>.bl-device.lit{opacity:1;transition:opacity .16s}
 #phoneModalV2 .short .bl-screen,#phoneModalV2 .short .bl-shine{border-bottom-left-radius:0;border-bottom-right-radius:0}
@@ -43,7 +44,7 @@ const CSS = `
 #phoneModalV2 .short .bl-home{padding-top:44px;overflow:auto}#phoneModalV2 .short .bl-widgets{gap:8px;margin-bottom:10px}#phoneModalV2 .short .bl-w{min-height:0;padding:7px 10px;border-radius:14px}#phoneModalV2 .short .bl-w .big{font-size:24px}#phoneModalV2 .short .bl-w .mid{font-size:16px;margin:0}
 #phoneModalV2 .short .bl-grid{grid-template-columns:repeat(5,1fr);gap:9px 2px}#phoneModalV2 .short .bl-ic{font-size:10px;gap:3px}#phoneModalV2 .short .bl-ic span.i{width:40px;font-size:21px}#phoneModalV2 .short .bl-dock,#phoneModalV2 .short .bl-dots{display:none}
 #phoneModalV2 .bl-shine{position:absolute;inset:0;border-radius:var(--round);z-index:50;pointer-events:none;background:linear-gradient(112deg,#fff0 calc(var(--shine) - 26%),#ffffff12 calc(var(--shine) - 6%),#ffffff0a calc(var(--shine) + 6%),#fff0 calc(var(--shine) + 7%));box-shadow:inset 0 0 0 .5px #ffffff1c}
-html.bl-phone #cityMini,html.bl-phone #dfiV1,html.bl-phone #phoneBtnV2,html.bl-phone #walk3dBar,html.bl-phone #walk3dGo,html.bl-phone .blRound,html.bl-phone #blWheel,html.bl-phone #interactionButton,html.bl-phone #stickBase,html.bl-phone #hint,html.bl-phone #placeTitle,html.bl-phone #carRadio,html.bl-phone #god3,html.bl-phone .look-label{visibility:hidden!important}
+html.bl-phone #cityMini,html.bl-phone #dfiV1,html.bl-phone #phoneBtnV2,html.bl-phone #walk3dBar,html.bl-phone #walk3dGo,html.bl-phone .blRound,html.bl-phone #blWheel,html.bl-phone #interactionButton,html.bl-phone:not(.bl-stick) #stickBase,html.bl-phone #hint,html.bl-phone #placeTitle,html.bl-phone #carRadio,html.bl-phone #god3,html.bl-phone .look-label{visibility:hidden!important}
 #phoneModalV2 .bl-screen{position:relative;width:100%;height:100%;border-radius:var(--round);overflow:hidden;background:#000;display:flex;flex-direction:column;color:#fff}
 #phoneModalV2 .bl-island{position:absolute;top:clamp(7px,1.2dvh,11px);left:50%;transform:translateX(-50%);width:31%;height:clamp(22px,3.6dvh,31px);background:#000;border-radius:20px;z-index:30;box-shadow:0 0 0 1px #0002}
 #phoneModalV2 .bl-island:after{content:'';position:absolute;right:16%;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2b3a55,#0a0d14 60%)}

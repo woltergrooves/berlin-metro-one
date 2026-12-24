@@ -6,6 +6,7 @@
 //   in front      nothing in the city can stick through it: the depth of these models is pressed into the first bit of the depth range
 //                 Drawn last of all (that is why the materials count as transparent): speech boards and arrows do not look at depth and would cover your hand
 //   movement      comes up from your side, lights up, and then lies still so that you can read; a tap makes it give a little; lowers with a dark screen
+//   walking       PhoneWalk.js says how far it is lowered: further away, down and on a wide screen to the left, so that the road stays free
 // The matrix of the models is set at the moment of drawing (onBeforeRender), because hills, cars and trains still move the camera after the game has placed it.
 // Console: BerlinPhone3D.status(), .look({ pitch, yaw, roll }) to try another angle.
 import * as THREE from 'three';
@@ -14,6 +15,7 @@ import { Tick } from '../state/Tick.js';
 import { self } from '../state/Self.js';
 import { sleeve as own, wearing } from '../people/Wardrobe.js';
 import { LOOKS, PLAIN } from '../data/self.js';
+import { PhoneWalk } from './PhoneWalk.js';
 
 /** Metres; the same numbers as in tools/people/build_hand.py. */
 const W = 0.0712, H = 0.1492, T = 0.0082, R = 0.0115, BEZEL = 0.0024, AWAY = 0.42, FACE = T / 2 + 0.0001;
@@ -26,7 +28,7 @@ const status = { hand: false, error: null, up: 0 };
 export class Phone3D {
   /** modal = the layer over the game (shown = telephone in use), glass = the page that lies on the telephone. */
   constructor(game, modal, glass) {
-    this.game = game; this.modal = modal; this.glass = glass; this.lens = { value: 1 }; this.up = 0; this.v = 0; this.tilt = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 }; this.rest = { ...REST }; this.pose = new THREE.Matrix4(); this.key = ''; this.t = 0; this.open = false;
+    this.game = game; this.modal = modal; this.glass = glass; this.lens = { value: 1 }; this.up = 0; this.v = 0; this.tilt = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 }; this.rest = { ...REST }; this.pose = new THREE.Matrix4(); this.key = ''; this.t = 0; this.open = false; this.walk = new PhoneWalk(game, modal, glass);
     this.fit(); addEventListener('resize', () => this.fit(), { passive: true }); addEventListener('orientationchange', () => setTimeout(() => this.fit(), 160), { passive: true });
     const press = e => { const b = this.box; this.tilt.tx = ((e.clientY - b.cy) / b.h) * 0.03; this.tilt.ty = ((e.clientX - b.cx) / b.h) * 0.06; }, free = () => { this.tilt.tx = this.tilt.ty = 0; }; glass.addEventListener('pointerdown', press, { passive: true }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, free, { passive: true });
     try { this.build(); } catch (e) { status.error = String(e); console.error('[Phone3D]', e); }   // without models the page still stands in its place
@@ -36,7 +38,9 @@ export class Phone3D {
   fit() {
     const c = this.game.renderer.domElement.getBoundingClientRect(), vw = c.width || innerWidth, vh = c.height || innerHeight, short = vh < 520 && vw > vh, h = short ? vh * 1.42 : Math.min(780, vh * 0.92, vw * 0.84 * H / W), k = h / H;
     // a phone on its side is too low for a whole telephone that you can read: there you hold it closer, the lower part is out of the picture and the page ends where the picture ends
-    this.box = { cx: c.left + vw / 2, cy: c.top + vh / 2, vw, vh, h, f: h * AWAY / H, down: short ? (h / 2 - vh * 0.455) / k : 0 };
+    this.box = { cx: c.left + vw / 2, cy: c.top + vh / 2, vw, vh, h, f: h * AWAY / H, down: short ? (h / 2 - vh * 0.455) / k : vw < 600 ? -Math.min(16, Math.max(0, (vh - h) / 2 - 64)) / k : 0 };   // upright on a telephone: a little higher, the strip below is for your thumb
+    // lowered, for walking: how much further away, where the top edge is (part of the picture), how far to the left
+    const wide = vw > vh * 1.15, far = short ? 1.3 : 1.18, high = h / far / vh, top = wide ? 0.38 : Math.max(0.54, 1 - 0.8 * high), D = AWAY * far, px = D / this.box.f; this.low = { x: wide ? -0.2 * vw * px : 0, y: (0.5 - top - high * 0.485) * vh * px, z: -D };
     const w = Math.round((W - 2 * BEZEL) * k), hh = Math.round((H - 2 * BEZEL) * k), s = this.glass.style; this.px = { w, h: hh, m: (H - 2 * BEZEL) / hh }; s.width = w + 'px'; s.height = (short ? Math.round(vh * 0.92) : hh) + 'px'; this.glass.classList.toggle('short', short); s.setProperty('--round', `${((R - BEZEL) * k).toFixed(1)}px`); this.key = '';
   }
   // ── Models ──
@@ -72,20 +76,20 @@ export class Phone3D {
   // ── Every frame, before the picture is drawn ──
   step() {
     const n = performance.now(), dt = Math.min(0.04, (n - (this.t || n)) / 1000); this.t = n; const open = this.modal.style.display === 'flex';
-    if (open !== this.open) { this.open = open; document.documentElement.classList.toggle('bl-phone', open); if (open) { this.fit(); this.dress(); this.key = ''; this.glass.classList.remove('lit'); } }
-    if (!open && this.up <= 0) return; const T0 = this.tilt;
+    if (open !== this.open) { this.open = open; document.documentElement.classList.toggle('bl-phone', open); if (open) { this.walk.reset(); this.fit(); this.dress(); this.key = ''; this.glass.classList.remove('lit'); } }
+    this.walk.step(dt, open); if (!open && this.up <= 0) return; const T0 = this.tilt;
     if (calm) { this.up = open ? 1 : 0; this.v = 0; } else for (let i = 0; i < 4; i++) { const h = dt / 4, k = open ? 150 : 190; this.v += ((open ? 1 : -0.06) - this.up) * k * h - this.v * (open ? 19.5 : 27) * h; this.up += this.v * h; for (const [p, q, g] of [['x', 'vx', 'tx'], ['y', 'vy', 'ty']]) { T0[q] += (T0[g] - T0[p]) * 260 * h - T0[q] * 21 * h; T0[p] += T0[q] * h; } }
     if (open && Math.abs(1 - this.up) < 0.0006 && Math.abs(this.v) < 0.004) { this.up = 1; this.v = 0; } if (!open && this.up < 0) this.up = this.v = 0; for (const p of ['x', 'y']) if (!T0['t' + p] && Math.abs(T0[p]) < 0.0002 && Math.abs(T0['v' + p]) < 0.002) T0[p] = T0['v' + p] = 0;   // quite still, so that letters stay sharp
     status.up = this.up; if (this.root) this.root.visible = this.up > 0; if (this.up <= 0) return;
-    if (open && this.up > 0.62) this.glass.classList.add('lit'); const key = `${this.up.toFixed(5)}|${T0.x.toFixed(5)}|${T0.y.toFixed(5)}|${this.game.camera.fov}`; if (key === this.key) return; this.key = key; this.place();
+    if (open && this.up > 0.62) this.glass.classList.add('lit'); const key = `${this.up.toFixed(5)}|${T0.x.toFixed(5)}|${T0.y.toFixed(5)}|${this.walk.g.toFixed(5)}|${this.walk.x.toFixed(6)}|${this.walk.y.toFixed(6)}|${this.game.camera.fov}`; if (key === this.key) return; this.key = key; this.place();
   }
   place() {
-    const q = this.up, d = 1 - q, r = this.rest, b = this.box, c = this.game.camera, low = b.vh / b.h * H * 0.5 + 0.085;   // low = far enough down to be out of the picture
-    const e = this._e ||= new THREE.Euler(0, 0, 0, 'YXZ'), Q = this._q ||= new THREE.Quaternion(), P = this._p ||= new THREE.Vector3(), S = this._s ||= new THREE.Vector3(1, 1, 1); e.set(r.pitch - 0.75 * d + this.tilt.x, r.yaw + 0.55 * d + this.tilt.y, r.roll + 0.35 * d, 'YXZ'); P.set(-0.045 * d, -low * d - b.down * q, -AWAY - 0.03 * Math.sin(Math.min(1, Math.max(0, d)) * Math.PI)); this.pose.compose(P, Q.setFromEuler(e), S);
+    const q = this.up, d = 1 - q, r = this.rest, b = this.box, c = this.game.camera, s = this.walk, g = s.g, L = this.low, mix = (a, z) => a + (z - a) * g, low = (b.vh / b.h * H * 0.5 + 0.085) * mix(1, -L.z / AWAY);   // low = far enough down to be out of the picture
+    const e = this._e ||= new THREE.Euler(0, 0, 0, 'YXZ'), Q = this._q ||= new THREE.Quaternion(), P = this._p ||= new THREE.Vector3(), S = this._s ||= new THREE.Vector3(1, 1, 1); e.set(r.pitch - 0.75 * d + this.tilt.x - g * (0.1 + Math.atan(L.y / L.z)), r.yaw + 0.55 * d + this.tilt.y + g * Math.atan(L.x / L.z), r.roll + 0.35 * d + s.roll, 'YXZ'); P.set(-0.045 * d + mix(0, L.x) + s.x, -low * d + mix(-b.down, L.y) * q + s.y, mix(-AWAY, L.z) - 0.03 * Math.sin(Math.min(1, Math.max(0, d)) * Math.PI)); this.pose.compose(P, Q.setFromEuler(e), S);
     this.lens.value = b.f / (b.vh / 2) * Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1); if (!this.open) return;
     // the page on the glass: the same matrix and the same lens, written as a CSS matrix. u, v = pixels of the page from its top left corner
     const m = this.pose.elements, k = this.px.m, w = this.px.w, h = this.px.h, z0 = FACE, col = i => [m[i] * k, m[i + 1] * k, m[i + 2] * k], X = col(0), Y = col(4).map(v => -v), O = [0, 1, 2].map(i => m[12 + i] - X[i] * w / 2 - Y[i] * h / 2 + m[8 + i] * z0), at = ([x, y, z]) => [b.f * x - b.cx * z, -b.f * y - b.cy * z, 0, -z], M = [...at(X), ...at(Y), 0, 0, 1, 0, ...at(O)], n = M[15];
     this.glass.style.transform = `matrix3d(${M.map((v, i) => (i === 10 ? 1 : v / n).toPrecision(9)).join(',')})`; this.glass.style.setProperty('--shine', `${(50 + (e.y - r.yaw) * 160 + (e.x - r.pitch) * 90).toFixed(1)}%`);
   }
 }
-export const install = (game, modal, glass) => { const p = new Phone3D(game, modal, glass); globalThis.BerlinPhone3D = { status: () => ({ ...status, open: p.open }), look: o => { Object.assign(p.rest, o); p.key = ''; } }; return p; };
+export const install = (game, modal, glass) => { const p = new Phone3D(game, modal, glass); globalThis.BerlinPhone3D = { status: () => ({ ...status, open: p.open, lowered: p.walk.g }), look: o => { Object.assign(p.rest, o); p.key = ''; } }; return p; };

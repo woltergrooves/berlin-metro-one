@@ -36,6 +36,7 @@ export class InputController {
       }
       if (e.repeat) return;
       if (e.code === 'KeyE' || e.code === 'Enter') {
+        if (document.documentElement.classList.contains('bl-phone')) return;   // telephone in your hand: the buttons are hidden
         const go = document.querySelector('#walk3dGo'), b = go && go.style.display === 'block' ? go : document.querySelector('#interactionButton');   // outside: the yellow button (position: fixed, so no offsetParent)
         if (b === go ? b : visible(b)) { b.click(); e.preventDefault(); }
       } else if (e.code === 'Space') {
@@ -93,12 +94,21 @@ export class InputController {
   }
 
   onLeftDown(event) {
-    if (this.leftPointerId !== null) return;
-    this.leftPointerId = event.pointerId;
-    this.leftZone.setPointerCapture(event.pointerId);
-    this.leftStart.x = event.clientX;
-    this.leftStart.y = event.clientY;
-    this.positionStick(event.clientX, event.clientY);
+    this.take('left', event);
+  }
+
+  /** A finger becomes the stick or the look. from = where it came down; the telephone in your hand passes on what happens beside it (phone/PhoneWalk.js). */
+  take(side, event, from = { x: event.clientX, y: event.clientY }) {
+    const id = side + 'PointerId', zone = this[side + 'Zone'];
+    if (this[id] !== null) return false;
+    this[id] = event.pointerId;
+    zone.setPointerCapture(event.pointerId);
+    if (side === 'right') { this.rightLast.x = event.clientX; this.rightLast.y = event.clientY; return true; }
+    this.leftStart.x = from.x;
+    this.leftStart.y = from.y;
+    this.positionStick(from.x, from.y);
+    this.onLeftMove(event);
+    return true;
   }
 
   onLeftMove(event) {
@@ -132,11 +142,7 @@ export class InputController {
       return;
     }
     if (this.mouseLook) return;
-    if (this.rightPointerId !== null) return;
-    this.rightPointerId = event.pointerId;
-    this.rightZone.setPointerCapture(event.pointerId);
-    this.rightLast.x = event.clientX;
-    this.rightLast.y = event.clientY;
+    this.take('right', event);
   }
 
   onRightMove(event) {
