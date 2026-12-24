@@ -15,7 +15,7 @@ export function berlinOffset(t = Date.now()) { const y = new Date(t).getUTCFullY
 const real = () => Math.floor((Date.now() + berlinOffset() * HOUR) / DAY), night = () => Math.floor((clock.dayNumber * 1440 + clock.minute - SWITCH) / 1440), num = v => (Number.isFinite(v) ? v : null);
 
 /** Seconds between the last time this save was written and the moment it was opened; and fn(seconds) every time the game comes back to the screen. */
-export const awayAtStart = () => Math.max(0, (OPENED - lastWrite()) / 1000), back = new Set(), onReturn = fn => back.add(fn);
+export const awayAtStart = () => (lastWrite() ? Math.max(0, (OPENED - lastWrite()) / 1000) : 0), back = new Set(), onReturn = fn => back.add(fn);
 const OPENED = Date.now();
 let s = { seed: FIRST_SEED, date: real(), day: clock.dayNumber }, last = night(), hidden = 0; const fns = new Set();
 const store = () => writeSection('city', s);
