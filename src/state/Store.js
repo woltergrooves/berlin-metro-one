@@ -15,6 +15,14 @@ function load() {
 /** Forget what was read. SaveSlotBootV1 calls this after the choice: some modules read the store before it, and then the game played last would be written into the chosen save. */
 export function reloadStore() { cache = null; }
 
+let told = 0;
+/** Saving did not work (storage full or switched off): say so on the screen, at most once in five minutes. */
+export function saveFailed(key, e) {
+  console.warn('[Berlin Life] Saving failed', key, e?.name || e);
+  const ui = globalThis.__berlinMetroGame?.ui; if (!ui?.notify || told && Date.now() - told < 3e5) return;
+  told = Date.now(); ui.notify('⚠️ This device has no room left: the game cannot be saved. Delete an old save or free some space');
+}
+
 /** Lees een sectie (of null). */
 export function readSection(name) { return load()[name] ?? null; }
 
@@ -24,5 +32,5 @@ export function writeSection(name, value) {
   s.schema = 2;
   s[name] = value;
   s.updatedAt = Date.now();
-  try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch (e) { console.warn('[Berlin Life] Saving failed', STATE_KEY, e?.name || e); }
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch (e) { saveFailed(STATE_KEY, e); }
 }

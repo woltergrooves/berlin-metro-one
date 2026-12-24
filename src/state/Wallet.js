@@ -14,11 +14,11 @@
 // Moet geladen worden direct na de save-keuze (SaveSlotBootV1) en vóór de Berlin Life-kern.
 import { EconomySystem } from '../systems/EconomySystem.js';
 import { safeParse, legacyBalance } from './SaveFormat.js';
-import { readSection, writeSection } from './Store.js';
+import { readSection, writeSection, saveFailed } from './Store.js';
 
 const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const getItem = k => { try { return localStorage.getItem(k); } catch { return null; } };
-const setItem = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { console.warn('[Berlin Life] Saving failed', k, e?.name || e); } };
+const setItem = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { saveFailed(k, e); } };
 const slot = () => globalThis.BerlinSaveSlots?.active || 'main';
 
 // ── beginsaldo bepalen ─────────────────────────────────────────────────────────────────────────

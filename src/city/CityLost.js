@@ -5,6 +5,7 @@ import { Walker } from '../people/Crowd.js';
 import { THREE } from '../districts/kit.js';
 import { Props } from '../state/Props.js';
 import { clock } from '../state/Clock.js';
+import { limit } from '../state/Limit.js';
 import { special } from '../state/SpecialDay.js';
 import { readSection, writeSection } from '../state/Store.js';
 
@@ -21,8 +22,8 @@ export class CityLost {
     const s = this.econ; if (!s) return; const n = special.day.n, i = Math.floor(h(n + (this.save.day === n ? (this.save.tries || 0) % 3 : 0) * 0.37) * DROP.length), [x, z] = DROP[i]; Object.assign(this.save, { on: true, tries: this.save.day === n ? (this.save.tries || 0) + 1 : 1, day: n, kept: s.balanceCents || 0, sec: 0, m0: clock.totalMinutes ?? 0, x, z }); s.balanceCents = 0; this.store(); globalThis.BerlinStreet?.earn(400); document.documentElement.classList.add('bl-lost'); this.stop?.(); clock.advance(35); this.teleport(x, z); setTimeout(() => this.title().show('Somewhere in Berlin', 'Four euros, a flat phone and two feet. Home is at Rosa-Luxemburg-Platz.', 9000), 1500);
   }
   over(ok) {
-    const s = this.econ, q = this.save; if (!q.on) return; const sec = q.sec, left = s?.balanceCents || 0; q.on = false; document.documentElement.classList.remove('bl-lost'); if (s) { s.balanceCents = left; globalThis.BerlinStreet?.earn(q.kept || 0); } q.kept = 0; if (!ok) { this.store(); this.game.ui?.notify?.('📱 A stranger lends you a charger. Your money is where you left it'); return; }
-    const D = Math.hypot(q.x - HOME[0], q.z - HOME[1]), c = 2000 + Math.round(D / 1000) * 200, best = !q.best || sec < q.best; if (best) q.best = Math.round(sec); q.wins = (q.wins || 0) + 1; this.store(); globalThis.BerlinStreet?.earn(c); this.title().show('Home', `${(D / 1000).toFixed(1)} km as the crow flies, in ${mmss(sec)}.${best && q.wins > 1 ? ' Your best so far.' : ''}`, 9000); this.game.ui?.notify?.(`🏠 You know this city · +€${(c / 100).toFixed(2)}`);
+    const s = this.econ, q = this.save; if (!q.on) return; const sec = q.sec, left = s?.balanceCents || 0; q.on = false; document.documentElement.classList.remove('bl-lost'); if (s) { const prize = ok && limit.left('lost') > 0; s.balanceCents = prize ? left : Math.max(0, left - 400); globalThis.BerlinStreet?.earn(q.kept || 0); } q.kept = 0; if (!ok) { this.store(); this.game.ui?.notify?.('📱 A stranger lends you a charger. Your money is where you left it, the four euros go back to him'); return; }
+    const D = Math.hypot(q.x - HOME[0], q.z - HOME[1]), c = 2000 + Math.round(D / 1000) * 200, best = !q.best || sec < q.best; if (best) q.best = Math.round(sec); q.wins = (q.wins || 0) + 1; this.store(); const prize = limit.left('lost') > 0; if (prize) { limit.use('lost'); globalThis.BerlinStreet?.earn(c); } this.title().show('Home', `${(D / 1000).toFixed(1)} km as the crow flies, in ${mmss(sec)}.${best && q.wins > 1 ? ' Your best so far.' : ''}`, 9000); this.game.ui?.notify?.(prize ? `🏠 You know this city · +€${(c / 100).toFixed(2)}` : '🏠 You know this city. The prize is once a day, the way home is free');
   }
   update(dt, eye, x, z) {
     if (this.on) { this.save.sec += dt; if ((this.t += dt) > 1) { this.t = 0; this.pill.querySelector('small').textContent = `${mmss(this.save.sec)} on the way`; if (Math.floor(this.save.sec) % 15 === 0) this.store(); const H = this.home?.() || HOME; if (Math.hypot(H[0] - x, H[1] - z) < 42) this.over(true); } }

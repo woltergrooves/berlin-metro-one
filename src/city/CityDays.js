@@ -3,6 +3,7 @@
 import { Build, M, THREE, sign, put } from '../districts/kit.js';
 import { Walker } from '../people/Crowd.js';
 import { clock } from '../state/Clock.js';
+import { limit } from '../state/Limit.js';
 import { special } from '../state/SpecialDay.js';
 
 const RUN = [[-1210, 224], [-1960, 291], [-2082, 300], [-2620, 346]], KINDS = ['m_shirt', 'f_sweater', 'm_shirt', 'f_long'], rnd = i => { const s = Math.sin(i * 41.3 + 2.2) * 43758.5453; return s - Math.floor(s); };
@@ -20,7 +21,7 @@ export class CityDays {
   }
   at(x, z) {
     const q = this.L[0]; if (!q || Math.hypot(q.w.pos.x - x, q.w.pos.z - z) > 2.2) return null; const say = t => this.game.ui?.notify?.(t);
-    if (q.dig) return this.dug.has(q.dig) ? null : { text: '❄️ Help to clear the snow (20 min)', fn: () => { this.dug.add(q.dig); clock.advance(20); globalThis.BerlinStreet?.earn(800); say('“Until seven the pavement must be clear, that is the law. Here, for a coffee.” · +€8.00'); } };
+    if (q.dig) return this.dug.has(q.dig) || !limit.left('snow', 3) ? null : { text: '❄️ Help to clear the snow (20 min)', fn: () => { this.dug.add(q.dig); limit.use('snow'); clock.advance(20); globalThis.BerlinStreet?.earn(800); say('“Until seven the pavement must be clear, that is the law. Here, for a coffee.” · +€8.00'); } };
     return { text: '✊ Ask what it is about', fn: () => say(['“More people, or fewer trams. One of the two will happen anyway.”', '“I drive the night bus for nineteen years. Ask me when I last had a Sunday.”', '“From two o’clock it runs again. Walk a little, it is good for you.”'][Math.floor(Math.random() * 3)]) };
   }
   sleep() { this.clear(); }

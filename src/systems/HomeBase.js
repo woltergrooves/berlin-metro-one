@@ -2,6 +2,7 @@
 // The flat itself is a room you walk through (src/street/Interior.js, kind 'flat'); its front door stands in the city (CityPoints.js).
 import { Tick } from '../state/Tick.js';
 import { clock, bindHomeDay } from '../state/Clock.js';
+import { readSection } from '../state/Store.js';
 const KEY = 'metro-economy-v2', RENT = 10000, euro = c => `€${((c || 0) / 100).toFixed(2)}`;
 
 function install(game) {
@@ -20,9 +21,11 @@ function install(game) {
     takePfand() { const s = S(), n = s?.home.storagePfand || 0; if (!n) return; s.pfand = (s.pfand || 0) + n; s.home.storagePfand = 0; save(s); say(`♻ ${n} bottles in your bag`); },
     storeItems() { const s = S(), n = s && move(s.surfaceItems, s.home.storageItems); if (n) { save(s); say(`🗄 ${n} things put away`); } },
     takeItems() { const s = S(), n = s && move(s.home.storageItems, s.surfaceItems); if (n) { save(s); say(`🎒 ${n} things in your bag`); } },
+    /** Rent you still owed for another flat when you left it (prenzlauerberg/home.js). */
+    owe(cents) { const s = S(); if (!s || !(cents > 0)) return false; s.home.rentDebt = (s.home.rentDebt || 0) + cents; save(s); return true; },
     payRent() { const s = S(); if (!s) return; const d = Math.min(s.home.rentDebt || 0, s.balanceCents || 0); if (!d) return say('Not enough money'); s.home.rentDebt -= d; s.balanceCents -= d; save(s); say(`💶 ${euro(d)} rent paid`); },
   };
   const grant = s => { if (s.home.startGrantGiven || (s.balanceCents || 0) > 0) return; s.balanceCents = 5000; s.home.startGrantGiven = true; save(s); say('🏠 Starting budget received · €50'); };
-  let day = clock.dayNumber, n = 0, granted = false; Tick.frame('HomeBase', { after() { if (n++ % 60) return; const q = S(); if (!q) return; if (!granted) { granted = true; grant(q); } if (clock.dayNumber !== day) { day = clock.dayNumber; rent(q); } } });
+  let day = clock.dayNumber, n = 0, granted = false; Tick.frame('HomeBase', { after() { if (n++ % 60) return; const q = S(); if (!q) return; if (!granted) { granted = true; grant(q); } if (clock.dayNumber !== day && !readSection('lost')?.on) { day = clock.dayNumber; rent(q); } } });
 }
 (async () => { for (let i = 0; i < 700; i++) { const g = globalThis.__berlinMetroGame; if (g?.renderer && g?.player) { install(g); return; } await Tick.sleep(100, 'boot.HomeBase'); } })().catch(e => console.error('[Berlin Life] home', e));

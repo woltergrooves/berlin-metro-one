@@ -26,7 +26,8 @@ const WHO = ['m_hoodie', 'f_long', 'm_old', 'f_stripe', 'm_club', 'f_office', 'm
 
 // ── What it costs today ── January and July: real sales. Warm things are cheap in summer, a few per cent up or down every day.
 export const sale = () => season.month === 1 || season.month === 7;
-export function price(base, id = '', warm = 0) { const m = season.month, day = 1 + ((hash(id + clock.dayNumber) % 13) - 6) / 100, s = sale() ? 0.62 : 1, w = warm > 1 ? (m >= 5 && m <= 8 ? 0.8 : m >= 11 ? 1.08 : 1) : 1; return Math.max(100, Math.round(base * day * s * w / 100) * 100 - (base > 2000 ? 10 : 0)); }
+export const drift = id => 1 + ((hash(id + clock.dayNumber) % 13) - 6) / 100;
+export function price(base, id = '', warm = 0) { const m = season.month, day = drift(id), s = sale() ? 0.62 : 1, w = warm > 1 ? (m >= 5 && m <= 8 ? 0.8 : m >= 11 ? 1.08 : 1) : 1; return Math.max(100, Math.round(base * day * s * w / 100) * 100 - (base > 2000 ? 10 : 0)); }
 export const euro = c => `€${(c / 100).toFixed(2)}`;
 
 // ── What you own and wear ──

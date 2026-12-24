@@ -33,19 +33,24 @@ export function hour(s, t, env, good = 1, bring = 1) {
 const tell = (s, t) => { s.news.push(t); if (s.news.length > 4) s.news.shift(); }, take = (s, c) => { const a = Math.min(c, s.till); s.till -= a; s.log.cost += a; const rest = Math.min(c - a, Math.max(0, TAB - s.tab)); s.tab += rest; };
 /** What today brings: null most days. */
 export const event = day => { const r = h1(day, 77); return r < 0.13 ? 'late' : r < 0.23 ? 'fridge' : r < 0.31 ? 'party' : r < 0.38 ? 'power' : r < 0.47 ? 'club' : null; };
-export function run(s, now, env0) {
-  if (!s) return 0; let made = 0; if (now - s.t > 24 * 21) { tell(s, 'You were away for a long time. Günay kept the door shut and the plants alive.'); s.t = Math.floor(now) - 24 * 7; }
+/** played = clock.played. The shop only sells and only costs during hours you have paid for by playing: one hour of play gives an hour and a half, so a day with a night's sleep is a full day, and sleeping on and on is nothing at all. */
+export function run(s, now, env0, played = 0) {
+  if (!s) return 0; let made = 0, shut = 0; s.run = s.p === undefined ? Math.min(24, Math.max(0, now - s.t)) : (s.run || 0) + Math.max(0, played - s.p) / 40; s.p = played; if (now - s.t > 24 * 21) { tell(s, 'You were away for a long time. Günay kept the door shut and the plants alive.'); s.t = Math.floor(now) - 24 * 7; }
   while (s.t + 1 <= now) {
-    const t = s.t, h = t % 24, day = Math.floor(t / 24), back = Math.floor(now / 24) - day, env = { ...env0, weekday: ((env0.weekday - back) % 7 + 7) % 7 }, ev = event(day);
+    const t = s.t, h = t % 24, day = Math.floor(t / 24), back = Math.floor(now / 24) - day, env = { ...env0, weekday: ((env0.weekday - back) % 7 + 7) % 7 }, ev = event(day), live = s.run >= 1; if (live) s.run--; else shut++;
     if (h === 6) {   // a new business day: yesterday goes on the blackboard, rent is due, goods arrive
-      s.last = s.log; s.log = { day, in: 0, n: 0, out: {}, cost: 0 }; if ((s.stock.broetchen || 0) > 0 && s.staff) s.stock.broetchen = 0; take(s, RENT); if (s.tab && s.till > s.tab + 2000) { s.till -= s.tab; s.log.cost += s.tab; s.tab = 0; tell(s, 'The tab with Günay is paid off.'); } if (s.fridge && day - s.fridge >= 2) { s.fridge = 0; tell(s, 'Günay came by and hit the fridge in the right place. It runs.'); } else if (ev === 'fridge' && !s.fridge && day - s.day > 1) { s.fridge = day; tell(s, 'The fridge has stopped. Warm Mate is not a business model.'); } if (ev === 'late' && s.coming) tell(s, 'The delivery is late. The driver says: Hermannplatz.');
+      s.last = s.log; s.log = { day, in: 0, n: 0, out: {}, cost: 0 }; if ((s.stock.broetchen || 0) > 0 && s.staff) s.stock.broetchen = 0; if (live) take(s, RENT); if (s.tab && s.till > s.tab + 2000) { s.till -= s.tab; s.log.cost += s.tab; s.tab = 0; tell(s, 'The tab with Günay is paid off.'); } if (s.fridge && day - s.fridge >= 2) { s.fridge = 0; tell(s, 'Günay came by and hit the fridge in the right place. It runs.'); } else if (ev === 'fridge' && !s.fridge && day - s.day > 1) { s.fridge = day; tell(s, 'The fridge has stopped. Warm Mate is not a business model.'); } if (ev === 'late' && s.coming) tell(s, 'The delivery is late. The driver says: Hermannplatz.');
       if (IDS.every(k => !s.stock[k]) && !s.coming && s.till < 1500 && day - (s.gift || 0) >= 7) { s.gift = day; s.stock.mate = 10; s.stock.bier = 10; s.stock.suess = 20; tell(s, 'Everything was gone. Günay left two crates at the door. “Pay me in coffee.”'); }
     }
     if (s.coming && h === (ev === 'late' ? 13 : 7) && t >= s.coming.t) { for (const k in s.coming.o) s.stock[k] = (s.stock[k] || 0) + s.coming.o[k] * WARE[k][3]; tell(s, 'The delivery is in.'); s.coming = null; }
-    if (ev === 'power' && h === 20 && manned(s, h)) { tell(s, 'No light in the whole street for an hour. You sold by candle, and people stayed.'); s.love = Math.min(100, s.love + 2); }
-    if (manned(s, h)) { const p = STAFF[s.staff], extra = ev === 'party' && (h > 20 || h < 3) ? 1.8 : ev === 'club' && h > 16 && h < 22 ? 1.5 : 1; made += hour(s, t, env, p[2] * extra, p[3]); take(s, p[1]); if (ev === 'party' && h === 23) tell(s, 'A party on the third floor bought all they could carry. Twice.'); if (ev === 'club' && h === 21) tell(s, 'The skat club from number 9 met on your doorstep and forgot to go home.'); }
+    if (live && ev === 'power' && h === 20 && manned(s, h)) { tell(s, 'No light in the whole street for an hour. You sold by candle, and people stayed.'); s.love = Math.min(100, s.love + 2); }
+    if (live && manned(s, h)) { const p = STAFF[s.staff], extra = ev === 'party' && (h > 20 || h < 3) ? 1.8 : ev === 'club' && h > 16 && h < 22 ? 1.5 : 1; made += hour(s, t, env, p[2] * extra, p[3]); take(s, p[1]); if (ev === 'party' && h === 23) tell(s, 'A party on the third floor bought all they could carry. Twice.'); if (ev === 'club' && h === 21) tell(s, 'The skat club from number 9 met on your doorstep and forgot to go home.'); }
     s.t++;
-  } return made;
+  } s.run = Math.min(8, s.run); if (shut > 11) tell(s, 'You slept a lot. So did the shop: nobody sold anything, and nobody asked for rent.'); return made;
+}
+/** You sell n of this over the counter, and most people take one more thing along. Everything they pay for leaves the shelf. → { n, cents, extra } */
+export function sell(s, id, n, seed) {
+  n = Math.min(n, s.stock[id] || 0); let cents = n * priceOf(s, id), extra = null; s.stock[id] -= n; const L = n ? IDS.filter(k => k !== id && s.stock[k] > 0) : []; if (L.length && h1(seed, 41) < 0.6) { extra = L[Math.floor(h1(seed, 43) * L.length) % L.length]; s.stock[extra]--; cents += priceOf(s, extra); } s.log.in += cents; s.log.n += n + (extra ? 1 : 0); s.till += cents; return { n, cents, extra };
 }
 /** Send the order: paid from the till first, then from your pocket. pay(cents) → true when you had it. */
 export function send(s, now, pay) { const c = orderCost(s); if (!c) return 'empty'; if (s.coming) return 'coming'; const till = Math.min(s.till, c); if (c > till && !pay(c - till)) return 'money'; s.till -= till; s.log.cost += till; s.coming = { t: Math.floor(now) + 1, o: { ...s.order } }; s.order = {}; return 'ok'; }

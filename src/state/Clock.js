@@ -14,6 +14,7 @@
 //   dayNumber   speldag 1, 2, 3 … (= "Dag N" in het save-scherm en de woning)
 //   minute      0–1439 binnen de dag
 //   weekday     0 = maandag … 6 = zondag
+//   played      minutes really played (a minute a second). Only tick() counts: sleeping, waiting and jobs that move the clock do not (Limit.js, the own Späti)
 //
 // De oude plekken lezen en schrijven via deze klok (zie Phase12FixV2, BerlinLifeCoreV1, Phase162HomeV1).
 import { readSection, writeSection } from './Store.js';
@@ -30,7 +31,7 @@ const mod = (v, m) => ((v % m) + m) % m;
 function initial() {
   const own = readSection('clock');
   if (own && num(own.dayNumber) !== null && num(own.minute) !== null) {
-    return { dayNumber: Math.max(1, Math.floor(own.dayNumber)), minute: mod(own.minute, 1440), totalMinutes: num(own.totalMinutes) ?? 0, weekdayOffset: mod(Math.floor(num(own.weekdayOffset) ?? 0), 7), source: 'save' };
+    return { dayNumber: Math.max(1, Math.floor(own.dayNumber)), minute: mod(own.minute, 1440), totalMinutes: num(own.totalMinutes) ?? 0, played: Math.max(0, num(own.played) ?? 0), weekdayOffset: mod(Math.floor(num(own.weekdayOffset) ?? 0), 7), source: 'save' };
   }
   // Bestaande save van vóór stap 4: Berlin Life-klok (weekdag + minuut) en woningdag samenvoegen.
   const life = safeParse(getItem('berlinLifeCoreV1'))?.clock;
@@ -38,9 +39,9 @@ function initial() {
   if (life || homeDay !== null) {
     const dayNumber = Math.max(1, Math.floor(homeDay ?? 1));
     const weekday = num(life?.day) !== null ? mod(Math.floor(life.day), 7) : mod(dayNumber - 1, 7);
-    return { dayNumber, minute: num(life?.minute) !== null ? mod(life.minute, 1440) : NEW_GAME_MINUTE, totalMinutes: num(life?.totalMinutes) ?? 0, weekdayOffset: mod(weekday - (dayNumber - 1), 7), source: 'migratie' };
+    return { dayNumber, minute: num(life?.minute) !== null ? mod(life.minute, 1440) : NEW_GAME_MINUTE, totalMinutes: num(life?.totalMinutes) ?? 0, played: 0, weekdayOffset: mod(weekday - (dayNumber - 1), 7), source: 'migratie' };
   }
-  return { dayNumber: 1, minute: NEW_GAME_MINUTE, totalMinutes: 0, weekdayOffset: 0, source: 'nieuw' };
+  return { dayNumber: 1, minute: NEW_GAME_MINUTE, totalMinutes: 0, played: 0, weekdayOffset: 0, source: 'nieuw' };
 }
 
 const t = initial();
@@ -52,7 +53,7 @@ let lastSaved = 0, dirty = false, lastHour = Math.floor(t.minute / 60), lastDay 
 function save() {
   dirty = false;
   lastSaved = Date.now();
-  writeSection('clock', { dayNumber: t.dayNumber, minute: Math.round(t.minute * 100) / 100, totalMinutes: Math.round(t.totalMinutes), weekdayOffset: t.weekdayOffset });
+  writeSection('clock', { dayNumber: t.dayNumber, minute: Math.round(t.minute * 100) / 100, totalMinutes: Math.round(t.totalMinutes), played: Math.round(t.played * 100) / 100, weekdayOffset: t.weekdayOffset });
 }
 function changed(force = false) {
   dirty = true;
@@ -80,6 +81,7 @@ export const clock = {
   get dayNumber() { return t.dayNumber; },
   get minute() { return t.minute; },
   get totalMinutes() { return t.totalMinutes; },
+  get played() { return t.played; },
   get weekday() { return mod(t.dayNumber - 1 + t.weekdayOffset, 7); },
   get weekdayName() { return WEEKDAYS[clock.weekday]; },
   get hhmm() { const m = Math.floor(t.minute); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; },
@@ -92,7 +94,7 @@ export const clock = {
   /** Read the time of the save that was just chosen. */
   reload() { const n = initial(); delete n.source; Object.assign(t, n); lastHour = Math.floor(t.minute / 60); lastDay = t.dayNumber; save(); },
   /** Eén frame/tick: echte seconden → spelminuten. Alleen de spellus roept dit aan. */
-  tick(realSeconds, speed = 1) { if (clock.hold) return; if (clock.pace !== null) return advance(Math.min(5, Math.max(0, realSeconds)) * clock.pace / 60); advance(Math.min(5, Math.max(0, realSeconds)) * MINUTES_PER_SECOND * speed); },
+  tick(realSeconds, speed = 1) { if (clock.hold) return; const s = Math.min(5, Math.max(0, realSeconds)) || 0; t.played += s * MINUTES_PER_SECOND; advance(clock.pace !== null ? s * clock.pace / 60 : s * MINUTES_PER_SECOND * speed); },
   advance,
   /** Zet de klok op een uur van dezelfde dag (debugmenu). */
   setHour(h) { t.minute = mod(h * 60, 1440); changed(true); },
