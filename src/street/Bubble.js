@@ -29,14 +29,14 @@ export class Bubble {
   open(text, name, answers, anchor) { this.text = text; this.name = name; this.answers = answers; this.anchor = anchor; this.on = true; this.sel = 0; this.turn = 0.45; this.p0 = this.player.pitch; this.moved = false; this.last = null; }
   close() { this.on = false; this.say.hide(); for (const a of this.ans) a.hide(); }
   update(dt, eye) {
-    if (!this.on) return; const p = this.player, cam = this.camera, a = this.anchor, yaw = Math.atan2(a.x - eye.x, a.z - eye.z), fov = cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(fov / 2) * cam.aspect), n = this.answers.length; let wide = Math.min(hf * 0.88, 0.8);
+    if (!this.on) return; const p = this.player, cam = this.camera, a = this.anchor, yaw = Math.atan2(a.x - eye.x, a.z - eye.z), fov = cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(fov / 2) * cam.aspect), n = this.answers.length; while (this.ans.length < n) this.ans.push(new Board(this.say.o.parent || this.parent)); let wide = Math.min(hf * 0.88, 0.8);
     // turn towards who is talking, once and gently
     if (this.turn > 0) { const k = 1 - Math.exp(-dt * 9); this.turn -= dt; const want = yaw + Math.PI, d = Math.atan2(Math.sin(want - p.yaw), Math.cos(want - p.yaw)); p.yaw += d * k; p.pitch += (-0.02 - p.pitch) * k; }
     this.say.draw(this.text, this.name, 'say'); const gap = 0.014, LOW = -fov * 0.2, HIGH = fov * 0.43; this.ans.forEach((b, i) => { if (i < n) b.draw(this.answers[i], '', i === this.sel ? 'on' : 'answer'); });
     // everything stays above the yellow button: too much text → a little smaller
     const tall = (this.say.h + this.ans.slice(0, n).reduce((s, b) => s + b.h * 0.92, 0)) * wide / W + gap * (n + 2), fit = Math.min(1, (HIGH - LOW) / tall), pw = wide * fit / W, hs = this.say.h * pw; wide *= fit;
     const H = this.ans.slice(0, n).map(b => b.h * pw * 0.92), sum = H.reduce((s, h) => s + h + gap, 0), top = Math.min(HIGH, Math.max(0.2, LOW + hs + sum + gap * 2)), face = Math.max(0.1, (a.y - eye.y) / Math.max(1, Math.hypot(a.x - eye.x, a.z - eye.z)) + 0.1); let t = Math.max(top, Math.min(HIGH, face + hs)); this.say.put(eye, yaw, t - hs / 2, wide); t = Math.min(t - hs - gap * 2, Math.max(-0.1, LOW + sum));
-    const at = []; for (let i = 0; i < n; i++) { this.ans[i].put(eye, yaw, t - H[i] / 2, wide * 0.92); at.push(t - H[i] / 2); t -= H[i] + gap; } for (let i = n; i < 4; i++) this.ans[i].hide();
+    const at = []; for (let i = 0; i < n; i++) { this.ans[i].put(eye, yaw, t - H[i] / 2, wide * 0.92); at.push(t - H[i] / 2); t -= H[i] + gap; } for (let i = n; i < this.ans.length; i++) this.ans[i].hide();
     // which answer: the one nearest to the middle of the picture; the list spans what you can reach by looking up and down a little
     if (n > 1) { const look = p.pitch - (this.last ??= p.pitch); this.last = p.pitch; if (this.turn <= 0) { this.acc = (this.acc || 0) + look; const step = 0.075; if (this.acc > step) { this.sel = Math.max(0, this.sel - 1); this.acc = 0; } else if (this.acc < -step) { this.sel = Math.min(n - 1, this.sel + 1); this.acc = 0; } } else this.acc = 0; }
   }

@@ -1,22 +1,18 @@
-// Berlin Life — life/Casino: the evening at the Kugelhaus, and the slips of the betting office (roadmap 9g). Only money of the game. The odds: odds.js, the room: hall.js, the app: src/phone/BetPage.js.
+// Berlin Life — life/Casino: the evening at the Kugelhaus (roadmap 9g). Only money of the game. The odds: odds.js, the room: hall.js. Football and horses: Bets.js.
 //   A stake is paid and saved, with the number of the round, before anybody knows how it ends; the number decides, so loading again changes nothing.
 //   Nobody lends you anything here. You can have yourself shut out, and then the door stays shut, whatever you say later.
 import { clock } from '../state/Clock.js';
 import { chance } from '../state/Chance.js';
-import { cityClock } from '../state/City.js';
 import { money } from '../state/Money.js';
 import { memory } from '../state/Memory.js';
 import { week } from '../state/Week.js';
-import { season } from '../state/Season.js';
 import { Stand, note, euro, bond } from './Talk.js';
 import { section } from './save.js';
 import { Hall } from './hall.js';
-import { spin, roulette, slot, card, hand, blackjack, poker, won, likely, price, horses, winner } from './odds.js';
-import { fixture, LENGTH } from '../districts/outer/match.js';
-import { race, starts } from '../districts/mariendorf/race.js';
+import { spin, roulette, slot, card, hand, blackjack, poker } from './odds.js';
 import { S as story } from './story.js';
 
-export const C = section('casino', () => ({ n: 0, up: 0, best: 0, out: -1, week: -1, washed: 0, met: 0, hilde: 0, pick: 0, told: 0 })), B = section('bets', () => ({ n: 0, open: [], old: [], up: 0 }));
+export const C = section('casino', () => ({ n: 0, up: 0, best: 0, out: -1, week: -1, washed: 0, met: 0, hilde: 0, pick: 0, told: 0 }));
 const hour = () => clock.minute / 60, open = () => hour() >= 18 || hour() < 3, NICE = /^(suit|jacket|coat|loden|white|navy|leather)/;
 export class Casino {
   constructor(o) { this.o = o; this.stands = [new Stand(o.life2, { id: 'doorman', name: 'The doorman', k: 'm_suit', seed: 9010, label: () => (open() ? 'Kugelhaus · talk to the doorman' : 'Kugelhaus · opens at 18:00'), call: 'Good evening.', props: [['spot', 1.3, -0.3]], talk: c => this.doorman(c) }, () => this.spot(), () => true)]; }
@@ -26,7 +22,7 @@ export class Casino {
   /** Pays the stake and counts the round. → false when you do not have it */
   stake(c, cents, name) { if (!c.pay(cents, `Stake · ${name}`, { kind: 'bet' })) { c.note('You do not have that. Nobody here lends you anything'); return false; } C.n++; C.up -= cents; C.store(); return true; }
   win(c, cents, name) { if (cents > 0) { c.earn(cents, `Won · ${name}`, { kind: 'bet' }); C.up += cents; } if (C.up > C.best) C.best = C.up; C.store(); }
-  update(dt, x, z) { for (const s of this.stands) s.update(dt, x, z); if ((this.t = (this.t || 0) - dt) > 0) return; this.t = 5; this.settle(); }
+  update(dt, x, z) { for (const s of this.stands) s.update(dt, x, z); }
   onMap() { const p = this.spot(); return p && (C.met || globalThis.BerlinWalk3D?.near?.() === 'Potsdamer Platz') ? [{ k: 'spots', name: 'Kugelhaus', x: p[0], z: p[1], icon: 'star', label: open() ? 'Open until 3:00' : 'Opens at 18:00' }] : []; }
   async doorman(c) {
     C.met = 1; if (!open()) return void await c.ask('“We open at six. In the evening. In the morning we count.”', ['Until six']); if (C.out > week.n) { const a = await c.ask('“You asked us not to let you in. I have it here in your own handwriting.”', ['Only today', 'You are right']); await c.ask(a ? '“I know. Good night.”' : '“That is exactly the sentence that I was to look out for,” he says, kindly. “It says so here as well.”', ['Good night']); return; }
@@ -37,7 +33,7 @@ export class Casino {
     r.say(r.croupier, 'Roulette', c => this.roulette(c, r)); r.spot(-4, 1, -2.4, 'Roulette', () => r.play(c => this.roulette(c, r), r.croupier), 2.6); r.spot(4.6, 1, -3.9, 'Blackjack', () => r.play(c => this.jack(c, r), r.dealer, () => r.cards('felt', null)), 2.4); r.spot(-9, 1.3, 1.6, 'The machine with the bear', () => r.play(c => this.machine(c, r)), 2); r.say(r.bar, 'The bar', c => this.bar(c, r)); r.spot(2.4, 1.1, -9.1, 'The bar', () => r.play(c => this.bar(c, r), r.bar), 2.2); r.spot(9.2, 1.4, 8, 'The cash desk', () => r.play(c => this.desk(c, r), r.cash), 2.6); r.say(r.hilde, () => (C.hilde ? 'Talk to Hilde' : 'The lady who always plays 17'), c => this.hilde(c, r)); if (r.friday) r.spot(5.2, 1, 3.4, 'The Friday table', () => r.play(c => this.friday(c, r), r.friday[0], () => r.cards('pot', null)), 3.2); r.closed = () => this.home();
   }
   /** Somebody at home says something, once, when it has cost you the rent. */
-  home() { if (!story.on || C.told || C.up > -20000) return; C.told = 1; C.store(); const id = bond('lea') >= bond('miro') ? 'lea' : 'miro'; globalThis.BerlinStory?.chats && import('./mail.js').then(m => m.send(id, id === 'lea' ? 'You came up the stairs like somebody who has lost something heavy. I am not asking. I am only turning on the light.' : 'Somebody has seen you at Potsdamer Platz. In a jacket. It is your money. The rent is not.', { key: 'casino' })); }
+  home(up = C.up) { if (!story.on || C.told || up > -20000) return; C.told = 1; C.store(); const id = bond('lea') >= bond('miro') ? 'lea' : 'miro'; globalThis.BerlinStory?.chats && import('./mail.js').then(m => m.send(id, id === 'lea' ? 'You came up the stairs like somebody who has lost something heavy. I am not asking. I am only turning on the light.' : 'Somebody has seen you at Potsdamer Platz. In a jacket. It is your money. The rent is not.', { key: 'casino' })); }
   async roulette(c, r) {
     const w = r.croupier; for (let i = 0; i < 40; i++) {
       const a = await c.ask(i ? '“Place your bets, please.”' : '“Good evening. From two to a hundred, at most twenty on one number. The zero belongs to the house.”', ['Red', 'Black', 'A dozen', 'One number', 'Enough'], w); if (a === 4) return; let bet = ['red', 'black'][a]; if (a === 2) bet = ['d1', 'd2', 'd3'][await c.ask('“Which dozen?”', ['1 to 12', '13 to 24', '25 to 36'], w)]; if (a === 3) { const L = [17, 7, 23, 0], k = await c.ask('“Which number?”', ['17, like Hilde', '7', '23', 'Zero', 'Your age, roughly'], w); bet = k === 4 ? 26 : L[k]; }
@@ -66,19 +62,5 @@ export class Casino {
     if (!/Change/.test(k)) return; if (C.week !== week.n) { C.week = week.n; C.washed = 0; } const room = 50000 - C.washed, cents = Math.floor(Math.min(black, room) / 1000) * 1000; if (cents < 1000) return void await c.ask('“You have had so much luck this week already,” she says. “Come on Monday.”', ['Monday'], w); const a = await c.ask(`She counts without counting. “${euro(cents)}. You will have won ${euro(Math.round(cents * 0.85))} of it, on paper. The rest is for the paper.”`, ['Do it', 'No'], w); if (a) return; C.washed += cents; const asked = chance('desk', String(C.n)) < 0.08; C.n++; C.store(); if (!money.pay(cents, { label: 'Chips', where: 'Kugelhaus', src: 'casino', kind: 'bet' })) return; if (asked) { c.earn(Math.round(cents * 0.5), 'A win with a receipt', { kind: 'bet' }); memory.report('deal', -5); return void await c.ask('A man in a grey jacket is standing next to you. “Such luck,” he says. “Write down for me how it went, please.” Half of it stays with him, and your coat in his notebook.', ['…'], w); } c.earn(Math.round(cents * 0.85), 'A win with a receipt', { kind: 'bet' }); await c.ask('“Congratulations,” says the lady at the desk, without any expression whatsoever. There is a stamp on it.', ['Good night'], w);
   }
   async hilde(c, r) { const w = r.hilde, n = C.hilde; C.hilde = Math.min(4, n + 1); C.store(); const T = [['“Seventeen. Since 1994. Every evening five times. Do not ask.”', 'Why seventeen?', '“I said do not ask. … It was the number of the house.”'], ['“It has come eleven hundred times. I have written it down. It should have been twelve hundred. It owes me something.”', 'Do you believe in it?', '“No. But I have an appointment with it.”'], ['“My husband always played eighteen. Next to it, he said, so that we do not lose each other. In the year in which he died eighteen came all evening.”', 'And you?', '“I stayed with seventeen. One of us has to be easy to find.”'], ['“Do you know what I do when I win? I buy everybody a coffee. Then I have lost again and can go home in peace.”', 'Is it coming today?', '“It is always coming,” says Hilde. “It is only a question of who is still sitting here.”']][Math.min(3, n)]; await c.ask(T[0], [T[1]], w); await c.ask(T[2], ['Good luck, Hilde'], w); }
-  // ── The betting office ──
-  /** Everything that you can bet on now: [{ id, title, sub, kind, day, picks: [[key, name, odds]] }] */
-  offers() {
-    const L = [], D = cityClock.day, wd = cityClock.weekday, m = cityClock.minute; for (let i = 0; i < 7; i++) { const f = fixture(D + i, (wd + i) % 7); if (!f) continue; const t = i ? -999 : m - f.kick; if (t > LENGTH - 6) continue; const live = t >= 0, sc = live ? f.events.reduce((s, e) => { if (e.kind === 'goal' && e.t <= t) s[e.side]++; return s; }, [0, 0]) : [0, 0], p = likely(live ? t : -1, sc, live ? 1 : null); L.push({ id: `f${D + i}`, day: D + i, wd: (wd + i) % 7, kind: 'f', live, title: `${f.home.name} : ${f.away.name}`, sub: live ? `Running · ${sc[0]} : ${sc[1]}` : `${i ? ['', 'Tomorrow', 'In two days', 'In three days', 'In four days', 'In five days', 'In six days'][i] : 'Today'}, ${String(Math.floor(f.kick / 60)).padStart(2, '0')}:${String(f.kick % 60).padStart(2, '0')}`, end: f.kick + LENGTH, picks: [['home', f.home.name, p.home], ['draw', 'Draw', p.draw], ['away', f.away.name, p.away], ['over', 'Three goals or more', p.over], ['under', 'Two goals or fewer', p.under], ...(live ? [] : [['first0', `${f.home.name} scores first`, p.first0], ['first1', `${f.away.name} scores first`, p.first1]])].map(([k, n, q]) => [k, n, price(q)]).filter(q => q[2] > 1.01) }); }
-    starts(wd, season.md).forEach((s, n) => { if (m < s - 2) L.push({ id: `h${D}-${n}`, day: D, n, kind: 'h', title: `Mariendorf, race ${n + 1}`, sub: `Today, ${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`, end: s + 5, picks: horses(D, n).map(q => [String(q.i), `${q.i + 1} · ${q.name}`, q.odds]) }); }); return L;
-  }
-  /** legs: [{ id, key, title, name, odds, kind, day, wd, n, end }] → '' or why not */
-  bet(legs, cents) {
-    if (!legs.length || legs.length > 4) return 'One to four on a slip'; if (new Set(legs.map(l => l.id)).size !== legs.length) return 'Only one of each match on a slip'; const now = this.offers(); for (const l of legs) { const o = now.find(q => q.id === l.id), p = o?.picks.find(q => q[0] === l.key); if (!p) return 'Too late for one of them'; if (Math.abs(p[2] - l.odds) > 0.001) { l.odds = p[2]; return 'The odds have just changed. Look again'; } } const odds = legs.reduce((a, l) => a * l.odds, 1); if (cents * odds > 200000) return 'We pay two thousand at most. Bet less'; if (!money.pay(cents, { label: `Slip · ${legs.length > 1 ? `${legs.length} in one` : legs[0].name}`, where: 'Wettbude', src: 'bets', kind: 'bet' })) return 'You do not have that. We give no credit'; B.n++; B.up -= cents; B.open.unshift({ n: B.n, cents, odds: Math.round(odds * 100) / 100, legs: legs.map(({ id, key, title, name, kind, day, wd, n, end }) => ({ id, key, title, name, kind, day, wd, n, end })) }); B.store(); return '';
-  }
-  settle() {
-    const D = cityClock.day, m = cityClock.minute, over = l => D > l.day || D === l.day && m > l.end, ok = l => (l.kind === 'f' ? won(l.key, fixture(l.day, l.wd)) : winner(l.day, l.n) === +l.key); const rest = []; let ch = false; for (const s of B.open) { if (!s.legs.every(over)) { rest.push(s); continue; } ch = true; for (const l of s.legs) l.ok = ok(l); s.win = s.legs.every(l => l.ok) ? Math.min(200000, Math.round(s.cents * s.odds)) : 0; if (s.win) { money.earn(s.win, { label: `Slip ${s.n} has won`, where: 'Wettbude', src: 'bets', kind: 'bet' }); B.up += s.win; note(`🎟️ Slip ${s.n} has won · ${euro(s.win)}`); } B.old.unshift(s); } if (ch) { B.open = rest; B.old = B.old.slice(0, 20); B.store(); } void race;
-  }
   sleep() { for (const s of this.stands) s.drop(); }
-  async poke(rnd) { const L = this.offers(); if (L.length) { const o = L[rnd(L.length)], p = o.picks[rnd(o.picks.length)]; if (p) this.bet([{ ...o, key: p[0], name: p[1], odds: p[2] }], 100 * (1 + rnd(20))); } }
 }

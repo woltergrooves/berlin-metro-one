@@ -2,7 +2,8 @@
 //   me        Me.js        the train, who you are, the first lead, gestures                            (state/Self.js keeps it, roadmap 13b)
 //   first     First.js     the first weeks: arrival, key, house, papers, rent, Friday dinner         kutsche   Kutsche.js   the taxi app: ride along, or drive yourself
 //   call      Call.js      112, 110 and what comes when you ring                                    jail      Jail.js      arrest, court, cell, release
-//   deal      Deal.js      the quiet trade, and what it costs                                        casino    Casino.js    the hall and the betting office
+//   deal      Deal.js      the quiet trade, and what it costs                                        casino    Casino.js    the Kugelhaus
+//   bets      Bets.js      football and horses: app, offices, hatches
 // Each part runs behind `safe`: when one of them fails it is switched off and says so in the console, and the city goes on. A part may have:
 //   update(dt, x, z)   at(x, z, hold) → { text, fn }   wheel(x, z)   onMap()   sleep()   and every room it opens goes through o.enter / o.leave
 import { reload } from './save.js';
@@ -14,10 +15,11 @@ import { Call } from './Call.js';
 import { Jail } from './Jail.js';
 import { Deal } from './Deal.js';
 import { Casino } from './Casino.js';
+import { Bets } from './Bets.js';
 import { Me } from './Me.js';
 import { self } from '../state/Self.js';
 
-const PARTS = [['me', Me], ['first', First], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino]];
+const PARTS = [['me', Me], ['first', First], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino], ['bets', Bets]];
 export class Life {
   /** o: { city, game, life2, points, drive, law, play, goInside, goOutside, inside, room, goTo, teleport, mount, busy, say } */
   constructor(o) {
