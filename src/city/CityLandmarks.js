@@ -2,6 +2,7 @@
 // The survey has only blocks for them; SKIP tells the tile worker which blocks to leave out (x, z, radius, open = you can walk through).
 // The fifth is the tower of the Rotes Rathaus: the survey has it 10 m too high (with the flagpole), MitteHouses.js makes the whole tower.
 // Shapes and proportions from published dimensions (heights, diameters); no photos of others used.
+import { Loading } from '../ui/LoadingScreen.js';
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 import { DISTRICT_SKIP, DISTRICT_MARKS } from '../districts/index.js';
@@ -50,11 +51,12 @@ const ALL = [...LIST, ...DISTRICT_MARKS];
 // what stands now: landmark → group. A district may also ask with its own mark: the list holds copies from the manifest, make() writes down which (see districts/index.js)
 class Live extends Map { get(l) { return super.get(l) ?? super.get(l?.shown); } }
 export class CityLandmarks {
-  constructor(group) { this.group = group; this.live = new Live(); }
+  constructor(group) { this.group = group; this.live = new Live(); this.rest = 0; }
   update(x, z, t) {
     let next = null, nd = Infinity;   // one new building per call, the nearest first
     for (const l of ALL) { const d = Math.hypot(l.x - x, l.z - z), g = this.live.get(l); if (!g && d < l.far && d < nd && (!l.ready || l.ready())) { next = l; nd = d; } if (g && d > l.far + 600) { g.removeFromParent(); g.traverse(o => { o.geometry?.dispose(); if (o.material?.userData?.shared) return; o.material?.map?.dispose(); o.material?.dispose(); }); this.live.delete(l); } if (g && l.lights) l.lights.visible = t % 2 < 1; }
-    if (!next) return; const l = next, n = new THREE.Group(); n.name = 'City_' + l.n; n.position.set(l.x, 0, l.z); n.rotation.y = l.yaw || 0; n.userData.mark = l; try { l.make(n); } catch (e) { console.error('[City]', l.n, e); } this.group.add(n); this.live.set(l, n);
+    const t0 = performance.now(); if (!next || t0 < this.rest && nd > 150) return; const l = next,   // a large building takes a while: after it a moment of rest (at most 0.1 s, in time and not in frames: a slow device must not wait longer), unless you stand in front of the next one
+      n = new THREE.Group(); n.name = 'City_' + l.n; n.position.set(l.x, 0, l.z); n.rotation.y = l.yaw || 0; n.userData.mark = l; try { l.make(n); } catch (e) { console.error('[City]', l.n, e); } this.group.add(n); this.live.set(l, n); const t1 = performance.now(); this.rest = Loading.busy ? 0 : t1 + Math.min(100, (t1 - t0) * 2);
   }
   name(x, z) { let b = null; for (const l of ALL) if (Math.hypot(l.x - x, l.z - z) < (l.near || 45)) b = l.n; return b; }
 }

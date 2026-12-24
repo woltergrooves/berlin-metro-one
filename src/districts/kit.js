@@ -5,14 +5,29 @@ import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 import { U } from '../city/CityMaterials.js';
 
-const PI = Math.PI;
+const PI = Math.PI, NONE = [];
+const CUBE = (() => { const g = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(); return [g.attributes.position.array, g.attributes.normal.array]; })(), tints = new Map(), tint = c => { if (typeof c !== 'string') return new THREE.Color(c); let q = tints.get(c); if (!q) tints.set(c, q = new THREE.Color(c)); return q; };
+/** Turned by ry, moved, and then as a whole by m (at): places and directions in one go. m only turns and moves. */
+function settle(P, N, x, y, z, ry, m) {
+  const C = Math.cos(ry), S = Math.sin(ry), e = m?.elements; for (let i = 0; i < P.length; i += 3) {
+    let a = P[i], b = P[i + 1], f = P[i + 2], n = N[i], q = N[i + 1], r = N[i + 2]; if (ry) { const a1 = C * a + S * f, n1 = C * n + S * r; f = C * f - S * a; r = C * r - S * n; a = a1; n = n1; } a += x; b += y; f += z;
+    if (e) { const a1 = e[0] * a + e[4] * b + e[8] * f + e[12], b1 = e[1] * a + e[5] * b + e[9] * f + e[13], n1 = e[0] * n + e[4] * q + e[8] * r, q1 = e[1] * n + e[5] * q + e[9] * r; f = e[2] * a + e[6] * b + e[10] * f + e[14]; r = e[2] * n + e[6] * q + e[10] * r; a = a1; b = b1; n = n1; q = q1; }
+    const l = n * n + q * q + r * r; if (l > 0 && Math.abs(l - 1) > 1e-6) { const k = 1 / Math.sqrt(l); n *= k; q *= k; r *= k; }   // a lathe does not give directions of length one
+    P[i] = a; P[i + 1] = b; P[i + 2] = f; N[i] = n; N[i + 1] = q; N[i + 2] = r;
+  }
+}
+/** Triangles without an index: place and direction only (nothing here has a picture). */
+function loose(geo) { const I = geo.index.array, g = new THREE.BufferGeometry(); for (const k of ['position', 'normal']) { if (!geo.attributes[k]) continue; const a = geo.attributes[k].array, o = new Float32Array(I.length * 3); for (let i = 0, j = 0; i < I.length; i++) { const v = I[i] * 3; o[j++] = a[v]; o[j++] = a[v + 1]; o[j++] = a[v + 2]; } g.setAttribute(k, new THREE.BufferAttribute(o, 3)); } return g; }
 export class Build {
   constructor() { this.g = []; this.m = null; }
   /** Everything after this is turned and moved as a whole: k.at(x, y, z, yaw).box(…) … .at() goes back. */
   at(x, y = 0, z = 0, yaw = 0) { this.m = x === undefined ? null : new THREE.Matrix4().makeRotationY(yaw).setPosition(x, y, z); return this; }
-  add(geo, col, x = 0, y = 0, z = 0, ry = 0) { const g = geo.index ? geo.toNonIndexed() : geo; if (ry) g.rotateY(ry); g.translate(x, y, z); if (this.m) g.applyMatrix4(this.m); g.deleteAttribute('uv'); const n = g.attributes.position.count, c = new THREE.Color(col), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); this.g.push(g); return this; }
+  add(geo, col, x = 0, y = 0, z = 0, ry = 0) { const g = geo.index ? loose(geo) : geo; settle(g.attributes.position.array, g.attributes.normal?.array || NONE, x, y, z, ry, this.m); g.deleteAttribute('uv'); const n = g.attributes.position.count, c = tint(col), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); this.g.push(g); return this; }
   /** y = the bottom of the box. */
-  box(col, w, h, d, x = 0, y = 0, z = 0, ry = 0) { return this.add(new THREE.BoxGeometry(w, h, d), col, x, y + h / 2, z, ry); }
+  box(col, w, h, d, x = 0, y = 0, z = 0, ry = 0) {   // nine out of ten things are boxes: written out at once, the same numbers as BoxGeometry
+    const [P0, N0] = CUBE, P = new Float32Array(108), N = N0.slice(), A = new Float32Array(108), c = tint(col); for (let i = 0; i < 108; i += 3) { P[i] = P0[i] * w; P[i + 1] = P0[i + 1] * h; P[i + 2] = P0[i + 2] * d; A[i] = c.r; A[i + 1] = c.g; A[i + 2] = c.b; } settle(P, N, x, y + h / 2, z, ry, this.m);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(A, 3)); this.g.push(g); return this;
+  }
   cyl(col, r0, r1, h, x = 0, y = 0, z = 0, n = 20) { return this.add(new THREE.CylinderGeometry(r1, r0, h, n), col, x, y + h / 2, z); }
   ball(col, r, x, y, z, n = 14) { return this.add(new THREE.SphereGeometry(r, n, Math.max(6, n * 0.7 | 0)), col, x, y, z); }
   /** A bar from a to b ([x, y, z]), t thick. */

@@ -27,6 +27,7 @@ await import('../systems/BlenderPropsV1.js').catch(logLife('Prop pipeline'));
 await import('../systems/SafeSaveBootstrapV1.js');
 
 // ── 2. Save-keuze, portemonnee en klok (Game State 2.0 stap 3 + 4) ──────────────────────────
+void import('./Warm.js').then(m => m.warm()).catch(logLife('Warm'));   // fetches what every start needs while you choose
 await import('../systems/SaveSlotBootV1.js');
 Loading.set(12, 'Your save');
 await import('../state/Wallet.js');

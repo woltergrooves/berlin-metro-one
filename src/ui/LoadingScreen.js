@@ -11,13 +11,13 @@ function make() {
 }
 const note = t => { make().querySelector('span').textContent = t; };
 export const Loading = {
-  first,
+  first, busy: true,   // busy: nobody plays yet (Game.draw)
   /** Progress in per cent (never backwards) and what is being loaded. */
   set(n, text) { const b = make(); p = Math.max(p, Math.min(100, n)); b.style.setProperty('--p', p + '%'); b.querySelector('u').textContent = Math.round(p) + '%'; if (text) b.querySelector('em').textContent = text; },
   note,
   /** Everything is there: resolves when the player presses Start. */
   ready(where, text = '') {
-    this.set(100, where); note(text); clearTimeout(slow); try { localStorage.setItem(KEY, '1'); } catch { /* private mode */ } const go = $('startButton'); $('boot').classList.remove('wait'); go.disabled = false; go.textContent = 'Start'; go.dataset.coreReady = 'true';
+    this.set(100, where); this.busy = false; note(text); clearTimeout(slow); try { localStorage.setItem(KEY, '1'); } catch { /* private mode */ } const go = $('startButton'); $('boot').classList.remove('wait'); go.disabled = false; go.textContent = 'Start'; go.dataset.coreReady = 'true';
     return new Promise(ok => go.addEventListener('click', () => { $('boot').classList.add('hidden'); ok(); }, { once: true }));
   },
 };

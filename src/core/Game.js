@@ -1,3 +1,4 @@
+import { Loading } from '../ui/LoadingScreen.js';
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { createU2Stations, U2_START_INDEX } from '../data/u2.js';
@@ -158,9 +159,9 @@ export class Game {
     if (this.player.__walk3d) {   // out in the city: trains, platforms and their objects stand still until you come back down
       if (this.interaction.focused) this.interaction.setFocused(null);
       this.player.update(delta);
-      if (!this.player.__walk3d) return this.renderer.render(this.scene, this.camera);
+      if (!this.player.__walk3d) return this.draw();
       this.ui.updatePlayer(this.player, this.trains, this.stations);
-      return this.renderer.render(this.scene, this.camera);
+      return this.draw();
     }
     for (const train of this.trains) {
       train.update(delta, { allowRecycle: this.player.activeTrain !== train });
@@ -181,6 +182,9 @@ export class Game {
 
     this.interaction.update();
     this.ui.updatePlayer(this.player, this.trains, this.stations);
-    this.renderer.render(this.scene, this.camera);
+    this.draw();
   }
+
+  /** Behind the loading card one picture now and then is enough: the time goes to loading instead. */
+  draw() { if (Loading.busy) { const t = performance.now(); if (t - (this.drawn || 0) < 700) return; this.drawn = t; } this.renderer.render(this.scene, this.camera); }
 }
