@@ -6,7 +6,7 @@
 |---|---|---|
 | me | Me.js, Train.js, state/Self.js | who you are: the train, name and figure, twelve pasts, the first lead, skills, values, what they know you for |
 | first | First.js | arrival, Wiebke, Lea, Anmeldung, bank, first job, first rent. Only for a new game |
-| cars | Cars.js, CarLots.js, CarPumps.js, CarShed.js, state/Cars.js | your own cars (below) |
+| cars | Cars.js, CarLots.js, CarPumps.js, CarShed.js, Workshop.js, CarMeet.js, state/Cars.js | your own cars, damage and the garage (below) |
 | homes | Homes.js, homeroom.js, state/Homes.js, street/HomeView.js | flats and houses all over Berlin (below) |
 | kutsche | Kutsche.js | the taxi app: you sit in the back, the car really drives there |
 | chats | Chats.js | Schnack and Taube, messages with answers |
@@ -41,6 +41,20 @@
 - **Parking:** inside the Ring and more than 900 m from home: a ticket at the bonnet, or a chance of a fine, at most twice a week, paid with the bill on Monday.
 - **Buying:** two dealers (five cars a week, the same for everybody), two private ads a week on Kleinkram, and once in a while a shed in a village. Selling gives 85% at most of what you paid.
 - **Checks:** `node tools/life/cars.mjs` (talks, trade, fines, fuel, phone), `node tools/street/own.mjs` (all kinds with the real physics). Pictures: `own: [[kind, x, z, a, colour]]` in `tools/city/shots.mjs`, `tools/props/look_cars.mjs`.
+
+## Damage and the garage (roadmap 13d)
+A blow has a place. `CityPhysics.blowAt` works it out from how much speed and how much turning it gave you, `state/Damage.js` decides what breaks (rules, never luck), `city/Dents.js` shows it.
+
+- **In the save:** a car has `dmg` = `{ h: [[u, w, s]], p: { bf, br, fl … eng } }`, `tune` = what was changed, `tp` = what was paid for it, `kit` = parts you still have to fit, `known` = the police have a description. Only `state/Cars.js` writes them.
+- **Looks:** `bend()` cuts the triangles near a blow smaller and pushes them in; the attribute `wear` tells the paint where it is scratched. Windows crack (1) and go (2), lamps die, a bumper hangs (1) and falls off (2, `OwnCar.shed`). Which car has loose bumpers and real windows: `PARTS` in `data/cars.js`.
+- **Cars of the street** that you hit get a body of their own (`city/Wrecks.js`, at most six) and CityLife leaves them out (`wreck`). The one you drive too. Everything else stays instanced.
+- **Driving:** `cars.gear(c)` is the only place that says how your car drives: its numbers, what was changed, what is broken. Never stuck: at least 4.5 m/s.
+- **Workshop:** `life/Workshop.js` in Biggi's hall (CityGarage.js). No menu: where you stand at the car is what you can have done; you see it before you pay. Words in `data/garage.js`, prices `REPAIR` and `TUNE` in `economy.js`. A whole bill is at most 35% of the price of the car; of a change you see a quarter again when you sell.
+- **Your own hands:** parts cost about half; a light at every place, three steps each (`STEPS`).
+- **Police:** if you get away in your own car they write it down; a patrol closer than 30 m knows it, until you have it painted.
+- **Races:** time trials keep a best time per class (`cars.klass`, `CityPlay.bar`); in the night race the others are as fast as your car asks for.
+- **Car park at the Funkturm:** `life/CarMeet.js`, Friday and Saturday from 19:00. Seven cars that follow from the week, a gap for yours, one verdict an evening. No money.
+- **Checks:** `node tools/life/cars.mjs` (rules, bills, every talk), `node tools/street/own.mjs` (crashes with the real physics). Pictures: `node tools/props/look_cars.mjs <png> <kinds> 35 4 0 '[{"dmg":…,"tune":…}]'` (`FOV=17` = closer).
 
 ## Your own home (roadmap 13e)
 `src/state/Homes.js` is the only file that writes the section `homes`: `{ list, main, sub, view, yes, seen, no }`, a home is `{ id, how, day, rent, dep, price, loan, loan0, owe, miss, cond, let, since, said, box }`. Places and words: `src/data/homes.js`. Amounts: `LIVE`, `AREAS`, `LOAN`, `LET`, `PAPERS` in `src/data/economy.js`. Sommer's flat and the three in Prenzlauer Berg keep their own code.

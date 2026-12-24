@@ -22,7 +22,9 @@ export function rush() { const h = clock.minute / 60; return Math.max(1, special
 export const rating = () => (K.votes ? K.stars / K.votes : 5);
 export const tier = () => work.offer('kutsche').step;   // what a ride pays: WORK.kutsche in src/data/economy.js, the money comes on Friday, the tip at once
 /** What your car does to the pay: your own one by its kind (0 = they do not want it), a borrowed one never more than the second step. */
-export const fit = D => (D?.mine ? CARS[D.mine.c.k].kutsche : tier() >= 2 ? WORK.kutsche.steps[1][1] / WORK.kutsche.steps[tier()][1] : 1);
+/** A broken window or a bumper that is gone costs you: they paid for a car, not for a story. */
+const neat = c => 1 - Math.min(0.3, Object.keys(c.dmg?.p || {}).filter(k => /^[bwd]/.test(k)).length * 0.08 + (c.dmg?.h?.filter(h => h[2] > 0.5).length || 0) * 0.04);
+export const fit = D => (D?.mine ? CARS[D.mine.c.k].kutsche * neat(D.mine.c) : tier() >= 2 ? WORK.kutsche.steps[1][1] / WORK.kutsche.steps[tier()][1] : 1);
 const fare = m => Math.max(500, Math.round((390 + m / 1000 * 215) * rush() / 10) * 10);
 
 export class Kutsche {

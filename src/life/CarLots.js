@@ -6,6 +6,7 @@ import { Walker } from '../people/Crowd.js';
 import { OwnCar } from '../city/OwnCar.js';
 import { U } from '../city/CityMaterials.js';
 import { cars } from '../state/Cars.js';
+import { worn } from '../state/Damage.js';
 import { CARS, MOTOR } from '../data/economy.js';
 import { DRIVE, PAINTS, SAYS, SIZE } from '../data/cars.js';
 import { nameOf, yearOf } from '../data/carNames.js';
@@ -31,7 +32,7 @@ export class Lot {
   tick(d) {
     const { stream } = this.o.city; if (d > 380) { if (this.g) this.clear(); return; } const t = stream.loaded(this.d.x, this.d.z, 30) ? stream.tileAt(this.d.x, this.d.z) : null; if (!t || !this.o.city.life.lists.has(t)) return; if (!this.g) this.build(); if (this.tile !== t) { this.tile = t; this.o.clear(this.d.x, this.d.z, 14); this.solid(stream); for (const q of this.cars.values()) q.q = null; }
     const L = this.stock(), have = new Set(L.map(q => q.key)); for (const [key, q] of [...this.cars]) if (!have.has(key)) this.remove(key, q);
-    for (const s of L) { let q = this.cars.get(s.key); if (!q) { const v = (s.i - 2) * GAP, [x, z] = this.at2(OUT, v), a = this.d.a - 0.24; q = { ...s, x, z, a, body: new OwnCar(this.o.city.root, { k: s.k, col: s.col, holder: this.d.sign[0] }) }; q.body.at(x, 0.1, z, a); q.body.tag(euro(s.price), `${yearOf(s.k)} · ${CARS[s.k].burns}`); this.cars.set(s.key, q); } if (!q.q) q.q = this.o.show(s.k, q.x, q.z, q.a); q.body.see(d < 260); if (q.q) q.body.at(q.q[0], q.q[1], q.q[2], -q.q[3], q.q.rot || null); }
+    for (const s of L) { let q = this.cars.get(s.key); if (!q) { const v = (s.i - 2) * GAP, [x, z] = this.at2(OUT, v), a = this.d.a - 0.24; q = { ...s, x, z, a, body: new OwnCar(this.o.city.root, { k: s.k, col: s.col, holder: this.d.sign[0], dmg: s.dent ? worn(s.k, s.dent, s.key) : null }) }; q.body.at(x, 0.1, z, a); q.body.tag(euro(s.price), `${yearOf(s.k)} · ${CARS[s.k].burns}`); this.cars.set(s.key, q); } if (!q.q) q.q = this.o.show(s.k, q.x, q.z, q.a); q.body.see(d < 260); if (q.q) q.body.at(q.q[0], q.q[1], q.q[2], -q.q[3], q.q.rot || null); }
     if (this.open && !this.man) { const [x, z] = this.home; this.man = new Walker(this.o.city.root, { x, y: 0.1, z, yaw: Math.atan2(this.c, this.s), kind: this.d.who.k, seed: this.d.who.seed, speed: 1.7 }); this.man.name = this.d.who.name; } else if (!this.open && this.man && !this.o._t?.on) { this.man.drop(); this.man = null; }
   }
   remove(key, q) { if (q.q) this.o.lift(q.q); q.body.drop(); this.cars.delete(key); }
@@ -72,7 +73,7 @@ export class Lot {
         if (/price/.test(a)) { const n = this.o.haggle(q.key, price); if (n && n < price) { price = n; await c.ask(`${d.down[q.i % 2]}${euro(price)}.”`, ['That sounds better'], w); } else await c.ask(d.stay, ['I see'], w); continue; }
         if (/^Take my/.test(a)) { await this.swap(c, mine, w); continue; }
         if (!this.o.papers()) return void await c.ask(d.no, ['Room 14'], w); if (c.money() < price) { await c.ask(d.poor, ['I know'], w); continue; }
-        cars.data.seen[q.key] = 1; const got = await this.o.sign(c, { k: q.k, col: q.col, price, dent: q.dent, fuel: 0.05, x: q.x, z: q.z, a: q.a, where: d.name, holder: d.sign[0] }); if (!got) { delete cars.data.seen[q.key]; return; } cars.store(); const p = this.cars.get(q.key); if (p) this.remove(q.key, p); this.o.t = 0; this.want = null; return void await c.ask(d.paid, ['Thank you'], w);
+        cars.data.seen[q.key] = 1; const got = await this.o.sign(c, { k: q.k, col: q.col, price, dent: q.dent, key: q.key, fuel: 0.05, x: q.x, z: q.z, a: q.a, where: d.name, holder: d.sign[0] }); if (!got) { delete cars.data.seen[q.key]; return; } cars.store(); const p = this.cars.get(q.key); if (p) this.remove(q.key, p); this.o.t = 0; this.want = null; return void await c.ask(d.paid, ['Thank you'], w);
       }
     }, w);
   }

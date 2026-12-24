@@ -8,6 +8,10 @@ export const SIZE = {
   family: [4.75, 1.8, 1.55, 1450, 0.5, [0.56, -0.06]], cabrio: [4.6, 1.84, 1.2, 1350, 0.45, [0.4, -0.05]], hot: [3.95, 1.7, 1.38, 1200, 0.46, [0.66, -0.16]], saloon: [4.9, 1.9, 1.4, 2000, 0.42, [0.58, -0.04]],
   suv: [4.4, 1.78, 1.56, 1500, 0.6, [0.68, -0.14]], coupe: [4.55, 1.82, 1.43, 1500, 0.46, [0.62, -0.12]], sport: [4.45, 1.88, 1.18, 1350, 0.38, [0.46, -0.04]], super: [4.65, 1.95, 1.18, 1400, 0.36, [0.44, -0.02]],
 };
+/** What can come off and what can break (roadmap 13d): bumpers that are a part of their own [f, r], windows of real glass [f, r, l, k = right]. In the van and the traffic van the windows are only painted. */
+export const PARTS = {
+  banger: ['fr', 'frlk'], city: ['fr', 'frlk'], taxi: ['fr', 'frlk'], stroke: ['', 'frlk'], estate: ['fr', 'frlk'], hatch: ['fr', 'frlk'], van: ['', ''], volt: ['', 'frlk'], family: ['', 'frlk'], cabrio: ['', 'f'], hot: ['fr', 'frlk'], saloon: ['', 'frlk'], suv: ['', 'frlk'], coupe: ['f', 'frlk'], sport: ['fr', 'frlk'], super: ['', 'frlk'], car_van: ['', ''],
+};
 /** Fastest (m/s; a car in the street does 16), how hard it pulls (1 = a car in the street), pitch of the engine; e = electric. */
 export const DRIVE = {
   banger: { top: 15, pull: 0.8, tone: 0.82 }, city: { top: 15, pull: 0.85, tone: 1.12 }, taxi: { top: 15.5, pull: 0.82, tone: 0.76 }, stroke: { top: 13, pull: 0.62, tone: 1.6 }, estate: { top: 15.5, pull: 0.85, tone: 0.78 }, hatch: { top: 16.5, pull: 1.02, tone: 1.05 }, van: { top: 14, pull: 0.7, tone: 0.7 }, volt: { top: 14, pull: 1.05, e: 1 },

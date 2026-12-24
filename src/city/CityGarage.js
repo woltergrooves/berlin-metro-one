@@ -3,7 +3,7 @@
 //            Any car of that kind and colour will do, wherever you find it.
 //   price    dents (CityDrive.dent) and witnesses (CityDrive.seen) come off it. Complete weeks make every next one a little better.
 //   door     shut while the police are after you (CityPolice.case)
-// Texts and places: data/underworld.js. Save section `garage` { in, week, from: [day, minutes played], done: [0, 2], weeks, cars, hint }. Later (roadmap 13d) this is where you repair and paint your own car.
+// Texts and places: data/underworld.js. Save section `garage` { in, week, from: [day, minutes played], done: [0, 2], weeks, cars, hint }. Your own car is repaired and changed here too: life/Workshop.js (roadmap 13d).
 // Console: BerlinWalk3D.night().garage.status()
 import * as THREE from 'three';
 import { BIGGI, HALL, HINT, MODEL, NEAR, PAINTS, PAY, paintOf } from '../data/underworld.js';
@@ -46,10 +46,12 @@ export class CityGarage {
     if (u > -8.6 && u < -2.6 && Math.abs(v) < 3.4 && D.speed < 0.7 && !D.out) { this.inside = (this.inside || 0) + dt; if (this.inside > 0.7) this.arrive(D, q); } else { this.inside = 0; if (u > 3) this.no = false; }
   }
   arrive(D, q) {
-    if (this.no) return; this.no = true; if (this.hunted) return this.shout(BIGGI.hot); if (!q || !this.save.in) { this.shout(this.save.in ? one(BIGGI.wrong, D.metres) : BIGGI.first); return; }
+    if (this.no) return; this.no = true; if (this.hunted) return this.shout(BIGGI.hot); if (D.mine) return this.shop?.welcome(); if (!q || !this.save.in) { this.shout(this.save.in ? one(BIGGI.wrong, D.metres) : BIGGI.first); return; }
     const S = this.save, bent = Math.max(0.4, 1 - D.dent * 0.05), pay = Math.round(PAY[q.i] * bent * (D.seen ? 0.8 : 1.15) * (1 + 0.03 * Math.min(5, S.weeks)) / 100) * 100, how = bent < 0.85 ? 'bent' : D.seen ? 'seen' : 'clean', [px, pz] = this.at(3.5, 3.4); S.done.push(q.i); S.cars++; const all = S.done.length === 3; if (all) S.weeks++; this.store(); this.guiding = false; this.mine = null; this.stop();
     this.give(px, pz); setTimeout(() => { this.earn(pay, `Brought: ${q.name}`, { where: 'Kfz Nowack', src: 'garage', kind: 'black' }); this.say(`🔧 ${q.name[0].toUpperCase()}${q.name.slice(1)} · +${euro(pay)} · ${bent > 0.98 ? 'no dents' : `dents −${Math.round((1 - bent) * 100)}%`} · ${D.seen ? 'somebody saw you' : 'nobody saw you'}`); this.shout(all ? BIGGI.done : one(BIGGI.paid[how], S.cars)); if (all) setTimeout(() => this.say('🔧 The whole list · from now on she pays a little more'), 3200); }, 500);
   }
+  /** Repairs, paint and the rest for your own car: life/Workshop.js. */
+  get shop() { return globalThis.BerlinStory?.cars?.shop || null; }
   shout(t) { const w = this.o?.cast[0], E = this.life2(); if (w && E && !E.talk) E.shout(w, t); else this.say(t); }
   /** You got away with it for the first time: somebody has heard of you. */
   hint() { if (this.save.hint || this.save.in) return; this.save.hint = 1; this.store(); setTimeout(() => this.say(HINT), 6000); }
@@ -89,12 +91,12 @@ export class CityGarage {
 
   // ── Biggi ──
   async talk(c) {
-    const S = this.save; if (!S.in) { await c.ask(BIGGI.first, ['Neither. I drive']); await c.ask(BIGGI.offer, ['And what do you pay?']); if (await c.ask(BIGGI.rules, ['I am in', 'I do not do that'])) { await c.ask(BIGGI.no, ['Goodbye']); return this.again(); } S.in = 1; this.store(); }
+    if (this.shop?.car()) { await this.shop.counter(c); return this.again(); } const S = this.save; if (!S.in) { await c.ask(BIGGI.first, ['Neither. I drive']); await c.ask(BIGGI.offer, ['And what do you pay?']); if (await c.ask(BIGGI.rules, ['I am in', 'I do not do that'])) { await c.ask(BIGGI.no, ['Goodbye']); return this.again(); } S.in = 1; this.store(); }
     const L = this.list, open = this.left(); if (!open.length) { await c.ask(BIGGI.done, ['See you in a week']); return this.again(); } for (const [n, q] of open.entries()) await c.ask(BIGGI.list[open.length === 3 ? n : q.i === 2 ? 2 : n ? 1 : 0].replace('%', `a ${q.name}. One is parked near ${q.station}, ${euro(PAY[q.i])}`), ['Go on']); await c.ask(BIGGI.again, ['I will look around']); void L; this.say('🔧 The three places are on your map'); this.again();
   }
   /** She stays where she is and can be asked again. */
   again() { setTimeout(() => { const o = this.o; if (o) { o.done = false; o.used = false; } }, 1500); }
-  onMap() { const L = [{ k: 'work', name: HALL.name, x: HALL.x, z: HALL.z, icon: 'wrench', label: `Garage · ${HALL.street} · never shut` }]; if (this.save.in) for (const q of this.left()) { const p = this.city.stations.places?.find(k => k.n === q.station); if (p) L.push({ k: 'work', name: q.name[0].toUpperCase() + q.name.slice(1), x: p.x, z: p.z + 24, icon: 'car', label: `Biggi pays ${euro(PAY[q.i])} · one is parked around here` }); } return L; }
+  onMap() { const L = [{ k: 'work', name: HALL.name, x: HALL.x, z: HALL.z, icon: 'wrench', label: `Repairs, paint and more for your own car · ${HALL.street} · never shut` }]; if (this.save.in) for (const q of this.left()) { const p = this.city.stations.places?.find(k => k.n === q.station); if (p) L.push({ k: 'work', name: q.name[0].toUpperCase() + q.name.slice(1), x: p.x, z: p.z + 24, icon: 'car', label: `Biggi pays ${euro(PAY[q.i])} · one is parked around here` }); } return L; }
   sleep() { this.o = null; this.guiding = false; this.inside = 0; }
   status() { return { week: this.week, list: this.list.map((q, i) => ({ ...q, done: this.save.done.includes(i) })), ...this.save, open: +this.open.toFixed(2), hunted: this.hunted }; }
 }
