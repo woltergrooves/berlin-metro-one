@@ -12,7 +12,8 @@
 | call | Call.js | dialling, 110, 112, 115, friends |
 | jail | Jail.js, prison.js, Gangs.js | arrest, court, Wing C, status, four gangs, riot, escape |
 | deal | Deal.js | the quiet trade: always a choice, never needed, always to be stopped |
-| casino | Casino.js, hall.js, odds.js | the Kugelhaus, the Friday round, Wettbude (phone/BetPage.js) |
+| casino | Casino.js, hall.js, odds.js | the Kugelhaus, the Friday round |
+| bets | Bets.js, betroom.js, phone/BetPage.js | football and horses: the app, three offices (Leopoldplatz, Hermannplatz, Alexanderplatz), a hatch at both stadiums and at the race track, your slip while you stand in the stadium |
 
 ## Who you are (roadmap 13b)
 `src/state/Self.js` is the only file that writes the section `self`; words, colours and numbers stand in `src/data/self.js`, the first leads in `src/data/leads.js`.
@@ -46,5 +47,11 @@
 - Odds live only in `odds.js`. `prove()` plays 100,000 rounds each and must find a win for the house everywhere.
 - Prison: status `J.st` 0 to 100, a gang keeps your place between two stays, two thirds of the status stay. Quarrels are looks, jokes and coffee, never blood.
 - Trade: no word about how anything is made, measured, packed or hidden. Grown-ups only, never near a school.
+
+## The league
+
+`src/districts/outer/league.js` is the only owner of who plays when. Fourteen invented clubs, 26 rounds in seven weeks (Wednesday, Friday, Saturday, Sunday), a cup on Tuesdays with two amateur clubs, the final on the last Saturday in the Olympiastadion. Everything follows from the number of the day and `city.seed`, so loading again changes nothing. `matches(day, weekday)`, `table(…)`, `cup(…)`, `champions(…)`; `match.js` adds the way of the ball for the match that is played in Berlin. `odds.js` makes its prices from the same numbers as the results, minus the share of the house. `node tools/life/league.mjs` checks 40 seasons. Nothing in the game may show a result before `kick + LENGTH`, and no tie of the cup before `drawn(…)`.
+
+A speech bubble (`src/street/Bubble.js`) grows with the number of answers. Keep it at five.
 
 `node tools/life/check.mjs 60` plays every talk, room and phone page of 60 lives with random answers.
