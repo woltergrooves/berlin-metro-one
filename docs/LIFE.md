@@ -4,7 +4,7 @@
 
 | part | file | what |
 |---|---|---|
-| me | Me.js, Train.js, state/Self.js | who you are: the train, name and figure, twelve pasts, the first lead, skills, values, what they know you for |
+| me | Me.js, ui/Creator.js, state/Self.js | who you are: the character creator, name and figure, twelve pasts, the first lead, skills, values, what they know you for |
 | first | First.js | arrival, Wiebke, Lea, Anmeldung, bank, first job, first rent. Only for a new game |
 | cars | Cars.js, CarLots.js, CarPumps.js, CarShed.js, Workshop.js, CarMeet.js, state/Cars.js | your own cars, damage and the garage (below) |
 | homes | Homes.js, homeroom.js, state/Homes.js, street/HomeView.js | flats and houses all over Berlin (below) |
@@ -16,10 +16,13 @@
 | casino | Casino.js, hall.js, odds.js | the Kugelhaus, the Friday round |
 | bets | Bets.js, betroom.js, phone/BetPage.js | football and horses: the app, three offices (Leopoldplatz, Hermannplatz, Alexanderplatz), a hatch at both stadiums and at the race track, your slip while you stand in the stadium |
 
+## What comes in on your telephone (24 Dec 2026)
+`ping(app, text, { from, name })` in `src/phone/ping.js` is the only way in; `src/phone/Notes.js` shows it as a card at the bottom right, just above the buttons (a picture of who writes, or the app). Tap opens that chat or app, push to the right puts it away. `mail.js` does it for every message by itself. Use it for what really comes over the telephone (messages, Kutsche, Wettbude, Depot, wages and the bill on Monday); what you see or hear in the street stays with `ui.notify`.
+
 ## Who you are (roadmap 13b)
 `src/state/Self.js` is the only file that writes the section `self`; words, colours and numbers stand in `src/data/self.js`, the first leads in `src/data/leads.js`.
 
-- **Beginning:** a new save starts in the train (`Train.js`, time stands still). The conductor asks a name, Hannelore six words of childhood (may be skipped), what you were, and how old. You may get off at any time. Older saves find her at Rosa-Luxemburg-Platz with the same crossword.
+- **Beginning:** after Start a new save opens the character creator (`ui/Creator.js`, time stands still): Looks, Background, Youth (may be skipped), Start (the first weeks, or straight to your own flat). No talk and no scene: the player asked for a plain creator and menu (24 Dec 2026), the train with Hannelore is gone. A save that never chose finds “Make your character” in the app Me; everybody else “Change name and looks”. While it is open `Game.stage` draws the figure in place of the city.
 - **A new past** = one entry in `PAST` and one in `LEADS`. `do` is what is true when somebody asks (`ask3` in story.js always offers it, and saying something else trains `talk`).
 - **Figure:** `people/Wardrobe.js` has clothes, hats, the double (`Double`), shop mirrors (`Mirror`) and a mirror for any wall (`Glass`). Colours go through `Figure.wear()` in People.js. The board next to a mirror is `ui/LookSheet.js`. The same colours are on the hand and sleeve of the telephone.
 - **Values** health, mood, smarts, looks: `self.feel('mood', 3)`, at most +10 and −16 a lived day, every day 12% back to what is usual for you. Nought is never dead, and values never change your name in a district.

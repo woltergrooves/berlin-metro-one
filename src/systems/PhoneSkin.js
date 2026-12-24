@@ -4,6 +4,7 @@
 // Deze laag: scherm met Dynamic Island, statusbalk, beginscherm met widgets en app-iconen, app-kopregel met
 // terugknop en een home-balk. De oude tabbalk (#phoneNavV2) blijft bestaan maar is verborgen: een app-icoon klikt de
 // bijbehorende tabknop aan, zodat alle bestaande logica (ook CityPhone) ongewijzigd werkt.
+import { install as notes } from '../phone/Notes.js';
 import { Tick } from '../state/Tick.js';
 import { page as chats } from '../phone/ChatPage.js';
 import { page as web } from '../phone/WebPage.js';
@@ -20,14 +21,14 @@ const APPS = [
   { tab: 'home', name: 'Home', icon: '🏠', bg: 'linear-gradient(160deg,#ffb347,#ff7a2f)' },
   { tab: 'jobs', name: 'Jobs', icon: '📦', bg: 'linear-gradient(160deg,#ffd75e,#e9a400)' },
   { tab: 'map', name: 'BVG', icon: '🚇', bg: 'linear-gradient(160deg,#f5d000,#e3b700)', text: '#1a1a1a' },
-  { tab: 'schnack', name: 'Schnack', icon: '💬', bg: 'linear-gradient(160deg,#5ef08a,#21b85a)', badge: true, page: el => chats(el, 'schnack') },
+  { tab: 'schnack', name: 'Schnack', icon: '💬', bg: 'linear-gradient(160deg,#5ef08a,#21b85a)', badge: true, page: (el, x) => chats(el, 'schnack', x) },
   { tab: 'dial', name: 'Phone', icon: '📞', bg: 'linear-gradient(160deg,#4fd07a,#148a3f)', page: dial },
   { tab: 'web', name: 'Internet', icon: '🌐', bg: 'linear-gradient(160deg,#5ab0ff,#1c5fd0)', page: web },
   { tab: 'kutsche', name: 'Kutsche', icon: '🚖', bg: 'linear-gradient(160deg,#f2dfae,#c9a24b)', page: kutsche },
   { tab: 'homes', name: 'My homes', icon: '🔑', bg: 'linear-gradient(160deg,#e0b98a,#8a4f2a)', page: homes },
   { tab: 'cars', name: 'My cars', icon: '🚗', bg: 'linear-gradient(160deg,#8fb7c9,#2f5a70)', page: cars },
   { tab: 'bets', name: 'Wettbude', icon: '🎟️', bg: 'linear-gradient(160deg,#2f9a5f,#0f3324)', page: bets },
-  { tab: 'taube', name: 'Taube', icon: '🕊️', bg: 'linear-gradient(160deg,#7cc4f4,#2b6cb0)', page: el => chats(el, 'taube') },
+  { tab: 'taube', name: 'Taube', icon: '🕊️', bg: 'linear-gradient(160deg,#7cc4f4,#2b6cb0)', page: (el, x) => chats(el, 'taube', x) },
   { tab: 'places', name: 'Places', icon: '📍', bg: 'linear-gradient(160deg,#ff6b6b,#d63031)' },
   { tab: 'city', name: 'City', icon: '🌙', bg: 'linear-gradient(160deg,#6c7cff,#3a3fbf)', city: true },
   { tab: 'radio', name: 'Radio', icon: '📻', bg: 'linear-gradient(160deg,#ff8a5c,#d1335b)', page: el => globalThis.BerlinRadio?.page(el) },
@@ -139,9 +140,10 @@ function install(game) {
     home.querySelector('.bl-dock').innerHTML = DOCK.map(t => APPS.find(a => a.tab === t)).map(icon).join('');
     home.querySelectorAll('.bl-ic').forEach(b => { b.onclick = () => openApp(b.dataset.app); });
   }
-  function openApp(tab) {
+  /** x: which chat, for the two apps with chats. */
+  function openApp(tab, x) {
     const a = APPS.find(x => x.tab === tab); if (!a) return; if (a.open) { m.querySelector('#phoneCloseV2')?.click(); return a.open(); }
-    leavePage(); if (a.page) { const el = document.createElement('div'); el.className = 'bl-page'; el.style.cssText = 'flex:1;overflow:auto;padding:4px 12px 34px;-webkit-overflow-scrolling:touch;color:#fff'; body.style.display = 'none'; if (city()) city().style.display = 'none'; app.insertBefore(el, nav); a.page(el); title.textContent = a.name; home.style.display = 'none'; app.style.display = 'flex'; screen.classList.add('in-app'); return; }
+    leavePage(); if (a.page) { const el = document.createElement('div'); el.className = 'bl-page'; el.style.cssText = 'flex:1;overflow:auto;padding:4px 12px 34px;-webkit-overflow-scrolling:touch;color:#fff'; body.style.display = 'none'; if (city()) city().style.display = 'none'; app.insertBefore(el, nav); a.page(el, x); title.textContent = a.name; home.style.display = 'none'; app.style.display = 'flex'; screen.classList.add('in-app'); return; }
     const btn = a.city ? document.querySelector('#phoneCityTabV3') : nav.querySelector(`button[data-tab="${tab}"]`);
     if (a.city && city() && city().parentElement !== app) app.insertBefore(city(), nav);
     btn?.click();   // bestaande tablogica (Phone.js / CityPhone.js)
@@ -179,7 +181,7 @@ function install(game) {
   const btn = document.querySelector('#phoneBtnV2');
   btn?.addEventListener('click', () => setTimeout(goHome, 0));
   Tick.every('phone.skin', 1000, () => update(false));
-  goHome(); inHand(game, m, shell);
+  goHome(); inHand(game, m, shell); notes(APPS, (tab, x) => { btn?.click(); setTimeout(() => { if (m.style.display === 'flex') openApp(tab, x); }, 60); });
   globalThis.BerlinPhoneSkin = { version: 1, openApp, goHome, status: () => ({ open: m.style.display === 'flex', inApp: app.style.display === 'flex', apps: visible().map(a => a.tab) }) };
   return true;
 }

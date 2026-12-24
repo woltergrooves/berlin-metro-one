@@ -1,3 +1,4 @@
+import { ping } from '../phone/ping.js';
 import {ensureDailyWorld,applyDailyOffer} from './DailyWorldModel.js';
 import {settleContactWork} from './ContactWork.js';
 
@@ -17,7 +18,7 @@ export function attachCityEvents({document,getGame,persist}) {
     if(settleContactWork(s)){
       s.messages??=[];
       s.messages.unshift({id:`night-done:${s.activeDelivery.id}`,from:'deniz',text:'Nicely delivered. Come back tomorrow after 20:00 for a new round.',read:false,day:event.day,at:Date.now()});
-      s.messages=s.messages.slice(0,40);changed=true;
+      s.messages=s.messages.slice(0,40);changed=true;ping('schnack',s.messages[0].text,{from:'deniz'});
     }
     if(changed)persist(s,game);
     return event;

@@ -1,5 +1,5 @@
 // Berlin Life — Self: who you are (roadmap 13b). The only file that writes the section `self`. Texts, colours and numbers: src/data/self.js. Rules: docs/LIFE.md
-//   self.name, self.age, self.past ('student' … or ''), self.from, self.kid      what you said in the train, or to the mirror at home
+//   self.name, self.age, self.past ('student' … or ''), self.from, self.kid      what you chose in the character creator (ui/Creator.js)
 //   self.look()                      your figure: { who, skin, hair, top, legs, shoes }; People.js dresses it, the mirror, the gestures and the hand with the telephone show it
 //   self.val('mood')                 health, mood, smarts, looks: 0 … 100. self.feel('mood', 3) changes it: a little a day, and every lived day it goes back a bit towards what is usual for you
 //   self.skill('drive')              0 … 5: drive, legs, talk. Only by doing: self.train('legs', 1), at most MOST a lived day
@@ -34,7 +34,7 @@ export const self = {
   // ── Where you come from ── (once: childhood and past give you a start, never more later)
   begin({ kid = {}, past = '', from = '', age, name }) {
     const q = S(); Object.assign(q, { made: 1, kid, past, from }); if (age) q.age = clamp(Math.round(age), 18, 90); if (name !== undefined) q.name = name; q.week0 = week.n;
-    if (!q.f.begun) { q.f.begun = 1; const add = o => { for (const k in o || {}) if (k in q.base) { q.base[k] = clamp(q.base[k] + o[k], 20, 80); q.val[k] = clamp(q.val[k] + o[k], 5, 95); } else if (k in q.xp) q.xp[k] += o[k]; }; for (const k of KID) add(k.a[kid[k.id]]?.[2]); add(PAST[past]?.gives); if (q.age >= 60) add({ health: -8, smarts: 6 }); } store(); for (const f of listen) f();
+    if (!q.f.begun) { q.f.begun = 1; const add = o => { for (const k in o || {}) if (k in q.base) { q.base[k] = clamp(q.base[k] + o[k], 20, 80); q.val[k] = clamp(q.val[k] + o[k], 5, 95); } else if (k in q.xp) q.xp[k] += o[k]; }; for (const k of KID) add(k.a[kid[k.id]]?.[1]); add(PAST[past]?.gives); if (q.age >= 60) add({ health: -8, smarts: 6 }); } store(); for (const f of listen) f();
   },
   // ── Values ──
   val: k => { turn(); return Math.round(S().val[k]); },
