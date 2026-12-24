@@ -2,6 +2,7 @@
 //   rooms  [x0, x1, z0, z1] where you may put things · doors = openings between them · z = +D/2 is the front door (at x = door)
 import { THREE } from '../kit.js';
 import { wood } from './furniture.js';
+import { HOMES } from '../../data/economy.js';
 
 const PI = Math.PI, cyl = (k, m, r0, r1, h, x, y, z, g, n = 16) => k.mesh(new THREE.CylinderGeometry(r1, r0, h, n), m, x, y + h / 2, z, g);
 /** A wall with holes: along x at z = at, or along z at x = at. holes: [from, to, bottom, top] */
@@ -58,7 +59,7 @@ const shower = (k, g, x, z) => { const w = k.c('#eef1ef', 0.25), gl = k.mat({ co
 const board = (k, g, x, y, z, yaw, w, h, f) => k.panel(w, h, k.tex(512, Math.round(512 * h / w), f), x, y, z, yaw, g);
 
 export const FLATS = {
-  wg: { id: 'wg', name: 'Room in a shared flat · Lychener Straße', short: 'Lychener Straße', street: 'Lychener Straße, fourth floor left', size: '18 m² of your own, kitchen for three', rent: 7000, deposit: 14000, hours: [17, 22], at: [586.8, -2529.2], W: 11, D: 9.6, H: 3.2, door: 0,
+  wg: { id: 'wg', name: 'Room in a shared flat · Lychener Straße', short: 'Lychener Straße', street: 'Lychener Straße, fourth floor left', size: '18 m² of your own, kitchen for three', ...HOMES.wg, hours: [17, 22], at: [586.8, -2529.2], W: 11, D: 9.6, H: 3.2, door: 0,
     rooms: [[1.16, 5.44, -4.74, 0.4]], areas: [[1.4, 5.2, -4.5, 0.15], [-0.8, 0.8, -2.9, 5.2], [0.6, 1.6, -2.25, -1.35], [-5.2, -1.4, 0.45, 4.55], [-1.6, -0.6, 1.75, 2.65]], blocks: [[-5.44, -4.78, 0.7, 3.3], [-3.7, -2.2, 3.15, 3.95], [0.75, 1.1, 1.2, 2.2]], bed: [4.4, -3.6], entry: [0, 4.0, 0],
     build(r, k, g) {
       const W = k.c('#e9e2d0', 0.92), Y = k.c('#d9c27a', 0.92), B = k.c('#b9cbc6', 0.92), H = 3.2; floor(k, g, [1.1, 5.5, -4.8, 0.5], '#a9794c'); floor(k, g, [-1.1, 1.1, -3.2, 4.8], '#9a6a40'); tiles(k, g, [-5.5, -1.1, 0.2, 4.8], '#d9d4c4', '#6f8f86'); k.box(k.c('#eeeadf', 0.9), 11, 0.1, 9.6, 0, H + 0.05, 0, g);
@@ -69,7 +70,7 @@ export const FLATS = {
       const t = wood(k, '#b07f4c'); k.box(t, 1.5, 0.05, 0.8, -2.95, 0.75, 3.55, g); for (const a of [-1, 1]) for (const b of [-1, 1]) k.box(t, 0.06, 0.74, 0.06, -2.95 + a * 0.68, 0.37, 3.55 + b * 0.33, g); for (const [x, z, a] of [[-3.45, 2.95, 0], [-2.45, 2.95, 0], [-3.95, 3.55, PI / 2], [-2.95, 4.25, PI]]) { k.box(k.c('#5f7f86', 0.6), 0.4, 0.04, 0.4, x, 0.46, z, g); const o = k.box(k.c('#5f7f86', 0.6), 0.4, 0.42, 0.03, x - Math.sin(a) * 0.19, 0.72, z - Math.cos(a) * 0.19, g); o.rotation.y = a; for (const p of [-1, 1]) for (const q of [-1, 1]) k.box(k.c('#24272b', 0.4, 0.5), 0.02, 0.45, 0.02, x + p * 0.17, 0.225, z + q * 0.17, g); } cyl(k, k.c('#c98a5a', 0.4), 0.13, 0.17, 0.09, -2.95, 0.775, 3.5, g, 22); for (let i = 0; i < 5; i++) k.mesh(new THREE.SphereGeometry(0.045, 12, 8), k.c(['#c8382c', '#e0a52a', '#7fa53a'][i % 3], 0.4), -2.95 + Math.cos(i * 1.3) * 0.07, 0.85, 3.5 + Math.sin(i * 1.3) * 0.07, g); k.mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.2, 10), k.c('#f4efe2'), -2.5, 0.87, 3.7, g);
       for (let i = 0; i < 7; i++) k.box(k.c(['#2f4a63', '#7b3a32', '#3f4a3a', '#d9a441', '#22262b', '#8f8778', '#5d7f8a'][i], 0.95), 0.14, 0.7 + (i % 3) * 0.1, 0.16, -0.96, 1.3, 3.1 + i * 0.17, g); k.box(wood(k, '#6f4a30'), 0.04, 0.09, 1.3, -1.02, 1.72, 3.6, g); k.box(wood(k, '#8f6a48'), 0.3, 0.42, 1.0, 0.89, 0.21, 1.7, g); for (let i = 0; i < 8; i++) k.box(k.c(['#22252a', '#b8472f', '#e9e6dc', '#5b3420'][i % 4]), 0.26, 0.09, 0.1, 0.88, 0.47, 1.28 + i * 0.12, g);
     } },
-  klein: { id: 'klein', name: 'One room, kitchen, view · Rykestraße', short: 'Rykestraße', street: 'Rykestraße, third floor, front house', size: '38 m², one room, shower in the kitchen', rent: 13000, deposit: 39000, hours: [16, 19], at: [798.1, -1775.1], W: 7.6, D: 8.4, H: 3.4, door: 2.6,
+  klein: { id: 'klein', name: 'One room, kitchen, view · Rykestraße', short: 'Rykestraße', street: 'Rykestraße, third floor, front house', size: '38 m², one room, shower in the kitchen', ...HOMES.klein, hours: [16, 19], at: [798.1, -1775.1], W: 7.6, D: 8.4, H: 3.4, door: 2.6,
     rooms: [[-3.74, 3.74, -4.14, 1.24], [-1.7, 1.6, 1.4, 4.1]], areas: [[-3.5, 3.5, -3.9, 1.0], [-0.65, 0.65, 0.7, 1.9], [-3.5, 3.5, 1.65, 3.9], [2.2, 3.0, 3.5, 4.6]], blocks: [[-3.74, -3.1, 1.36, 3.7], [-2.95, -1.95, 3.2, 4.14]], bed: [-2.6, -2.6], entry: [2.6, 3.4, 0.35],
     build(r, k, g) {
       const W = k.c('#e4e0d2', 0.92), G = k.c('#a9bfae', 0.92), C = k.c('#efe6d0', 0.92), H = 3.4; floor(k, g, [-3.8, 3.8, -4.2, 1.3], '#b58a58'); tiles(k, g, [-3.8, 3.8, 1.3, 4.2], '#e4dfd0', '#9a4a3a'); k.box(k.c('#f0ece2', 0.9), 7.6, 0.1, 8.4, 0, H + 0.05, 0, g);
@@ -80,7 +81,7 @@ export const FLATS = {
       // where the stove stood until 1994: a clean square on the boards and a stopped pipe hole
       k.box(k.c('#8a6640', 0.7), 0.9, 0.006, 0.7, 3.2, 0.004, 0.75, g); const p = cyl(k, k.c('#c9c3b2', 0.6), 0.11, 0.11, 0.04, 3.3, 2.5, 1.2, g); p.rotation.x = PI / 2;
     } },
-  gross: { id: 'gross', name: 'Three rooms with stucco · Husemannstraße', short: 'Husemannstraße', street: 'Husemannstraße, second floor', size: '112 m², stucco, balcony, tiled stove', rent: 32000, deposit: 96000, hours: [10, 14], at: [679.3, -2001.3], W: 13.2, D: 11.6, H: 3.9, door: -4.6,
+  gross: { id: 'gross', name: 'Three rooms with stucco · Husemannstraße', short: 'Husemannstraße', street: 'Husemannstraße, second floor', size: '112 m², stucco, balcony, tiled stove', ...HOMES.gross, hours: [10, 14], at: [679.3, -2001.3], W: 13.2, D: 11.6, H: 3.9, door: -4.6,
     rooms: [[-6.54, 2.24, -5.74, -0.36], [2.36, 6.54, -5.74, -0.36], [-6.54, 0.74, -0.24, 5.74], [0.86, 6.54, -0.24, 5.74]], areas: [[-6.3, 2.0, -5.5, -0.6], [2.6, 6.3, -5.5, -0.6], [1.7, 2.9, -4.1, -2.5], [-6.3, 0.5, 0.0, 5.5], [-3.6, -1.6, -0.9, 0.3], [1.1, 6.3, 0.0, 5.5], [0.2, 1.4, 1.9, 2.9], [-5.0, -4.2, 5.1, 6.0], [-4.45, -3.75, -6.4, -5.2], [-5.3, -2.9, -6.75, -6.2]], blocks: [[1.0, 2.24, -1.35, -0.36], [2.2, 5.3, 5.05, 5.74], [2.6, 5.8, 1.6, 3.1]], bed: [4.6, -3.6], entry: [-4.6, 4.6, 0],
     build(r, k, g) {
       const W = k.c('#e9e4d6', 0.92), S = k.c('#9db0a6', 0.92), P = k.c('#c9a99a', 0.92), Y = k.c('#ded0ae', 0.92), w = k.c('#f6f3ea', 0.42), H = 3.9; floor(k, g, [-6.6, 2.3, -5.8, -0.3], '#a5713e', true); floor(k, g, [2.3, 6.6, -5.8, -0.3], '#b07c48'); floor(k, g, [-6.6, 0.8, -0.3, 5.8], '#9a6a3c', true); tiles(k, g, [0.8, 6.6, -0.3, 5.8], '#ece8dc', '#33454c'); k.box(k.c('#f4f1e8', 0.9), 13.2, 0.1, 11.6, 0, H + 0.05, 0, g);
@@ -95,4 +96,4 @@ export const FLATS = {
     } },
 };
 /** What your flat costs a week, with the cleaner if the three of you have one. s = the save of the district */
-export const weekly = s => (FLATS[s?.flat] ? FLATS[s.flat].rent + (s.wg?.cleaner && s.flat === 'wg' ? 1500 : 0) : 0);
+

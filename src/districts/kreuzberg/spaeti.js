@@ -5,6 +5,7 @@
 import { Build, M, THREE } from '../kit.js';
 import { Room } from '../Room.js';
 import { rnd, of } from './edge.js';
+import { work, paid } from '../../state/Work.js';
 
 const W = 7.4, D = 8.6, H = 2.95, CZ = -0.55, eur = c => `€${(c / 100).toFixed(2)}`, pick = (L, r) => L[Math.floor(r * L.length) % L.length], PI = Math.PI;
 export const SHOP = { x: 617.1, z: 2184.4, yaw: 1.26, name: 'Späti Yıldız' };
@@ -17,8 +18,8 @@ const WARES = {
 const IDS = Object.keys(WARES);
 const HELLO = ['Hi!', 'Na?', 'Selam!', 'Moin.', 'Hallöchen.', 'Tach.', 'Abi, hallo!', 'Evening.'], THANKS = ['“Danke dir!”', '“Bis morgen. Or later tonight.”', '“You are new. You are good.”', '“Schönen Abend!”', '“Eyvallah!”', '“Tschüssi!”'], WRONG = ['“That is … interesting. But no.”', '“Close! In the sense that it is also in this shop.”', '“Do I look like that is what I said?”', '“Necla would have known.”'];
 const LOOK = ['m_parka', 'f_sweater', 'm_hoodie', 'f_long', 'm_shirt', 'f_stripe', 'f_office', 'm_old', 'f_old', 'm_club', 'f_club', 'm_suit'];
-/** Three shifts, each paid by the hour and harder than the one before. */
-export const SHIFTS = [{ n: 'Day shift', from: 7, to: 16, people: 5, pay: 4200, odd: 0, h: 3 }, { n: 'Late shift', from: 14, to: 23, people: 7, pay: 5400, odd: 0.4, h: 3.5, need: 2 }, { n: 'Night shift', from: 20, to: 30, people: 8, pay: 7200, odd: 0.75, h: 4, need: 5 }];
+/** Four shifts, each harder than the one before. What they pay stands in economy.js (yildiz), in the same order. */
+export const SHIFTS = [{ n: 'Day shift', from: 7, to: 16, people: 8, odd: 0, h: 3 }, { n: 'Late shift', from: 14, to: 23, people: 10, odd: 0.4, h: 3.5, need: 2 }, { n: 'Night shift', from: 20, to: 30, people: 12, odd: 0.75, h: 4, need: 5 }, { n: 'Night shift with your own key', from: 20, to: 30, people: 12, odd: 0.9, h: 4, need: 12 }];
 export function shiftNow(hour, done = 0) { const h = hour < 6 ? hour + 24 : hour; let b = null; for (const s of SHIFTS) if (h >= s.from && h < s.to && done >= (s.need || 0)) b = s; return b; }
 
 // ── Things on the shelf, all of one material, foot at y = 0 ──
@@ -61,7 +62,7 @@ export class Spaeti extends Room {
   }
   entry() { return [this.door, D / 2 - 1, 0.55]; }
   /** What Necla says about work today. */
-  work() { const c = this.ctx, s = this.s, S = shiftNow(c.hour, s.n), today = s.last === c.clock.dayNumber; return today ? { text: 'Talk to Necla', fn: () => this.neclaSays(pick(['“You have done enough for today. Go and look at the sky, it is free.”', '“Tomorrow again. A shop does not run away. I have tried.”'], c.clock.dayNumber % 2 ? 0 : 0.9)) } : S ? { text: `Work here · ${S.n}, ${eur(S.pay)}`, fn: () => { this.shift = S; this.state = 'walk'; this.neclaSays(s.n ? '“Good that you are here. Come round behind the counter, I will do the paperwork.”' : '“You want to work? Fine. Come round behind the counter. They say what they want, you turn round and take it. The rest is arithmetic.”'); this.necla.to(-3, -1.1); } } : { text: 'Talk to Necla', fn: () => this.neclaSays('“Right now I manage alone. Come between seven in the morning and eleven at night.”') }; }
+  work() { const c = this.ctx, s = this.s, S = shiftNow(c.hour, s.n), today = s.last === c.clock.dayNumber || !work.left('yildiz'); work.times('yildiz', s.n); return today ? { text: 'Talk to Necla', fn: () => this.neclaSays(pick(['“You have done enough for today. Go and look at the sky, it is free.”', '“Tomorrow again. A shop does not run away. I have tried.”'], c.clock.dayNumber % 2 ? 0 : 0.9)) } : S ? { text: `Work here · ${S.n}, ${eur(this.wage(S).pay)}`, fn: () => { this.shift = S; this.state = 'walk'; this.neclaSays(s.n ? '“Good that you are here. Come round behind the counter, I will do the paperwork.”' : '“You want to work? Fine. Come round behind the counter. They say what they want, you turn round and take it. The rest is arithmetic.”'); this.necla.to(-3, -1.1); } } : { text: 'Talk to Necla', fn: () => this.neclaSays('“Right now I manage alone. Come between seven in the morning and eleven at night.”') }; }
   neclaSays(t) { this.card.say(t, 'Necla'); this.cardAt = 'necla'; this.cardT = 7; }
   rand() { return rnd(this.ctx.clock.dayNumber, (this.seq = (this.seq || 0) + 1), this.s.n); }
   // ── The shift ──
@@ -83,12 +84,14 @@ export class Spaeti extends Room {
   }
   choose(i) {
     const j = this.job, ok = i === this.right, t = this.choices[i]; this.coins.forEach(c => { c.q.visible = false; }); if (j.t === 'young') { this.bye(ok ? '“I left it at home.” He thinks about it. “Along with being nineteen.” He takes a chewing gum. Good decision.' : t === 'Mate for you' ? '“… okay. How did you know?” Everybody knows.' : 'He is out of the door before you have thought it over. Necla has seen it. “Sixteen, for beer. Not nearly sixteen.”', ok || t === 'Mate for you'); if (!ok && t !== 'Mate for you') this.lost += 500; return; }
-    if (ok) { const tip = this.rand() > 0.55 ? 50 + Math.floor(this.rand() * 4) * 50 : 0; this.tips += tip; return this.bye(tip ? `${pick(THANKS, this.rand())} And ${eur(tip)} for you.` : pick(THANKS, this.rand()), true); }
+    if (ok) { const r = this.rand(), tip = r > 0.5 ? Math.max(10, Math.round(this.wage(this.shift).tip / this.shift.people * 2 * (0.5 + this.rand()) / 10) * 10) : 0; this.tips += tip; return this.bye(tip ? `${pick(THANKS, this.rand())} And ${eur(tip)} for you.` : pick(THANKS, this.rand()), true); }
     const v = Math.round(parseFloat(t.replace(/[^\d.]/g, '')) * 100), right = j.t === 'pfand' ? j.v : j.note - j.total; if (v > right) { this.lost += v - right; this.bye('“Oh. Thank you!” That was quick. Too quick. You count again: that was too much.', false); } else { this.card.say('“You have to count that again, love.” You count it again. Now it is right.', this.who()); this.tries++; this.state = 'leaving'; this.wait = 3; this.leave = true; }
   }
   bye(text, good) { if (good && !this.tries) this.good++; this.card.say(text, this.who()); this.state = 'leaving'; this.wait = 2.8; this.leave = true; this.tray = []; }
+  /** What this shift pays: { pay, tip }. An easier shift pays less, also when you know the job by heart. */
+  wage(S) { const a = work.offer('yildiz'), k = SHIFTS.indexOf(S), f = [0.4, 0.54, 0.76, 1][k] / [0.4, 0.54, 0.76, 1][a.step]; return { pay: Math.round(a.pay * f / 10) * 10, tip: a.tip * f }; }
   finish() {
-    const c = this.ctx, s = this.s, S = this.shift, full = this.good === S.people, pay = Math.max(1000, S.pay + this.tips - this.lost + (full ? 1000 : 0)); this.state = 'over'; s.n++; s.last = c.clock.dayNumber; c.time(Math.round(S.h * 60)); c.earn(pay, 'A shift at Späti Yıldız', { kind: 'pay' }); s.best = Math.max(s.best, this.good); c.store(); c.rep(this.good >= S.people * 0.7 ? 2 : 1, full ? 'Nobody at Kottbusser Tor counts faster' : 'You kept the shop running'); c.title().show(`${S.n} · ${eur(pay)}`, `${this.good} of ${S.people} right the first time${this.tips ? `, ${eur(this.tips)} in tips` : ''}${this.lost ? `, ${eur(this.lost)} short` : ''}`, 5200);
+    const c = this.ctx, s = this.s, S = this.shift, full = this.good === S.people, r = work.done('yildiz', { pay: Math.max(600, this.wage(S).pay * (0.6 + 0.55 * this.good / S.people) - Math.min(600, this.lost)), tip: this.tips, label: 'A shift at Späti Yıldız', where: 'Kreuzberg', src: 'kreuzberg' }), pay = r.cents + r.tip; this.state = 'over'; s.n++; s.last = c.clock.dayNumber; c.time(Math.round(S.h * 60)); s.best = Math.max(s.best, this.good); c.store(); c.rep(this.good >= S.people * 0.7 ? 2 : 1, full ? 'Nobody at Kottbusser Tor counts faster' : 'You kept the shop running'); c.title().show(`${S.n} · ${eur(pay)}${r.fresh ? ' · a tenth more for a change' : ''}`, `${this.good} of ${S.people} right the first time${this.tips ? `, ${eur(this.tips)} in tips` : ''}${this.lost ? `, ${eur(this.lost)} short` : ''}`, 5200);
     const up = SHIFTS.find(q => q.need === s.n); this.neclaSays(up ? `“You know what? You can have the ${up.n.toLowerCase()} from now on. It pays better. It is also stranger.”` : full ? '“Not one mistake. Are you sure you have never had a shop?”' : this.lost > 300 ? '“The till is short. It happens. It does not happen every day, understood?”' : '“Good work. Take a Mate, that one is on the house.”'); if (!up && !full && this.lost <= 300) c.give('mate'); this.necla.to(-1.1, -1.35); this.c?.to(this.door, D / 2 + 1.4); this.ownGoods.forEach(g => { g.visible = true; }); this.over = 6;
   }
   tick(dt, eye) {

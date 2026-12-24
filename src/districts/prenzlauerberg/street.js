@@ -7,7 +7,7 @@ import { Walker } from '../../people/Crowd.js';
 import { setNight } from './brick.js';
 import { FLATS } from './flats.js';
 import { FURN, FREE, START, piece } from './furniture.js';
-import { Flat, rent, leave } from './home.js';
+import { Flat, leave } from './home.js';
 import { WG, newWg } from './wg.js';
 import { Viewing, signUp } from './viewing.js';
 import { Cellar, Stars, Boiler } from './rooms.js';
@@ -105,7 +105,7 @@ export function create(ctx) {
     READ.forEach(([x, z], i) => { if (i === 0 || i === 1 || i === 3) return; thing('read' + i, x, z, 80, true, g => { const [a, b] = S.freeNear(x, z), m = new Build(), p = new Build(); for (const u of [-0.3, 0.3]) m.box('#3a4145', 0.05, 1.25, 0.05, u, 0, 0); p.box('#e9e4d4', 0.78, 0.5, 0.03, 0, 1.05, 0.03).box('#4a3a30', 0.78, 0.07, 0.034, 0, 1.48, 0.032); for (let e = 0; e < 6; e++) p.box('#5a5f62', 0.62 - (e % 3) * 0.08, 0.014, 0.036, -0.03, 1.12 + e * 0.052, 0.032); g.add(m.mesh(M.metal())); g.add(p.mesh(M.plain())); g.position.set(a, 0.1, b); g.rotation.y = Math.atan2(last[0] - a, last[1] - b); return { x: a, z: b }; }); }); }
   return {
     update(dt, eye, x, z, n) {
-      last = [x, z]; eyeAt = eye; if (n !== night) { night = n; setNight(n); } t += dt; if ((slow += dt) > 0.6) { slow = 0; rent(s, ctx); signs(); gifts(); boards(); brewyard(); people(); if (!noteAt()) page = -1; const m = s.move; if (m) { const d = near(...FLATS[m.id].at, 130) && door(m.id); if (d) moveScene(m, d); } else for (const q of Object.keys(G)) if (q.startsWith('move')) { G[q].end?.(); G[q].g.removeFromParent(); delete G[q]; } if (load && m) { const d = door(m.id); if (d && Math.hypot(d.x - x, d.z - z) > 40) { carry(false); ctx.say('You put the box back. It was only going for a walk.'); } } }
+      last = [x, z]; eyeAt = eye; if (n !== night) { night = n; setNight(n); } t += dt; if ((slow += dt) > 0.6) { slow = 0; signs(); gifts(); boards(); brewyard(); people(); if (!noteAt()) page = -1; const m = s.move; if (m) { const d = near(...FLATS[m.id].at, 130) && door(m.id); if (d) moveScene(m, d); } else for (const q of Object.keys(G)) if (q.startsWith('move')) { G[q].end?.(); G[q].g.removeFromParent(); delete G[q]; } if (load && m) { const d = door(m.id); if (d && Math.hypot(d.x - x, d.z - z) > 40) { carry(false); ctx.say('You put the box back. It was only going for a walk.'); } } }
       for (const q in G) G[q].tick?.(dt, eye); if (load) { const p = ctx.game.player, y = p.yaw; load.position.set(eye.x - Math.sin(y) * 0.62, eye.y - 0.52 + Math.sin(t * 7) * 0.008, eye.z - Math.cos(y) * 0.62); load.rotation.y = y; } crowd.update(dt); standKeeper(dt, eye);
     },
     at(x, z) { last = [x, z]; const near2 = Math.hypot(x - 900, z + 2100) < 2400; if (!near2) return null; for (const id of IDS) { const a = Math.hypot(FLATS[id].at[0] - x, FLATS[id].at[1] - z) < 14 && atDoor(id); if (a) return a; } return moveAt() || cellar() || giftAt() || noteAt() || standAt() || planet() || kessel() || read(); },

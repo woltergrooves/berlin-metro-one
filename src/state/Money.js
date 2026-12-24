@@ -62,6 +62,8 @@ export const money = {
   lines: (n = LINES) => (book?.lines || []).slice(0, n).map(([no, day, minute, cents, label, where, src, kind]) => ({ n: no, day, minute, cents, label, where, src, kind })),
   /** This week, since Monday: { from, in, out } */
   week() { const from = clock.dayNumber - clock.weekday, w = book?.weeks.find(q => q[0] === from); return { from, in: w?.[1] || 0, out: w?.[2] || 0 }; },
+  /** The week before this one, for the bill on Monday. */
+  last() { const from = clock.dayNumber - clock.weekday - 7, w = book?.weeks.find(q => q[0] === from); return { in: w?.[1] || 0, out: w?.[2] || 0 }; },
   expect(id, fn) { expected.set(id, fn); },
   /** What is coming, soonest first; without a date last. */
   due() { const L = []; for (const [id, fn] of expected) try { L.push(...(fn() || []).filter(q => q.cents > 0)); } catch (e) { console.error('[Berlin Life] Money expected', id, e); } return L.sort((a, b) => (a.day ?? 1e9) - (b.day ?? 1e9)); },

@@ -1,6 +1,6 @@
 # Economy
 
-Roadmap step 8f, in three blocks: **A** the money leaks (done), **B** a cash book (`Money.js`, done, with the market on top of it), **C** all amounts in one file and the weekly bill.
+Roadmap step 8f, in three blocks: **A** the money leaks (done), **B** a cash book (`Money.js`, done, with the market on top of it), **C** all amounts in one file, wages and the weekly bill (done, 24 December 2026).
 
 ## Rules
 - **Run `node tools/economy/check.mjs` before every push.** It needs no page: nights in a row, your own counter, resale on every day of the year, regulars who pay twice, files that change the balance themselves, 10,000 bookings, names for every payment, six old saves, what is loaded before the choice of a save, the market.
@@ -17,7 +17,7 @@ Roadmap step 8f, in three blocks: **A** the money leaks (done), **B** a cash boo
 - `kind`: small (default), pay (a job), biz (your own shop), rent, invest (the market), black, move, test (GOD menu). move and test stay out of "this week".
 - **open + lines = balance, always.** The section `money` keeps the last 60 lines, `open` is the sum of the older ones, `weeks` the last eight weeks from Monday. Lines and balance are saved in one write.
 - **Money without papers:** `kind: 'black'` (garage, race winnings). `money.black` = how much of the balance it is, it goes first when you pay, `money.clean` = the rest. The app Money shows it; the depot only takes clean money. Still to come: from €2,000 and for a flat it does not count (nothing costs that much yet), and ways to give it a story (PLAN-economie, chapter 9).
-- **What is coming** (rent, fines, debts): `money.expect(id, () => [{ label, where, cents, day }])`. Block C turns these into real bills.
+- **What is coming** (rent, fines, debts): `money.expect(id, () => [{ label, where, cents, day }])`. What comes back every week is a bill in `Week.js`, not a line here.
 - **Old saves** get the line "Carried over"; a copy of the whole save goes to `berlin-save-before-money@<slot>` first (not when the device is nearly full). Played in an older version in between: a line "Counted again".
 - **On the screen:** app Money (`src/systems/MoneyPage.js`), one line in the widget, a tap on the strip top left. The old Money screen, its cash and bank and its own list are gone; `BerlinPhase34.economy` is only a window on the balance.
 
@@ -30,5 +30,15 @@ Roadmap step 8f, in three blocks: **A** the money leaks (done), **B** a cash boo
 - New paper: a line at the end of its group in `PAPERS`, two lists in `WORDS`. The number of a paper decides its course, so never put one in between.
 - Not yet: tax on profit (Finanzamt, 9d), the bank as a right after the Anmeldung (step 9).
 
-## Still open (block C)
-Wages of shifts, price and profit of the Späti, the rest you owe Günay, wages when the tab is full, all amounts in one file, the bill on Monday.
+## Amounts, work and the week (block C)
+- **`src/data/economy.js` holds every amount that is a rule:** wages, rents, the Späti, tickets, fines, the week. Code names a key. The price of a soup stays with the scene that sells it; small work in a scene pays at most `SMALL` (€26.50), the check watches it.
+- **Work (`src/state/Work.js`):** `work.left('food')`, `work.offer('food')`, `work.done('food', { q, tip, label, where, src })`. q = how well it went, 0 … 1: pay runs from 0.6 to 1.15 times the amount in the table. Steps open by doing it. Each job has its times a day and a week, a day is one of `Limit.js`. **Never `ctx.earn(…, { kind: 'pay' })` for a job that stands in the table.**
+- **A job you did not do yesterday pays a tenth more**, three kinds of work in one week bring €10 once and a better name.
+- **When:** most of it at once. Addresses at home on Friday, after 48 played hours. Deniz two days later. `work.owed()` = what is still to come, the app Money shows it.
+- A new job: a line in `WORK`, `made: 1` once the game pays it. The jobs for later steps stand there already, without `made`.
+- **The week (`src/state/Week.js`):** settled on a Monday, when six own days and 48 played hours have gone by. A hundred nights in a row cost one week at most. `week.n` counts settled weeks: the envelope, a loan, a birthday and the criminal record go by that number.
+- **One list of fixed costs:** `week.bill(id, { label, cents, on, take, pay })`. In it now: Günay (from the till), the rent of Sommer's flat, the flat in Prenzlauer Berg, the Abo. Nothing else takes rent by itself.
+- **Sommer's flat:** who has less than the rent pays what is there; the debt never grows beyond €300, and nobody is put out. A subtenant pays Sommer himself.
+- **BVG-Abo:** €63 every four weeks. Whoever had it before keeps it for nothing (`s.aboFree`). Not enough money on the Monday: it stops.
+- **Your own Späti:** €1,200 to €2,400 by your name in Neukölln, or a first part and €75 a week from the till. It brings about €240 a week when you look in every other day, up to €480 for a clever owner. The door stays shut when the tab (€60) or the till (€600) is full. Shops from before keep everything, and what was still owed for them is gone.
+- **Still to come:** envelopes and loans (9d), letters and Herr Kuckuck for debts (9, 9d), the limit of €2,000 for money without papers (9d, 13e), selling a business (24d; `shop.paid` is kept for it).

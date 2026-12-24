@@ -92,7 +92,7 @@ export const DISTRICT_KIEZ = join('kiez'), DISTRICT_SIGHT = join('sight'), DISTR
 
 export class Districts {
   /** o: { city, game, enterRoom(make, name, door), through(to, name), go, stop, life2(), ground(), finds(), title(), music } → ctx for every district */
-  constructor(o) { this.o = o; this.on = new Map(); this.t = 0; this.data = readSection('districts') || {}; }
+  constructor(o) { this.o = o; this.on = new Map(); this.t = 0; this.data = readSection('districts') || {}; writeSection('districts', this.data, true); }
   ctx(d) {
     const o = this.o, S = () => globalThis.BerlinStreet, self = this; return { ...o, clock, season, id: d.id,
       /** Your own saved numbers; call store() after changing them. */
@@ -100,7 +100,7 @@ export class Districts {
       say: t => o.game.ui?.notify?.(t), /** what = the name of the line in the cash book; o = { kind } (Money.js) */
       pay: (cents, what, o) => S()?.charge(cents, what, { where: d.name, src: d.id, ...o }) ?? false, earn: (cents, what, o) => S()?.earn(cents, what, { where: d.name, src: d.id, ...o }), money: () => S()?.balance() || 0, time: min => clock.pass(min), get hour() { return clock.minute / 60; },
       give: (id, n = 1) => { const s = o.game.metroEconomy; if (!s) return; s.surfaceItems ??= {}; s.surfaceItems[id] = (s.surfaceItems[id] || 0) + n; S()?.earn(0); }, has: id => (o.game.metroEconomy?.surfaceItems?.[id] || 0), take: id => { const s = o.game.metroEconomy; if (!(s?.surfaceItems?.[id] > 0)) return false; s.surfaceItems[id]--; S()?.earn(0); return true; },
-      rep: (n, why) => { const E = o.life2(); if (!E) return; E.save.rep = Math.max(-60, Math.min(140, E.save.rep + n)); E.store(); if (why) o.game.ui?.notify?.(`${n > 0 ? '👍' : '👎'} ${why}`); } };
+      rep: (n, why) => { const E = o.life2(); E?.rep(n, why); } };
   }
   update(dt, eye, x, z, night) {
     light(night); this.near = null; if ((this.t -= dt) <= 0) { this.t = 0.8; for (const d of META) { const far = Math.hypot(d.x - x, d.z - z), D = far < d.r + AHEAD ? have(d.id) : null; if (!d.live) continue; const near = far < d.r, l = this.on.get(d); if (near && !l) { if (!D) continue; try { this.on.set(d, D.create(this.ctx(d))); } catch (e) { console.error('[District]', d.id, e); this.on.set(d, {}); } } else if (!near && l && Math.hypot(d.x - x, d.z - z) > d.r + 250) { l.sleep?.(); this.on.delete(d); } } }

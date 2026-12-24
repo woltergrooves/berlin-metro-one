@@ -62,7 +62,7 @@ export class Stand {
   update(dt, x, z) {
     if ((this.t -= dt) > 0) return; this.t = 0.6; const E = this.life2(); if (!E) return; const o = E.live.get(this.key), want = this.want(); if (o) { if (!want && !o.talking) { if (Math.hypot(o.x - x, o.z - z) > 18 || this.def.vanish) E.drop(this.key); else { o.done = true; } } else if (want && o.done && !o.talking && (this.again = (this.again || 0) + 0.6) > 1.6) { o.done = o.used = false; this.again = 0; } return; }
     if (!want) return; const p = this.place(); if (!p || Math.hypot(p[0] - x, p[1] - z) > this.range || !E.city.stream.loaded(p[0], p[1], 12)) return; const d = this.def, S = E.city.stream, q = p[3] || S.free(p[0], p[1], 0.6) && S.nav(p[0], p[1]) !== 1 ? p : S.freeNear(p[0], p[1]);
-    E.add(this.key, { ...d, reg: d.reg ? { id: d.id, name: d.name, stranger: d.stranger || d.name, call: d.call, hello: d.hello } : null, label: d.label || (() => (E.person(d.id).met ? `Talk to ${d.name}` : d.stranger || `Talk to ${d.name}`)), cast: d.cast || [{ k: d.k, seed: d.seed, name: d.reg ? undefined : d.name, ...d.pose }], props: d.props }, { x: q[0], z: q[1], yaw: p[2] ?? Math.atan2(x - q[0], z - q[1]) }, { fixed: true });
+    E.add(this.key, { ...d, reg: d.reg ? { id: d.id, name: d.name, stranger: d.stranger || d.name, call: d.call, hello: d.hello } : null, label: d.label || (() => (E.person(d.id).met ? `Talk to ${d.name}` : d.stranger || `Talk to ${d.name}`)), cast: d.cast || [{ k: d.k, seed: d.seed, name: d.reg ? undefined : d.name, ...d.pose }], props: d.props }, { x: q[0], z: q[1], yaw: p[2] ?? Math.atan2(x - q[0], z - q[1]) }, { fixed: true, own: true });
   }
   drop() { this.life2()?.drop(this.key); }
 }

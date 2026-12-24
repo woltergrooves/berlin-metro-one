@@ -1,6 +1,7 @@
 // Berlin Life — SpawnPoint (23 Dec 2026): the only place that decides where you start.
 //   New save                → in front of the Hauptbahnhof with a suitcase; there you choose the first weeks or your own flat straight away (life/First.js).
 //   Continue                → where THIS save stopped: the same platform, or the same spot in the street. In a train you get off at its station, in a room you stand at its door.
+//   Older save, no place    → your street.
 //   City will not load      → the platform of the U2 at Rosa-Luxemburg-Platz; the saved place is kept for the next time.
 // Section 'location' of the save: { place: 'street', x, z, yaw, name } or { place: 'platform', line, id, name }. Until 23 Dec: { line, station }, still read.
 import { Tick } from '../state/Tick.js';
@@ -36,6 +37,7 @@ async function put(loc) {
   W().mine()?.reload();
   if (loc?.place === 'street') { await W().spawn(loc.x, loc.z, loc.yaw); return { text: loc.name || 'Berlin' }; }
   if (loc?.line) return platform(loc.line, loc.id ?? loc.station);
+  if (clock.dayNumber > 1 || clock.totalMinutes > 60) { await W().home(); return { text: `Home · ${HOME}` }; }   // an older save without a place: the suitcase and the sixty euros are not for you
   await W().first(); return { text: 'Berlin Hauptbahnhof' };
 }
 /** Smooth enough to begin: ten quick pictures in a row, and the station has its model. Never waits longer than ms. */

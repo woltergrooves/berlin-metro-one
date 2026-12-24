@@ -8,6 +8,7 @@ import { route } from '../city/CityRoute.js';
 import { FLATS, THINGS, REJECT, LINES } from '../data/web.js';
 import { NAMES } from '../data/chats.js';
 import { Stand, note, bond, euro } from './Talk.js';
+import { regie } from '../systems/Regie.js';
 import { section } from './save.js';
 import { P } from './Chats.js';
 import { send } from './mail.js';
@@ -57,7 +58,7 @@ export class Call {
   }
   // ── Somebody falls ──
   fall(x, z) {
-    const E = this.o.life2(); if (!E || this.H) return; if (this.sick) { const o = E.live.get('x:fallen'); if (!o || Math.hypot(o.x - x, o.z - z) > 85) { if (o && !this.sick.helped && !this.sick.seen) this.sick.seen = 1; if (o) E.drop('x:fallen'); this.sick = null; } return; } const h = Math.floor(hour()); if (this.fh === h || h < 8 || h > 23) return; this.fh = h; if (limit.left('fallen') < 1 || chance('fallen', String(h)) > 0.09) return; this.collapse(x, z);
+    const E = this.o.life2(); if (!E || this.H) return; if (this.sick) { const o = E.live.get('x:fallen'); if (!o || Math.hypot(o.x - x, o.z - z) > 85) { if (o && !this.sick.helped && !this.sick.seen) this.sick.seen = 1; if (o) E.drop('x:fallen'); this.sick = null; } return; } const h = Math.floor(hour()); if (this.fh === h || h < 8 || h > 23) return; this.fh = h; if (limit.left('fallen') < 1 || chance('fallen', String(h)) > 0.09) return; if (!regie.may('scene', { filler: true, ready: this.o.life2()?.ready || 0 })) return; if (this.collapse(x, z)) regie.took('scene', { group: 'fallen' });
   }
   collapse(x, z) {
     const E = this.o.life2(), p = E.spot(['walk'], x, z, 14, 40); if (!p) return false; const n = Math.floor(chance('fallen', 'who') * 3); this.sick = { n, x: p.x, z: p.z }; limit.use('fallen'); const who = [['f_old', 1941, 'The old lady'], ['m_suit', 420, 'The man in the suit'], ['m_shirt', 808, 'The runner']][n];

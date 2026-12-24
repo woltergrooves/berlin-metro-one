@@ -1,4 +1,5 @@
 import {currentDay, dailyEvent} from './DailyWorldModel.js';
+import {work} from '../state/Work.js';
 
 const DESTINATIONS = [
   {name:'Rosa-Luxemburg-Platz', hops:5, note:'Lea takes the box at the Altbau front door.'},
@@ -15,7 +16,8 @@ export function nightWorkAvailability(s, minutes) {
   const time = ((Math.floor(minutes) % 1440) + 1440) % 1440;
   if (!Number.isFinite(time) || (time >= 360 && time < 1200)) return {ready:false, reason:'Come back between 20:00 and 06:00. Then I\'ll have night work for you.'};
   const day = currentDay(s);
-  if (s.contactWork?.lastNightAcceptedDay === day) return {ready:false, reason:'You\'ve already had my round for today. There\'ll be work again tomorrow.'};
+  work.times('nightbox', s.contactWork?.nightsCompleted);
+  if (s.contactWork?.lastNightAcceptedDay === day || !work.left('nightbox')) return {ready:false, reason:'You\'ve already had my round for today. There\'ll be work again tomorrow.'};
   const d = DESTINATIONS[(day - 1) % DESTINATIONS.length];
   const bonus = dailyEvent(s).nightBonus || 0;
   return {ready:true, offer:{
@@ -23,7 +25,7 @@ export function nightWorkAvailability(s, minutes) {
     kind:'night', contactId:'deniz', from:'Kottbusser Tor', to:d.name,
     line:'U8 → U2', note:d.note, cargo:'box of flyers for a gig',
     hops:d.hops, seconds:Math.min(900, 480 + d.hops * 35),
-    basePay:1900 + d.hops * 100 + bonus, maxTip:0, nightBonus:bonus
+    basePay:work.offer('nightbox', 0.75 + d.hops * 0.03).pay + bonus, maxTip:0, nightBonus:bonus
   }};
 }
 

@@ -8,7 +8,7 @@
   "city/CityPlay.js": 7,
   "city/CityToday.js": 1,
   "city/CityUsers.js": 13,
-  "data/encounters.js": 11,
+  "data/encounters.js": 10,
   "data/encountersBerlin.js": 7,
   "data/rides.js": 6,
   "districts/city_west/live.js": 5,
@@ -23,16 +23,15 @@
   "districts/zehlendorf/row.js": 7,
   "lines/SBahnTrains.js": 1,
   "people/LineCrowd.js": 36,
-  "street/Encounters.js": 16,
+  "street/Encounters.js": 15,
   "street/Finds.js": 1,
   "street/Passing.js": 3,
   "street/SpaetiRoom.js": 1,
   "systems/BerlinLifeCoreV1.js": 1,
   "systems/BouncerCareerV1.js": 1,
-  "systems/DeliveryJobs.js": 5,
+  "systems/DeliveryJobs.js": 4,
   "systems/NpcSystem.js": 32,
-  "systems/Phase12FixV2.js": 1,
-  "systems/Phase1315V1.js": 2
+  "systems/Phase12FixV2.js": 1
  },
  "time": {
   "districts/bohnsdorf/fly.js": 3,
@@ -93,9 +92,7 @@
   "systems/RealService.js": 2
  },
  "foreign": {
-  "city/CityFairs.js": 1,
   "districts/city_west/wear.js": 1,
-  "districts/index.js": 1,
   "districts/marzahn/ride.js": 1,
   "districts/savignyplatz/haus.js": 1
  },

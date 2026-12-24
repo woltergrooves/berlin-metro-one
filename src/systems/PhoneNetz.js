@@ -175,7 +175,7 @@ function render(s, body, game) {
   const r = ui.dest && from ? plan(net, from, ui.dest) : null;
   body.innerHTML = `<div class="bnz">
     ${s?.debtCents ? `<div class="bnz-card"><h4>⚠️ Ride without a ticket · €${(s.debtCents / 100).toFixed(0)}</h4><div class="bnz-from">Erhöhtes Beförderungsentgelt. They wrote down your name.</div><button class="bnz-abo" data-act="ebe">Pay the fine</button></div>` : ''}
-    <div class="bnz-card">${s?.abo ? '<h4>🎫 BVG-Abo</h4><div class="bnz-from" style="margin:0">Valid on every train, tram and bus. Just get on.</div>' : `<h4>🎫 BVG-Abo · €${(ABO / 100).toFixed(0)}, once</h4><div class="bnz-from">Pay once and never buy a ticket again: U-Bahn, S-Bahn, tram and bus.</div><button class="bnz-abo" data-act="abo">Get the Abo</button>`}</div>
+    <div class="bnz-card">${s?.abo ? `<h4>🎫 BVG-Abo</h4><div class="bnz-from" style="margin:0">Valid on every train, tram and bus. Just get on.${s.aboFree ? ' An old contract: it costs you nothing any more.' : ''}</div>` : `<h4>🎫 BVG-Abo · €${(ABO / 100).toFixed(0)} for four weeks</h4><div class="bnz-from">U-Bahn, S-Bahn, tram and bus, no more tickets. It goes on by itself, on a Monday.</div><button class="bnz-abo" data-act="abo">Get the Abo</button>`}</div>
     <div class="bnz-card"><h4>🧭 Plan a route</h4>
       <div class="bnz-from">From: <b>${esc(from || 'unknown')}</b> 📍</div>
       ${ui.dest ? `<div style="display:flex;justify-content:space-between;align-items:center"><div class="bnz-from" style="margin:0">To: <b>${esc(ui.dest)}</b>${ui.dest === job ? ' 📦' : ''}</div><button class="bnz-x" data-act="clear">Change</button></div>${routeHtml(r, from, ui.dest)}`
