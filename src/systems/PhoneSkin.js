@@ -10,6 +10,7 @@ import { page as web } from '../phone/WebPage.js';
 import { page as dial } from '../phone/DialPage.js';
 import { page as kutsche } from '../phone/KutschePage.js';
 import { install as inHand } from '../phone/Phone3D.js';
+import { page as bets } from '../phone/BetPage.js';
 
 const APPS = [
   { tab: 'home', name: 'Home', icon: '🏠', bg: 'linear-gradient(160deg,#ffb347,#ff7a2f)' },
@@ -19,6 +20,7 @@ const APPS = [
   { tab: 'dial', name: 'Phone', icon: '📞', bg: 'linear-gradient(160deg,#4fd07a,#148a3f)', page: dial },
   { tab: 'web', name: 'Internet', icon: '🌐', bg: 'linear-gradient(160deg,#5ab0ff,#1c5fd0)', page: web },
   { tab: 'kutsche', name: 'Kutsche', icon: '🚖', bg: 'linear-gradient(160deg,#f2dfae,#c9a24b)', page: kutsche },
+  { tab: 'bets', name: 'Wettbude', icon: '🎟️', bg: 'linear-gradient(160deg,#2f9a5f,#0f3324)', page: bets },
   { tab: 'taube', name: 'Taube', icon: '🕊️', bg: 'linear-gradient(160deg,#7cc4f4,#2b6cb0)', page: el => chats(el, 'taube') },
   { tab: 'places', name: 'Places', icon: '📍', bg: 'linear-gradient(160deg,#ff6b6b,#d63031)' },
   { tab: 'city', name: 'City', icon: '🌙', bg: 'linear-gradient(160deg,#6c7cff,#3a3fbf)', city: true },

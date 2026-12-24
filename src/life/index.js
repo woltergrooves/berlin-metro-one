@@ -1,7 +1,7 @@
 // Berlin Life — life: everything that makes up a life here in one place, so that Walk3D.js needs one line for it (roadmap 9 to 9g).
 //   first     First.js     the first weeks: arrival, key, house, papers, rent, Friday dinner         kutsche   Kutsche.js   the taxi app: ride along, or drive yourself
 //   call      Call.js      112, 110 and what comes when you ring                                    jail      Jail.js      arrest, court, cell, release
-//   deal      Dealer.js    the quiet trade, and what it costs                                        casino    Casino.js    the hall and the betting office
+//   deal      Deal.js      the quiet trade, and what it costs                                        casino    Casino.js    the hall and the betting office
 // Each part runs behind `safe`: when one of them fails it is switched off and says so in the console, and the city goes on. A part may have:
 //   update(dt, x, z)   at(x, z, hold) → { text, fn }   wheel(x, z)   onMap()   sleep()   and every room it opens goes through o.enter / o.leave
 import { reload } from './save.js';
@@ -10,8 +10,11 @@ import { S } from './story.js';
 import { Kutsche } from './Kutsche.js';
 import { Chats } from './Chats.js';
 import { Call } from './Call.js';
+import { Jail } from './Jail.js';
+import { Deal } from './Deal.js';
+import { Casino } from './Casino.js';
 
-const PARTS = [['first', First], ['kutsche', Kutsche], ['chats', Chats], ['call', Call]];
+const PARTS = [['first', First], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino]];
 export class Life {
   /** o: { city, game, life2, points, drive, law, play, goInside, goOutside, inside, room, goTo, teleport, mount, busy, say } */
   constructor(o) {
