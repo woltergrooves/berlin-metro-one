@@ -298,3 +298,10 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 - **Races** (`CityNightRace.js`): Wednesday and Saturday from 22:00 to 3:30, one of five streets, from the date. The others are cars of the traffic with `c.racer`. A job of `CityPlay` (`job.tick`, `.text`, `.end`: any part may bring its own job like this).
 - **Jumps** (`CityStunts.js`): twelve heaps of earth. `at(x, z)` is the ground under a wheel (`CityPhysics.tyres`), `walls()` the sides. A new one = a line in `RAMPS`; then `node tools/street/jump.mjs <id>`: 60 m of run-up and 45 m to land.
 - **Check without a page:** `tools/street/` (chase, race, garage, jump, talk): the real tiles, traffic, physics and texts in node.
+
+## Light and air (24 Dec 2026)
+- `src/state/Air.js`: what every material in the open city shares, without an extra pass: haze that takes the colour of the sky and glows towards the sun, lamplight on the lower part of the houses at night, the colour of the sun by its height (`sunColour`). `RenderBase.js` calls `airOn` / `airOff`; underground everything is zero.
+- **Sunrise and sunset** (`SkyDome` in `Outdoor.js`, uniforms `low` and `gone`, set in `sunAndSky`): gold near the sun, pink clouds, a pink band over the blue shadow of the earth on the other side, then violet and blue. They follow the real height of the sun, so in December the light is low and warm for a large part of the day. The player loves the pink: keep it.
+- The sky is also the light (`skyLight`, PMREM). **One pixel that is not a number makes the whole city black**: no `pow` of something that can be a hair under zero, no `normalize` of a zero vector.
+- In the sky shader a comment is `/* */`: several lines of code share one line, and `//` swallowed the rest.
+- Leaves let the sun through (`LEAF` in `CityMaterials.js`), head lamps light the road (`hp` in `CityLife.js`), Ultra has rays from the low sun and a little contrast (`PostFX.js`).

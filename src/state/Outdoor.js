@@ -81,10 +81,10 @@ export function crownMaterial() {
 // ── Sky ──────────────────────────────────────────────────────────────────────────────────────────────────
 export class SkyDome {
   constructor() {
-    this.u = { zen: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, day: { value: 1 }, t: { value: 0 }, clouds: { value: photo('clouds', false) }, city: { value: 0 }, dayT: { value: null }, dayG: { value: null }, duskT: { value: null }, duskG: { value: null }, nightT: { value: null }, grey: { value: 0 }, hdr: { value: 0.3 } };
+    this.u = { zen: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, day: { value: 1 }, t: { value: 0 }, clouds: { value: photo('clouds', false) }, city: { value: 0 }, dayT: { value: null }, dayG: { value: null }, duskT: { value: null }, duskG: { value: null }, nightT: { value: null }, grey: { value: 0 }, hdr: { value: 0.3 }, low: { value: 0 }, gone: { value: 0 } };   // low: the sun is near the horizon 0 … 1 · gone: it has set, on the way to night 0 … 1
     const m = new THREE.ShaderMaterial({ name: 'SkyDome', uniforms: this.u, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, toneMapped: false,
       vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: `varying vec3 d; uniform vec3 zen, hor, sun, sunCol; uniform float day, t, city, grey, hdr; uniform sampler2D clouds, dayT, dayG, duskT, duskG, nightT;
+      fragmentShader: `varying vec3 d; uniform vec3 zen, hor, sun, sunCol; uniform float day, t, city, grey, hdr, low, gone; uniform sampler2D clouds, dayT, dayG, duskT, duskG, nightT;
         float h2(vec2 p){ return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.5); }
         void main(){ vec3 v = normalize(d); float y = max(v.y, 0.);
           vec3 c = mix(hor, zen, pow(smoothstep(0., .75, y), .62)); float s = max(dot(v, sun), 0.);
@@ -98,10 +98,18 @@ export class SkyDome {
             float az = (atan(v.z, v.x) - atan(sun.z, sun.x)) / 6.2832 + .5, e = 1. - asin(clamp(y, 0., 1.)) / 1.5708; vec2 at = vec2(az, 1. - e), dx = vec2(1. / 2048., 0.), dy = vec2(0., 1. / 512.);
             vec3 A = textureGrad(dayT, at, dx, dy).rgb, B = textureGrad(duskT, at, dx, dy).rgb, N = textureGrad(nightT, at + vec2(.23, 0.), dx, dy).rgb; A = mix(mix(vec3(dot(A, vec3(.25, .6, .15))), A, 1.18) * vec3(.9, 1.08, 1.12), A * vec3(.96, 1., 1.05), grey);
             float dk = smoothstep(.62, .22, day) * (1. - .8 * grey), li = smoothstep(.0, .3, day); A *= exp2(texture2D(dayG, at).r * 6. * hdr) * mix(1., .42 + .58 * smoothstep(.0, .62, day), grey); B *= exp2(texture2D(duskG, at).r * 6. * hdr);
-            vec3 P = mix(A, B * vec3(1.05, .95, .95), dk); vec3 dome = vec3(.078, .058, .044) * (exp(-y * 5.5) * .55 + grey * (.30 + .30 * exp(-y * 3.)));   // the lamps of the city against the clouds
-            vec3 Q = N * vec3(.24, .33, .56) * (1. - .85 * grey) + dome; c = mix(Q, P, li); c = mix(hor, c, mix(1., smoothstep(-.005, .11, y), .85)); cov = 1.; }
+            A *= mix(vec3(1.), vec3(.50, .74, 1.06), smoothstep(-.05, .55, y) * (1. - grey) * (1. - .55 * pow(max(dot(v, sun), 0.), 5.)));   /* a clear sky is deep blue away from the sun */
+            vec3 P = mix(A, B * vec3(1.05, .95, .95), max(dk, low * .85 * (1. - .8 * grey)));
+            float lw = low * (1. - .85 * grey); if (lw > .01) {   // sunrise and sunset. Towards the sun gold and orange; the clouds catch pink from below; across from it a pink band over the blue shadow of the earth; above it all violet, and blue when the sun has gone
+              float to = clamp(dot(normalize(v.xz + 1e-4), normalize(sun.xz)) * .5 + .5, 0., 1.), near = pow(to, 2.5), l = dot(P, vec3(.3, .55, .15)), cl = smoothstep(.25, .9, l);
+              vec3 fire = mix(vec3(1., .60, .22), vec3(.98, .30, .16), smoothstep(.02, .2, y) * .6 + gone * .5), rose = mix(vec3(1., .50, .50), vec3(.80, .36, .56), gone), vio = mix(vec3(.46, .43, .74), vec3(.17, .21, .48), gone), sha = vec3(.36, .42, .62);
+              vec3 sky = mix(mix(rose, vio, smoothstep(.12, .62, y)), fire, near * exp(-y * 4.2)); sky = mix(sky, mix(sha, rose, smoothstep(.02, .13, y)), (1. - to) * smoothstep(.34, .0, y) * .75);
+              vec3 lit2 = mix(rose, fire, near * .7) * 1.25; vec3 T = mix(sky, lit2, cl * smoothstep(.02, .16, y) * (1. - .55 * gone)); P = mix(P, T * (.16 + 1.1 * l) * mix(1., .55, gone), lw * .82);
+              P += fire * (pow(max(dot(v, sun), 0.), 10.) * .30 + exp(-y * 9.) * near * .34) * lw * (1. - .75 * gone); }
+            if (hdr < .5) { P = mix(P, 1.07 * (1. - exp(-P * mix(1.05, 1.2, lw))), 1. - .7 * grey); P = max(vec3(0.), mix(vec3(dot(P, vec3(.3, .55, .15))), P, 1. + (.16 + .14 * lw) * (1. - grey))); }   /* no burnt-out white: the colour stays right up to the sun */ vec3 dome = vec3(.078, .058, .044) * (exp(-y * 5.5) * .55 + grey * (.30 + .30 * exp(-y * 3.)));   // the lamps of the city against the clouds
+            vec3 Q = N * vec3(.24, .33, .56) * (1. - .85 * grey) + dome; c = mix(Q, P, li); { float to2 = pow(max(dot(normalize(v.xz + 1e-4), normalize(sun.xz)), 0.), 6.); c = mix(hor + sunCol * to2 * .22 * (1. - grey) * step(.02, day), c, mix(1., smoothstep(-.005, .11, y), .85)); } cov = 1.; }
           if (day < .35 && y > .02) { vec2 g = floor(vec2(atan(v.z, v.x) * 420., v.y * 420.)); float r = h2(g); c += vec3(.8,.85,1.) * step(.9988, r) * (1. - cov) * (1. - day / .35) * smoothstep(.02, .3, y) * (.25 + .6 * h2(g + 3.)); }
-          gl_FragColor = vec4(c, 1.);
+          gl_FragColor = vec4(clamp(c, 0., 200.), 1.);
           #include <colorspace_fragment>
         }` });
     // The pictures (tools/city/build_sky.py): one for the day, by the weather, one for dusk and one for the night. A new one replaces the old when it is there.
