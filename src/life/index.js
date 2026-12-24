@@ -1,5 +1,5 @@
 // Berlin Life — life: everything that makes up a life here in one place, so that Walk3D.js needs one line for it (roadmap 9 to 9g).
-//   me        Me.js        the train, who you are, the first lead, gestures                            (state/Self.js keeps it, roadmap 13b)
+//   me        Me.js        the character creator, who you are, the first lead, gestures                            (state/Self.js keeps it, roadmap 13b)
 //   first     First.js     the first weeks: arrival, key, house, papers, rent, Friday dinner         kutsche   Kutsche.js   the taxi app: ride along, or drive yourself
 //   call      Call.js      112, 110 and what comes when you ring                                    jail      Jail.js      arrest, court, cell, release
 //   cars      Cars.js      your own cars: standing, buying, filling up, the boot (roadmap 13c)
@@ -31,7 +31,7 @@ export class Life {
     o.leaveBike = (x, z) => { const t = o.city.stream.tileAt(x, z), L = t && o.city.life.lists.get(t); if (L) { (L.bike ||= []).push([x + 1.2, 0.1, z, 0.4, 1, null]); o.city.life.at = null; } };
     this.parts = []; for (const [k, C] of PARTS) { this[k] = this.safe(k, () => new C(o)); if (this[k]) this.parts.push(k); } globalThis.BerlinStory = this;
   }
-  /** A new save: you have just got off the train (SpawnPoint.js). */
+  /** A new save: first the character creator, then the Hauptbahnhof (SpawnPoint.js). */
   begin() { S.ask = 1; S.store(); this.me?.begin(); }
   /** Another save has been chosen. */
   reload() { reload(); self.reload(); this.cars?.fresh(); this.homes?.fresh(); }
@@ -39,7 +39,7 @@ export class Life {
   each(f) { for (const k of this.parts) { const v = this.safe(k, () => f(this[k])); if (v) return v; } return null; }
   /** Where you stand, as a door you can come back out of. */
   here() { const [x, z] = this.o.at(), y = this.o.game.player.yaw; return { x, z, yaw: y + Math.PI }; }
-  update(dt, x, z) { this.each(p => void p.update?.(dt, x, z)); }
+  update(dt, x, z) { if (this.me?.pending && !this.dead.has('me')) return void this.safe('me', () => this.me.update(dt, x, z)); this.each(p => void p.update?.(dt, x, z)); }
   /** hold: only what may not be interrupted. */
   at(x, z, hold = false) { return this.each(p => { const a = p.at?.(x, z, hold); return a && (!hold || a.hold) ? a : null; }); }
   wheel(x, z) { return this.each(p => p.wheel?.(x, z)); }

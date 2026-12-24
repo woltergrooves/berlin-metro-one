@@ -1,6 +1,5 @@
 // Berlin Life — life/Me: you (roadmap 13b). Who you are is kept by state/Self.js; here is where you tell it, and what a day does to you.
-//   the train       a new life begins in it (Train.js): the conductor asks your name, Hannelore has six words left in her crossword, there is a mirror. You may get off at any time
-//   older saves     Hannelore sits on a bench at Rosa-Luxemburg-Platz with the same crossword; the mirror hangs in your flat, next to the door
+//   the creator   a new life begins with it (ui/Creator.js): looks, background, youth, and how you begin. A save from before it: telephone, Me, “Make your character”
 //   first lead      two short scenes for whoever you were until yesterday (data/leads.js)       left     what you left behind writes to you
 //   days            driving, running, rain, police and so on change skills and values a little
 import { clock } from '../state/Clock.js';
@@ -8,59 +7,33 @@ import { self } from '../state/Self.js';
 import { season } from '../state/Season.js';
 import { memory } from '../state/Memory.js';
 import { held } from '../state/Held.js';
-import { KID, PAST, MORE, AGES, OLDER, LEFT, THINGS } from '../data/self.js';
+import { KID, PAST, LEFT, THINGS } from '../data/self.js';
 import { LEADS } from '../data/leads.js';
 import { LookSheet } from '../ui/LookSheet.js';
+import { Creator } from '../ui/Creator.js';
 import { moves } from '../street/Moves.js';
 import { Stand, note } from './Talk.js';
 import { S, flag } from './story.js';
 import { send } from './mail.js';
-import { Train } from './Train.js';
-import { wrong } from './wrong.js';
 
-const HOUSE = 'Rosa-Luxemburg-Platz', ready = () => !document.querySelector('#boot:not(.hidden)'), later = (f, ms = 430) => setTimeout(f, ms);
+const ready = () => !document.querySelector('#boot:not(.hidden)');
 
 export class Me {
   constructor(o) {
     this.o = o; this.t = 0; this.last = {}; const at = l => () => o.life.first?.near(l.at[0], l.at[1], 7, 6) || null;
     this.leads = Object.entries(LEADS).map(([id, l]) => new Stand(o.life2, { id: `lead-${id}`, name: l.name, stranger: l.stranger, k: l.k, seed: l.seed, reg: true, call: l.call, hello: () => (self.f.lead === 2 ? 'There you are! Listen.' : 'Hello again.'), talk: c => this.lead(c, id, l) }, at(l), () => self.past === id && this.due(l)));
-    this.hanne = new Stand(o.life2, { id: 'hannelore', name: 'Hannelore', stranger: 'The lady with the crossword', k: 'f_old', seed: 1945, reg: true, call: 'You! From the train! We never finished.', hello: () => 'I have kept the six words for you.', talk: c => this.bench(c) }, () => o.life.first?.near(HOUSE, 'U2', 9, 7) || null, () => !self.made && !this.pending);
-    this.stands = [...this.leads, this.hanne];
+    this.stands = this.leads;
   }
-  // ── The train ──
+  // ── The character creator ──
+  /** A new save that has not chosen yet. (`train` is its name from when this was asked in a train; saves that stopped there still have it.) */
   get pending() { return !!self.f.train; }
   begin() { self.flag('train', 1); }
-  board() { this.o.enter(() => new Train({ spots: r => this.inTrain(r), off: () => this.off() }), 'The train to Berlin'); }
-  off() { self.flag('train', 0); if (!self.made) self.begin({}); LookSheet.close(); this.o.leave(); }
-  inTrain(r) {
-    const talk = c => this.compartment(c, r); r.say(r.hanne, () => (self.made ? 'Say goodbye to Hannelore' : 'Sit down with the lady and her crossword'), c => (self.made ? c.ask('“Go on. I am staying on until Hamburg. I am not going there, I just like the bit after Spandau.”', ['Goodbye, Hannelore'], r.hanne) : talk(c)));
-    r.spot(0.93, 1.35, -6.4, () => (LookSheet.on ? '' : 'Look into the mirror'), () => { r.glass.aim(this.o.game.player); LookSheet.open(); }, 2.7); r.spot(0, 1.3, 6.4, () => (!r.go ? '' : self.made ? 'Get off · Berlin Hauptbahnhof' : 'Get off · without telling anybody anything'), () => { note('Berlin Hauptbahnhof'); r.arrive(); }, 2.2);
-    const start = () => { if (!r.group.parent || !r.group.visible) return; if (!ready() || r.talker.on) return later(start, 700); r.play(talk, r.guard); }; later(start, 1500);
-  }
-  async compartment(c, r) {
-    const g = r.guard, h = r.hanne; if (!this.ticket) {
-      this.ticket = true; const a = await c.ask('“The tickets, please. And under which name was that booked?”', ['Tell him your name', 'Just show the ticket'], g); let n = '';
-      if (!a) n = await LookSheet.ask({ title: 'Your name', text: 'What does it say on your ticket?', value: self.name }); if (n) { self.set({ name: n }); await c.ask(`“${n}.” He looks at the ticket, at you, and at the ticket again. “Here it says ${wrong(n)}. It does not matter. It has never mattered.”`, ['Thank you'], g); } else await c.ask('“No name,” says the conductor. “That is the cheapest fare.” He stamps it.', ['Thank you'], g); g.to(0.1, 5.4);
-    }
-    const a = await c.ask('The lady at the window has a thermos and a crossword from 1998. “Are you going all the way to Berlin? Then you have time. I have six words left, and I am eighty-one. Would you mind?”', ['Go on', 'I would rather look out of the window'], h); await this.crossword(c, h, a);
-    await c.ask('“You have newspaper on your face, dear. There is a mirror at the end, next to the toilet. The toilet does not work. The mirror does.”', ['Thank you, Hannelore'], h); note('🪞 The mirror is at the end of the carriage. The way out is behind you');
-  }
-  /** Six words, what you were, and how old. skip: nothing about childhood. */
-  async crossword(c, w, skip) {
-    const say = (t, A) => c.ask(t, A, w), kid = {}; let past = '';
-    if (skip) await say('“Of course. It is a nice window.” She lets you look for a while. Then: “Only the big one, right across the middle. Without that one the whole thing falls apart.”', ['All right, one']); else for (const k of KID) { const K = Object.keys(k.a), a = K[await say(k.clue, K.map(q => k.a[q][0]))]; kid[k.id] = a; await say(k.a[a][1], ['Next']); }
-    const P = Object.keys(PAST); for (let p = 0; !past; p = (p + 1) % Math.ceil(P.length / 3)) { const L = P.slice(p * 3, p * 3 + 3), i = await say(p || this.round ? MORE[(p + 2) % 3] : '“Right across the middle: ‘what one was until yesterday’.”', [...L.map(q => PAST[q].say), 'Something else']); if (i < L.length) past = L[i]; this.round = true; } this.round = false; await say(PAST[past].re, ['Does it fit?']);
-    let age = 0; for (let old = false; !age; old = !old) { const L = old ? OLDER : AGES; age = L[await say(old ? '“Older! Then you still know how to read a map.”' : '“And how old, if one may ask? I am eighty-one, I am allowed to.”', L.map(q => q[1]))][0]; }
-    self.begin({ kid, past, from: kid.from || '', age }); self.flag('d0', clock.livedDay); await say('“Fine. That leaves one hole in the middle, and there it says BERLIN. I had not even seen it.”', ['Give her the pen back']);
-  }
+  create() { Creator.open({ mode: 'new', done: q => { this.chosen(q); self.flag('way', q.way); self.flag('train', 0); } }); }
+  chosen({ name, age, past, kid }) { self.begin({ kid, past, from: kid.from || '', age, name }); self.flag('d0', clock.livedDay); }
+  /** From the telephone: a save from before the creator chooses everything once, after that only name and looks. */
+  edit() { if (this.o.busy()) return note('Get off first'); Creator.open(self.made ? { mode: 'looks', done: q => self.set({ name: q.name }) } : { mode: 'late', done: q => { this.chosen(q); const p = this.pack(); note(`${THINGS[p.bag?.[0]]?.[1] || '🧳'} In your bag: ${THINGS[p.bag?.[0]]?.[0] || 'nothing new'}`); } }); }
   /** What you carry when you get off (First.js asks, once). → { cents, had } */
   pack() { const p = PAST[self.past]; if (p && !self.f.packed) { self.flag('packed'); const s = this.o.game.metroEconomy; if (s) { s.surfaceItems ??= {}; for (const id of p.bag) s.surfaceItems[id] = (s.surfaceItems[id] || 0) + 1; globalThis.BerlinStreet?.earn(0); } } return p || { cents: 6000, had: 'sixty euros' }; }
-  // ── Older saves ──
-  async bench(c) {
-    const w = c.o.cast[0], C = { ...c, ask: (t, A) => c.ask(t, A) }, a = await c.ask('“You! From the train, your first day. We got as far as the ticket.” She still has the crossword. “Let us pretend we are still sitting in there. Six words. Do you mind?”', ['Go on', 'Only the big one in the middle', 'Not now']); if (a === 2) return; await this.crossword(C, w, a); const p = PAST[self.past]; if (p) { this.pack(); note(`${THINGS[p.bag[0]]?.[1] || '🧳'} You still have something from then`); }
-    if (!self.name) { const n = await LookSheet.ask({ title: 'Your name', text: 'She wants to write it above the crossword.', ok: 'Write it down' }); if (n) self.set({ name: n }); }
-    await c.ask('“There. Finished, after all this time.” She folds it up very small. “In your flat there is a mirror now, next to the door. You should look into it once in a while.”', ['I will, Hannelore']);
-  }
   // ── The first lead ──
   due(l) { const f = self.f, h = clock.minute / 60, on = h >= l.hours[0] && h < l.hours[1] || h + 24 < l.hours[1], wd = !l.days || l.days.includes(clock.weekday); return on && wd && (f.lead === 1 || f.lead === 2 && clock.livedDay >= f.leadDay + l.wait); }
   async lead(c, id, l) {
@@ -79,9 +52,9 @@ export class Me {
   answered(act, i) { if (act !== 'me:left') return; if (self.kid.left === 'debt' && i === 0) globalThis.BerlinStreet?.charge(1200, 'Twelve euros, at last', { where: 'Bakery Thiele', src: 'me' }); self.feel('mood', 4); }
   // ── Every frame outside ──
   update(dt, x, z) {
-    if (this.pending) { const g = this.o.game; if (g.metroEconomy && !this.o.inside() && !this.o.busy() && !this.going) { this.going = true; later(() => { this.going = false; }, 4000); this.board(); } return; }
+    if (this.pending) { if (this.o.game.metroEconomy && !this.o.inside() && !Creator.on) this.create(); return; }
     if (LookSheet.on) LookSheet.close(); for (const s of this.stands) s.update(dt, x, z); if ((this.t -= dt) > 0) return; this.t = 1; this.post(); this.live();
-    if (!self.made && !self.f.told && clock.played > 4 && ready()) { self.flag('told'); note('📰 A lady with a crossword sits at Rosa-Luxemburg-Platz. She says she knows you'); }
+    if (!self.made && !self.f.told && clock.played > 4 && ready()) { self.flag('told'); note('👤 You can make your own character now: telephone, Me'); }
   }
   /** Once a second: what you are doing changes you a little. */
   live() {
@@ -91,7 +64,7 @@ export class Me {
   }
   at() { return moves.at(); }
   onMap() {
-    const L = [], put = (n, line, name, label) => { const p = this.o.city.stations.places?.find(q => q.n === n); if (p) { const e = this.o.city.stations.arrival(p, line) || p; L.push({ k: 'people', name, x: e.x, z: e.z, icon: 'person', label }); } }; if (!self.made && !this.pending) put(HOUSE, 'U2', 'Hannelore', 'With a crossword');
+    const L = [], put = (n, line, name, label) => { const p = this.o.city.stations.places?.find(q => q.n === n); if (p) { const e = this.o.city.stations.arrival(p, line) || p; L.push({ k: 'people', name, x: e.x, z: e.z, icon: 'person', label }); } };
     const l = LEADS[self.past], f = self.f; if (l && (f.lead === 1 || f.lead === 2 && clock.livedDay >= f.leadDay + l.wait)) put(l.at[0], l.at[1], l.name, `${l.days ? 'Weekdays' : 'Daily'} ${l.hours[0]}:00 to ${l.hours[1] % 24}:00`); return L;
   }
   sleep() { moves.stop(); for (const s of this.stands) s.drop(); }

@@ -1,5 +1,6 @@
 // Berlin Life — HomeBase: your flat at Rosa-Luxemburg-Platz (was Phase162HomeV1, a menu). Only the rules live here: rent, sleeping, storage.
 // The flat itself is a room you walk through (src/street/Interior.js, kind 'flat'); its front door stands in the city (CityPoints.js).
+import { ping } from '../phone/ping.js';
 import { Tick } from '../state/Tick.js';
 import { clock, bindHomeDay } from '../state/Clock.js';
 import { readSection, writeSection } from '../state/Store.js';
@@ -24,7 +25,7 @@ function install(game) {
   week.bill('flat', { label: 'Rent', where: () => PLACE[flat()?.flat] || '', src: 'prenzlauerberg', cents: () => { const p = flat(); return p ? HOMES[p.flat].rent + (p.flat === 'wg' && p.wg?.cleaner ? HOMES.wg.cleaner : 0) : 0; }, on: day => !(day < (flat()?.next || 0)), take(paid, due) { const p = flat(); p.next = clock.dayNumber + 7; if (due > paid) p.debt = (p.debt || 0) + due - paid; keep(); if (due > paid) memory.small(-2, 'Prenzlauer Berg'); } });   // the first weeks are paid until `next`
   document.addEventListener('berlin-three-jobs', () => setTimeout(() => say('🧰 Three kinds of work in one week · +€10. People begin to ask for you'), 2600));
   const story = () => !!readSection('story')?.on;
-  const settle = s => { const r = week.check(); if (!r) { s.home.nextRentDay = week.next(); return; } if (r.n) { const all = r.bills.reduce((a, b) => a + b[1], 0), open = r.bills.reduce((a, b) => a + b[2] - b[1], 0); s.home.nextRentDay = week.next(); if (all || open) say(`🧾 Week ${r.n} · ${euro(all)} rent and bills${open ? ` · ${euro(open)} still open` : ''}`); } if (r.wages) say(`💶 Your wages have come · +${euro(r.wages)}`); save(s); };
+  const settle = s => { const r = week.check(); if (!r) { s.home.nextRentDay = week.next(); return; } if (r.n) { const all = r.bills.reduce((a, b) => a + b[1], 0), open = r.bills.reduce((a, b) => a + b[2] - b[1], 0); s.home.nextRentDay = week.next(); if (all || open) ping('money', `Week ${r.n} · ${euro(all)} rent and bills${open ? ` · ${euro(open)} still open` : ''}`); } if (r.wages) ping('money', `Your wages have come · +${euro(r.wages)}`); save(s); };
   const things = o => Object.entries(o).filter(([k, n]) => n > 0 && k !== 'delivery_package').reduce((a, [, n]) => a + n, 0);
   const move = (from, to) => { let n = 0; for (const [k, v] of Object.entries(from)) if (v && k !== 'delivery_package') { to[k] = (to[k] || 0) + v; from[k] = 0; n += v; } return n; };
   game.home = {

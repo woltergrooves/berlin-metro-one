@@ -1,3 +1,4 @@
+import { ping } from '../phone/ping.js';
 import { Tick } from '../state/Tick.js';
 import { readSection } from '../state/Store.js';
 // Contacten (Miro, Lea, Deniz) — fase 1 stap 5: vervangt ContactsV1 + ContactsV2.
@@ -41,7 +42,7 @@ function addMessage(s, id, text, day) {
   const mid = `${id}:${day}:${text}`;
   if (s.messages.some(m => m.id === mid)) return false;
   s.messages.unshift({ id: mid, from: id, text, day, read: false, at: Date.now() });
-  s.messages = s.messages.slice(0, 30);
+  s.messages = s.messages.slice(0, 30); if (s.contacts?.[id]?.met) ping('schnack', text, { from: id });
   return true;
 }
 

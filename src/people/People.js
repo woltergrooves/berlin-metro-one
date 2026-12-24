@@ -86,22 +86,26 @@ function material(id, entry, top, bottom, shoes = null) {
   m.customProgramCacheKey = () => (shoes != null ? 'berlin-person-shoes' : 'berlin-person');
   mats.set(key, m); return m;
 }
-/** Mean colour (linear) of one part of the picture of a model, read once: a new colour is made from the old one, so that shadows and folds stay. */
+/** Mean colour (linear) of one part of the picture of a model, read once: a new colour is made from the old one, so that shadows and folds stay.
+ *  Measured only where the body uses the picture (at its corners): a part also holds empty edges, and with those a dark jumper came out much darker than the colour you chose. */
 function mean(entry, name) {
   const M = (entry.means ||= {}); if (M[name]) return M[name]; const t = manifest.tiles[name], im = entry.tex?.image, out = [0.35, 0.35, 0.35]; if (!im?.width || !t) return out;
-  const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d', { willReadFrequently: true }), k = name === 'head' ? 0.25 : 0; g.drawImage(im, (t[0] + t[2] * k) * im.width, (t[1] + t[3] * k) * im.height, t[2] * (1 - 2 * k) * im.width, t[3] * (1 - 2 * k) * im.height, 0, 0, 32, 32); const d = g.getImageData(0, 0, 32, 32).data; let n = 0, r = [0, 0, 0];
-  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 140) { n++; for (let j = 0; j < 3; j++) r[j] += (d[i + j] / 255) ** 2.2; } if (n) for (let j = 0; j < 3; j++) out[j] = Math.max(0.012, r[j] / n); return (M[name] = out);
+  const N = 128, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }), k = name === 'head' ? 0.25 : 0; g.drawImage(im, t[0] * im.width, t[1] * im.height, t[2] * im.width, t[3] * im.height, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data; let n = 0, r = [0, 0, 0];
+  const add = (x, y) => { if (!(x >= k && y >= k && x < 1 - k && y < 1 - k)) return; const i = (Math.floor(y * N) * N + Math.floor(x * N)) * 4; if (d[i + 3] <= 140) return; n++; for (let j = 0; j < 3; j++) r[j] += (d[i + j] / 255) ** 2.2; };
+  if (name !== 'head') entry.scene?.traverse(o => { const uv = o.geometry?.attributes.uv; if (uv) for (let i = 0; i < uv.count; i++) add((uv.getX(i) - t[0]) / t[2], (uv.getY(i) - t[1]) / t[3]); }); if (n < 20) { n = 0; r = [0, 0, 0]; for (let i = 0; i < N * N; i += 7) add((i % N + 0.5) / N, (Math.floor(i / N) + 0.5) / N); }
+  if (n) for (let j = 0; j < 3; j++) out[j] = Math.max(name === 'head' ? 0.012 : 0.002, r[j] / n); return (M[name] = out);
 }
 /** A material of one figure alone: skin (face and hands), hair and brows, top, trousers, shoes. */
 function ownMaterial(entry, look) {
   const T = manifest.tiles, V = t => new THREE.Vector4(...t), U = { tTop: { value: V(T.top) }, tLegs: { value: V(T.bottom) }, tShoes: { value: V(T.shoes) }, tHair: { value: V(T.hair) }, tBrow: { value: V(T.brows) }, tHead: { value: V(T.head) }, tHand: { value: V(T.hands) } }, lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
-  for (const [k, part] of [['top', 'top'], ['legs', 'bottom'], ['shoes', 'shoes'], ['hair', 'hair']]) { const c = look[k] ? new THREE.Color(look[k]) : null; U['c' + k] = { value: c ? new THREE.Vector4(c.r, c.g, c.b, 1 / Math.max(0.02, lum(mean(entry, part)))) : new THREE.Vector4(0, 0, 0, 0) }; }
+  U.even = { value: new THREE.Vector4() };   // cloth that is nearly black in the picture: its few shades would become blotches in a light colour, so they count less
+  for (const [i, [k, part]] of [['top', 'top'], ['legs', 'bottom'], ['shoes', 'shoes'], ['hair', 'hair']].entries()) { const c = look[k] ? new THREE.Color(look[k]) : null, l = Math.max(0.003, lum(mean(entry, part))); if (i < 2) U.even.value.setComponent(i, 0.8 * Math.max(0, Math.min(1, (0.022 - l) / 0.012))); U['c' + k] = { value: c ? new THREE.Vector4(c.r, c.g, c.b, 1 / l) : new THREE.Vector4(0, 0, 0, 0) }; }
   const skin = look.skin ? new THREE.Color(look.skin) : null, a = mean(entry, 'head'); U.cskin = { value: skin ? new THREE.Vector3(skin.r / a[0], skin.g / a[1], skin.b / a[2]) : new THREE.Vector3(1, 1, 1) }; U.skin = { value: skin ? new THREE.Vector4(skin.r, skin.g, skin.b, 1 / lum(a)) : new THREE.Vector4(0, 0, 0, 0) };
   const m = new THREE.MeshStandardMaterial({ name: 'Person', map: entry.tex, roughness: 0.86, metalness: 0, alphaTest: 0.42, side: THREE.DoubleSide }); m.userData.people = true;
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.fragmentShader = 'uniform vec4 tTop,tLegs,tShoes,tHair,tBrow,tHead,tHand,ctop,clegs,cshoes,chair; uniform vec3 cskin; uniform vec4 skin;\nbool inTile(vec2 p, vec4 t){return p.x>t.x&&p.y>t.y&&p.x<t.x+t.z&&p.y<t.y+t.w;}\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.fragmentShader = 'uniform vec4 tTop,tLegs,tShoes,tHair,tBrow,tHead,tHand,ctop,clegs,cshoes,chair,even; uniform vec3 cskin; uniform vec4 skin;\nbool inTile(vec2 p, vec4 t){return p.x>t.x&&p.y>t.y&&p.x<t.x+t.z&&p.y<t.y+t.w;}\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
         float pl = dot(diffuseColor.rgb, vec3(.2126,.7152,.0722)); vec2 pu = vMapUv;
-        #define DYE(c, hi) if (c.a > 0.) diffuseColor.rgb = c.rgb * clamp(pl * c.a, .14, hi);
-        if (inTile(pu, tTop)) { DYE(ctop, 2.2) } else if (inTile(pu, tLegs)) { DYE(clegs, 2.2) } else if (inTile(pu, tShoes)) { DYE(cshoes, 1.9) } else if (inTile(pu, tHair) || inTile(pu, tBrow)) { DYE(chair, 2.4) } else if (inTile(pu, tHead) || inTile(pu, tHand)) { if (skin.a > 0.) diffuseColor.rgb = mix(min(vec3(1.), diffuseColor.rgb * cskin), skin.rgb * clamp(pl * skin.a, .2, 1.2), .65); }`); };
+        #define DYE(c, hi, ev) if (c.a > 0.) diffuseColor.rgb = c.rgb * mix(clamp(pl * c.a, .14, hi), 1., ev);
+        if (inTile(pu, tTop)) { DYE(ctop, 2.2, even.x) } else if (inTile(pu, tLegs)) { DYE(clegs, 2.2, even.y) } else if (inTile(pu, tShoes)) { DYE(cshoes, 1.9, 0.) } else if (inTile(pu, tHair) || inTile(pu, tBrow)) { DYE(chair, 2.4, 0.) } else if (inTile(pu, tHead) || inTile(pu, tHand)) { if (skin.a > 0.) diffuseColor.rgb = mix(min(vec3(1.), diffuseColor.rgb * cskin), skin.rgb * clamp(pl * skin.a, .2, 1.2), .65); }`); };
   m.customProgramCacheKey = () => 'berlin-person-own'; return m;
 }
 const lin = v => Math.max(0.02, Math.pow(v, 2.2));
