@@ -87,6 +87,10 @@ One button (`#walk3dGo`) names what you stand at (outside) or look at (inside). 
   proportion counts; it says nothing about the graphics card).
 - Text on the screen changes at most twice a second outside, nothing blurs the picture behind it (`backdrop-filter`), and the graphics card is no longer
   asked for shader messages (`localStorage 'berlin-shader-log' = '1'` brings them back).
+- **Drawing without a visible difference (24 Dec 2026):** `src/state/LeanLight.js` (no shadow look-up on faces turned away from the sun, one turn for the five shadow samples), `NO_METAL` and
+  `NO_STATION` on the city materials, and in `CityMaterials.js` things are only worked out where they show (wet, snow, lit windows, reflections). Walls and streets that lie further than
+  `NEARBY` (110 m) as a whole get a program without rooms behind the windows, tags and cracks (`wallsFar`, `t.matSF`; chosen in `CityStream.update`), which stop at 80 m anyway.
+  Rule: sharpness stays, nothing gets simpler in the distance, and a change here only goes in when frozen views (clock held, people and cars hidden) are the same pixel by pixel in Ultra, High and Low.
 - **Speed test:** `src/systems/SpeedTest.js`. Link with `?speedtest`, or GOD menu → Speed test. A fixed round (three walks, one drive), then more and more
   people, things, triangles and sharpness until it is no longer smooth. The result is a text to copy; `localStorage 'berlin-speedtest'` keeps the last one.
   Not smooth? Then it takes things away, and compares sharpness, the passes of Ultra and the settings High and Medium on the same spot (test 2, 23 Dec 2026).

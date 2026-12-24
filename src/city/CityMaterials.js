@@ -6,7 +6,7 @@
 //   trees   far trees (pictures that turn with you)          far  the skyline
 // All have userData.outdoor: MaterialBase leaves them alone. Uniforms shared by all: U (night, time, eye).
 import * as THREE from 'three';
-import '../state/Season.js';   // every material below knows bsW: snow lying, wet, leaves, autumn
+import '../state/LeanLight.js'; import '../state/Season.js';   // every material below knows bsW: snow lying, wet, leaves, autumn
 
 const NOON = new THREE.Vector3(0.2, 0.8, 0.5);
 /** Set before the first material is made: windows with depth, rooms behind shop windows, grain on the walls (off on the low setting). */
@@ -15,7 +15,7 @@ export const U = { night: { value: 0 }, time: { value: 0 }, eye: { value: new TH
 const mats = {};
 function array(d, srgb) { const t = new THREE.DataArrayTexture(d.data, d.size, d.size, d.depth); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 6; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; }
 export function setArrays(a) { U.facC.value = array(a[0], true); U.facN.value = array(a[1], false); U.gndC.value = array(a[2], true); U.gndN.value = array(a[3], false); }
-const std = (name, extra) => { const m = new THREE.MeshStandardMaterial({ name, roughness: 0.9, metalness: 0, ...extra }); m.userData.outdoor = true; return m; };
+const std = (name, extra) => { const m = new THREE.MeshStandardMaterial({ name, roughness: 0.9, metalness: 0, ...extra }); Object.assign(m.defines, { NO_METAL: '', NO_STATION: '' }); m.userData.outdoor = true; return m; };   // nothing here is metal, and no station lamp reaches it: LeanLight.js, StationLight.js
 /** The colour of a roof in the data is the mean of the whole roof on an air photograph: red tiles and grey felt together came out pink. Flat roofs go back to grey felt, slopes that were reddish back to tiles (seen on the oblique photographs of 2025: Berlin is red and grey). */
 const ROOFC = `vec3 roofC(vec3 t, float up) { float l = dot(t, vec3(.3, .59, .11)), w = (t.r - .5 * (t.g + t.b)) / max(l, .02), slope = smoothstep(.978, .9, up), red = smoothstep(.07, .36, w), green = smoothstep(.05, .22, (t.g - max(t.r, t.b)) / max(l, .02));
   vec3 grey = l * vec3(.99, 1., 1.02) * mix(.72, .62, slope), felt = mix(grey, t, .22 + .5 * green), tile = vec3(.46, .125, .085) * clamp(l / .3, .55, 1.25); return mix(felt, mix(mix(grey, t, .45 + .4 * green), tile, red), slope); }\n`;
@@ -51,22 +51,26 @@ vec3 flat_(vec2 p, vec3 d, float s, out float cl) {
   vec3 cc = (h1(vec2(s, 23.)) < .62 ? vec3(.88, .85, .78) : ware(h1(vec2(s, 24.))) * 1.3) * (.8 + .2 * sin(k.x * 44.)); return mix(c, cc, cl);
 }
 `;
-function wallsMat(holes) {
+/** What you can only see from nearby (rooms behind the windows, tags, cracks in the asphalt) stops at 80 metres. A piece of the city that lies further away as a whole is drawn with a
+ * program that does not know about it (deep = false): exactly the same picture, much less to carry per pixel. CityStream.js chooses; NEARBY leaves room for a camera behind the car. */
+export const NEARBY = 110;
+function wallsMat(holes, deep = LOOK3D.deep) {
   const m = std(holes ? 'City_Rails' : 'City_Walls', { side: holes ? THREE.DoubleSide : THREE.FrontSide, envMapIntensity: 1 });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { night: U.night, facC: U.facC, facN: U.facN, gndC: U.gndC, gndN: U.gndN, sunW: U.sun, eye: U.eye, gaps: U.gaps });
     s.vertexShader = 'attribute vec2 aU; attribute vec4 aK; attribute vec3 aT; varying vec2 vU; varying vec3 vT, vWn, vWp; flat varying vec3 vL; varying float vG;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvU = aU / 256.;' + (holes ? '' : ' if (position.y == 0.) { transformed.y -= 24.; vU.y -= .18; }') + ' vL = aK.xyz; vG = aK.w / 255.; vT = pow(mix(vec3(dot(aT, vec3(.3, .55, .15))), aT, aK.x > 13.5 && aK.x < 15.5 ? 1. : .74), vec3(1.9)); vWn = normal; vWp = (modelMatrix * vec4(position, 1.)).xyz;');
-    s.fragmentShader = (!holes && LOOK3D.deep ? '#define DEEP\n' : '') + 'precision highp sampler2DArray; uniform sampler2DArray facC, facN, gndC, gndN; uniform float night; uniform vec3 sunW, eye; varying vec2 vU; varying vec3 vT, vWn, vWp; flat varying vec3 vL; varying float vG; vec4 fN; float lit; vec3 litC; float shd; vec3 room; float inR; vec3 aptL, tagC; float aptK, tagK;\n' + HASH + ROOFC + (holes ? 'uniform vec4 gaps[12];\n' : ROOM) + s.fragmentShader
+    s.fragmentShader = (!holes && deep ? '#define DEEP\n' : '') + 'precision highp sampler2DArray; uniform sampler2DArray facC, facN, gndC, gndN; uniform float night; uniform vec3 sunW, eye; varying vec2 vU; varying vec3 vT, vWn, vWp; flat varying vec3 vL; varying float vG; vec4 fN; float lit; vec3 litC; float shd; vec3 room; float inR; vec3 aptL, tagC; float aptK, tagK;\n' + HASH + ROOFC + (holes ? 'uniform vec4 gaps[12];\n' : ROOM) + s.fragmentShader
       .replace('#include <color_fragment>', holes ? `
         if (vWp.y < 2.2) for (int i = 0; i < 12; i++) { if (gaps[i].z <= 0.) break; if (distance(vWp.xz, gaps[i].xy) < gaps[i].z) discard; }   // run down by a car (CityPhysics.js)
         { vec2 q = vec2(vU.x * 3., vU.y); float w = fwidth(q.x) * 1.2, bar = abs(fract(q.x / .13) - .5) * .13; float a = vL.x > 17.5 ? step(.86, q.y) + step(abs(q.y - .45), .06) + step(abs(fract(q.x / 1.6) - .5) * 1.6, .035) : 1. - smoothstep(.009, .009 + w, bar); a += step(.955, q.y) + step(q.y, .05); a = max(a, smoothstep(.10, .22, w) * .42);
           if (a < .4) discard; diffuseColor.rgb = vT; fN = vec4(.5, .5, .45, 0.); lit = 0.; shd = 1.; inR = 0.; }` : `
         { float L = vL.x; vec2 uv = vU / 8., dx = dFdx(uv), dy = dFdy(uv); bool near = L > 19.5; if (near) L -= 3.; if (L < 13. && L != 10.) { float r = floor(vU.y); uv.y = ((r < 1. ? r : 1. + mod(r - 1., 7.)) + vU.y - r) / 8.; } bool hedge = !near && L > 18.5; if (hedge) { uv = vU * 1.7 / 8.; L = 16.; }
           if (!near && L > 15.5) { vec3 An = abs(vWn); vec3 Wm = mod(vWp, 480.); uv = (An.y > .6 ? Wm.xz : An.x > An.z ? Wm.zy : Wm.xy) / 6.; dx = dFdx(uv); dy = dFdy(uv); if (abs(dx.x) + abs(dy.x) + abs(dx.y) + abs(dy.y) > 2.) dx = dy = vec2(.002); }
-          uv.y = 1. - uv.y; vec4 c = textureGrad(facC, vec3(uv, L), dx, dy); fN = textureGrad(facN, vec3(uv, L), dx, dy); vec3 t = vT; shd = 1.; inR = 0.; room = aptL = tagC = vec3(0.); aptK = tagK = 0.;
+          uv.y = 1. - uv.y; vec4 c = textureGrad(facC, vec3(uv, L), dx, dy); bool own = true; vec3 t = vT; shd = 1.; inR = 0.; room = aptL = tagC = vec3(0.); aptK = tagK = 0.;
 #ifdef DEEP
           { float far = length(vViewPosition); vec3 Nw = normalize(vWn), Tw = vec3(Nw.z, 0., -Nw.x), D = vWp - eye; float dn = max(-dot(D, Nw), far * .12); vec3 R3 = vec3(dot(D, Tw), D.y, dn) / far;
-            if (!near && L < 12.5 && L != 9. && L != 10. && far < 80. && abs(Nw.y) < .02) {
+            bool deep = !near && L < 12.5 && L != 9. && L != 10. && far < 80. && abs(Nw.y) < .02; if (!(deep && c.a < .5)) { fN = textureGrad(facN, vec3(uv, L), dx, dy); } own = false;   // an opening reads its own, further on
+            if (deep) {
               float row = floor(vU.y); vec2 p = vU;
               if (c.a < .5) {   // the opening lies back from the wall: look past its edge
                 float dp = .19 * smoothstep(80., 45., far); vec2 of = clamp(vec2(R3.x / 3., R3.y / 3.4) / R3.z * dp, -.1, .1); p = vU + of; vec4 c2 = textureGrad(facC, vec3(fuv(p, row, L), L), dx, dy);
@@ -79,24 +83,25 @@ function wallsMat(holes) {
                 vec2 q = vec2(vU.x * 3., vU.y * 3.4); float ce = floor(q.x / 2.3), r = h1(vec2(ce, floor(vL.y * 57.) + 3.)); if (r < .15) { vec2 g = vec2((fract(q.x / 2.3) - .5) * 4.6 / (.7 + .9 * h1(vec2(ce, 6.))), (q.y - 1.05 - .5 * h1(vec2(ce, 5.))) * 3.6); float f = .5 * sin(g.x * 7. + r * 90.) + .3 * sin(g.x * 17. + r * 400.) + .18 * sin(g.x * 29.), ln = smoothstep(.16, .06, abs(g.y - f)) * step(abs(g.x), .95) + smoothstep(.08, .02, abs(g.y + .9 + g.x * .12)) * step(abs(g.x), .8); tagC = r < .06 ? vec3(.02) : r < .09 ? vec3(.5, .52, .54) : r < .12 ? vec3(.04, .09, .4) : vec3(.4, .03, .05); tagK = min(ln, 1.) * .82 * smoothstep(40., 24., far); } }
             } }
 #endif
+          if (own) fN = textureGrad(facN, vec3(uv, L), dx, dy);
 
           float roof = step(13.5, L) * step(L, 15.5); if (roof > .5) t = roofC(t, vWn.y); else { float tl = dot(t, vec3(.3, .59, .11)), ts = max(t.r, max(t.g, t.b)) - min(t.r, min(t.g, t.b)); t = mix(t, vec3(tl) * vec3(1.005, 1.005, .99), .62 * (1. - smoothstep(.14, .34, ts / max(tl, .02) * .5)) * smoothstep(.12, .4, tl)) * 1.08; } c.rgb *= mix(vec3(1.), t * mix(1.5, 1.6, roof), roof > .5 ? 1. : c.a); c.rgb = mix(c.rgb, tagC, tagK);
           float st = mod(vL.z, 2.); float sh = mix(st > .5 ? .8 : .6, 1., smoothstep(0., st > .5 ? .34 : .8, vG)); c.rgb *= roof > .5 ? 1. : sh; if (hedge) { vec2 hq = (abs(vWn.y) > .5 ? vWp.xz : vec2(vWp.x + vWp.z, vWp.y)) / 1.3; vec3 lf = texture(gndC, vec3(hq, 7.)).rgb, l2 = texture(gndC, vec3(hq * 2.7 + .3, 7.)).rgb; c.rgb = lf * l2 * 9. * vec3(.62, .8, .5) * mix(.45, 1.1, vG); fN = vec4(texture(gndN, vec3(hq, 7.)).xy, .95, 0.); }
           if (bsW.x > .01) { float up = smoothstep(.3, .62, vWn.y), sn = texture(gndC, vec3(mod(vWp.xz, 480.) * .21, 8.)).g / .36; c.rgb = mix(c.rgb, vec3(.70, .745, .81), up * smoothstep(0., .3, bsW.x * 1.25 - .28 * sn)); fN.z = mix(fN.z, .9, up * bsW.x); }
           diffuseColor.rgb = c.rgb * mix(1., .8, bsW.y * roof);
           // one light per window, by house and by hour
-          vec2 cell = vec2(floor(vU.x) + vL.y * 7., floor(vU.y)); float r1 = h1(cell + .5), r2 = h1(cell.yx + 9.1 + vL.y); bool shop = vU.y < 1. && st > .5 && vL.z > 3.5; lit = (shop && inR > .5 ? 0. : 1.) * (shop ? step(.25, r1) * 1.25 : step(1. - night * .42, r1) * (.55 + .5 * r2)) * fN.w * night; litC = mix(vec3(1., .66, .32), vec3(1., .86, .66), r2); if (r2 > .93) litC = vec3(.55, .7, 1.); litC = mix(litC, litC * aptL * 2.1, aptK);
-          if (near) { bool sh2 = L < 17.5 && fract(vU.y / 8.) * 8. > 2. && fract(vU.y / 8.) * 8. < 3.; if (sh2) { lit = fN.w * night * (.75 + .35 * r2); litC = vec3(1., .84, .62); } litC *= .16 + 1.5 * dot(c.rgb, vec3(.3, .5, .2)); } if (vL.z > 7.5) { lit = night * 1.5; litC = vec3(1., .9, .72); } }`)
+          lit = 0.; litC = vec3(0.); if (night > 0.) { vec2 cell = vec2(floor(vU.x) + vL.y * 7., floor(vU.y)); float r1 = h1(cell + .5), r2 = h1(cell.yx + 9.1 + vL.y); bool shop = vU.y < 1. && st > .5 && vL.z > 3.5; lit = (shop && inR > .5 ? 0. : 1.) * (shop ? step(.25, r1) * 1.25 : step(1. - night * .42, r1) * (.55 + .5 * r2)) * fN.w * night; litC = mix(vec3(1., .66, .32), vec3(1., .86, .66), r2); if (r2 > .93) litC = vec3(.55, .7, 1.); litC = mix(litC, litC * aptL * 2.1, aptK);
+          if (near) { bool sh2 = L < 17.5 && fract(vU.y / 8.) * 8. > 2. && fract(vU.y / 8.) * 8. < 3.; if (sh2) { lit = fN.w * night * (.75 + .35 * r2); litC = vec3(1., .84, .62); } litC *= .16 + 1.5 * dot(c.rgb, vec3(.3, .5, .2)); } if (vL.z > 7.5) { lit = night * 1.5; litC = vec3(1., .9, .72); } } }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(fN.z, .04, 1.);')
       .replace('#include <normal_fragment_maps>', holes ? '' : `{ vec3 N = normalize(vWn), T = abs(N.y) > .985 ? vec3(1., 0., 0.) : normalize(abs(N.y) < .02 ? vec3(N.z, 0., -N.x) : vec3(-N.z, 0., N.x)), B = abs(N.y) < .02 ? vec3(0., 1., 0.) : cross(N, T) * (N.y > .985 ? 1. : 1.); vec2 n = (fN.xy * 2. - 1.) * clamp(1.25 - length(vViewPosition) / 130., 0., 1.) * smoothstep(.12, .3, fN.z); normal = normalize((viewMatrix * vec4(normalize(N + T * n.x + B * n.y), 0.)).xyz); }`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += litC * lit * 1.35 + room * inR * mix(.2, 1.1, night);')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= shd; reflectedLight.directSpecular *= shd;
-        { float gl = smoothstep(.5, .1, roughnessFactor); vec3 vD = normalize(vWp - eye), rW = reflect(vD, normalize(vWn)); float az = atan(rW.x, rW.z) * 5. + vL.y, sk = .34 + .2 * h1(vec2(floor(az), 3.)); sk = smoothstep(sk - .04, sk + .04, rW.y + vWp.y * .012);   // low down a pane shows the house across the street, higher up the sky
+        { float gl = smoothstep(.5, .1, roughnessFactor); if (gl <= 0.) reflectedLight.indirectSpecular *= .35; else { vec3 vD = normalize(vWp - eye), rW = reflect(vD, normalize(vWn)); float az = atan(rW.x, rW.z) * 5. + vL.y, sk = .34 + .2 * h1(vec2(floor(az), 3.)); sk = smoothstep(sk - .04, sk + .04, rW.y + vWp.y * .012);   // low down a pane shows the house across the street, higher up the sky
           float dl = 1. - night; vec3 across = mix(vec3(.17, .15, .125), vec3(.27, .235, .19), h1(vec2(floor(az), 7.))) * dl * .55; float fr = .06 + .94 * pow(1. - max(-dot(vD, normalize(vWn)), 0.), 5.);
-          reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular * .35, mix(across * (fr * 1.6 + .02), reflectedLight.indirectSpecular * mix(.55, 1.05, smoothstep(.05, .8, vG)), sk), gl); }`);
+          reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular * .35, mix(across * (fr * 1.6 + .02), reflectedLight.indirectSpecular * mix(.55, 1.05, smoothstep(.05, .8, vG)), sk), gl); } }`);
   };
-  m.customProgramCacheKey = () => 'city-walls' + holes + LOOK3D.deep; return m;
+  m.customProgramCacheKey = () => 'city-walls' + holes + deep; return m;
 }
 // kind → [layer, metres per repeat, r, g, b, roughness]
 const K = []; const k = (i, l, t, r, g, b, ro = 0.93) => { K[i] = [l, t, r, g, b, ro]; };
@@ -120,7 +125,7 @@ vec3 worn(vec3 c, vec2 p, float aa, float fd, inout float ro) {
 }
 /** The carriageway: d = metres to the kerb, st = which street, m = metres from its middle, bu = traffic. Wheel tracks per lane, seams between two strips of asphalt, dirt and leaves in the gutter. */
 vec3 road(vec3 c, vec2 p, float d, float m, float st, float bu, float fall, float fd, float aa, inout float ro) {
-  c *= mix(vec3(.80, .81, .83), vec3(1.2, 1.17, 1.12), st); float soft = smoothstep(140., 60., fd), l = abs(fract(m / 3.3) - .5), rough = vn(p * .31) * .6 + vn(p * 1.7 + 3.) * .4;
+  c *= mix(vec3(.80, .81, .83), vec3(1.2, 1.17, 1.12), st); float soft = smoothstep(140., 60., fd), l = abs(fract(m / 3.3) - .5), rough = soft * bu > 0. ? vn(p * .31) * .6 + vn(p * 1.7 + 3.) * .4 : 0.;
   float tr = smoothstep(.13, .03, abs(l - .235)) * smoothstep(.5, 1.4, d) * bu * soft * mix(.5, 1., rough); c *= 1. - .2 * tr; ro -= .16 * tr; c *= 1. - .13 * smoothstep(.09, .0, l) * smoothstep(.8, 1.5, d) * bu * soft * rough;
   if (fd < 45.) { float sm = abs(fract(m / 3.3 + .5) - .5) * 3.3, on = smoothstep(.50, .56, vn(p * .045 + 11. + st * 40.)) * smoothstep(1.2, 1.8, d) * step(.01, bu); c = mix(c, vec3(.028), (1. - smoothstep(.016, .026 + aa, sm)) * clamp(.045 / aa, 0., 1.) * on * .6 * smoothstep(45., 25., fd)); }
   float e = smoothstep(1.15, .05, d + (vn(p * .8) - .5) * .9); c = mix(c, c * vec3(.60, .555, .49), e * .8 * smoothstep(200., 90., fd)); ro += .06 * e;
@@ -129,7 +134,7 @@ vec3 road(vec3 c, vec2 p, float d, float m, float st, float bu, float fall, floa
 }
 /** The pavement: slabs that were not all laid in the same year, the worn way in the middle, dirt along the kerb. */
 vec3 pave(vec3 c, vec2 p, float d, float shade, float fd) {
-  float f = smoothstep(90., 40., fd), r = vn(p * .22) * .55 + vn(p * 1.1 + 4.) * .45; c *= mix(1., mix(.86, 1.12, r), f); c = mix(c, c * vec3(.74, .72, .68), f * .8 * smoothstep(.55, .0, d + (r - .5) * .5));
+  float f = smoothstep(90., 40., fd); if (f <= 0.) return c; float r = vn(p * .22) * .55 + vn(p * 1.1 + 4.) * .45; c *= mix(1., mix(.86, 1.12, r), f); c = mix(c, c * vec3(.74, .72, .68), f * .8 * smoothstep(.55, .0, d + (r - .5) * .5));
   c = mix(c, c * vec3(.80, .79, .76), f * smoothstep(.62, .45, shade + (r - .5) * .12)); return c;
 }
 vec3 gum(vec3 c, vec2 p, float aa, float fd) { vec2 ce = floor(p / .42); float r = h1(ce + 3.); if (r < .17) { float l = length((fract(p / .42) - .5) * .42 + (vec2(h1(ce + 5.), h1(ce + 6.)) - .5) * .26), R = .01 + .018 * h1(ce + 8.); c *= mix(1., r < .1 ? .72 : 1.18, (1. - smoothstep(R, R + .004 + aa, l)) * clamp(R / aa, 0., 1.) * smoothstep(12., 6., fd)); } return c; }
@@ -153,12 +158,12 @@ export function cutMat() {
   };
   m.customProgramCacheKey = () => 'city-cut'; return (mats.cut = m);
 }
-export function groundMat(cover, ao, street, cut = null) {   // one per tile: the pictures differ, the program is shared
+export function groundMat(cover, ao, street, cut = null, deep = LOOK3D.deep) {   // one per tile: the pictures differ, the program is shared
   const m = std(street ? 'City_Street' : 'City_Ground', { depthWrite: false });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { gndC: U.gndC, gndN: U.gndN, aoT: { value: ao }, covT: { value: cover }, time: U.time, rain: U.rain, night: U.night, eye: U.eye, cutT: { value: cut } });
     s.vertexShader = (street ? 'attribute float aS; flat varying vec4 vC; flat varying vec3 vL;\n' + arr(['vec3', 'KL'], q => `vec3(${F(q[0])},${F(1 / q[1])},${F(q[5])})`) + arr(['vec3', 'KC'], q => `vec3(${F(q[2])},${F(q[3])},${F(q[4])})`) : '') + 'varying vec3 vWp; varying vec2 vQ;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ = position.xz; vWp = (modelMatrix * vec4(position, 1.)).xyz;' + (street ? 'int ki = int(aS + .5); vC = vec4(KC[ki], aS); vL = KL[ki];' : ''));
-    s.fragmentShader = (street && LOOK3D.deep ? '#define DEEP\n' : '') + (cut ? 'uniform sampler2D cutT;\n' : '') + GCOMMON + (street ? WORN : '') + (street ? 'flat varying vec4 vC; flat varying vec3 vL; uniform float time, rain, night; uniform vec3 eye;\n' : 'uniform sampler2D covT;\n') + s.fragmentShader
+    s.fragmentShader = (street && deep ? '#define DEEP\n' : '') + (cut ? 'uniform sampler2D cutT;\n' : '') + GCOMMON + (street ? WORN : '') + (street ? 'flat varying vec4 vC; flat varying vec3 vL; uniform float time, rain, night; uniform vec3 eye;\n' : 'uniform sampler2D covT;\n') + s.fragmentShader
       .replace('#include <color_fragment>', street ? `
         vec2 q = vWp.xz; float kind = vC.w; vec4 a0 = texture2D(aoT, vQ / 500. + .5);
         if (kind > 29.5 && kind < 30.5) {   // water lies lower: look down into the basin
@@ -189,7 +194,7 @@ export function groundMat(cover, ao, street, cut = null) {   // one per tile: th
 #endif
         }
         diffuseColor.rgb *= mix(1., a0.r, .3);
-        if (kind < 29.5 || kind > 30.5) {
+        if ((kind < 29.5 || kind > 30.5) && (bsW.x > .01 || bsW.y > .01)) {   // wet or snow
           float nz = vn(vQ * .23) * .65 + vn(vQ * .9 + 7.) * .35 + (kind < 9.5 ? .13 * smoothstep(1.4, .1, a0.b * 12.75) : 0.), wt = bsW.y * (kind > 43.5 && kind < 44.5 ? 0. : 1.), flat1 = kind < 13.5 || kind > 35.5 && kind < 43.5 ? 1. : .4;
           if (wt > .01) { diffuseColor.rgb *= mix(1., .58, wt * (gR > .5 ? 1. : .4)); gR = mix(gR, .34, wt * .85); float pud = smoothstep(.60, .64, nz) * flat1 * smoothstep(.35, .9, wt) * smoothstep(90., 60., length(vWp - eye));
             if (pud > .5) { gR = .05; vec2 rp = vec2(0.); if (rain > .02 && length(vWp - eye) < 26.) for (int i = 0; i < 2; i++) { vec2 g = vQ * 2.6 + float(i) * 17.3, ce = floor(g); float ph = fract(time * 1.5 + h1(ce + 5.)), r = h1(ce + floor(time * 1.5 + h1(ce + 5.))); if (r < rain * .9) { vec2 l = fract(g) - .5 - (vec2(h1(ce + 2.), h1(ce + 3.)) - .5) * .5; float dd = length(l), w = dd - ph * .42; rp += l / max(dd, .01) * sin(w * 60.) * smoothstep(.08, .0, abs(w)) * (1. - ph) * .22; } } gN = normalize(vec3(rp.x, 1., rp.y)); diffuseColor.rgb *= .55; } }
@@ -210,9 +215,9 @@ export function groundMat(cover, ao, street, cut = null) {   // one per tile: th
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(normalize(mix(vec3(0., 1., 0.), gN, gR < .1 ? 1. : clamp(1. - length(vViewPosition) / 55., 0., 1.) * .8)), 0.)).xyz);')
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= ' + (street ? 'a0.r' : 'a0') + '; ' + (street ? 'if (gR < .1 && vC.w < 29.5 || gR < .1 && vC.w > 30.5) { vec3 vD = normalize(vWp - eye), rW = reflect(vD, normalize(gN)); float sk = smoothstep(.06, .42, rW.y); reflectedLight.indirectSpecular = reflectedLight.indirectSpecular * mix(.22, .85, sk) + night * (1. - sk) * smoothstep(.0, .12, rW.y) * vec3(.0075, .0078, .0088); } ' : '') + 'if (gR > .1) { reflectedLight.indirectSpecular *= .25; vec3 iD = reflectedLight.indirectDiffuse; reflectedLight.indirectDiffuse = mix(iD, vec3(dot(iD, vec3(.3, .5, .2))) * vec3(1.03, 1., .96), .6) * 2.2; }');
   };
-  m.customProgramCacheKey = () => 'city-ground' + street + !!cut + LOOK3D.deep; return m;
+  m.customProgramCacheKey = () => 'city-ground' + street + !!cut + deep; return m;
 }
-export const walls = () => (mats.walls ||= wallsMat(false)), rails = () => (mats.rails ||= wallsMat(true));
+export const walls = () => (mats.walls ||= wallsMat(false)), wallsFar = () => (walls(), LOOK3D.deep ? (mats.wallsFar ||= wallsMat(false, false)) : mats.walls), rails = () => (mats.rails ||= wallsMat(true));
 
 // Far trees: one quad each, turned towards you; the near ones are real (CityLife). Between treeNear − treeBand and treeNear the one dissolves into the other, pixel by pixel: every pixel shows
 // exactly one of the two. Both are measured from where the camera is NOW, so a tree is never missing between two refills of the near ones.

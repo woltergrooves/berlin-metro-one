@@ -3,6 +3,7 @@
 //   picture   when you arrive the station is photographed in all six directions (one a frame); that picture is what tiles, steel, glass and the
 //             polished floor reflect, corrected for where you stand (box projection), and the soft light that bounces off walls and ceiling
 //   corners   floor, wall and ceiling shade each other where they meet; the trough of the track is dark
+// Materials that only exist above ground have `defines.NO_STATION` (CityMaterials.js) and do not carry any of this.
 // It hangs in three.js' own shader chunks (Standard materials only), with one shared set of numbers; switched off (w = 0) it costs one test per pixel.
 // Off: localStorage 'berlin-stationlight' = '0'. Console: BerlinStationLight.status(), .shoot().
 import * as THREE from 'three';
@@ -14,7 +15,7 @@ const v4 = () => ({ x: 0, y: 0, z: 0, w: 0 }), V = { slMin: v4(), slMax: v4(), s
 for (const n of ['standard', 'physical']) for (const [k, value] of Object.entries(V)) THREE.ShaderLib[n].uniforms[k] = { value };
 const C = THREE.ShaderChunk, put = (name, find, by) => { if (!C[name].includes(find)) throw new Error('StationLight: chunk ' + name); C[name] = C[name].replace(find, by); };
 C.envmap_physical_pars_fragment = `
-#ifndef STANDARD
+#if ! defined( STANDARD ) || defined( NO_STATION )
 vec3 slBox( vec3 r ) { return r; }   // the plain (Lambert) materials share this chunk but know nothing about stations: trees, skyline
 #else
 uniform vec4 slMin, slMax, slPos, slRow, slCol; float slShade = 1.0;
@@ -25,7 +26,7 @@ vec3 slBox( vec3 r ) { if ( slMax.w < 0.5 ) return r; vec3 p = slWorld(), a = ( 
 ` + C.envmap_physical_pars_fragment;
 put('envmap_physical_pars_fragment', 'reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix );', 'reflectVec = slBox( transformDirectionByInverseViewMatrix( reflectVec, viewMatrix ) );');
 C.lights_fragment_begin += `
-#if defined( STANDARD ) && defined( RE_Direct )
+#if defined( STANDARD ) && defined( RE_Direct ) && ! defined( NO_STATION )
 	if ( slMin.w > 0.0 ) {
 		vec3 slP = slWorld(), slN = transformNormalByInverseViewMatrix( normal, viewMatrix ), slMid = ( slMin.xyz + slMax.xyz ) * 0.5; bool slZ = slRow.z > 0.5;
 		float slU = slZ ? slP.z : slP.x, slA = slZ ? slMin.z : slMin.x, slB = slZ ? slMax.z : slMax.x, slOut = max( 0.0, max( slA - slU, slU - slB ) ), slLit = 1.0 / ( 1.0 + slOut * slOut * 0.05 );
@@ -44,7 +45,7 @@ C.lights_fragment_begin += `
 #endif
 `;
 C.lights_fragment_end += `
-#if defined( STANDARD ) && defined( RE_IndirectDiffuse )
+#if defined( STANDARD ) && defined( RE_IndirectDiffuse ) && ! defined( NO_STATION )
 	if ( slMin.w > 0.0 ) { reflectedLight.indirectDiffuse *= slShade; reflectedLight.indirectSpecular *= mix( 1.0, slShade, 0.75 ); }
 #endif
 `;

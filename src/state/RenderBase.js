@@ -17,6 +17,7 @@ import { FrameGovernor } from './FrameGovernor.js';
 import { PostFX } from './PostFX.js';
 import { StationLight } from './StationLight.js';
 import * as THREE from 'three';
+import './LeanLight.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { season, weatherOn } from './Season.js';
 import './Torch.js';
