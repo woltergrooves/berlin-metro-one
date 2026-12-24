@@ -54,7 +54,7 @@ export class CityStunts {
     if (!ok) return this.say('🛞 On the roof · that does not count'); const { best } = this.save, id = J.r.id, p = Math.round(m * 10 + sec * 60 + Math.min(360, J.turn * 57) * 0.5), old = best[id] || 0, text = `🛞 ${m.toFixed(1)} m · ${sec.toFixed(1)} s in the air · ${p} points`; if (p <= old) return this.say(text); best[id] = p; const n = this.L.filter(r => best[r.id] > 0).length, pay = !old ? 1500 : limit.left('stunt') ? 500 : 0; if (old && pay) limit.use('stunt'); if (pay) this.earn(pay, 'A jump', { where: 'Twelve jumps', src: 'stunt' }); this.say(`${text} · ${old ? 'your best' : `jump ${n} of ${this.L.length}`}${pay ? ` · +€${pay / 100}` : ''}`);
     if (n === this.L.length && !this.save.all) { this.save.all = 1; this.earn(20000, 'All twelve jumps', { where: 'Twelve jumps', src: 'stunt' }); setTimeout(() => this.say('🛞 All twelve jumps of Berlin · +€200'), 3000); } this.store();
   }
-  onMap() { return this.L.filter(r => r.id in this.save.best).map(r => ({ k: 'finds', name: `Jump · ${r.name}`, x: r.x, z: r.z, emoji: '🛞', colour: '#c4231c', label: this.save.best[r.id] ? `Your best: ${this.save.best[r.id]} points` : 'Not jumped yet' })); }
+  onMap() { return this.L.filter(r => r.id in this.save.best).map(r => ({ k: 'work', name: `Jump · ${r.name}`, x: r.x, z: r.z, icon: 'ramp', label: this.save.best[r.id] ? `Your best: ${this.save.best[r.id]} points` : 'Not jumped yet' })); }
   sleep() { this.jump = this.last = null; }
   status() { return { near: this.near?.id || null, best: this.save.best, jump: !!this.jump }; }
 }

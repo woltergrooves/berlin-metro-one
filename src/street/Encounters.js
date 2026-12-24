@@ -157,7 +157,7 @@ export class Encounters {
   seatBubble(root) { for (const b of [this.bubble.say, ...this.bubble.ans, this.shoutBoard]) if (b.o.parent !== root) root.add(b.o); }
   force(id) { const s = SCENES.find(q => q.id === id) || QUEUED[id], at = this.spot(s.at || ['walk'], this.px, this.pz, 3, 40) || this.spot(['walk'], this.px, this.pz, 3, 40); if (!at) return null; for (const [k, o] of this.live) if (!o.fixed) this.drop(k); return this.add('s:' + id, { id, ...s }, at); }
   /** For the map: the people you know, where they are at this hour. */
-  onMap() { const h = clock.minute / 60, L = []; for (const r of FACES) { if (!this.save.people[r.id]?.met) continue; const q = r.day.find(d => (h >= d[0] && h < d[1]) || (h + 24 >= d[0] && h + 24 < d[1])); if (q) L.push({ k: 'people', name: r.name, x: q[2], z: q[3], emoji: '🙂', colour: '#2fa36b', label: 'Here now' }); } return L; }
+  onMap() { const h = clock.minute / 60, L = []; for (const r of FACES) { if (!this.save.people[r.id]?.met) continue; const q = r.day.find(d => (h >= d[0] && h < d[1]) || (h + 24 >= d[0] && h + 24 < d[1])); if (q) L.push({ k: 'people', name: r.name, x: q[2], z: q[3], icon: 'person', label: 'Here now' }); } return L; }
   known() { return FACES.filter(r => this.save.people[r.id]?.met).map(r => r.name); }
   status() { return { rep: this.save.rep, name: standing(this.save.rep), live: [...this.live].map(([k, o]) => `${k} ${Math.round(Math.hypot(o.x - this.px, o.z - this.pz))} m`), queue: this.save.queue, seen: this.save.seen, walked: Math.round(this.walked), need: Math.round(this.need) }; }
 }
