@@ -15,7 +15,7 @@ export class CityRoofs {
   constructor(o) { Object.assign(this, o); this.root = new THREE.Group(); this.root.name = 'CityRoofs'; o.city.root.add(this.root); this.doors = new Map(); this.t = 0; this.up = null; this.save = { roofs: {}, seen: [], ...(readSection('roofs') || {}) }; }
   store() { writeSection('roofs', this.save); }
   /** What you have spotted from above and not found yet, for the map. */
-  marks() { const F = globalThis.BerlinFinds; return this.save.seen.filter(q => !q.f || !F?.has(...q.f)).map(q => ({ name: q.name, x: q.x, z: q.z, emoji: q.e, label: 'Seen from a roof' })); }
+  marks() { const F = globalThis.BerlinFinds; return this.save.seen.filter(q => !q.f || !F?.has(...q.f)).map(q => ({ k: 'spots', name: q.name, x: q.x, z: q.z, icon: { photo: 'camera', graffiti: 'spray', yard: 'yard' }[q.f?.[0]] || 'eye', label: 'Seen from a roof' })); }
   door() { const g = new THREE.Group(), k = new Build(), l = new Build(); k.box('#6d7478', 1.06, 2.2, 0.08, 0, 0, 0.03).box('#3a4044', 1.26, 2.32, 0.05, 0, 0, 0).box('#2a2e31', 0.05, 0.26, 0.09, 0.4, 0.95, 0.1).box('#8d9296', 0.3, 0.16, 0.2, 0, 2.5, 0.12).box('#9a9f9a', 1.5, 0.14, 0.5, 0, 0, 0.25); l.box('#ffe0a0', 0.24, 0.05, 0.14, 0, 2.44, 0.14); g.add(k.mesh(M.metal()), l.mesh(M.glow(), false), put(sign('ZUM DACH', 0.8, 0.2, { color: '#f4f2ea', bg: '#1f3f63' }), 0, 1.75, 0.08)); return g; }
   update(dt, eye, x, z) {
     if (this.up) { for (const w of this.up.people) w.update(dt, eye, 40); return; } if ((this.t += dt) < 0.7) return; this.t = 0;

@@ -4,7 +4,7 @@
 export const COL = { U1: '#55a822', U2: '#da421e', U3: '#16683d', U4: '#f0d722', U5: '#7e5330', U6: '#8c6dab', U7: '#528dba', U8: '#224f86', U9: '#f3791d', S1: '#da6ba2', S15: '#da6ba2', S2: '#007734', S25: '#007734', S26: '#007734', S3: '#0066ad', S41: '#ad5937', S42: '#cb6418', S45: '#cd9c53', S46: '#cd9c53', S47: '#cd9c53', S5: '#eb7405', S7: '#816da6', S75: '#816da6', S8: '#66aa22', S85: '#66aa22', S9: '#992746' };
 const STEP = 40, NEAR = 42, sortRef = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 
-const short = n => n.replace(/^(S\+U|U\+S|S|U) /, '').replace(/^Berlin, /, '').replace(/ \((TF|b Berlin|bei Berlin|Berlin,?)\)$/, '');
+export const short = n => n.replace(/^(S\+U|U\+S|S|U) /, '').replace(/^Berlin, /, '').replace(/ \((TF|b Berlin|bei Berlin|Berlin,?)\)$/, '');
 /** The trip you are on (23 Dec 2026): the line on its own, from the first stop of this train, tram or bus to the last, drawn over all the others.
  *  l and P come from Timetable.js; without a pattern it is the whole line. What lies behind you is pale, what is still to come is bright. */
 export class MapTrip {
@@ -68,7 +68,7 @@ export class MapLines {
   /** Which numbers there is room for: [line, text, x, y, half width, x and z on the ground]. */
   choose(g, box, px, w, at, free, { kinds = k => k === 'u' || k === 'l', only = null, every = 250, size = 11, font = 'Arial' } = {}) {
     const gap = w * 1.12 / px, W = [], C = [], pad = size * 0.42, m = 40 / px; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${size}px ${font}`;
-    this.all.forEach((l, i) => { if (!kinds(l.k) || only && l.ref !== only || !this.seen(l, box)) return; for (const { k, d } of this.spots(l, i)) { if (d * px < every && d < (l.n - 1) * STEP) break; const x = l.x[k], z = l.z[k]; if (x < box[0] - m || x > box[2] + m || z < box[1] - m || z > box[3] + m) continue; const T = l.k === 't' || l.k === 'b', t = T && l.with[k]; if (t && t[0] !== l.ref) continue; C.push([d, i, l, x + (T ? 0 : l.ox[k] * gap), z + (T ? 0 : l.oz[k] * gap), t ? (t.length > 4 ? t.slice(0, 4).join(' ') + ' …' : t.join(' ')) : l.ref]); } });
+    this.all.forEach((l, i) => { if (!kinds(l.k) || only && l.ref !== only || !this.seen(l, box)) return; for (const { k, d } of this.spots(l, i)) { if (d * px < every * (l.k === 't' || l.k === 'b' ? 1.6 : 1) && d < (l.n - 1) * STEP) break; const x = l.x[k], z = l.z[k]; if (x < box[0] - m || x > box[2] + m || z < box[1] - m || z > box[3] + m) continue; const T = l.k === 't' || l.k === 'b', t = T && l.with[k]; if (t && t[0] !== l.ref) continue; C.push([d, i, l, x + (T ? 0 : l.ox[k] * gap), z + (T ? 0 : l.oz[k] * gap), t ? (t.length > 3 ? t.slice(0, 3).join(' ') + ' …' : t.join(' ')) : l.ref]); } });
     C.sort((a, b) => b[0] - a[0] || a[1] - b[1]); for (const [, , l, x, z, text] of C) { const [a, b] = at(x, z), hw = g.measureText(text).width / 2 + pad; if (free(a, b, hw + 2, size * 0.75 + 2)) W.push([l, text, a, b, hw, x, z]); } return W;
   }
   stamp(g, W, size, font = 'Arial') {

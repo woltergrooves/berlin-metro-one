@@ -286,6 +286,15 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 - **BVG-Abo:** €63, once, for good; BVG app or ticket machine. `s.abo` = the day you bought it. It is an AB ticket that never runs out, so everything that looks at tickets knows it.
 - **Bare trees** (`tools/city/build_winter.py`): the twigs grow past the outline of the summer tree, so every tree is drawn with room around it and then fitted into its cell. Before 24 Dec they were cut off straight at the edge: brown blocks in the distance.
 
+## Icons of the map (24 Dec 2026)
+
+- **No emoji on the map** (player, 24 Dec 2026). `src/city/MapIcons.js` draws every icon: white on a disc, one colour per group (`TONE`: food orange, bars and clubs pink, shops teal, sights gold, people green, work black, finds purple, yours yellow, closed grey). New icon = one line in `GLYPH`; new kind of shop = one line in `SHOP`.
+- **Nothing on top of anything else.** `CityMap.paint` hands out room in order: yours and where you go, stations and their names, people, work, sights, line numbers, ways in, stops, shops, other names. What does not fit appears when you come closer. You can only tap what is drawn (`drawn`).
+- **Stations:** one sign, on the big map in the middle of all its lines (`hub`), on the small map at the way in nearest to you. The other ways in are small blue stairs (green at an S-Bahn station), on the big map from 0.7 pixels per metre.
+- **Small map** (`CityMap.near`): on foot the nearest open place of each kind, five at most, and two stops. In a car or a train no shops. At the edge: your goal, a parcel, your car within 700 m, the nearest station.
+- **New:** stops of tram and bus with their lines (`halts`), your parked car, Miro, Lea and Deniz, starts of the time trials. **Gone:** parks as an icon. What you have already found is off by default (filter "Already found").
+- A mark for the map: `{ k, name, x, z, icon, label }`, `k` = group of `FILTER`. The filter is kept in `berlin-map-off2`.
+
 ## Tension in the street (roadmap 8e, 24 Dec 2026)
 - **Levels** (`LEVEL` in `CityPolice.js`, 1 to 4): one van · two · three and a road block · four and two road blocks. Up through more offences (`report`), driving on when they tell you to stop, and keeping them behind you (40 s, then 60 s). Never down; a case ends. Nobody shoots. `raise(K, 4)` is the highest one (for 24b and 24e).
 - **Getting away:** out of sight for `lose` seconds, soonest outside the circle (`reach`, `radar()`, drawn by `CityMap.hunt`), or down into the U-Bahn. They look out of the windscreen, 80 m, less at night; once they have lost you only 40 to 55 m. Close behind you they are a little slower than you (`pace`), far away faster. So corners help and a straight road does not.
