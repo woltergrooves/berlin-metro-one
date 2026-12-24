@@ -22,6 +22,7 @@
 ## Part 2 — Mitte complete (the model district)
 8b. ✅ (23 Dec 2026) Jumping and the item wheel · 8c. ✅ first half: weight, grip and collisions of cars · second half: people
 8d. ✅ (23 Dec 2026) Car or public transport: rush hour inside the Ring, hands on the wheel, people on trains, the BVG-Abo
+8e. ✅ (24 Dec 2026) Tension in the street: police in four levels with a search area and road blocks, three cars to order every week, races on two nights, twelve jumps
 9. First weeks in Berlin: an appointment at the Bürgeramt, first wage, first rent, with Miro, Deniz and Lea
 
 ## Part 3 — All of Berlin filled by rules

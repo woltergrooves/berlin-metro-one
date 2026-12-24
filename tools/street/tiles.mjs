@@ -1,0 +1,15 @@
+// Berlin Life — the real tiles of the city in node, without a page (needs node_modules and `node scripts/fetch-city.mjs`). S = a CityStream; around(x, z, r) loads what lies there.
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+export const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), none = () => {};
+const store = new Map();
+Object.assign(globalThis, { addEventListener: none, removeEventListener: none, dispatchEvent: none, innerWidth: 900, innerHeight: 600, matchMedia: () => ({ matches: false, addEventListener: none }), location: new URL('https://x.test/'), requestAnimationFrame: none });
+globalThis.window = globalThis; Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) } });
+const any = () => new Proxy(function () {}, { get: (t, k) => (k in t ? t[k] : k === Symbol.toPrimitive ? () => 1 : k === Symbol.iterator || k === 'then' ? undefined : any()), set: (t, k, v) => { t[k] = v; return true; }, apply: () => any(), construct: () => any() });
+globalThis.any = any; globalThis.document = { addEventListener: none, removeEventListener: none, hidden: false, visibilityState: 'visible', documentElement: any(), body: any(), head: any(), querySelector: () => null, getElementById: () => null, createElement: () => any() };
+const f0 = globalThis.fetch; globalThis.fetch = async u => { const p = new URL(u, 'https://x.test/').pathname, f = path.join(repo, 'public', p); if (!fs.existsSync(f)) return new Response('', { status: 404 }); return new Response(fs.readFileSync(f)); }; void f0;
+globalThis.self = globalThis; let got = null; globalThis.onWay = null; globalThis.postMessage = r => ('r' in r ? globalThis.onWay?.(r) : got?.(r));
+await import(repo + '/src/city/CityWorker.js'); const work = globalThis.onmessage || self.onmessage;
+export const { CityStream, NAV } = await import(repo + '/src/city/CityStream.js');
+export const S = Object.create(CityStream.prototype); Object.assign(S, { tiles: new Map(), missing: new Set(), listeners: [], stats: {} });
+export async function tile(i, j) { const k = i * 4096 + j; if (S.tiles.has(k)) return S.tiles.get(k); const r = await new Promise(ok => { got = ok; work({ data: { id: 1, url: `https://x.test/assets/city/t2/${i}_${j}`, detail: true, bitmap: false, skip: [], cuts: null, halls: [], places: `https://x.test/assets/city/p/${i}_${j}.json` } }); }); if (r.error) { if (!/404/.test(r.error)) console.log('tile', i, j, r.error.slice(0, 300)); S.missing.add(k); return null; } const t = { i, j, cx: (i + 0.5) * 500, cz: (j + 0.5) * 500, d: 0, done: true, nav: r.nav, meta: r.meta, objects: r.objects, trees: r.trees, cars: r.cars, graph: r.graph, doors: r.doors, places: r.places, segs: r.segs, hop: r.hop, cob: r.cob }; S.tiles.set(k, t); return t; }
+export async function around(x, z, r = 300) { for (let i = Math.floor((x - r) / 500); i <= Math.floor((x + r) / 500); i++) for (let j = Math.floor((z - r) / 500); j <= Math.floor((z + r) / 500); j++) await tile(i, j); }

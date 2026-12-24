@@ -36,7 +36,7 @@ export class CityPlay {
   /** Starts of the time trials: [{ r, x, z, best }]. */
   starts() { return (this.first ||= RACES.map(r => { const p = this.place(r.way[0]), e = p && this.city.stations.entries.filter(q => q.place === p)[0]; return p && { r, x: (e?.x ?? p.x), z: (e?.z ?? p.z) }; }).filter(Boolean)).map(q => ({ ...q, best: this.save.best[q.r.id] ? mmss(this.save.best[q.r.id]) : '' })); }
   place(n) { return this.city.stations.places.find(p => p.n === n); }
-  quit(text) { const j = this.job; if (!j) return; j.walker?.drop(); this.job = null; this.light(null); this.stop(); this.pill.classList.remove('on'); if (text) this.notify(text); }
+  quit(text) { const j = this.job; if (!j) return; j.walker?.drop(); this.job = null; j.end instanceof Function && j.end(); this.light(null); this.stop(); this.pill.classList.remove('on'); if (text) this.notify(text); }
   streetOf(t, x, z) { let b = '', bd = 45; for (const e of t.edges || []) if (e.name && e.cls < 8) for (let i = 1; i < e.p.length; i++) { const [ax, az] = e.p[i - 1], [bx, bz] = e.p[i], dx = bx - ax, dz = bz - az, q = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(x - ax - dx * q, z - az - dz * q); if (d < bd) { bd = d; b = e.name; } } return b; }
   // ── Courier ──
   courier() {
@@ -58,7 +58,8 @@ export class CityPlay {
   // ── Every frame ──
   update(dt, eye) {
     const t = performance.now(), me = this.me(); if (t - (this.st || 0) > 900) { this.st = t; for (const s of SIGHTS) if (!this.found.has(s.name) && Math.hypot(s.x - me.x, s.z - me.z) < s.r) { this.found.add(s.name); const n = this.found.size; this.earn(n % 10 ? 100 : 1500, n % 10 ? 2 : 10, `📸 ${s.name} · sight ${n} of ${SIGHTS.length}`); break; } }
-    const b = this.beam; if (b.visible) b.material.opacity = 0.75 + Math.sin(t / 260) * 0.2; const j = this.job; if (!j) { if (this.vehicle() !== 'car') this.hail = t + 9000; else if (t > (this.hail || 0)) { this.hail = t + 20000; this.taxi(); } return; } if (j.walker) { j.walker.update(dt, eye, 80); j.walker.face = j.walker.yaw = Math.atan2(me.x - j.x, me.z - j.z); }
+    const b = this.beam; if (b.visible) b.material.opacity = 0.75 + Math.sin(t / 260) * 0.2; const j = this.job; if (!j) { if (this.vehicle() !== 'car') this.hail = t + 9000; else if (t > (this.hail || 0)) { this.hail = t + 20000; this.taxi(); } return; } if (j.tick) { try { j.tick(t, me, dt); } catch (e) { console.error('[City] job', e); this.quit('Stopped'); } if (this.job === j && t - (this.pt || 0) > 200) { this.pt = t; const [a, s] = this.pill.querySelectorAll('b,small'); [a.textContent, s.textContent] = j.text(); s.className = ''; this.pill.classList.add('on'); } return; }   // a job of somebody else (CityNightRace.js)
+    if (j.walker) { j.walker.update(dt, eye, 80); j.walker.face = j.walker.yaw = Math.atan2(me.x - j.x, me.z - j.z); }
     const left = j.end ? (j.end - t) / 1000 : null, d = (x, z) => Math.hypot(x - me.x, z - me.z), v = this.vehicle();
     if (j.kind === 'courier') {
       if (j.step === 0 && d(j.x, j.z) < 4.5) { j.step = 1; j.t0 = t; j.end = t + j.limit * 1000; this.aim(j.to.x, j.to.z, j.to.name, 1.5); this.notify(`Picked up · bring it to ${j.to.name}`); }
