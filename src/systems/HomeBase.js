@@ -8,6 +8,7 @@ import { week } from '../state/Week.js';
 import { memory } from '../state/Memory.js';
 import { HOMES, SPAETI } from '../data/economy.js';
 import { self } from '../state/Self.js';
+import { homes } from '../state/Homes.js';
 const KEY = 'metro-economy-v2', ROSA = 'Rosa-Luxemburg-Platz', euro = c => `€${((c || 0) / 100).toFixed(2)}`;
 
 function install(game) {
@@ -19,7 +20,7 @@ function install(game) {
   // ── The fixed costs (Week.js). What a district keeps in the save is read here, so that the rent also comes when you are at the other end of the city ──
   const D = id => readSection('districts')?.[id], keep = () => writeSection('districts', readSection('districts')), flat = () => { const p = D('prenzlauerberg'); return p?.flat && HOMES[p.flat] ? p : null; }, PLACE = { wg: 'Lychener Straße', klein: 'Rykestraße', gross: 'Husemannstraße' };
   week.bill('guenay', { label: 'Günay', where: 'The Späti, from the till', cents: () => Math.min(SPAETI.week, D('neukoelln')?.shop?.owe || 0), pay(due) { const s = D('neukoelln').shop, got = Math.min(due, s.till || 0); s.till -= got; s.owe -= got; s.paid = (s.paid || 0) + got; (s.news ||= []).push(!s.owe ? 'The last part went to Günay. The shop is yours, all of it, also the third stair.' : got < due ? `Günay came for his part and found ${euro(got)}. He wrote it down and slept well.` : `${euro(got)} went to Günay. ${euro(s.owe)} to go.`); keep(); return got; } });
-  week.bill('rosa', { label: 'Rent', where: ROSA, cents: () => (flat()?.sub || story() ? 0 : HOMES.rosa.rent), take(paid, due) { const s = S(), H = HOMES.rosa, h = s?.home; if (!h) return; const was = h.rentDebt || 0; h.rentDebt = due > paid ? Math.max(was, Math.min(H.cap, was + due - paid)) : was; save(s); } });   // a subtenant pays Sommer himself, and in the story of the first weeks it goes into a glove box (life/First.js), every seven days that you live here, never twice. Who has nothing left never owes more than `cap` here, and nobody is put out
+  week.bill('rosa', { label: 'Rent', where: ROSA, cents: () => (flat()?.sub || homes.sub || story() ? 0 : HOMES.rosa.rent), take(paid, due) { const s = S(), H = HOMES.rosa, h = s?.home; if (!h) return; const was = h.rentDebt || 0; h.rentDebt = due > paid ? Math.max(was, Math.min(H.cap, was + due - paid)) : was; save(s); } });   // a subtenant pays Sommer himself, and in the story of the first weeks it goes into a glove box (life/First.js), every seven days that you live here, never twice. Who has nothing left never owes more than `cap` here, and nobody is put out
   week.bill('flat', { label: 'Rent', where: () => PLACE[flat()?.flat] || '', src: 'prenzlauerberg', cents: () => { const p = flat(); return p ? HOMES[p.flat].rent + (p.flat === 'wg' && p.wg?.cleaner ? HOMES.wg.cleaner : 0) : 0; }, on: day => !(day < (flat()?.next || 0)), take(paid, due) { const p = flat(); p.next = clock.dayNumber + 7; if (due > paid) p.debt = (p.debt || 0) + due - paid; keep(); if (due > paid) memory.small(-2, 'Prenzlauer Berg'); } });   // the first weeks are paid until `next`
   document.addEventListener('berlin-three-jobs', () => setTimeout(() => say('🧰 Three kinds of work in one week · +€10. People begin to ask for you'), 2600));
   const story = () => !!readSection('story')?.on;
@@ -38,7 +39,7 @@ function install(game) {
     takeItems() { const s = S(), n = s && move(s.home.storageItems, s.surfaceItems); if (n) { save(s); say(`🎒 ${n} things in your bag`); } },
     /** Rent you still owed for another flat when you left it (prenzlauerberg/home.js). */
     /** Somebody else lives in the flat at Rosa-Luxemburg-Platz and pays for it. */
-    sublet: () => !!flat()?.sub,
+    sublet: () => !!flat()?.sub || homes.sub,
     owe(cents) { const s = S(); if (!s || !(cents > 0)) return false; s.home.rentDebt = (s.home.rentDebt || 0) + cents; save(s); return true; },
     payRent() { const s = S(); if (!s) return; const d = Math.min(s.home.rentDebt || 0, money.balance); if (!d) return say('Not enough money'); s.home.rentDebt -= d; money.pay(d, { label: 'Rent from before', where: 'Rosa-Luxemburg-Platz', src: 'home', kind: 'rent' }); save(s); say(`💶 ${euro(d)} rent paid`); },
   };

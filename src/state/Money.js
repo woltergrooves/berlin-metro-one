@@ -6,7 +6,7 @@
 // kind  small (default) · pay (a job) · biz (your own shop) · rent · invest (Market.js) · move · test (GOD menu). move and test stay out of the week.
 //       black: money without papers (garage, races). It is part of the balance and goes first when you pay; `black` counts how much is left. Nobody in a shop asks. The depot does.
 // Only this file changes the balance. Old code that still writes balanceCents gets a line too (Wallet.js), with the name "Something else" and a warning in the console.
-// Save section `money`: open = the sum of the lines that have gone, lines (newest first), weeks [monday, in, out], black. open + lines is always exactly the balance: both are written in one go.
+// Save section `money`: open = the sum of the lines that have gone, lines (newest first), weeks [monday, in, out, earned by working], black. open + lines is always exactly the balance: both are written in one go.
 import { wallet } from './Wallet.js';
 import { clock } from './Clock.js';
 import { readSection, writeSection } from './Store.js';
@@ -27,7 +27,7 @@ function line(before, after, e) {
   book.lines.unshift([++book.n, day, Math.floor(clock.minute), cents, tidy(e.label) || tidy(e.where) || 'Something else', e.where || '', src, kind]);
   const b = book.black || 0; book.black = Math.max(0, Math.min(after, cents > 0 ? b + (kind === 'black' ? cents : e.black || 0) : e.clean ? b : b + cents));   // e.black: so much of what comes back had no papers; e.clean: paid with the rest
   while (book.lines.length > LINES) book.open += book.lines.pop()[3];
-  if (!QUIET[kind]) { const monday = day - clock.weekday; let w = book.weeks.find(q => q[0] === monday); if (!w) { book.weeks.unshift(w = [monday, 0, 0]); book.weeks.length = Math.min(book.weeks.length, WEEKS); } if (cents > 0) w[1] += cents; else w[2] -= cents; }
+  if (!QUIET[kind]) { const monday = day - clock.weekday; let w = book.weeks.find(q => q[0] === monday); if (!w) { book.weeks.unshift(w = [monday, 0, 0, 0]); book.weeks.length = Math.min(book.weeks.length, WEEKS); } if (cents > 0) { w[1] += cents; if (kind === 'pay' || kind === 'biz') w[3] = (w[3] || 0) + cents; } else w[2] -= cents; }
   writeSection('money', book, true);
 }
 /** One copy of the whole save from before the cash book, unless the device is nearly full. */
@@ -64,6 +64,8 @@ export const money = {
   week() { const from = clock.dayNumber - clock.weekday, w = book?.weeks.find(q => q[0] === from); return { from, in: w?.[1] || 0, out: w?.[2] || 0 }; },
   /** The week before this one, for the bill on Monday. */
   last() { const from = clock.dayNumber - clock.weekday - 7, w = book?.weeks.find(q => q[0] === from); return { in: w?.[1] || 0, out: w?.[2] || 0 }; },
+  /** What you earn in a week by working, on average over the last four that are over. An older save does not know what was work: there everything that came in counts. This is what a bank and a landlord look at. */
+  steady() { const from = clock.dayNumber - clock.weekday, L = (book?.weeks || []).filter(q => q[0] < from && q[0] >= from - 28); return L.length ? Math.round(L.reduce((a, q) => a + (q[3] ?? Math.min(q[1], 40000)), 0) / L.length) : 0; },
   expect(id, fn) { expected.set(id, fn); },
   /** What is coming, soonest first; without a date last. */
   due() { const L = []; for (const [id, fn] of expected) try { L.push(...(fn() || []).filter(q => q.cents > 0)); } catch (e) { console.error('[Berlin Life] Money expected', id, e); } return L.sort((a, b) => (a.day ?? 1e9) - (b.day ?? 1e9)); },

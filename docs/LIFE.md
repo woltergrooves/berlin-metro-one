@@ -7,6 +7,7 @@
 | me | Me.js, Train.js, state/Self.js | who you are: the train, name and figure, twelve pasts, the first lead, skills, values, what they know you for |
 | first | First.js | arrival, Wiebke, Lea, Anmeldung, bank, first job, first rent. Only for a new game |
 | cars | Cars.js, CarLots.js, CarPumps.js, CarShed.js, state/Cars.js | your own cars (below) |
+| homes | Homes.js, homeroom.js, state/Homes.js, street/HomeView.js | flats and houses all over Berlin (below) |
 | kutsche | Kutsche.js | the taxi app: you sit in the back, the car really drives there |
 | chats | Chats.js | Schnack and Taube, messages with answers |
 | call | Call.js | dialling, 110, 112, 115, friends |
@@ -40,6 +41,18 @@
 - **Parking:** inside the Ring and more than 900 m from home: a ticket at the bonnet, or a chance of a fine, at most twice a week, paid with the bill on Monday.
 - **Buying:** two dealers (five cars a week, the same for everybody), two private ads a week on Kleinkram, and once in a while a shed in a village. Selling gives 85% at most of what you paid.
 - **Checks:** `node tools/life/cars.mjs` (talks, trade, fines, fuel, phone), `node tools/street/own.mjs` (all kinds with the real physics). Pictures: `own: [[kind, x, z, a, colour]]` in `tools/city/shots.mjs`, `tools/props/look_cars.mjs`.
+
+## Your own home (roadmap 13e)
+`src/state/Homes.js` is the only file that writes the section `homes`: `{ list, main, sub, view, yes, seen, no }`, a home is `{ id, how, day, rent, dep, price, loan, loan0, owe, miss, cond, let, since, said, box }`. Places and words: `src/data/homes.js`. Amounts: `LIVE`, `AREAS`, `LOAN`, `LET`, `PAPERS` in `src/data/economy.js`. Sommer's flat and the three in Prenzlauer Berg keep their own code.
+
+- **A new address** = a line in `ADDR`: door `[x, z, yaw]`, window `[x, z, yaw]`, height of the floor. `tools/life/addresses.mjs` finds them in the survey, `node tools/life/addresses.mjs check` walks past all of them (can you get there, does a gate stand along the street). Needs the city tiles.
+- **A new kind** = a line in `KIND`, `LIVE`, `DOING`, and a plan in `PLAN` (homeroom.js). Seven kinds, one set of rooms each. Which chair stands where is fixed until step 20.
+- **Offers:** half of the addresses every week, the same for everybody. Site Wohnungszoo, or the board at the door. Viewing the same day between 10 and 19, to let with ten others: three questions, points, plus what they say about you in the district, plus coming back. A no is for one day.
+- **The window is real** (`HomeView.js`): the city is drawn first from the place and height of your real window, then the room over it with holes for the windows. The near plane lies on the façade, so your own house never hangs in front of it. Above 18 m the ground is the aerial photo. A room asks for it with `room.sight = { x, z, yaw, y, back, open }`.
+- **Garage:** loft 1, rooftop 2, by the water 1, villa 4. A car inside has `c.in = id`. Around every home of yours (900 m) parking is free.
+- **Letting:** only what you own, five at most. Rent on Monday, a letter every three weeks (`answered('tenant')`).
+- **Four weeks without paying** and it is gone. No debt is left, your things go to Rosa-Luxemburg-Platz.
+- **Checks:** `node tools/life/homes.mjs`. Pictures: `tools/city/shots.mjs` with `home: 'al1'` (`at`, `look`, `empty`) or `door: 'al1'`. Console: `BerlinStory.homes.show('da1')`.
 
 ## Rules
 - Talks: `c.ask(text, answers, who)`; balloons up to 420 characters, answers up to 64.

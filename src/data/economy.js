@@ -70,3 +70,24 @@ export const CARS = {
 /** Keeping a car. litre: cents for a litre or a kWh · fill = one step at the pump, tank = so many steps go in · permit = parking near home, a week · ticket = a day somewhere else inside the Ring · fine, odds a day, most a week
  *  sell = part of its worth that you get back, never more than that part of what you paid · haggle = at most off the price · can = five litres brought to you · tow = to your own door · dent = part of its worth each dent takes, up to `dents` */
 export const MOTOR = { litre: { petrol: 184, diesel: 206, power: 55 }, fill: 2000, tank: 3, permit: 250, ticket: 400, fine: 4000, odds: 0.3, most: 2, sell: 0.85, haggle: 0.1, can: 2500, tow: 4500, dent: 0.012, dents: 0.35, owe: 4 };
+
+/** LIVE: flats and houses all over Berlin (roadmap 13e). The rent is the real one of 2025 for a week, buying costs a tenth. Cents for a square metre in an ordinary district, times AREAS, times the floor.
+ *  m2 · rent · price (0 = not for sale) · own = what the house costs its owner a week, as a part of the price · deposit = weeks of rent · bays = cars in the garage · let: may somebody else live there */
+export const LIVE = {
+  wg: { m2: 14, rent: 1095, price: 0, own: 0, deposit: 2, bays: 0 },
+  platte: { m2: 62, rent: 440, price: 52900, own: 0.0017, deposit: 3, bays: 0 },
+  altbau: { m2: 72, rent: 422, price: 58000, own: 0.0015, deposit: 3, bays: 0 },
+  loft: { m2: 95, rent: 582, price: 72200, own: 0.0016, deposit: 3, bays: 1 },
+  dak: { m2: 105, rent: 628, price: 91200, own: 0.0014, deposit: 3, bays: 2 },
+  water: { m2: 70, rent: 597, price: 72200, own: 0.0017, deposit: 3, bays: 1 },
+  villa: { m2: 190, rent: 0, price: 45000, own: 0.0027, deposit: 0, bays: 4 },
+};
+/** What living costs in a district, 1 = in the middle. */
+export const AREAS = { Mitte: 1.15, 'Prenzlauer Berg': 1.11, Friedrichshain: 1.08, Kreuzberg: 1.08, Charlottenburg: 1.08, Schöneberg: 1.06, Wilmersdorf: 1.04, Pankow: 0.96, Moabit: 0.95, Neukölln: 0.92, Wedding: 0.9, Gesundbrunnen: 0.88, Köpenick: 0.9, Lichtenberg: 0.9, Treptow: 0.88, Siemensstadt: 0.84, Reinickendorf: 0.82, Gropiusstadt: 0.8, Spandau: 0.8, Hohenschönhausen: 0.79, Marzahn: 0.78, Kladow: 0.92, Wannsee: 1.12, Lichterfelde: 1.04, Dahlem: 1.18, Grunewald: 1.2 };
+/** The bank and a flat. down = what you bring yourself, costs = the part of that for the notary and the tax, week = part of the loan you pay back each week, interest = of what is left · share = at most this part of what you earn · weeks = or so many weeks of rent on your account
+ *  miss = weeks without paying until it is over · forced = what the bank gets for it then · sell = what you get for it, less the loan · haggle = at most off the price */
+export const LOAN = { down: 0.2, costs: 0.05, week: 0.01, interest: 0.0025, share: 0.5, weeks: 10, miss: 4, forced: 0.85, sell: 0.95, haggle: 0.04 };
+/** Letting a flat of your own: net = what is left of the rent, most = so many at the same time, tax above `free` a week · every = weeks between two letters from the tenant. */
+export const LET = { net: 0.65, most: 5, free: 24000, tax: 0.25, every: 3 };
+/** Money without papers does not count from here on, and never for a flat you buy. */
+export const PAPERS = 200000;

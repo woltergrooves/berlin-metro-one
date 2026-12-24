@@ -9,6 +9,7 @@ export const SECTIONS = {
   self: 'me',          // who you are: name, figure, values, skills, what you are known for (state/Self.js, roadmap 13b)
   story: 'me', kutsche: 'me', phone: 'me', web: 'me', jail: 'me', dealer: 'me', casino: 'me', bets: 'me',   // roadmap 9 to 9g (src/life, src/phone)
   cars: 'me',          // the cars you own, where they stand, what is in the boot (state/Cars.js, roadmap 13c)
+  homes: 'me',         // the flats you rent, own and let, what lies in them (state/Homes.js, roadmap 13e)
   city: 'city',
   finds: 'both',       // the crates are the city's
   sprays: 'both',      // the tags on the walls are the city's, what is left in the can is yours

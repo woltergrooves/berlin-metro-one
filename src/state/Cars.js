@@ -2,7 +2,7 @@
 //   cars.list · cars.get(id) · cars.buy(kind, price, o) → car or null · cars.sell(id, where) → cents · cars.worth(c) · cars.offer(c) = what a dealer gives
 //   cars.drive(c, metres) burns fuel · cars.fill(c) one step at the pump → cents or 0 · cars.range(c) kilometres left · cars.empty(c)
 //   cars.rest(c, zone) once in a while for a car that stands: maybe a fine · cars.ticket(c) · cars.put / take = boot
-// A car is a small list of choices, so that a friend can see it later: { id, k (kind), col, plate, x, z, a, dent, fuel (0 … 1), km, paid, black (part of that without papers), weeks, day, owe, fines, note, paidTill, look, hits, held, dead, boot }
+// A car is a small list of choices, so that a friend can see it later: { id, k (kind), col, plate, x, z, a, dent, fuel (0 … 1), km, paid, black (part of that without papers), weeks, day, owe, fines, note, paidTill, look, hits, held, dead, boot, in (stands in the garage of this flat, Homes.js) }
 import { CARS, MOTOR } from '../data/economy.js';
 import { NOPLATE } from '../data/cars.js';
 import { nameOf } from '../data/carNames.js';

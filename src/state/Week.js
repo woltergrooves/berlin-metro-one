@@ -13,7 +13,7 @@ import { money } from './Money.js';
 import { work } from './Work.js';
 import { readSection, writeSection } from './Store.js';
 
-const bills = new Map(), fns = new Set(); let s = null;
+const bills = new Map(), fns = new Set(), nameOf = b => (typeof b.label === 'function' ? b.label() : b.label); let s = null;
 /** first = the day on which an older save would pay its rent next: that week has been paid. */
 function open(first) {
   const q = readSection('week'); if (q && Number.isFinite(q.n)) return q; const fresh = clock.dayNumber === 1 && clock.played < 60;
@@ -29,13 +29,13 @@ export const week = {
   /** The Monday on which the next week is settled, as far as one can know. */
   next() { const q = S(); let d = Math.max(q.day + WEEK.days, clock.dayNumber); d += (7 - ((clock.weekday + d - clock.dayNumber) % 7 + 7) % 7) % 7; return d; },
   /** Everything that comes back every week, with its day: also for the app Money. */
-  due() { const d = week.next(), n = S().n + 1; return [...bills].map(([id, b]) => { let k = 0; while (k < 8 && !b.on(d + 7 * k, n + k)) k++; return { id, label: b.label, where: typeof b.where === 'function' ? b.where() : b.where || '', cents: b.cents() || 0, day: d + 7 * k }; }).filter(b => b.cents > 0); },
+  due() { const d = week.next(), n = S().n + 1; return [...bills].map(([id, b]) => { let k = 0; while (k < 8 && !b.on(d + 7 * k, n + k)) k++; return { id, label: nameOf(b), where: typeof b.where === 'function' ? b.where() : b.where || '', cents: b.cents() || 0, day: d + 7 * k }; }).filter(b => b.cents > 0); },
   onSettled(fn) { fns.add(fn); },
   check() {
     if (lost()) return null; const q = S(), ok = clock.played - q.pay >= WEEK.played, wages = work.payday(ok); if (wages && ok) { q.pay = clock.played; store(); }
     if (clock.weekday !== 0 || clock.dayNumber - q.day < WEEK.days || clock.played - q.played < WEEK.played) return wages ? { wages } : null;
     q.n++; q.day = clock.dayNumber; q.played = clock.played; const was = money.last(), out = []; store();   // first the week, then the money: closing the game in between never costs you twice
-    for (const [id, b] of bills) try { const due = b.on(q.day, q.n) ? b.cents() || 0 : 0; if (!due) continue; const where = typeof b.where === 'function' ? b.where() : b.where || ''; let got; if (b.pay) got = b.pay(due); else { got = Math.min(due, money.balance); if (b.whole && got < due) got = 0; if (got) money.pay(got, { label: b.label, where, src: b.src || 'home', kind: b.kind || 'rent' }); } b.take?.(got, due); out.push([b.label, got, due]); } catch (e) { console.error('[Berlin Life] bill', id, e); }
+    for (const [id, b] of bills) try { const due = b.on(q.day, q.n) ? b.cents() || 0 : 0; if (!due) continue; const where = typeof b.where === 'function' ? b.where() : b.where || '', label = nameOf(b); let got; if (b.pay) got = b.pay(due); else { got = Math.min(due, money.balance); if (b.whole && got < due) got = 0; if (got) money.pay(got, { label, where, src: b.src || 'home', kind: b.kind || 'rent' }); } b.take?.(got, due); out.push([label, got, due]); } catch (e) { console.error('[Berlin Life] bill', id, e); }
     q.last = out; store(); const r = { n: q.n, wages, bills: out, in: was.in, out: was.out }; for (const fn of fns) try { fn(r); } catch (e) { console.error('[Berlin Life] week', e); } return r;
   },
   status: () => ({ ...S(), next: week.next(), due: week.due() }),

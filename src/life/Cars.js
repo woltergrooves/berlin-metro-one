@@ -4,6 +4,7 @@
 //   Shed         something under a sheet in a village                  Pumps  226 real filling stations (CarPumps.js)
 // Phone: src/phone/CarsPage.js. Console: BerlinStory.cars.status()
 import { cars } from '../state/Cars.js';
+import { homes } from '../state/Homes.js';
 import { CARS, MOTOR } from '../data/economy.js';
 import { CARHAGGLE, CLERK, LOTS, NOTES, PAINTS, PRIVATE, SAYS, SELLERS, SIZE } from '../data/cars.js';
 import { nameOf, yearOf } from '../data/carNames.js';
@@ -21,7 +22,7 @@ import { Lot } from './CarLots.js';
 import { Pumps } from './CarPumps.js';
 import { Shed } from './CarShed.js';
 
-const S = () => globalThis.BerlinStreet, G = () => globalThis.__berlinMetroGame, esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), HOME = 900;
+const S = () => globalThis.BerlinStreet, G = () => globalThis.__berlinMetroGame, esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), HOME = 900, ROSA = c => c.stations.places?.find(p => p.n === 'Rosa-Luxemburg-Platz');
 /** The number of the week of this city: everything that is for sale changes with it. */
 export const weekNo = () => Math.floor((clock.dayNumber - 1) / 7);
 /** Corners of a car as walls for whoever walks. */
@@ -60,7 +61,7 @@ export class Cars {
   }
   /** Puts a car back in its place when the street around it is there. */
   stand(c, x, z) {
-    const { stream, life } = this.city, t = stream.tileAt(c.x, c.z); let q = this.spot.get(c.id) || null; if (!t || !life.lists.has(t) || !t.parked) { if (q) this.spot.delete(c.id); return; }
+    const { stream, life } = this.city, t = stream.tileAt(c.x, c.z); let q = this.spot.get(c.id) || null; if (c.in) { if (q) { this.lift(q); this.spot.delete(c.id); } return; } if (!t || !life.lists.has(t) || !t.parked) { if (q) this.spot.delete(c.id); return; }
     if (q && !t.parked.includes(q)) { const u = stream.tileAt(q[0], q[2]); if (!u?.parked?.includes(q) && ![...life.lists.keys()].some(k => k.parked?.includes(q))) { this.spot.delete(c.id); q = null; } }
     if (!q && c.bay) { let b = null, bd = 90; for (const [k] of life.lists) for (const p of k.parked || []) { const d = Math.hypot(p[0] - c.x, p[2] - c.z); if (!p.own && !p.mine && !p.want && d < bd) { bd = d; b = p; } } delete c.bay; if (b) { c.x = b[0]; c.z = b[2]; c.a = -b[3]; } cars.store(); if (!stream.tileAt(c.x, c.z)?.parked) return; }   // brought by the tow truck: the nearest bay
     if (!q) { const n = stream.nav(c.x, c.z); if (n === 3 || n === 4) [c.x, c.z] = stream.freeNear(c.x, c.z, false); this.clear(c.x, c.z, SIZE[c.k][0] / 2 + 1.2); q = [c.x, stream.nav(c.x, c.z) === 1 ? 0 : 0.1, c.z, -c.a, 1, c.col, 'my_' + c.k]; Object.assign(q, { own: c.id, mine: true, dent: c.dent, seg: walls(stream, c.x, c.z, c.a, c.k) }); t.parked.push(q); this.spot.set(c.id, q); life.pk = null; this.bodyOf(c); }
@@ -76,10 +77,10 @@ export class Cars {
   show(k, x, z, a) { const { stream, life } = this.city, t = stream.tileAt(x, z); if (!t?.parked) return null; this.clear(x, z, SIZE[k][0] / 2 + 0.4); const q = [x, stream.nav(x, z) === 1 ? 0 : 0.1, z, -a, 1, '#888', 'my_' + k]; Object.assign(q, { own: 'sale', locked: true, seg: walls(stream, x, z, a, k) }); t.parked.push(q); life.pk = null; return q; }
 
   // ── Parking ──
-  home() { return this.o.points()?.homeDoor?.() || this.city.stations.places?.find(p => p.n === 'Rosa-Luxemburg-Platz') || { x: 0, z: 0 }; }
+  home() { return this.o.life?.homes?.home() || this.o.points()?.homeDoor?.() || this.city.stations.places?.find(p => p.n === 'Rosa-Luxemburg-Platz') || { x: 0, z: 0 }; }
   /** Does it cost something here? Inside the Ring, but not near your own door: there you have a permit. */
-  zone(c) { const h = this.home(); return inRing(c.x, c.z) && Math.hypot(c.x - h.x, c.z - h.z) > HOME; }
-  parked(c) { const z = this.zone(c); return !z ? '' : cars.covered(c) ? 'Paid for today' : `Costs ${euro(MOTOR.ticket)} a day here, or ${euro(MOTOR.fine)} if you are unlucky`; }
+  zone(c) { const h = this.o.points()?.homeDoor?.() || ROSA(this.city) || this.home(); return inRing(c.x, c.z) && Math.hypot(c.x - h.x, c.z - h.z) > HOME && !homes.near(c.x, c.z, HOME); }
+  parked(c) { if (c.in) return `In the garage, ${homes.name(c.in)}`; const z = this.zone(c); return !z ? '' : cars.covered(c) ? 'Paid for today' : `Costs ${euro(MOTOR.ticket)} a day here, or ${euro(MOTOR.fine)} if you are unlucky`; }
 
   // ── The yellow button ──
   at(x, z, hold) {
@@ -146,7 +147,7 @@ export class Cars {
 
   // ── Services from the phone ──
   can(c) { return cars.can(c) ? 'Somebody on a yellow moped stood there before you had hung up. Five litres are in.' : 'Not enough money. They do not come for a smile, we have asked.'; }
-  tow(c) { if (this.o.drive()?.mine?.c === c) return 'You are sitting in it.'; if (!S()?.charge(MOTOR.tow, 'Towed to your door', { where: 'Breakdown service', src: 'car' })) return 'Not enough money for the tow truck.'; const h = this.home(), q = this.spot.get(c.id); if (q) this.lift(q); this.spot.delete(c.id); c.x = h.x; c.z = h.z; c.held = 0; c.bay = 1; cars.store(); this.t = 0; return 'It stands near your door. The driver has adjusted your seat. Nobody knows why.'; }
+  tow(c) { if (this.o.drive()?.mine?.c === c) return 'You are sitting in it.'; if (c.in) return 'It stands in your garage. The driver would have to bring his own door.'; if (!S()?.charge(MOTOR.tow, 'Towed to your door', { where: 'Breakdown service', src: 'car' })) return 'Not enough money for the tow truck.'; const h = this.home(), q = this.spot.get(c.id); if (q) this.lift(q); this.spot.delete(c.id); c.x = h.x; c.z = h.z; c.held = 0; c.bay = 1; cars.store(); this.t = 0; return 'It stands near your door. The driver has adjusted your seat. Nobody knows why.'; }
 
   // ── Map ──
   marks() { const M = this.o.drive()?.mine?.c; return this.list.filter(c => c !== M).map(c => ({ name: cars.name(c), x: c.x, z: c.z, icon: 'car', label: `${c.plate}${c.held >= clock.dayNumber ? ' · clamped until tomorrow' : ''}${c.note ? ' · something is under the wiper' : ''}`, far: 1e9 })); }
