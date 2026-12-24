@@ -95,10 +95,6 @@ Geoportal Berlin, 3D-Gebäudemodelle LoD2 (as of March 2026) and TrueDOP 2026 (r
 | Weather of this moment | Deutscher Wetterdienst, through Bright Sky (brightsky.dev) | DWD open data |
 | Official bathing places (`src/data/swim.js`) | Geoportal Berlin, Badestellen | dl-de/zero-2-0 |
 | Live radio in the car: the public streams of the stations themselves (list in `src/systems/CarRadio.js`); nothing is stored or passed on | the broadcasters | – |
-| Delay FM (`public/assets/radio/delay/`), voices: designed from a description, own texts, no real persons | [Qwen3-TTS 1.7B](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) | Apache 2.0 |
-| Delay FM, songs "Already There", "Better Days", "Same Boat" (shortened at the end, volume changed, spoken over at the start) | [Josh Woodward](https://www.joshwoodward.com/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Delay FM, song "Get A Move On" (same changes) | Jason Shaw, [audionautix.com](https://audionautix.com/) | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/) |
-| Delay FM, all other songs and the music under the talk | [Loyalty Freak Music](https://archive.org/search?query=creator%3A%22Loyalty+Freak+Music%22) | CC0 |
 
 The tiles are a database derived from OpenStreetMap and are therefore available under the ODbL as well (branch `city-tiles`).
 

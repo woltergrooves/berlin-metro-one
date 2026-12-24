@@ -5,6 +5,7 @@
 //              never both at once
 //   gears      the right hand goes to the lever when the car changes up or down (gears follow from the speed; the revs drop, you hear it)
 //   navigation NavScreen.js: a screen on top of the dashboard, turned towards you; what it shows is asked from Walk3D.js (`BerlinWalk3D.nav()`)
+//   radio      DashRadio.js: a real set under the screen, with the station and the song on its display; tap it (CarRadio.js plays)
 //   body       your head leans in a bend and nods when you brake or pull away; wipers in rain and snow
 // CityDrive.js owns the car and calls place(). Metres, x right, y up, −z forward, origin = middle of the car on the ground.
 import * as THREE from 'three';
@@ -14,6 +15,7 @@ import { clock } from '../state/Clock.js';
 import { U } from './CityMaterials.js';
 import { DriverArm } from './DriverArms.js';
 import { NavScreen } from './NavScreen.js';
+import { DashRadio } from './DashRadio.js';
 
 /** Per model: eye [x, y, z], top of the dashboard, bonnet [height at the screen, height in front, z of the front], half width, height of the roof. */
 const CAR = {
@@ -57,6 +59,7 @@ export class CarCabin {
     // the navigation: a screen that stands on the dashboard, turned towards the driver; in the old car a loose one on a foot
     { const n = this.nav ||= new NavScreen(), W = 0.25, H = W * n.cv.height / n.cv.width, sg = new THREE.Group(), q = new Build(); this.st = new THREE.CanvasTexture(n.cv); this.st.colorSpace = THREE.SRGBColorSpace; this.st.anisotropy = 4; this.st.generateMipmaps = false; this.st.minFilter = THREE.LinearFilter; const sm = this.sm = new THREE.MeshBasicMaterial({ name: 'Cabin_Screen', map: this.st, toneMapped: false }); sm.userData.outdoor = true; this.mats.push(sm);
       this.sg = sg; this.sgAt = [c.dash, H, dz + 0.07];  sg.rotation.set(-0.1, -0.3, 0, 'YXZ'); g.add(sg); q.box('#0d0f11', W + 0.018, H + 0.018, 0.014, 0, -(H + 0.018) / 2, -0.0085).box('#24282c', W * 0.5, 0.09, 0.02, 0, -H / 2 - 0.075, -0.024); if (c.old) q.cyl('#15181a', 0.045, 0.04, 0.02, 0, -H / 2 - 0.085, -0.03, 20); add(sg, q.mesh(vc, false).geometry, vc); add(sg, new THREE.PlaneGeometry(W, H), sm); n.at = 0; }
+    { const R = this.radio ||= new DashRadio(); R.build(g, vc, chrome, leather, c.old); this.geos.push(...R.geos); this.mats.push(...R.mats); }
     // steering wheel on its column
     const col = this.col = new THREE.Group(); col.position.set(ex, ey - DROP, ez - REACH); col.rotation.x = -TILT; g.add(col); rod(col, V(0, 0, -0.02), V(0, 0, -0.34), 0.032, 0.045, leather); for (const s of [-1, 1]) rod(col, V(s * 0.03, 0.005, -0.075), V(s * 0.135, 0.02, -0.07), 0.006, 0.0045, leather); const wh = this.wh = new THREE.Group(); col.add(wh); add(wh, new THREE.TorusGeometry(RIM, c.old ? 0.0115 : 0.0155, 12, 56), leather); add(wh, new THREE.CylinderGeometry(0.052, 0.06, 0.04, 24).rotateX(Math.PI / 2), leather, 0, 0, -0.012); add(wh, new THREE.CylinderGeometry(0.018, 0.018, 0.004, 20).rotateX(Math.PI / 2), chrome, 0, 0, 0.0095); for (const a of [0, Math.PI, -Math.PI / 2]) { const o = add(wh, new THREE.BoxGeometry(RIM - 0.045, a < 0 ? 0.034 : 0.03, 0.013), c.old ? chrome : leather, Math.cos(a) * (RIM + 0.045) / 2, Math.sin(a) * (RIM + 0.045) / 2, -0.012); o.rotation.z = a; }
     // gear lever
@@ -92,9 +95,10 @@ export class CarCabin {
     { const k = Math.min(1, Math.max(0, (this.shift - 0.18) / 0.22)), gx = [-0.16, -0.16, 0, 0, 0.16][this.gear - 1], gz = this.gear % 2 ? -0.2 : 0.2, L = this.lever.rotation; L.z += (-gx - L.z) * k * Math.min(1, dt * 16); L.x += (gz - L.x) * k * Math.min(1, dt * 16); }
     // dials
     const deg = f => (130 - 260 * clamp(f, 0, 1.02)) * Math.PI / 180; this.needles[0].rotation.z = deg(Math.abs(v) * 3.6 / 120); this.needles[1].rotation.z = deg((this.rpm + Math.sin(T * 31) * 14) / 6000); const n = U.night.value; this.vc.emissive.setRGB(0.016 * n, 0.017 * n, 0.02 * n); this.fm.color.setScalar(0.62 + 0.3 * n); this.sm.color.setScalar(0.92 - 0.22 * n);
-    // where the screen stands: always whole in the picture on an iPad, a little higher on a wide phone because of the buttons
-    { const r = innerWidth / innerHeight, [d, H, z] = this.sgAt; this.sg.position.set(r > 1.8 ? 0.02 : 0.045 - Math.max(0, 1.44 - r) * 0.3, d + H * (r > 1.8 ? 0.95 : 0.5), z); }
+    // where the screen stands: always whole in the picture on an iPad, above the buttons of the game
+    { const r = innerWidth / innerHeight, [d, H, z] = this.sgAt; const x = r > 1.8 ? 0.02 : 0.025 - Math.max(0, 1.44 - r) * 0.3; this.sg.position.set(x, d + 0.108 + H / 2, z); this.radio.group.position.set(x, d + 0.052, z + 0.012); }   // the radio stands under it
     { const w = globalThis.BerlinWalk3D?.nav?.() || {}; if (this.nav.draw({ x: car.x, z: car.z, a: car.a, v, night: n, way: w.way || null, goal: w.goal || null, street: w.street || '', clock: clock.hhmm, gear: v < -0.2 ? 'R' : Math.abs(v) < 0.3 ? 'N' : String(this.gear) })) this.st.needsUpdate = true; }
+    this.radio.draw(n);
     // wipers
     const wet = Math.max(season.rain, season.snowing); this.wipe = wet ? this.wipe + dt * (wet > 0.6 ? 5.6 : 3.4) : this.wipe % 6.283 > 0.2 ? this.wipe + dt * 3.4 : 0; const sw = (1 - Math.cos(this.wipe)) / 2 * 1.65; for (const q of this.wipers) q.rotation.z = 0.03 + sw;
     // head

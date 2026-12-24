@@ -59,6 +59,8 @@ export class CityDrive {
   }
   dial(v) { if (v === this.dv) return; this.dv = v; const g = this.dc.getContext('2d'); g.fillStyle = '#0d1412'; g.fillRect(0, 0, 128, 96); g.fillStyle = '#eafff0'; g.textAlign = 'center'; g.font = '800 58px system-ui,Arial'; g.fillText(v, 64, 60); g.font = '600 18px system-ui,Arial'; g.fillStyle = '#7fd8a0'; g.fillText('km/h', 64, 84); this.dt.needsUpdate = true; }
   drop() { this.phys?.leave(); this.hand = false; this.rot = null; this.y = this.shake = 0; this.pool?.set([]); this.cab?.hide(); if (this.hb2) this.hb2.visible = false; if (this.hb) this.hb.visible = false; if (this.blob) this.blob.visible = false; this.kind = null; this.v = 0; this.sound(false); this.aid(); }
+  /** Is the radio on the dashboard in the picture, free to tap? Then the bar of the radio is not needed. */
+  radioSeen() { return this.kind === 'car' && this.seat && !!this.cab?.radio?.seen(); }
   get speed() { return Math.abs(this.v); }
   /** For the traffic: the car you drive is a car like the others. */
   asCar() { return this.kind === 'car' ? { x: this.x, z: this.z, a: this.a, v: Math.max(0, this.v), h: { len: LEN[this.name] }, bus: true } : null; }

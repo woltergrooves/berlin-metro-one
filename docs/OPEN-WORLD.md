@@ -137,8 +137,9 @@ right), `skin(line, distance, wall => …)`, an entry in `SKINS` (you walk into 
 
 ## Animals and car radio (22 Dec 2026)
 - `src/city/CityAnimals.js`: flocks, dogs and the fox come from a hash of place and day (same for everybody). `Beast` is any four-legged animal.
-- `src/systems/CarRadio.js` (new on 23 Dec 2026): 35 live stations of Berlin in four groups plus "My music" (files in IndexedDB on the device), chosen in a wheel. New station = one line in `GROUPS` (https, at most 10 per group). The four stations that were worked out in code are gone (player's wish).
-- **Delay FM** (satire, programme of 29 minutes): texts, voices and songs in `tools/radio/scripts.py`; `voices.py` speaks the lines (slow, keeps what is finished), `build_radio.py` mixes them into `public/assets/radio/delay/` and writes `src/data/delayFm.js`. The parts follow the real clock, the same for everybody. In the part with `request` your own music from "Mine" plays, never longer than the song it replaces. New block = one more `dict(song=…, talk=[…])`; songs only with CC0 or CC BY, makers in the credits. Spotify is not possible: its rules forbid use in games.
+- `src/systems/CarRadio.js`: a short line-up on purpose (player, 24 Dec 2026): Berlin (all ten, Antenne Brandenburg first = where a new device starts), Music (6), Talk (3 stations and 3 podcasts about Berlin) and "Mine" (files in IndexedDB on the device), chosen in a wheel. New station = one line in `GROUPS` (https, at most 10 per group) and one in `S` of `api/now.js`.
+- **Podcasts** (`pod` in `GROUPS`): `api/pods.js` reads the open feeds of the makers (fixed list) and gives title, address and length; the sound goes straight from them to the device. A show goes on where you stopped (localStorage `berlin-radio-pods`); chosen once more = the next episode. They are free to hear, not free of rights: never copy the files.
+- **In the car** (`src/city/DashRadio.js`): a set in the dashboard under the navigation, in every car: off/on, ‹, display (= wheel), ›, dial. Under 210 pixels wide (iPhone) every tap opens the wheel. `seen()` says whether it is in the picture and free to tap; if not, the bar comes back.
 
 ## Ideas from "Ride a bike through New York" (22 Dec 2026)
 
@@ -193,7 +194,7 @@ Design: `docs/superpowers/specs/2026-12-23-open-air-stations-design.md`. Round 2
 
 ## Radio: phone, off, song and programme (23 Dec 2026)
 - App Radio on the phone (`BerlinRadio.page`), button ⏻ in the bar. On the phone it plays everywhere, also in the metro.
-- `api/now.js` is a Vercel function: song and programme of 33 stations in one answer, kept 25 seconds at the edge. New station = one line in `S`, with the same name as in `CarRadio.js`. Unknown = the station simply shows its own line.
+- `api/now.js` is a Vercel function: song and programme of all live stations in one answer, kept 25 seconds at the edge. New station = one line in `S`, with the same name as in `CarRadio.js`. Unknown = the station simply shows its own line.
 
 ## Districts (roadmap 17 to 23, 23 Dec 2026)
 - `src/districts/<id>/`, collected in `src/districts/index.js`: kreuzberg, friedrichshain, mitte, prenzlauerberg, city_west, neukoelln, outer. How it works and the rules: `docs/DISTRICTS.md`. Pictures: `tools/district/look.mjs`.
@@ -283,3 +284,4 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 - **People on the way:** `src/street/OnTheWay.js` (who gets on, where they stand) and `src/data/rides.js` (20 people and scenes, `QUEUED_RIDES` for what follows in the street). Who gets on follows from trip, stop and day. Below ground they stand in the group `Prop_Company` and move after the player has moved (`company()` in `Walk3D.js`). Rules for texts: at most 35 words in a balloon, never `c.time()`. Inspectors also come in the trains of `createLine` (U1, U3 to U7, U9, S-Bahn); the U2 and U8 keep their old check. One to try: `BerlinWalk3D.meet('ride-tilda')`, gets on at the next stop. Check of all texts and answers: `node tools/district/scenes.mjs rides`.
 - **Jobs on the way:** `game.kurier.takeOver(next stop)`; button in the phone (Jobs) while `BerlinWalk3D.aboard()` is not null, and the courier in `rides.js`.
 - **BVG-Abo:** €63, once, for good; BVG app or ticket machine. `s.abo` = the day you bought it. It is an AB ticket that never runs out, so everything that looks at tickets knows it.
+- **Bare trees** (`tools/city/build_winter.py`): the twigs grow past the outline of the summer tree, so every tree is drawn with room around it and then fitted into its cell. Before 24 Dec they were cut off straight at the edge: brown blocks in the distance.

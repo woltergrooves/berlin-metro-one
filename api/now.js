@@ -24,12 +24,25 @@ const RBBSHOW = b => async () => { const h = await text(`https://www.${b}.de/liv
 // The day programme of Deutschlandfunk is a big page: once per copy of this function and per half hour.
 const pages = new Map(); const DLF = site => async () => { let p = pages.get(site); if (!p || Date.now() - p.t > 18e5) { const h = (await text(`https://www.${site}.de/programm`, 8000)).replace(/&quot;/g, '"').replace(/\\u002F/g, '/'), L = [...h.matchAll(/"startDateRaw":"([^"]+)"/g)].map(m => { const near = h.slice(Math.max(0, m.index - 1500), m.index + 1500), k = 1500 - Math.max(0, 1500 - m.index), T = [...near.matchAll(/"(?:title|name|headline)":"([^"]{3,120})"/g)].sort((a, b) => Math.abs(a.index - k) - Math.abs(b.index - k))[0]; return [Date.parse(m[1]), plain(T?.[1])]; }).filter(q => q[0] && q[1]).sort((a, b) => a[0] - b[0]); pages.set(site, p = { t: Date.now(), L }); } const now = Date.now(), q = p.L.filter(v => v[0] <= now).at(-1); return q && now - q[0] < 4 * 36e5 ? { show: q[1] } : {}; };
 const S = {
-  radioeins: ICY(RBB('radioeins')), Fritz: ICY(RBB('fritz')), FluxFM: FLUX('7efc3ff2-4804-431f-aaa9-7d1f8a7727c7'), 'STAR FM': SABC('30_vqtea82nbeon_wvxg'), 'KISS FM': LOVE('top-stream-service.loverad.io/v1/kiss', 3), 'JAM FM': SABC('jamfm-live'), bigFM: SABC('atsw_rkvh6tuyus_ltun'), COSMO: ICY('https://dispatcher.rndfnk.com/wdr/cosmo/live/mp3/128/stream.mp3'), 'Metropol FM': SABC('77_8dsw7gc1qgz6_lc0t'),
-  '94,3 rs2': LOVE('top-stream-service.loverad.io/v1/rs2', 7), '104.6 RTL': SABC('rtlberlin-live'), Energy: ICY('https://frontend.streamonkey.net/energy-berlin/stream/mp3'), '105’5 Spreeradio': SABC('spreeradio-live'), 'BB Radio': SABC('bbradio-live'), 'Berliner Rundfunk': LOVE('top-stream-service.loverad.io/v1/br', 5), 'rbb 88.8': both(RBBSHOW('rbb888'), ICY(RBB('rbb888'))), 'Antenne Brandenburg': both(RBBSHOW('antennebrandenburg'), ICY(RBB('antennebrandenburg'))), 'Radio Paradiso': ICY('https://streams.paradiso.de/Berlin/mp3-192/radiode/'), 'Radio TEDDY': SABC('teddy-live'),
-  ElektroFlux: SABC('flx_electro'), Clubsandwich: SABC('flx_clubsandwich'), Chillhop: FLUX('e3d6cb48-55bb-41c5-ab72-9def83aa3ca8'), 'Berlin Now': ICY('https://streams.fluxfm.de/Now/mp3-128/audio/', /^Berlin Now$/), 'Cashmere Radio': async () => { const d = await json('https://cashmereradio.airtime.pro/api/live-info-v2'); return { show: plain(d.shows?.current?.name) }; }, 'Refuge Worldwide': async () => ({ show: plain((await json('https://public.radio.co/stations/s3699c5e49/status')).current_track?.title) }), 'THF Radio': async () => ({ show: plain(await icy('https://stream.thfradio.space/live.mp3')).replace(/^THF Radio - /, '') }), '88vier': ICY('https://ice.rosebud-media.de/88vier'), JazzRadio: ICY('https://stream.jazzradio.net/s/0b114127-f311-4cd5-a820-72ab7a2543ae/radio.mp3'),
-  'rbb24 Inforadio': async () => { const r = await both(RBBSHOW('inforadio'), async () => ({ item: plain(await icy(RBB('inforadio'))) }))(); return { show: r.show, song: r.item }; }, Deutschlandfunk: async () => { const r = await both(DLF('deutschlandfunk'), async () => ({ item: plain(await icy('https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3')).replace(/, (?=[A-ZÄÖÜ][^,]*$)/, ' – ') }))(); return { show: r.show, song: r.item }; },
-  'Deutschlandfunk Kultur': both(DLF('deutschlandfunkkultur'), ICY('https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3')), 'Deutschlandfunk Nova': async () => { const d = await json('https://www.deutschlandfunknova.de/actions/dradio/playlist/onair'); return { song: song(d.playlistItem?.artist, d.playlistItem?.title), show: plain(d.show?.title) }; }, 'BBC World Service': async () => ({ show: plain((await json('https://rms.api.bbc.co.uk/v2/broadcasts/latest?service=bbc_world_service&on_air=now')).data?.[0]?.programme?.titles?.primary) }),
-  radio3: both(RBBSHOW('radiodrei'), ICY(RBB('rbbkultur'))), 'Klassik Radio': SABC('klassikr-live'),
+  radioeins: ICY(RBB('radioeins')),
+  Fritz: ICY(RBB('fritz')),
+  FluxFM: FLUX('7efc3ff2-4804-431f-aaa9-7d1f8a7727c7'),
+  'STAR FM': SABC('30_vqtea82nbeon_wvxg'),
+  'KISS FM': LOVE('top-stream-service.loverad.io/v1/kiss', 3),
+  'JAM FM': SABC('jamfm-live'),
+  bigFM: SABC('atsw_rkvh6tuyus_ltun'),
+  COSMO: ICY('https://dispatcher.rndfnk.com/wdr/cosmo/live/mp3/128/stream.mp3'),
+  'Metropol FM': SABC('77_8dsw7gc1qgz6_lc0t'),
+  'Berliner Rundfunk': LOVE('top-stream-service.loverad.io/v1/br', 5),
+  'rbb 88.8': both(RBBSHOW('rbb888'), ICY(RBB('rbb888'))),
+  'Antenne Brandenburg': both(RBBSHOW('antennebrandenburg'), ICY(RBB('antennebrandenburg'))),
+  ElektroFlux: SABC('flx_electro'),
+  'Cashmere Radio': async () => { const d = await json('https://cashmereradio.airtime.pro/api/live-info-v2'); return { show: plain(d.shows?.current?.name) }; },
+  'Refuge Worldwide': async () => ({ show: plain((await json('https://public.radio.co/stations/s3699c5e49/status')).current_track?.title) }),
+  JazzRadio: ICY('https://stream.jazzradio.net/s/0b114127-f311-4cd5-a820-72ab7a2543ae/radio.mp3'),
+  'rbb24 Inforadio': async () => { const r = await both(RBBSHOW('inforadio'), async () => ({ item: plain(await icy(RBB('inforadio'))) }))(); return { show: r.show, song: r.item }; },
+  'Deutschlandfunk Kultur': both(DLF('deutschlandfunkkultur'), ICY('https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3')),
+  'BBC World Service': async () => ({ show: plain((await json('https://rms.api.bbc.co.uk/v2/broadcasts/latest?service=bbc_world_service&on_air=now')).data?.[0]?.programme?.titles?.primary) }),
 };
 /** A stream that only says its own name says nothing. */
 const flat = v => v.toLowerCase().replace(/vom rbb|berlin|live|radio(?=\s|$)|[^a-z0-9äöüß]/g, ''), itself = (v, k) => { const f = flat(v); return !f || /^(www\.|https?:)/i.test(v) || f === flat(k) || f === k.toLowerCase().replace(/[^a-z0-9äöüß]/g, ''); };
