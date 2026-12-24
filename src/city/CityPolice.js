@@ -59,8 +59,8 @@ export class CityPolice {
   // ── The case ──
   /** → the entry on the bill, or null. by = the witness or the victim. */
   report(kind, x, z, { by = null, old = null } = {}) {
-    if (globalThis.BerlinSpeedTest?.on) return null; if (this.case?.phase === 'back') this.close(); const L = LAW[kind], K = (this.case ||= { bill: [], t: 0, wait: 11, lost: 0, gone: 0, hot: 0, level: 1, more: [], blocks: [], next: 0, nextBlock: 0, phase: 'call', at: [x, z], seen: false, look: memory.look(), talk0: this.E?.talk || null, held: 0 }); if (!K.bill.length) { this.stats.cases++; regie.took('danger'); } const again = K.bill.some(b => b.kind === kind), e = { kind, cents: L[again ? 1 : 0] }; if (kind === 'flee' && K.bill.filter(b => b.kind === 'flee').length > 1) return null; K.bill.push(e); K.at = [x, z]; K.lost = K.gone = 0; { const n = k => K.bill.filter(b => b.kind === k).length; this.raise(K, n('ram') > 2 ? 4 : n('flee') > 1 || n('ram') > 1 || n('hit') > 3 ? 3 : n('flee') || n('ram') || n('race') || n('hit') > 1 ? 2 : 1); }
-    if (old) e.fact = old; else if (Math.abs(L[3]) > 3 && !again) { e.fact = memory.report(kind, L[3], { look: K.look }); this.say(`👎 ${L[4]}`); } else this.E?.rep(again ? -1 : L[3], again ? '' : L[4]);
+    if (globalThis.BerlinSpeedTest?.on) return null; if (this.case?.phase === 'back') this.close(); const L = LAW[kind], K = (this.case ||= { bill: [], t: 0, wait: 11, lost: 0, gone: 0, hot: 0, level: 1, more: [], blocks: [], next: 0, nextBlock: 0, phase: 'call', at: [x, z], seen: false, coat: memory.look(), talk0: this.E?.talk || null, held: 0 }); if (!K.bill.length) { this.stats.cases++; regie.took('danger'); } const again = K.bill.some(b => b.kind === kind), e = { kind, cents: L[again ? 1 : 0] }; if (kind === 'flee' && K.bill.filter(b => b.kind === 'flee').length > 1) return null; K.bill.push(e); K.at = [x, z]; K.lost = K.gone = 0; { const n = k => K.bill.filter(b => b.kind === k).length; this.raise(K, n('ram') > 2 ? 4 : n('flee') > 1 || n('ram') > 1 || n('hit') > 3 ? 3 : n('flee') || n('ram') || n('race') || n('hit') > 1 ? 2 : 1); }
+    if (old) e.fact = old; else if (Math.abs(L[3]) > 3 && !again) { e.fact = memory.report(kind, L[3], { look: K.coat }); this.say(`👎 ${L[4]}`); } else this.E?.rep(again ? -1 : L[3], again ? '' : L[4]);
     if (by && 'cop' in by) K.wait = Math.min(K.wait, K.t + 1); else if (by && kind === 'steal') { by.phone = true; by.target = null; by.face = Math.atan2(x - by.pos.x, z - by.pos.z); setTimeout(() => { if (by.fig && this.case === K && !this.E?.talk) { by.bubbleName ||= ''; this.E.shout(by, ['“Hallo, Polizei? Somebody is stealing a car here!”', '“Eins-eins-null … ja, right now, in front of me!”', '“That is not your car! I am calling the police!”'][by.seed % 3]); } }, 900); for (const p of this.city.life.people) if (p.w === by) p.rest = 9; } return e;
   }
   /** More of them. Never down again: a case ends, it does not shrink. */
@@ -70,7 +70,7 @@ export class CityPolice {
   forgive(e) { const K = this.case; if (e?.fact) memory.mend(e.fact); this.E?.rep(3, 'You stopped and helped'); if (!K || !e) return; K.bill = K.bill.filter(b => b !== e); if (!K.bill.length && !/stop|talk/.test(K.phase)) this.close('They called it off'); }
   close(text = '') { const K = this.case; if (!K) return; this.case = null; if (K.o) this.E?.drop(K.o.key); if (K.c) this.home(K.c); this.stand(K); this.city.life.siren = this.city.life.sirens = null; if (text) this.say(text); this.chip(); }
   /** They cannot find you any more. */
-  escape(text) { const K = this.case; if (!K) return; this.stats.lost++; { const D = this.drive(); if (D.kind === 'car' && D.hot) D.since = Math.min(D.since ?? 1e15, performance.now() - NOTICED * 1000); } this.onLost?.(); regie.over('danger'); this.close(memory.wanted(K.look) ? `${text} · but they have a description: ${coat(K.look)}` : text); }
+  escape(text) { const K = this.case; if (!K) return; this.stats.lost++; { const D = this.drive(); if (D.kind === 'car' && D.hot) D.since = Math.min(D.since ?? 1e15, performance.now() - NOTICED * 1000); } this.onLost?.(); regie.over('danger'); this.close(memory.wanted(K.coat) ? `${text} · but they have a description: ${coat(K.coat)}` : text); }
   letter(cents) { this.E?.later({ s: 'police-letter', in: 2, days: 40, data: { cents } }); }
 
   // ── The van ──
@@ -137,15 +137,15 @@ export class CityPolice {
   }
   /** Nobody is after you, but a patrol looks out of the window: is that the coat from the report? */
   known(x, z) {
-    const now = performance.now(); if (now - (this.peek || 0) < 500 || now < (this.calm || 0)) return; this.peek = now; const f = memory.wanted(), E = this.E; if (!f || E?.talk || !regie.may('danger')) return; const c = this.city.life.cars.find(q => q.cop && !q.crash && !q.block && Math.hypot(q.x - x, q.z - z) < FAR && this.clear(q.x, q.z, x, z)); if (!c) return;
+    const now = performance.now(); if (now - (this.peek || 0) < 500 || now < (this.calm || 0)) return; this.peek = now; const f = memory.wanted(), E = this.E; if (!f || E?.talk || this.drive().kind === 'car' || !regie.may('danger')) return; const c = this.city.life.cars.find(q => q.cop && !q.crash && !q.block && Math.hypot(q.x - x, q.z - z) < FAR && this.clear(q.x, q.z, x, z)); if (!c) return;
     this.calm = now + 3e5; this.report(LAW[f.k] ? f.k : 'steal', x, z, { by: c, old: f }); this.say(`🚓 They slow down. Somebody has described ${coat(f.l)}`);
   }
   /** You put on something else. While they see you it changes nothing. */
-  changed(K) { const l = memory.look(); if (l === K.look) return; K.look = l; if (K.sees) return this.say('🧥 They have just watched you change'); K.lost += LEVEL[K.level].lose[1] * 0.6; this.say('🧥 They are looking for somebody in another coat'); }
+  changed(K) { const l = memory.look(); if (l === K.coat) return; K.coat = l; if (K.sees) return this.say('🧥 They have just watched you change'); K.lost += LEVEL[K.level].lose[1] * 0.6; this.say('🧥 They are looking for somebody in another coat'); }
   /** You were in the middle of a talk when it began: they wait at the kerb, 90 seconds at most, and nothing runs on. → true while they wait */
   hold(K, dt) {
     const T = this.E?.talk; if (!T || T.o.key === 'x:police') { if (K.talk0) { K.talk0 = null; for (const c of [K.c, ...K.more]) if (c) c.halt = false; } return false; } if ((K.held += dt) > HOLD) { this.say('🚓 „Entschuldigung. Das kann warten, wir nicht.“'); this.E.interrupt(); return false; }
-    for (const c of [K.c, ...K.more]) if (c) c.halt = Math.hypot(c.x - this.at()[0], c.z - this.at()[1]) < 40; this.chip(K.c ? 'They let you finish your sentence' : '', K.level); return true;
+    for (const c of [K.c, ...K.more]) if (c) c.halt = Math.hypot(c.x - this.at()[0], c.z - this.at()[1]) < 40; this.noise(null, dt); this.chip(K.c ? 'They let you finish your sentence' : '', K.level); return true;
   }
   /** Back into the ordinary traffic. */
   home(c) {
@@ -199,7 +199,7 @@ export class CityPolice {
   async talk(c) {
     const K = this.case; if (!K) return; if (!K.bill.length) { await c.ask('“All settled among yourselves already? Then we will not keep you. Schönen Tag noch.”', ['Goodbye']); return this.done(K); } const kinds = new Set(K.bill.map(b => b.kind)), known = memory.priors(), old = K.bill.some(b => b.fact && b.fact.day < (globalThis.BerlinClock?.livedDay ?? 1)), sorry = known > 2 ? 0.9 : 0.75; let f = 1;
     if (K.level > 2) await c.ask(['“Three vans and a road block. My colleague had to put down his Currywurst. He is still talking about it.”', '“Half the district was out for you. I hope it was worth it, because now comes the paperwork.”'][K.level - 3], ['I am sorry']); else if (kinds.has('flee')) await c.ask('“So. Engine off, hands where I can see them. That was a very short holiday.”', ['Sorry. I panicked']);
-    if (old) await c.ask(`“You match a description. ${coat(K.look).replace(/^./, q => q.toUpperCase())}. We have read it out every morning this week.”`, ['Lots of people wear that', 'All right']);
+    if (old) await c.ask(`“You match a description. ${coat(K.coat).replace(/^./, q => q.toUpperCase())}. We have read it out every morning this week.”`, ['Lots of people wear that', 'All right']);
     if (kinds.has('steal')) {
       const a = await c.ask(`“Guten Tag, Polizei Berlin.${known > 1 ? ' You again.' : ''} Is this your car?”`, ['No. I took it', 'I only borrowed it', 'Of course it is mine']); if (a === 0) { f = sorry; await c.ask('“Well. That saves all of us an hour.”'); } else if (a === 1) await c.ask('“Borrowed. The owner used another word for it on the phone.”'); else { f = 1.2; await c.ask('“Then you know the number plate by heart. … No? I thought so.”'); c.rep(-1); }
     } else if (kinds.has('race')) {
@@ -209,7 +209,7 @@ export class CityPolice {
     } else await c.ask('“Guten Tag, Polizei Berlin. That was our van.”', ['I am sorry']);
     const cents = Math.min(LEVEL[K.level].most, Math.round(this.cents * f / 500) * 500), names = [...kinds].map(k => LAW[k][2]), list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names[0] || 'the trouble', now = Math.min(cents, Math.floor(c.money() / 1000) * 500), b = await c.ask(`“For ${list}: ${euro(cents)}.”`, [...(now >= 500 ? [now < cents ? `Pay ${euro(now)} now` : `Pay ${euro(cents)}`] : []), 'I have not got that on me']), paid = now >= 500 && b === 0 && c.pay(now, 'the fine') ? now : 0;   // never more than half of what you have at once
     if (paid) c.note(`🚓 Fine paid · ${euro(paid)}`); if (paid < cents) { await c.ask(paid ? '“The rest comes by letter. We are not monsters.”' : '“Then you will get a letter. It will not get any smaller on the way.”'); this.letter(paid ? cents - paid : Math.round(cents * 1.15 / 100) * 100); }
-    memory.caught([...kinds], K.look); regie.over('fine'); if (known > 3) await c.ask('“That is number ' + (known + 1) + ' in four weeks. We have given you a folder of your own. It is green.”', ['Thank you, I think']);
+    memory.caught([...kinds], K.coat); regie.over('fine'); if (known > 3) await c.ask('“That is number ' + (known + 1) + ' in four weeks. We have given you a folder of your own. It is green.”', ['Thank you, I think']);
     const hot = this.drive().kind === 'car' ? this.drive().hot : this.drive().left?.hot; if (hot && kinds.has('steal') || this.drive().kind === 'car' && kinds.has('race')) { await c.ask('“The car stays here. You go on by U-Bahn.”', ['All right']); this.out(); } else await c.ask('“Schönen Tag noch. And keep your eyes on the road.”', ['Goodbye']); this.done(K);
   }
   done(K) { if (this.case !== K) return; K.phase = 'back'; K.back = 8; K.bill = []; K.o.cast.forEach((w, i) => { w.pace = 1.5; w.to(...this.door(K.c, i)); }); K.c.siren = false; this.city.life.siren = null; this.stand(K); }

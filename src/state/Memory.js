@@ -21,7 +21,12 @@ export const standing = r => { let b = NAME[0][1]; for (const [n, t] of NAME) if
 const LOW = -40, HIGH = 140, DAY = 6, BOND = [-6, 12], MOST = 48, BIG = 7, WEARS = [14, 28], HEARD = 2, WEAR = 0.15, WEEKS = 4;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = v => Math.round(v * 100) / 100, ttl = f => WEARS[Math.abs(f.w) >= BIG ? 1 : 0];
 let s = null, here = 'Mitte';
-const fresh = () => ({ v: 1, names: {}, gain: {}, hurt: {}, day: clock.livedDay, bonds: {}, facts: [], n: 0, rec: {} }), S = () => (s ||= readSection('memory') || fresh()), store = () => writeSection('memory', S(), true);   // later: the next write saves it, and whoever changes something here always writes something after it
+const fresh = () => ({ v: 1, names: {}, gain: {}, hurt: {}, day: clock.livedDay, bonds: {}, facts: [], n: 0, rec: {} }), S = () => (s ||= readSection('memory') || older()), store = () => writeSection('memory', S(), true);   // later: the next write saves it, and whoever changes something here always writes something after it
+/** The first time in an older save, whoever asks first (the contacts are there before the street is): the one name for all of Berlin becomes one for every district. A good name counts everywhere and wears off, a bad one only in Mitte and where you know somebody (`bad`, until start() knows who lives where). */
+function older() {
+  const q = fresh(), old = readSection('encounters'), r = clamp(Number(old?.rep) || 0, LOW, HIGH), F = old?.flags || {}; for (const [d] of DISTRICTS) if (r > 0 || r < 0 && d === 'Mitte') q.names[d] = r; if (r < 0) q.bad = r;
+  for (const [flag, k] of [['police', 'police'], ['dodger', 'ticket'], ['thief', 'wallet']]) if (F[flag]) q.rec[k] = Array(k === 'police' ? Math.min(6, F.police) : 1).fill(week.n); return q;
+}
 const move = (d, n) => { const N = S().names; N[d] = r2(clamp((N[d] || 0) + n, LOW, HIGH)); };
 
 /** A lived day has gone by. */
@@ -73,12 +78,8 @@ export const memory = {
   caught(kinds, look = memory.look()) { memory.book(kinds); const q = S(); for (const f of q.facts) if (f.r && f.l === look) delete f.r; writeSection('memory', q); },
   /** How often in the last four weeks; all = ever. */
   priors(k, all) { const R = S().rec; return (k ? [k] : Object.keys(R)).reduce((n, q) => n + (R[q] || []).filter(w => all || week.n - w < WEEKS).length, 0); },
-  // ── Older saves ──
-  /** old: section `encounters` from before; home(id) → the district of somebody you know. A good name counts everywhere and wears off, a bad one only in Mitte and where you know somebody. */
-  start(old, home) {
-    if (readSection('memory')) { S(); return turn(); } s = fresh(); const r = clamp(Number(old?.rep) || 0, LOW, HIGH), known = new Set(['Mitte']); for (const id in old?.people || {}) if (old.people[id]?.met) { const d = home?.(id); if (d) known.add(d); }
-    for (const [d] of DISTRICTS) if (r > 0 || known.has(d)) s.names[d] = r; const F = old?.flags || {}; for (const [flag, k] of [['police', 'police'], ['dodger', 'ticket'], ['thief', 'wallet']]) if (F[flag]) s.rec[k] = Array(k === 'police' ? Math.min(6, F.police) : 1).fill(week.n); writeSection('memory', s);
-  },
+  /** When the street is there. old: section `encounters`; home(id) → the district of somebody you know. */
+  start(old, home) { const q = S(); if (q.bad) { for (const id in old?.people || {}) if (old.people[id]?.met) { const d = home?.(id); if (d && q.names[d] === undefined) q.names[d] = q.bad; } delete q.bad; } writeSection('memory', q); turn(); },
   status: () => ({ here, name: memory.here, names: { ...S().names }, facts: S().facts, rec: S().rec, wanted: memory.wanted()?.k || null, bonds: Object.fromEntries(Object.entries(S().bonds).map(([k, b]) => [k, b[0]])) }),
 };
 clock.subscribe(() => { if (s) turn(); });
