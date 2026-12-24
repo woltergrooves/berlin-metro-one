@@ -21,9 +21,11 @@ const set = (s, v) => Object.fromEntries(s.split(' ').map(id => [id, v]));
 export const USE = {
   ...set('chips broetchen banane kaese brezel croissant franzbroetchen kuchen doener duerum currywurst pommes pralinen obst bratwurst mandeln goezleme mais koefte oliven baklava brot fisch fischbroetchen kimchi bunnem phobo momos empanada pulled stadionwurst spaetzle tiramisu drachenfrucht sauerteig cw_torte cw_lachs cw_auster wd_brisket wd_fisch wd_schnitzel wd_oliven wd_kaese wd_brot bergkaese', 'eat'),
   ...set('mate wasser cola kaffee cappuccino flatwhite filterkaffee caphesua ayran limo sterni bier radler becherbier hallenbier gluehwein caipi wd_wein', 'drink'),
-  schirm: 'umbrella', cw_schirm: 'umbrella', taschenlampe: 'torch', spray: 'spray', ticket: 'ticket', camera: 'camera',
+  schirm: 'umbrella', cw_schirm: 'umbrella', taschenlampe: 'torch', jacket: 'wear', shirt: 'wear', cap: 'hat', cw_hat: 'hat', schal: 'hat', spray: 'spray', ticket: 'ticket', camera: 'camera',
 };
 const AWAKE = set('mate cola kaffee cappuccino flatwhite filterkaffee caphesua', 1), BOTTLE = set('mate wasser cola limo sterni', 1), BEER = set('sterni bier radler becherbier hallenbier gluehwein caipi wd_wein', 1), SPRAYS = 6, TAGS = 5, KEEP = 60;
+/** What hangs in the wardrobe of city_west/wear.js as a jacket and as a shirt, and how it is called. */
+const CLOTHES = { jacket: { rain: 'Yellow raincoat', coat: 'Winter coat', leather: 'Leather jacket', track: 'Tracksuit top', loden: 'Loden coat', suit: 'The suit' }, shirt: { white: 'White shirt', navy: 'Navy jumper', parrot: 'Parrots' } };
 const S = () => globalThis.BerlinStreet, W = () => globalThis.BerlinWalk3D, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** Short noises, made on the spot: a hiss, a click, a bite. */
@@ -42,7 +44,7 @@ export class HandHeld {
   // ── Taking and putting away ──
   /** From the wheel. id = thing in the bag, 'ticket' or 'camera'. */
   use(id) {
-    const what = USE[id]; if (!what) return; if (W()?.wheel?.()) return this.say('Hands on the wheel · park first'); if (what === 'eat' || what === 'drink') return this.consume(id, what); if (held.id === what) return this.away();
+    const what = USE[id]; if (!what) return; if (W()?.wheel?.()) return this.say('Hands on the wheel · park first'); if (what === 'eat' || what === 'drink') return this.consume(id, what); if (what === 'wear' || what === 'hat') return this.dress(id, what); if (held.id === what) return this.away();
     if (W()?.busy?.()) return this.say('You need your hands free for that'); if (what === 'ticket' && !this.ticket) return this.say('No valid ticket · buy one at a machine or on the tram');
     this.away(); if (this.bite) { this.bite.g.visible = false; this.bite = null; } held.id = what; this.id = id; this.now = this.model(what === 'umbrella' ? 'open' : id); this.now.visible = true; this.rise = 0; noise(0.09, what === 'umbrella' ? 500 : 1800, 0.05);
     if (what === 'camera') { this.finder(true); this.say('📷 Tap the button for a picture'); } else if (what === 'spray') this.say('🎨 Stand in front of a wall and tap the button'); else if (what === 'umbrella' && season.rain < 0.05 && season.snowing < 0.05) this.say('☂️ It is not even raining');
@@ -51,6 +53,12 @@ export class HandHeld {
   away() { if (this.now) this.now.visible = false; this.now = null; this.finder(false); held.id = null; held.dry = false; TORCH.x = 0; }
   /** A short tap on the button while you hold something: → true when that did something. */
   act() { if (held.id === 'camera') { this.shoot(); return true; } if (held.id === 'spray') { this.spray(); return true; } if (held.id) { this.away(); return true; } return false; }
+  /** Something else on: strangers and the police remember a coat, not a face (Memory.js). Again = the next one, or off. */
+  dress(id, what) {
+    const D = readSection('districts') || {}, c = (D.city_west ||= {}); c.own ||= []; c.on ||= 'own'; c.hat ||= 'none'; let name; if (what === 'hat') { c.hat = c.hat === id ? 'none' : id; name = c.hat === 'none' ? 'Nothing on your head' : `${S()?.nameOf(id)[0]} on`; }
+    else { const K = CLOTHES[id], L = c.own.filter(q => K[q]), all = ['own', ...L, ...((S()?.has(id) || 0) > L.length ? [id] : [])], i = all.indexOf(c.on); c.on = all[(i < 0 ? 1 : i + 1) % all.length] || 'own'; name = c.on === 'own' ? 'Back in your own clothes' : `${K[c.on] || (id === 'jacket' ? 'The other jacket' : 'The other shirt')} on`; }
+    writeSection('districts', D); const E = globalThis.BerlinStreetLife; if (E?.save?.flags) { E.flag('cwLook', c.on); } noise(0.25, 1400, 0.04, 0.5); this.say(`🧥 ${name}`);
+  }
   consume(id, what) {
     if (this.bite) return; if (!S()?.take(id)) return this.say('Nothing left of that'); const name = S().nameOf(id)[0]; this.back = held.id && this.id; this.away(); const g = this.model(id, what); g.visible = true; g.scale.setScalar(g.userData.s * 0.78); this.bite = { g, t: 0, what, n: 0 };
     const empty = BOTTLE[id] ? 1 : 0; if (AWAKE[id]) held.boost(1.18, 180); else if (what === 'eat') held.boost(1.1, 240); if (BEER[id]) this.tipsy = Math.min(1, this.tipsy + 0.4);

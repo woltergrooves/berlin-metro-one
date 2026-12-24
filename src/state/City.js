@@ -14,6 +14,9 @@ const lastSunday = (y, m) => { const d = new Date(Date.UTC(y, m, 0)); d.setUTCDa
 export function berlinOffset(t = Date.now()) { const y = new Date(t).getUTCFullYear(), a = +lastSunday(y, 3) + HOUR, b = +lastSunday(y, 10) + HOUR; return t >= a && t < b ? 2 : 1; }
 const real = () => Math.floor((Date.now() + berlinOffset() * HOUR) / DAY), night = () => Math.floor((clock.dayNumber * 1440 + clock.minute - SWITCH) / 1440), num = v => (Number.isFinite(v) ? v : null);
 
+/** Seconds between the last time this save was written and the moment it was opened; and fn(seconds) every time the game comes back to the screen. */
+export const awayAtStart = () => Math.max(0, (OPENED - lastWrite()) / 1000), back = new Set(), onReturn = fn => back.add(fn);
+const OPENED = Date.now();
 let s = { seed: FIRST_SEED, date: real(), day: clock.dayNumber }, last = night(), hidden = 0; const fns = new Set();
 const store = () => writeSection('city', s);
 function turn() { const d = real(); if (d === s.date) return; s.date = d; store(); for (const fn of fns) { try { fn(); } catch (e) { console.error('[Berlin Life] date', e); } } }
@@ -32,5 +35,5 @@ export const city = {
 export const cityClock = { get day() { return clock.dayNumber; }, get minute() { return clock.minute; }, get weekday() { return clock.weekday; }, get weekdayName() { return clock.weekdayName; }, get date() { return s.date; } };
 
 clock.subscribe(() => { if (s.day !== clock.dayNumber) { s.day = clock.dayNumber; store(); } const n = night(); if (n !== last) { last = n; turn(); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden) hidden = Date.now(); else if (hidden && Date.now() - hidden > HOUR) turn(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) hidden = Date.now(); else if (hidden) { const away = Date.now() - hidden; hidden = 0; if (away > HOUR) turn(); for (const fn of back) fn(away / 1000); } });
 globalThis.BerlinCity = { status: () => ({ ...s, real: real() }) };

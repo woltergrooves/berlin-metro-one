@@ -9,7 +9,7 @@ import { readSection, writeSection } from '../state/Store.js';
 import { held } from '../state/Held.js';
 import { HandHeld, USE } from '../street/HandHeld.js';
 
-const N = 8, OWN = { phone: ['Phone', '📱'], camera: ['Camera', '📷'], ticket: ['Ticket', '🎫'] }, ICON = { umbrella: '☂️', torch: '🔦', camera: '📷', ticket: '🎫', spray: '🎨' }, HOLD = 170, REACH = 24;
+const N = 8, OWN = { phone: ['Phone', '📱'], camera: ['Camera', '📷'], ticket: ['Ticket', '🎫'] }, ICON = { umbrella: '☂️', torch: '🔦', camera: '📷', ticket: '🎫', spray: '🎨', wear: '🧥', hat: '🧢' }, HOLD = 170, REACH = 24;
 let game = null, hand = null, jump = null, btn = null, wheel = null, svg = null, state = null, open = false, sticky = false, hot = -1, drag = null, was = null;
 const S = () => globalThis.BerlinStreet, can = id => !!(OWN[id] || USE[id]), count = id => (OWN[id] ? 1 : S()?.has(id) || 0), nameOf = id => OWN[id] || S()?.nameOf(id) || [id, '📦'], save = () => writeSection('wheel', state);
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -35,7 +35,7 @@ html.bl-map .blRound,html.bl-sheet .blRound,html.bl-map #blWheel,html.bl-map #bl
 #blWheel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:16021;display:none;--w:min(86vw,72vh,400px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#blWheel.on{display:block}#blWheel svg{display:block;width:var(--w);height:var(--w);touch-action:none;cursor:pointer;filter:drop-shadow(0 6px 22px #000a)}
 #blWheel path{fill:#16191de6;stroke:#ffffff2b;stroke-width:1.5}#blWheel g.hot path{fill:#f0c419}#blWheel g.now path{stroke:#f0c419;stroke-width:4}#blWheel text{text-anchor:middle;pointer-events:none;font:700 15px var(--hudfont,"Helvetica Neue",Arial,sans-serif);fill:#fff}#blWheel .e{font-size:40px}#blWheel .q{font-size:14px;fill:#c9ced4}#blWheel g.hot .q{fill:#16191d}#blWheel g.none{opacity:.45}#blWheel circle{fill:#0d0f12f2;stroke:#ffffff2b;stroke-width:1.5}#blWheel .c1{font-size:18px}#blWheel .c2{font-size:13px;font-weight:500;fill:#c9ced4}`;
 const at = (x, y) => Math.floor(((Math.atan2(x, -y) / (2 * Math.PI) + 1 + 0.5 / N) % 1) * N);
-const HINT = { eat: 'eat it', drink: 'drink it', umbrella: 'open it', torch: 'switch it on', ticket: 'hold it up', camera: 'take pictures', spray: 'leave your tag' };
+const HINT = { eat: 'eat it', drink: 'drink it', umbrella: 'open it', torch: 'switch it on', ticket: 'hold it up', camera: 'take pictures', spray: 'leave your tag', wear: 'put it on', hat: 'on or off' };
 function paint() {
   const p = (a, d) => `${(Math.sin(a) * d).toFixed(1)} ${(-Math.cos(a) * d).toFixed(1)}`, R = 197, r = 74, id = hot >= 0 ? state.slots[hot] : null, now = held.id;
   svg.innerHTML = state.slots.map((q, i) => { const a = (i - 0.5) / N * 2 * Math.PI, b = (i + 0.5) / N * 2 * Math.PI, m = i / N * 2 * Math.PI, x = (Math.sin(m) * 138).toFixed(1), y = -Math.cos(m) * 138, n = q ? count(q) : 0, [name, e] = q ? nameOf(q) : ['Empty', ''];

@@ -10,6 +10,9 @@ function eta(seconds) {
   return `${mins}:${String(whole % 60).padStart(2, '0')}`;
 }
 
+/** 1.6 to 5 seconds: fifteen characters a second. With others waiting at most two thirds of it. */
+export const readingTime = (text, waiting = 0) => Math.round(Math.max(1600, Math.min(5000, 600 + text.length / 15 * 1000) * (waiting > 1 ? 0.66 : 1)));
+
 export class Hud {
   constructor() {
     this.hud = document.querySelector('#hud');
@@ -26,6 +29,8 @@ export class Hud {
     this.interactButton = document.querySelector('#interactionButton');
     this.toast = document.querySelector('#toast');
     this.toastTimer = null;
+    this.line = '';
+    this.lines = [];
     this.trainStatuses = new Map();
   }
 
@@ -53,10 +58,19 @@ export class Hud {
   }
 
   notify(text) {
-    this.toast.textContent = text;
-    this.toast.classList.remove('hidden');
-    clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => this.toast.classList.add('hidden'), 1600);
+    // In a row: no line wipes out another one. Each stays as long as it takes to read it; when more are waiting it goes a little faster.
+    if (!text || text === this.line || this.lines.includes(text)) return;
+    this.lines.push(text);
+    if (!this.toastTimer) this.nextLine();
+  }
+
+  nextLine() {
+    this.line = this.lines.shift() || '';
+    this.toast.classList.toggle('hidden', !this.line);
+    this.toastTimer = null;
+    if (!this.line) return;
+    this.toast.textContent = this.line;
+    this.toastTimer = setTimeout(() => this.nextLine(), readingTime(this.line, this.lines.length));
   }
 
   updatePlayer(player, trains, stations) {

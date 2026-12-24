@@ -92,7 +92,7 @@ export const DISTRICT_KIEZ = join('kiez'), DISTRICT_SIGHT = join('sight'), DISTR
 
 export class Districts {
   /** o: { city, game, enterRoom(make, name, door), through(to, name), go, stop, life2(), ground(), finds(), title(), music } → ctx for every district */
-  constructor(o) { this.o = o; this.on = new Map(); this.t = 0; this.data = readSection('districts') || {}; }
+  constructor(o) { this.o = o; this.on = new Map(); this.t = 0; this.data = readSection('districts') || {}; writeSection('districts', this.data, true); }
   ctx(d) {
     const o = this.o, S = () => globalThis.BerlinStreet, self = this; return { ...o, clock, season, id: d.id,
       /** Your own saved numbers; call store() after changing them. */

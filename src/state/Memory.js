@@ -69,10 +69,10 @@ export const memory = {
   /** The heaviest open report on this look, or null. */
   wanted(look = memory.look()) { return S().facts.filter(f => f.r && f.l === look).sort((a, b) => a.w - b.w)[0] || null; },
   /** You were stopped and it went on paper. What they had on this look is dealt with. */
-  caught(kinds, look = memory.look()) { const q = S(); for (const k of kinds) { const L = (q.rec[k] ||= []); L.unshift(week.n); L.length = Math.min(L.length, 12); } for (const f of q.facts) if (f.r && f.l === look) delete f.r; writeSection('memory', q); },
+  book(kinds) { const q = S(); for (const k of kinds) { const L = (q.rec[k] ||= []); L.unshift(week.n); L.length = Math.min(L.length, 12); } writeSection('memory', q); },
+  caught(kinds, look = memory.look()) { memory.book(kinds); const q = S(); for (const f of q.facts) if (f.r && f.l === look) delete f.r; writeSection('memory', q); },
   /** How often in the last four weeks; all = ever. */
   priors(k, all) { const R = S().rec; return (k ? [k] : Object.keys(R)).reduce((n, q) => n + (R[q] || []).filter(w => all || week.n - w < WEEKS).length, 0); },
-  clear(k) { const R = S().rec[k]; if (R?.length) { R.shift(); store(); } },
   // ── Older saves ──
   /** old: section `encounters` from before; home(id) → the district of somebody you know. A good name counts everywhere and wears off, a bad one only in Mitte and where you know somebody. */
   start(old, home) {

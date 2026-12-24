@@ -23,6 +23,7 @@ import { StreetMusic } from '../systems/StreetMusic.js';
 import { QUEUED_RIDES } from '../data/rides.js';
 import { OnTheWay } from './OnTheWay.js';
 import { memory, districtOf, standing } from '../state/Memory.js';
+import { regie } from '../systems/Regie.js';
 export { districtOf };
 
 const SCENES = [...MITTE, ...SCENES_BERLIN], QUEUED = { ...QUEUED1, ...QUEUED_BERLIN, ...QUEUED_RIDES }, REGULARS = [...REGULARS1], FACES = [...REGULARS1, ...DISTRICT_FACES], TOWN = 'ABCDEFMSPR-', SPOT = { play: /^(swing|slide|seesaw|tower|spring)$/, pitch: /^(goal|hoop)$/, hut: /^hut$/, pier: /^pier$/, market: /^market$/ };
@@ -35,10 +36,13 @@ export class Encounters {
   /** o: { city, game, go(x, z, name), stop(), cityOf, place() → name of the station you are near } */
   constructor(o) {
     Object.assign(this, o); this.root = new THREE.Group(); this.root.name = 'Encounters'; o.city.root.add(this.root); this.kit = new Kit(this.root); this.live = new Map(); this.music = new StreetMusic(); this.t = 0; this.walked = 60; this.need = 45; this.quiet = 0;
-    const s = readSection('encounters') || {}; this.save = { rep: 0, seen: {}, flags: {}, queue: [], people: {}, ...s }; memory.start(s, id => { const r = FACES.find(q => q.id === id)?.day?.[0]; return r && districtOf(r[2], r[3])[0]; }); Object.defineProperty(this.save, 'rep', { enumerable: true, get: () => memory.here, set: v => { memory.small(v - memory.here); } }); this.bubble = new Bubble({ parent: this.root, player: o.game.player, camera: o.game.camera }); this.shoutBoard = new Board(this.root); this.shoutT = 0; this.talk = null; this.head = new THREE.Vector3(); this.aboard = new OnTheWay(this);
+    const s = readSection('encounters') || {}; this.save = { rep: 0, seen: {}, flags: {}, queue: [], people: {}, ...s }; for (const q of this.save.queue) if (!q.live) { q.live = 1; const n = q.until - q.day; q.day = clock.livedDay + Math.max(0, q.day - clock.dayNumber); q.until = q.day + Math.max(1, n); } memory.start(s, id => { const r = FACES.find(q => q.id === id)?.day?.[0]; return r && districtOf(r[2], r[3])[0]; }); Object.defineProperty(this.save, 'rep', { enumerable: true, get: () => memory.here, set: v => { memory.small(v - memory.here); } }); this.bubble = new Bubble({ parent: this.root, player: o.game.player, camera: o.game.camera }); this.shoutBoard = new Board(this.root); this.shoutT = 0; this.talk = null; this.head = new THREE.Vector3(); this.aboard = new OnTheWay(this);
     addEventListener('pointerdown', e => { this.down = [e.clientX, e.clientY, performance.now()]; }, true); addEventListener('pointerup', e => { const d = this.down; if (!d || !this.bubble.on || e.target?.closest?.('button') || performance.now() - d[2] > 350 || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 12) return; const i = this.bubble.hit(e.clientX, e.clientY); if (i >= 0) { this.bubble.sel = i; this.choose(i); } }, true);
   }
   store() { writeSection('encounters', this.save); }
+  flag(k, v) { this.save.flags[k] = v; this.store(); }
+  /** Something that comes back: `in` lived days from now, for `days`. Lived days (Clock.js): sleeping on and on lets nothing slip by. */
+  later({ s, in: i = 0, days = 6, id, ...q }) { const day = clock.livedDay + i; this.save.queue.push({ id: id || `${s}-${day}-${Math.round(performance.now())}`, s, live: 1, day, until: day + days, ...q }); this.store(); }
   get street() { return globalThis.BerlinStreet; }
   say(t) { this.game.ui?.notify?.(t); }
   person(id) { return memory.wire(this.save.people[id] ||= { met: 0, bond: 0, last: 0, n: 0, k: {} }, 'bond', id); }
@@ -62,13 +66,13 @@ export class Encounters {
   fits(s, x, z) { const h = clock.minute / 60, [a, b] = s.hours || [0, 24], day = clock.dayNumber, seen = this.save.seen[s.id]; if (!(h >= a && h < b || h + 24 >= a && h + 24 < b)) return false; if (s.days && !s.days.includes(clock.weekday)) return false; if (s.only && !s.only.includes(districtOf(x, z)[0])) return false; if (!(s.zone || TOWN).includes(this.city.stream.kind(x, z)) && !(s.at?.[0] in SPOT && !s.zone?.includes('Y') && s.zone === undefined)) return false; if (seen && day - seen[1] < (s.again ?? 2)) return false; if (this.skip?.id === s.id && performance.now() < this.skip.t) return false; return !s.when || s.when(this.save, this); }
   choice(x, z) { const L = SCENES.filter(s => this.fits(s, x, z)).map(s => [s, (s.w || 1) / (1 + (this.save.seen[s.id]?.[0] || 0) * 0.6)]); L.sort(() => Math.random() - 0.5); let w = Math.random() * L.reduce((a, q) => a + q[1], 0); return L.sort((p, q) => (w -= p[1]) < 0 ? -1 : 1).map(q => q[0]); }
   plan(x, z) {
-    const day = clock.dayNumber, S = this.city.stream, h = clock.minute / 60;
+    const S = this.city.stream, h = clock.minute / 60;
     for (const [k, o] of this.live) { const d = Math.hypot(o.x - x, o.z - z); if (o.talking) continue; if (d > (o.fixed ? 190 : 125) || o.done && (d > 45 || !o.cast.length && !o.stay)) this.drop(k); }
     // people with a name: they stand where their day says
     for (const r of REGULARS) { const slot = r.day.find(q => (h >= q[0] && h < q[1]) || (h + 24 >= q[0] && h + 24 < q[1])), key = 'p:' + r.id, o = this.live.get(key); if (o) { if (!o.talking && o.slot !== slot && Math.hypot(o.x - x, o.z - z) > 26) this.drop(key); continue; } if (!slot || r.when && !r.when(this.save)) continue; const [, , px, pz, more] = slot; if (Math.hypot(px - x, pz - z) > 95 || !S.loaded(px, pz, 12)) continue; const q = S.free(px, pz, 0.6) && S.nav(px, pz) !== 1 ? [px, pz] : S.freeNear(px, pz); this.add(key, { ...r, ...more, reg: r, cast: [{ k: r.k, seed: r.seed, ...r.pose, ...more?.pose }], label: () => (this.person(r.id).met ? `Talk to ${r.name}` : r.stranger) }, { x: q[0], z: q[1], yaw: more?.yaw ?? Math.atan2(x - q[0], z - q[1]) }, { fixed: true, slot }); }
     // things that come back
-    this.save.queue = this.save.queue.filter(q => day <= q.until);
-    for (const q of this.save.queue) { const key = 'q:' + q.id; if (this.live.has(key) || day < q.day) continue; const s = QUEUED[q.s]; if (!s || s.hours && !(h >= s.hours[0] && h < s.hours[1])) continue; let at = null; if (q.x !== undefined) { if (Math.hypot(q.x - x, q.z - z) > 85 || !S.loaded(q.x, q.z, 12)) continue; const f = S.freeNear(q.x, q.z); at = { x: f[0], z: f[1], yaw: q.yaw ?? Math.atan2(x - f[0], z - f[1]) }; } else { if (this.walked < 30 || [...this.live.values()].some(o => !o.fixed && !o.done)) continue; at = this.spot(s.at || ['walk'], x, z, 22, 60); if (at) this.walked = 0; } if (at) this.add(key, s, at, { q, fixed: q.x !== undefined }); }
+    const lived = clock.livedDay; this.save.queue = this.save.queue.filter(q => lived <= q.until);
+    for (const q of this.save.queue) { const key = 'q:' + q.id; if (this.live.has(key) || lived < q.day) continue; const s = QUEUED[q.s]; if (!s || s.hours && !(h >= s.hours[0] && h < s.hours[1])) continue; let at = null; if (q.x !== undefined) { if (Math.hypot(q.x - x, q.z - z) > 85 || !S.loaded(q.x, q.z, 12)) continue; const f = S.freeNear(q.x, q.z); at = { x: f[0], z: f[1], yaw: q.yaw ?? Math.atan2(x - f[0], z - f[1]) }; } else { if (this.walked < 30 || [...this.live.values()].some(o => !o.fixed && !o.done)) continue; at = this.spot(s.at || ['walk'], x, z, 22, 60); if (at) this.walked = 0; } if (at) this.add(key, s, at, { q, fixed: q.x !== undefined }); }
     // something new, every few streets
     const dens = Math.max(districtOf(x, z)[3] * 0.8, LIVELY[S.kind(x, z)] ?? 0.4); if (this.walked < this.need / dens || [...this.live.values()].filter(o => !o.fixed && !o.done).length >= 1 || this.quiet > performance.now()) return;
     for (const s of this.choice(x, z).slice(0, 5)) { const at = this.spot(s.at || ['walk'], x, z, 24, 72); if (!at) continue; this.add('s:' + s.id, s, at); this.walked = 0; this.need = rnd(55, 110); return; } this.walked = this.need / dens - 12;
@@ -86,12 +90,16 @@ export class Encounters {
     let music = null, md = 45; for (const o of this.live.values()) {
       o.t += dt; const d = Math.hypot(o.x - x, o.z - z); for (const w of o.cast) { if (w.gone) { w.update(dt, eye, 80); continue; } const near = d < (o.talking ? 9 : 4.5) && !w.p.still; if (!w.target) w.face = near && !w.sit ? Math.atan2(x - w.pos.x, z - w.pos.z) : w.home; w.phone = !!w.p.phone && d > 5 && !o.talking; w.talk = o.talking ? o.speaker === w : !!w.p.chat; w.update(dt, eye, 80); this.hold(w); }
       if (o.def.music && !o.done && d < md) { md = d; music = o; } o.def.tick?.(o, dt, this, d);
-      if (!o.called && !o.talking && !o.done && o.cast[0] && d < (o.reg ? 8 : 7.5) && !this.talk) { o.called = true; const t = o.reg ? this.greet(o.reg) : o.def.call && pick([].concat(o.def.call)); if (t) this.shout(o.cast[0], t); }
+      if (!o.called && !o.talking && !o.done && o.cast[0] && d < (o.reg ? 8 : 7.5) && !this.talk && this.free(o)) { o.called = true; const t = o.reg ? this.greet(o.reg) : o.def.call && pick([].concat(o.def.call)); if (t) { if (!o.reg) regie.took('scene', { story: !!o.q, group: o.q ? 'story' : 'street' }); this.shout(o.cast[0], t); } }
     }
     if (music !== this.sound) { this.sound = music; music ? this.music.play(music.def.music) : this.music.stop(); } if (music) this.music.place(md, angle(Math.atan2(music.x - x, music.z - z) - p.yaw - Math.PI));
     const T = this.talk; if (T) { const o = T.o; if (Math.hypot(T.ax() - x, T.az() - z) > (T.reach || 5.2)) this.abort(); else { const A = this.anchor(T.who, o); if (this.bubble.on) { this.bubble.anchor = A; this.bubble.update(dt, eye); } T.mode?.tick?.(dt, x, z); } }
     this.calls(dt, eye);
   }
+  /** May they speak to you now (Regie.js)? People with a name may always say hello, except while something else is going on. Whoever is not allowed to just stands there: you can still walk up to them. */
+  free(o) { return o.reg ? !regie.busy('chase') : regie.may('scene', { story: !!o.q, filler: !o.q, ready: this.ready }); }
+  /** How many things that come back lie ready today. */
+  get ready() { return this.save.queue.filter(q => q.day <= clock.livedDay && !/letter$/.test(q.s)).length; }
   /** What somebody has just called out hangs over their head for a moment. */
   calls(dt, eye) {
     if (this.shoutT > 0) { this.shoutT -= dt; const A = this.anchor(this.shoutBy), d = Math.hypot(A.x - eye.x, A.z - eye.z); if (this.shoutT <= 0 || this.bubble.on || d > 14 || d < 0.6) { this.shoutT = 0; this.shoutBoard.hide(); } else { const wide = Math.min(0.62, 1.5 / Math.max(1.6, d)); this.shoutBoard.put(eye, Math.atan2(A.x - eye.x, A.z - eye.z), Math.atan2(A.y + 0.42 - eye.y, d) + wide * this.shoutBoard.h / 2048, wide, Math.min(d, 3)); } }
@@ -104,6 +112,7 @@ export class Encounters {
   // ── The one button ──
   at(x, z) {
     const T = this.talk; if (T) { if (T.mode) { const t = T.mode.label(x, z); return { text: t, fn: () => T.mode?.press(x, z), hold: true }; } if (this.bubble.on) return { text: this.bubble.answers[this.bubble.sel], fn: () => this.choose(this.bubble.sel), hold: true }; return { text: '', hold: true }; }
+    if (regie.busy('chase')) return null;   // no chat to shake off the police
     let b = null, bd = 9; for (const o of this.live.values()) { if (o.done || !o.def.talk) continue; let d = Math.hypot(o.x - x, o.z - z); for (const w of o.cast) d = Math.min(d, Math.hypot(w.pos.x - x, w.pos.z - z)); if (d < (o.def.reach || 2.8) && d < bd) { bd = d; b = o; } } if (!b) return null; const l = b.def.label, text = typeof l === 'function' ? l(b.data, this) : l; return text ? { text, fn: () => this.begin(b) } : null;
   }
   choose(i) { const T = this.talk; if (!T?.answer) return; const f = T.answer; T.answer = null; this.bubble.close(); f(i); }
@@ -113,8 +122,10 @@ export class Encounters {
     Promise.resolve().then(() => o.def.talk(c, me)).catch(e => { if (e !== GONE) console.error('[Encounters]', o.key, e); }).finally(() => { if (me) me.met = 1; this.end(o); });
   }
   mark(o) { if (o.used) return; o.used = true; if (o.key.startsWith('s:')) { const s = (this.save.seen[o.def.id] ||= [0, 0]); s[0]++; s[1] = clock.dayNumber; } if (o.q) this.save.queue = this.save.queue.filter(q => q !== o.q); this.store(); }
-  end(o) { o.talking = false; o.speaker = null; if (!o.reg) o.done = true; else o.called = true; if (this.talk?.o === o) { this.talk = null; this.bubble.close(); } this.quiet = performance.now() + 9000; this.store(); }
+  end(o) { o.talking = false; o.speaker = null; if (!o.reg) o.done = true; else o.called = true; if (this.talk?.o === o) { this.talk = null; this.bubble.close(); } this.quiet = performance.now() + 9000; if (o.key !== 'x:police') regie.over(o.reg ? 'small' : 'scene'); this.store(); }
   abort() { const T = this.talk; if (!T) return; const f = T.reject; this.bubble.close(); T.answer = null; T.mode = null; if (T.o.def.left) try { T.o.def.left(this.context(T.o)); } catch (e) { console.error(e); } if (f) f(GONE); else this.end(T.o); this.talk = null; }
+  /** Somebody cannot wait any longer (the police): you are pulled out of the talk, and what was said here is not lost: it comes again tomorrow. */
+  interrupt() { const T = this.talk; if (!T) return; const o = T.o, day = clock.livedDay; if (o.q) this.save.queue.push({ ...o.q, day: day + 1, until: Math.max(o.q.until, day + 6) }); else if (o.key.startsWith('s:') && this.save.seen[o.def.id]) this.save.seen[o.def.id][1] = clock.dayNumber - 9; this.abort(); }
   /** What a scene can do. */
   context(o) {
     const E = this, book = q => ({ where: o.reg ? (E.person(o.reg.id).met || o.told ? o.reg.name : o.reg.stranger || 'On the street') : o.def.title || 'On the street', src: o.key, ...q }), need = () => { if (E.talk?.o !== o) throw GONE; return E.talk; }, wait = f => new Promise((ok, no) => { const T = need(); T.reject = no; f(T, v => { T.reject = null; ok(v); }); }), S = () => E.street;
@@ -135,7 +146,9 @@ export class Encounters {
       time: min => { try { clock.pass(min); } catch {} }, note: t => E.say(t), has: id => (E.game.metroEconomy?.surfaceItems?.[id] || 0) > 0, give: (id, n = 1) => { const s = E.game.metroEconomy; if (!s) return; s.surfaceItems ??= {}; s.surfaceItems[id] = (s.surfaceItems[id] || 0) + n; S()?.earn(0); }, take: id => { const s = E.game.metroEconomy; if (!(s?.surfaceItems?.[id] > 0)) return false; s.surfaceItems[id]--; S()?.earn(0); return true; }, pfand: n => S()?.addPfand(n), bottles: () => S()?.pfand() || 0, dropPfand: n => { const s = E.game.metroEconomy; if (!s || (s.pfand || 0) < n) return false; s.pfand -= n; S()?.earn(0); return true; },
       flag: (k, v = true) => { E.save.flags[k] = v; E.store(); }, is: k => E.save.flags[k], find: (kind, id) => globalThis.BerlinFinds?.add(kind, id),
       /** Something that happens later: { s: scene in QUEUED, in: days, x, z, data, days: how long it stays } */
-      later: q => { const day = clock.dayNumber + (q.in || 0); E.save.queue.push({ id: `${q.s}-${day}-${(Math.random() * 1e6) | 0}`, s: q.s, day, until: day + (q.days ?? 6), x: q.x, z: q.z, yaw: q.yaw, data: q.data || {} }); E.store(); },
+      later: q => E.later({ s: q.s, in: q.in, days: q.days, x: q.x, z: q.z, yaw: q.yaw, data: q.data || {} }),
+      /** Is somebody looking who could tell? Big things only count when they were seen: c.deed('wallet', -5, { seen: c.seen() }), and c.mend('wallet') when you put it right (Memory.js) */
+      seen: () => !!globalThis.BerlinWalk3D?.law?.()?.witness(E.px, E.pz), deed: (k, w, q) => memory.deed(k, w, q), mend: k => memory.mend(k), memory,
       /** A house door between r0 and r1 metres from here → { x, z, name } */
       door: (r0, r1) => E.door(o.x, o.z, r0, r1), go: (x, z, name) => E.go(x, z, name), arrived: () => E.stop?.(), nearest: kind => E.city.stations.places.map(p => [Math.hypot(p.x - o.x, p.z - o.z), p]).filter(q => kind !== 'far' || q[0] > 160).sort((a, b) => a[0] - b[0]),
       stay: () => { o.stay = true; }, leave: (who = null, pace = 1.4) => { if (o.aboard) { o.leave = true; return; } o.cast.forEach((w, i) => { if (who !== null && who !== i) return; w.p = { ...w.p, still: true }; w.sit = false; w.pose = null; w.gone = true; w.pace = pace; E.stroll(w); }); }, walk: (who, dx, dz) => { const w = o.cast[who]; w.sit = false; w.to(...o.world(dx, dz)); }, hide: n => { if (o.props?.[n]) o.props[n].visible = false; }, show: n => { if (o.props?.[n]) o.props[n].visible = true; }, drop: () => E.drop(o.key), told: () => { o.told = true; }, sound: () => E.music,

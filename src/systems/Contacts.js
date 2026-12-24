@@ -9,6 +9,7 @@ import { Tick } from '../state/Tick.js';
 // - "Ontmoet" (met) bepaalt zichtbaarheid; `unlocked` volgt `met` (alleen nog voor oude saves).
 import { clock } from '../state/Clock.js';
 import { memory } from '../state/Memory.js';
+import { regie } from './Regie.js';
 
 const KEY = 'metro-economy-v2';
 const IDS = ['miro', 'lea', 'deniz'];
@@ -50,14 +51,14 @@ function dailyText(id, s, day) {
   return (m >= 1320 || m < 360) ? 'Kotti is still awake. Night work comes later.' : 'I\'ll be around Kotti tonight.';
 }
 
-/** Eén keer per speldag: berichtjes van contacten die je al ontmoet hebt. */
+/** Once a lived day everybody you know would like to write. Regie.js lets two of them through. */
 function daily(game) {
   const s = ensure(read(game));
   if (!s) return;
-  const day = s.home?.day || clock.dayNumber || 1;
-  if (s.contacts.__dailyDay === day) return;
-  s.contacts.__dailyDay = day;
-  for (const id of IDS) if (s.contacts[id].met) addMessage(s, id, dailyText(id, s, day), day);
+  const day = clock.livedDay;
+  if (s.contacts.__asked === day) return;
+  s.contacts.__asked = day;
+  for (const id of IDS) if (s.contacts[id].met) regie.ask({ id: `daily:${id}`, channel: 'mail', group: `mail:${id}`, who: id, days: 1 });   // two a day, in turn: Regie.js
   save(s);
 }
 
@@ -65,6 +66,7 @@ function install(game) {
   if (game.__contacts) return;
   game.__contacts = true;
   if (!ensure(read(game))) return;
+  regie.on('mail', r => { const q = ensure(read(game)); if (q && addMessage(q, r.who, r.text || dailyText(r.who, q, clock.dayNumber), clock.dayNumber)) save(q); });
   daily(game);
   clock.subscribe(() => daily(game));
   game.contactsVersion = 'merged';
