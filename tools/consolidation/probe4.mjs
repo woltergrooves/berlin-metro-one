@@ -56,7 +56,7 @@ const enter = async (choiceRe) => {
 };
 
 await page.goto(url, { waitUntil: 'load', timeout: 60000 });
-await step('enter-new-save', () => enter(/new save/i));
+await step('enter-new-save', () => enter(/new game/i));
 await step('god-open', () => tapText(/GOD/));
 await step('god-plus-50', () => tapText(/\+€50/));
 await step('god-close', () => tapText(/GOD|✕|close/i));

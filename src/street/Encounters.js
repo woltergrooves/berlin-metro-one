@@ -21,6 +21,7 @@ import { onDistrict, DISTRICT_FACES } from '../districts/index.js';
 import { BUILD } from './EncounterKit.js';
 import { StreetMusic } from '../systems/StreetMusic.js';
 import { QUEUED_RIDES } from '../data/rides.js';
+import { QUEUED_LIFE } from '../data/years.js';
 import { OnTheWay } from './OnTheWay.js';
 import { memory, districtOf, standing } from '../state/Memory.js';
 import { regie } from '../systems/Regie.js';
@@ -29,7 +30,7 @@ import { chance } from '../state/Chance.js';
 import { KNOWN } from '../data/self.js';
 export { districtOf };
 
-const SCENES = [...MITTE, ...SCENES_BERLIN], QUEUED = { ...QUEUED1, ...QUEUED_BERLIN, ...QUEUED_RIDES }, REGULARS = [...REGULARS1], FACES = [...REGULARS1, ...DISTRICT_FACES], TOWN = 'ABCDEFMSPR-', SPOT = { play: /^(swing|slide|seesaw|tower|spring)$/, pitch: /^(goal|hoop)$/, hut: /^hut$/, pier: /^pier$/, market: /^market$/ };
+const SCENES = [...MITTE, ...SCENES_BERLIN], QUEUED = { ...QUEUED1, ...QUEUED_BERLIN, ...QUEUED_RIDES, ...QUEUED_LIFE }, REGULARS = [...REGULARS1], FACES = [...REGULARS1, ...DISTRICT_FACES], TOWN = 'ABCDEFMSPR-', SPOT = { play: /^(swing|slide|seesaw|tower|spring)$/, pitch: /^(goal|hoop)$/, hut: /^hut$/, pier: /^pier$/, market: /^market$/ };
 // how much happens by kind of block: the old quarters are never quiet, the forest nearly always
 const LIVELY = { A: 1, B: 0.95, C: 0.9, M: 0.8, F: 0.65, E: 0.7, D: 0.65, S: 0.6, P: 0.8, O: 0.7, K: 0.8, G: 0.45, V: 0.4, I: 0.45, Z: 0.5, L: 0.35, W: 0.4, Y: 0.6, R: 0.4 };
 const GONE = Symbol('gone'), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0], euro = c => `€${(c / 100).toFixed(2)}`, angle = a => Math.atan2(Math.sin(a), Math.cos(a));

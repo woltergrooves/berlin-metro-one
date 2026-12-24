@@ -63,7 +63,7 @@ const drag = async (sel, dx, dy, ms = 1500) => {
 await page.goto(url, { waitUntil: 'load', timeout: 60000 });
 await step('boot', async () => {});
 await step('ready', async () => { await page.waitForSelector('button.saveChoice:visible, #startButton:not([disabled])', { timeout: 300000 }); });
-await step('new-save', async () => tapText(/new save/i));
+await step('new-save', async () => tapText(/new game/i));
 await step('start-again', async () => { await page.waitForSelector('#startButton:not([disabled]):visible', { timeout: 120000 }).catch(() => {}); if (await page.locator('#startButton:visible').count()) { await page.tap('#startButton'); return 'tapped Start'; } return 'no start button'; });
 await step('in-world', async () => { await page.waitForTimeout(8000); });
 const before = steps.at(-1).shot;

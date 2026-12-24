@@ -10,10 +10,9 @@
 const log = label => e => console.error(`[Metro] ${label} disabled`, e);
 const logLife = label => e => console.error(`[Berlin Life] ${label}`, e);
 
-// ── 1. Startknop vergrendelen, GLB-modellen, veilige save-basis ─────────────────────────────
-const berlinStartButton = document.getElementById('startButton');
-if (berlinStartButton) { berlinStartButton.disabled = true; berlinStartButton.textContent = 'Loading Berlin…'; }
-const { Loading } = await import('../ui/LoadingScreen.js'); Loading.set(4, 'Opening the game');
+// ── 1. Titelscherm, GLB-modellen, veilige save-basis ─────────────────────────────
+await import('../ui/TitleScreen.js');   // title and main menu: they work before the rest is there
+const { Loading } = await import('../ui/LoadingScreen.js');
 await import('../state/EnglishSaveMigration.js').catch(logLife('English save migration'));   // EN-1: old Dutch save texts → English, once
 void import('../metro/TrainModels.js').then(m => { void m.TrainModels.load('U2'); void m.TrainModels.load('U8'); }).catch(logLife('Train models'));   // the trains come while you choose a save
 await import('../people/Crowd.js').catch(logLife('People'));   // people: models, movement, crowds (22 Dec 2026)
@@ -22,13 +21,13 @@ await import('../systems/SafeSave.js');
 // ── 2. Save-keuze, portemonnee en klok (Game State 2.0 stap 3 + 4) ──────────────────────────
 void import('./Warm.js').then(m => m.warm()).catch(logLife('Warm'));   // fetches what every start needs while you choose
 await import('../systems/SaveSlots.js');
-Loading.set(12, 'Your save');
+Loading.set(4, 'Your save');
 await import('../state/Wallet.js');
 await import('../state/Clock.js');
 await import('../state/Money.js');                   // the cash book: a line for every cent
 
 // ── 3. Core: the game with the U2, the U8 and Alexanderplatz (src/metro/Metro.js), the texts on the screen ─
-Loading.set(22, 'Stations');
+Loading.set(12, 'Stations');
 const [{ Game }, { Hud }, { installHudSign }, { installGodMenu }] = await Promise.all([import('../core/Game.js'), import('../ui/Hud.js'), import('../ui/HudSign.js'), import('../ui/GodMenu.js')]);
 const hud = new Hud();
 let game = null;
@@ -65,7 +64,7 @@ import('../lines/S2Line.js').catch(log('S2'));     // S-Bahn Nord-Süd-Bahn S2/S
 import('../systems/RouteHud.js').catch(log('RouteHud'));   // routeplanner-aanwijzing in de HUD (9 nov 2026)
 
 // ── 5. Work, home, phone, sounds (in the background) ───────────────────────────────────────
-Loading.set(32, 'Lines');
+Loading.set(24, 'Lines');
 import('../systems/HomeBase.js').catch(log('home'));
 import('../systems/DeliveryJobs.js').catch(log('Jobs V2'));
 import('../systems/Ambience.js').then(() => import('../systems/CitySound.js')).then(() => import('../systems/CarRadio.js')).catch(log('Ambience'));   // footsteps, station hum, street, stop announcements (22 Dec 2026)
@@ -80,13 +79,13 @@ import('../systems/PhoneSkin.js').catch(log('PhoneSkin'));
 import('../systems/PhoneNetz.js').catch(log('PhoneNetz'));   // BVG-app: lijnenplan + routeplanner alle lijnen (9 nov 2026)   // telefoon als echte smartphone (8 nov 2026)
 
 // ── 6. Stadsleven: gesprekken, missies ──────────────────────────────────────────
-Loading.set(40, 'City life');
+Loading.set(34, 'City life');
 await import('../systems/Conversation.js');
 await import('../systems/LivingCityActions.js');
 await import('../systems/CityMissions.js');
 
 // ── 7. Kern klaar: het spel start achter het laadscherm ─────────────────────────────────────
-Loading.set(48, 'Berlin'); launch();
+Loading.set(44, 'Berlin'); launch();
 window.BerlinCoreReady = true;
 
 // ── 8. Stadssystemen en centrale Game State (laatste) ─────────────────────────────────────

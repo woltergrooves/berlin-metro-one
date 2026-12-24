@@ -23,6 +23,11 @@ export const WORK = {
   bvg: { name: 'U-Bahn driver', when: 'friday', slip: 1, step: '25', steps: [[0, 3200, 0, 480, 1, 5], [3, 4100, 0, 520, 1, 5], [10, 5450, 150, 600, 1, 5], [30, 6900, 250, 600, 1, 5]] },
   fundbuero: { name: 'Lost property office', when: 'friday', slip: 1, step: '25', steps: [[0, 1700, 250, 420, 2, 10], [6, 2700, 500, 450, 1, 5], [15, 4000, 650, 500, 1, 5], [30, 6100, 950, 600, 1, 5]] },
   bar: { name: 'Bar', when: 'now', step: '25', steps: [[0, 1450, 650, 420, 1, 7], [3, 1900, 1450, 420, 1, 7], [10, 2400, 2400, 420, 1, 7], [25, 3350, 3500, 480, 1, 7]] },
+  // these four want a diploma (LEARN, life/Years.js)
+  praxis: { name: 'At the desk of the practice', when: 'friday', made: 1, needs: 'medic', steps: [[0, 2600, 0, 300, 1, 5], [6, 3600, 0, 330, 1, 5]] },
+  coach: { name: 'Trainer in the gym', when: 'now', made: 1, needs: 'coach', steps: [[0, 2200, 400, 280, 1, 6], [6, 3000, 700, 300, 1, 6]] },
+  keeper: { name: 'Looking after the animals', when: 'now', made: 1, needs: 'keeper', steps: [[0, 2000, 200, 280, 1, 6], [6, 2800, 300, 300, 1, 6]] },
+  teach: { name: 'Teaching in the evening', when: 'friday', made: 1, needs: 'degree', steps: [[0, 3600, 0, 320, 1, 5], [6, 5000, 0, 360, 1, 5]] },
   promoter: { name: 'Promoter', when: 'later', step: '25', steps: [[0, 4150, 0, 600, 1, 4], [3, 6700, 0, 700, 1, 3], [10, 12000, 800, 900, 1, 2], [20, 20000, 1600, 1200, 1, 1]] },
 };
 /** A job you did not do yesterday brings a tenth more; three kinds of work in one week bring this once. The worst and the best day are paid like this. */
@@ -93,5 +98,11 @@ export const AREAS = { Mitte: 1.15, 'Prenzlauer Berg': 1.11, Friedrichshain: 1.0
 export const LOAN = { down: 0.2, costs: 0.05, week: 0.01, interest: 0.0025, share: 0.5, weeks: 10, miss: 4, forced: 0.85, sell: 0.95, haggle: 0.04 };
 /** Letting a flat of your own: net = what is left of the rent, most = so many at the same time, tax above `free` a week · every = weeks between two letters from the tenant. */
 export const LET = { net: 0.65, most: 5, free: 24000, tax: 0.25, every: 3 };
+/** PETS (roadmap 13g): what the shelter asks, a bag of food (it lasts `bag` days), the tax on dogs every `weeks` weeks (€120 a year in Berlin, a twelfth each time), the vet. */
+export const PETS = { fee: { dog: 12000, cat: 6000 }, food: { dog: 650, cat: 550 }, bag: 6, tax: 1000, weeks: 4, vet: 2500, toy: 390 };
+/** Health: what you pay at the chemist after the doctor, the gym for a day and for four weeks. The doctor costs nothing: you are insured. */
+export const HEALTH = { pills: 500, day: 600, month: 2400, weeks: 4 };
+/** Learning: cents a lesson (less than nothing = they pay you), lessons, minutes of the clock, how many of five questions have to be right at the end. */
+export const LEARN = { aid: { cost: 3500, n: 1, min: 120, pass: 3 }, keeper: { cost: 2000, n: 4, min: 90, pass: 3 }, coach: { cost: 2500, n: 5, min: 90, pass: 3 }, medic: { cost: -1200, n: 8, min: 120, pass: 4 }, degree: { cost: 1500, n: 12, min: 90, pass: 4 } };
 /** Money without papers does not count from here on, and never for a flat you buy. */
 export const PAPERS = 200000;

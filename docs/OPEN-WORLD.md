@@ -264,8 +264,15 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 
 ## Start, saves and loading (23 Dec 2026)
 - `src/systems/SpawnPoint.js` is the only owner of where you start. New save = at your front door, Rosa-Luxemburg-Platz. Continue = where this save stopped (section `location`: street or platform). Nothing else may place the player at the start.
-- `src/ui/LoadingScreen.js`: the game starts behind the card and the Start button works only when people, trains and your surroundings are there. `clock.hold` keeps time still until then.
-- `Store.js` and `Clock.js` are read by some modules before the save is chosen, so `SaveSlotBootV1` calls `reloadStore()` and `clock.reload()` after the choice. Without that the game played last is written into the chosen save. A module that keeps something from the store must read it after the choice.
+- `src/ui/LoadingScreen.js`: the game starts behind the title picture and the Start button comes only when people, trains and your surroundings are there. `clock.hold` keeps time still until then.
+- `Store.js` and `Clock.js` are read by some modules before the save is chosen, so `SaveSlots.js` calls `reloadStore()` and `clock.reload()` after the choice. Without that the game played last is written into the chosen save. A module that keeps something from the store must read it after the choice.
+
+## The title screen (24 Dec 2026)
+- One screen, `#boot` in `index.html`, in three stages (`data-stage`): title, menu, load. Words, picture and looks are in `index.html` and `styles.css`, so they are there before any script. `src/ui/TitleScreen.js` = title, menu, saves, settings, credits; `src/ui/LoadingScreen.js` = the ride; `src/systems/SaveSlots.js` only asks `Title.choose()`.
+- The menu is a BVG line with stops. After your choice the same line is the loading bar: a train rides to the place where you start.
+- Picture: `public/assets/tex/title.webp` (2048) and `title-s.webp` (1280), made by the player in the game (Straße des 17. Juni). The words stand left and right of the column, tied to the picture by `--H` and `--T`; upright they stand above it. Another picture = other numbers there.
+- Settings write the keys that the game reads itself (`berlinLife.quality`, `berlin-ambience`, `berlin-announce`, `berlin-voices`, `berlin-easy-drive`). Credits: `src/data/credits.js`, must stay reachable.
+- From the game back to the menu: phone, Me, last button (`Title.back()`).
 
 ## The screen (23 Dec 2026)
 - Top left `CleanHudV1.js`: a sign (street sign outside, line badge + station below ground) and one thin dark strip: day, time, money, and ticket / empty bottles only when you have them, bag. A job is a yellow strip under it. Top right the little map with the logo beside it, below ground the departure board above it.

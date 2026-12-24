@@ -1,23 +1,23 @@
-// Berlin Life — LoadingScreen (23 Dec 2026): the start card while the game loads. You choose a save, the card says what is being loaded and how far it is,
-// and only when you really stand somewhere (src/systems/SpawnPoint.js) does the button work. Nobody sees another station first.
-const $ = id => document.getElementById(id), KEY = 'berlin-loaded-once';
+// Berlin Life — LoadingScreen (23 Dec 2026; in the title screen since 24 Dec): after your choice the line of the main menu becomes the line you ride along. The train is how far it is, the end of the line is
+// the place where you start, and only when you really stand there (src/systems/SpawnPoint.js) does the button Start come. Nobody sees another station first. Looks: styles.css (.tl-ride).
+// The city only asks it whether somebody plays yet (busy), so it may not need the page when it is imported: TitleScreen.js tells it the goal and how to leave.
+const KEY = 'berlin-loaded-once', STOPS = [12, 24, 34, 44, 56, 78, 100], $ = q => document.querySelector('#boot .tl-ride ' + q);
 const first = (() => { try { return !localStorage.getItem(KEY); } catch { return true; } })();
-const CSS = `#boot{z-index:99990!important}#boot .ld{margin:2px 0 14px;text-align:left}#boot .ld i{display:block;height:8px;border-radius:4px;background:#0002;overflow:hidden}#boot .ld i::before{content:'';display:block;height:100%;width:var(--p,2%);background:#f0c419;box-shadow:inset 0 0 0 1px #0002;border-radius:4px;transition:width .5s ease-out}
-#boot .ld b{display:flex;justify-content:space-between;gap:12px;margin-top:7px;font-size:14px;font-weight:700;color:#17191c;font-variant-numeric:tabular-nums}#boot .ld span{display:block;margin-top:4px;font-size:13px;line-height:1.35;color:#4a4f56}#boot .ld span:empty{display:none}#boot.wait #startButton{display:none}@media (prefers-reduced-motion:reduce){#boot .ld i::before{transition:none}}`;
-let box = null, p = 2, slow = null;
-function make() {
-  if (box) return box; const st = document.createElement('style'); st.textContent = CSS; document.head.append(st); box = document.createElement('div'); box.className = 'ld'; box.setAttribute('role', 'status'); box.innerHTML = '<i></i><b><em style="font-style:normal"></em><u style="text-decoration:none"></u></b><span></span>'; $('startButton').before(box); $('boot').classList.add('wait');
-  note(first ? 'First start on this device: everything is loaded once. On a slow connection that takes a few minutes. Keep the game open; next time it is much faster.' : ''); slow = setTimeout(() => note('Still loading. Keep the game open, it starts as soon as everything is there.'), first ? 90000 : 30000); return box;
+let on = false, p = 0, slow = null;
+function begin() {
+  if (on) return; on = true; $('.to').textContent = Loading.goal; $('.tl-track i').insertAdjacentHTML('afterend', STOPS.map(n => `<s style="left:${n}%"></s>`).join(''));
+  note(first ? 'The first start on this device can take a few minutes. After that it is much faster.' : ''); slow = setTimeout(() => note('Still loading. Keep the game open.'), first ? 90000 : 30000);
 }
-const note = t => { make().querySelector('span').textContent = t; };
+const note = t => { begin(); $('.note').textContent = t; };
 export const Loading = {
   first, busy: true,   // busy: nobody plays yet (Game.draw)
+  goal: '', leave() {},   // both from TitleScreen.js
   /** Progress in per cent (never backwards) and what is being loaded. */
-  set(n, text) { const b = make(); p = Math.max(p, Math.min(100, n)); b.style.setProperty('--p', p + '%'); b.querySelector('u').textContent = Math.round(p) + '%'; if (text) b.querySelector('em').textContent = text; },
+  set(n, text) { begin(); p = Math.max(p, Math.min(100, n)); document.getElementById('boot').style.setProperty('--p', p); $('u').textContent = Math.round(p) + '%'; if (text) $('.what').textContent = text; document.querySelectorAll('#boot .tl-track s').forEach((s, i) => s.classList.toggle('on', p >= STOPS[i])); },
   note,
   /** Everything is there: resolves when the player presses Start. */
   ready(where, text = '') {
-    this.set(100, where); this.busy = false; note(text); clearTimeout(slow); try { localStorage.setItem(KEY, '1'); } catch { /* private mode */ } const go = $('startButton'); $('boot').classList.remove('wait'); go.disabled = false; go.textContent = 'Start'; go.dataset.coreReady = 'true';
-    return new Promise(ok => go.addEventListener('click', () => { $('boot').classList.add('hidden'); ok(); }, { once: true }));
+    this.set(100, 'You are there'); this.busy = false; $('.to').textContent = where; note(text); clearTimeout(slow); try { localStorage.setItem(KEY, '1'); } catch { /* private mode */ } const go = $('#startButton'); go.disabled = false; go.dataset.coreReady = 'true'; if (matchMedia('(hover: hover)').matches) go.focus();
+    return new Promise(ok => go.addEventListener('click', () => { Loading.leave(); ok(); }, { once: true }));
   },
 };

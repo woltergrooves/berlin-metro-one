@@ -6,7 +6,7 @@
 //   self.did('courier')              you did this here. self.known(district) → what they know you for there { role, n } or null. The name itself stays with Memory.js
 //   self.lie(place, name, odds)      do they believe you? The same answer when you load again. Every try trains `talk`
 // Nought is never dead: the values only change small things (how long your breath lasts, one more answer in a talk, what the door thinks).
-// You do not get older yet: `week0` remembers when you began, birthdays come with step 13g.
+// self.older()                     your birthday: only state/Years.js calls it, every four settled weeks. self.hurt = { breath, pace } while you are ill (Years.js), 1 = nothing wrong
 import { clock } from './Clock.js';
 import { chance } from './Chance.js';
 import { memory } from './Memory.js';
@@ -36,6 +36,11 @@ export const self = {
     const q = S(); Object.assign(q, { made: 1, kid, past, from }); if (age) q.age = clamp(Math.round(age), 18, 90); if (name !== undefined) q.name = name; q.week0 = week.n;
     if (!q.f.begun) { q.f.begun = 1; const add = o => { for (const k in o || {}) if (k in q.base) { q.base[k] = clamp(q.base[k] + o[k], 20, 80); q.val[k] = clamp(q.val[k] + o[k], 5, 95); } else if (k in q.xp) q.xp[k] += o[k]; }; for (const k of KID) add(k.a[kid[k.id]]?.[1]); add(PAST[past]?.gives); if (q.age >= 60) add({ health: -8, smarts: 6 }); } store(); for (const f of listen) f();
   },
+  /** A year older. Slowly the body gets a little less and the head a little more; it stops long before it hurts. */
+  older() { const q = S(); q.age++; if (q.age > 45) q.base.health = Math.max(35, r1(q.base.health - 0.6)); if (q.age <= 70) q.base.smarts = Math.min(80, r1(q.base.smarts + 0.5)); store(); for (const f of listen) f(); return q.age; },
+  hurt: { breath: 1, pace: 1 },
+  /** Something that stays: a diploma makes you a little cleverer for good. */
+  gain(k, n) { const q = S(); if (!(k in q.base)) return; q.base[k] = clamp(q.base[k] + n, 20, 90); q.val[k] = r1(clamp(q.val[k] + n)); store(); },
   // ── Values ──
   val: k => { turn(); return Math.round(S().val[k]); },
   feel(k, n) { turn(); const q = S(), v = room(k, n); if (!v) return 0; q.val[k] = r1(clamp(q.val[k] + v)); store(); return v; },
@@ -49,7 +54,7 @@ export const self = {
   lie(place, name, odds) { const l = self.skill('talk'), ok = chance(`lie:${place}`, name) < Math.min(0.92, odds + l * 0.07 + (self.val('smarts') - 50) / 500); self.train('talk', ok ? 6 : 4); return ok; },
   // ── Breath: how long you can really run (Walk3D.js, every frame) → how much faster than a brisk pace ──
   breath(dt, run) {
-    const l = self.skill('legs'), T = (7 + l * 8) * (0.55 + S().val.health / 110); if (!(run > 3.1)) { wind = Math.min(1, wind + dt / 14); return 0; } wind = Math.max(0, wind - dt / T); const on = Math.min(1, (run - 3.1) / 0.8) * Math.min(1, wind * 6); return on * (0.22 + l * 0.07);
+    const l = self.skill('legs'), T = (7 + l * 8) * (0.55 + S().val.health / 110) * self.hurt.breath; if (!(run > 3.1)) { wind = Math.min(1, wind + dt / 14); return 0; } wind = Math.max(0, wind - dt / T); const on = Math.min(1, (run - 3.1) / 0.8) * Math.min(1, wind * 6); return on * (0.22 + l * 0.07);
   },
   // ── What you are known for ──
   did(role, n = 1, d = memory.place) {
