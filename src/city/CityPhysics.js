@@ -50,7 +50,7 @@ function touch(ax, az, aa, al, aw, bx, bz, ba, bl, bw) {
 }
 
 export class CityPhysics {
-  /** hit(strength in m/s, sound) is called for every blow that you should hear or feel. */
+  /** hit(strength in m/s, sound, is it your car, where on it { u, w }, whom you hit { ref, n, col, u, w }) is called for every blow that you should hear or feel. tune = how your own car differs (state/Cars.js, gear). */
   constructor(city, hit) { Object.assign(this, { city, hit }); this.gaps = []; this.panels = null; this.stats = { bodies: 0, walls: 0, ms: 0, most: 0, steps: 0 }; city.stream.on((e, t) => { if (e === 'drop') this.forget(t); }); }
   get on() { return !!this.world; }
 
@@ -133,7 +133,7 @@ export class CityPhysics {
   /** Grip (1 = dry asphalt) and how rough it is. Every ground is as fast as the next one, it only holds you less. */
   grip(x, z) {
     const S = this.city.stream, n = S.nav(x, z), t = S.tileAt(x, z), sett = n === NAV.road && S.setts(t, x, z), road = n === NAV.road || n === NAV.walk; let m = sett ? 0.84 : n === NAV.road ? 1 : n === NAV.walk ? 0.94 : n === NAV.green ? 0.6 : n === NAV.path ? 0.7 : 0.8;
-    m *= 1 - (sett ? 0.42 : road ? 0.27 : 0.36) * season.wet; m = mix(m, road ? 0.4 : 0.3, Math.min(1, season.snow * 1.1)); if (season.temp < -0.5 && season.wet > 0.3) m *= 0.75; m *= 1 + self.skill('drive') * 0.022; return [m, sett ? 1 : n === NAV.path ? 0.6 : n === NAV.green ? 0.7 : 0];
+    m *= 1 - (sett ? 0.42 : road ? 0.27 : 0.36) * season.wet; m = mix(m, road ? 0.4 : 0.3, Math.min(1, season.snow * 1.1)); if (season.temp < -0.5 && season.wet > 0.3) m *= 0.75; m *= 1 + self.skill('drive') * 0.022; const T = this.tune; if (T) m *= T.grip + (sett ? T.sett : 0) + ((this.me?.v || 0) > 14 ? T.wing : 0) + T.snow * Math.min(1, season.snow * 1.6); return [m, sett ? 1 : n === NAV.path ? 0.6 : n === NAV.green ? 0.7 : 0];
   }
 
   // ── Your tyres and springs, once per step ──
@@ -142,7 +142,7 @@ export class CityPhysics {
     const o = this.me, b = o.body, p = b.translation(), q = b.rotation(), lv = b.linvel(), av = b.angvel(), F = turn(q, 1, 0, 0), Y = turn(q, 0, 1, 0), X = turn(q, 0, 0, 1), com = turn(q, 0.05, o.cg, 0), k = 27 * o.m, damp = 2.1 * o.m, sag = o.m * G / 4 / k, top = 0.62, N0 = o.m * G / 4; let slip = 0, rough = 0, down = 0;
     const fl = Math.hypot(F[0], F[2]) || 1, fx = F[0] / fl, fz = F[2] / fl, v = lv.x * fx + lv.z * fz, side = -lv.x * fz + lv.z * fx, fast = Math.hypot(lv.x, lv.z); o.v = v; o.side = side;
     // how far you can turn the wheel depends on speed and, half of it, on the grip: in the snow you can ask for more than the road gives
-    const mu0 = this.mu ?? 1, most = Math.min(0.62, Math.atan(o.wb * 1.2 * G * mix(mu0, 1, 0.45) / Math.max(1, v * v)) + 0.02), want = c.steer * most + (v > 3 ? clamp(Math.atan2(side, v) * 0.55, -0.4, 0.4) : 0); o.steer += clamp(want - o.steer, -2.6 * h, 2.6 * h);
+    const mu0 = this.mu ?? 1, most = Math.min(0.62, Math.atan(o.wb * 1.2 * G * mix(mu0, 1, 0.45) / Math.max(1, v * v)) + 0.02), want = c.steer * most + (c.drag || 0) * Math.min(1, Math.abs(v) / 7) + (v > 3 ? clamp(Math.atan2(side, v) * 0.55, -0.4, 0.4) : 0); o.steer += clamp(want - o.steer, -2.6 * h, 2.6 * h);
     const acc = clamp((c.want - v) / h, -c.rate, c.rate), brake = c.want === 0 && acc * v < 0, W = []; let muSum = 0;
     for (const [i, sx, sz] of [[0, 0.5, -1], [1, 0.5, 1], [2, -0.5, -1], [3, -0.5, 1]]) {
       const a = turn(q, sx * o.wb, top, sz * (o.hw - 0.12)), wx = p.x + a[0], wy = p.y + a[1], wz = p.z + a[2], X0 = wx + this.ox, Z0 = wz + this.oz, [mu, ro] = this.grip(X0, Z0), heap = this.city.ramps?.at(X0, Z0); let g = this.ground(X0, Z0) + (heap ? heap[0] : 0); if (ro) g += (Math.sin(X0 * 23.1 + Z0 * 7.7) + Math.sin(Z0 * 19.3 - X0 * 5.1)) * 0.006 * ro;
@@ -152,7 +152,7 @@ export class CityPhysics {
     for (const w of W) {
       if (w.comp <= 0) continue; const roll = (w.comp - Math.max(0, W[w.i ^ 1].comp)) * k * 0.3, rx = w.a[0] - com[0], ry = w.a[1] - Y[1] * top - com[1], rz = w.a[2] - com[2], vx = lv.x + av.y * rz - av.z * ry, vy = lv.y + av.z * rx - av.x * rz, vz = lv.z + av.x * ry - av.y * rx;
       const N = clamp(k * w.comp - damp * (w.heap ? vy - w.heap[1] * vx - w.heap[2] * vz : vy) + roll, 0, N0 * (w.heap || this.landing > 0 ? 5 : 3.2));   // on a heap (CityStunts.js) the ground itself goes up under the wheel
-       if (!N) continue; down++; const st = w.sx > 0 ? o.steer : 0, cs = Math.cos(st), sn = Math.sin(st), dx = fx * cs - fz * sn, dz = fz * cs + fx * sn, vf = vx * dx + vz * dz, vs = -vx * dz + vz * dx, lock = c.hand && w.sx < 0, max = w.mu * N * (w.sx < 0 ? 1.06 : 1);
+       if (!N) continue; down++; const st = w.sx > 0 ? o.steer : 0, cs = Math.cos(st), sn = Math.sin(st), dx = fx * cs - fz * sn, dz = fz * cs + fx * sn, vf = vx * dx + vz * dz, vs = -vx * dz + vz * dx, lock = c.hand && w.sx < 0, max = w.mu * N * (w.sx < 0 ? 1.06 : 1) * (brake && this.tune ? this.tune.brake : 1);
       let along = lock ? -Math.sign(vf) * Math.min(max * 0.85, Math.abs(vf) * N / G / h) : acc * o.m / 4; if (brake) along *= w.sx > 0 ? 1.15 : 0.85;
       const s = Math.abs(Math.atan2(vs, Math.abs(vf) + 0.7)) / 0.15, bend = s < 1 ? s * (2 - s) : Math.max(0.78, 1 - (s - 1) * 0.12); let across = -Math.sign(vs) * Math.min(max * bend * (lock ? 0.62 : 1), Math.abs(vs) * N / G / h * 0.9); const f = Math.hypot(along, across); if (f > max) { along *= max / f; across *= max / f; }
       if (fast > 2.5) { const sl = Math.max(0, s - 0.9) * 0.6 + (lock && Math.abs(vf) > 2 ? 0.9 : 0) + Math.max(0, f / max - 1.15) * 0.5; slip = Math.max(slip, Math.min(1, sl) * w.mu); } rough = Math.max(rough, w.ro);
@@ -174,7 +174,7 @@ export class CityPhysics {
         if (m.o === o || Math.abs(m.x - p.x) > 12 || Math.abs(m.z - p.z) > 12) continue; const rx = m.vx - v.x, rz = m.vz - v.z; if (!touch(m.x + rx * h * 1.5, m.z + rz * h * 1.5, m.a, m.o.hl + 0.04, m.o.hw + 0.04, p.x, p.z, a, o.hl, o.hw)) continue;
         const rel = Math.hypot(rx, rz), dx = p.x - m.x, dz = p.z - m.z; if (rx * dx + rz * dz <= 0) continue;
         if (o.path) { if (o.heavy || rel < 1.6) { if (!o.heavy) o.c.v = Math.min(o.c.v, 0.2); continue; } this.knock(o); break; }
-        if (rel < o.hold) continue; o.hold = 0; o.body.setBodyType(R.RigidBodyType.Dynamic, true); const j = Math.min(1.2, o.hold0 * 0.12) * m.o.m; m.o.body.applyImpulse({ x: -rx / rel * j, y: 0, z: -rz / rel * j }, true); this.hit(Math.min(6, 1.4 + rel * 0.25), o.snd, m.o === this.me); break;
+        if (rel < o.hold) continue; o.hold = 0; o.body.setBodyType(R.RigidBodyType.Dynamic, true); const j = Math.min(1.2, o.hold0 * 0.12) * m.o.m; m.o.body.applyImpulse({ x: -rx / rel * j, y: 0, z: -rz / rel * j }, true); this.hit(Math.min(6, 1.4 + rel * 0.25), o.snd, m.o === this.me, this.spot(m, dx, dz)); break;
       }
     }
     for (const [s, q] of this.segs) {
@@ -185,13 +185,24 @@ export class CityPhysics {
   /** A car of the traffic is hit: from now on it is a loose car. */
   knock(o) { const c = o.c; if (c.cop && !c.crash && this.me) { const m = this.me, p = m.body.translation(), v = m.body.linvel(), dx = c.x - p.x - this.ox, dz = c.z - p.z - this.oz, l = Math.hypot(dx, dz) || 1, mine = (v.x * dx + v.z * dz) / l, theirs = -(Math.cos(c.a) * dx + Math.sin(c.a) * dz) / l * (c.v || 0); if (mine > 2.5 && mine > theirs + 1) this.city.law?.report('ram', c.x, c.z, { by: c }); }   // only when it was you who drove into them
      o.path = false; o.still = false; o.body.setBodyType(R.RigidBodyType.Dynamic, true); c.crash = { t: 0, still: false }; }
+  /** A place in the world, from the middle of a car, as a place on its outside. */
+  spot(m, dx, dz) { const c = Math.cos(m.a), s = Math.sin(m.a); return { u: clamp(dx * c + dz * s, -m.o.hl, m.o.hl), w: clamp(-dx * s + dz * c, -m.o.hw, m.o.hw) }; }
+  /** Where on your car a blow came in, from how much speed and how much turning it gave you: the push goes inwards, and what turns you hit you off the middle. */
+  blowAt(vx, vz, spin) {
+    const o = this.me, a = headOf(o.body.rotation()), c = Math.cos(a), s = Math.sin(a), du = vx * c + vz * s, dw = -vx * s + vz * c, I = ((o.hl * 2) ** 2 + (o.hw * 2) ** 2) / 12 * 1.1; if (Math.abs(du) >= Math.abs(dw)) { const u = -Math.sign(du) * o.hl; return { u, w: clamp((I * spin + u * dw) / (du || 1e-3), -o.hw, o.hw) }; }
+    const w = -Math.sign(dw) * o.hw; return { u: clamp((w * du - I * spin) / (dw || 1e-3), -o.hl, o.hl), w };
+  }
+  /** The car that you ran into, and where: { ref, n, col, u, w, d } or null. */
+  other(at, d) {
+    const o = this.me, p = o.body.translation(), a = headOf(o.body.rotation()), x = p.x + at.u * Math.cos(a) - at.w * Math.sin(a), z = p.z + at.u * Math.sin(a) + at.w * Math.cos(a); for (const q of this.objs.values()) { if (!q.n) continue; const b = q.body.translation(), dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz > 20) continue; const e = this.spot({ o: q, a: headOf(q.body.rotation()) }, dx, dz), r = headOf(q.body.rotation()), px = e.u * Math.cos(r) - e.w * Math.sin(r), pz = e.u * Math.sin(r) + e.w * Math.cos(r); if (Math.hypot(px - dx, pz - dz) > 0.4) continue; const ref = q.c || q.q; return { ref, n: q.n, col: q.c ? q.c.col : q.q[5], ...e, d: d * Math.min(1.5, o.m / q.m) }; } return null;
+  }
   // ── Low fences: a piece of up to 3 m gives way. The wall gets a hole (also for you on foot), the picture as well (U.gaps), and two panels fly off ──
   breakFence(s, q, L, ux, uz, m, n) {
     const S = this.city.stream, sign = m.vx * Math.cos(m.a) + m.vz * Math.sin(m.a) < 0 ? -1 : 1, px = m.x + Math.cos(m.a) * m.o.hl * sign + this.ox - s[0], pz = m.z + Math.sin(m.a) * m.o.hl * sign + this.oz - s[1], at = clamp(px * ux + pz * uz, 0, L), a = at - 1.5 < 0.35 ? 0 : at - 1.5, b = L - at - 1.5 < 0.35 ? L : at + 1.5, was = s.slice(0, 5), h = s[4], P = k => [was[0] + ux * k, was[1] + uz * k];
     let rest = null; if (b < L) { rest = S.block(...P(b), was[2], was[3]); if (rest) rest[4] = h; } if (a > 0) [s[2], s[3]] = P(a); else s[0] = s[2] = 1e9; this.world.removeCollider(q.col, false); q.was = s[0] + s[1] * 3 + s[2] * 7 + s[3] * 11; q.col = this.wall(a > 0 ? s : [0, 9e4, 1, 9e4]);
     const [cx, cz] = P((a + b) / 2), gap = { x: cx, z: cz, r: (b - a) / 2, s, was, rest, tile: S.tileAt(cx, cz) }; this.gaps.push(gap); if (this.gaps.length > GAPS) this.mend(this.gaps.shift());
     const w = (b - a) / 2, k = Math.sign(n) * 0.16; for (const f of [0.25, 0.75]) { const [x, z] = P(a + (b - a) * f), key = { panel: true }, o = this.add(key, { q: [x, 0.1, z, -Math.atan2(uz, ux), 1], kind: 'panel', hold: 0, hl: w / 2, hw: 0.03, m: 12, h, w, gap }, x, this.ground(x, z), z, Math.atan2(uz, ux), R.ColliderDesc.cuboid(w / 2 - 0.02, h / 2, 0.025).setTranslation(0, h / 2, 0).setMass(12).setFriction(0.5).setRestitution(0.2).setCollisionGroups(groups(M_THING, ALL))); (gap.panels ||= []).push(o.q); o.q.size = [w, h]; o.still = false; o.body.setLinvel({ x: m.vx * 0.75 - uz * k, y: 1.1, z: m.vz * 0.75 + ux * k }, true); o.body.setAngvel({ x: ux * n * 0.35, y: (f - 0.5) * n * 0.25, z: uz * n * 0.35 }, true); }
-    m.o.body.applyImpulse({ x: -m.vx * 0.05 * m.o.m, y: 0, z: -m.vz * 0.05 * m.o.m }, true); this.wait = 0; this.draw(); this.hit(Math.min(5, 1.5 + Math.abs(n) * 0.2), 'tin', m.o === this.me);
+    m.o.body.applyImpulse({ x: -m.vx * 0.05 * m.o.m, y: 0, z: -m.vz * 0.05 * m.o.m }, true); this.wait = 0; this.draw(); this.hit(Math.min(5, 1.5 + Math.abs(n) * 0.2), 'tin', m.o === this.me, { u: m.o.hl * sign, w: 0 });
   }
   /** The oldest hole is closed again when there are too many. */
   mend(g) { if (this.objs) for (const [k, o] of this.objs) if (o.gap === g) { this.world.removeRigidBody(o.body); this.objs.delete(k); } if (g.rest) g.rest[0] = g.rest[2] = 1e9; for (let i = 0; i < 4; i++) g.s[i] = g.was[i]; }
@@ -212,8 +223,8 @@ export class CityPhysics {
   step(dt, c = null) {
     const t0 = performance.now(), n = clamp(Math.round(dt * 60), 1, 4), h = Math.min(dt / n, 0.02); if (h < 1e-4) return; this.last = this.at; if (Math.abs(this.last.x - this.ox) > 600 || Math.abs(this.last.z - this.oz) > 600) this.shift(this.last.x, this.last.z); if ((this.wait -= dt) <= 0) { this.wait = 0.2; this.gather(); } this.traffic(); this.floor.setFriction(0.75 * (this.mu ?? 1));
     for (let i = 0; i < n; i++) {
-      const me = c && this.me; if (me) this.tyres(c, h); this.strike(h); this.world.timestep = h; const j = me && me.body.linvel(); this.world.step(); this.stats.steps++;
-      if (me) { const v = this.me.body.linvel(), d = Math.hypot(v.x - j.x, v.z - j.z); if (d > 0.45) this.hit(d, 'car', true); }
+      const me = c && this.me; if (me) this.tyres(c, h); this.strike(h); this.world.timestep = h; const j = me && me.body.linvel(), w0 = me && me.body.angvel().y; this.world.step(); this.stats.steps++;
+      if (me) { const v = this.me.body.linvel(), d = Math.hypot(v.x - j.x, v.z - j.z); if (d > 0.45) { const at = this.blowAt(v.x - j.x, v.z - j.z, this.me.body.angvel().y - w0); this.hit(d, 'car', true, at, d > 1 ? this.other(at, d) : null); } }
     }
     this.write(dt); if (this.me) { this.read(); this.upright(dt); } else if ((this.idle += dt) > 9 || this.idle > 0.6 && [...this.objs.values()].every(o => o.path || o.still)) this.close(); this.stats.bodies = this.objs?.size || 0; this.stats.most = Math.max(this.stats.most, this.stats.bodies); this.stats.ms = this.stats.ms * 0.95 + (performance.now() - t0) * 0.05;
   }

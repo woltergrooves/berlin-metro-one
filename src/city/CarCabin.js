@@ -17,6 +17,7 @@ import { DriverArm } from './DriverArms.js';
 import { NavScreen } from './NavScreen.js';
 import { DashRadio } from './DashRadio.js';
 import { SIZE } from '../data/cars.js';
+import { crackMat } from './Dents.js';
 
 /** Per model: eye [x, y, z], top of the dashboard, bonnet [height at the screen, height in front, z of the front], half width, height of the roof. */
 const CAR = {
@@ -85,9 +86,11 @@ export class CarCabin {
 
   /** Runs every frame while you drive, also when you look from behind (the sound needs the revs). */
   drive(dt, v) { const g = gear(v, this.gear); if (g !== this.gear) { this.shift = 0; this.gear = g; } this.shift += dt; const want = this.shift < 0.35 ? this.rpm * 0.93 : revs(v, this.gear); this.rpm += (want - this.rpm) * Math.min(1, dt * 7); this.acc = (this.acc || 0) + ((v - this.v) / Math.max(dt, 0.004) - (this.acc || 0)) * Math.min(1, dt * 5); this.v = v; }
-  /** car: { name, col, x, y, z, rot | a }, steer −1…1 (right = +), v m/s. */
+  /** The windscreen: 0 whole, 1 cracked, 2 gone (then there is nothing to see). */
+  screen(k) { if (k !== 1) { if (this.ck) this.ck.visible = false; return; } if (this.ck?.parent !== this.g) { const c = this.c, w = c.w - 0.1, [, , ez] = c.eye, z0 = ez - 0.96, z1 = ez - 0.38, y1 = c.top - 0.05, dy = y1 - c.dash, dz = z1 - z0, g = new THREE.PlaneGeometry(w * 2, Math.hypot(dy, dz)); this.ck = new THREE.Mesh(g, crackMat()); this.geos.push(g); this.ck.position.set(0, (c.dash + y1) / 2, (z0 + z1) / 2 - 0.02); this.ck.rotation.x = Math.atan2(dz, dy); this.ck.renderOrder = 5; this.g.add(this.ck); } this.ck.visible = true; }
+  /** car: { name, col, x, y, z, rot | a, crack }, steer −1…1 (right = +), v m/s. */
   place(dt, car, steer, v) {
-    this.build(car.name, car.col); const g = this.g, c = this.c, T = performance.now() / 1000; g.visible = true; if (this.rear) this.chair(); if (this.seat1) this.seat1.visible = !!this.rear; g.position.set(car.x, car.y, car.z); const Q = (this.Q ||= new THREE.Quaternion()), Y = V(0, 1, 0); if (car.rot) Q.copy(car.rot); else Q.setFromAxisAngle(Y, -car.a); g.quaternion.copy(Q).multiply(this.R ||= new THREE.Quaternion().setFromAxisAngle(Y, -Math.PI / 2));
+    this.build(car.name, car.col); this.screen(car.crack || 0); const g = this.g, c = this.c, T = performance.now() / 1000; g.visible = true; if (this.rear) this.chair(); if (this.seat1) this.seat1.visible = !!this.rear; g.position.set(car.x, car.y, car.z); const Q = (this.Q ||= new THREE.Quaternion()), Y = V(0, 1, 0); if (car.rot) Q.copy(car.rot); else Q.setFromAxisAngle(Y, -car.a); g.quaternion.copy(Q).multiply(this.R ||= new THREE.Quaternion().setFromAxisAngle(Y, -Math.PI / 2));
     // the wheel: about one and a quarter turn each way; it does not jump
     const goal = -steer * 7.6 / (1 + Math.abs(v) * 0.085), step = clamp(goal - this.wheel, -7.5 * dt, 7.5 * dt); this.wheel += step; this.wh.rotation.z = this.wheel;
     // hands

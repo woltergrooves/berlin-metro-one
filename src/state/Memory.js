@@ -71,6 +71,8 @@ export const memory = {
   look() { const c = readSection('districts')?.city_west; return `${c?.on || 'own'}|${c?.hat || 'none'}`; },
   /** Somebody has described you: from now on every patrol that sees this coat looks twice. */
   report(k, w, o = {}) { return memory.deed(k, w, { seen: true, look: memory.look(), report: true, ...o }); },
+  /** An open report by its number, or null. */
+  open(i) { return S().facts.find(f => f.i === i && f.r) || null; },
   /** The heaviest open report on this look, or null. */
   wanted(look = memory.look()) { return S().facts.filter(f => f.r && f.l === look).sort((a, b) => a.w - b.w)[0] || null; },
   /** You were stopped and it went on paper. What they had on this look is dealt with. */
