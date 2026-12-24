@@ -67,6 +67,7 @@ import { Crossing } from './Crossing.js';
 import { held } from '../state/Held.js';
 import { self } from '../state/Self.js';
 import { HomeView } from './HomeView.js';
+import { mapThings } from '../city/MapThings.js';
 
 const AREA = new THREE.Vector3(-3000, 0, -14000), ROOM = new THREE.Vector3(0, -60, 0), EYE = CONFIG.player.eyeHeight;
 let game = null, city = null, ctx = null, ui = null, room = null, inside = false, shop = null, riding = null, lastTint = 0, idleSince = 0, spotsFor = new Map(), run = 0, stairY = 0, streetName = '', target = null;
@@ -389,7 +390,7 @@ function mapPlaces() { const n = spotsFor.size + [...spotsFor.values()].reduce((
 function mapMarks() { const L = [], at = n => city.stations.places.find(p => p.n === n), j = game.metroEconomy?.activeDelivery, a = j?.status === 'active' && at(j.to), h = at('Rosa-Luxemburg-Platz'); if (a) L.push({ name: `Parcel for ${j.to}`, x: a.x, z: a.z, icon: 'parcel', label: j.note, far: 1e9 }); const hd = points?.homeDoor(); if (h) L.push({ name: 'Your flat', x: hd?.x ?? h.x + 14, z: hd?.z ?? h.z + 14, icon: 'home', label: 'Rosa-Luxemburg-Platz' }); const c = !drive?.kind && drive?.left; L.push(...(mine2?.cars?.marks() || []), ...(mine2?.homes?.marks() || [])); if (c && !c.locked && !c.own && city.stream.tileAt(c[0], c[2])?.parked?.includes(c)) L.push({ name: 'Your car', x: c[0], z: c[2], icon: 'car', label: 'Where you left it', far: 700 }); return L; }
 /** More for the map: people, work, and what you have seen or found. */
 function mapExtra() {
-  const L = [...life2.onMap(), ...finds.onMap(), ...night2.onMap(), ...mine2.onMap(), ...(roofs?.marks() || []), ...(city.stations.entries ? play.starts() : []).map(q => ({ k: 'work', name: `Time trial · ${q.r.name}`, x: q.x, z: q.z, icon: 'flag', label: q.best ? `Your best: ${q.best}` : 'Not driven yet' }))], T = readSection('story')?.on ? {} : globalThis.BerlinTalk?.people || {};
+  const L = [...mapThings.list(), ...life2.onMap(), ...finds.onMap(), ...night2.onMap(), ...mine2.onMap(), ...(roofs?.marks() || []), ...(city.stations.entries ? play.starts() : []).map(q => ({ k: 'work', name: `Time trial · ${q.r.name}`, x: q.x, z: q.z, icon: 'flag', label: q.best ? `Your best: ${q.best}` : 'Not driven yet' }))], T = readSection('story')?.on ? {} : globalThis.BerlinTalk?.people || {};
   for (const [n, w] of Object.entries(T)) { const o = points?.live.get(`${w.id}@${n}`), p = o || city.stations.places.find(q => q.n === n); const met = game.metroEconomy?.contacts?.[w.id]?.met; if (p) L.push({ k: 'people', name: met ? w.name : 'Somebody to talk to', x: p.x, z: p.z, icon: 'person', label: `At ${n}` }); } return L;
 }
 const SHARED = { where: 'Sharing', src: 'sharing' };

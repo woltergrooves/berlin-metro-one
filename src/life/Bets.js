@@ -13,7 +13,7 @@ import { Kit } from '../street/RoomKit.js';
 import { section } from './save.js';
 import { C } from './Casino.js';
 import { won, likely, price, horses, winner } from './odds.js';
-import { matches, byId, score, table, drawn, LENGTH, CUPNAME } from '../districts/outer/league.js';
+import { matches, byId, score, table, drawn, HOME, LENGTH, CUPNAME } from '../districts/outer/league.js';
 import { starts } from '../districts/mariendorf/race.js';
 
 export const B = section('bets', () => ({ n: 0, open: [], old: [], up: 0 })), MOST = 200000;
@@ -89,7 +89,18 @@ export class Bets {
   }
   async go(i) { const d = this.door(i), { BetRoom } = await import('./betroom.js'); this.o.enter(() => new BetRoom({ bets: this, name: OFFICES[i][1] }), OFFICES[i][1], { x: d[0], z: d[1], yaw: d[2] }); }
   at(x, z) { for (let i = 0; i < OFFICES.length; i++) { const d = this.doors?.[i]; if (!d || d[3]) continue; const X = d[0] + Math.sin(d[2]) * 1.1, Z = d[1] + Math.cos(d[2]) * 1.1; if (Math.hypot(X - x, Z - z) < 1.9) return open() ? { text: '🎟️ Into the betting office', fn: () => void this.go(i) } : { text: 'Betting office · opens at 10:00', fn: () => note('The screens are on. They play to nobody') }; } return null; }
-  onMap() { return OFFICES.map(([, n], i) => [this.door(i), n]).filter(q => q[0] && !q[0][3]).map(([d, name]) => ({ k: 'spots', name, x: d[0], z: d[1], icon: 'star', label: open() ? 'Open until 1:00' : 'Opens at 10:00' })); }
+  onMap() { return [...OFFICES.map(([, n], i) => [this.door(i), n]).filter(q => q[0]).map(([d, name]) => ({ k: 'fun', name, x: d[0], z: d[1], icon: 'ticket', shut: !open(), label: `Betting office · ${open() ? 'Open until 1:00' : 'Opens at 10:00'}` })), ...this.grounds()]; }
+  /** Both stadiums and the race track, with what is next there. Looked up once every ten minutes of the clock. */
+  grounds() {
+    const D = cityClock.day, wd = cityClock.weekday, m = cityClock.minute, k = `${D}|${Math.floor(m / 10)}`; if (this.gk === k) return this.gl; this.gk = k; const soon = (i, t) => `${WHEN[i]}, ${hhmm(t)}`;
+    return (this.gl = HATCH.map(([id, x, z]) => {
+      const o = { k: 'fun', name: id === 'trot' ? 'Race track Mariendorf' : HOME[id].stadium, x, z, icon: id === 'trot' ? 'flag' : 'ball', big: 1, shut: true, label: 'Nothing on this week' };
+      for (let i = 0; i < 7; i++) {
+        if (id === 'trot') { const L = starts((wd + i) % 7, season.md), t = L.find(s => i || m < s); if (t === undefined) continue; return { ...o, shut: i > 0, label: `Trotting races · ${soon(i, t)}` }; }
+        const f = matches(D + i, (wd + i) % 7).find(q => q.ground === id && drawn(q, D, wd, m)); if (!f || !i && m > f.kick + LENGTH) continue; return { ...o, shut: i > 0, label: `${f.home.name} : ${f.away.name} · ${!i && m >= f.kick ? 'running now' : soon(i, f.kick)}` };
+      } return o;
+    }));
+  }
   update(dt, x, z) {
     for (const s of this.stands) s.update(dt, x, z); if ((this.t = (this.t || 0) - dt) > 0) return; this.t = 1; this.goals(); if ((this.n = (this.n || 0) + 1) % 4) return; this.settle();
     OFFICES.forEach((_, i) => { const p = this.o.city.stations.places?.find(q => q.n === OFFICES[i][0]), near = p && Math.hypot(p.x - x, p.z - z) < 260, f = this.front.get(i); if (!near) { if (f && Math.hypot((p?.x || 0) - x, (p?.z || 0) - z) > 340) { f.g.removeFromParent(); f.k.dispose(); this.front.delete(i); } return; } if (f) return; const d = this.door(i); if (d && !d[3]) this.window(i, d); });

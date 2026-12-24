@@ -295,6 +295,9 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 - **Stations:** one sign, on the big map in the middle of all its lines (`hub`), on the small map at the way in nearest to you. The other ways in are small blue stairs (green at an S-Bahn station), on the big map from 0.7 pixels per metre.
 - **Small map** (`CityMap.near`): on foot the nearest open place of each kind, five at most, and two stops. In a car or a train no shops. At the edge: your goal, a parcel, your car within 700 m, the nearest station.
 - **New:** stops of tram and bus with their lines (`halts`), your parked car, Miro, Lea and Deniz, starts of the time trials. **Gone:** parks as an icon. What you have already found is off by default (filter "Already found").
+- **Things to do** (24 Dec 2026, blue, filter "Things to do"): `src/city/MapThings.js` puts together the districts' own things (`src/data/things.js`) and the markets of today (`data/fairs.js`); the Kugelhaus, the betting offices, both stadiums and the race track come from `life/Casino.js` and `life/Bets.js`. Grey (`shut`) = not now, with the time it opens. `big` = also seen from far away. The small map shows the nearest three that are open. The search finds them too.
+- **The hours are never typed.** `node tools/district/things.mjs <repo> <three>` asks the districts themselves in every month, on every day, every half hour, and writes `things.js` (±15 min). New thing on the map = one line in `LIST` there. Before every push: `node tools/city/things.mjs`. Pictures of the map: `tools/city/shots.mjs` with `map: 0.1` or `map: 'mini'`.
+- **Homes and cars** (brown): homes on offer (13e), your viewing, both car dealers and private sellers.
 - A mark for the map: `{ k, name, x, z, icon, label }`, `k` = group of `FILTER`. The filter is kept in `berlin-map-off2`.
 
 ## Tension in the street (roadmap 8e, 24 Dec 2026)

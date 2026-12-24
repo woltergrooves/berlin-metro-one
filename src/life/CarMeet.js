@@ -53,5 +53,5 @@ export class Meet {
     const m = this.mine(), D = cars.data.meet || {}, night = week() * 7 + clock.weekday; if (!m) return void await c.ask(this.o.list.length ? MEET.hello[D.n ? 1 : 0] : MEET.bare, ['All right']); if (D.night === night) return void await c.ask('“They have already said what they think. Now they are only talking about tyres.”', ['See you next time']);
     const n = mark(m), bent = m.dmg?.h?.some(h => h[2] > 0.3); await c.ask(`The bonnet goes up. Six people lean over it. Somebody says a word you do not know, and it is a good one.`, ['And?']); if (bent) await c.ask(MEET.bent, ['And then it was over']); cars.judged(night, n); await c.ask(MEET.marks[n], ['Thank you']); self.feel?.('mood', 1 + n); if (n > 1) globalThis.BerlinStreetLife?.rep(n, 'They talk about your car'); if (n === 4) { self.did?.('mechanic'); note(`🏆 ${MEET.cup}`); }
   }
-  onMap() { return MEET.days.includes(clock.weekday) && clock.minute > 600 ? [{ k: 'work', name: MEET.name, x: MEET.x, z: MEET.z, icon: 'flag', label: MEET.sign }] : []; }
+  onMap() { return MEET.days.includes(clock.weekday) && clock.minute > 600 ? [{ k: 'fun', big: 1, name: MEET.name, x: MEET.x, z: MEET.z, icon: 'car', shut: clock.minute < MEET.hours[0] * 60, label: MEET.sign }] : []; }
 }
