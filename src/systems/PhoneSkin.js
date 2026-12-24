@@ -1,6 +1,7 @@
 // Berlin Life — telefoon als echte smartphone (8 nov 2026). Enige eigenaar van het UITERLIJK van de telefoon.
 // Phone.js blijft eigenaar van de inhoud (tabs Home/Jobs/Netz/Chats/Plekken), CityPhone.js van de tab "Stad".
-// Deze laag: toestelframe met Dynamic Island, statusbalk, beginscherm met widgets en app-iconen, app-kopregel met
+// Since 24 Dec 2026 the telephone itself is a real thing in your hand: phone/Phone3D.js (models, light, movement); here only what is on the glass.
+// Deze laag: scherm met Dynamic Island, statusbalk, beginscherm met widgets en app-iconen, app-kopregel met
 // terugknop en een home-balk. De oude tabbalk (#phoneNavV2) blijft bestaan maar is verborgen: een app-icoon klikt de
 // bijbehorende tabknop aan, zodat alle bestaande logica (ook CityPhone) ongewijzigd werkt.
 import { Tick } from '../state/Tick.js';
@@ -8,6 +9,7 @@ import { page as chats } from '../phone/ChatPage.js';
 import { page as web } from '../phone/WebPage.js';
 import { page as dial } from '../phone/DialPage.js';
 import { page as kutsche } from '../phone/KutschePage.js';
+import { install as inHand } from '../phone/Phone3D.js';
 
 const APPS = [
   { tab: 'home', name: 'Home', icon: '🏠', bg: 'linear-gradient(160deg,#ffb347,#ff7a2f)' },
@@ -29,14 +31,16 @@ const APPS = [
 const DOCK = ['dial', 'schnack', 'web'];   // dock onderin; de rest staat op het beginscherm
 
 const CSS = `
-#phoneModalV2{background:radial-gradient(ellipse at center,#000a,#000d)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-#phoneModalV2.bl-on>.bl-device{animation:blPhoneIn .28s cubic-bezier(.2,.9,.3,1.15)}
-@keyframes blPhoneIn{from{transform:translateY(40px) scale(.94);opacity:0}to{transform:none;opacity:1}}
-#phoneModalV2>.bl-device{position:relative;height:min(780px,92dvh)!important;width:auto!important;aspect-ratio:9/19.3;max-width:96vw;
-  background:#0b0d10!important;border:0!important;border-radius:clamp(34px,6.2dvh,54px)!important;padding:clamp(8px,1.3dvh,12px);box-sizing:border-box;
-  box-shadow:0 0 0 2px #3b3f45,0 0 0 4px #15171a,0 40px 100px #000,inset 0 0 0 1px #2a2d31!important;overflow:visible!important;display:block!important;font-family:-apple-system,"SF Pro Text",system-ui,Arial,sans-serif}
-#phoneModalV2 .bl-side{position:absolute;width:4px;border-radius:2px;background:linear-gradient(90deg,#2a2d31,#4a4f56)}
-#phoneModalV2 .bl-screen{position:relative;width:100%;height:100%;border-radius:clamp(26px,5.2dvh,44px);overflow:hidden;background:#000;display:flex;flex-direction:column;color:#fff}
+#phoneModalV2{background:radial-gradient(ellipse at center,#0000 35%,#0005 100%)!important;padding:0!important}
+#phoneModalV2>.bl-device{position:absolute;left:0;top:0;transform-origin:0 0;box-sizing:border-box;padding:0;background:none!important;border:0!important;border-radius:var(--round)!important;box-shadow:none!important;overflow:visible!important;display:block!important;opacity:0;font-family:-apple-system,"SF Pro Text",system-ui,Arial,sans-serif}
+#phoneModalV2>.bl-device.lit{opacity:1;transition:opacity .16s}
+#phoneModalV2 .short .bl-screen,#phoneModalV2 .short .bl-shine{border-bottom-left-radius:0;border-bottom-right-radius:0}
+#phoneModalV2 .short .bl-app{padding-top:36px}#phoneModalV2 .short .bl-head{padding:0 10px}#phoneModalV2 .short .bl-title{font-size:21px!important;padding-bottom:5px!important}
+#phoneModalV2 .short .bl-home{padding-top:44px;overflow:auto}#phoneModalV2 .short .bl-widgets{gap:8px;margin-bottom:10px}#phoneModalV2 .short .bl-w{min-height:0;padding:7px 10px;border-radius:14px}#phoneModalV2 .short .bl-w .big{font-size:24px}#phoneModalV2 .short .bl-w .mid{font-size:16px;margin:0}
+#phoneModalV2 .short .bl-grid{grid-template-columns:repeat(5,1fr);gap:9px 2px}#phoneModalV2 .short .bl-ic{font-size:10px;gap:3px}#phoneModalV2 .short .bl-ic span.i{width:40px;font-size:21px}#phoneModalV2 .short .bl-dock,#phoneModalV2 .short .bl-dots{display:none}
+#phoneModalV2 .bl-shine{position:absolute;inset:0;border-radius:var(--round);z-index:50;pointer-events:none;background:linear-gradient(112deg,#fff0 calc(var(--shine) - 26%),#ffffff12 calc(var(--shine) - 6%),#ffffff0a calc(var(--shine) + 6%),#fff0 calc(var(--shine) + 7%));box-shadow:inset 0 0 0 .5px #ffffff1c}
+html.bl-phone #cityMini,html.bl-phone #dfiV1,html.bl-phone #phoneBtnV2,html.bl-phone #walk3dBar,html.bl-phone #walk3dGo,html.bl-phone .blRound,html.bl-phone #blWheel,html.bl-phone #interactionButton,html.bl-phone #stickBase,html.bl-phone #hint,html.bl-phone #placeTitle,html.bl-phone #carRadio,html.bl-phone #god3,html.bl-phone .look-label{visibility:hidden!important}
+#phoneModalV2 .bl-screen{position:relative;width:100%;height:100%;border-radius:var(--round);overflow:hidden;background:#000;display:flex;flex-direction:column;color:#fff}
 #phoneModalV2 .bl-island{position:absolute;top:clamp(7px,1.2dvh,11px);left:50%;transform:translateX(-50%);width:31%;height:clamp(22px,3.6dvh,31px);background:#000;border-radius:20px;z-index:30;box-shadow:0 0 0 1px #0002}
 #phoneModalV2 .bl-island:after{content:'';position:absolute;right:16%;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2b3a55,#0a0d14 60%)}
 #phoneModalV2 .bl-status{position:absolute;top:0;left:0;right:0;height:clamp(40px,6.2dvh,52px);display:flex;align-items:center;justify-content:space-between;padding:0 7% 0 9%;z-index:25;font:600 clamp(13px,1.9dvh,16px) -apple-system,system-ui,Arial;letter-spacing:-.01em;pointer-events:none}
@@ -61,9 +65,9 @@ const CSS = `
 #phoneModalV2 .bl-home{position:absolute;inset:0;display:flex;flex-direction:column;padding:clamp(48px,7.4dvh,62px) 6% 0;
   background:linear-gradient(185deg,#1b2a4a 0%,#3a3f78 38%,#b0607a 72%,#f3a66a 100%)}
 #phoneModalV2 .bl-home:before{content:'';position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;opacity:.55;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='%23161a33'%3E%3Crect x='186' y='40' width='6' height='130'/%3E%3Ccircle cx='189' cy='118' r='15'/%3E%3Crect x='182' y='132' width='14' height='60'/%3E%3Cpath d='M0 300V215h22v-18h26v30h18v-44h30v40h16v-22h34v30h26v-60h20v40h18v-26h36v38h20v-50h26v30h20v-16h30v32h18v-24h40v74z'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='%23161a33'%3E%3Crect x='186' y='40' width='6' height='130'/%3E%3Ccircle cx='189' cy='118' r='15'/%3E%3Crect x='182' y='132' width='14' height='60'/%3E%3Cpath d='M0 300V215h22v-18h26v30h18v-44h30v40h16v-22h34v30h26v-60h20v40h18v-26h36v38h20v-50h26v30h20v-16h30v32h18v-24h40V300z'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 100% no-repeat}
 #phoneModalV2 .bl-widgets{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;position:relative;z-index:1}
-#phoneModalV2 .bl-w{border-radius:20px;padding:11px 12px;background:#ffffff26;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 .5px #ffffff30;min-height:clamp(78px,12dvh,104px);box-sizing:border-box}
+#phoneModalV2 .bl-w{border-radius:20px;padding:11px 12px;background:#ffffff26;box-shadow:inset 0 0 0 .5px #ffffff30;min-height:clamp(78px,12dvh,104px);box-sizing:border-box}
 #phoneModalV2 .bl-w small{display:block;font:600 11px -apple-system,system-ui;opacity:.8;text-transform:uppercase;letter-spacing:.04em}
 #phoneModalV2 .bl-w .big{font:300 clamp(30px,5.4dvh,44px) -apple-system,system-ui;letter-spacing:-.03em;line-height:1.05}
 #phoneModalV2 .bl-w .mid{font:650 clamp(17px,2.6dvh,21px) -apple-system,system-ui;margin-top:4px}
@@ -73,7 +77,7 @@ const CSS = `
 #phoneModalV2 .bl-ic span.i{width:clamp(48px,7.6dvh,62px);aspect-ratio:1;border-radius:24%;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,3.9dvh,32px);box-shadow:0 3px 10px #0004,inset 0 0 0 .5px #ffffff40;text-shadow:none}
 #phoneModalV2 .bl-ic:active span.i{transform:scale(.92);filter:brightness(.85)}
 #phoneModalV2 .bl-ic em{position:absolute;top:-5px;right:calc(50% - clamp(30px,4.6dvh,37px));min-width:20px;height:20px;border-radius:10px;background:#ff3b30;color:#fff;font:600 12px -apple-system,system-ui;font-style:normal;display:flex;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box;text-shadow:none}
-#phoneModalV2 .bl-dock{position:absolute;left:4%;right:4%;bottom:clamp(14px,2.4dvh,22px);padding:clamp(10px,1.6dvh,14px) 4%;border-radius:clamp(26px,4.2dvh,34px);background:#ffffff30;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:grid;grid-template-columns:repeat(3,1fr);z-index:2}
+#phoneModalV2 .bl-dock{position:absolute;left:4%;right:4%;bottom:clamp(14px,2.4dvh,22px);padding:clamp(10px,1.6dvh,14px) 4%;border-radius:clamp(26px,4.2dvh,34px);background:#ffffff3a;display:grid;grid-template-columns:repeat(3,1fr);z-index:2}
 #phoneModalV2 .bl-dock .bl-ic small{display:none}
 #phoneModalV2 .bl-dots{display:flex;justify-content:center;gap:6px;margin-top:auto;margin-bottom:clamp(100px,15dvh,124px);position:relative;z-index:1}
 #phoneModalV2 .bl-dots i{width:7px;height:7px;border-radius:50%;background:#fff5}#phoneModalV2 .bl-dots i:first-child{background:#fff}
@@ -113,18 +117,16 @@ function install(game) {
       <div class="bl-head"><button class="bl-back">‹ Apps</button></div><div class="bl-title" style="padding:0 16px 8px;font:700 30px -apple-system,system-ui,Arial;letter-spacing:-.02em;color:#fff"></div></div>
     <div class="bl-homebar"></div><button class="bl-homehit" aria-label="Home screen"></button>`;
   shell.appendChild(screen);
-  for (const [side, top, h] of [['left', 17, 5], ['left', 25, 9], ['left', 36, 9], ['right', 28, 14]]) {
-    const b = document.createElement('i'); b.className = 'bl-side'; b.style.cssText = `${side}:-6px;top:${top}%;height:${h}%`; shell.appendChild(b);
-  }
+  const shine = document.createElement('i'); shine.className = 'bl-shine'; shell.appendChild(shine);
   const app = screen.querySelector('.bl-app'), home = screen.querySelector('.bl-home'), title = screen.querySelector('.bl-title');
   app.appendChild(body); if (document.querySelector('#phoneCityV3')) app.appendChild(document.querySelector('#phoneCityV3')); app.appendChild(nav);
   const city = () => document.querySelector('#phoneCityV3');
   const icon = a => `<button class="bl-ic" data-app="${a.tab}"><span class="i" style="background:${a.bg};color:${a.text || '#fff'}">${a.icon}</span>${a.badge ? '<em style="display:none"></em>' : ''}<small>${a.name}</small></button>`;
   const visible = () => APPS.filter(a => !a.city || document.querySelector('#phoneCityTabV3'));
   function drawIcons() {
-    const key = visible().map(a => a.tab).join();
+    const short = shell.classList.contains('short'), key = short + visible().map(a => a.tab).join();
     if (home.__key === key) return; home.__key = key;
-    home.querySelector('.bl-grid').innerHTML = visible().filter(a => !DOCK.includes(a.tab)).map(icon).join('');
+    home.querySelector('.bl-grid').innerHTML = visible().filter(a => short || !DOCK.includes(a.tab)).map(icon).join('');
     home.querySelector('.bl-dock').innerHTML = DOCK.map(t => APPS.find(a => a.tab === t)).map(icon).join('');
     home.querySelectorAll('.bl-ic').forEach(b => { b.onclick = () => openApp(b.dataset.app); });
   }
@@ -166,9 +168,9 @@ function install(game) {
   }
   // Openen = altijd op het beginscherm, met animatie.
   const btn = document.querySelector('#phoneBtnV2');
-  btn?.addEventListener('click', () => setTimeout(() => { goHome(); m.classList.remove('bl-on'); void m.offsetWidth; m.classList.add('bl-on'); }, 0));
+  btn?.addEventListener('click', () => setTimeout(goHome, 0));
   Tick.every('phone.skin', 1000, () => update(false));
-  goHome();
+  goHome(); inHand(game, m, shell);
   globalThis.BerlinPhoneSkin = { version: 1, openApp, goHome, status: () => ({ open: m.style.display === 'flex', inApp: app.style.display === 'flex', apps: visible().map(a => a.tab) }) };
   return true;
 }

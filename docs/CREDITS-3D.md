@@ -8,6 +8,7 @@ All parts come from the MakeHuman community asset packs (https://files.makehuman
 | Part | Author | Licence |
 |---|---|---|
 | Base mesh, targets, skins, eyes, eyebrows, hair (`short01/02/04`, `bob01`, `afro01`, `ponytail01`, `braid01`), `male_casualsuit03/05`, `male_elegantsuit01`, `female_elegantsuit01`, `shoes01/03–06` | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier) | CC0 |
+| Hand that holds the telephone (`phone_hand.glb`): base mesh, targets, finger bones, skin `young_caucasian_male`; grip and sleeve are our own (`tools/people/build_hand.py`) | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier) | CC0 |
 | Hair `culturalibre_hair_01`, `culturalibre_hair_05` | culturalibre | CC0 |
 | Hair `toigo_blunt_bob`, `toigo_fisherman_sweater`, `toigo_ankle_boots_female`, `toigo_ballet_flats` | MargaretToigo | CC0 |
 | Hair `rehmanpolanski_hair_bun_brown` | RehmanPolanski | CC0 |
