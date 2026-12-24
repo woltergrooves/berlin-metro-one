@@ -17,6 +17,7 @@ import { H } from './CityHeights.js';
 import { CELL, NAV } from './CityStream.js';
 import { U } from './CityMaterials.js';
 import { self } from '../state/Self.js';
+import { SIZE } from '../data/cars.js';
 
 let R = null, loading = null;
 /** Fetches the engine. → true when it is there; without it the easy driving of before goes on. */
@@ -35,6 +36,7 @@ const THING = {
   xlsa: [95, 5.5, 0.1, 1.65, 0.1, 'pole'], lamp_old: [110, 6.5, 0.1, 2.3, 0.1, 'pole'], xtop: [85, 6.5, 0.1, 2.45, 0.1, 'pole'], xarm: [130, 8, 0.1, 3.8, 0.1, 'pole'], xarm2: [170, 9, 0.12, 4.5, 0.12, 'pole'],
 };
 const FIRM = { stand: [0.42, 0.42, 0.07], bench_city: [0.85, 0.36, 0.28], shelter: [1.95, 1.2, 0.7], xlitfass: [0.6, 1.6, 0.6], xclock: [0.12, 1.8, 0.12], xpump: [0.26, 1, 0.26], cafe: [0.38, 0.42, 0.85], parasol: [0.06, 1.2, 0.06] };
+for (const [k, [L, W, H, m, cg]] of Object.entries(SIZE)) CAR['my_' + k] = [L / 2, W / 2, H, m, cg];   // the ones you can own (data/cars.js)
 const REACH = 19, G = 9.81, FENCE = 1.3, FENCE_V = 3, GAPS = U.gaps.value.length;
 const M_CAR = 1, M_THING = 2, M_WALL = 4, M_RACK = 8, groups = (is, meets) => (is << 16) | meets, ALL = M_CAR | M_THING | M_WALL;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, yawQ = a => ({ x: 0, y: Math.sin(a / 2), z: 0, w: Math.cos(a / 2) });
@@ -70,7 +72,7 @@ export class CityPhysics {
   /** The shape of a car: the body and a narrower cabin. low = how far its underside is off the ground. */
   shape(n, body, low) {
     let [hl, hw, h, m] = CAR[n]; if (low < 0.1) { hl -= 0.1; hw -= 0.05; }   // parked bumper to bumper: they must not push each other away
-    const belt = Math.min(0.92, h * 0.6), mk = (d, mass) => this.world.createCollider(d.setMass(mass).setFriction(0.45).setRestitution(0.12).setCollisionGroups(groups(M_CAR, ALL | M_RACK)), body), cab = n === 'car_van' ? [0.92, -0.05] : n === 'car_wagon' || n === 'car_suv' || n === 'car_hatch' ? [0.68, -0.16] : [0.52, -0.08];
+    const belt = Math.min(0.92, h * 0.6), mk = (d, mass) => this.world.createCollider(d.setMass(mass).setFriction(0.45).setRestitution(0.12).setCollisionGroups(groups(M_CAR, ALL | M_RACK)), body), cab = n.startsWith('my_') ? SIZE[n.slice(3)][5] : n === 'car_van' ? [0.92, -0.05] : n === 'car_wagon' || n === 'car_suv' || n === 'car_hatch' ? [0.68, -0.16] : [0.52, -0.08];
     const a = mk(R.ColliderDesc.cuboid(hl, (belt - low) / 2, hw).setTranslation(0, (belt + low) / 2, 0), m * 0.85), b = mk(R.ColliderDesc.cuboid(hl * cab[0], (h - belt) / 2, hw * 0.82).setTranslation(hl * cab[1], (h + belt) / 2, 0), m * 0.15); return [a, b];
   }
   /** Your own car. */

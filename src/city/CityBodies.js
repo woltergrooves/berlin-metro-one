@@ -9,6 +9,7 @@
 // With "Easy driving" the car still brakes for people by itself (`stop` in CityDrive.car) and none of this happens.
 import * as THREE from 'three';
 import { Walker } from '../people/Crowd.js';
+import { SIZE } from '../data/cars.js';
 
 const HALF = { car_hatch: [2.02, 0.86], car_sedan: [2.36, 0.9], car_wagon: [2.36, 0.88], car_van: [2.56, 0.98], car_old: [2.26, 0.82], car_suv: [2.16, 0.92] }, pick = a => a[(Math.random() * a.length) | 0];
 const JUMP = ['“Ey! Spinnst du?”', '“This is a pavement, not a race track!”', '“Hast du sie noch alle?!”', '“I nearly had a heart attack!”', '“Augen auf im Straßenverkehr!”', '“Who gave you a licence?”'];
@@ -16,6 +17,7 @@ const DOWN = ['“Au! Are you blind?”', '“My knee … I am calling the polic
 const SHOVE = ['“Ey, pass uff!”', '“Easy. The pavement is wide enough.”', '“Hallo? I am standing here.”', '“Sorry. No, wait, that was you.”', '“Nich so stürmisch.”'], RIDER = ['“My bike! Look at my bike!”', '“I had right of way!”', '“Typical car driver!”'];
 const RING = ['“Klingeling! Bike lane!”', '“Ey, look where you are walking!”', '“Watch out!”', '“Augen auf!”'];
 const HELPED = ['“Nothing broken, I think. … Thank you for stopping.”', '“It is all right. Just the fright. Drive slowly, ja?”', '“Most people would have driven on. Let us forget it.”'];
+for (const k in SIZE) HALF['my_' + k] = [SIZE[k][0] / 2, SIZE[k][1] / 2];
 export const child = w => (w.size || 1) < 0.85;
 export class CityBodies {
   /** o: { city, drive, law, life2 (Encounters), say } */

@@ -59,7 +59,7 @@ export class CityGarage {
   plant(x, z) {
     const { stations, life } = this.city; for (const q of this.left()) {
       const p = stations.places?.find(k => k.n === q.station); if (!p || Math.hypot(p.x - x, p.z - z) > 400) continue; const key = `${this.week}:${q.i}`, a = h(this.week + q.i * 5.1) * 6.283, tx = p.x + Math.cos(a) * 110, tz = p.z + Math.sin(a) * 110, t0 = this.city.stream.tileAt(tx, tz); if (!t0 || this.placed.get(key) === t0 || !this.city.stream.loaded(tx, tz, 90)) continue;
-      let b = null, bd = 1e9; for (const [t] of life.lists) for (const c of t.parked || []) { if (c.want === key) { b = null; bd = -1; break; } if (c.mine || c.tip || c.rot) continue; const d = Math.hypot(c[0] - tx, c[2] - tz); if (d < bd && d < 200) { bd = d; b = c; } } if (bd > 0 && !b || b && Math.hypot(b[0] - x, b[2] - z) < 35 && this.placed.has(key)) continue; this.placed.set(key, t0); if (!b) continue; b[5] = PAINTS[q.colour][0]; b[6] = q.model; b.want = key; life.pk = null;
+      let b = null, bd = 1e9; for (const [t] of life.lists) for (const c of t.parked || []) { if (c.want === key) { b = null; bd = -1; break; } if (c.mine || c.own || c.tip || c.rot) continue; const d = Math.hypot(c[0] - tx, c[2] - tz); if (d < bd && d < 200) { bd = d; b = c; } } if (bd > 0 && !b || b && Math.hypot(b[0] - x, b[2] - z) < 35 && this.placed.has(key)) continue; this.placed.set(key, t0); if (!b) continue; b[5] = PAINTS[q.colour][0]; b[6] = q.model; b.want = key; life.pk = null;
     }
   }
 

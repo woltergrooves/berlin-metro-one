@@ -68,6 +68,30 @@ From the Objaverse collection (models published on Sketchfab by their makers). C
 Poly Haven (CC0): `cardboard_box_01`, `exterior_aircon_unit`, `fire_hydrant`, `outdoor_table_chair_set_01`, `planter_box_02`, `plastic_monobloc_chair_01`, `security_camera_02`, `street_lamp_01`, `trashbag`, `water_manhole_cover`. The train on the viaduct (`ubahn`) is the game's own HK model, reduced.
 Track, pillars, stairs, clocks, help points, departure boards, cans and all adverts and packets are made in code; the brands on them are invented.
 
+## Cars you can own (`public/assets/cars/`, built with `tools/props/build_own_cars.py` and `pack_own_cars.mjs`, 24 Dec 2026)
+From the Objaverse collection (models published on Sketchfab by their makers). Changed for the game: scaled, reduced, cut into parts (body, boot, bumpers, doors, wheels), number plates and writing removed, paint made colourable; the roof of the cabrio is off. Names in the game are our own.
+
+| In the game | Model | Maker | Licence |
+|---|---|---|---|
+| `banger` | [80s Generic midsize sedan - Low poly model](https://sketchfab.com/3d-models/e2678da920cc4be68dbc193727919ffb) | Daniel Zhabotinsky | CC BY 4.0 |
+| `city` | [City Compact '95 - Low poly model](https://sketchfab.com/3d-models/122a22d210234596ad23623588d0d166) | Daniel Zhabotinsky | CC BY 4.0 |
+| `taxi` | [Japanese sedan '86 - Low poly model](https://sketchfab.com/3d-models/5c17c582ef9549798f694b660feea42a) | Daniel Zhabotinsky | CC BY 4.0 |
+| `estate` | ['80s Generic USA Station wagon - Low poly model](https://sketchfab.com/3d-models/aa0becb6e854422596cac6b21bf79787) | Daniel Zhabotinsky | CC BY 4.0 |
+| `hatch` | [Modern Hatchback - Low Poly model](https://sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd) | Daniel Zhabotinsky | CC BY 4.0 |
+| `van` | [British van - Low poly model](https://sketchfab.com/3d-models/1c9a72bc6c77450194ad55c4b7ff7b5b) | Daniel Zhabotinsky | CC BY 4.0 |
+| `volt` | [Italian compact car - Low poly model](https://sketchfab.com/3d-models/1fc5596cd7124e4ebb2e23b1d4439fc6) | Daniel Zhabotinsky | CC BY 4.0 |
+| `family` | [Generic sedan 2010 - Low poly model](https://sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6) | Daniel Zhabotinsky | CC BY 4.0 |
+| `hot` | [Italian Group A '89 Hot Hatch - Low poly model](https://sketchfab.com/3d-models/97b15b067111443ebe05840137b49c65) | Daniel Zhabotinsky | CC BY 4.0 |
+| `suv` | [Generic SUV - Low poly model](https://sketchfab.com/3d-models/2866efdfa943484391ef8313768e074d) | Daniel Zhabotinsky | CC BY 4.0 |
+| `coupe` | ['07 Generic Coupe - Low poly model](https://sketchfab.com/3d-models/22abe5284d4c4b55920b8462eb24a8c1) | Daniel Zhabotinsky | CC BY 4.0 |
+| `sport` | [Prototipo Speciale '95 - Low poly model](https://sketchfab.com/3d-models/3ab977050c334c13b6abb5de078b4957) | Daniel Zhabotinsky | CC BY 4.0 |
+| `stroke` | [Trabant](https://sketchfab.com/3d-models/b2506c44e3004c998ce656cd07527124) | Declan McCulloch | CC BY 4.0 |
+| `cabrio` | [Vanguard - Fictional Muscle Car](https://sketchfab.com/3d-models/194ab4697e7a46be8ffb5103f877cd59) | SimonStrikesBack | CC BY 4.0 |
+| `saloon` | [Generic Electric sedan vector](https://sketchfab.com/3d-models/95f32d0d23bf4db48b1b28843385685f) | Antonis_zks | CC BY 4.0 |
+| `super` | [Fictional supercar - V12 Goblin](https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786) | ollitei | CC BY 4.0 |
+
+Where the filling stations stand (`src/data/fuel.js`): © OpenStreetMap contributors, ODbL.
+
 ## Sound (`public/assets/sound/steps.mp3`)
 Footsteps: "Fantozzi's Footsteps" by Fantozzi and "Different steps" by TinyWorlds (both CC0, OpenGameArt), mixed and softened.
 

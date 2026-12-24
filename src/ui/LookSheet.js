@@ -1,5 +1,6 @@
 // Berlin Life — LookSheet: what you can change while you stand in front of a mirror (roadmap 13b). The mirror itself shows you (people/Wardrobe.js); this is only a narrow board next to it.
 //   LookSheet.open({ title, name: true, done })     name: also ask what you are called      LookSheet.close()      LookSheet.on
+//   LookSheet.board({ title, html, on, done })   the same narrow board for something else (the boot of your car): html() → what is on it, on(key, value) for everything with data-k / data-v
 //   LookSheet.ask({ title, text, value, ok })       one line to type, → what you typed (Promise), '' when you leave it empty
 import { self } from '../state/Self.js';
 import { BODIES, LOOKS } from '../data/self.js';
@@ -11,6 +12,7 @@ const CSS = `.blLook{position:fixed;z-index:16500;box-sizing:border-box;display:
 .blLook button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.blLook .ok{min-height:44px;padding:0 18px;border-radius:9px;background:#17191c;color:#fff;font-weight:700}.blLook .row{display:flex;align-items:center;gap:8px}.blLook .row b{flex:1;text-align:center;font-weight:600}.blLook .ar{flex:none;width:48px;height:44px;border-radius:9px;background:#e6e2d5;font-size:20px;font-weight:700}
 .blLook .sw{display:flex;flex-wrap:wrap;gap:4px}.blLook .sw button{width:44px;height:44px;padding:6px;border-radius:50%;background:none}.blLook .sw i{display:block;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}.blLook .sw .on i{box-shadow:0 0 0 2px #fbfaf5,0 0 0 5px #17191c}.blLook .sw .as i{background:linear-gradient(135deg,#d8d2c2 47%,#17191c 47% 53%,#d8d2c2 53%)!important}
 .blLook input{width:100%;min-height:46px;border:2px solid #17191c;border-radius:9px;background:#fff;color:#17191c;padding:0 12px;font:600 17px var(--hudfont,"Helvetica Neue",Arial,sans-serif)}.blLook button:focus-visible,.blLook input:focus-visible{outline:3px solid #1b4b9a;outline-offset:2px}.blLook p{margin:4px 0 12px}
+.blLook .it{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:4px 10px;margin-top:4px;border-radius:9px;background:#e6e2d5;text-align:left;font-weight:600}.blLook .it span{flex:1;overflow-wrap:anywhere}.blLook .it i{font-style:normal;color:#1b4b9a;font-weight:700}
 .blLook.ask{right:auto;bottom:auto;left:50%;top:max(9vh,env(safe-area-inset-top));transform:translateX(-50%);width:min(420px,92vw)}.blLook.ask .in{padding:12px 14px 14px}.blLook.ask .ok{width:100%;margin-top:10px}
 @media (orientation:portrait){.blLook:not(.ask){left:10px;right:10px;width:auto;top:auto;height:44vh}}
 html.bl-look #walk3dGo,html.bl-look #walk3dBar,html.bl-look .blRound,html.bl-look #phoneBtnV2,html.bl-look #cityMini,html.bl-look #hint{visibility:hidden!important}`;
@@ -29,6 +31,9 @@ export const LookSheet = {
       el.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { const k = b.dataset.k, d = +b.dataset.d; if (I) self.set({ name: I.value.trim().slice(0, 24) }); if (k === 'ok') return LookSheet.close(); if (k === 'who') self.set({ who: step(BODIES, l.who, d) }); if (k === 'on') putOn({ on: step(C.all, C.all.includes(w.on) ? w.on : 'own', d) }); if (k === 'hat') putOn({ hat: step(C.hats, C.hats.includes(w.hat) ? w.hat : 'none', d) }); draw(); el?.querySelector(`[data-k="${k}"][data-d="${d}"]`)?.focus({ preventScroll: true }); }; });
       el.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { self.set({ [b.dataset.c]: +b.dataset.i }); draw(); }; });
     }; draw();
+  },
+  board({ title, html, on, done = null }) {
+    make('', title); end = done; const draw = () => { if (!el) return; const old = el.querySelector('.in')?.scrollTop || 0; el.innerHTML = `<header><span>${esc(title)}</span><button class="ok" data-k="ok">Done</button></header><div class="in">${html()}</div>`; el.querySelector('.in').scrollTop = old; el.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { if (b.dataset.k === 'ok') return LookSheet.close(); on(b.dataset.k, b.dataset.v); draw(); }; }); }; draw();
   },
   ask({ title, text = '', value = '', ok = 'That is me', max = 24 }) {
     return new Promise(done => { make('ask', title); let said = null; end = () => done(said ?? ''); el.innerHTML = `<header><span>${esc(title)}</span></header><form class="in"><p>${esc(text)}</p><input maxlength="${max}" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="${esc(title)}" value="${esc(value)}"><button class="ok" type="submit">${esc(ok)}</button></form>`; const I = el.querySelector('input'); el.querySelector('form').onsubmit = e => { e.preventDefault(); said = I.value.trim().slice(0, max); I.blur(); LookSheet.close(); }; });

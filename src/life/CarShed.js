@@ -1,0 +1,43 @@
+// Berlin Life — life/CarShed: once in a while somebody at the edge of the city clears a shed, and something stands in there under a sheet (roadmap 13c). Places, people and texts: data/cars.js (SHEDS, SHED).
+// Half the price, but it does not start: battery and tyres come on top. In the save (section `cars`): shed = { i, day, met, done }. The next one twenty lived days after the last.
+import * as THREE from 'three';
+import { Kit } from '../street/RoomKit.js';
+import { OwnCar } from '../city/OwnCar.js';
+import { cars } from '../state/Cars.js';
+import { CARS } from '../data/economy.js';
+import { SAYS, SHED, SHEDS, SIZE } from '../data/cars.js';
+import { nameOf } from '../data/carNames.js';
+import { clock } from '../state/Clock.js';
+import { regie } from '../systems/Regie.js';
+import { Stand, euro, note } from './Talk.js';
+import { send } from './mail.js';
+
+const WAIT = 20, STAY = 14, W = 2.1, BACK = 3.1, FRONT = 3.1;
+export class Shed {
+  constructor(o) { this.o = o; this.t = 0; this.stand = new Stand(o.o.life2, { id: 'shed', name: 'Somebody', k: 'm_old', seed: 5100, label: () => (this.d ? `Talk to ${this.d.name}` : ''), call: 'Are you here because of the shed?', talk: c => this.talk(c) }, () => { const q = this.d && this.w(FRONT + 0.9, -W - 0.7); return q && [...q, Math.atan2(-this.s, this.c), 1]; }, () => !!this.d && clock.minute > 480 && clock.minute < 1260); }
+  get S() { return cars.data.shed; } get d() { const s = this.S; return s && !s.done ? SHEDS[s.i % SHEDS.length] : null; } get cost() { return SHED.start; }
+  get c() { return Math.cos(this.d?.a || 0); } get s() { return Math.sin(this.d?.a || 0); }
+  w(u, v) { const d = this.d; return [d.x + this.c * u - this.s * v, d.z + this.s * u + this.c * v]; }
+  update(dt, x, z) {
+    if ((this.t -= dt) > 0) return; this.t = 1; const s = this.S, day = clock.livedDay; if (!s ? day >= 7 : s.done && day >= s.done + WAIT) { if (clock.minute > 540 && clock.minute < 1200 && regie.may('small', { mail: true })) { const i = (s?.i ?? -1) + 1; cars.data.shed = { i, day, met: 0, done: 0 }; cars.store(); const d = this.d; regie.took('small', { mail: true }); send('shop', `${SHED.word[0]} ${d.near}. ${SHED.word[1]} ${d.name}`, { key: 'shed' + i, name: 'Kleinkram' }); } } else if (s && !s.done && day > s.day + STAY) { s.done = day; cars.store(); }
+    const d = this.d, q = d && Math.hypot(d.x - x, d.z - z), S0 = this.o.city.stream; if (!d || q > 330) { if (this.g && (!this.bought || q > 330 || !d && Math.hypot(this.px - x, this.pz - z) > 330)) this.clear(); return; } if (!S0.loaded(d.x, d.z, 20)) return; Object.assign(this.stand.def, { name: d.name, k: d.k, seed: d.seed, cast: undefined }); const t = S0.tileAt(d.x, d.z); if (!this.g) this.build(d); if (this.tile !== t) { this.tile = t; for (const [a, b] of [[[-BACK, -W], [FRONT, -W]], [[-BACK, W], [FRONT, W]], [[-BACK, -W], [-BACK, W]]]) S0.block(...this.w(...a), ...this.w(...b)); if (!s.done) this.q = this.o.show(d.kind, d.x, d.z, d.a); } if (this.car) this.car.see(!!s.met); if (this.sheet) this.sheet.visible = !s.met;
+  }
+  build(d) {
+    const g = (this.g = new THREE.Group()), k = (this.kit = new Kit(g)), b = new THREE.Group(), S0 = this.o.city.stream, y = S0.nav(d.x, d.z) === 1 ? 0 : 0.1; this.px = d.x; this.pz = d.z; g.position.set(d.x, y, d.z); g.rotation.y = -d.a; this.o.city.root.add(g); const plank = k.mat({ map: k.tex(256, 256, (x, w, h) => { x.fillStyle = '#6f5a43'; x.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { x.fillStyle = `rgba(${i % 2 ? '30,20,10' : '190,160,120'},.${10 + (i * 7) % 14})`; x.fillRect(i * 32, 0, 31, h); x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(i * 32 + 30, 0, 2, h); } }), roughness: 0.95 }), roof = k.c('#4a3a35', 0.95), dark = k.c('#2a221b', 1);
+    const wall = (w, h, x, y0, z, ry) => { const q = new THREE.BoxGeometry(w, h, 0.07), uv = q.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 1.6, uv.getY(i)); const o = k.mesh(q, plank, x, y0 + h / 2, z, b); o.rotation.y = ry; }; wall(BACK + FRONT, 2.3, 0, 0, -W, 0); wall(BACK + FRONT, 2.3, 0, 0, W, 0); wall(W * 2, 2.6, -BACK, 0, 0, Math.PI / 2); for (const s of [-1, 1]) { const o = k.box(roof, BACK + FRONT + 0.7, 0.07, W * 1.13, 0, 2.62, s * W * 0.52, b); o.rotation.x = s * 0.32; wall(1.9, 2.15, FRONT + 0.86, 0.02, s * (W + 0.38), -s * 0.45 * 1); } k.box(dark, BACK + FRONT, 0.03, W * 2, 0, 0.012, 0, b); k.box(plank, 0.4, 0.05, 3, -BACK + 0.25, 1.3, 0, b); for (let i = 0; i < 5; i++) k.box(k.c(['#8a3a2a', '#c9b06a', '#3f5f4a'][i % 3], 0.8), 0.16, 0.2, 0.16, -BACK + 0.25, 1.43, -1.1 + i * 0.55, b); k.bake(b); g.add(b); for (const o of b.children) o.castShadow = o.receiveShadow = true;
+    // the sheet: falls over the roof, the bonnet and the boot, down to just above the floor
+    const [L, w, H] = SIZE[d.kind], n = 34, m = 18, geo = new THREE.PlaneGeometry(1, 1, n, m), P = geo.attributes.position; for (let i = 0; i < P.count; i++) { let u = P.getX(i) * 2, v = P.getY(i) * 2; const eu = Math.max(0, Math.abs(u) - 0.86) / 0.14, ev = Math.max(0, Math.abs(v) - 0.72) / 0.28, x = Math.sign(u) * Math.min(1, Math.abs(u) / 0.86) * (L / 2 + 0.07) + Math.sign(u) * eu * 0.1, z = Math.sign(v) * Math.min(1, Math.abs(v) / 0.72) * (w / 2 + 0.07) + Math.sign(v) * ev * 0.09, f = x / L, top = H * (f > 0.2 ? 0.66 - (f - 0.2) * 0.2 : f > 0.06 ? 0.66 + (0.2 - f) * 2.45 : f > -0.24 ? 1.0 : f > -0.36 ? 1 - (-0.24 - f) * 2.4 : 0.71) + 0.05, e = Math.max(eu, ev), fold = Math.sin(x * 9 + z * 4) * 0.035 * e; P.setXYZ(i, x + (ev > 0 ? 0 : fold), top * (1 - e) + 0.14 * e + Math.sin(x * 7 + z * 5) * 0.012, z + (ev > 0 ? fold * Math.sign(v) * 1.4 : 0)); } geo.computeVertexNormals(); this.sheet = k.mesh(geo, k.mat({ color: '#b9b3a2', roughness: 1, side: THREE.DoubleSide }), 0, 0, 0, g); this.sheet.castShadow = true;
+    if (!this.S.done) { this.car = new OwnCar(this.o.city.root, { k: d.kind, col: d.col, plate: '', holder: d.near.toUpperCase() }); this.car.at(d.x, y, d.z, d.a); this.car.see(!!this.S.met); }
+  }
+  clear() { if (this.q) this.o.lift(this.q); this.q = null; this.car?.drop(); this.car = null; this.g.removeFromParent(); this.kit.dispose(); this.g = null; this.sheet = null; this.tile = null; this.bought = false; }
+  get price() { return Math.round(CARS[this.d.kind].price * SHED.part / 1000) * 1000; }
+  async talk(c) {
+    const d = this.d; if (!d) return; const s = this.S, T = SHED.open[d.kind]; if (!s.met) { await c.ask('You take a corner each. Under the sheet it smells of petrol, apples and a very long time.', ['Pull']); s.met = 1; cars.store(); if (this.car) this.car.see(true); if (this.sheet) this.sheet.visible = false; await c.ask(T[0], ['And then?']); await c.ask(T[1], ['…']); }
+    const p = this.price, a = await c.ask(`${nameOf(d.kind)}. ${euro(p)}. ${SAYS[d.kind][1]}`, [`Buy it · ${euro(p)}`, 'Does it drive?', 'I have to think about it']); if (a === 2) return void await c.ask(SHED.later, ['Thank you']); if (a === 1) { await c.ask(SHED.battery, ['Where do I get those?']); await c.ask(`“My neighbour has some. ${euro(SHED.start)}, and he puts them in himself. He is retired and dangerous with a jack.”`, ['Good to know']); return this.talk(c); }
+    const b = await c.ask(SHED.ask, ['I promise', 'I promise nothing']); if (b) { await c.ask('A long look. “At least that was honest.” A nod.', ['So?']); } if (!this.o.papers()) return void await c.ask('“And where do you live? … Oh, dear. First a roof for you, then one with wheels.”', ['Room 14']); if (c.money() < p) return void await c.ask('“Keep your money together and come back. I will not sell it behind your back.”', ['Thank you']);
+    const got = await this.o.sign(c, { k: d.kind, col: d.col, price: p, dent: 2, fuel: 0.03, x: d.x, z: d.z, a: d.a, where: d.near, holder: d.near.toUpperCase(), dead: 1 }); if (!got) return; if (this.q) this.o.lift(this.q); this.q = null; this.car?.drop(); this.car = null; this.bought = true; s.done = clock.livedDay; cars.store(); this.o.t = 0; if (!b) c.rep(2, 'Somebody in a village speaks well of you'); await c.ask(SHED.promise, ['Goodbye']);
+  }
+  /** Battery and tyres for a car that has slept for thirty years. */
+  revive(c) { if (!globalThis.BerlinStreet?.charge(SHED.start, 'Battery and four tyres', { where: 'The neighbour', src: 'car' })) return void note(`That costs ${euro(SHED.start)}. The neighbour takes no buttons`); delete c.dead; const q = this.o.spot.get(c.id); if (q) q.locked = q.clamp = false; cars.store(); note('🔧 It coughs, it shakes, it runs. Somewhere a cat runs too'); }
+  onMap() { const d = this.d; return d ? [{ k: 'work', name: 'Something under a sheet', x: d.x, z: d.z, icon: 'eye', label: `${d.near} · ${d.name} clears the shed` }] : []; }
+}

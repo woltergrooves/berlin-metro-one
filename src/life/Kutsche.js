@@ -9,6 +9,7 @@ import { chance } from '../state/Chance.js';
 import { season } from '../state/Season.js';
 import { special } from '../state/SpecialDay.js';
 import { route } from '../city/CityRoute.js';
+import { CARS, WORK } from '../data/economy.js';
 import { DRIVERS, LATER, RIDERS } from '../data/kutsche.js';
 import { Talker, euro, note } from './Talk.js';
 import { section } from './save.js';
@@ -20,6 +21,8 @@ const LEN = { car_hatch: 4.05, car_sedan: 4.6, car_wagon: 4.7, car_old: 4.2, car
 export function rush() { const h = clock.minute / 60; return Math.max(1, special.id === 'strike' && special.on ? 1.6 : 1, (h >= 4 && h < 7 && clock.weekday >= 5) ? 1.4 : 1, season.rain > 0.2 ? 1.3 : 1); }
 export const rating = () => (K.votes ? K.stars / K.votes : 5);
 export const tier = () => work.offer('kutsche').step;   // what a ride pays: WORK.kutsche in src/data/economy.js, the money comes on Friday, the tip at once
+/** What your car does to the pay: your own one by its kind (0 = they do not want it), a borrowed one never more than the second step. */
+export const fit = D => (D?.mine ? CARS[D.mine.c.k].kutsche : tier() >= 2 ? WORK.kutsche.steps[1][1] / WORK.kutsche.steps[tier()][1] : 1);
 const fare = m => Math.max(500, Math.round((390 + m / 1000 * 215) * rush() / 10) * 10);
 
 export class Kutsche {
@@ -68,11 +71,11 @@ export class Kutsche {
   stars(n, tip) { const r = this.rate; if (!r) return; this.rate = null; if (tip) globalThis.BerlinStreet?.charge(tip, `Tip for ${r.name}`, { where: 'Kutsche', src: 'kutsche' }); if (n === 5 && tip) globalThis.BerlinStreetLife?.rep(1); note(n < 3 ? `${r.name}: “I will read it aloud at home.”` : `${r.name}: “Thank you. Really.”`); }
   // ── You drive ──
   canDrive() { return !registered() ? 'Kutsche wants to see your registration. Room 14, Lichtenberg' : rating() < 3 ? 'Below three stars the app shows you a film about kerbs. Come back tomorrow' : work.left('kutsche') ? '' : 'That is all for today. The app sends you to bed, politely'; }
-  wheel() { const D = this.o.drive(); if (D.hired || D.kind !== 'car' || this.online || this.o.play().job || !this.wants || this.canDrive()) return null; return { text: '🚖 Go online · Kutsche', fn: () => { this.online = true; note(`🚖 Online · ${rating().toFixed(1)} ★${rush() > 1 ? ` · ×${rush()} right now` : ''}`); this.o.play().taxi(); } }; }
+  wheel() { const D = this.o.drive(); if (D.hired || D.kind !== 'car' || this.online || this.o.play().job || !this.wants || this.canDrive()) return null; if (!fit(D)) { if (this.told0 !== D.mine.c.id) { this.told0 = D.mine.c.id; note('🚖 Kutsche has looked at your car and wishes you all the best'); } return null; } return { text: '🚖 Go online · Kutsche', fn: () => { this.online = true; note(`🚖 Online · ${rating().toFixed(1)} ★${rush() > 1 ? ` · ×${rush()} right now` : ''}`); this.o.play().taxi(); } }; }
   /** Every frame that you do not ride along. */
   shift() {
-    const P = this.o.play(), j = P?.job, D = this.o.drive(); if (!P) return; if (this.online && D.kind !== 'car') { this.online = false; return; } if (this.online && !j && !this.on && (this.next || 0) < performance.now()) { this.next = performance.now() + 9000; if (this.canDrive()) { this.online = false; return void note('🚖 Offline · that was today'); } P.taxi(); }
-    if (this.online && j?.kind === 'taxi' && !j.kutsche) { j.kutsche = true; j.rush = rush(); j.pay = Math.round(work.offer('kutsche', j.part || 1).pay * j.rush / 10) * 10; j.rider = RIDERS[Math.floor(chance('kutsche:rider', `${K.driven}`) * RIDERS.length)]; this.on = j; }
+    const P = this.o.play(), j = P?.job, D = this.o.drive(); if (!P) return; if (this.online && (D.kind !== 'car' || !fit(D))) { this.online = false; return; } if (this.online && !j && !this.on && (this.next || 0) < performance.now()) { this.next = performance.now() + 9000; if (this.canDrive()) { this.online = false; return void note('🚖 Offline · that was today'); } P.taxi(); }
+    if (this.online && j?.kind === 'taxi' && !j.kutsche) { j.kutsche = true; j.rush = rush() * fit(D); j.pay = Math.round(work.offer('kutsche', j.part || 1).pay * j.rush / 10) * 10; j.rider = RIDERS[Math.floor(chance('kutsche:rider', `${K.driven}`) * RIDERS.length)]; this.on = j; }
     const o = this.on; if (o && o.step === 1 && !o.said) { o.said = true; note(o.rider[0]); } if (o && j !== o) { this.on = null; if (o.done) { const n = o.rough, s = n === 0 ? 5 : n < 3 ? 4 : n < 6 ? 3 : 2; K.driven++; K.stars += s; K.votes++; if (rating() < 3) { K.stars += 6; K.votes++; } if (K.votes > 40) { K.stars *= 0.5; K.votes *= 0.5; } K.store(); note(`${o.rider[n < 3 ? 1 : 2]} ${'★'.repeat(s)}`); this.next = performance.now() + 14000; } }
   }
   onMap() { const c = this.car; return c && this.state !== 'ride' && this.state !== 'free' ? [{ k: 'work', name: `Kutsche · ${this.q.driver.name}`, x: c.x, z: c.z, icon: 'car', label: this.state === 'here' ? 'Waiting for you' : 'On the way' }] : []; }

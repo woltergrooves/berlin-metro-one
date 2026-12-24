@@ -318,3 +318,6 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 - The sky is also the light (`skyLight`, PMREM). **One pixel that is not a number makes the whole city black**: no `pow` of something that can be a hair under zero, no `normalize` of a zero vector.
 - In the sky shader a comment is `/* */`: several lines of code share one line, and `//` swallowed the rest.
 - Leaves let the sun through (`LEAF` in `CityMaterials.js`), head lamps light the road (`hp` in `CityLife.js`), Ultra has rays from the low sun and a little contrast (`PostFX.js`).
+
+## Your own car (roadmap 13c, 24 Dec 2026)
+See docs/LIFE.md. `city/OwnCar.js` draws it (parts, turning wheels, plate, lamps, boot), CityDrive gives it its own top speed, pull and sound (`DRIVE` in data/cars.js), CarCabin a seat of its own size.

@@ -16,6 +16,7 @@ import { send } from './mail.js';
 export const W = section('web', () => ({ asked: {}, have: [], deal: null, no: {}, view: null, shown: 0 }));
 export const NUMBERS = [['110', 'Police', '🚓'], ['112', 'Ambulance and fire brigade', '🚑'], ['030 115', 'Bürgeramt', '🗂️'], ['030 2214', 'Ordnungsamt', '🧾'], ['030 9114', 'Kutsche', '🚖'], ['030 6464', 'Kiez Späti', '🏪'], ['030 1994', 'Restaurant Sommergarten', '🍽️']];
 const PLACES = ['Alexanderplatz', 'Rosenthaler Platz', 'Kottbusser Tor', 'Senefelderplatz', 'Hermannplatz', 'Warschauer Straße', 'Zoologischer Garten', 'Rosa-Luxemburg-Platz'], hour = () => clock.minute / 60;
+const boot = () => globalThis.BerlinStory?.cars?.close(70, 2) || null;   // a car of yours with a real boot, close enough to carry something to
 export class Call {
   constructor(o) {
     this.o = o; this.t = 0; const L = o.life2, st = (def, n, want) => new Stand(L, def, () => this.near(n()), want); this.stands = [
@@ -42,7 +43,7 @@ export class Call {
   agree(id, price) { if (W.deal || clock.minute > 1200) return null; const at = PLACES[Math.floor(chance('pickup', id) * PLACES.length)]; W.deal = { id, price, at, day: clock.dayNumber }; W.store(); return at; }
   async pickup(c) {
     const d = W.deal, t = THINGS.find(q => q[0] === d.id), a = await c.ask(`“${t[1].split(',')[0]}. ${euro(d.price)}, as written. It looks better in the dark.”`, [`Pay ${euro(d.price)}`, 'It looks different in the picture', 'I have changed my mind']); let price = d.price; if (a === 2) { W.deal = null; W.store(); c.rep(-1, 'Somebody carries his things home again'); return void await c.ask('He looks at the thing. The thing looks at you.', ['Sorry']); }
-    if (a === 1) { if (chance('pickup2', d.id) < 0.5) { price = Math.round(price * 0.85 / 100) * 100; await c.ask(`“It is the light.” He turns it round. “${euro(price)}. Because it is raining, or could.”`, ['Deal']); } else await c.ask('“That is because in the picture I am holding it.” That is true.', ['Fine']); } if (!c.pay(price, t[1].split(',')[0])) return c.stay(); W.have.push(d.id); W.deal = null; W.store(); await c.ask(`“Be good to it.” You carry it home in your head, and somebody with a van carries it for real. ${t[5]}.`, ['Thank you']); c.leave(null, 1.4);
+    if (a === 1) { if (chance('pickup2', d.id) < 0.5) { price = Math.round(price * 0.85 / 100) * 100; await c.ask(`“It is the light.” He turns it round. “${euro(price)}. Because it is raining, or could.”`, ['Deal']); } else await c.ask('“That is because in the picture I am holding it.” That is true.', ['Fine']); } const own = boot(); if (own) { price = Math.round(price * 0.9 / 100) * 100; await c.ask(`He sees your car. “You take it yourself? Then I save the van. ${euro(price)}.”`, ['Into the boot']); } if (!c.pay(price, t[1].split(',')[0])) return c.stay(); W.have.push(d.id); W.deal = null; W.store(); await c.ask(`“Be good to it.” ${own ? 'It fits in the boot, if you do not ask the boot.' : 'You carry it home in your head, and somebody with a van carries it for real.'} ${t[5]}.`, ['Thank you']); c.leave(null, 1.4);
   }
   // ── Vans ──
   async van(x, z, cop) {

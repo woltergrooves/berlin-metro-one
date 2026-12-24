@@ -45,3 +45,28 @@ export const FINES = { free: 50000, once: 0.5, level: [null, [0, 0, 30000], [160
 
 /** The week: settled on a Monday, after so many played minutes and own days since the last one. After a visit to friends (step 14) `late` days are enough. */
 export const WEEK = { played: 2880, days: 6, late: 9, friday: 4 };
+
+/** CARS you can own (roadmap 13c; houses and cars cost a tenth of the real price, what they burn costs what it costs).
+ *  price · week = tax, insurance, wear · use = litres (or kWh) for 100 km · burns: petrol, diesel, power · loss = % of its worth a week · kutsche = times the pay of a ride, 0 = they will not have it
+ *  boot = how many things of the bag it holds, in tens · klass = for races (13d) · cost = times the price of a repair or a respray (13d) */
+export const CARS = {
+  banger: { price: 24000, week: 1400, use: 7.5, burns: 'petrol', loss: 0.5, kutsche: 0, boot: 1, klass: 'D', cost: 0.6 },
+  city: { price: 45000, week: 1500, use: 6, burns: 'petrol', loss: 0.5, kutsche: 1, boot: 1, klass: 'D', cost: 0.8 },
+  taxi: { price: 60000, week: 2200, use: 6.8, burns: 'diesel', loss: 0.5, kutsche: 1.1, boot: 2, klass: 'C', cost: 0.9 },
+  stroke: { price: 70000, week: 800, use: 8, burns: 'petrol', loss: 0, kutsche: 0, boot: 1, klass: 'E', cost: 0.8 },
+  estate: { price: 75000, week: 1900, use: 5.8, burns: 'diesel', loss: 0.5, kutsche: 1.05, boot: 3, klass: 'C', cost: 0.9 },
+  hatch: { price: 128000, week: 1700, use: 5.8, burns: 'petrol', loss: 0.5, kutsche: 1.05, boot: 1, klass: 'C', cost: 1 },
+  van: { price: 140000, week: 2400, use: 8.8, burns: 'diesel', loss: 0.5, kutsche: 0, boot: 4, klass: 'D', cost: 1.1 },
+  volt: { price: 165000, week: 1300, use: 15, burns: 'power', loss: 0.6, kutsche: 1.1, boot: 1, klass: 'C', cost: 1 },
+  family: { price: 269000, week: 2200, use: 6.8, burns: 'petrol', loss: 0.5, kutsche: 1.15, boot: 3, klass: 'C', cost: 1.1 },
+  cabrio: { price: 280000, week: 1200, use: 11, burns: 'petrol', loss: 0, kutsche: 1, boot: 1, klass: 'C', cost: 1.4 },
+  hot: { price: 320000, week: 2700, use: 8.5, burns: 'petrol', loss: 0.5, kutsche: 1.1, boot: 2, klass: 'B', cost: 1.3 },
+  saloon: { price: 382000, week: 2000, use: 17, burns: 'power', loss: 0.6, kutsche: 1.3, boot: 3, klass: 'B', cost: 1.4 },
+  suv: { price: 450000, week: 3000, use: 9.2, burns: 'petrol', loss: 0.6, kutsche: 1.2, boot: 4, klass: 'C', cost: 1.4 },
+  coupe: { price: 650000, week: 3800, use: 10.5, burns: 'petrol', loss: 0.5, kutsche: 1.15, boot: 1, klass: 'A', cost: 1.8 },
+  sport: { price: 1200000, week: 5500, use: 13, burns: 'petrol', loss: 0.4, kutsche: 1.15, boot: 1, klass: 'S', cost: 2.4 },
+  super: { price: 2400000, week: 9500, use: 16.5, burns: 'petrol', loss: 0.3, kutsche: 1, boot: 0, klass: 'S+', cost: 3 },
+};
+/** Keeping a car. litre: cents for a litre or a kWh · fill = one step at the pump, tank = so many steps go in · permit = parking near home, a week · ticket = a day somewhere else inside the Ring · fine, odds a day, most a week
+ *  sell = part of its worth that you get back, never more than that part of what you paid · haggle = at most off the price · can = five litres brought to you · tow = to your own door · dent = part of its worth each dent takes, up to `dents` */
+export const MOTOR = { litre: { petrol: 184, diesel: 206, power: 55 }, fill: 2000, tank: 3, permit: 250, ticket: 400, fine: 4000, odds: 0.3, most: 2, sell: 0.85, haggle: 0.1, can: 2500, tow: 4500, dent: 0.012, dents: 0.35, owe: 4 };

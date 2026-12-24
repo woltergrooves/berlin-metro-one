@@ -6,6 +6,7 @@
 |---|---|---|
 | me | Me.js, Train.js, state/Self.js | who you are: the train, name and figure, twelve pasts, the first lead, skills, values, what they know you for |
 | first | First.js | arrival, Wiebke, Lea, Anmeldung, bank, first job, first rent. Only for a new game |
+| cars | Cars.js, CarLots.js, CarPumps.js, CarShed.js, state/Cars.js | your own cars (below) |
 | kutsche | Kutsche.js | the taxi app: you sit in the back, the car really drives there |
 | chats | Chats.js | Schnack and Taube, messages with answers |
 | call | Call.js | dialling, 110, 112, 115, friends |
@@ -26,6 +27,18 @@
 - **Papers:** `street/Papers.js`. A new one = one entry in `ALL`.
 - **Age** is only a number for now; birthdays come with 13g (`week0` remembers when you began).
 - **Checks:** `node tools/life/me.mjs` (every way through the talks, limits, money). Pictures: `node tools/life/room.mjs <folder>`, `node tools/people/look.mjs <png> '<json>'`.
+
+## Your own car (roadmap 13c)
+`src/state/Cars.js` is the only file that writes the section `cars`: `{ n, list, seen, ad, shed, no }`, a car is `{ id, k, col, plate, x, z, a, dent, fuel, km, paid, … }`. Sixteen kinds; prices and use in `CARS` and `MOTOR` (economy.js), size, driving, paint, sayings, dealers and sheds in `src/data/cars.js`.
+
+- **Names:** `src/data/carNames.js`, one switch: `REAL` is null, so the invented names count. Real makes only once site and repo are locked.
+- **A new kind** = a line in CARS, SIZE, DRIVE, PAINTS, SAYS, carNames.js, `public/assets/cars/<kind>.glb`, and a slot at a dealer.
+- **In the street:** the car is an entry in `t.parked` with `own` = its id (`'sale'` = for sale, cannot be taken) and the name `my_<kind>`. CityLife does not draw those, `city/OwnCar.js` does. `CityDrive.fleet` is life/Cars.js: `take(q)`, `left(q)`, `done(mine, drive)`.
+- **Position** is saved every nine seconds of driving and when you get out. Taken by the police: `held`, clamped until the next day, never gone.
+- **Fuel:** `MOTOR.fill` a go, three goes a tank. 226 real stations (`data/fuel.js`). Empty = walking pace, never stuck. New cars come with about 25 km in them.
+- **Parking:** inside the Ring and more than 900 m from home: a ticket at the bonnet, or a chance of a fine, at most twice a week, paid with the bill on Monday.
+- **Buying:** two dealers (five cars a week, the same for everybody), two private ads a week on Kleinkram, and once in a while a shed in a village. Selling gives 85% at most of what you paid.
+- **Checks:** `node tools/life/cars.mjs` (talks, trade, fines, fuel, phone), `node tools/street/own.mjs` (all kinds with the real physics). Pictures: `own: [[kind, x, z, a, colour]]` in `tools/city/shots.mjs`, `tools/props/look_cars.mjs`.
 
 ## Rules
 - Talks: `c.ask(text, answers, who)`; balloons up to 420 characters, answers up to 64.

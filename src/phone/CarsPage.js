@@ -1,0 +1,24 @@
+// Berlin Life — phone/CarsPage: your cars on your phone (roadmap 13c): where they stand, how far they still go, what they cost, and help when one does not. What happens outside: src/life/Cars.js.
+import { screens, esc, euro, back, btn, pocket } from './ui.js';
+import { cars } from '../state/Cars.js';
+import { CARS, MOTOR } from '../data/economy.js';
+import { LOTS, SIZE } from '../data/cars.js';
+import { nameOf, yearOf } from '../data/carNames.js';
+import { clock } from '../state/Clock.js';
+import { far } from '../city/CityRoute.js';
+
+const T = () => globalThis.BerlinStory?.cars, W = () => globalThis.BerlinWalk3D, line = (a, b) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:.5px solid #38383a"><span style="color:#a0a0a8">${esc(a)}</span><span style="text-align:right">${esc(b)}</span></div>`;
+const gauge = c => { const p = Math.round((c.fuel || 0) * 100), low = cars.range(c) < 15; return `<div role="img" aria-label="Tank ${p} percent" style="height:8px;border-radius:4px;background:#38383a;overflow:hidden;margin:8px 0 6px"><div style="width:${Math.max(2, p)}%;height:100%;background:${low ? '#ff9f0a' : '#30d158'}"></div></div>`; };
+const dist = c => { const a = W()?.at?.(); return a ? far(Math.hypot(c.x - a[0], c.z - a[1])) : ''; }, driving = c => T()?.o.drive()?.mine?.c === c;
+export function page(el) {
+  let said = ''; const lots = () => LOTS.map(l => `<button class="rw" data-do="way" data-x="${l.x}|${l.z}|${esc(l.name)}"><span class="av">🏷️</span><span><b>${esc(l.name)}</b><small>${esc(l.label)} · near ${esc(l.near)} · ${l.hours[0]} to ${l.hours[1]}</small></span></button>`).join('');
+  const a = screens(el, {
+    home: () => { const L = cars.list; return `${L.map(c => `<button class="cd" style="display:block;width:100%" data-do="go" data-to="car" data-x="${c.id}"><span style="display:flex;justify-content:space-between;gap:10px"><b style="font-size:18px">${esc(cars.name(c))}</b><b>${esc(c.plate)}</b></span>${gauge(c)}<small>${c.dead ? 'Does not start yet' : `${Math.round(cars.range(c))} km left`} · ${driving(c) ? 'you are driving it' : dist(c)}${c.held >= clock.dayNumber ? ' · clamped until tomorrow' : ''}</small></button>`).join('') || '<div class="cd"><b>You have no car</b><p>The U-Bahn has been very understanding about it. If you want one all the same: it stays where you leave it, it has a boot, and Kutsche pays more for a good one.</p></div>'}<h4>Where there are cars</h4><div>${lots()}</div><p style="margin:10px 4px"><small>Private ones are on Kleinkram, in the browser.</small></p>`; },
+    car: (_, id) => {
+      const c = cars.get(+id); if (!c) return `${back('My cars')}<div class="cd">This one is no longer yours.</div>`; const q = CARS[c.k], e = q.burns === 'power', me = driving(c), z = T()?.zone(c); return `${back('My cars')}<h3>${esc(nameOf(c.k))}</h3><div class="cd"><span style="display:flex;justify-content:space-between"><b>${esc(c.plate)}</b><small>${yearOf(c.k)}</small></span>${gauge(c)}<p>${e ? 'Battery' : 'Tank'}: ${Math.round(cars.range(c))} of ${Math.round(cars.full(c.k))} km</p>${said ? `<p>${esc(said)}</p>` : ''}${me ? '' : btn('way', `${c.x}|${c.z}|${cars.name(c)}`, 'Show the way')}${!me && z && !cars.covered(c) ? btn('ticket', c.id, `Parking for today · ${euro(MOTOR.ticket)}`, 'q') : ''}</div>
+      <div class="cd">${line('Parking', me ? 'You are driving it' : T()?.parked(c) || 'Free here')}${line('Every Monday', `${euro(q.week + MOTOR.permit)} for tax, insurance and permit`)}${c.fines ? line('Fines', euro(c.fines)) : ''}${c.owe ? line('Still open', euro(c.owe)) : ''}${line('Uses', `${q.use} ${e ? 'kWh' : 'litres'} for 100 km`)}${line('Boot', cars.room(c) ? `${cars.load(c)} of ${cars.room(c)} things` : 'None')}${line('Kutsche', q.kutsche ? (q.kutsche > 1 ? `${Math.round((q.kutsche - 1) * 100)}% more for each ride` : 'Takes it') : 'Does not want it')}${line('Driven', `${Math.round(c.km)} km`)}${line('Size', `${SIZE[c.k][0].toFixed(2)} × ${SIZE[c.k][1].toFixed(2)} m`)}${line('A dealer would give', euro(cars.offer(c)))}</div>
+      ${c.dead ? '' : `<div class="cd"><b>When it does not go on</b><p><small>An empty tank means walking pace, no more. Filling stations are on your map.</small></p>${c.fuel < 0.5 ? btn('can', c.id, `${e ? 'Somebody with a battery' : 'Five litres, brought to you'} · ${euro(MOTOR.can)}`, 'q') : ''}${me ? '' : btn('tow', c.id, `Tow it to my door · ${euro(MOTOR.tow)}`, 'q')}</div>`}`; },
+  });
+  const go = a.go; a.go = (n, x) => { said = ''; go(n, x); }; const act = f => (_, id) => { const c = cars.get(+id); if (c) said = f(c); a.again(); };
+  a.on = { way: (_, x) => { const [px, pz, ...n] = x.split('|'); if (!W()?.goTo) return; W().goTo(+px, +pz, n.join('|')); pocket(); }, ticket: act(c => (T()?.ticket(c) ? 'Paid. Nobody will write to you today.' : 'Not enough money.')), can: act(c => T()?.can(c)), tow: act(c => T()?.tow(c)) }; a.draw();
+}

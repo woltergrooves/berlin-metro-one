@@ -2,6 +2,7 @@
 //   me        Me.js        the train, who you are, the first lead, gestures                            (state/Self.js keeps it, roadmap 13b)
 //   first     First.js     the first weeks: arrival, key, house, papers, rent, Friday dinner         kutsche   Kutsche.js   the taxi app: ride along, or drive yourself
 //   call      Call.js      112, 110 and what comes when you ring                                    jail      Jail.js      arrest, court, cell, release
+//   cars      Cars.js      your own cars: standing, buying, filling up, the boot (roadmap 13c)
 //   deal      Deal.js      the quiet trade, and what it costs                                        casino    Casino.js    the hall and the betting office
 // Each part runs behind `safe`: when one of them fails it is switched off and says so in the console, and the city goes on. A part may have:
 //   update(dt, x, z)   at(x, z, hold) → { text, fn }   wheel(x, z)   onMap()   sleep()   and every room it opens goes through o.enter / o.leave
@@ -15,9 +16,10 @@ import { Jail } from './Jail.js';
 import { Deal } from './Deal.js';
 import { Casino } from './Casino.js';
 import { Me } from './Me.js';
+import { Cars } from './Cars.js';
 import { self } from '../state/Self.js';
 
-const PARTS = [['me', Me], ['first', First], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino]];
+const PARTS = [['me', Me], ['first', First], ['cars', Cars], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino]];
 export class Life {
   /** o: { city, game, life2, points, drive, law, play, goInside, goOutside, inside, room, goTo, teleport, mount, busy, say } */
   constructor(o) {
@@ -28,7 +30,7 @@ export class Life {
   /** A new save: you have just got off the train (SpawnPoint.js). */
   begin() { S.ask = 1; S.store(); this.me?.begin(); }
   /** Another save has been chosen. */
-  reload() { reload(); self.reload(); }
+  reload() { reload(); self.reload(); this.cars?.fresh(); }
   safe(n, f) { if (this.dead.has(n)) return null; try { return f(); } catch (e) { this.dead.add(n); console.error('[Life] ' + n, e); return null; } }
   each(f) { for (const k of this.parts) { const v = this.safe(k, () => f(this[k])); if (v) return v; } return null; }
   /** Where you stand, as a door you can come back out of. */

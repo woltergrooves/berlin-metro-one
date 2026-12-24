@@ -171,7 +171,7 @@ function bag() {
 const nameOf = id => ITEM_NAMES[id] || [id.replaceAll('_', ' '), '📦'];
 
 export const BerlinStreet = {
-  load: loadPack, at, kind: k => KINDS[k] || null, item: (k, id) => KINDS[k]?.items?.find(q => q[0] === id) || null, fromSign, isOpen, outdoors, buy, act, story, stories, bag, closeSheet, sheetOpen: () => !!ui?.el.classList.contains('on'),
+  load: loadPack, at, kind: k => KINDS[k] || null, thing: id => ITEM_NAMES[id] || null, item: (k, id) => KINDS[k]?.items?.find(q => q[0] === id) || null, fromSign, isOpen, outdoors, buy, act, story, stories, bag, closeSheet, sheetOpen: () => !!ui?.el.classList.contains('on'),
   /** Wallet for the open city: earn(cents, what, { where, src, kind }), charge(cents, what, { where, src }) → false when there is not enough. earn(0) = only save the bag. */
   earn: (c, what, o) => { const e = econ(); if (!e) return false; if (c) money.earn(c, { label: what, src: 'city', ...o }); saveEcon(e); return true; }, charge: pay, balance: () => money.balance, pfand: () => econ()?.pfand || 0,
   /** Things in the bag: how many, use one up, [name, emoji] (ItemWheel.js, HandHeld.js). */
