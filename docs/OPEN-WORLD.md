@@ -313,11 +313,10 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 - **Check without a page:** `tools/street/` (chase, race, garage, jump, talk): the real tiles, traffic, physics and texts in node.
 
 ## Light and air (24 Dec 2026)
-- `src/state/Air.js`: what every material in the open city shares, without an extra pass: haze that takes the colour of the sky and glows towards the sun, lamplight on the lower part of the houses at night, the colour of the sun by its height (`sunColour`). `RenderBase.js` calls `airOn` / `airOff`; underground everything is zero.
-- **Sunrise and sunset** (`SkyDome` in `Outdoor.js`, uniforms `low` and `gone`, set in `sunAndSky`): gold near the sun, pink clouds, a pink band over the blue shadow of the earth on the other side, then violet and blue. They follow the real height of the sun, so in December the light is low and warm for a large part of the day. The player loves the pink: keep it.
+- The light is the one from before the round of 24 Dec (66309fd): the player asked for it back that evening. Gone: the haze (`Air.js`), the sun colour by height, lamplight on the houses, glowing leaves, head lamps on the road, rays and extra contrast on Ultra. Do not bring them back without asking.
+- **What stayed: the pink of sunrise and sunset** (`SkyDome` in `Outdoor.js`, uniforms `low` and `gone`, set in `sunAndSky`): gold near the sun, pink clouds, a pink band over the blue shadow of the earth on the other side, then violet and blue. A little of it comes down on the street (`_low` in `RenderBase.js`). Everything of it is multiplied by `low`, so by day and at night the sky is the plain one. The player loves the pink: keep it.
 - The sky is also the light (`skyLight`, PMREM). **One pixel that is not a number makes the whole city black**: no `pow` of something that can be a hair under zero, no `normalize` of a zero vector.
 - In the sky shader a comment is `/* */`: several lines of code share one line, and `//` swallowed the rest.
-- Leaves let the sun through (`LEAF` in `CityMaterials.js`), head lamps light the road (`hp` in `CityLife.js`), Ultra has rays from the low sun and a little contrast (`PostFX.js`).
 
 ## Your own car (roadmap 13c, 24 Dec 2026)
 See docs/LIFE.md. `city/OwnCar.js` draws it (parts, turning wheels, plate, lamps, boot), CityDrive gives it its own top speed, pull and sound (`DRIVE` in data/cars.js), CarCabin a seat of its own size.
