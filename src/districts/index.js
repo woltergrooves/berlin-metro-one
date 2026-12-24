@@ -97,7 +97,8 @@ export class Districts {
     const o = this.o, S = () => globalThis.BerlinStreet, self = this; return { ...o, clock, season, id: d.id,
       /** Your own saved numbers; call store() after changing them. */
       get save() { return (self.data[d.id] ||= {}); }, store: () => writeSection('districts', self.data),
-      say: t => o.game.ui?.notify?.(t), pay: (cents, what) => S()?.charge(cents, what) ?? false, earn: cents => S()?.earn(cents), money: () => S()?.balance() || 0, time: min => clock.advance(min), get hour() { return clock.minute / 60; },
+      say: t => o.game.ui?.notify?.(t), /** what = the name of the line in the cash book; o = { kind } (Money.js) */
+      pay: (cents, what, o) => S()?.charge(cents, what, { where: d.name, src: d.id, ...o }) ?? false, earn: (cents, what, o) => S()?.earn(cents, what, { where: d.name, src: d.id, ...o }), money: () => S()?.balance() || 0, time: min => clock.advance(min), get hour() { return clock.minute / 60; },
       give: (id, n = 1) => { const s = o.game.metroEconomy; if (!s) return; s.surfaceItems ??= {}; s.surfaceItems[id] = (s.surfaceItems[id] || 0) + n; S()?.earn(0); }, has: id => (o.game.metroEconomy?.surfaceItems?.[id] || 0), take: id => { const s = o.game.metroEconomy; if (!(s?.surfaceItems?.[id] > 0)) return false; s.surfaceItems[id]--; S()?.earn(0); return true; },
       rep: (n, why) => { const E = o.life2(); if (!E) return; E.save.rep = Math.max(-60, Math.min(140, E.save.rep + n)); E.store(); if (why) o.game.ui?.notify?.(`${n > 0 ? '👍' : '👎'} ${why}`); } };
   }

@@ -8,7 +8,7 @@ import { Tick } from '../state/Tick.js';
 
 const CSS = `
 :root{--sign:#f6f4ec;--ink:#17191c;--bvg:#f0c419;--amber:#ffb02e;--hudfont:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
-.topbar-left,#audioCreditsMini,#p34-eco,.p34-eco,#p34-dis,.p34-dis{display:none!important}
+.topbar-left,#audioCreditsMini,#p34-dis,.p34-dis{display:none!important}
 #cleanHudV1{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));z-index:11850;display:flex;flex-direction:column;align-items:flex-start;gap:5px;font-family:var(--hudfont);color:var(--ink);--name:min(300px,30vw)}#cleanHudV1 [hidden]{display:none!important}
 #cleanHudV1 .sign{display:flex;align-items:center;gap:9px;min-height:38px;box-sizing:border-box;padding:4px 13px 4px 5px;border-radius:5px;background:linear-gradient(180deg,#fcfbf7,#ebe8dc);box-shadow:0 0 0 1px #0003,0 3px 14px #0007,inset 0 0 0 1.5px #fffc}
 #cleanHudV1.street .sign{padding:4px 14px;box-shadow:0 0 0 1px #0003,0 3px 14px #0007,inset 0 0 0 2px #fcfbf7,inset 0 0 0 3.5px var(--ink)}
@@ -80,7 +80,7 @@ Tick.every('hud.skin', 400, () => {
   const src = document.querySelector('#trainStatus'), hud = document.querySelector('#cleanHudV1'); if (!hud) return;
   if (!dfi) {
     dfi = document.createElement('div'); dfi.id = 'dfiV1'; document.body.appendChild(dfi);
-    hud.querySelector('.strip')?.addEventListener('click', () => document.querySelector('#p34-eco,.p34-eco')?.click());   // wallet strip → budget
+    hud.querySelector('.strip')?.addEventListener('click', () => globalThis.BerlinMoney?.show?.());   // day, time, money → the app Money
   }
   const p = globalThis.__berlinMetroGame?.player, shut = globalThis.BerlinRealService?.closed(), text = shut ? `No more trains tonight · First ${shut.line} ${shut.time} · M trams/buses run all night` : (src?.textContent || '').trim();
   if (text !== last) {

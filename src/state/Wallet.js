@@ -6,10 +6,12 @@
 //
 //   game.economy.balanceCents      (EconomySystem — earn/spend/Pfand/ticket)   → koppeling via de class
 //   game.metroEconomy.balanceCents ('metro-economy-v2' — winkels, jobs, huur …) → koppeling op het object
-//   BerlinPhase34.economy cash+bank ('berlin-economy-v4@slot')                  → verdeling van hetzelfde saldo
+//   ('berlin-economy-v4@slot', cash+bank, is alleen nog voor saves van een oudere versie)
 //
 // Voorheen hield elk systeem een eigen kopie bij. Geld dat via het ene systeem binnenkwam, werd door
 // het volgende systeem weer overschreven (gemeten: €10 loon en €5 fooi verdwenen na één aankoop).
+//
+// Since roadmap 8f every change is also a line in the cash book: Money.js, the only file that should change the balance.
 //
 // Moet geladen worden direct na de save-keuze (SaveSlotBootV1) en vóór de Berlin Life-kern.
 import { EconomySystem } from '../systems/EconomySystem.js';
@@ -48,9 +50,6 @@ function persist() {
   if (v2 && typeof v2 === 'object' && v2.balanceCents !== cents) { v2.balanceCents = cents; setItem('metro-economy-v2', JSON.stringify(v2)); }
   const life = globalThis.BerlinLife?.state;
   if (life?.economy && life.economy.balanceCents !== cents) { life.economy = { ...life.economy, balanceCents: cents }; globalThis.BerlinLife.save?.(); }
-  // Economie v4 verdeelt het saldo in cash en bank; cash kan nooit meer zijn dan het totaal.
-  const E = globalThis.BerlinPhase34?.economy;
-  if (E && num(E.cash) !== null && E.cash > cents) { E.cash = cents; E.bank = 0; setItem(`berlin-economy-v4@${slot()}`, JSON.stringify(E)); }
 }
 
 // Bij het laden meteen alle opgeslagen kopieën gelijkzetten. Anders zou de Berlin Life-kern bij het
@@ -66,8 +65,9 @@ if (cents !== null) {
   }
 }
 
-let notifyQueued = false;
-function set(next, reason) {
+let notifyQueued = false, book = null;
+function set(next, e) {
+  const reason = e?.label;
   const v = Math.round(Number(next));
   if (!Number.isFinite(v)) { console.warn('[Berlin Life] Invalid balance ignored:', next, reason); return; }
   if (v === cents) return;
@@ -75,6 +75,7 @@ function set(next, reason) {
   cents = v;
   history.unshift({ at: Date.now(), from: before, to: v, reason });
   history.length = Math.min(history.length, 40);
+  try { book?.(before ?? 0, v, e || {}); } catch (err) { console.error('[Berlin Life] cash book', err); }
   persist();
   if (!notifyQueued) {
     notifyQueued = true;
@@ -99,10 +100,10 @@ Object.defineProperty(EconomySystem.prototype, 'balanceCents', {
     if (!constructed.has(this)) {
       constructed.add(this);
       if (cents !== null) return;
-      set(v, 'startbedrag');
+      set(v, { label: 'Money you came with', src: 'start', kind: 'move' });
       return;
     }
-    set(v, 'EconomySystem');
+    set(v, { from: 'EconomySystem' });
   },
 });
 
@@ -115,7 +116,7 @@ function bindV2(obj) {
   if (d?.get?.__berlinWallet) return obj;
   const getter = () => cents ?? 0;
   getter.__berlinWallet = true;
-  Object.defineProperty(obj, 'balanceCents', { configurable: true, enumerable: true, get: getter, set: v => set(v, 'metro-economy-v2') });
+  Object.defineProperty(obj, 'balanceCents', { configurable: true, enumerable: true, get: getter, set: v => set(v, { from: 'metro-economy-v2' }) });
   return obj;
 }
 function bindGame(game) {
@@ -134,6 +135,9 @@ function bindGame(game) {
 export const wallet = {
   get cents() { return cents; },
   get euro() { return cents === null ? null : cents / 100; },
+  /** Money.js only: change the balance, with the line for the cash book. */
+  change(delta, entry) { set((cents ?? 0) + delta, entry); },
+  keep(fn) { book = fn; },
   /** Waar het beginsaldo vandaan kwam: 'save', 'migratie' of 'nieuw'. */
   startSource: start.source,
   /** Laatste wijzigingen (alleen in het geheugen, voor controle/debug). */

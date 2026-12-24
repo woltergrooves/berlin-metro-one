@@ -8,7 +8,7 @@ import { StreetMusic } from '../../systems/StreetMusic.js';
 import { clock } from '../../state/Clock.js';
 import { limit } from '../../state/Limit.js';
 import { readSection } from '../../state/Store.js';
-import { FLATS } from './flats.js';
+import { FLATS, weekly } from './flats.js';
 import { FURN, piece } from './furniture.js';
 import { Talk } from './talk.js';
 
@@ -16,7 +16,7 @@ const euro = c => `€${(c / 100).toFixed(c % 100 ? 2 : 0)}`, clamp = (v, a, b) 
 export const putOf = (s, id) => ((s.put ||= {})[id] ||= []);
 /** Rent: called now and then while you are in the district; catches up whatever weeks went by. */
 export function rent(s, ctx) {
-  const f = FLATS[s.flat]; if (!f || !(clock.dayNumber >= s.next) || readSection('lost')?.on) return; let n = 0, paid = 0; const due = f.rent + (s.wg?.cleaner && s.flat === 'wg' ? 1500 : 0); while (clock.dayNumber >= s.next) { s.next += 7; n++; if (s.sub) ctx.earn(10000); const have = Math.min(due, ctx.money()), got = have > 0 && ctx.pay(have, 'the rent') ? have : 0; if (got === due) paid++; else s.debt = (s.debt || 0) + due - got; } ctx.store(); ctx.say(paid === n ? `🏠 ${f.short} · rent ${euro(due * n)}${s.sub ? ' · subtenant paid €' + n * 100 : ''}` : `🏠 Rent for ${f.short} is open: ${euro(s.debt)}. The landlord writes in capital letters.`); if (paid < n) ctx.rep(-2, '');
+  const f = FLATS[s.flat]; if (!f || !(clock.dayNumber >= s.next) || readSection('lost')?.on) return; let n = 0, paid = 0; const due = weekly(s); while (clock.dayNumber >= s.next) { s.next += 7; n++; if (s.sub) ctx.earn(10000, 'Rent from the tuba student', { where: 'Rosa-Luxemburg-Platz', kind: 'rent' }); const have = Math.min(due, ctx.money()), got = have > 0 && ctx.pay(have, 'the rent', { where: f.short, kind: 'rent' }) ? have : 0; if (got === due) paid++; else s.debt = (s.debt || 0) + due - got; } ctx.store(); ctx.say(paid === n ? `🏠 ${f.short} · rent ${euro(due * n)}${s.sub ? ' · subtenant paid €' + n * 100 : ''}` : `🏠 Rent for ${f.short} is open: ${euro(s.debt)}. The landlord writes in capital letters.`); if (paid < n) ctx.rep(-2, '');
 }
 
 export class Flat extends Room {
@@ -50,7 +50,7 @@ export class Flat extends Room {
     else if (F.use === 'lamp') this.own(X, Z, () => (this.s.off?.[this.id + i] ? 'Lamp on' : 'Lamp off'), () => { (this.s.off ||= {})[this.id + i] = !this.s.off[this.id + i]; c.store(); this.lampsNow(); }, 1.4);
     else if (F.use === 'music') this.own(X, Z, () => (this.music?.id ? 'Quiet, please' : id === 'radio' ? 'Turn the radio on' : 'Play a record'), () => { this.music ||= new StreetMusic(); if (this.music.id) this.music.stop(); else { this.tune = ((this.tune ?? -1) + 1) % 3; this.music.play(['waltz', 'blues', 'folk'][this.tune]); this.noise = [x, z]; } });
     else if (F.use === 'piano') this.own(X, Z, () => 'Play something (20 min)', () => { this.music ||= new StreetMusic(); this.music.play('waltz'); this.noise = [x, z]; c.time(20); setTimeout(() => this.music?.stop(), 14000); c.say(clock.minute > 1320 || clock.minute < 480 ? 'Downstairs a broom knocks on the ceiling. In three-four time.' : 'Somebody in the yard opens a window. To hear better, you hope.'); });
-    else if (F.use === 'work') this.own(X, Z, () => (limit.left('desk') ? 'Work for two hours · +€24' : 'No new addresses yet. Go out for a while'), () => { if (!limit.left('desk')) return; limit.use('desk'); c.time(120); c.earn(2400); c.store(); c.say('💻 Addresses typed for a parcel company · +€24'); });
+    else if (F.use === 'work') this.own(X, Z, () => (limit.left('desk') ? 'Work for two hours · +€24' : 'No new addresses yet. Go out for a while'), () => { if (!limit.left('desk')) return; limit.use('desk'); c.time(120); c.earn(2400, 'Addresses typed at home', { kind: 'pay' }); c.store(); c.say('💻 Addresses typed for a parcel company · +€24'); });
     else if (F.use === 'read') this.own(X, Z, () => 'Read a chapter (30 min)', () => { c.time(30); c.say(['A novel in which nobody finds a flat. You know how that feels.', 'A travel guide to Berlin from 1931. The tram fares were better.', 'Page 214. The gardener again. It is always the gardener.'][clock.dayNumber % 3]); });
     else if (F.use === 'clothes') this.own(X, Z, () => { const q2 = c.game.home?.info?.(); return q2?.items ? `Put ${q2.items} things away` : q2?.stored ? `Take your ${q2.stored} things` : ''; }, () => { const h = c.game.home; if (h?.info()?.items) h.storeItems(); else h?.takeItems(); });
   }
@@ -71,7 +71,7 @@ export class Flat extends Room {
     this.floorbed = this.spot(f.bed[0], 0.3, f.bed[1], () => (this.list.some(p => FURN[p[0]]?.use === 'bed') ? '' : 'Sleep on the floor until 08:00'), () => this.sleep(null), 2);
   }
   post(L) {
-    const c = this.ctx, s = this.s, f = this.f; if (s.debt) { const d = Math.min(s.debt, c.money()); if (d > 0 && c.pay(d, 'the rent')) { s.debt -= d; c.store(); c.say(s.debt ? `💶 ${euro(d)} paid, ${euro(s.debt)} to go` : '💶 Paid. The landlord goes back to small letters.'); } return; }
+    const c = this.ctx, s = this.s, f = this.f; if (s.debt) { const d = Math.min(s.debt, c.money()); if (d > 0 && c.pay(d, 'Rent from before', { where: f.short, kind: 'rent' })) { s.debt -= d; c.store(); c.say(s.debt ? `💶 ${euro(d)} paid, ${euro(s.debt)} to go` : '💶 Paid. The landlord goes back to small letters.'); } return; }
     this.talk.run([], async t => {
       const a = await t.ask(`${f.street}. ${f.size}. Rent ${euro(f.rent)} a week, next on day ${s.next}. Deposit ${euro(f.deposit)}, you get it back when you leave.${s.sub ? '\nIn your old flat at Rosa-Luxemburg-Platz lives a subtenant: a tuba student.' : ''}`, [s.sub ? 'The tuba student has to go' : 'Find a subtenant for the old flat', 'Give this flat up', 'Put it back'], null);
       if (a === 0) { s.sub = !s.sub; c.store(); await t.ask(s.sub ? 'A tuba student answers within four minutes. €100 a week, exactly what the old flat costs. Your key still fits. He only practises when you are not there, he says.' : 'He leaves on Sunday, with the tuba, and hugs you. The hug has a lot of metal in it.', ['Good'], null); }
@@ -111,4 +111,4 @@ export class Flat extends Room {
 /** What is left of the deposit: first the rent you owe, then what Jette and Tadek lent you. Debt that is still open is not forgotten, it moves with you (rest). */
 const settle = (s, f) => { const d = s.debt || 0, left = Math.max(0, f.deposit - d), loan = Math.min(left, s.flat === 'wg' ? s.wg?.owe || 0 : 0); return { back: left - loan, loan, rest: Math.max(0, d - f.deposit) }; };
 /** Out: deposit back, things to the cellar. */
-export function leave(s, c) { const f = FLATS[s.flat]; if (!f) return; const { back, loan, rest } = settle(s, f); if (loan) s.wg.owe -= loan; s.debt = rest && !c.game.home?.owe?.(rest) ? rest : 0; if (back) c.earn(back); s.store = [...(s.store || []), ...putOf(s, f.id).map(p => p[0])]; s.put[f.id] = []; s.off = {}; s.flat = null; s.next = null; s.sub = false; c.store(); c.say(`🔑 ${f.short} handed over · ${rest ? `${euro(rest)} rent still to pay, the letter comes to Rosa-Luxemburg-Platz` : `deposit back ${euro(back)}`}`); }
+export function leave(s, c) { const f = FLATS[s.flat]; if (!f) return; const { back, loan, rest } = settle(s, f); if (loan) s.wg.owe -= loan; s.debt = rest && !c.game.home?.owe?.(rest) ? rest : 0; if (back) c.earn(back, 'Deposit back', { where: f.short, kind: 'move' }); s.store = [...(s.store || []), ...putOf(s, f.id).map(p => p[0])]; s.put[f.id] = []; s.off = {}; s.flat = null; s.next = null; s.sub = false; c.store(); c.say(`🔑 ${f.short} handed over · ${rest ? `${euro(rest)} rent still to pay, the letter comes to Rosa-Luxemburg-Platz` : `deposit back ${euro(back)}`}`); }

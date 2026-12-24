@@ -6,6 +6,7 @@
 // Kept in the save, section `street`: stamps, visits, clubs. Console: BerlinStreet.status().
 import { Tick } from '../state/Tick.js';
 import { readSection, writeSection } from '../state/Store.js';
+import { money } from '../state/Money.js';
 import { DISTRICT_ITEMS } from '../districts/index.js';
 
 const ECON_KEY = 'metro-economy-v2';
@@ -62,13 +63,14 @@ const saveStreet = s => writeSection('street', s);
 function econ() { let s = game?.metroEconomy; if (!s) { try { s = JSON.parse(localStorage.getItem(ECON_KEY) || 'null'); } catch { s = null; } } if (!s) return null; s.surfaceItems ??= {}; s.pfand ??= 0; return s; }
 function saveEcon(s) {
   if (!s) return; try { localStorage.setItem(ECON_KEY, JSON.stringify(s)); } catch {}
-  if (game.economy) { game.economy.balanceCents = s.balanceCents || 0; game.economy.collectedPfand = s.pfand || 0; game.economy.hasTicket = !!s.ticket; }
+  if (game.economy) { game.economy.collectedPfand = s.pfand || 0; game.economy.hasTicket = !!s.ticket; }
   game.ui?.updateEconomy?.({ balanceCents: s.balanceCents || 0, hasTicket: !!s.ticket, collectedPfand: s.pfand || 0, ticketCents: 400 }); document.dispatchEvent(new CustomEvent('metro-economy-changed')); globalThis.BerlinLife?.save?.();
 }
-function pay(cents, what) {
+/** Everything the city asks for goes through here. o = { where, src } for the cash book (Money.js). */
+function pay(cents, what, o) {
   const s = econ(); if (!s) { notify('Wallet not available'); return false; }
-  if ((s.balanceCents || 0) < cents) { notify(`Still need ${euro(cents - (s.balanceCents || 0))} for ${what}`); return false; }
-  s.balanceCents -= cents; saveEcon(s); return true;
+  if (money.balance < cents) { notify(`Still need ${euro(cents - money.balance)} for ${what}`); return false; }
+  if (!money.pay(cents, { label: what, src: 'city', ...o })) return false; saveEcon(s); return true;
 }
 const clock = () => globalThis.BerlinState?.clock || globalThis.BerlinClock, minuteOfDay = () => { const m = clock()?.minute; return Number.isFinite(m) ? m : 720; }, passTime = min => { try { clock()?.advance?.(min); } catch {} }, dayNumber = () => clock()?.dayNumber || 1, notify = msg => game?.ui?.notify?.(msg);
 function isOpen(kind) { const h = KINDS[kind]?.hours; if (!h) return true; const m = minuteOfDay() / 60; return (m >= h[0] && m < h[1]) || (m + 24 >= h[0] && m + 24 < h[1]); }
@@ -101,16 +103,16 @@ function visit(p) { const s = street(), k = stampKey(p); s.visits[k] = (s.visits
 
 // ── Doing things. p = { name, kind, lat, lon, station? } ──
 function buy(p, id) {
-  const it = KINDS[p.kind]?.items?.find(x => x[0] === id); if (!it || !pay(it[2], it[1])) return false;
+  const it = KINDS[p.kind]?.items?.find(x => x[0] === id); if (!it || !pay(it[2], it[1], { where: p.name, src: `shop:${p.kind}` })) return false;
   const s = econ(); s.surfaceItems[id] = (s.surfaceItems[id] || 0) + 1; saveEcon(s); status.buys++; visit(p); passTime(2); notify(`${it[3]} ${it[1]} · ${euro(it[2])}`); return true;
 }
 function act(p, a) {
   const k = KINDS[p.kind];
-  if (a === 'pfand') { const s = econ(), n = s?.pfand || 0; if (!n) { notify('You have no empties with you'); return false; } s.pfand = 0; s.balanceCents = (s.balanceCents || 0) + n * 25; saveEcon(s); passTime(3); visit(p); notify(`♻ ${n} bottles returned · +${euro(n * 25)}`); }
+  if (a === 'pfand') { const s = econ(), n = s?.pfand || 0; if (!n) { notify('You have no empties with you'); return false; } s.pfand = 0; money.earn(n * 25, { label: `Pfand for ${n} bottle${n > 1 ? 's' : ''}`, where: p.name, src: 'pfand' }); saveEcon(s); passTime(3); visit(p); notify(`♻ ${n} bottles returned · +${euro(n * 25)}`); }
   else if (a === 'sit') { passTime(k.sit); visit(p); notify(`${k.sit} minutes at ${p.name}`); }
   else if (a === 'rest') { passTime(k.rest); visit(p); notify(`🌳 Break at ${p.name}`); }
-  else if (a === 'meal') { if (!pay(k.meal.cost, 'a meal')) return false; passTime(k.meal.minutes); visit(p); notify(`🍽️ Ate at ${p.name} · ${euro(k.meal.cost)}`); }
-  else if (a === 'ticket') { if (!pay(k.ticket.cost, 'a ticket')) return false; passTime(k.ticket.minutes); visit(p); notify(`🎟️ ${p.name} visited`); }
+  else if (a === 'meal') { if (!pay(k.meal.cost, 'a meal', { where: p.name, src: 'shop:restaurant' })) return false; passTime(k.meal.minutes); visit(p); notify(`🍽️ Ate at ${p.name} · ${euro(k.meal.cost)}`); }
+  else if (a === 'ticket') { if (!pay(k.ticket.cost, 'a ticket', { where: p.name, src: 'culture' })) return false; passTime(k.ticket.minutes); visit(p); notify(`🎟️ ${p.name} visited`); }
   else if (a === 'club') return clubDoor(p);
   else if (a === 'stamp') {
     const s = street(), key = stampKey(p); if (!s.stamps[key]) { s.stamps[key] = { name: p.name, station: p.station, day: dayNumber() }; saveStreet(s); status.stamps++; } visit(p); passTime(10);
@@ -124,7 +126,7 @@ function clubDoor(p) {
   const s = street(), key = `${stampKey(p)}:${dayNumber()}`; if (s.clubs[key] === 'no') { notify('The doorman remembers you from earlier tonight. Not today.'); return false; }
   const e = econ(), dressed = (e?.surfaceItems?.jacket || 0) + (e?.surfaceItems?.shirt || 0) > 0, h = minuteOfDay() / 60, late = (h >= 23 ? h - 23 : h + 1) / 8, roll = (hash(key) % 100) / 100, chance = 0.55 + (dressed ? 0.2 : 0) - late * 0.25; passTime(25);
   if (roll > chance) { s.clubs[key] = 'no'; saveStreet(s); notify('Doorman: „Heute nicht.“ You\'re not getting in tonight.'); return false; }
-  if (!pay(KINDS.club.club.cost, 'the entry')) return false; s.clubs[key] = 'in'; saveStreet(s); passTime(KINDS.club.club.minutes); visit(p); notify(`🎧 Inside at ${p.name}! Three hours later you're back outside.`); return true;
+  if (!pay(KINDS.club.club.cost, 'the entry', { where: p.name, src: 'club' })) return false; s.clubs[key] = 'in'; saveStreet(s); passTime(KINDS.club.club.minutes); visit(p); notify(`🎧 Inside at ${p.name}! Three hours later you're back outside.`); return true;
 }
 const ROOMS = /^(spati|super|bakery|cafe|imbiss|restaurant|bar|mall|clothes|books|market)$/;
 /** The one thing you can do at the door: { text, fn, room }. room = you can walk in. */
@@ -167,8 +169,8 @@ const nameOf = id => ITEM_NAMES[id] || [id.replaceAll('_', ' '), '📦'];
 
 export const BerlinStreet = {
   load: loadPack, at, kind: k => KINDS[k] || null, item: (k, id) => KINDS[k]?.items?.find(q => q[0] === id) || null, fromSign, isOpen, outdoors, buy, act, story, stories, bag, closeSheet, sheetOpen: () => !!ui?.el.classList.contains('on'),
-  /** Wallet for the open city: earn(cents), charge(cents, what) → false when there is not enough. */
-  earn: c => { const e = econ(); if (!e) return false; e.balanceCents = (e.balanceCents || 0) + c; saveEcon(e); return true; }, charge: pay, balance: () => econ()?.balanceCents || 0, pfand: () => econ()?.pfand || 0,
+  /** Wallet for the open city: earn(cents, what, { where, src, kind }), charge(cents, what, { where, src }) → false when there is not enough. earn(0) = only save the bag. */
+  earn: (c, what, o) => { const e = econ(); if (!e) return false; if (c) money.earn(c, { label: what, src: 'city', ...o }); saveEcon(e); return true; }, charge: pay, balance: () => money.balance, pfand: () => econ()?.pfand || 0,
   /** Things in the bag: how many, use one up, [name, emoji] (ItemWheel.js, HandHeld.js). */
   has: id => econ()?.surfaceItems?.[id] || 0, take: id => { const s = econ(); if (!(s?.surfaceItems?.[id] > 0)) return false; s.surfaceItems[id]--; saveEcon(s); return true; }, nameOf,
   /** Bottles picked up on the street (Walk3D). */

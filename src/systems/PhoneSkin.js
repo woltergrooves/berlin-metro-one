@@ -13,7 +13,8 @@ const APPS = [
   { tab: 'places', name: 'Places', icon: '📍', bg: 'linear-gradient(160deg,#ff6b6b,#d63031)' },
   { tab: 'city', name: 'City', icon: '🌙', bg: 'linear-gradient(160deg,#6c7cff,#3a3fbf)', city: true },
   { tab: 'radio', name: 'Radio', icon: '📻', bg: 'linear-gradient(160deg,#ff8a5c,#d1335b)', page: el => globalThis.BerlinRadio?.page(el) },
-  { tab: 'money', name: 'Money', icon: '💳', bg: 'linear-gradient(160deg,#3ecf8e,#0b8f5b)', open: () => globalThis.BerlinPhase34?.openEconomy?.() },
+  { tab: 'money', name: 'Money', icon: '💳', bg: 'linear-gradient(160deg,#3ecf8e,#0b8f5b)', page: el => globalThis.BerlinMoney?.page?.(el) },
+  { tab: 'market', name: 'Depot', icon: '📈', bg: 'linear-gradient(160deg,#3c4454,#10141c)', page: el => globalThis.BerlinMarket?.page?.(el) },
   { tab: 'work', name: 'Discover', icon: '🔎', bg: 'linear-gradient(160deg,#c58bff,#7a35d6)', open: () => globalThis.BerlinPhase34?.openDiscovery?.() },
   { tab: 'bag', name: 'Bag', icon: '🎒', bg: 'linear-gradient(160deg,#9aa4b2,#4c5563)', open: () => globalThis.BerlinStreet?.bag?.() },
 ];
@@ -98,7 +99,7 @@ function install(game) {
   screen.innerHTML = `<div class="bl-island"></div>
     <div class="bl-home"><div class="bl-status"><span class="t">--:--</span><span class="r">${svg.signal}<span style="font-size:.8em;font-weight:700">5G</span><span class="bl-batt"><i><b></b></i></span></span></div>
       <div class="bl-widgets"><div class="bl-w"><small class="wd">Berlin</small><div class="big t">--:--</div><div class="sub w2"></div></div>
-        <div class="bl-w"><small>Wallet</small><div class="mid money">€0.00</div><div class="sub tk"></div></div></div>
+        <div class="bl-w"><small>Wallet</small><div class="mid money">€0.00</div><div class="sub tk"></div><div class="sub du"></div></div></div>
       <div class="bl-grid"></div><div class="bl-dots"><i></i><i></i></div><div class="bl-dock"></div></div>
     <div class="bl-app" style="display:none"><div class="bl-status"><span class="t">--:--</span><span class="r">${svg.signal}<span style="font-size:.8em;font-weight:700">5G</span><span class="bl-batt"><i><b></b></i></span></span></div>
       <div class="bl-head"><button class="bl-back">‹ Apps</button></div><div class="bl-title" style="padding:0 16px 8px;font:700 30px -apple-system,system-ui,Arial;letter-spacing:-.02em;color:#fff"></div></div>
@@ -149,6 +150,7 @@ function install(game) {
     screen.querySelector('.w2').textContent = job ? `📦 to ${job.to}` : (s.home?.day ? `Day ${s.home.day}` : '');
     screen.querySelector('.money').textContent = euro(s.balanceCents);
     screen.querySelector('.tk').textContent = s.abo ? '🎫 BVG-Abo' : !s.ticket ? '🎫 no ticket' : s.ticket.type === 'AB' ? `🎫 AB · ${Math.max(0, Math.ceil(s.ticket.remainingMinutes || 0))} min` : `🎫 Kurzstrecke · ${Math.max(0, s.ticket.remainingStops || 0)}`;
+    screen.querySelector('.du').textContent = globalThis.BerlinMoney?.next?.() || '';
     const batt = Math.max(12, 100 - Math.floor(((Date.now() - (game.__blPhoneSince ||= Date.now())) / 60000) % 88));   // loopt langzaam leeg
     screen.querySelectorAll('.bl-batt b').forEach(el => { el.style.width = batt + '%'; el.style.background = batt < 20 ? '#ff3b30' : '#fff'; });
     const unread = document.querySelector('#phoneBadgeV2'), n = unread?.style.display !== 'none' ? unread?.textContent : '';

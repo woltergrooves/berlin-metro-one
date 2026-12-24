@@ -107,7 +107,7 @@ export class Market {
     this.say('Ulla', '“Left. The other left. Detlef, YOUR left. Kerb! … That was the kerb.”', 7000);
   }
   end() {
-    const j = this.job, c = this.ctx, s = c.save; if (!j) return; c.time(14); const pay = 3000 + j.mood * 150 - j.slips * 50, late = j.hag === 'gift'; s.stalls = (s.stalls || 0) + 1; s.market = { ...j, step: 'done' }; c.store(); if (this.g) { this.mine.visible = false; this.home(this.detlef, FISH); } c.earn(pay); c.give('gemuese'); c.rep(3, 'You ran a stall at Kollwitzplatz'); globalThis.BerlinToday?.count('market'); this.fresh = true;
+    const j = this.job, c = this.ctx, s = c.save; if (!j) return; c.time(14); const pay = 3000 + j.mood * 150 - j.slips * 50, late = j.hag === 'gift'; s.stalls = (s.stalls || 0) + 1; s.market = { ...j, step: 'done' }; c.store(); if (this.g) { this.mine.visible = false; this.home(this.detlef, FISH); } c.earn(pay, 'A morning at Ulla’s stall', { kind: 'pay' }); c.give('gemuese'); c.rep(3, 'You ran a stall at Kollwitzplatz'); globalThis.BerlinToday?.count('market'); this.fresh = true;
     this.say('Ulla', late ? `She counts ${eur(pay)} into your hand and a bag of vegetables on top. “Old Lindow told me about the apple. Thirty years I have been trying to get him to say thank you.”` : j.hag === 'five' ? `She counts ${eur(pay)} into your hand and a bag of vegetables on top. “Five euros, for Lindow? He will tell everybody. He has already started.”` : `She counts ${eur(pay)} into your hand and a bag of vegetables on top. “He walked seven steps? With me he only does five. Respect.”`, 11000);
   }
   // ── Every frame ──

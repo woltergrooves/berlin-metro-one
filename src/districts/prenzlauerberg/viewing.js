@@ -87,4 +87,4 @@ export class Viewing extends Room {
   dispose() { this.talk.dispose(); this.inner.dispose(); this.kit.dispose(); this.group.removeFromParent(); }
 }
 /** Deposit paid, key in your hand: now the boxes. */
-export function signUp(c, id) { const s = c.save, f = FLATS[id]; if (c.money() < f.deposit || !c.pay(f.deposit, 'the deposit')) return false; s.offer = null; s.move = { id, n: 8, up: 0, way: null, help: 0 }; c.store(); c.say(`🔑 ${f.short} is yours · now the moving`); return true; }
+export function signUp(c, id) { const s = c.save, f = FLATS[id]; if (c.money() < f.deposit || !c.pay(f.deposit, 'the deposit', { where: f.short, kind: 'move' })) return false; s.offer = null; s.move = { id, n: 8, up: 0, way: null, help: 0 }; c.store(); c.say(`🔑 ${f.short} is yours · now the moving`); return true; }

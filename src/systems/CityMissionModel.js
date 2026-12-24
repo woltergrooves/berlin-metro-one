@@ -1,3 +1,4 @@
+import { money } from '../state/Money.js';
 export const CITY_MISSIONS=[
   {id:'kiez',title:'From Mitte to Kotti',description:'Explore your neighbourhood and meet Berlin beyond the platforms.',stops:['Alexanderplatz','Rosa-Luxemburg-Platz','Kottbusser Tor'],reward:900},
   {id:'west',title:'West with the 200',description:'Visit Potsdamer Platz and Zoo and take a ride on bus 200.',stops:['Potsdamer Platz','Zoologischer Garten'],busTrips:1,reward:1400},
@@ -26,7 +27,7 @@ export function claimCityMission(s){
   if(!cityMissionReady(s))return {ok:false,reason:'First visit all the requested places and complete the ride.'};
   const active=s.cityMissions.active,mission=CITY_MISSIONS.find(m=>m.id===active.id);
   if(s.cityMissions.completed.includes(active.id))return {ok:false,reason:'This reward has already been collected.'};
-  s.balanceCents=(s.balanceCents||0)+mission.reward;s.cityMissions.completed.push(active.id);s.cityMissions.active=null;
+  money.earn(mission.reward,{label:mission.title,where:'City job',src:'mission',kind:'pay'});s.cityMissions.completed.push(active.id);s.cityMissions.active=null;
   return {ok:true,reward:mission.reward};
 }
 export function cityMissionSummary(s){

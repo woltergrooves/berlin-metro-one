@@ -3,8 +3,13 @@
 //   counter   what a customer pays in your own shop has left the shelf
 //   resale    nothing can be sold for more than it cost, on any day of the year, sales included
 //   regulars  nobody who pays does so again and again on the same day
-//   writers   only the files listed here change the balance themselves; the list may only get shorter
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+//   writers   only Money.js changes the balance; the files listed here are the wallet itself
+//   ledger    10,000 bookings: what is in the book is always exactly the balance, also in what was saved
+//   names     nothing is paid or earned without a name for the line, on any of the places in the code
+//   saves     six old saves keep their money to the cent, also when they are opened twice; a copy is made first
+//   order     nothing that is loaded before you choose a save reads the wallet
+//   market    waiting brings nothing on average, an order there and back costs money, buying and selling is booked to the cent
+import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), src = repo + '/src', none = () => {}, log = console.log; console.log = console.info = none;
 const mem = new Map(); Object.assign(globalThis, { addEventListener: none, removeEventListener: none, dispatchEvent: none, innerWidth: 900, innerHeight: 600, matchMedia: () => ({ matches: false, addEventListener: none }), location: new URL('https://x.test/'), requestAnimationFrame: none }); globalThis.window = globalThis;
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) } });
@@ -33,7 +38,7 @@ const play = minutes => { for (let i = 0; i < minutes; i++) clock.tick(1); }, no
   for (const m of text('districts/city_west/shops.js').matchAll(/this\.sell\('(\w+)', '([^']*)', (\d+)([^)]*)\)/g)) put(m[1], m[2], m[3], 1, m[4].match(/warm: (\d)/)?.[1]); for (const [key, g] of Object.entries(GOALS)) if (g.item) { put(g.item, g.n, g.p, 1, g.warm); buy.at(-1).key = key; }
   for (const m of text('data/encounters.js').matchAll(/\['(\w+)', '(the [^']*)', (\d+)\]/g)) put(m[1], `${m[2]}, haggled`, m[3] * 0.35); if (buy.length < 60) no('resale', `only ${buy.length} prices found: the check does not see the shops any more`);
   for (const [id, [name]] of Object.entries(SELL)) { const from = buy.filter(b => b.id === id); if (!from.length) no('resale', `${id}: sold, but no shop has it`); let worst = -1e9, at = null, high = 0; for (let d = 0; d < 366; d++) { const D = new Date(Date.UTC(2027, 0, 1 + d)); season.set({ date: D.toISOString().slice(5, 10) }); clock.setDay(1 + d); high = Math.max(high, resale(id)); for (const b of from) { const c = b.live ? price(b.cents, b.key || b.id, b.warm) : b.cents; b.low = Math.min(b.low ?? 1e9, c); } } for (const b of from) if (high - b.low > worst) { worst = high - b.low; at = b; } if (worst >= 0) no('resale', `${name}: bought for ${eur(at.low)} (${at.name}), sold for ${eur(high)}`); }
-  const used = text('districts/city_west/rooms.js').match(/has\('buch'\) && ctx\.take\('buch'\)\) \{ ctx\.earn\((\d+)\)/); if (!used || used[1] >= Math.min(...buy.filter(b => b.id === 'buch').map(b => b.low ?? b.cents))) no('resale', 'the bookshop pays as much for a book as a stall takes');
+  const used = text('districts/city_west/rooms.js').match(/has\('buch'\) && ctx\.take\('buch'\)\) \{ ctx\.earn\((\d+)[,)]/); if (!used || used[1] >= Math.min(...buy.filter(b => b.id === 'buch').map(b => b.low ?? b.cents))) no('resale', 'the bookshop pays as much for a book as a stall takes');
 }
 // ── regulars ──
 {
@@ -46,10 +51,43 @@ const play = minutes => { for (let i = 0; i < minutes; i++) clock.tick(1); }, no
     if (paid > 1) no('regulars', `${r.id} pays ${paid} times in 8 visits on one day`);
   }
 }
-// ── writers ── (shorter with every block of docs/ECONOMY.md)
+// ── writers ──
 {
-  const OK = ['systems/HomeBase.js', 'systems/HomeUpgradesV1.js', 'systems/DeliveryJobs.js', 'systems/Phase1315V1.js', 'systems/CityMissionModel.js', 'city/CityLost.js', 'street/Places.js', 'systems/InspectorGodV3.js', 'systems/EconomySystem.js', 'systems/BerlinLifeCoreV1.js', 'state/Wallet.js', 'systems/ConversationModelV1.js'];
-  for (const f of files(src)) { const n = f.slice(src.length + 1); if (OK.includes(n)) continue; if (/balanceCents\s*(?:[-+]=|=(?!=))/.test(fs.readFileSync(f, 'utf8'))) no('writers', `${n} changes the balance itself`); }
+  const OK = ['state/Wallet.js', 'systems/EconomySystem.js'];
+  for (const f of files(src)) { const n = f.slice(src.length + 1); if (OK.includes(n)) continue; if (/balanceCents\s*(?:[-+]=|=(?!=))/.test(fs.readFileSync(f, 'utf8'))) no('writers', `${n} changes the balance itself`); if (n !== 'state/Money.js' && /wallet\.(?:change|keep)\(/.test(fs.readFileSync(f, 'utf8'))) no('writers', `${n} goes past Money.js`); }
 }
-for (const w of ['sleep', 'counter', 'resale', 'regulars', 'writers']) { const L = bad.filter(b => b[0] === w); log(`${L.length ? '✗' : '✓'} ${w}`); for (const [, t] of L) log('    ' + t); }
+// ── ledger ──
+const { money } = await import(src + '/state/Money.js'), { wallet } = await import(src + '/state/Wallet.js'), warn = console.warn; let r0 = 7; const rnd = n => (r0 = (r0 * 48271) % 2147483647) % n;
+{
+  const { EconomySystem } = await import(src + '/systems/EconomySystem.js'), E = new EconomySystem({ startingCents: 8500 }), stored = () => { const s = JSON.parse(mem.get('berlin-state-v2')); return [s.wallet.cents, s.money.open + s.money.lines.reduce((a, l) => a + l[3], 0)]; }; let mine = 8500; console.warn = none; if (wallet.cents !== 8500) no('ledger', `a new game starts with ${eur(wallet.cents)}`); const w = { in: 0, out: 0 }; let monday = clock.dayNumber - clock.weekday;
+  for (let i = 0; i < 10000; i++) {
+    if (rnd(40) === 0) clock.advance(rnd(3000)); const m = clock.dayNumber - clock.weekday; if (m !== monday) { monday = m; w.in = w.out = 0; } const c = rnd(9000), e = { label: 'the check', src: 'check' }, k = rnd(6);
+    if (k === 0) { mine += c; w.in += c; money.earn(c, e); } else if (k === 1 || k === 2) { const ok = mine >= c; if (money.pay(c, e) !== ok) no('ledger', 'pay() says yes without money, or no with it'); if (ok) { mine -= c; w.out += c; } } else if (k === 3) { const d = Math.max(-mine, c - 4500); mine += d; money.move(c - 4500, e); } else if (k === 4) { mine += c; money.earn(c, { ...e, kind: 'test' }); } else { E.balanceCents += 100; mine += 100; w.in += 100; }
+    const s = money.status(), [a, b] = stored(), q = money.week(); if (s.balance !== mine || s.booked !== mine || a !== mine || b !== mine) { no('ledger', `after ${i} bookings: balance ${s.balance}, book ${s.booked}, saved ${a} and ${b}, should be ${mine}`); break; } if (q.in !== w.in || q.out !== w.out) { no('ledger', `the week says ${q.in} / ${q.out}, should be ${w.in} / ${w.out}`); break; } if (s.lines > 60) no('ledger', 'more than 60 lines'); if (money.lines(1)[0].src === undefined || !money.lines(1)[0].label) no('ledger', 'a line without a name or source');
+  } console.warn = warn; const n = money.lines(60).map(l => l.n); if (new Set(n).size !== n.length) no('ledger', 'two lines with the same number');
+}
+// ── names ──
+{
+  const args = (t, i) => { let deep = 1, q = null; const out = ['']; for (; i < t.length; i++) { const c = t[i]; if (q) { if (c === '\\') { out[out.length - 1] += t.slice(i, i + 2); i++; continue; } if (c === q) q = null; } else if (/['"`]/.test(c)) q = c; else if (/[([{]/.test(c)) deep++; else if (/[)\]}]/.test(c)) { if (!--deep) break; } else if (c === ',' && deep === 1) { out.push(''); continue; } out[out.length - 1] += c; } return out.map(a => a.trim()); }; let n = 0;
+  for (const f of files(src)) { const name = f.slice(src.length + 1); if (!/^(districts|street|data|city)\//.test(name)) continue; const t = fs.readFileSync(f, 'utf8'); for (const m of t.matchAll(/(?:\b(?:c|C|ctx|t)|BerlinStreet\??)\.(pay|charge|earn)(?:\?\.)?\(/g)) { const a = args(t, m.index + m[0].length); if (a[0] === '0') continue; n++; if (!a[1] || a[1] === 'undefined') no('names', `${name}:${t.slice(0, m.index).split('\n').length} ${m[1]}(${a[0]}) has no name`); } } if (n < 300) no('names', `only ${n} places found: the check does not see them any more`);
+}
+// ── saves ──
+{
+  const open = (d, slot) => JSON.parse(execFileSync(process.execPath, [path.join(repo, 'tools/economy/save.mjs'), JSON.stringify(d), slot || 'main'], { encoding: 'utf8' })), v2 = (c, more) => ({ balanceCents: c, pfand: 3, surfaceItems: { mate: 1 }, ...more }), st = (c, more) => ({ schema: 2, wallet: { cents: c }, clock: { dayNumber: 12, minute: 700, played: 900, weekdayOffset: 0 }, ...more });
+  const L = { new: [{}, 8500], 'in debt': [{ 'berlin-state-v2': st(140), 'metro-economy-v2': v2(140, { debtCents: 6000, ebe: 1, home: { day: 12, nextRentDay: 15, rentDebt: 20000 } }) }, 140], broke: [{ 'berlin-state-v2': st(0), 'metro-economy-v2': v2(0) }, 0], 'lost in Berlin': [{ 'berlin-state-v2': st(380, { lost: { on: true, kept: 41250, sec: 90 } }), 'metro-economy-v2': v2(380) }, 380], 'own Späti': [{ 'berlin-state-v2': st(98765, { districts: { neukoelln: { shop: { till: 12345, owe: 9000 } } } }), 'metro-economy-v2': v2(98765) }, 98765], 'before the wallet': [{ 'metro-economy-v2': v2(4321), 'berlin-economy-v4@main': { cash: 4000, bank: 321, tx: [{ label: 'External income', amount: 5 }] } }, 4321] };
+  for (const [n, [d, c]] of Object.entries(L)) { const a = open(d); if ([a.balance, a.booked, a.stored].some(v => v !== c)) no('saves', `${n}: ${eur(c)} became ${eur(a.balance)}, book ${a.booked}, saved ${a.stored}`); if (JSON.stringify(a.districts) !== JSON.stringify(d['berlin-state-v2']?.districts) || JSON.stringify(a.lost) !== JSON.stringify(d['berlin-state-v2']?.lost)) no('saves', `${n}: something else in the save has changed`); if (n !== 'new' && !a.all['berlin-save-before-money@main']) no('saves', `${n}: no copy was made`); if (n === 'before the wallet' && JSON.parse(a.all['berlin-economy-v4@main']).tx.length) no('saves', 'the old list is still there'); const b = open(a.all); if (b.balance !== c || b.booked !== c || b.lines.join() !== a.lines.join()) no('saves', `${n}: opening it twice changes it`); }
+  const a = open(L['in debt'][0]).all, s = JSON.parse(a['berlin-state-v2']); s.wallet.cents = 5140; const b = open({ ...a, 'berlin-state-v2': s }); if (b.balance !== 5140 || b.booked !== 5140) no('saves', 'played in an older version in between: the book does not catch up');
+}
+// ── order ──
+{
+  const seen = new Set(), walk = f => { if (seen.has(f) || !fs.existsSync(f)) return; seen.add(f); for (const m of fs.readFileSync(f, 'utf8').matchAll(/(?:^|[;\n}])\s*(?:import|export)\s*(?:[^'"();]*?from\s*)?['"](\.[^'"]+)['"]/g)) walk(path.resolve(path.dirname(f), m[1])); }, boot = fs.readFileSync(src + '/boot/BootSequence.js', 'utf8').split("await import('../state/Wallet.js')")[0]; for (const m of boot.matchAll(/^[^/\n]*import\('(\.\.[^']+)'\)/gm)) walk(path.resolve(src, 'boot', m[1])); if (seen.size < 30) no('order', 'the check does not see what is loaded first'); for (const f of ['Wallet', 'Money', 'Market']) if (seen.has(path.resolve(src, 'state', f + '.js'))) no('order', `${f}.js is loaded before the choice of a save`);
+}
+// ── market ──
+{
+  const M = await import(src + '/state/Market.js'), at = d => M.PAPERS.map(p => M.price(p, d, 1439)); let all = 0, n = 0;
+  for (const p of M.PAPERS) { let m = 0, k = 0; for (let d = 1; d < 300; d += 3) { m += M.price(p, d + 100, 1000) / M.price(p, d, 1000) - 1; k++; } m /= k; all += m; n++; if (m > 0.2) no('market', `${p.name}: 100 nights bring ${(m * 100).toFixed(0)}% on average`); for (let d = 1; d < 500; d += 7) for (const t of [0, 545, 800, 1049, 1200]) if (!(M.price(p, d, t) > 0)) no('market', `${p.name} has no price on day ${d}`); if (Math.abs(M.price(p, 0, 1439) / p.start - 1) > (p.coin ? 0.02 : 1e-9)) no('market', `${p.name} does not start at its price`); } if (all / n > 0.02) no('market', `100 nights bring ${(all / n * 100).toFixed(1)}% on average`);
+  const a = at(200).join(); at(20); if (at(200).join() !== a) no('market', 'the same day has two prices'); const fair = M.PAPERS.map(() => 0); for (let s = 1; s <= 400; s++) { M.tryout(s); M.PAPERS.forEach((p, i) => { fair[i] += M.price(p, 40, 1439) / M.price(p, 10, 1439) / 400; }); } M.PAPERS.forEach((p, i) => { if (Math.abs(fair[i] - 1) > (p.own > 0.08 ? 0.12 : 0.06)) no('market', `${p.name}: over 400 courses a month brings ${((fair[i] - 1) * 100).toFixed(1)}%`); }); M.tryout(129);
+  clock.setDay(clock.dayNumber + 1); while (clock.weekday > 4) clock.setDay(clock.dayNumber + 1); clock.setMinute(700); money.earn(500000, { label: 'the check', src: 'check' }); for (const p of M.PAPERS) { const b0 = money.balance; if (M.buy(p, 20000)) no('market', `${p.name} cannot be bought`); if (money.balance !== b0 - 20000) no('market', 'an order costs something else than it says'); M.sell(p, 0.5); const why = M.sell(p, 1), cost = b0 - money.balance; if (why || M.held(p)) no('market', `${p.name}: something stays behind after selling everything ${why}`); if (cost < 300) no('market', `${p.name}: there and back costs only ${eur(cost)}`); } const s = money.status(); if (s.balance !== s.booked) no('market', 'the book does not match after trading'); clock.setMinute(1100); if (!M.buy(M.PAPERS[0], 1000)) no('market', 'shares are sold after closing time'); if (M.buy(M.paper('BTC'), 1000)) no('market', 'coins are closed at night');
+}
+for (const w of ['sleep', 'counter', 'resale', 'regulars', 'writers', 'ledger', 'names', 'saves', 'order', 'market']) { const L = bad.filter(b => b[0] === w); log(`${L.length ? '✗' : '✓'} ${w}`); for (const [, t] of L) log('    ' + t); }
 process.exit(bad.length ? 1 : 0);

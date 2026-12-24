@@ -94,3 +94,5 @@ export const FLATS = {
       kitchen(k, g, 3.75, 5.72, PI, { old: false, n: 4 }); { const t = k.c('#e9e6de', 0.2), q = wood(k, '#7c5030'); k.box(t, 3.1, 0.06, 1.4, 4.2, 0.93, 2.35, g); k.box(q, 2.9, 0.9, 1.2, 4.2, 0.45, 2.35, g); for (const x of [3.3, 4.2, 5.1]) { cyl(k, q, 0.18, 0.18, 0.04, x, 0.64, 1.35, g, 20); cyl(k, k.c('#2a2622', 0.4, 0.5), 0.02, 0.02, 0.64, x, 0, 1.35, g, 8); } } shutDoor(k, g, 0.74, 4.7, -PI / 2, { h: 2.4 }); shutDoor(k, g, -6.53, 2.6, PI / 2, { h: 2.4 });
     } },
 };
+/** What your flat costs a week, with the cleaner if the three of you have one. s = the save of the district */
+export const weekly = s => (FLATS[s?.flat] ? FLATS[s.flat].rent + (s.wg?.cleaner && s.flat === 'wg' ? 1500 : 0) : 0);

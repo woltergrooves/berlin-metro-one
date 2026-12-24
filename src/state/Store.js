@@ -26,11 +26,12 @@ export function saveFailed(key, e) {
 /** Lees een sectie (of null). */
 export function readSection(name) { return load()[name] ?? null; }
 
-/** Schrijf een sectie en sla het geheel op. */
-export function writeSection(name, value) {
+/** Schrijf een sectie en sla het geheel op. later = true: only put it there, the next write saves it (Money.js: line and balance in one go). */
+export function writeSection(name, value, later) {
   const s = load();
   s.schema = 2;
   s[name] = value;
+  if (later) return;
   s.updatedAt = Date.now();
   try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch (e) { saveFailed(STATE_KEY, e); }
 }

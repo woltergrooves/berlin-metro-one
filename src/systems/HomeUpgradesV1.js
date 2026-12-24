@@ -1,4 +1,5 @@
 import { Tick } from '../state/Tick.js';
+import { money } from '../state/Money.js';
 import { bindHomeDay } from '../state/Clock.js'; // Game State 2.0 stap 4: home.day = speldag
 const KEY='metro-economy-v2';
 const UPGRADES=[
@@ -12,8 +13,8 @@ const UPGRADES=[
 const euro=c=>`€${((c||0)/100).toFixed(2)}`;
 function read(game){if(game.metroEconomy)return game.metroEconomy;try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}}
 function ensure(s){if(!s)return null;s.home??={day:1,nextRentDay:8,rentDebt:0,storagePfand:0,storageItems:{}};bindHomeDay(s.home);s.home.upgrades??={};s.home.roomScore??=0;return s}
-function save(game,s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{};if(game.economy)game.economy.balanceCents=s.balanceCents||0;game.ui?.updateEconomy?.({balanceCents:s.balanceCents||0,hasTicket:!!s.ticket,collectedPfand:s.pfand||0,ticketCents:400});document.dispatchEvent(new CustomEvent('metro-home-changed'));document.dispatchEvent(new CustomEvent('metro-economy-changed'))}
-function buy(game,s,u){if(s.home.upgrades[u.id])return;if((s.balanceCents||0)<u.price)return game.ui?.notify?.(`Still need ${euro(u.price-(s.balanceCents||0))}.`);s.balanceCents-=u.price;s.home.upgrades[u.id]=true;s.home.roomScore=(s.home.roomScore||0)+u.score;if(u.id==='bed')s.home.betterBed=true;if(u.id==='desk')s.home.jobPreview=true;save(game,s);game.ui?.notify?.(`${u.emoji} ${u.name} bought`)}
+function save(game,s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{};game.ui?.updateEconomy?.({balanceCents:s.balanceCents||0,hasTicket:!!s.ticket,collectedPfand:s.pfand||0,ticketCents:400});document.dispatchEvent(new CustomEvent('metro-home-changed'));document.dispatchEvent(new CustomEvent('metro-economy-changed'))}
+function buy(game,s,u){if(s.home.upgrades[u.id])return;if((s.balanceCents||0)<u.price)return game.ui?.notify?.(`Still need ${euro(u.price-(s.balanceCents||0))}.`);money.pay(u.price,{label:u.name,where:'Rosa-Luxemburg-Platz',src:'home'});s.home.upgrades[u.id]=true;s.home.roomScore=(s.home.roomScore||0)+u.score;if(u.id==='bed')s.home.betterBed=true;if(u.id==='desk')s.home.jobPreview=true;save(game,s);game.ui?.notify?.(`${u.emoji} ${u.name} bought`)}
 function patchSleep(game){let lastDay=null;Tick.every('home.sleep-perks',500,()=>{const s=ensure(read(game));if(!s)return;const day=s.home.day||1;if(day!==lastDay){const first=lastDay===null;lastDay=day;if(!first&&s.home.betterBed){s.home.wellRestedDay=day;save(game,s);game.ui?.notify?.('✨ Well rested · better bed')}}})}
 function install(game){if(game.__homeUpgradesV1)return;game.__homeUpgradesV1=true;patchSleep(game);
 // Bought and used in the flat itself (Interior.js, kind 'flat').

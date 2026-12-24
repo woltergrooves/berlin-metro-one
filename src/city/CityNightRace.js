@@ -15,6 +15,7 @@ import { route } from './CityRoute.js';
 const h = n => { const s = Math.sin(n * 91.7 + 2.3) * 43758.5453; return s - Math.floor(s); }, euro = c => `€${(c / 100).toFixed(2).replace('.00', '')}`, mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, one = L => L[Math.floor(h(special.day.n + L.length) * L.length)], LEN = { car_hatch: 4.05, car_old: 4.55, car_suv: 4.36, car_sedan: 4.75, car_wagon: 4.75 }, GATE = 900, TH = ['', '1st', '2nd', '3rd', '4th'];
 /** A line you drive along: [x, z] with the metres from the start. f = 1 in the lane, 0 in the middle of the street. */
 export function track(P, f) { const L = P.q.map(([x, z, , mx, mz]) => [mx + (x - mx) * f, mz + (z - mz) * f]).filter((p, i, A) => !i || Math.hypot(p[0] - A[i - 1][0], p[1] - A[i - 1][1]) > 0.5); L.at = [0]; for (let i = 1; i < L.length; i++) L.at.push(L.at[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); return L; }
+const BOOK = { where: 'Rafik', src: 'race' };
 export class CityNightRace {
   /** o: { city, play, drive(), law(), life2(), say(text), earn(cents), pay(cents, what), go(x, z, name), stop() } */
   constructor(o) { Object.assign(this, o); this.save = { runs: 0, wins: 0, best: {}, ...(readSection('races') || {}) }; this.t = 0; this.meet = null; this.R = null; this.quietTill = 0; }
@@ -54,7 +55,7 @@ export class CityNightRace {
   async talk(c) {
     const again = () => setTimeout(() => { if (this.meet) this.meet.o.done = false; }, 1500); if (this.drive().kind !== 'car') { await c.ask(one(RAFIK.walk), ['All right']); return again(); }
     const n = await c.ask(RAFIK.hello.replace('%', this.plan.r.name), [...STAKES.map(s => `Put in ${euro(s)}`), 'Not tonight']); if (n === STAKES.length) { this.quietTill = performance.now() + 45000; await c.ask(RAFIK.off, ['Good night']); return again(); } if (c.money() < STAKES[n]) { this.quietTill = performance.now() + 20000; await c.ask(RAFIK.poor, ['I will be back']); return again(); }
-    await c.ask(RAFIK.go, ['Let us go']); if (!this.pay(STAKES[n], 'the race')) return again(); this.begin(STAKES[n]); setTimeout(() => { const w = this.meet?.o.cast[0]; if (w) { w.pace = 2.6; w.to(this.meet.x, this.meet.z); } }, 200);
+    await c.ask(RAFIK.go, ['Let us go']); if (!this.pay(STAKES[n], 'the stake', BOOK)) return again(); this.begin(STAKES[n]); setTimeout(() => { const w = this.meet?.o.cast[0]; if (w) { w.pace = 2.6; w.to(this.meet.x, this.meet.z); } }, 200);
   }
   // ── The race ──
   begin(stake) {
@@ -76,7 +77,7 @@ export class CityNightRace {
   /** n = your place; 0 = you stopped. */
   finish(n, sec = 0) {
     const R = this.R; if (!R) return; this.R = null; for (const c of R.cars) { if (!c.home) this.off(c); c.home = false; c.line = null; } this.scatter(); if (this.play.job?.kind === 'night') { this.play.job.end = null; this.play.quit(); } if (!n) return;
-    const best = this.save.best[R.id]; if (sec && (!best || sec < best)) this.save.best[R.id] = sec; if (n === 1) { this.save.wins++; const win = R.stake * 3; this.earn(win); this.say(`🏁 You won · ${mmss(sec)}${best && sec < best ? ' · your best' : ''} · +${euro(win)}`); setTimeout(() => this.say(RAFIK.win[0]), 3000); } else if (n === 2) { this.earn(R.stake); this.say(`🏁 Second · ${mmss(sec)} · you get your ${euro(R.stake)} back`); } else this.say(sec ? `🏁 ${TH[n]} · ${mmss(sec)} · your ${euro(R.stake)} is gone` : RAFIK.late); this.store();
+    const best = this.save.best[R.id]; if (sec && (!best || sec < best)) this.save.best[R.id] = sec; if (n === 1) { this.save.wins++; const win = R.stake * 3; this.earn(win, 'Won the night race', BOOK); this.say(`🏁 You won · ${mmss(sec)}${best && sec < best ? ' · your best' : ''} · +${euro(win)}`); setTimeout(() => this.say(RAFIK.win[0]), 3000); } else if (n === 2) { this.earn(R.stake, 'The stake back', BOOK); this.say(`🏁 Second · ${mmss(sec)} · you get your ${euro(R.stake)} back`); } else this.say(sec ? `🏁 ${TH[n]} · ${mmss(sec)} · your ${euro(R.stake)} is gone` : RAFIK.late); this.store();
   }
   store() { writeSection('races', this.save); }
   onMap() { const r = this.tonight, m = clock.minute / 60; if (!(m >= 8 || m < HOURS[1]) || !NIGHTS.includes(m < 8 ? this.day : clock.weekday) || !limit.left('race') || this.bad === r.id || this.raced === this.date) return []; const p = this.spot(r.from), b = this.save.best[r.id]; return p ? [{ k: 'finds', name: `Race · ${r.name}`, x: p[0], z: p[1] + 20, emoji: '🏁', colour: '#16191d', label: `Tonight from 22:00, by car${b ? ` · your best ${mmss(b)}` : ''}` }] : []; }
