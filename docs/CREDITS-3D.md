@@ -159,3 +159,11 @@ Everything in `src/districts/` is drawn in code for this game, from the outlines
 ## Physics
 
 Rapier (https://rapier.rs) by Dimforge, Apache License 2.0, unchanged (`@dimforge/rapier3d-compat` 0.21.0; the licence text is in the package). Tyres and springs are our own.
+
+## Movement of people
+
+`public/assets/people/motion.bin`: walking and standing cut from 100STYLE by Ian Mason, Sebastian Starke and Taku Komura (https://zenodo.org/records/8127870), CC BY 4.0. Shortened, thinned out and put on our own skeleton by `tools/people/build_motion.py`.
+
+## Voices in the street
+
+`public/assets/voices`: made with Qwen3-TTS VoiceDesign (Apache License 2.0) from descriptions in words, never after a real person (`tools/people/voices.py`, `pack_voices.py`). The lines are our own.

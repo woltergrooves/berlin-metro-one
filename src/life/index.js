@@ -1,0 +1,36 @@
+// Berlin Life — life: everything that makes up a life here in one place, so that Walk3D.js needs one line for it (roadmap 9 to 9g).
+//   first     First.js     the first weeks: arrival, key, house, papers, rent, Friday dinner         kutsche   Kutsche.js   the taxi app: ride along, or drive yourself
+//   call      Call.js      112, 110 and what comes when you ring                                    jail      Jail.js      arrest, court, cell, release
+//   deal      Dealer.js    the quiet trade, and what it costs                                        casino    Casino.js    the hall and the betting office
+// Each part runs behind `safe`: when one of them fails it is switched off and says so in the console, and the city goes on. A part may have:
+//   update(dt, x, z)   at(x, z, hold) → { text, fn }   wheel(x, z)   onMap()   sleep()   and every room it opens goes through o.enter / o.leave
+import { reload } from './save.js';
+import { First } from './First.js';
+import { S } from './story.js';
+
+const PARTS = [['first', First]];
+export class Life {
+  /** o: { city, game, life2, points, drive, law, play, goInside, goOutside, inside, room, goTo, teleport, mount, busy, say } */
+  constructor(o) {
+    reload(); this.o = o; this.dead = new Set(); let n = 0; o.enter = (make, name, door) => { const d = door || this.here(); o.goInside({ kind: `life${n++}`, name, make }, d); }; o.leave = () => o.inside() && o.goOutside(); o.life = this;
+    o.leaveBike = (x, z) => { const t = o.city.stream.tileAt(x, z), L = t && o.city.life.lists.get(t); if (L) { (L.bike ||= []).push([x + 1.2, 0.1, z, 0.4, 1, null]); o.city.life.at = null; } };
+    this.parts = []; for (const [k, C] of PARTS) { this[k] = this.safe(k, () => new C(o)); if (this[k]) this.parts.push(k); } globalThis.BerlinStory = this;
+  }
+  /** A new save: you have just got off the train (SpawnPoint.js). */
+  begin() { S.ask = 1; S.store(); }
+  /** Another save has been chosen. */
+  reload() { reload(); }
+  safe(n, f) { if (this.dead.has(n)) return null; try { return f(); } catch (e) { this.dead.add(n); console.error('[Life] ' + n, e); return null; } }
+  each(f) { for (const k of this.parts) { const v = this.safe(k, () => f(this[k])); if (v) return v; } return null; }
+  /** Where you stand, as a door you can come back out of. */
+  here() { const [x, z] = this.o.at(), y = this.o.game.player.yaw; return { x, z, yaw: y + Math.PI }; }
+  update(dt, x, z) { this.each(p => void p.update?.(dt, x, z)); }
+  /** hold: only what may not be interrupted. */
+  at(x, z, hold = false) { return this.each(p => { const a = p.at?.(x, z, hold); return a && (!hold || a.hold) ? a : null; }); }
+  wheel(x, z) { return this.each(p => p.wheel?.(x, z)); }
+  onMap() { return this.parts.flatMap(k => this.safe(k, () => this[k].onMap?.()) || []); }
+  sleep() { this.each(p => void p.sleep?.()); }
+  goHome(door) { return !!this.first && !!this.safe('first', () => this.first.goHome(door)); }
+  office(door) { return this.first ? this.safe('first', () => this.first.office(door)) : null; }
+  async extra(id, c) { for (const k of this.parts) if (this[k].extra && !this.dead.has(k)) try { if (await this[k].extra(id, c)) return true; } catch (e) { if (typeof e === 'symbol') throw e; console.error('[Life] extra', e); } return false; }
+}

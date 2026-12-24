@@ -100,7 +100,7 @@ export class Walker {
       if (d < 0.06) { this.target = null; done = true; }
       else {
         const want = Math.atan2(dx, dz), turn = angle(want - this.yaw); this.face = want;
-        const goal = Math.min(this.pace, 0.35 + d * 1.6) * Math.max(0.25, Math.cos(Math.min(1.4, Math.abs(turn))));
+        const goal = Math.min(this.pace * (this.pace < 1.6 && this.fig?.way?.n === 'Old' ? 0.6 : 1), 0.35 + d * 1.6) * Math.max(0.25, Math.cos(Math.min(1.4, Math.abs(turn))));
         this.v += (goal - this.v) * (1 - Math.exp(-dt * 5)); const q = Math.min(d, this.v * dt); this.pos.x += dx / d * q; this.pos.z += dz / d * q;
       }
     }

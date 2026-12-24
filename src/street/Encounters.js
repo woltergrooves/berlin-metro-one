@@ -113,7 +113,7 @@ export class Encounters {
   begin(o) {
     if (this.talk) return; const c = this.context(o); this.talk = { o, who: o.cast[0] || null, ax: () => (this.talk?.who?.pos.x ?? o.x), az: () => (this.talk?.who?.pos.z ?? o.z), reach: o.def.stayNear }; o.talking = true; this.shoutT = 0; this.shoutBoard.hide(); this.mark(o); const me = o.reg ? this.person(o.reg.id) : null, day = clock.dayNumber;
     if (me) { c.away = me.met ? day - me.last : 0; c.first = !me.met; if (me.last !== day) { me.bond += me.met ? 1 : 0; me.n++; } me.last = day; }
-    Promise.resolve().then(() => o.def.talk(c, me)).catch(e => { if (e !== GONE) console.error('[Encounters]', o.key, e); }).finally(() => { if (me) me.met = 1; this.end(o); });
+    Promise.resolve().then(async () => { if (o.reg && await globalThis.BerlinStory?.extra(o.reg.id, c, me)) return; return o.def.talk(c, me); }).catch(e => { if (e !== GONE) console.error('[Encounters]', o.key, e); }).finally(() => { if (me) me.met = 1; this.end(o); });
   }
   mark(o) { if (o.used) return; o.used = true; if (o.key.startsWith('s:')) { const s = (this.save.seen[o.def.id] ||= [0, 0]); s[0]++; s[1] = clock.dayNumber; } if (o.q) this.save.queue = this.save.queue.filter(q => q !== o.q); this.store(); }
   end(o) { o.talking = false; o.speaker = null; if (!o.reg) o.done = true; else o.called = true; if (this.talk?.o === o) { this.talk = null; this.bubble.close(); } this.quiet = performance.now() + 9000; this.store(); }

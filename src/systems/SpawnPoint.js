@@ -1,5 +1,5 @@
 // Berlin Life — SpawnPoint (23 Dec 2026): the only place that decides where you start.
-//   New save                → on the pavement in front of your own flat, Rosa-Luxemburg-Platz.
+//   New save                → in front of the Hauptbahnhof with a suitcase; there you choose the first weeks or your own flat straight away (life/First.js).
 //   Continue                → where THIS save stopped: the same platform, or the same spot in the street. In a train you get off at its station, in a room you stand at its door.
 //   City will not load      → the platform of the U2 at Rosa-Luxemburg-Platz; the saved place is kept for the next time.
 // Section 'location' of the save: { place: 'street', x, z, yaw, name } or { place: 'platform', line, id, name }. Until 23 Dec: { line, station }, still read.
@@ -33,9 +33,10 @@ async function platform(line, id) {
 }
 async function put(loc) {
   await until(() => W()?.status().installed, 60000, 'The city');
+  W().mine()?.reload();
   if (loc?.place === 'street') { await W().spawn(loc.x, loc.z, loc.yaw); return { text: loc.name || 'Berlin' }; }
   if (loc?.line) return platform(loc.line, loc.id ?? loc.station);
-  await W().home(); return { text: `Home · ${HOME}` };
+  await W().first(); return { text: 'Berlin Hauptbahnhof' };
 }
 /** Smooth enough to begin: ten quick pictures in a row, and the station has its model. Never waits longer than ms. */
 async function calm(ms) { const t0 = performance.now(); let n = 0, t = t0; while (n < 10 && performance.now() - t0 < ms) { await new Promise(requestAnimationFrame); const q = performance.now(), b = !game.player.__walk3d && globalThis.BerlinBlenderStations?.check(); n = q - t < 90 && !(b && (b.queued || b.loading)) ? n + 1 : 0; t = q; } }
@@ -44,7 +45,7 @@ export async function begin(ui) {
   game = await until(() => globalThis.__berlinMetroGame?.player && globalThis.__berlinMetroGame, 60000, 'The game'); const loc = readSection('location'); let note = '';
   const jobs = [['Berliners', People.preload()], ['Stations', Props.load('station')], ['Streets', Props.load('street')], ['Cars', Props.load('cars')], ['Shops', Props.load('shop')]]; let n = 0; ui.set(56, 'People, trains and cars'); for (const [name, p] of jobs) void Promise.resolve(p).catch(() => {}).then(() => { n++; ui.set(56 + n * 4, name); });
   await Promise.race([Promise.allSettled(jobs.map(j => j[1])), sleep(90000)]);
-  ui.set(78, loc ? `Back to ${loc.name || 'where you were'}` : 'Your street');
+  ui.set(78, loc ? `Back to ${loc.name || 'where you were'}` : 'The train is slowing down');
   let at; try { at = await Promise.race([put(loc), sleep(120000).then(() => { throw new Error('too slow'); })]); } catch (e) {
     status.error = String(e); console.error('[Berlin Life] spawn', e); const s = game.stations.find(q => q.name === HOME); at = await platform('U2', s.id); skip = JSON.stringify(here()); note = 'The place where you were could not be loaded. You start on the platform at home; your save is kept.';
   }

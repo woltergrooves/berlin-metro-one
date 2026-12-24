@@ -12,7 +12,7 @@ function install(game) {
   const S = () => { const s = read(); if (!s) return null; s.surfaceItems ??= {}; s.home ??= { day: 1, nextRentDay: 8, rentDebt: 0, storagePfand: 0, storageItems: {}, startGrantGiven: false }; bindHomeDay(s.home); s.home.storageItems ??= {}; return s; };
   const say = t => game.ui?.notify?.(t);
   const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} if (game.economy) { game.economy.collectedPfand = s.pfand || 0; game.economy.hasTicket = !!s.ticket; } game.ui?.updateEconomy?.({ balanceCents: s.balanceCents || 0, hasTicket: !!s.ticket, collectedPfand: s.pfand || 0, ticketCents: 400 }); document.dispatchEvent(new CustomEvent('metro-economy-changed')); document.dispatchEvent(new CustomEvent('metro-home-changed')); };
-  const rent = s => { const h = s.home; let n = 0; while (h.day >= h.nextRentDay) { const paid = Math.min(RENT, money.balance); money.pay(paid, { label: 'Rent', where: 'Rosa-Luxemburg-Platz', src: 'home', kind: 'rent' }); h.rentDebt = (h.rentDebt || 0) + RENT - paid; h.nextRentDay += 7; n++; } if (n) say(`🏠 Rent week processed · ${euro(RENT * n)}`); save(s); };
+  const rent = s => { if (readSection('story')?.on) return save(s); const h = s.home; let n = 0; while (h.day >= h.nextRentDay) { const paid = Math.min(RENT, money.balance); money.pay(paid, { label: 'Rent', where: 'Rosa-Luxemburg-Platz', src: 'home', kind: 'rent' }); h.rentDebt = (h.rentDebt || 0) + RENT - paid; h.nextRentDay += 7; n++; } if (n) say(`🏠 Rent week processed · ${euro(RENT * n)}`); save(s); };
   const things = o => Object.entries(o).filter(([k, n]) => n > 0 && k !== 'delivery_package').reduce((a, [, n]) => a + n, 0);
   const move = (from, to) => { let n = 0; for (const [k, v] of Object.entries(from)) if (v && k !== 'delivery_package') { to[k] = (to[k] || 0) + v; from[k] = 0; n += v; } return n; };
   game.home = {
@@ -26,7 +26,7 @@ function install(game) {
     owe(cents) { const s = S(); if (!s || !(cents > 0)) return false; s.home.rentDebt = (s.home.rentDebt || 0) + cents; save(s); return true; },
     payRent() { const s = S(); if (!s) return; const d = Math.min(s.home.rentDebt || 0, money.balance); if (!d) return say('Not enough money'); s.home.rentDebt -= d; money.pay(d, { label: 'Rent from before', where: 'Rosa-Luxemburg-Platz', src: 'home', kind: 'rent' }); save(s); say(`💶 ${euro(d)} rent paid`); },
   };
-  money.expect('rent', () => { const h = S()?.home; return h ? [{ label: 'Rent you owe', where: 'Rosa-Luxemburg-Platz', cents: h.rentDebt || 0, day: 0 }, { label: 'Rent', where: 'Rosa-Luxemburg-Platz', cents: RENT, day: h.nextRentDay }] : []; });
+  money.expect('rent', () => { const h = S()?.home; return h && readSection('story')?.on ? [{ label: 'Rent, in the glove box', where: 'Rosa-Luxemburg-Platz', cents: h.rentDebt || 0, day: 0 }] : h ? [{ label: 'Rent you owe', where: 'Rosa-Luxemburg-Platz', cents: h.rentDebt || 0, day: 0 }, { label: 'Rent', where: 'Rosa-Luxemburg-Platz', cents: RENT, day: h.nextRentDay }] : []; });
   const grant = s => { if (s.home.startGrantGiven || (s.balanceCents || 0) > 0) return; money.move(5000, { label: 'Starting budget', src: 'start' }); s.home.startGrantGiven = true; save(s); say('🏠 Starting budget received · €50'); };
   let day = clock.dayNumber, n = 0, granted = false; Tick.frame('HomeBase', { after() { if (n++ % 60) return; const q = S(); if (!q) return; if (!granted) { granted = true; grant(q); } if (clock.dayNumber !== day && !readSection('lost')?.on) { day = clock.dayNumber; rent(q); } } });
 }

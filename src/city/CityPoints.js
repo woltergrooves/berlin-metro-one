@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { Walker } from '../people/Crowd.js';
 import { Props } from '../state/Props.js';
 import { Kit } from '../street/RoomKit.js';
+import { readSection } from '../state/Store.js';
 
 const MAIN = { Alexanderplatz: 'U2', 'Kottbusser Tor': 'U8' };   // the entrance where you come up from this line
 const NEAR = 150, FAR = 210, WHO = { miro: ['m_hoodie', 61], lea: ['f_sweater', 412], deniz: ['m_parka', 733] }, euro = c => `€${(c / 100).toFixed(2)}`;
@@ -20,7 +21,7 @@ export class CityPoints {
   wanted(x, z) {
     const L = [], { stations } = this.city, G = this.game, J = G.kurier, job = J?.active(), T = globalThis.BerlinTalk, seen = new Set();
     for (const q of stations.entries || []) {
-      const n = q.place.n; if (seen.has(n) || Math.hypot(q.x - x, q.z - z) > NEAR) continue; seen.add(n); const e = stations.arrival(q.place, MAIN[n] || q.place.l[0]?.[0]) || q; const at = (id, r, more) => L.push({ id: `${id}@${n}`, e, r, ...more }), who = T?.people[n];
+      const n = q.place.n; if (seen.has(n) || Math.hypot(q.x - x, q.z - z) > NEAR) continue; seen.add(n); const e = stations.arrival(q.place, MAIN[n] || q.place.l[0]?.[0]) || q; const at = (id, r, more) => L.push({ id: `${id}@${n}`, e, r, ...more }), who = readSection('story')?.on ? null : T?.people[n];
       if (who) at(who.id, 5, { person: WHO[who.id], text: () => `Talk to ${who.name}`, fn: () => T.open(n), talks: true });
       if (n === 'Alexanderplatz' && !job) at('parcel', 6.5, { build: g => Props.scatter(g, 'carton', [[0, 0, 0, 0.2, 1.1], [0.02, 0.36, 0, -0.15, 0.85], [0.55, 0, 0.12, 0.9, 0.9]]), text: () => { const q = J?.offer(); return q ? `📦 Parcel to ${q.to} · ${euro(q.basePay)} + tip` : ''; }, fn: () => J.accept() });
       if (job?.to === n) at('address', 9, { person: ['f_office', 88], beam: true, text: () => '📦 Hand over the parcel', fn: () => J.finish() });
