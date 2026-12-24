@@ -8,6 +8,7 @@ import { Tick } from '../state/Tick.js';
 //   Dat gebeurt nu bij een nieuwe dag op de centrale klok, niet meer via een timer van 1,2 s.
 // - "Ontmoet" (met) bepaalt zichtbaarheid; `unlocked` volgt `met` (alleen nog voor oude saves).
 import { clock } from '../state/Clock.js';
+import { memory } from '../state/Memory.js';
 
 const KEY = 'metro-economy-v2';
 const IDS = ['miro', 'lea', 'deniz'];
@@ -23,7 +24,7 @@ function ensure(s) {
   s.messages ??= [];
   for (const id of IDS) {
     const st = (s.contacts[id] ??= { met: false, relationship: 0, lastTalkDay: 0, unlocked: false });
-    st.unlocked = !!st.met;
+    st.unlocked = !!st.met; memory.wire(st, 'relationship', id);   // one bond for everybody: Memory.js
   }
   return s;
 }

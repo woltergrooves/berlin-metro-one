@@ -4,7 +4,7 @@
 //   both = still mixed up, has to be split before we play together (step 13f)
 // A new section starts with a line here. Store.js does not read or write a name that is not in this list.
 export const SECTIONS = {
-  wallet: 'me', money: 'me', market: 'me', limits: 'me', work: 'me', week: 'me', clock: 'me', location: 'me', waypoint: 'me', wheel: 'me',
+  wallet: 'me', money: 'me', market: 'me', limits: 'me', work: 'me', week: 'me', memory: 'me', regie: 'me', clock: 'me', location: 'me', waypoint: 'me', wheel: 'me',
   street: 'me', lost: 'me', today: 'me', sandbox: 'me', roofs: 'me', encounters: 'me', garage: 'me', races: 'me', stunts: 'me',
   city: 'city',
   finds: 'both',       // the crates are the city's

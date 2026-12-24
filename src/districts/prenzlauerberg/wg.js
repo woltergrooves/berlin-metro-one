@@ -4,13 +4,14 @@ import { THREE } from '../kit.js';
 import { clock } from '../../state/Clock.js';
 import { limit } from '../../state/Limit.js';
 import { Flat } from './home.js';
+import { memory } from '../../state/Memory.js';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], pick = (L, n) => L[Math.abs(n) % L.length];
 /** Whose turn it is with the dishes: you, Jette, Tadek, and on Sunday nobody. */
 export const turn = wd => (wd === 6 ? 'nobody' : ['you', 'jette', 'tadek'][wd % 3]);
 export const newWg = () => ({ d: clock.dayNumber, dirt: 5, bond: { jette: 1, tadek: 1 }, step: { jette: 0, tadek: 0 }, at: {}, miss: 0 });
 /** Everything that happened in the kitchen while you were asleep or away. */
-export function kitchenDay(w) { let n = 0; while (w.d < clock.dayNumber && n++ < 14) { const wd = ((clock.weekday - (clock.dayNumber - w.d)) % 7 + 7) % 7, t = turn(wd); if (t === 'you') { if (w.done !== w.d && w.dirt > 2) { w.miss++; w.bond.jette -= 1; w.bond.tadek -= 1; w.angry = w.d; } } else if (t !== 'nobody') w.dirt = Math.max(0, w.dirt - 6); w.dirt = Math.min(16, w.dirt + 3); w.d++; } w.d = clock.dayNumber; if (w.dirt > 12) w.angry = w.d; for (const m of ['jette', 'tadek']) w.bond[m] = Math.max(-8, Math.min(12, w.bond[m])); if (w.miss >= 6 && !w.cleaner) w.cleaner = true; }
+export function kitchenDay(w) { let n = 0; while (w.d < clock.dayNumber && n++ < 14) { const wd = ((clock.weekday - (clock.dayNumber - w.d)) % 7 + 7) % 7, t = turn(wd); if (t === 'you') { if (w.done !== w.d && w.dirt > 2) { w.miss++; w.bond.jette -= 1; w.bond.tadek -= 1; w.angry = w.d; } } else if (t !== 'nobody') w.dirt = Math.max(0, w.dirt - 6); w.dirt = Math.min(16, w.dirt + 3); w.d++; } w.d = clock.dayNumber; if (w.dirt > 12) w.angry = w.d; if (w.miss >= 6 && !w.cleaner) w.cleaner = true; }
 
 /** Where they are: [from, to, place, pose]. Places: table (chairs a, b), stove, hall, bed (their own room), out. */
 const DAY = {
@@ -43,7 +44,7 @@ const STORY = {
 
 export class WG extends Flat {
   constructor(ctx, o) { super(ctx, 'wg', o); if (this.show) return; this.mates = {}; this.plates = new THREE.Group(); this.group.add(this.plates); this.house(); this.came(); }
-  get w() { return (this.s.wg ||= newWg()); }
+  get w() { const w = (this.s.wg ||= newWg()); for (const m of ['jette', 'tadek']) memory.wire(w.bond, m, `wg-${m}`); return w; }
   /** The rota, the note on the fridge, the sink, the two doors, the cooking. */
   house() {
     const c = this.ctx, k = this.kit; this.rota = k.panel(0.62, 0.86, k.tex(512, 710, (x, w, h) => { x.fillStyle = '#fbf7ea'; x.fillRect(0, 0, w, h); x.fillStyle = '#b8472f'; x.fillRect(0, 0, w, 96); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '900 58px Arial'; x.fillText('PUTZPLAN', w / 2, 68); x.textAlign = 'left'; DAYS.forEach((d, i) => { const q = turn(i); x.fillStyle = i % 2 ? '#f1ead4' : '#fbf7ea'; x.fillRect(0, 104 + i * 76, w, 76); x.fillStyle = '#22252a'; x.font = '700 38px Georgia, serif'; x.fillText(['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][i], 26, 156 + i * 76); x.font = 'italic 700 42px Georgia, serif'; x.fillStyle = { you: '#1f5f9b', jette: '#7a2f6b', tadek: '#23614a', nobody: '#8d8f90' }[q]; x.fillText({ you: 'DU !', jette: 'Jette', tadek: 'Tadek', nobody: 'Kuchen' }[q], 150, 157 + i * 76); }); x.font = 'italic 600 30px Georgia, serif'; x.fillStyle = '#b8472f'; x.fillText('einweichen ist nicht abwaschen!', 26, 684); }), -1.175, 1.62, 3.55, -Math.PI / 2);

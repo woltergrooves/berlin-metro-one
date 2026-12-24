@@ -5,7 +5,7 @@
 //   src/data/rides.js        people on trains, trams and buses (OnTheWay.js)
 // There is no menu. You walk up to somebody, the one yellow button starts it, and everything is said and chosen in the 3D world (Bubble.js).
 // A scene is an async function: `const a = await c.ask('Text', ['Yes', 'No'])` → 0, 1. Walking away ends it (the promise never comes back).
-// Choices have consequences: money, time, your name in the Kiez (rep), and things that come back on a later day (c.later).
+// Choices have consequences: money, time, your name in the district (rep, kept by src/state/Memory.js), and things that come back on a later day (c.later).
 // Save: section `encounters` { rep, seen, flags, queue, people, last }. Console: BerlinStreetLife.status(), .force('busker'), .people().
 import * as THREE from 'three';
 import { Walker } from '../people/Crowd.js';
@@ -22,12 +22,9 @@ import { BUILD } from './EncounterKit.js';
 import { StreetMusic } from '../systems/StreetMusic.js';
 import { QUEUED_RIDES } from '../data/rides.js';
 import { OnTheWay } from './OnTheWay.js';
+import { memory, districtOf, standing } from '../state/Memory.js';
+export { districtOf };
 
-// name, x, z, how much happens there (1 = every few streets)
-export const DISTRICTS = [['Mitte', -250, -250, 1], ['Prenzlauer Berg', 1150, -2350, 0.6], ['Friedrichshain', 3300, 600, 0.6], ['Kreuzberg', 350, 2650, 0.6], ['Wedding', -3150, -3350, 0.35], ['Gesundbrunnen', -1150, -3700, 0.35], ['Moabit', -4600, -1200, 0.35], ['Tiergarten', -3400, 650, 0.35], ['Neukölln', 2350, 4800, 0.5], ['Schöneberg', -3500, 4100, 0.4], ['Charlottenburg', -6900, 550, 0.35], ['Wilmersdorf', -6000, 3800, 0.3], ['Lichtenberg', 6400, 700, 0.25], ['Pankow', -100, -5600, 0.25], ['Treptow', 4500, 3800, 0.3], ['Tempelhof', -1300, 6100, 0.25], ['Steglitz', -5300, 7300, 0.2], ['Spandau', -14000, -1300, 0.2], ['Köpenick', 11800, 8200, 0.2], ['Marzahn', 11000, -2900, 0.2], ['Reinickendorf', -4800, -6300, 0.2]];
-export const districtOf = (x, z) => { let b = DISTRICTS[0], bd = 1e9; for (const d of DISTRICTS) { const q = Math.hypot(d[1] - x, d[2] - z); if (q < bd) { bd = q; b = d; } } return bd < 9000 ? b : ['Berlin', x, z, 0.15]; };
-export const NAME = [[-40, 'Bad news in the Kiez'], [-12, 'Somebody to watch'], [0, 'A stranger'], [8, 'A familiar face'], [25, 'Known in the Kiez'], [55, 'One of us'], [100, 'Kiezlegende']];
-export const standing = r => { let b = NAME[0][1]; for (const [n, t] of NAME) if (r >= n) b = t; return b; };
 const SCENES = [...MITTE, ...SCENES_BERLIN], QUEUED = { ...QUEUED1, ...QUEUED_BERLIN, ...QUEUED_RIDES }, REGULARS = [...REGULARS1], FACES = [...REGULARS1, ...DISTRICT_FACES], TOWN = 'ABCDEFMSPR-', SPOT = { play: /^(swing|slide|seesaw|tower|spring)$/, pitch: /^(goal|hoop)$/, hut: /^hut$/, pier: /^pier$/, market: /^market$/ };
 // how much happens by kind of block: the old quarters are never quiet, the forest nearly always
 const LIVELY = { A: 1, B: 0.95, C: 0.9, M: 0.8, F: 0.65, E: 0.7, D: 0.65, S: 0.6, P: 0.8, O: 0.7, K: 0.8, G: 0.45, V: 0.4, I: 0.45, Z: 0.5, L: 0.35, W: 0.4, Y: 0.6, R: 0.4 };
@@ -38,15 +35,15 @@ export class Encounters {
   /** o: { city, game, go(x, z, name), stop(), cityOf, place() → name of the station you are near } */
   constructor(o) {
     Object.assign(this, o); this.root = new THREE.Group(); this.root.name = 'Encounters'; o.city.root.add(this.root); this.kit = new Kit(this.root); this.live = new Map(); this.music = new StreetMusic(); this.t = 0; this.walked = 60; this.need = 45; this.quiet = 0;
-    const s = readSection('encounters') || {}; this.save = { rep: 0, seen: {}, flags: {}, queue: [], people: {}, ...s }; this.bubble = new Bubble({ parent: this.root, player: o.game.player, camera: o.game.camera }); this.shoutBoard = new Board(this.root); this.shoutT = 0; this.talk = null; this.head = new THREE.Vector3(); this.aboard = new OnTheWay(this);
+    const s = readSection('encounters') || {}; this.save = { rep: 0, seen: {}, flags: {}, queue: [], people: {}, ...s }; memory.start(s, id => { const r = FACES.find(q => q.id === id)?.day?.[0]; return r && districtOf(r[2], r[3])[0]; }); Object.defineProperty(this.save, 'rep', { enumerable: true, get: () => memory.here, set: v => { memory.small(v - memory.here); } }); this.bubble = new Bubble({ parent: this.root, player: o.game.player, camera: o.game.camera }); this.shoutBoard = new Board(this.root); this.shoutT = 0; this.talk = null; this.head = new THREE.Vector3(); this.aboard = new OnTheWay(this);
     addEventListener('pointerdown', e => { this.down = [e.clientX, e.clientY, performance.now()]; }, true); addEventListener('pointerup', e => { const d = this.down; if (!d || !this.bubble.on || e.target?.closest?.('button') || performance.now() - d[2] > 350 || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 12) return; const i = this.bubble.hit(e.clientX, e.clientY); if (i >= 0) { this.bubble.sel = i; this.choose(i); } }, true);
   }
   store() { writeSection('encounters', this.save); }
   get street() { return globalThis.BerlinStreet; }
   say(t) { this.game.ui?.notify?.(t); }
-  person(id) { return (this.save.people[id] ||= { met: 0, bond: 0, last: 0, n: 0, k: {} }); }
-  /** Your name in the Kiez goes up or down. */
-  rep(n, why) { const E = this, a = standing(E.save.rep); E.save.rep = Math.max(-60, Math.min(140, E.save.rep + n)); const b = standing(E.save.rep); E.store(); if (why) E.say(`${n > 0 ? '👍' : '👎'} ${why}`); if (a !== b) setTimeout(() => E.say(`Your name in the Kiez: ${b}`), 2600); }
+  person(id) { return memory.wire(this.save.people[id] ||= { met: 0, bond: 0, last: 0, n: 0, k: {} }, 'bond', id); }
+  /** Your name where you are goes up or down. */
+  rep(n, why) { const E = this, a = standing(memory.here); memory.small(n); const b = standing(memory.here); E.store(); if (why) E.say(`${n > 0 ? '👍' : '👎'} ${why}`); if (a !== b) setTimeout(() => E.say(`Your name in ${memory.place}: ${b}`), 2600); }
   // ── Where: a kind of place near (x, z), between r0 and r1 metres, rather ahead of you than behind ──
   spot(kinds, x, z, r0, r1) {
     const S = this.city.stream, L = this.city.life, yaw = this.game.player.yaw, ok = (a, b, r = 0.75) => { const n = S.nav(a, b); return (n === 2 || n === 6) && S.free(a, b, r); }, d = (a, b) => Math.hypot(a - x, b - z), far = (a, b) => { const q = d(a, b); return q > r0 && q < r1; }, ahead = (a, b) => -Math.cos(angle(Math.atan2(a - x, b - z) - yaw)), clear = (a, b) => { for (const o of this.live.values()) if (Math.hypot(o.x - a, o.z - b) < 14) return false; for (const e of this.city.stations.live.keys()) if (Math.hypot(e.x - a, e.z - b) < 6.5) return false; for (const q of this.points?.()?.live.values() || []) if (Math.hypot(q.x - a, q.z - b) < 5) return false; for (const q of full) if (Math.hypot(q[0] - a, q[2] - b) < 2.7) return false; return true; };
@@ -85,7 +82,7 @@ export class Encounters {
   drop(key) { const o = this.live.get(key); if (!o) return; for (const w of o.cast) { w.held?.removeFromParent(); w.drop(); } o.g.removeFromParent(); this.live.delete(key); if (this.sound === o) { this.sound = null; this.music.stop(); } if (!o.used && !o.fixed && key.startsWith('s:')) this.skip = { id: o.def.id, t: performance.now() + 240000 }; }
   // ── Every frame ──
   update(dt, eye, x, z) {
-    this.eye = eye; const p = this.game.player; if (this.px !== undefined) { const m = Math.hypot(x - this.px, z - this.pz); if (m < 20) this.walked += m; } this.px = x; this.pz = z; if ((this.t += dt) > 0.5) { this.t = 0; this.plan(x, z); }
+    this.eye = eye; const p = this.game.player; if (this.px !== undefined) { const m = Math.hypot(x - this.px, z - this.pz); if (m < 20) this.walked += m; } this.px = x; this.pz = z; memory.at(x, z); if ((this.t += dt) > 0.5) { this.t = 0; this.plan(x, z); }
     let music = null, md = 45; for (const o of this.live.values()) {
       o.t += dt; const d = Math.hypot(o.x - x, o.z - z); for (const w of o.cast) { if (w.gone) { w.update(dt, eye, 80); continue; } const near = d < (o.talking ? 9 : 4.5) && !w.p.still; if (!w.target) w.face = near && !w.sit ? Math.atan2(x - w.pos.x, z - w.pos.z) : w.home; w.phone = !!w.p.phone && d > 5 && !o.talking; w.talk = o.talking ? o.speaker === w : !!w.p.chat; w.update(dt, eye, 80); this.hold(w); }
       if (o.def.music && !o.done && d < md) { md = d; music = o; } o.def.tick?.(o, dt, this, d);
@@ -149,7 +146,7 @@ export class Encounters {
   ball() { if (!this._ball) { const k = this.kit; this._ball = k.mesh(new THREE.SphereGeometry(0.026, 12, 8), k.c('#fff6e0', 0.5), 0, 0, 0, this.root); this._ball.scale.setScalar(1.6); } return this._ball; }
   flash() { const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:50;pointer-events:none;transition:opacity .35s'; document.body.append(d); requestAnimationFrame(() => requestAnimationFrame(() => { d.style.opacity = 0; })); setTimeout(() => d.remove(), 420); this.music.tick(0.6); }
   // ── In a tram, bus or train (OnTheWay.js) ──
-  ride(dt, R) { this.aboard.update(dt, R); this.px = R.x; this.pz = R.z; }
+  ride(dt, R) { this.aboard.update(dt, R); this.px = R.x; this.pz = R.z; memory.at(R.x, R.z); }
   rideOver() { this.aboard.over(); }
   sleep() { this.abort(); this.rideOver(); for (const k of [...this.live.keys()]) this.drop(k); this.music.stop(); this.shoutBoard.hide(); this.walked = 40; this.px = undefined; }
   queued(id) { return QUEUED[id]; }
@@ -159,5 +156,5 @@ export class Encounters {
   /** For the map: the people you know, where they are at this hour. */
   onMap() { const h = clock.minute / 60, L = []; for (const r of FACES) { if (!this.save.people[r.id]?.met) continue; const q = r.day.find(d => (h >= d[0] && h < d[1]) || (h + 24 >= d[0] && h + 24 < d[1])); if (q) L.push({ k: 'people', name: r.name, x: q[2], z: q[3], icon: 'person', label: 'Here now' }); } return L; }
   known() { return FACES.filter(r => this.save.people[r.id]?.met).map(r => r.name); }
-  status() { return { rep: this.save.rep, name: standing(this.save.rep), live: [...this.live].map(([k, o]) => `${k} ${Math.round(Math.hypot(o.x - this.px, o.z - this.pz))} m`), queue: this.save.queue, seen: this.save.seen, walked: Math.round(this.walked), need: Math.round(this.need) }; }
+  status() { return { rep: memory.here, name: `${memory.place}: ${standing(memory.here)}`, live: [...this.live].map(([k, o]) => `${k} ${Math.round(Math.hypot(o.x - this.px, o.z - this.pz))} m`), queue: this.save.queue, seen: this.save.seen, walked: Math.round(this.walked), need: Math.round(this.need) }; }
 }
