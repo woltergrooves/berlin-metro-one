@@ -17,7 +17,7 @@ function install(game) {
   const move = (from, to) => { let n = 0; for (const [k, v] of Object.entries(from)) if (v && k !== 'delivery_package') { to[k] = (to[k] || 0) + v; from[k] = 0; n += v; } return n; };
   game.home = {
     info() { const s = S(); return s && { day: s.home.day, nextRentDay: s.home.nextRentDay, debt: s.home.rentDebt || 0, money: s.balanceCents || 0, pfand: s.pfand || 0, storedPfand: s.home.storagePfand || 0, items: things(s.surfaceItems), stored: things(s.home.storageItems), upgrades: s.home.upgrades || {} }; },
-    sleep() { const s = S(); if (!s) return; clock.nextMorning(8); rent(s); say(`🌅 New day · day ${s.home.day}`); },
+    sleep() { const s = S(); if (!s) return; clock.nextMorning(8); if (s.home.betterBed) s.home.wellRestedDay = s.home.day; rent(s); say(`🌅 Good morning · 8:00 · day ${s.home.day}${s.home.betterBed ? ' · ✨ well rested' : ''}`); },
     storePfand() { const s = S(), n = s?.pfand || 0; if (!n) return; s.home.storagePfand = (s.home.storagePfand || 0) + n; s.pfand = 0; save(s); say(`♻ ${n} bottles in the crate`); },
     takePfand() { const s = S(), n = s?.home.storagePfand || 0; if (!n) return; s.pfand = (s.pfand || 0) + n; s.home.storagePfand = 0; save(s); say(`♻ ${n} bottles in your bag`); },
     storeItems() { const s = S(), n = s && move(s.surfaceItems, s.home.storageItems); if (n) { save(s); say(`🗄 ${n} things put away`); } },

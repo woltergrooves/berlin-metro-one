@@ -18,7 +18,7 @@ function install(game) {
     const s = game.metroEconomy || {}, m = line(game), out = !!game.player.__walk3d, L = globalThis.BerlinLines?.[m]?.line, b = $('hudModeV1'), p = game.player; h.classList.toggle('street', out && !m); b.hidden = !m; text(b, m);
     if (m) { const tram = out && /^(M?\d|X)/.test(m); b.style.background = L?.color || COLOUR[m] || (tram ? '#c8102e' : /^S/.test(m) ? '#17803f' : '#224f86'); b.style.color = L?.textColor || '#fff'; }
     text($('hudStationV1'), p.__line ? L && globalThis.BerlinLines[p.__line].stations?.[p.__lineStation]?.name || station(game) : station(game)); text($('hudClockV1'), `${(globalThis.BerlinClock?.weekdayName || '').slice(0, 3)} ${time(game.phase12State?.minutes)}`.trim()); text($('hudMoneyV1'), euro(s.balanceCents)); tail('hudTicketV1', ticket(s)); tail('hudPfandV1', s.pfand ? String(s.pfand) : '');
-    const j = s.activeDelivery, on = j?.status === 'active', box = $('hudJobV1'); if (box.hidden === on) box.hidden = !on; if (on) { const sec = Math.ceil(Math.max(0, (j.expiresAt || 0) - Date.now()) / 1000); text($('hudJobRouteV1'), `${j.from} → ${j.to}`); text($('hudJobTimeV1'), `${Math.floor(sec / 60)}:${pad(sec % 60)}`); box.classList.toggle('late', sec < 60); }
+    const j = s.activeDelivery, on = j?.status === 'active', box = $('hudJobV1'); if (box.hidden === on) box.hidden = !on; if (on) { const sec = Math.ceil(game.kurier?.left() || 0); text($('hudJobRouteV1'), `${j.from} → ${j.to}`); text($('hudJobTimeV1'), `${Math.floor(sec / 60)}:${pad(sec % 60)}`); box.classList.toggle('late', sec < 60); }
   }
   let t = 0; Tick.frame('CleanHudV1', { after() { if (t++ % 10 === 0) render(); } }); render(); game.hudVersion = 'Clean-V2';
 }

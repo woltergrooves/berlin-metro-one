@@ -1,5 +1,5 @@
 // Berlin Life — Market: shares and coins (24 Dec 2026). Prices, news and what you own. The app: src/systems/MarketPage.js. Rules: docs/ECONOMY.md
-// Prices follow from the day and the minute on the clock and from nothing else, so everybody who plays the same day sees the same price and loading a save again changes nothing.
+// Prices follow from the seed of your city (City.js), the day and the minute on your clock and from nothing else, so loading a save again changes nothing and a friend who is further on cannot tell you what is coming.
 //   a day   the whole market moves (quiet and wild weeks: calm follows calm, storm follows storm), every paper on top of that by itself, now and then a jump with news
 //   inside  a path from the first price to the last, to the minute. Shares: Monday to Friday 9:00 to 17:30, overnight news shows at the opening. Coins: always
 // It is a fair game before costs: on average nothing goes up by waiting, so sleeping does not pay (tools/economy/check.mjs, `market`). Costs: €1 an order and the gap between buying and selling.
@@ -8,6 +8,7 @@
 // New coins (rug pulls) have their own part below. Numbers n0, n1 … in the save.
 // Save section `market`: { pos: { id: [units, what it cost you in cents, 1 = you know that it has ended] }, gain: what you made or lost by selling }
 import { clock } from './Clock.js';
+import { city, FIRST_SEED } from './City.js';
 import { money } from './Money.js';
 import { readSection, writeSection } from './Store.js';
 
@@ -19,9 +20,11 @@ export const PAPERS = [
   ['BTC', 'Bitcoin', 'The first one', 4336000, 1, 0.004, 0.004], ['ETH', 'Ether', 'The second one', 142000, 1.25, 0.013, 0.005], ['PFND', 'Pfandcoin', '25 cents each, says the website', 25, 1.1, 0.045, 0.012], ['DNR', 'Dönercoin', 'Began as a joke', 0.7, 1.2, 0.085, 0.02],
 ].map(([id, name, what, start, beta, own, gap], i) => ({ id, i, name, what, start, beta, own, gap, coin: i > 8 }));
 export const paper = id => PAPERS.find(p => p.id === id) || (/^n\d+$/.test(id) ? coin(+id.slice(1)) : undefined);
-const SEED = 129, MOOD = [0.0085, 0.024], PAST = 91, SHARE_OF_NIGHT = 0.3;   // daily movement of the share market and of the coins; days of history on day 1; part of a day's movement that happens overnight
+const MOOD = [0.0085, 0.024], PAST = 91, SHARE_OF_NIGHT = 0.3;   // daily movement of the share market and of the coins; days of history on day 1; part of a day's movement that happens overnight
 
-let seed = SEED;
+/** Courses in which nothing explodes or dies in the first 400 days (one in four of the first 1,500: shares stay between 0.35 and 3.2 times their first price, Pfandcoin and Dönercoin between 0.02 and 12). Every city gets one of them; cities from before the seeds keep the first. */
+export const COURSES = [2, 4, 7, 15, 20, 21, 24, 26, 36, 46, 48, 49, 54, 57, 58, 60, 66, 73, 80, 82, 87, 92, 93, 96, 102, 103, 107, 111, 112, 113, 114, 117, 121, 143, 144, 146, 153, 157, 159, 165, 166, 175, 176, 177, 181, 188, 189, 191, 192, 194, 196, 197, 201, 209, 215, 218, 220, 221, 226, 231, 232, 234, 238, 240, 245, 249, 252, 255, 257, 260, 265, 267, 269, 278, 289, 291, 292, 294, 297, 298, 299, 304, 306, 312, 313, 315, 323, 326, 327, 330, 331, 343, 344, 349, 350, 352, 353, 355, 356, 362];
+let seed = city.seed === FIRST_SEED ? FIRST_SEED : COURSES[city.seed % COURSES.length];
 const rnd = (a, b, c) => { let h = (seed + 0x9e3779b9) ^ Math.imul(a + 113, 0x85ebca6b); h = Math.imul(h ^ (h >>> 15), 0xc2b2ae35) ^ Math.imul(b + 4099, 0x27d4eb2f); h = Math.imul(h ^ (h >>> 13), 0x165667b1) ^ Math.imul(c + 7, 0x9e3779b1); h = Math.imul(h ^ (h >>> 16), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const norm = (a, b, c) => Math.sqrt(-2 * Math.log(1 - rnd(a, b, c) * 0.999999)) * Math.cos(2 * Math.PI * rnd(a, b, c + 50));
 /** A day's movement for a given strength: now and then two and a half times as strong, and on average exactly nothing. */

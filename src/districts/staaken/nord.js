@@ -2,6 +2,7 @@
 // neighbourhood centre on Obstallee where on weekdays people cook together, and then sit down together (Kitchen), and a balcony on the seventeenth floor (Balcony) with a view as far as the television tower.
 // Outside: a table, raised beds with herbs, a board with today's soup. The kitchen, its people and its hours are made up.
 import { Room } from '../Room.js';
+import { season } from '../../state/Season.js';
 import { M, put, THREE } from '../kit.js';
 import { Skin, board, clamp, mix, rnd, smooth, PI, TAU } from './lib.js';
 import { Snd } from './sounds.js';
@@ -13,7 +14,7 @@ export const soup = m => SOUPS.find(s => s[0].includes(m));
 
 function outside(g) { const k = new Skin(0, 0); k.box('#8a6d4e', 2.6, 0.07, 0.8, -3.2, 0.72, 1.6).box('#5b5f60', 0.07, 0.72, 0.7, -4.2, 0, 1.6).box('#5b5f60', 0.07, 0.72, 0.7, -2.2, 0, 1.6); for (const z of [0.85, 2.35]) k.box('#8a6d4e', 2.6, 0.06, 0.34, -3.2, 0.42, z).box('#5b5f60', 0.07, 0.42, 0.28, -4.1, 0, z).box('#5b5f60', 0.07, 0.42, 0.28, -2.3, 0, z);
   for (const [x, z] of [[3.4, 1.2], [3.4, 3], [5.6, 1.2]]) { k.box('#9a7a55', 1.8, 0.62, 1.1, x, 0, z).box('#3a2c20', 1.62, 0.04, 0.92, x, 0.6, z); for (let i = 0; i < 22; i++) k.box(['#5f8a3a', '#7fa04a', '#4a6f3a', '#8a9ab0'][(i + x * 10 | 0) % 4], 0.05, 0.12 + rnd(i, x, z) * 0.28, 0.05, x - 0.75 + (i % 8) * 0.21, 0.62, z - 0.35 + (i >> 3) * 0.33, i); }
-  k.box('#4a5a4c', 0.08, 1.9, 0.08, 1.05, 0, 0.6); g.add(k.mesh(M.plain())); const month = new Date().getMonth() + 1; g.add(put(board(1.1, 0.8, (x, W, H) => { x.fillStyle = '#26302a'; x.fillRect(0, 0, W, H); x.fillStyle = '#f0ead6'; x.textAlign = 'center'; x.font = `700 ${H * 0.13}px Georgia, serif`; x.fillText('Kiezküche', W / 2, H * 0.24); x.font = `500 ${H * 0.095}px Georgia, serif`; x.fillText('Mo bis Fr · 11 bis 14 Uhr', W / 2, H * 0.42); x.fillStyle = '#e8c65a'; x.fillText(`Heute: ${soup(month)[1]}`, W / 2, H * 0.62, W * 0.92); x.fillStyle = '#f0ead6'; x.fillText('Messer sind da. Hände bitte mitbringen.', W / 2, H * 0.82, W * 0.92); }), 1.05, 1.5, 0.65)); }
+  k.box('#4a5a4c', 0.08, 1.9, 0.08, 1.05, 0, 0.6); g.add(k.mesh(M.plain())); const month = season.month; g.add(put(board(1.1, 0.8, (x, W, H) => { x.fillStyle = '#26302a'; x.fillRect(0, 0, W, H); x.fillStyle = '#f0ead6'; x.textAlign = 'center'; x.font = `700 ${H * 0.13}px Georgia, serif`; x.fillText('Kiezküche', W / 2, H * 0.24); x.font = `500 ${H * 0.095}px Georgia, serif`; x.fillText('Mo bis Fr · 11 bis 14 Uhr', W / 2, H * 0.42); x.fillStyle = '#e8c65a'; x.fillText(`Heute: ${soup(month)[1]}`, W / 2, H * 0.62, W * 0.92); x.fillStyle = '#f0ead6'; x.fillText('Messer sind da. Hände bitte mitbringen.', W / 2, H * 0.82, W * 0.92); }), 1.05, 1.5, 0.65)); }
 export const NORD_MARKS = [{ n: 'Stadtteilzentrum Obstallee', x: NZ[0], z: NZ[1], yaw: NZ_YAW, far: 300, near: 16, make: outside }];
 
 export class Kitchen extends Room {

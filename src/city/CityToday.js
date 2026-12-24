@@ -1,5 +1,5 @@
 // Berlin Life — CityToday (23 Dec 2026, roadmap 12): "Heute in Berlin". One thing to do a day. It follows from the date, so everybody has the same one.
-// It hangs on every advertising column (Litfaßsäule) and is said once when you come outside. Done = money, and more for every day in a row.
+// It hangs on every advertising column (Litfaßsäule) and is said once when you come outside. Done = money, and more for every day in a row. A day on which you did not play does not break the row; one on which you played and left it does.
 // Counting: count(what) from the rest of the game, and distances looked at here. Save section `today`.
 import { season } from '../state/Season.js';
 import { special } from '../state/SpecialDay.js';
@@ -16,12 +16,12 @@ export class CityToday {
   /** o: { city, game, title() } */
   constructor(o) { Object.assign(this, o); this.save = { n: 0, done: 0, streak: 0, last: 0, k: 0, ...(readSection('today') || {}) }; this.t = 0; globalThis.BerlinToday = this; this.fresh(); }
   get n() { return special.day.n; }
-  fresh() { if (this.save.n === this.n) return; Object.assign(this.save, { n: this.n, k: 0, told: 0, done: 0 }); this.store(); }
+  fresh() { if (this.save.n === this.n) return; if (!this.save.done) this.save.streak = 0; Object.assign(this.save, { n: this.n, k: 0, told: 0, done: 0 }); this.store(); }
   store() { writeSection('today', this.save); }
   get task() { const L = TASKS.filter(t => !t[4] || t[4]()), r = h(this.n); if (h(this.n + 0.3) < 0.34) { const s = SIGHTS[Math.floor(r * SIGHTS.length)]; return { id: 'sight', text: `Stand in front of this: ${s.name}`, goal: 1, unit: '', s }; } const t = L[Math.floor(r * L.length)]; return { id: t[0], text: t[1], goal: t[2], unit: t[3] }; }
   /** Something happened: roof, yard, market, talk, hoop, play, bell, find, swim, wine, pfand. */
   count(id, n = 1) { this.fresh(); const t = this.task; if (this.save.done || t.id !== id) return; this.save.k += n; if (this.save.k >= t.goal) this.finish(); else if (t.unit !== 'm') { this.store(); this.game.ui?.notify?.(`📰 ${Math.floor(this.save.k)} of ${t.goal} ${t.unit}`); } }
-  finish() { const s = this.save; s.done = 1; s.streak = s.last === this.n - 1 ? s.streak + 1 : 1; s.last = this.n; this.store(); const c = 1500 + Math.min(6, s.streak - 1) * 500; globalThis.BerlinStreet?.earn(c, 'Job of the day', { where: 'Heute in Berlin', src: 'today' }); this.game.ui?.notify?.(`📰 Heute in Berlin: done · +€${(c / 100).toFixed(2)}${s.streak > 1 ? ` · ${s.streak} days in a row` : ''}`); }
+  finish() { const s = this.save; s.done = 1; s.streak++; s.last = this.n; this.store(); const c = 1500 + Math.min(6, s.streak - 1) * 500; globalThis.BerlinStreet?.earn(c, 'Job of the day', { where: 'Heute in Berlin', src: 'today' }); this.game.ui?.notify?.(`📰 Heute in Berlin: done · +€${(c / 100).toFixed(2)}${s.streak > 1 ? ` · ${s.streak} days in a row` : ''}`); }
   say(poster) { const t = this.task, s = this.save, u = t.unit === 'm' ? `${(s.k / 1000).toFixed(1)} of ${t.goal / 1000} km` : t.goal > 1 ? `${Math.floor(s.k)} of ${t.goal} ${t.unit}` : ''; const d = special.text(); if (d && !poster) return this.title().show(d[0], d[1], 8000); this.title().show('Heute in Berlin', s.done ? `Done. ${s.streak > 1 ? `${s.streak} days in a row. ` : ''}Tomorrow there is something new.` : `${t.text}.${u ? ` ${u}.` : ''}`, 7500); if (t.s && poster && !s.done) this.go?.(t.s.x, t.s.z, t.s.name); }
   update(dt, x, z, how) {   // how: null on foot, 'bike', 'car', 'scooter', 'ride'
     const a = this.at0; this.at0 = [x, z]; if (a) { const d = Math.hypot(x - a[0], z - a[1]); if (d > 0 && d < 12) { const id = how === null ? 'walk' : how === 'bike' ? 'bike' : how === 'ride' ? 'ride' : ''; if (id && this.task_ === id && !this.save.done) this.m = (this.m || 0) + d; } }

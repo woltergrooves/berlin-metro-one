@@ -1,0 +1,20 @@
+// Berlin Life — Owner: whose is what we save? (roadmap 8g, docs/FOUNDATION.md; tools/owner/check.mjs watches it)
+// The rule in ten seconds: do I take it with me when I walk away? me. Does it stay where it is, and does somebody else see it too? city.
+// Does it only exist while we do something together? group. In doubt: me, then nobody loses anything.
+//   both = still mixed up, has to be split before we play together (step 13f)
+// A new section starts with a line here. Store.js does not read or write a name that is not in this list.
+export const SECTIONS = {
+  wallet: 'me', money: 'me', market: 'me', limits: 'me', clock: 'me', location: 'me', waypoint: 'me', wheel: 'me',
+  street: 'me', lost: 'me', today: 'me', sandbox: 'me', roofs: 'me', encounters: 'me', garage: 'me', races: 'me', stunts: 'me',
+  city: 'city',
+  finds: 'both',       // the crates are the city's
+  sprays: 'both',      // the tags on the walls are the city's, what is left in the can is yours
+  districts: 'both',   // kreuzberg.gone and lichterfelde.round.lit are the city's
+};
+/** Other names in the storage of the browser: of the game … (a name that ends in @ is followed by the save) */
+export const KEYS = {
+  'metro-economy-v2': 'both',   // collectedU8, the bottles that are gone, is the city's
+  berlinLifeCoreV1: 'me', 'metro-highlight-visits-v2': 'me', 'berlin-economy-v4@': 'me', 'berlin-discovery-v4@': 'me',
+  'berlin-state-v2': 'safe', 'berlin-save-slots-v1': 'safe', 'berlin-save-before-money@': 'safe',
+};
+export const owner = name => (Object.hasOwn(SECTIONS, name) ? SECTIONS[name] : null);

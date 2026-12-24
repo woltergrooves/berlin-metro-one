@@ -72,7 +72,7 @@ function pay(cents, what, o) {
   if (money.balance < cents) { notify(`Still need ${euro(cents - money.balance)} for ${what}`); return false; }
   if (!money.pay(cents, { label: what, src: 'city', ...o })) return false; saveEcon(s); return true;
 }
-const clock = () => globalThis.BerlinState?.clock || globalThis.BerlinClock, minuteOfDay = () => { const m = clock()?.minute; return Number.isFinite(m) ? m : 720; }, passTime = min => { try { clock()?.advance?.(min); } catch {} }, dayNumber = () => clock()?.dayNumber || 1, notify = msg => game?.ui?.notify?.(msg);
+const clock = () => globalThis.BerlinState?.clock || globalThis.BerlinClock, minuteOfDay = () => { const m = clock()?.minute; return Number.isFinite(m) ? m : 720; }, passTime = min => { try { clock()?.pass(min); } catch {} }, dayNumber = () => clock()?.dayNumber || 1, notify = msg => game?.ui?.notify?.(msg);
 function isOpen(kind) { const h = KINDS[kind]?.hours; if (!h) return true; const m = minuteOfDay() / 60; return (m >= h[0] && m < h[1]) || (m + 24 >= h[0] && m + 24 < h[1]); }
 const opens = kind => `${String((KINDS[kind]?.hours?.[0] ?? 0) % 24).padStart(2, '0')}:00`;
 

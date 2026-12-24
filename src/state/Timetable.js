@@ -63,4 +63,6 @@ export const Timetable = {
     let best = null; for (const l of this.lines || []) { if (l.ref !== ref) continue; const m = pts.map(q => { if (!q) return -1; let b = -1, bd = 420; l.stops.forEach(([s], k) => { const a = this.at(l, s), d = Math.hypot(a[0] - q[0], a[1] - q[1]); if (d < bd) { bd = d; b = k; } }); return b; }); let up = 0, n = 0; for (let k = 1; k < m.length; k++) if (m[k] >= 0 && m[k - 1] >= 0) { n++; if (m[k] > m[k - 1]) up++; } const v = n ? up / n * Math.min(1, n / 3) : 0; if (v > 0.5 && (!best || v > best.v)) best = { v, l, m }; } return best;
   },
 };
+// The game was away (another app, the screen off): the trains waited too, so your train is still where you left it.
+let away = 0; document.addEventListener('visibilitychange', () => { const t = performance.now(); if (document.hidden) away = t; else if (away) { if (Timetable.anchor) Timetable.anchor.at += t - Math.max(away, Timetable.anchor.at); away = 0; } });
 globalThis.BerlinTimetable = Timetable;

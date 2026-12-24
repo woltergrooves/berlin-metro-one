@@ -4,6 +4,7 @@ import {denizNode} from './DialoguesDenizV2.js';
 import {acceptBaselineJob,finishBaselineJob} from './BaselineJobs.js';
 import {acceptNightDelivery,recordDailyBond,nightWorkAvailability} from './ContactWork.js';
 import {ensureDailyWorld,applyDailyOffer} from './DailyWorldModel.js';
+import {clock} from '../state/Clock.js';
 export {nightWorkAvailability};
 const KEY='metro-economy-v2';
 export const PEOPLE={Alexanderplatz:{id:'miro',name:'Miro',emoji:'🧔',role:'Kiez Späti',accent:'#f0c51a',node:miroNode},'Rosa-Luxemburg-Platz':{id:'lea',name:'Lea',emoji:'👩',role:'Neighbour',accent:'#79e3a3',node:leaNode},'Kottbusser Tor':{id:'deniz',name:'Deniz',emoji:'🧢',role:'Kotti contact',accent:'#7fb8ff',node:denizNode}};
@@ -22,7 +23,7 @@ export function applyEffect(s,p,e,{game,station}={}){
  if(e==='nightLead'&&s.contacts[p.id].relationship>=2)s.flags.nightCourierLead=true;
  if(e==='acceptNight'){
   ensureDailyWorld(s);
-  const result=acceptNightDelivery(s,{station,minutes:minutes(game)});
+  const result=acceptNightDelivery(s,{station,minutes:minutes(game),played:clock.played});
   if(!result.ok)return result;
   const j=result.job;
   addSummary(s,'deniz',`Night job: ${j.from} → ${j.to}. ${j.line}, ±${j.hops} stops. ${euro(j.basePay)}. Deliver outside.`,s.home?.day||1,false);

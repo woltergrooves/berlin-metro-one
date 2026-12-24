@@ -14,6 +14,7 @@
 //   dayNumber   speldag 1, 2, 3 … (= "Dag N" in het save-scherm en de woning)
 //   minute      0–1439 binnen de dag
 //   weekday     0 = maandag … 6 = zondag
+//   livedDay    a new day AND eight hours really played since the last one: story, the house, everything "per day". Sleeping a hundred nights in a row is one lived day
 //   played      minutes really played (a minute a second). Only tick() counts: sleeping, waiting and jobs that move the clock do not (Limit.js, the own Späti)
 //
 // De oude plekken lezen en schrijven via deze klok (zie Phase12FixV2, BerlinLifeCoreV1, Phase162HomeV1).
@@ -22,16 +23,21 @@ import { safeParse } from './SaveFormat.js';
 
 export const MINUTES_PER_SECOND = 1;
 export const NEW_GAME_MINUTE = 8 * 60 + 15;
+const LIVED = 480, SAVE_MS = 10000;   // played minutes that make a day count; the whole save is written at most this often while time just passes
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const getItem = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const mod = (v, m) => ((v % m) + m) % m;
 
+/** [number of lived days, day and played minutes when the last one began]. An older save has lived all its days. */
+const livedOf = (q, day, played) => (Array.isArray(q) && q.length === 3 && q.every(v => num(v) !== null) ? [...q] : [day, day, played]);
+
 function initial() {
   const own = readSection('clock');
   if (own && num(own.dayNumber) !== null && num(own.minute) !== null) {
-    return { dayNumber: Math.max(1, Math.floor(own.dayNumber)), minute: mod(own.minute, 1440), totalMinutes: num(own.totalMinutes) ?? 0, played: Math.max(0, num(own.played) ?? 0), weekdayOffset: mod(Math.floor(num(own.weekdayOffset) ?? 0), 7), source: 'save' };
+    const dayNumber = Math.max(1, Math.floor(own.dayNumber)), played = Math.max(0, num(own.played) ?? 0);
+    return { dayNumber, minute: mod(own.minute, 1440), totalMinutes: num(own.totalMinutes) ?? 0, played, lived: livedOf(own.lived, dayNumber, played), weekdayOffset: mod(Math.floor(num(own.weekdayOffset) ?? 0), 7), source: 'save' };
   }
   // Bestaande save van vóór stap 4: Berlin Life-klok (weekdag + minuut) en woningdag samenvoegen.
   const life = safeParse(getItem('berlinLifeCoreV1'))?.clock;
@@ -39,9 +45,9 @@ function initial() {
   if (life || homeDay !== null) {
     const dayNumber = Math.max(1, Math.floor(homeDay ?? 1));
     const weekday = num(life?.day) !== null ? mod(Math.floor(life.day), 7) : mod(dayNumber - 1, 7);
-    return { dayNumber, minute: num(life?.minute) !== null ? mod(life.minute, 1440) : NEW_GAME_MINUTE, totalMinutes: num(life?.totalMinutes) ?? 0, played: 0, weekdayOffset: mod(weekday - (dayNumber - 1), 7), source: 'migratie' };
+    return { dayNumber, minute: num(life?.minute) !== null ? mod(life.minute, 1440) : NEW_GAME_MINUTE, totalMinutes: num(life?.totalMinutes) ?? 0, played: 0, lived: livedOf(null, dayNumber, 0), weekdayOffset: mod(weekday - (dayNumber - 1), 7), source: 'migratie' };
   }
-  return { dayNumber: 1, minute: NEW_GAME_MINUTE, totalMinutes: 0, played: 0, weekdayOffset: 0, source: 'nieuw' };
+  return { dayNumber: 1, minute: NEW_GAME_MINUTE, totalMinutes: 0, played: 0, lived: [1, 1, 0], weekdayOffset: 0, source: 'nieuw' };
 }
 
 const t = initial();
@@ -53,13 +59,14 @@ let lastSaved = 0, dirty = false, lastHour = Math.floor(t.minute / 60), lastDay 
 function save() {
   dirty = false;
   lastSaved = Date.now();
-  writeSection('clock', { dayNumber: t.dayNumber, minute: Math.round(t.minute * 100) / 100, totalMinutes: Math.round(t.totalMinutes), played: Math.round(t.played * 100) / 100, weekdayOffset: t.weekdayOffset });
+  writeSection('clock', { dayNumber: t.dayNumber, minute: Math.round(t.minute * 100) / 100, totalMinutes: Math.round(t.totalMinutes), played: Math.round(t.played * 100) / 100, lived: t.lived, weekdayOffset: t.weekdayOffset });
 }
 function changed(force = false) {
   dirty = true;
+  if (t.dayNumber !== t.lived[1] && t.played - t.lived[2] >= LIVED) { t.lived = [t.lived[0] + 1, t.dayNumber, Math.round(t.played * 100) / 100]; force = true; }
   const hour = Math.floor(t.minute / 60);
   const dayChanged = t.dayNumber !== lastDay;
-  if (force || dayChanged || hour !== lastHour || Date.now() - lastSaved > 1000) save();
+  if (force || dayChanged || hour !== lastHour || Date.now() - lastSaved > SAVE_MS) save();
   if (dayChanged || hour !== lastHour || force) {
     lastHour = hour; lastDay = t.dayNumber;
     for (const fn of listeners) { try { fn(clock); } catch (e) { console.error('[Berlin Life] clock listener', e); } }
@@ -82,6 +89,8 @@ export const clock = {
   get minute() { return t.minute; },
   get totalMinutes() { return t.totalMinutes; },
   get played() { return t.played; },
+  /** Lived days (see above). */
+  get livedDay() { return t.lived[0]; },
   get weekday() { return mod(t.dayNumber - 1 + t.weekdayOffset, 7); },
   get weekdayName() { return WEEKDAYS[clock.weekday]; },
   get hhmm() { const m = Math.floor(t.minute); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; },
@@ -91,19 +100,23 @@ export const clock = {
   pace: null,
   /** true = time stands still (while the game loads, SpawnPoint.js). */
   hold: false,
+  /** true = you share the city with friends (step 14). */
+  shared: false,
   /** Read the time of the save that was just chosen. */
   reload() { const n = initial(); delete n.source; Object.assign(t, n); lastHour = Math.floor(t.minute / 60); lastDay = t.dayNumber; save(); },
   /** Eén frame/tick: echte seconden → spelminuten. Alleen de spellus roept dit aan. */
   tick(realSeconds, speed = 1) { if (clock.hold) return; const s = Math.min(5, Math.max(0, realSeconds)) || 0; t.played += s * MINUTES_PER_SECOND; advance(clock.pace !== null ? s * clock.pace / 60 : s * MINUTES_PER_SECOND * speed); },
   advance,
+  /** A little time goes by for something you do (a coffee, a talk, a bench). The only way in for that: together the city has one clock, and then this does nothing. */
+  pass(minutes) { if (!clock.shared) advance(minutes); },
   /** Zet de klok op een uur van dezelfde dag (debugmenu). */
   setHour(h) { t.minute = mod(h * 60, 1440); changed(true); },
   /** Zet de minuut binnen dezelfde dag. */
   setMinute(m) { t.minute = mod(m, 1440); changed(true); },
   /** ± minuten; vooruit kan over middernacht, achteruit blijft binnen de dag (zoals voorheen). */
   addMinutes(m) { if (m >= 0) advance(m); else { t.minute = mod(t.minute + m, 1440); changed(true); } },
-  /** Slapen: naar de volgende dag, om `hour` uur. */
-  nextMorning(hour = 8) { t.totalMinutes += mod(hour * 60 - t.minute, 1440) || 1440; t.dayNumber += 1; t.minute = hour * 60; changed(true); },
+  /** Sleep until the next time it is `hour` o'clock. Going to bed at 1:00 is still the night of the same day: no day is lost. */
+  nextMorning(hour = 8) { const to = hour * 60; t.totalMinutes += mod(to - t.minute, 1440) || 1440; if (t.minute >= to) t.dayNumber += 1; t.minute = to; changed(true); },
   /** Zet de speldag (bijv. als oude code home.day aanpast). */
   setDay(n) { const v = Math.max(1, Math.floor(Number(n))); if (Number.isFinite(v) && v !== t.dayNumber) { t.dayNumber = v; changed(true); } },
   /** Zet de weekdag zonder de speldag te veranderen. */

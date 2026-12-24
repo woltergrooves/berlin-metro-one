@@ -27,12 +27,12 @@ export function nightWorkAvailability(s, minutes) {
   }};
 }
 
-export function acceptNightDelivery(s, {station, minutes, now=Date.now()}) {
+export function acceptNightDelivery(s, {station, minutes, played}) {
   if (station !== 'Kottbusser Tor') return {ok:false, reason:'You collect this order in person from Deniz at Kottbusser Tor.'};
   const result = nightWorkAvailability(s, minutes);
   if (!result.ready) return {ok:false, reason:result.reason};
   const offer = result.offer;
-  s.activeDelivery = {...offer, status:'active', startedAt:now, expiresAt:now + offer.seconds * 1000};
+  s.activeDelivery = {...offer, status:'active', startedAt:Date.now(), until:played + offer.seconds};
   s.surfaceItems ??= {};
   s.surfaceItems.delivery_package = (s.surfaceItems.delivery_package || 0) + 1;
   s.contactWork ??= {};

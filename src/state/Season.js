@@ -1,11 +1,12 @@
 // Berlin Life — Season (23 Dec 2026, roadmap 13): what day of the year it is in Berlin, when the sun rises, and the weather of this moment.
 //   weather   Bright Sky (https://brightsky.dev), open data of the Deutscher Wetterdienst, no key, asked every quarter of an hour. Without a network:
 //             the usual weather for the month, chosen by the date, so that everybody sees the same.
-//   date      the real one. The clock of the game only decides the hour and the day of the week.
+//   date      the real one, as City.js keeps it: it changes at 4:00 on the clock of the game, not in the middle of an evening. The clock of the game only decides the hour and the day of the week.
 //   season.*  leaf 0 bare … 1 full · autumn 0 … 1 · snow lying 0 … 1 · wet 0 … 1 · rain, snowing 0 … 1 · fog 0 … 1 · grey (overcast) 0 … 1 · temp °C
 // To try something: BerlinSeason.set({ date: '05-01', weather: 'snow' }) or the buttons in the test menu; BerlinSeason.set() goes back to the real thing.
 import * as THREE from 'three';
 import { clock } from './Clock.js';
+import { city, berlinOffset } from './City.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, step = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, DAY = 864e5, KEY = 'berlin-season';
 const MEAN = [1.4, 2.3, 5.6, 10.6, 15.2, 18.6, 20.4, 19.9, 15.6, 10.4, 5.5, 2.4], h1 = n => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
@@ -21,7 +22,7 @@ THREE.ShaderChunk.normal_fragment_maps += '\n#if defined( STANDARD ) && ! define
 export const season = {
   temp: 10, wind: 10, grey: 0.4, rain: 0, snowing: 0, fog: 0, wet: 0, snow: 0, leaf: 1, autumn: 0, blossom: 0, rise: 6, down: 18, source: 'typical', text: '', rev: 0,
   /** Midnight of today in Berlin, as a Date in UTC (use getUTCMonth and so on). */
-  get today() { const f = new Date(Date.now() + berlinOffset() * 36e5); if (over.date) { const [m, d] = over.date.split('-').map(Number); return new Date(Date.UTC(f.getUTCFullYear(), m - 1, d)); } return new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth(), f.getUTCDate())); },
+  get today() { const f = new Date(city.date * DAY); if (over.date) { const [m, d] = over.date.split('-').map(Number); return new Date(Date.UTC(f.getUTCFullYear(), m - 1, d)); } return f; },
   get month() { return season.today.getUTCMonth() + 1; }, get day() { return season.today.getUTCDate(); }, get year() { return season.today.getUTCFullYear(); },
   /** Month and day as a number: 1224 = Christmas Eve. */
   get md() { return season.month * 100 + season.day; },
@@ -32,9 +33,6 @@ export const season = {
   set(o) { over = o ? { ...over, ...o } : {}; try { if (o) localStorage.setItem(KEY, JSON.stringify(over)); else localStorage.removeItem(KEY); } catch { /* private mode */ } apply(); return season.status(); },
   get test() { return over; }, status: () => Object.fromEntries(Object.entries(Object.getOwnPropertyDescriptors(season)).filter(([, d]) => 'value' in d && typeof d.value !== 'function').map(([k, d]) => [k, typeof d.value === 'number' ? Math.round(d.value * 100) / 100 : d.value])),
 };
-/** Last Sunday of a month (UTC date). */
-const lastSunday = (y, m) => { const d = new Date(Date.UTC(y, m, 0)); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); return d; };
-function berlinOffset(t = Date.now()) { const y = new Date(t).getUTCFullYear(), a = +lastSunday(y, 3) + 36e5, b = +lastSunday(y, 10) + 36e5; return t >= a && t < b ? 2 : 1; }
 /** The n-th day after Easter Sunday of this year (Whit Sunday = 49). */
 export function easter(n = 0, y = season.year) { const a = y % 19, b = (y / 100) | 0, c = y % 100, d = b >> 2, e = b % 4, g = ((8 * b + 13) / 25) | 0, h = (19 * a + b - d - g + 15) % 30, i = c >> 2, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = ((a + 11 * h + 22 * l) / 451) | 0, p = h + l - 7 * m + 114; return new Date(Date.UTC(y, ((p / 31) | 0) - 1, (p % 31) + 1 + n)); }
 
@@ -60,7 +58,7 @@ async function ask() {
   } catch (e) { if (!live) console.info('[Berlin Life] weather: the usual one for this month', e?.message || ''); }
   apply();
 }
-apply(); void ask(); setInterval(() => { if (!document.hidden) void ask(); }, 15 * 60e3);
+apply(); city.onDate(apply); void ask(); setInterval(() => { if (!document.hidden) void ask(); }, 15 * 60e3);
 /** Called every frame by RenderBase: outside or not. */
 export function weatherOn(out) { const s = season; if (out) SKYW.set(s.snow, s.wet, s.leaf, s.autumn); else SKYW.set(0, 0, 1, 0); }
 globalThis.BerlinSeason = season;

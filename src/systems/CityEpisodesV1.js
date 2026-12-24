@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 if(window.BerlinCityEpisodes)return;
-const LIVE_MS=8*60*1000, DEST="hermannplatz", HOME="alexanderplatz";
+const LIVE_MS=8*60*1000, played=()=>(window.BerlinClock?.played||0)*1000, /* a second of play is a minute on the clock: with the game closed the run stands still */ DEST="hermannplatz", HOME="alexanderplatz";
 const options=[
 {note:"Order H-47 · addressee Meier · hand over at the small kiosk on the south side, not at the stop.",choices:[
 {label:"Person at the kiosk who can confirm 'Meier, H-47'",ok:true},
@@ -42,7 +42,7 @@ function event(message,kind="episode"){
  const j=s.berlinJournal;j.entries??=[];j.entries.unshift({id:"city-episodes:"+kind,name:"City life",kind,station:zone(),text:message,day:s.clock?.day,minute:Math.floor(s.clock?.minute||0)});j.entries=j.entries.slice(0,80);
  save();
 }
-function remaining(d=data()){return d?.shift?Math.max(0,LIVE_MS-(Date.now()-d.shift.startedAt)):0}
+function remaining(d=data()){if(!d?.shift)return 0;d.shift.from0??=played();return Math.max(0,LIVE_MS-(played()-d.shift.from0))}
 const fmt=t=>{const s=Math.ceil(Math.max(0,t)/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const opt=(id,label,detail="")=>({id,label,detail});
 const view=(title,text,actions=[],extras=[])=>({title,text,actions,extras});
@@ -75,7 +75,7 @@ function viewId(id){
   return view("Job board · Späti delivery",
    "A small courier is looking for someone for a rush order from Alexanderplatz to Hermannplatz. You have to travel yourself and find the right recipient there. It isn't money earned automatically.",
    [opt("shift-details","Check the conditions first","No fine if you're late, but no pay either."),
-    opt("shift-accept","Accept the run · €15","Time limit: 8 real minutes from accepting.")],
+    opt("shift-accept","Accept the run · €15","Time limit: 8 minutes of play from accepting.")],
    ["Destination: Hermannplatz · U8",flash]);
  }
  if(id==="hermannplatz:delivery"){
@@ -144,7 +144,7 @@ function choose(id,choice){
   if(choice==="shift-info")return viewId(id);
   if(choice==="shift-accept"&&!d.shift&&d.lastDeliveryDay!==currentDay()){
    const variant=(d.deliveries||0)%options.length;
-   d.shift={startedAt:Date.now(),variant,from:HOME,to:DEST};event("Courier run accepted, destination Hermannplatz · "+options[variant].note,"courier");
+   d.shift={from0:played(),variant,from:HOME,to:DEST};event("Courier run accepted, destination Hermannplatz · "+options[variant].note,"courier");
    return viewId(id);
   }
  }
