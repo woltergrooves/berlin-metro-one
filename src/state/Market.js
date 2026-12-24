@@ -120,7 +120,7 @@ const stuck = p => !!p.fresh && p.trap && p.rug !== null && now() >= p.rug - 120
 /** A part of what you have, 0…1. All of something that is worth less than the fee = thrown away, for nothing. What you paid for it comes back as your own money; only the difference is profit or loss. */
 export function sell(p, part) {
   if (!isOpen(p)) return `Opens ${opens()}`; const s = own(), q = s.pos[p.id]; if (!q || !(part > 0)) return 'You have none'; part = Math.min(1, part); if (stuck(p)) return 'The sale does not go through. “High demand,” says the website.'; const get = Math.max(0, Math.floor(q[0] * part * price(p) * (1 - gap(p))) - FEE); if (!get && part < 1) return 'Worth less than the fee'; const cost = part === 1 ? q[1] : Math.round(q[1] * part), gain = get - cost;
-  if (part === 1) delete s.pos[p.id]; else s.pos[p.id] = [q[0] * (1 - part), q[1] - cost, ...q.slice(2)]; s.gain += gain; writeSection('market', s, true); money.move(cost, { ...BOOK, label: `${get ? 'Sold' : 'Thrown away'}: ${p.name}` }); if (gain > 0) money.earn(gain, { ...BOOK, label: `Profit on ${p.name}`, kind: 'invest' }); else if (gain < 0) money.pay(-gain, { ...BOOK, label: `Loss on ${p.name}`, kind: 'invest' }); return '';
+  if (part === 1) delete s.pos[p.id]; else s.pos[p.id] = [q[0] * (1 - part), q[1] - cost, ...q.slice(2)]; s.gain += gain; writeSection('market', s, true); money.move(cost, { ...BOOK, label: `${get ? 'Sold' : 'Thrown away'}: ${p.name}` }); if (gain > 0) money.earn(gain, { ...BOOK, label: `Profit on ${p.name}`, kind: 'invest' }); else if (gain < 0) money.pay(-gain, { ...BOOK, label: `Loss on ${p.name}`, kind: 'invest', clean: 1 }); return '';
 }
 /** For tools/economy/check.mjs: look at another course of things. */
 export { coin };
