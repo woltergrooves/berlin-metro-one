@@ -40,10 +40,23 @@ const GLYPH = {
   blocks: { s: 'M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z' },
   plane: { f: 'M2.5 11.5 21.5 3l-6.3 18-3.7-7.5zM12.3 12.8 17.5 7l-7 4.7z' },
   text: { s: 'M5 7V5h14v2M12 5v14.5M9.5 19.5h5' },
+  dice: { s: 'M6.5 4.5h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2z', d: [[8.6, 8.6, 1.5], [15.4, 8.6, 1.5], [12, 12, 1.5], [8.6, 15.4, 1.5], [15.4, 15.4, 1.5]] },
+  ball: { s: 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 4.2V8M19.6 10l-4 1M16.7 18.4l-2.3-3.2M7.3 18.4l2.3-3.2M4.4 10l4 1', w: 1.6, f: 'M12 8l3.7 2.8-1.4 4.4H9.7l-1.4-4.4z' },
+  boat: { f: 'M2.8 14.5h18.4L18.5 20h-13zM12.8 3.5l6 9h-6zM11 6v6.5H6z' },
+  paw: { d: [[12, 16, 4.3], [5.9, 11.8, 2.1], [9.7, 7.2, 2.3], [14.3, 7.2, 2.3], [18.1, 11.8, 2.1]] },
+  ticket: { s: 'M3.5 7.5h17v2.7a1.9 1.9 0 0 0 0 3.6v2.7h-17v-2.7a1.9 1.9 0 0 0 0-3.6zM14.5 9.5v5' },
+  lamp: { f: 'M8 3.5h8l1.5 7h-11zM11 13h2v5.5h3v2H8v-2h3z' },
+  spade: { f: 'M10.9 3h2.2v9.5h4.4c0 5-2 7.4-5.5 9-3.5-1.6-5.5-4-5.5-9h4.4zM8.5 2.5h7v2h-7z' },
+  swim: { s: 'M3 15.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 20c2-2 4-2 6 0s4 2 6 0 4-2 6 0M6 12l5-4 4 4.5', d: [[17.3, 8.3, 2.1]] },
+  kite: { f: 'M12 2.5 18.5 9 12 17 5.5 9z', s: 'M12 17c-2 1.5 2 2.5 0 4.5', w: 1.6 },
+  wheel: { s: 'M4 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0M4 11h16M12 3v16M6.4 5.4l11.2 11.2M17.6 5.4 6.4 16.6M8.5 21.5 12 11l3.5 10.5', w: 1.5 },
+  cable: { s: 'M3 7.5 21 3.5M12 5.5V10M6 10h12v9H6zM6 14.5h12', w: 1.8 },
+  skate: { f: 'M7 3.5h5V9c2 1.7 6.5 1.6 7 5.5H7z', s: 'M4.5 18.8h13.5c1.4 0 2-.7 2-1.6M9 14.5v4M16 14.5v4', w: 1.7 },
+  moon: { f: 'M14.5 3.5a9 9 0 1 0 6 13.2A7.6 7.6 0 0 1 14.5 3.5z' },
   photo: { s: 'M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17', d: [[15.3, 9, 1.5]] },
 };
 /** One colour for each group: you see at once what kind of thing it is. */
-export const TONE = { food: '#e0702c', night: '#a8418f', shops: '#1f8a99', sights: '#e09a00', people: '#2b9a62', work: '#16191d', finds: '#7c4dbd', yours: '#f0c419', closed: '#9ba1a8' };
+export const TONE = { food: '#e0702c', night: '#a8418f', shops: '#1f8a99', sights: '#e09a00', people: '#2b9a62', work: '#16191d', fun: '#0b83c9', homes: '#8a5a2b', finds: '#7c4dbd', yours: '#f0c419', closed: '#9ba1a8' };
 /** Shops and so on (kinds of Places.js): group and icon. What is not in the list does not come on the map. near = also on the small map. */
 export const SHOP = { spati: ['food', 'bottle', 1], super: ['food', 'cart', 1], bakery: ['food', 'bread', 1], cafe: ['food', 'cup', 1], imbiss: ['food', 'kebab', 1], restaurant: ['food', 'cutlery'], bar: ['night', 'beer', 1], club: ['night', 'note', 1], mall: ['shops', 'bag'], clothes: ['shops', 'shirt', 1], books: ['shops', 'book'], market: ['shops', 'stall', 1], fair: ['shops', 'stall', 1], culture: ['sights', 'columns'], sight: ['sights', 'camera'] };
 

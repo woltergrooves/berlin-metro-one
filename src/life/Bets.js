@@ -9,11 +9,12 @@ import { money } from '../state/Money.js';
 import { week } from '../state/Week.js';
 import { season } from '../state/Season.js';
 import { Stand, note, euro, THREE } from './Talk.js';
+import { ping } from '../phone/ping.js';
 import { Kit } from '../street/RoomKit.js';
 import { section } from './save.js';
 import { C } from './Casino.js';
 import { won, likely, price, horses, winner } from './odds.js';
-import { matches, byId, score, table, drawn, LENGTH, CUPNAME } from '../districts/outer/league.js';
+import { matches, byId, score, table, drawn, HOME, LENGTH, CUPNAME } from '../districts/outer/league.js';
 import { starts } from '../districts/mariendorf/race.js';
 
 export const B = section('bets', () => ({ n: 0, open: [], old: [], up: 0 })), MOST = 200000;
@@ -51,14 +52,14 @@ export class Bets {
     const D = cityClock.day, m = cityClock.minute, over = l => D > l.day || D === l.day && m > l.end, rest = []; let ch = false;
     for (const s of B.open) {
       const old = s.legs.some(l => l.kind === 'f' && !byId(l.id)); if (!old && !s.legs.every(over)) { rest.push(s); continue; } ch = true;   // old: a slip from before there was a league
-      if (old) { s.back = 1; s.win = 0; money.earn(s.cents, { label: `Slip ${s.n}, money back`, where: 'Wettbude', src: 'bets', kind: 'bet' }); B.up += s.cents; note(`🎟️ New season: ${euro(s.cents)} back for slip ${s.n}`); }
-      else { for (const l of s.legs) l.ok = l.kind === 'f' ? won(l.key, byId(l.id)) : winner(l.day, l.n) === +l.key; s.win = s.legs.every(l => l.ok) ? Math.min(MOST, Math.round(s.cents * s.odds)) : 0; if (s.win) { money.earn(s.win, { label: `Slip ${s.n} has won`, where: 'Wettbude', src: 'bets', kind: 'bet' }); B.up += s.win; } note(s.win ? `🎟️ Slip ${s.n} has won · ${euro(s.win)}` : `🎟️ Slip ${s.n} has lost · ${euro(s.cents)}`); } B.old.unshift(s);
+      if (old) { s.back = 1; s.win = 0; money.earn(s.cents, { label: `Slip ${s.n}, money back`, where: 'Wettbude', src: 'bets', kind: 'bet' }); B.up += s.cents; ping('bets', `New season: ${euro(s.cents)} back for slip ${s.n}`); }
+      else { for (const l of s.legs) l.ok = l.kind === 'f' ? won(l.key, byId(l.id)) : winner(l.day, l.n) === +l.key; s.win = s.legs.every(l => l.ok) ? Math.min(MOST, Math.round(s.cents * s.odds)) : 0; if (s.win) { money.earn(s.win, { label: `Slip ${s.n} has won`, where: 'Wettbude', src: 'bets', kind: 'bet' }); B.up += s.win; } ping('bets', s.win ? `Slip ${s.n} has won · ${euro(s.win)}` : `Slip ${s.n} has lost · ${euro(s.cents)}`); } B.old.unshift(s);
     } if (ch) { B.open = rest; B.old = B.old.slice(0, 20); B.store(); if (B.up + C.up < -20000) globalThis.BerlinStory?.casino?.home(B.up + C.up); }
   }
   /** Your slips on this match, as it stands: '' or a line for the board. */
   slipsOn(f, t) { const s = score(f, t), [a, b] = s, L = B.open.flatMap(q => q.legs.map(l => [q, l])).filter(([, l]) => l.id === f.id); if (!L.length) return ''; const g = f.events.find(e => e.kind === 'goal' && e.t <= t), ok = k => ({ home: a > b, draw: a === b, away: a < b, over: a + b > 2, under: a + b < 3, first0: g ? g.side === 0 : null, first1: g ? g.side === 1 : null, thr0: a === b ? null : a > b, thr1: a === b ? null : a < b }[k]); return L.map(([q, l]) => `Slip ${q.n}, ${l.name}: ${ok(l.key) === null ? 'nothing is decided' : ok(l.key) ? 'right, so far' : l.key === 'under' || /^first/.test(l.key) ? 'gone' : 'not yet'}`).slice(0, 2).join(' · '); }
   /** A goal in a match that you have money on: you hear of it wherever you are. */
-  goals() { const D = cityClock.day, m = cityClock.minute, seen = (this.seen ||= new Map()); for (const id of new Set(B.open.flatMap(s => s.legs.filter(l => l.kind === 'f' && l.day === D).map(l => l.id)))) { const f = byId(id); if (!f) continue; const t = m - f.kick, n = t < 0 ? 0 : f.events.filter(e => e.kind === 'goal' && e.t <= t).length, was = seen.get(id); seen.set(id, n); if (was === undefined || n <= was || t > LENGTH) continue; const s = score(f, t); if (id !== this.watched) note(`⚽ ${f.home.name} ${s[0]} : ${s[1]} ${f.away.name} · ${this.slipsOn(f, t)}`); } if (seen.size > 40) seen.clear(); }
+  goals() { const D = cityClock.day, m = cityClock.minute, seen = (this.seen ||= new Map()); for (const id of new Set(B.open.flatMap(s => s.legs.filter(l => l.kind === 'f' && l.day === D).map(l => l.id)))) { const f = byId(id); if (!f) continue; const t = m - f.kick, n = t < 0 ? 0 : f.events.filter(e => e.kind === 'goal' && e.t <= t).length, was = seen.get(id); seen.set(id, n); if (was === undefined || n <= was || t > LENGTH) continue; const s = score(f, t); if (id !== this.watched) ping('bets', `⚽ ${f.home.name} ${s[0]} : ${s[1]} ${f.away.name} · ${this.slipsOn(f, t)}`); } if (seen.size > 40) seen.clear(); }
   phone() { money.show?.('bets'); }
   /** You are in the stadium and see this match yourself (matchday.js); null: not any more. */
   watch(id) { this.watched = id; }
@@ -89,7 +90,18 @@ export class Bets {
   }
   async go(i) { const d = this.door(i), { BetRoom } = await import('./betroom.js'); this.o.enter(() => new BetRoom({ bets: this, name: OFFICES[i][1] }), OFFICES[i][1], { x: d[0], z: d[1], yaw: d[2] }); }
   at(x, z) { for (let i = 0; i < OFFICES.length; i++) { const d = this.doors?.[i]; if (!d || d[3]) continue; const X = d[0] + Math.sin(d[2]) * 1.1, Z = d[1] + Math.cos(d[2]) * 1.1; if (Math.hypot(X - x, Z - z) < 1.9) return open() ? { text: '🎟️ Into the betting office', fn: () => void this.go(i) } : { text: 'Betting office · opens at 10:00', fn: () => note('The screens are on. They play to nobody') }; } return null; }
-  onMap() { return OFFICES.map(([, n], i) => [this.door(i), n]).filter(q => q[0] && !q[0][3]).map(([d, name]) => ({ k: 'spots', name, x: d[0], z: d[1], icon: 'star', label: open() ? 'Open until 1:00' : 'Opens at 10:00' })); }
+  onMap() { return [...OFFICES.map(([, n], i) => [this.door(i), n]).filter(q => q[0]).map(([d, name]) => ({ k: 'fun', name, x: d[0], z: d[1], icon: 'ticket', shut: !open(), label: `Betting office · ${open() ? 'Open until 1:00' : 'Opens at 10:00'}` })), ...this.grounds()]; }
+  /** Both stadiums and the race track, with what is next there. Looked up once every ten minutes of the clock. */
+  grounds() {
+    const D = cityClock.day, wd = cityClock.weekday, m = cityClock.minute, k = `${D}|${Math.floor(m / 10)}`; if (this.gk === k) return this.gl; this.gk = k; const soon = (i, t) => `${WHEN[i]}, ${hhmm(t)}`;
+    return (this.gl = HATCH.map(([id, x, z]) => {
+      const o = { k: 'fun', name: id === 'trot' ? 'Race track Mariendorf' : HOME[id].stadium, x, z, icon: id === 'trot' ? 'flag' : 'ball', big: 1, shut: true, label: 'Nothing on this week' };
+      for (let i = 0; i < 7; i++) {
+        if (id === 'trot') { const L = starts((wd + i) % 7, season.md), t = L.find(s => i || m < s); if (t === undefined) continue; return { ...o, shut: i > 0, label: `Trotting races · ${soon(i, t)}` }; }
+        const f = matches(D + i, (wd + i) % 7).find(q => q.ground === id && drawn(q, D, wd, m)); if (!f || !i && m > f.kick + LENGTH) continue; return { ...o, shut: i > 0, label: `${f.home.name} : ${f.away.name} · ${!i && m >= f.kick ? 'running now' : soon(i, f.kick)}` };
+      } return o;
+    }));
+  }
   update(dt, x, z) {
     for (const s of this.stands) s.update(dt, x, z); if ((this.t = (this.t || 0) - dt) > 0) return; this.t = 1; this.goals(); if ((this.n = (this.n || 0) + 1) % 4) return; this.settle();
     OFFICES.forEach((_, i) => { const p = this.o.city.stations.places?.find(q => q.n === OFFICES[i][0]), near = p && Math.hypot(p.x - x, p.z - z) < 260, f = this.front.get(i); if (!near) { if (f && Math.hypot((p?.x || 0) - x, (p?.z || 0) - z) > 340) { f.g.removeFromParent(); f.k.dispose(); this.front.delete(i); } return; } if (f) return; const d = this.door(i); if (d && !d[3]) this.window(i, d); });

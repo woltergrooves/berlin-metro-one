@@ -45,5 +45,6 @@ export class Game {
     m.sound(delta); this.ui.updatePlayer(p); this.draw(); clock.tick(Math.min(0.5, real));   // a slow picture still counts whole for the clock, coming back to the game after a while does not
   }
   /** Behind the loading card one picture now and then is enough: the time goes to loading instead. */
-  draw() { if (Loading.busy) { const t = performance.now(); if (t - (this.drawn || 0) < 700) return; this.drawn = t; } this.renderer.render(this.scene, this.camera); }
+  /** stage: something that is shown instead of the city for a while (ui/Creator.js); false = draw the city after all. */
+  draw() { if (this.stage?.(this.renderer, this.drawDirect)) return; if (Loading.busy) { const t = performance.now(); if (t - (this.drawn || 0) < 700) return; this.drawn = t; } this.renderer.render(this.scene, this.camera); }
 }

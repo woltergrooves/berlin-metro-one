@@ -1,5 +1,5 @@
 // Berlin Life — SpawnPoint (23 Dec 2026): the only place that decides where you start.
-//   New save                → in front of the Hauptbahnhof with a suitcase; there you choose the first weeks or your own flat straight away (life/First.js).
+//   New save                → in front of the Hauptbahnhof with a suitcase. After Start you make your character and choose: the first weeks, or your own flat straight away (ui/Creator.js, life/First.js).
 //   Continue                → where THIS save stopped: the same platform, or the same spot in the street. In a train you get off at its station, in a room you stand at its door.
 //   Older save, no place    → your street.
 //   City will not load      → the platform of the U2 at Rosa-Luxemburg-Platz; the saved place is kept for the next time.
@@ -48,7 +48,7 @@ export async function begin(ui) {
   game = await until(() => globalThis.__berlinMetroGame?.player && globalThis.__berlinMetroGame, 60000, 'The game'); const loc = readSection('location'); let note = '';
   const jobs = [['Berliners', People.preload()], ['Stations', Props.load('station')], ['Streets', Props.load('street')], ['Cars', Props.load('cars')], ['Shops', Props.load('shop')]]; let n = 0; ui.set(56, 'People, trains and cars'); for (const [name, p] of jobs) void Promise.resolve(p).catch(() => {}).then(() => { n++; ui.set(56 + n * 4, name); });
   await Promise.race([Promise.allSettled(jobs.map(j => j[1])), sleep(90000)]);
-  ui.set(78, loc ? `Back to ${loc.name || 'where you were'}` : 'The train is slowing down');
+  ui.set(78, loc ? `Back to ${loc.name || 'where you were'}` : 'Berlin Hauptbahnhof');
   let at; try { at = await Promise.race([put(loc), sleep(120000).then(() => { throw new Error('too slow'); })]); } catch (e) {
     status.error = String(e); console.error('[Berlin Life] spawn', e); const s = game.stations.find(q => q.name === HOME); at = await platform('U2', s.id); skip = JSON.stringify(here()); note = 'The place where you were could not be loaded. You start on the platform at home; your save is kept.';
   }

@@ -5,7 +5,7 @@ import { clock } from '../state/Clock.js';
 import { limit } from '../state/Limit.js';
 import { work, paid } from '../state/Work.js';
 import { HOMES } from '../data/economy.js';
-import { Stand, Talker, note, bond, euro } from './Talk.js';
+import { Stand, note, hands, bond, euro } from './Talk.js';
 import { S, day, flag, is, start, ask3, tell, post, mail } from './story.js';
 import { Hall, Office, Stage, Queue, Flat38, Dinner } from './rooms.js';
 import { Bare } from './Bare.js';
@@ -20,7 +20,7 @@ const nowNr = m => 101 + Math.floor(Math.max(0, Math.min(m, 720) - 480 + Math.ma
 
 export class First {
   constructor(o) {
-    this.o = o; const L = o.life2, st = (def, place, want, range) => new Stand(L, def, place, want, range), at = (n, line, r, k) => () => this.near(n, line, r, k); this.talker = null;
+    this.o = o; const L = o.life2, st = (def, place, want, range) => new Stand(L, def, place, want, range), at = (n, line, r, k) => () => this.near(n, line, r, k);
     this.stands = [
       st({ id: 'wiebke', name: 'Wiebke', k: 'f_long', seed: 1988, label: 'Talk to the woman with all the bags', call: 'Are you getting off here? For good?', props: [['suitcase', 0.9, 0.1], ['suitcase', -0.9, -0.2]], talk: c => this.wiebke(c) }, () => [HBF[0] + 3, HBF[1] - 3.4, 2.4], () => S.on && !is('wiebke') && day() === 1),
       st({ id: 'miro', name: 'Miro', stranger: 'The man from the Späti', k: 'm_hoodie', seed: 61, reg: true, call: 'You are the suitcase.', hello: () => (S.key ? (is('miro.hello') === clock.dayNumber ? 'You again.' : 'How is Egon?') : 'You are the suitcase.'), talk: (c, m) => this.miro(c, m) }, at('Alexanderplatz', 'U2', 5, 0), () => S.on && (hour() >= 7 || hour() < 2) && !this.dining()),
@@ -40,14 +40,14 @@ export class First {
   viewing() { return hour() >= 14 && hour() < 16.5 && is('viewed') !== clock.dayNumber; }
   dining() { return is('dinner') === 1 && WD() === 4 && clock.dayNumber >= is('dinner.day') && hour() >= 19.5 && hour() < 23.5; }
   update(dt, x, z) {
-    this.x = x; this.z = z; if (S.ask) return this.opening(dt, x, z); if (!S.on) return; for (const s of this.stands) s.update(dt, x, z); if ((this.t = (this.t || 0) - dt) > 0) return; this.t = 1; this.daily();
+    this.x = x; this.z = z; if (S.ask) return this.opening(); if (!S.on) return; for (const s of this.stands) s.update(dt, x, z); if ((this.t = (this.t || 0) - dt) > 0) return; this.t = 1; this.daily();
   }
-  opening(dt, x, z) {
-    const g = this.o.game; if (!g.metroEconomy || this.o.busy() || this.o.life.me?.pending) return; this.talker ||= new Talker({ parent: this.city.root, reach: 0, where: 'Hauptbahnhof' });
-    if (!this.talker.on && !this.begun) { this.begun = true; this.talker.play(async c => { const P = this.o.life.me?.pack() || { cents: 6000, had: 'sixty euros' }, a = await c.think(`Berlin Hauptbahnhof, Monday, quarter past eight. A suitcase, ${P.had}, and one message from a number you do not know. The train goes on without you.`, ['Leave the station', 'I have lived here for a while (skip the first weeks)']); S.ask = 0; if (a) { S.on = false; S.store(); later(() => globalThis.BerlinWalk3D.home()); return; } start(); const m = c.money(); if (m < P.cents) c.earn(P.cents - m, 'What you had with you'); if (m > P.cents) c.pay(m - P.cents, 'The train to Berlin'); send('unknown', 'Free from Monday. €100 a week. Key: Miro, Späti, Alexanderplatz. The bell says SOMMER. He will ask you things.', { key: 'arrival', name: 'Unknown number' }); }, null, () => { this.begun = false; }); }
-    const p = g.camera.position, r = this.city.root.position; this.talker.update(dt, { x: p.x - r.x, y: p.y - r.y, z: p.z - r.z });
+  /** You have made your character (ui/Creator.js) and chosen how you begin. */
+  opening() {
+    const me = this.o.life.me; if (!this.o.game.metroEconomy || this.o.busy() || me?.pending) return; const P = me?.pack() || { cents: 6000 }, c = hands('Hauptbahnhof', 'life'); S.ask = 0;
+    if (self.f.way === 'flat') { S.on = false; S.store(); return void later(() => globalThis.BerlinWalk3D.home()); }
+    start(); const m = c.money(); if (m < P.cents) globalThis.BerlinStreet?.earn(P.cents - m, 'What you had with you', { where: 'Hauptbahnhof', src: 'life' }); if (m > P.cents) c.pay(m - P.cents, 'The train to Berlin'); note('📍 Berlin Hauptbahnhof · Monday, quarter past eight'); send('unknown', 'Free from Monday. €100 a week. Key: Miro, Späti, Alexanderplatz. The bell says SOMMER. He will ask you things.', { key: 'arrival', name: 'Unknown number' });
   }
-  at() { return this.talker?.at() || null; }
   // ── Every second: what the days bring ──
   daily() {
     const d = day(), n = clock.dayNumber; if (d >= 3 && !S.key) send('unknown', 'The plant is not angry. He is only dry.', { key: 'dry', name: 'Unknown number' });
@@ -246,6 +246,6 @@ export class First {
     if (S.rent.n && !is('who.' + id) && (id === 'ilse' || id === 'brandt')) { const a = await c.ask(id === 'ilse' ? '“Child. You look as if you had a question.”' : '“Well?”', ['Who gets the rent?', 'Nothing, nothing']); if (!a) { flag('who.' + id); await c.ask(id === 'ilse' ? '“In my day one didn’t ask who, one asked whether it was enough.”' : '“Into the box.”', [id === 'ilse' ? 'Is it enough?' : 'And then?']); await c.ask(id === 'ilse' ? '“Sugar?”' : '“Then it is in the box.”', ['Thank you']); return true; } return false; }
     const q = ['do', 'why', 'from'].find(k => !S.claims[id]?.[k]); if (!q || id === 'yusuf') return false; const v = await ask3(c, id, q, { ilse: { do: '“And what do you do, child? Not that it matters. It matters a little.”', why: '“Why does one come to Berlin these days? In my day one couldn’t leave.”', from: '“Where are you from? I like to know who I give potatoes to.”' }, brandt: { do: '“Profession? For the list. There is always a list.”', why: '“Reason for moving in?”', from: '“Previous address, roughly?”' }, paule: { do: '“And you, what do you do? I do bottles, it’s more of a calling.”', why: '“Why are you here? Nobody is here by accident. Except the ones on the U5.”', from: '“Where’d you come from?”' } }[id][q]); await c.ask({ ilse: '“Mhm,” says Ilse, and puts it somewhere safe. “I’ll tell Lea.”', brandt: '“Noted,” says Brandt. He has noted nothing. He never forgets, that is all.', paule: v === 'nothing' ? '“Nothing! Be at the stop at six. I show you nothing, professionally.”' : '“Respect,” says Paule. “I once did that for a whole Thursday.”' }[id], ['Well then']); return true;
   }
-  sleep() { for (const s of this.stands) s.drop(); this.talker?.abort(); }
+  sleep() { for (const s of this.stands) s.drop(); }
 }
 export const FIRST_AT = HBF;

@@ -1,5 +1,6 @@
 // Berlin Life — MarketPage: the app Depot on the phone. A list with everything that is traded, and one page for each: the line, what you own, news, buy and sell. Prices and orders: src/state/Market.js.
 // What you can press is only drawn again when something else is chosen, so a new price never takes a button away from under a thumb; the numbers change in place.
+import { ping } from '../phone/ping.js';
 import { Tick } from '../state/Tick.js';
 import { clock } from '../state/Clock.js';
 import { money } from '../state/Money.js';
@@ -52,5 +53,5 @@ function press(e) {
 globalThis.BerlinMarket.page = q => { el = q; at = null; q.classList.add('dep'); q.addEventListener('click', press); list(); };
 globalThis.BerlinMarket.show = () => money.show('market');
 Tick.every('market.page', 1000, () => {
-  if (globalThis.__berlinMetroGame?.ui) for (const q of M.ended()) globalThis.__berlinMetroGame.ui.notify?.(`📉 ${q.p.name} is gone, and the founder with it · your ${euro(q.cost)} are now ${euro(q.worth)}`);
+  if (globalThis.__berlinMetroGame?.ui) for (const q of M.ended()) ping('market', `${q.p.name} is gone, and the founder with it · your ${euro(q.cost)} are now ${euro(q.worth)}`);
   if (!el) return; if (!el.isConnected) { el = null; return; } live(); });
