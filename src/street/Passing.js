@@ -9,12 +9,14 @@ import { clock } from '../state/Clock.js';
 import { look } from '../state/Chance.js';
 import { self } from '../state/Self.js';
 import { KNOWN } from '../data/self.js';
+import { pets } from '../state/Pets.js';
+import { PASS } from '../data/pets.js';
 import { voiceOf, say } from '../people/Voices.js';
 /** A line with a voice only fits somebody it sounds like. */
 const fits = (t, g) => { const v = voiceOf(t); return !v || !g || v[1] === g[0]; };
 export class Passing {
   constructor({ city, life2, drive }) { Object.assign(this, { city, life2, drive }); this.wait = 12; this.said = []; this.t = 0; }
-  line(x, z, bike, g) { const me = self.known(districtOf(x, z)[0]); if (me && look() < 0.24) { const K = KNOWN[me.role].lines.filter(t => !this.said.includes(t)); if (K.length) return K[(look() * K.length) | 0]; } const h = clock.minute / 60 % 24, d = districtOf(x, z)[0], L = LINES.filter(([t, o = {}]) => !this.said.includes(t) && fits(t, g) && (!o.on || (o.on === 'bike') === bike) && (!o.only || o.only.includes(d)) && (!o.when || h >= o.when[0] && h < o.when[1] || h + 24 >= o.when[0] && h + 24 < o.when[1])).flatMap(q => { const n = (q[1] ? 3 : 1) * (voiceOf(q[0]) ? 4 : 1); return Array(n).fill(q); }); return L.length ? L[(Math.random() * L.length) | 0][0] : null; }
+  line(x, z, bike, g) { if (!bike && pets.out && look() < 0.4) { const L = PASS.filter(t => !this.said.includes(t)); if (L.length) return L[(look() * L.length) | 0]; } const me = self.known(districtOf(x, z)[0]); if (me && look() < 0.24) { const K = KNOWN[me.role].lines.filter(t => !this.said.includes(t)); if (K.length) return K[(look() * K.length) | 0]; } const h = clock.minute / 60 % 24, d = districtOf(x, z)[0], L = LINES.filter(([t, o = {}]) => !this.said.includes(t) && fits(t, g) && (!o.on || (o.on === 'bike') === bike) && (!o.only || o.only.includes(d)) && (!o.when || h >= o.when[0] && h < o.when[1] || h + 24 >= o.when[0] && h + 24 < o.when[1])).flatMap(q => { const n = (q[1] ? 3 : 1) * (voiceOf(q[0]) ? 4 : 1); return Array(n).fill(q); }); return L.length ? L[(Math.random() * L.length) | 0][0] : null; }
   update(dt, x, z, yaw) {
     this.wait -= dt; if ((this.t += dt) < 0.2) return; this.t = 0; const E = this.life2, bike = /bike|scooter/.test(this.drive.kind || ''); if (E.talk || E.shoutT > 0 || this.drive.kind === 'car' || regie.busy('chase')) return; const bell = this.drive.rang && performance.now() - this.drive.rang < 900; if (!bell && this.wait > 0) return;
     let b = null, bd = bike ? 10 : 4.6; const fx = -Math.sin(yaw), fz = -Math.cos(yaw); for (const q of this.city.life.people) { const w = q.w; if (!w.fig) continue; const dx = w.pos.x - x, dz = w.pos.z - z, d = Math.hypot(dx, dz), ahead = (dx * fx + dz * fz) / (d || 1); if (d < bd && d > 1 && ahead > (bike ? 0.82 : 0.6)) { bd = d; b = q; } } if (!b) return;

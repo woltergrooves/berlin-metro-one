@@ -85,3 +85,19 @@ A blow has a place. `CityPhysics.blowAt` works it out from how much speed and ho
 A speech bubble (`src/street/Bubble.js`) grows with the number of answers. Keep it at five.
 
 `node tools/life/check.mjs 60` plays every talk, room and phone page of 60 lives with random answers.
+
+## Growing older, health, learning and pets (roadmap 13g, 24 Dec 2026)
+
+Two owners: `src/state/Years.js` (section `years`) and `src/state/Pets.js` (section `pets`). Words in `src/data/years.js` and `src/data/pets.js`, amounts `PETS`, `HEALTH`, `LEARN` and four jobs in `economy.js`.
+
+- **Age.** A birthday every `YEAR` = 4 settled weeks (Week.js). Sleeping alone never makes you older. An older save starts to count when it first gets this. `self.older()` is only called by Years.js.
+- **The book.** `years.mark('key', n)` for everything that really happened. On Monday `write()` picks two or three of `LINES`: `if` says whether it fits, `w` how remarkable it was; what was used in the last three weeks goes to the back. New things in the game: mark them and give them a line.
+- **Things that happen.** Scenes in `QUEUED_LIFE`, at least three lived days apart, one at a time, each only once. They go through the queue of Encounters.js, so the Regie decides about the moment.
+- **Health.** `ILLS`: at most one at a time, small, gone by itself. `self.hurt` = { breath, pace } is all that it does to you. Nothing serious, nothing with eating or addiction.
+- **Learning.** One course at a time, one lesson a lived day, five questions at the end. In `QUESTIONS` and `CASES` the first answer is right; Years.js mixes them. `needs` in WORK keeps a job shut until you have the diploma.
+- **Places.** `life/Fronts.js` puts a door with a sign on a real house. Rooms: `yearrooms.js`, `shelter.js`, fetched when you come near.
+- **Pets.** One dog and one cat. Days are lived days; in prison nothing counts. Nobody dies, nobody runs away: after two days a neighbour helps, and says so. `Den` (life/Pets.js) lays a net of points over the floor of any home and finds the way round the furniture. In the street the dog walks in front of you; in trains and cars it is not drawn.
+- **Bodies.** `people/Animals.js` works them out from the numbers in `BREEDS`: no model files. `fine: 0.6` where many are together.
+- **Parked by the player:** love, marriage, children, family. Not here, and not as an event either.
+
+Checks: `node tools/life/years.mjs` before every push. Pictures: `tools/life/pets-look.mjs` (breeds), `tools/life/room.mjs` (rooms, phone, walk).

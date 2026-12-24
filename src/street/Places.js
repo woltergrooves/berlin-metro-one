@@ -23,7 +23,7 @@ const KINDS = {
   spati:  { label: 'Späti', emoji: '🏪', color: '#f2c230', group: 'eten', hours: [6, 26], pfand: true, items: [
     ['mate', 'Club-Mate', 220, '🧉'], ['sterni', 'Sternburg', 130, '🍺'], ['wasser', 'Wasser', 120, '💧'], ['cola', 'Cola', 180, '🥤'], ['chips', 'Chips', 250, '🥔'], ['kaugummi', 'Kaugummi', 100, '🟢'], ['schirm', 'Umbrella', 690, '☂️'], ['taschenlampe', 'Torch', 790, '🔦']] },
   super:  { label: 'Supermarkt', emoji: '🛒', color: '#f2c230', group: 'eten', hours: [7, 22], pfand: true, items: [
-    ['broetchen', 'Brötchen', 45, '🥖'], ['banane', 'Banane', 35, '🍌'], ['wasser', 'Wasser', 50, '💧'], ['pasta', 'Pasta', 129, '🍝'], ['kaese', 'Käse', 249, '🧀']] },
+    ['broetchen', 'Brötchen', 45, '🥖'], ['banane', 'Banane', 35, '🍌'], ['wasser', 'Wasser', 50, '💧'], ['pasta', 'Pasta', 129, '🍝'], ['kaese', 'Käse', 249, '🧀'], ['hundefutter', 'Hundefutter', 650, '🦴'], ['katzenfutter', 'Katzenfutter', 550, '🐟']] },
   bakery: { label: 'Bäckerei', emoji: '🥐', color: '#e8a54b', group: 'eten', hours: [6, 18], items: [
     ['kaffee', 'Kaffee', 280, '☕'], ['brezel', 'Brezel', 160, '🥨'], ['croissant', 'Croissant', 220, '🥐'], ['franzbroetchen', 'Franzbrötchen', 240, '🥯']] },
   cafe:   { label: 'Café', emoji: '☕', color: '#c98a5a', group: 'eten', hours: [8, 19], sit: 20, items: [
@@ -51,6 +51,7 @@ const KINDS = {
 };
 // Names for things from older systems (same bag).
 KINDS.fair.items.push(...DISTRICT_ITEMS);   // whatever the stalls and people of a district sell: buy({ kind: 'fair', name }, id)
+KINDS.fair.items.push(['akkordeon', 'Accordion', 24000, '🪗']);   // from Frau Zipperling (data/years.js); nobody sells it
 const OLD_ITEMS = { mate: ['Club-Mate', '🧉'], wasser: ['Wasser', '💧'], cola: ['Cola', '🥤'], chips: ['Chips', '🥔'], riegel: ['Schokoriegel', '🍫'], kaugummi: ['Kaugummi', '🟢'], delivery_package: ['Parcel (delivery)', '📦'] };
 const ITEM_NAMES = { ...OLD_ITEMS };
 for (const k of Object.values(KINDS)) for (const [id, n, , e] of k.items || []) ITEM_NAMES[id] ??= [n, e];
