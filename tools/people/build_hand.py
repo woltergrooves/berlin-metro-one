@@ -12,7 +12,7 @@ Credits: docs/CREDITS-3D.md (MakeHuman, CC0).
 """
 import sys, json, gzip, io, struct
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageEnhance
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation as Rot
 
@@ -173,7 +173,7 @@ for f in faces:
     idx += [k[0], k[1], k[2], k[0], k[2], k[3]]
 pos, nor, tex = np.array(pos), np.array(nor), np.array(tex)
 im = Image.open(f'{SRC}/sys/skins/young_caucasian_male/young_lightskinned_male_diffuse.png').convert('RGB'); s = im.size[0]
-im = im.crop((int(u0[0] * s), int((1 - u1[1]) * s), int(u1[0] * s), int((1 - u0[1]) * s))); print('photo size', im.size)
+im = im.crop((int(u0[0] * s), int((1 - u1[1]) * s), int(u1[0] * s), int((1 - u0[1]) * s))); im = ImageEnhance.Brightness(ImageEnhance.Color(im).enhance(0.74)).enhance(1.12); print('photo size', im.size)
 
 # ── Shade where hand and telephone are close together: rays from every corner to the case and to the bones of the hand ──
 rng = np.random.default_rng(3); ray = rng.normal(size=(64, 3)); ray /= np.linalg.norm(ray, axis=1, keepdims=True); balls = []
@@ -216,7 +216,7 @@ f4 = lambda x: np.asarray(x, '<f4'); n8 = lambda x: np.concatenate([np.round(np.
 def mesh(p, n, i, extra, mat):
     at = {'POSITION': accessor(f4(p), 5126, 'VEC3', mm=True)}; e = accessor(n8(n), 5120, 'VEC4', True); acc[e]['type'] = 'VEC3'; views[acc[e]['bufferView']]['byteStride'] = 4; at['NORMAL'] = e; at.update(extra())
     return {'primitives': [{'attributes': at, 'indices': accessor(np.asarray(i, '<u2').ravel(), 5123, 'SCALAR'), 'material': mat}]}
-ac = np.stack([ao ** 0.8, ao, ao ** 1.08, np.ones_like(ao)], 1); c8 = np.round(sc * 255).astype('u1'); m0 = mesh(pos, nor, idx, lambda: {'TEXCOORD_0': accessor(np.round(np.clip(tex, 0, 1) * 65535).astype('<u2'), 5123, 'VEC2', True), 'COLOR_0': accessor(np.round(ac * 255).astype('u1'), 5121, 'VEC4', True)}, 0)
+ac = np.stack([ao ** 0.88, ao, ao ** 1.04, np.ones_like(ao)], 1); c8 = np.round(sc * 255).astype('u1'); m0 = mesh(pos, nor, idx, lambda: {'TEXCOORD_0': accessor(np.round(np.clip(tex, 0, 1) * 65535).astype('<u2'), 5123, 'VEC2', True), 'COLOR_0': accessor(np.round(ac * 255).astype('u1'), 5121, 'VEC4', True)}, 0)
 m1 = mesh(sp, sn, si, lambda: {'COLOR_0': accessor(np.stack([c8, c8, c8, np.full_like(c8, 255)], 1), 5121, 'VEC4', True)}, 1)
 buf = io.BytesIO(); im.save(buf, 'JPEG', quality=90); iv = view(buf.getvalue())
 while len(blob) % 4: blob += b'\0'

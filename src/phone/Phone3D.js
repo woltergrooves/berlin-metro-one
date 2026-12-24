@@ -4,6 +4,7 @@
 //   screen        stays a real page (sharp letters, scrolling, keyboard), laid on the glass every frame with the same perspective as the models
 //   lens          the things in your hand are drawn with a longer lens than the city, otherwise a phone this close would be all perspective
 //   in front      nothing in the city can stick through it: the depth of these models is pressed into the first bit of the depth range
+//                 Drawn last of all (that is why the materials count as transparent): speech boards and arrows do not look at depth and would cover your hand
 //   movement      comes up from your side, lights up, and then lies still so that you can read; a tap makes it give a little; lowers with a dark screen
 // The matrix of the models is set at the moment of drawing (onBeforeRender), because hills, cars and trains still move the camera after the game has placed it.
 // Console: BerlinPhone3D.status(), .look({ pitch, yaw, roll }) to try another angle.
@@ -39,12 +40,12 @@ export class Phone3D {
   // ── Models ──
   /** A material of its own lens, always in front. Heights of the city do not count for what you hold. */
   mat(name, o) {
-    const m = new THREE.MeshStandardMaterial({ name: 'Phone_' + name, ...o }), lens = this.lens; m.defines = { ...m.defines, NO_SNOW: 1 }; m.userData.outdoor = true;
+    const m = new THREE.MeshStandardMaterial({ name: 'Phone_' + name, transparent: true, ...o }), lens = this.lens; m.defines = { ...m.defines, NO_SNOW: 1 }; m.userData.outdoor = true;
     m.onBeforeCompile = s => { s.uniforms.lens = lens; if (!s.vertexShader.includes('#include <project_vertex>')) throw new Error('Phone3D: shader'); s.vertexShader = 'uniform float lens;\n' + s.vertexShader.replace('#include <project_vertex>', 'float cityY = 0.0; vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 ); gl_Position = projectionMatrix * mvPosition; gl_Position.xy *= lens; gl_Position.z = ( gl_Position.z + gl_Position.w ) * 0.02 - gl_Position.w;'); };
     m.customProgramCacheKey = () => 'berlin-phone3d'; return m;
   }
   add(geo, m, name) {
-    const o = new THREE.Mesh(geo, m); o.name = 'Phone_' + name; o.frustumCulled = false; o.castShadow = false; o.receiveShadow = true; o.matrixAutoUpdate = false; const game = this.game;
+    const o = new THREE.Mesh(geo, m); o.name = 'Phone_' + name; o.frustumCulled = false; o.castShadow = false; o.receiveShadow = true; o.matrixAutoUpdate = false; o.renderOrder = 1e6; const game = this.game;
     o.onBeforeRender = (r, scene, camera) => { if (camera === game.camera) o.matrixWorld.multiplyMatrices(camera.matrixWorld, this.pose); else o.matrixWorld.makeScale(0, 0, 0); }; this.root.add(o); return o;
   }
   build() {
