@@ -65,7 +65,6 @@
   "state/StationProfiles.js": 1,
   "state/Wallet.js": 1,
   "street/HandHeld.js": 1,
-  "street/Walk3D.js": 1,
   "systems/CarRadio.js": 3,
   "systems/CityEvents.js": 1,
   "systems/ContactWork.js": 1,
@@ -73,15 +72,16 @@
   "systems/ConversationModel.js": 1,
   "systems/DeliveryJobs.js": 5,
   "systems/JobMigration.js": 2,
-  "systems/PhoneSkin.js": 2
+  "systems/PhoneSkin.js": 2,
+  "walk/Ride.js": 1
  },
  "jump": {
   "districts/prenzlauerberg/home.js": 1,
   "districts/prenzlauerberg/wg.js": 1,
-  "street/Walk3D.js": 1,
   "systems/HomeBase.js": 1,
   "systems/RealService.js": 2,
-  "ui/GodMenu.js": 4
+  "ui/GodMenu.js": 4,
+  "walk/City.js": 1
  },
  "foreign": {
   "districts/city_west/wear.js": 1,

@@ -10,7 +10,8 @@ city moves so that the player stays near `AREA` (x −3000, z −14000); it shif
 ## Files
 | File | Job |
 |---|---|
-| `src/street/Walk3D.js` | the only controller: out of / into stations, buttons, riding, Späti, compass |
+| `src/street/Walk3D.js` | the door for everybody else (`BerlinWalk3D`) and the start of `src/walk/` |
+| `src/walk/` | you in the city, one owner per subject: `Arrive` (in and out), `Stairs`, `Platforms`, `Below`, `Feet`, `Flight`, `Wheels`, `Ride`, `Doors`, `Rooms`, `Frame` (every frame), `Button` (the yellow button), `Way`, `OnMap`, `World` (makes what lives here), `Screen`, `Picture`, `GodButtons`; `Player.js` holds the seven things that more than one part changes (`you.riding`, `you.inside` …) |
 | `src/city/CityStream.js` | which tiles are loaded, detail by distance, collisions and ground queries |
 | `src/city/CityWorker.js` | Web Worker: tile → vertex buffers |
 | `src/city/CityMaterials.js`, `CityTextures.js` | façade and ground materials |
@@ -49,7 +50,7 @@ Pictures: `build_facades.py`, `build_ground_trees.py`, `build_sky.py`.
 - `src/city/CityPlay.js` (button 🎯): courier with real shops and doors, taxi, five time trials between stations, 63 sights
   (stars on the map). Save section `sandbox`. `BerlinWalk3D.play()`.
 - `src/street/Crossing.js` instead of the black screen: the last picture dissolves into the new one; you walk up and down the stairs by
-  yourself (`step` in Walk3D). `ahead` loads the street above the platform where you stand and compiles its materials.
+  yourself (`step`, walk/Stairs.js). `ahead` (walk/Below.js) loads the street above the platform where you stand and compiles its materials.
 - `src/state/FrameGovernor.js`: lowers the pixel ratio in steps when frames take longer than 19 ms (the two blurriest steps: 22.5 ms), and raises it again. `BerlinFrames.status()`.
 
 ## Modelled houses: Alexanderplatz (22 Dec 2026)
@@ -109,7 +110,7 @@ street and platform · traffic follows the street network but knows no traffic l
 ## Hills and railway cuttings (22 Dec 2026)
 - `src/city/CityHeights.js` (`H`): every vertex moves up by the height of the ground at its own spot, in three.js' shader chunks `project_vertex` and
   `worldpos_vertex` (so all materials and the sun shadow). Nothing else knows about hills: positions, collisions and distances stay flat. The camera
-  goes up in the render hook of `Walk3D.js` (`H.begin` / `H.end`). A material with its own vertex shader must use `<common>` and call `cityHeight`
+  goes up in `walk/Picture.js` (`H.begin` / `H.end`). A material with its own vertex shader must use `<common>` and call `cityHeight`
   (see `CityFly.js`). It has to be imported before the first material is compiled (`RenderBase.js` does that). No side of a triangle on the ground may
   be longer than 24 m (`Flat.cut` in CityWorker). Off: `localStorage 'berlin-heights' = '0'`.
 - Data: `h/<i>_<j>.bin` + `h/index.json` from DGM1: `dgm2.c` → `tools/city/build_heights.py` (railway land is left out and filled in from both sides).
@@ -162,7 +163,7 @@ Design: `docs/superpowers/specs/2026-12-23-open-air-stations-design.md`. Round 2
 - `src/city/OpenStations.js` which stations are open-air, and the space they need (`halls`) for `CityWorker.js`: walls of the survey get an opening there, halls of the survey go, trees go and crowns are cut back.
 - `src/city/CityPlatforms.js` draws a platform (look per station in `LOOK`), its signs, board, furniture and people, and is what you stand on. `src/city/CityTrains.js` the trains near you; `CityRail.js` runs them on the timetable and lets you ride.
 - `src/city/CityLift.js` lines that cross at the same height in the data although one runs above the other (Gleisdreieck: U1 and U3 over the U2).
-- In `Walk3D.js` a platform is a perch like a roof (`onto`, `getOn`, `getOff`, `goDown`); `BerlinWalk3D.platform(line, i, name)` puts you on one, `.open(line, i)` is the way in from the metro, `.standing()` says where you are.
+- In `walk/Platforms.js` a platform is a perch like a roof (`onto`, `getOn`, `getOff`, `goDown`); `BerlinWalk3D.platform(line, i, name)` puts you on one, `.open(line, i)` is the way in from the metro, `.standing()` says where you are.
 
 ## What stands on the ground (23 Dec 2026, roadmap 10 and 11)
 

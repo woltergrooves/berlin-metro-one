@@ -69,6 +69,7 @@ src/
                           LineRuntime (createLine), LineTrains (treinen + vertrekborden), LineTransfers,
                           LineSurroundings, U1Line … U9Line, S5Line
   data/                 ← lijngegevens uit OpenStreetMap (u1.js … u9.js, s5.js)
+  walk/                 ← jij in de open stad: in en uit, trappen, lopen, rijden, route, kaart, scherm (één onderdeel per onderwerp; ingang: street/Walk3D.js)
   street/                ← Walk3D (buiten lopen), Exits, Places (winkels, portemonnee), Interior + SpaetiRoom + RoomKit (binnen)
   city/                  ← de open stad: tegels, verkeer, stations, kaart, mensen en dingen op straat (CityPoints)
   systems/              ← gameplay-systemen (U8, economie, gesprekken, telefoon, saves, …)
