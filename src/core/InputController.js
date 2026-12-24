@@ -81,16 +81,32 @@ export class InputController {
     const prevent = (event) => event.preventDefault();
     document.addEventListener('contextmenu', prevent, { passive: false });
     document.addEventListener('gesturestart', prevent, { passive: false });
+    // Holding a finger still must never become selecting text: iOS then takes the finger away in the middle of walking.
+    document.addEventListener('selectstart', (event) => { const t = event.target, e = t?.nodeType === 3 ? t.parentElement : t; if (!e?.closest?.('input, textarea, [contenteditable], .may-select')) event.preventDefault(); });
+    for (const zone of [this.leftZone, this.rightZone]) zone.addEventListener('touchstart', prevent, { passive: false });
+    // And if a finger is taken away without a pointerup, the stick lets go as soon as the screen is empty or a new first finger comes down.
+    for (const n of ['touchend', 'touchcancel']) document.addEventListener(n, (event) => { if (!event.touches.length) this.letGo(); }, { capture: true, passive: true });
+    document.addEventListener('touchstart', (event) => { const d = this.denied; this.denied = null; if (d && event.touches.length === event.changedTouches.length) { this.letGo(); this.take(d.side, d.event); } }, { capture: true, passive: true });
+    addEventListener('blur', () => this.letGo());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.letGo(); });
 
     this.leftZone.addEventListener('pointerdown', (event) => this.onLeftDown(event));
     this.leftZone.addEventListener('pointermove', (event) => this.onLeftMove(event));
     this.leftZone.addEventListener('pointerup', (event) => this.onLeftUp(event));
     this.leftZone.addEventListener('pointercancel', (event) => this.onLeftUp(event));
+    this.leftZone.addEventListener('lostpointercapture', (event) => this.onLeftUp(event));
 
     this.rightZone.addEventListener('pointerdown', (event) => this.onRightDown(event));
     this.rightZone.addEventListener('pointermove', (event) => this.onRightMove(event));
     this.rightZone.addEventListener('pointerup', (event) => this.onRightUp(event));
     this.rightZone.addEventListener('pointercancel', (event) => this.onRightUp(event));
+    this.rightZone.addEventListener('lostpointercapture', (event) => this.onRightUp(event));
+  }
+
+  /** Nobody touches the screen any more: stick and look are free again. */
+  letGo() {
+    if (this.leftPointerId !== null) this.onLeftUp({ pointerId: this.leftPointerId });
+    if (this.rightPointerId !== null) this.onRightUp({ pointerId: this.rightPointerId });
   }
 
   onLeftDown(event) {
@@ -100,9 +116,9 @@ export class InputController {
   /** A finger becomes the stick or the look. from = where it came down; the telephone in your hand passes on what happens beside it (phone/PhoneWalk.js). */
   take(side, event, from = { x: event.clientX, y: event.clientY }) {
     const id = side + 'PointerId', zone = this[side + 'Zone'];
-    if (this[id] !== null) return false;
+    if (this[id] !== null) { if (event.type === 'pointerdown' && event.pointerType === 'touch') this.denied = { side, event }; return false; }
+    try { zone.setPointerCapture(event.pointerId); } catch { return false; }   // the finger has gone already
     this[id] = event.pointerId;
-    zone.setPointerCapture(event.pointerId);
     if (side === 'right') { this.rightLast.x = event.clientX; this.rightLast.y = event.clientY; return true; }
     this.leftStart.x = from.x;
     this.leftStart.y = from.y;
