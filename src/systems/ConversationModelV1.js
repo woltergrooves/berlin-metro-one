@@ -5,6 +5,7 @@ import {acceptBaselineJob,finishBaselineJob} from './BaselineJobs.js';
 import {acceptNightDelivery,recordDailyBond,nightWorkAvailability} from './ContactWork.js';
 import {ensureDailyWorld,applyDailyOffer} from './DailyWorldModel.js';
 import {clock} from '../state/Clock.js';
+import {work} from '../state/Work.js';
 export {nightWorkAvailability};
 const KEY='metro-economy-v2';
 export const PEOPLE={Alexanderplatz:{id:'miro',name:'Miro',emoji:'🧔',role:'Kiez Späti',accent:'#f0c51a',node:miroNode},'Rosa-Luxemburg-Platz':{id:'lea',name:'Lea',emoji:'👩',role:'Neighbour',accent:'#79e3a3',node:leaNode},'Kottbusser Tor':{id:'deniz',name:'Deniz',emoji:'🧢',role:'Kotti contact',accent:'#7fb8ff',node:denizNode}};
@@ -16,7 +17,7 @@ export function addSummary(s,id,text,day,isRead=true){const key=`talk:${id}:${da
 export function minutes(game){return ((Math.floor(game.phase12State?.minutes??495)%1440)+1440)%1440}
 export function dayPart(game){const h=Math.floor(minutes(game)/60);if(h>=6&&h<11)return 'ochtend';if(h>=11&&h<17)return 'middag';if(h>=17&&h<22)return 'avond';return 'nacht'}
 export function currentStation(){return globalThis.BerlinWalk3D?.near?.()||null}
-export function offer(s){const o=s.jobs?.offer;if(!o)return 'I\'ll see what\'s there.';return `${o.to}. ${o.line}, about ${o.hops||'?'} stops. ${euro(o.basePay||0)} plus tip.`}
+export function offer(s){if(!work.left('parcel'))return 'Nothing left for today. You have carried half of Berlin already. Tomorrow.';const o=s.jobs?.offer;if(!o)return 'I\'ll see what\'s there.';return `${o.to}. ${o.line}, about ${o.hops||'?'} stops. ${euro(o.basePay||0)} plus tip.`}
 export function applyEffect(s,p,e,{game,station}={}){
  if(e==='bond')recordDailyBond(s,p.id);
  if(e==='kottiLead')s.flags.kottiLead=true;
@@ -33,7 +34,7 @@ export function applyEffect(s,p,e,{game,station}={}){
  if(e==='acceptSpati'){
   ensureDailyWorld(s);
   if(s.jobs?.offer)s.jobs.offer=applyDailyOffer(s,s.jobs.offer);
-  if(!acceptBaselineJob(game,station))return {ok:false,reason:'There\'s no free delivery job right now. Check your current job in your phone.'};
+  if(!acceptBaselineJob(game,station))return {ok:false,reason:!work.left('parcel')?'That was all for today. Tomorrow there are new parcels.':'There\'s no free delivery job right now. Check your current job in your phone.'};
   const j=s.activeDelivery;if(j)addSummary(s,'miro',`Delivery: ${j.to} · ${j.line} · ${euro(j.basePay)} + tip. Deliver outside.`,s.home?.day||1,false);
   return {ok:true,jobChanged:true};
  }

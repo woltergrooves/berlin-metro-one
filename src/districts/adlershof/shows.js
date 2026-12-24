@@ -48,7 +48,6 @@ export const PARTS = [
 ];
 /** Today's part: the same for everybody. Whoever has been in all four gets a line, once a week. */
 export const partOf = (day, S = {}) => (Object.keys(S.air || {}).length >= 4 && day % 5 === 2 ? PARTS[4] : PARTS[day % 4]);
-export const PAY = p => (p.id === 'satz' ? 14500 : 6200);
 
 const FAULT = {
   early: ['“Stop! You were quicker than the cue. We were still in the sentence before.”', '“Aus! I like that you want to go. Not yet.”'], late: ['“Aus! Where were you? The whole scene stood there and looked at an empty cross.”', '“Too late on the mark. The focus puller was there, and you were not.”'], fast: ['“Aus. That was a train to catch. Think of nothing. Think of potatoes.”'],

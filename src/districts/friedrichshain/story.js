@@ -1,6 +1,7 @@
 // Berlin Life — Friedrichshain: who you meet. Two people with a name and a story over several days (Wanda at the door, Herr Kolbe who misses a sound), a
 // job for a night, nine street scenes, what people say in passing. Everybody here is invented.
 import { clock } from '../../state/Clock.js';
+import { work, paid } from '../../state/Work.js';
 import { PLANT, DOOR_V } from './works.js';
 import { city } from './mats.js';
 import { Walker } from '../../people/Crowd.js';
@@ -37,7 +38,7 @@ async function shift(c) {
     if (a === 2) { if (g.solve !== undefined) { await c.ask(g.more, undefined, i); s += g.solve; w.p = { still: true }; const go = /Timo|Somebody/.test(g.n); w.to(...(go ? [AX, AZ] : [IX, IZ])); await c.wait(1.6); w.gone = true; continue; } a = await c.ask(g.more, ['Come in', 'Not tonight'], i); }
     r = a === 0 ? g.in : g.no; s += r; if (a === 0 && g.back && r > 0) thanks = true; await c.ask(a === 0 ? g.yes : g.out, undefined, i); w.p = { still: true }; w.to(...(a === 0 ? [IX, IZ] : [AX, AZ])); await c.wait(1.6); w.gone = true; c.time(14);
   }
-  tidy(o); const m = me(); m.job = n; m.jobs = (m.jobs || 0) + 1; m.mood = s; keep(); const pay = 5000 + Math.max(0, s) * 500; c.earn(pay, '🚪 One night at the door', { kind: 'pay' }); if (s >= 9) c.rep(5, 'Wanda says you have the eye'); else if (s >= 4) c.rep(3, 'A quiet door is a good door'); else if (s < 0) c.rep(-2, 'It was a long night in there'); if (thanks) c.later({ s: 'tuer-danke', in: 2, days: 8 });
+  tidy(o); const m = me(); m.job = n; m.jobs = (m.jobs || 0) + 1; m.mood = s; keep(); const r = work.done('door', { q: Math.max(0, Math.min(1, 0.35 + s * 0.055)), label: 'One night at the door', where: 'Friedrichshain', src: 'friedrichshain' }), pay = r.cents + r.tip; c.note(`🚪 One night at the door · ${paid(r)}`); if (s >= 9) c.rep(5, 'Wanda says you have the eye'); else if (s >= 4) c.rep(3, 'A quiet door is a good door'); else if (s < 0) c.rep(-2, 'It was a long night in there'); if (thanks) c.later({ s: 'tuer-danke', in: 2, days: 8 });
   await c.ask(s >= 9 ? `“${euro(pay)}. I sat there the whole time and had nothing to do. That has not happened since the crane.”` : s >= 4 ? `“${euro(pay)}. Two I would have done differently. That is my problem, not yours.”` : `“${euro(pay)}. You will learn it. I once let in a goose.”`);
 }
 function tidy(o) { for (const w of o.cast.splice(1)) { w.drop(); } }
@@ -45,8 +46,8 @@ function tidy(o) { for (const w of o.cast.splice(1)) { w.drop(); } }
 // ── At the door ──
 async function door(c, m) {
   const s = me(), n = nightNo(), free = s.jobs > 0 || s.slot; if (s.pass === n) {
-    const work = s.job !== n && (m.bond >= 3 || (s.visits || 0) >= 2), a = await c.ask(pick(['“You are in already. The door is the red one behind me.”', '“Still here? Inside it is warmer.”']), ['Go in', work ? 'Do you need a hand out here?' : 'How is it tonight?', 'Good night, Wanda']);
-    if (a === 0) return void link.enter?.(); if (a === 2) return void await c.ask('“Get home well. Drink something. Write to somebody that you are home.”'); if (!work) return void await c.ask(pick(['“Round. Tonight it is round. You hear it when the door opens: it does not come out in pieces.”', '“Young. Many who are here for the first time. Be nice to them, you were one yourself.”'])); const b = await c.ask('“My knee. Three hours on a crane ladder every day, for thirty years, and it complains now. Seven people, you say yes or no. I sit on the drum and say nothing. Fifty, and a bit more if it goes well.”', ['I will do it (two hours)', 'Not tonight']); if (b === 0) await shift(c); return;
+    work.times('door', s.jobs); const job = s.job !== n && work.left('door') && (m.bond >= 3 || (s.visits || 0) >= 2), a = await c.ask(pick(['“You are in already. The door is the red one behind me.”', '“Still here? Inside it is warmer.”']), ['Go in', job ? 'Do you need a hand out here?' : 'How is it tonight?', 'Good night, Wanda']);
+    if (a === 0) return void link.enter?.(); if (a === 2) return void await c.ask('“Get home well. Drink something. Write to somebody that you are home.”'); if (!job) return void await c.ask(pick(['“Round. Tonight it is round. You hear it when the door opens: it does not come out in pieces.”', '“Young. Many who are here for the first time. Be nice to them, you were one yourself.”'])); const b = await c.ask('“My knee. Three hours on a crane ladder every day, for thirty years, and it complains now. Seven people, you say yes or no. I sit on the drum and say nothing. ' + euro(work.offer('door').pay) + ', and a bit more if it goes well.”', ['I will do it (two hours)', 'Not tonight']); if (b === 0) await shift(c); return;
   }
   if (c.first) { c.told(); await c.ask('“Evening. Wanda. Thirty years on the harbour crane, now this door. From up there I learned one thing: you see how somebody walks before you see who it is.”', ['And how do I walk?']); await c.ask('“Like somebody who has read about it. That is not a bad start.”'); }
   if (s.no === n) return void await c.ask(s.sour ? '“I said not tonight. Tonight is long, but it is still tonight.”' : '“Not tonight. But tomorrow is another shift, and I forget faces. Not yours. I mean that kindly.”', ['Good night']);
