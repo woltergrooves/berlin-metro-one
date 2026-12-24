@@ -9,9 +9,9 @@ import { Tick } from '../state/Tick.js';
 import { clock } from '../state/Clock.js';
 import { CONFIG } from '../config.js';
 import { Timetable as TT } from '../state/Timetable.js';
-import { TrainTimeline } from './TrainTimeline.js';
+import { TrainTimeline } from '../metro/TrainTimeline.js';
 import { WORLDS, ALL_TRAINS } from '../lines/LineTrains.js';
-import { U8_STOPS, U8_ALEX_INDEX } from './U8FullLineVisual.js';
+import { U8_STOPS, U8_ALEX_INDEX } from '../data/u8.js';
 import { hasOpen } from '../city/OpenStations.js';
 
 const APPROACH = CONFIG.train.approachDistance / CONFIG.train.approachSpeed, LEAD = APPROACH + 1.2, NIGHT = 2700, bare = s => s.replace(/^(S\+U|U\+S|S|U) /, ''), STAND = CONFIG.train.openDelaySeconds + CONFIG.train.doorOpenSeconds;
@@ -25,12 +25,12 @@ function adapt(tl, ref, stations, train) {
 /** Where the player is: { key, i (function: number of the station in the row of this train), list of trains, rider }. */
 function context(p) {
   if (p.__line && WORLDS[p.__line]) { const W = WORLDS[p.__line], st = W.world.stations?.[p.__lineStation] || W.stations?.[p.__lineStation]; if (!st) return null; return { key: `${p.__line}:${p.__lineStation}`, line: p.__line, st, n: p.__lineStation, i: t => t.routeIndex(st.id), list: ALL_TRAINS.filter(t => t.zones.some(z => z.id === p.__line)).map(t => adapt(t.timeline, t.line.id, t.stations, t)), rider: p.__lineTrain ? adapt(p.__lineTrain.timeline, p.__lineTrain.line.id, p.__lineTrain.stations, p.__lineTrain) : null }; }
-  const u8 = Number.isInteger(p.__u8FullStation) ? p.__u8FullStation : p.__u8Area ? U8_ALEX_INDEX : null; if (u8 !== null || p.__u8Active) { const L = (game.u8Trains || []).map(t => { const s = t.userData.u8.service; return s && adapt(s.timeline, 'U8', U8_STOPS, s); }).filter(Boolean), r = p.__u8Active ? L.find(a => game.u8Trains.find(t => t.userData.u8.service === a.train)?.userData.u8.fullId === p.__u8ActiveTrainId) : null; const n = u8 ?? r?.tl.currentStationIndex ?? 0; return { key: `U8:${n}`, line: 'U8', st: U8_STOPS[n], n, i: () => n, list: L, rider: r || null }; }
+  const u8 = Number.isInteger(p.__u8FullStation) ? p.__u8FullStation : p.__u8Area ? U8_ALEX_INDEX : null; if (u8 !== null || p.__u8Active) { const L = game.u8Trains.map(t => adapt(t.timeline, 'U8', U8_STOPS, t)), r = L.find(a => a.train === game.metro.trainU8); const n = u8 ?? r?.tl.currentStationIndex ?? 0; return { key: `U8:${n}`, line: 'U8', st: U8_STOPS[n], n, i: () => n, list: L, rider: r || null }; }
   const n = game.stations.indexOf(p.currentStation); if (n < 0) return null; const L = game.trains.map(t => adapt(t.timeline, 'U2', game.stations, t)); return { key: `U2:${n}`, line: 'U2', st: game.stations[n], n, i: () => n, list: L, rider: p.activeTrain ? L.find(a => a.train === p.activeTrain) : null };
 }
 const now = () => clock.totalMinutes * 60;
-function shown(a) { const t = a.train; t.door = 0; if (t.setDoors) { t.group.position.z = a.tl.z; t.setDoors(false); t.updateDisplays(true); } t.setDestination?.(); t.place?.(); }
-function park(a) { const tl = a.tl; tl.hold = true; tl.over = false; tl.trip = null; tl.state = 'waiting-to-approach'; tl.stateTime = 0; tl.waitSeconds = 1e9; tl.doorsOpen = false; a.train.door = 0; if (a.train.setDoors) a.train.setDoors(false); }
+const shown = a => a.train.snap();   // put where the timetable says, doors shut
+function park(a) { const tl = a.tl; tl.hold = true; tl.over = false; tl.trip = null; tl.state = 'waiting-to-approach'; tl.stateTime = 0; tl.waitSeconds = 1e9; tl.doorsOpen = false; shown(a); }
 /** This train drives this trip. d = a departure from TT.next(). */
 function give(a, d) { const last = d.P.idx.at(-1), e = a.stop.indexOf(last); a.tl.hold = false; a.tl.over = false; a.tl.trip = { id: d.id, dest: bare(d.dest), end: e >= 0 ? e : -1, P: d.P, start: now() + d.in - d.P.A[d.j] }; status.trips++; }
 const pos = (a, i) => a.tl.trip?.P.idx.indexOf(a.stop[i]) ?? -1;
@@ -78,17 +78,17 @@ function frame() {
 function near(a, w) { const n = a.stop[a.tl.state === 'cruising' ? a.tl.segmentDestinationIndex : a.tl.destinationIndex ?? -1]; if (!(n >= 0)) return false; const e = a.r.l.stops[n][0]; for (let s = w.s + 60; s <= e; s += 60) if (TT.at(a.r.l, s)[2] < 0) return false; return e > w.s; }
 /** From the city back into the metro: you sit in this trip, somewhere between two stations. Returns false when that stretch is not in the game below ground. */
 function dive(id) {
-  const { l, P, t } = TT.trip(id), [s, , stop, nx] = TT.where(l, P, t), from = stop >= 0 ? stop : nx - 1, to = Math.min(P.idx.length - 1, from + 1), S = l.stops; const all = [...ALL_TRAINS.map(q => adapt(q.timeline, q.line.id, q.stations, q)), ...game.trains.map(q => adapt(q.timeline, 'U2', game.stations, q)), ...(game.u8Trains || []).map(q => q.userData.u8.service && adapt(q.userData.u8.service.timeline, 'U8', U8_STOPS, q.userData.u8.service)).filter(Boolean)];
+  const { l, P, t } = TT.trip(id), [s, , stop, nx] = TT.where(l, P, t), from = stop >= 0 ? stop : nx - 1, to = Math.min(P.idx.length - 1, from + 1), S = l.stops; const all = [...ALL_TRAINS.map(q => adapt(q.timeline, q.line.id, q.stations, q)), ...game.trains.map(q => adapt(q.timeline, 'U2', game.stations, q)), ...game.u8Trains.map(q => adapt(q.timeline, 'U8', U8_STOPS, q))];
   for (const a of all) {
     if (a.ref !== l.ref || a.r?.l !== l) continue; const i = a.stop.indexOf(P.idx[from]), k = a.stop.indexOf(P.idx[to]); if (i < 0 || k < 0 || a.ref === 'U8') continue; const tl = a.tl, f = Math.max(0, Math.min(1, (s - S[P.idx[from]][0]) / (S[P.idx[to]][0] - S[P.idx[from]][0] || 1)));
-    if (!globalThis.BerlinWalk3D.leaveCity()) return false; TT.run(false); tl.hold = false; tl.trip = { id, dest: bare(TT.dest(l, P)), end: a.stop.indexOf(P.idx.at(-1)), P, start: now() - t }; Object.assign(tl, { currentStationIndex: i, segmentOriginIndex: i, segmentDestinationIndex: k, state: 'cruising', stateTime: 0, __rideKey: null, doorsOpen: false, z: tl.route[i].z + ((tl.aheadZ && k !== i ? tl.route[i].z + tl.sp * tl.direction : tl.route[k].z) - tl.route[i].z) * f }); shown(a);
-    const p = game.player; if (a.ref === 'U2') { p.activeTrain = a.train; p.position.set(a.train.trackX, CONFIG.player.eyeHeight, tl.z); a.train.group.position.z = tl.z; p.lastTrainPositions.set(a.train.id, tl.z); p.yaw = a.train.direction > 0 ? Math.PI : 0; game.world?.update?.(tl.z); } else { const zone = a.train.trackZone(tl.z); WORLDS[zone.id]?.api?.join?.(a.train); }
+    if (!globalThis.BerlinWalk3D.leaveCity()) return false; TT.run(false); tl.hold = false; tl.trip = { id, dest: bare(TT.dest(l, P)), end: a.stop.indexOf(P.idx.at(-1)), P, start: now() - t }; Object.assign(tl, { currentStationIndex: i, segmentOriginIndex: i, segmentDestinationIndex: k, state: 'cruising', stateTime: 0, rideKey: null, doorsOpen: false, z: tl.route[i].z + ((tl.aheadZ && k !== i ? tl.route[i].z + tl.sp * tl.direction : tl.route[k].z) - tl.route[i].z) * f }); shown(a);
+    const p = game.player; if (a.ref === 'U2') { p.activeTrain = a.train; p.position.set(a.train.trackX, CONFIG.player.eyeHeight, tl.z); p.yaw = a.train.direction > 0 ? Math.PI : 0; game.world.update(tl.z); } else { const zone = a.train.trackZone(tl.z); WORLDS[zone.id]?.api?.join?.(a.train); }
     status.down++; return true;
   }
   return false;
 }
 async function boot() {
-  for (let i = 0; i < 900; i++) { const g = globalThis.__berlinMetroGame; if (g?.player && g.trains && Array.isArray(g.u8Trains) && globalThis.BerlinLines?.U1) { game = g; break; } await Tick.sleep(200, 'boot.RealService'); } if (!game) return;
+  for (let i = 0; i < 900; i++) { const g = globalThis.__berlinMetroGame; if (g?.metro && globalThis.BerlinLines?.U1) { game = g; break; } await Tick.sleep(200, 'boot.RealService'); } if (!game) return;
   await TT.load(); TrainTimeline.real = true; status.on = true; clock.subscribe(() => { const off = Math.abs(TT.S - clock.minute * 60); if ((off > 7200 || off > 1800 && Math.floor(clock.minute / 60) === 2) && game.player.__walk3d && !globalThis.BerlinWalk3D?.riding?.()) TT.again(); });
   Tick.frame('RealService', { before: () => { try { frame(); } catch (e) { if (!status.error) console.error('[Berlin Life] real service', e); status.error = String(e); clock.pace = null; } } }); console.info('[Metro] real timetable ready');
 }

@@ -11,8 +11,9 @@
 import * as THREE from 'three';
 import { Tick } from '../state/Tick.js';
 import { CONFIG } from '../config.js';
-import { U8_STOPS, U8_ALEX_INDEX, U8_Z_REL, stopX } from '../systems/U8FullLineVisual.js';
+import { U8_STOPS, U8_ALEX_INDEX, U8_Y, U8_Z_REL, stopX } from '../data/u8.js';
 import { transferSignTex } from './LineWorld.js';
+import { leaveU8, standOnU8 } from '../metro/Place.js';
 
 const U2_END = -32.5;          // rz waar het overstappunt op een U2-perron begint (beweging klemt op −34)
 const U8_END = 22.0;           // afstand tot het stationsmidden (beweging klemt op ±24)
@@ -47,18 +48,12 @@ async function go(label, jump) {
   return true;
 }
 
-function resetU8(p) {
-  p.activeTrain = null; p.__u8Active = false; p.__u8Area = false; p.__u8FullStation = null;
-  p.__u8LastTrainX = null; p.__u8ActiveTrainId = null; p.__u8LocalX = null; p.__u8LocalZ = null;
-  globalThis.__berlinMetroU8Passenger = false;
-}
-
 /** Van de U1 naar de U2 (perron, −z-einde, kijkend het perron op). */
 function toU2(id) {
   const s = game.stations.find(x => x.id === id); if (!s) return false;
   return go(`U2 ${s.name}`, () => {
     const p = game.player;
-    for (const a of apis) a.detach(); resetU8(p);
+    for (const a of apis) a.detach(); leaveU8(p);
     p.position.set(2.7, CONFIG.player.eyeHeight, s.z - 30.4); p.yaw = Math.PI; p.pitch = 0;
     game.world?.update?.(s.z);
   });
@@ -69,25 +64,22 @@ function toU8(index) {
   const alex = game.stations.find(s => s.id === 'alexanderplatz'); if (!alex) return false;
   return go(`U8 ${U8_STOPS[index].name}`, () => {
     const p = game.player;
-    for (const a of apis) a.detach(); resetU8(p);
+    for (const a of apis) a.detach();
     // Alexanderplatz zelf: het westeinde is de voet van de trap naar de hal (x ≤ 43 = hal-gebied) → verderop landen.
-    const lx = index === U8_ALEX_INDEX ? -12 : -U8_END + 4;
-    p.position.set(stopX(index) + lx, CONFIG.player.eyeHeight - 4, alex.z + U8_Z_REL + (index === U8_ALEX_INDEX ? 2.2 : 0));
-    p.__u8FullStation = index; p.__u8Area = true; p.yaw = -Math.PI / 2; p.pitch = 0;
-    for (const s of U8_STOPS) { if (s.id === U8_ALEX_INDEX) continue; const q = game.scene.getObjectByName(`U8:${s.name}`); if (q) q.visible = s.id === index; }
+    const up = index === U8_ALEX_INDEX; standOnU8(p, index, up ? -12 : -U8_END + 4, alex.z + U8_Z_REL + (up ? 2.2 : 0), CONFIG.player.eyeHeight + U8_Y); p.yaw = -Math.PI / 2;
   });
 }
 
 /** Van U2/U8 naar de U1 (of een andere lijn met overstappunten, zoals de U5) bij het overstaptrapgat. */
 function toU1(index, a = apis.find(x => x.id === 'U1') || apis[0]) {
-  return go(`${a.id} ${a.stations[index].name}`, () => { resetU8(game.player); a.enter(index, { at: 'transfer' }); });
+  return go(`${a.id} ${a.stations[index].name}`, () => { leaveU8(game.player); a.enter(index, { at: 'transfer' }); });
 }
 
 /** U4: naar het perron van een andere nieuwe lijn (U1/U3/U4 …), naast het overstaptrapgat. */
 function toLine(id, stationId) {
   const L = globalThis.BerlinLines?.[id]; if (!L?.enter) return false;
   const i = L.stations.findIndex(s => s.id === stationId && !s.shared); if (i < 0) return false;
-  return go(`${id} ${L.stations[i].name}`, () => { resetU8(game.player); L.enter(i, { at: 'transfer' }); });
+  return go(`${id} ${L.stations[i].name}`, () => { leaveU8(game.player); L.enter(i, { at: 'transfer' }); });
 }
 // o.to = doellijn als het bord een ander symbool toont (S-Bahn: bord 'S', lijnwereld 'S5').
 function goTo(o) {

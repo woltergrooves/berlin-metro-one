@@ -434,17 +434,6 @@ function dome(elev, steel) {
   return { mesh, mat };
 }
 
-// ── Oude lagen die het uitzicht blokkeren (Station.js openAir: lucht- en "stad"-blokken) ────────────────
-function legacyBlockers(parent) {
-  const out = [];
-  parent.traverse(o => {
-    if (!o.isMesh || o.geometry?.type !== 'BoxGeometry' || o.userData?.g4) return;
-    const p = o.geometry.parameters, eq = (a, b) => Math.abs(a - b) < 0.02;
-    if ((eq(p.width, 0.18) && eq(p.height, 12) && eq(p.depth, 82)) || (eq(p.width, 1.1) && (eq(p.height, 3.5) || eq(p.height, 4.3)) && eq(p.depth, 9))) out.push(o);
-  });
-  return out;
-}
-
 // ── Beheer ──────────────────────────────────────────────────────────────────────────────────────────────
 function loadPack(slug) {
   if (!packs.has(slug)) packs.set(slug, fetch(new URL(slug + '.json', BASE)).then(r => { if (!r.ok) throw new Error('G4 pack ' + r.status); return r.json(); })
@@ -456,8 +445,7 @@ function dispose(entry) {
   entry.built.group.removeFromParent();
   for (const g of entry.built.geos) g.dispose();
   for (const m of entry.built.mats) m.dispose();
-  for (const [o, v] of entry.hidden) o.visible = v;
-  entry.hidden.clear(); entry.built = null; counts.disposed++;
+  entry.built = null; counts.disposed++;
 }
 function ensureCredit() {
   if (credit || typeof document === 'undefined') return credit;
@@ -482,14 +470,12 @@ function update() {
         e.loading = false; if (!e.root.parent || e.built) return;
         try {
           e.built = build(e, pack); e.root.add(e.built.group); counts.built++;
-          for (const o of legacyBlockers(e.parent)) { e.hidden.set(o, o.visible); o.visible = false; }
           lastNight = -1;
         } catch (err) { counts.failed++; console.warn('[Berlin Life] G4 surroundings skipped', e.slug, err); }
       }).catch(err => { e.loading = false; e.failedAt = performance.now(); counts.failed++; console.warn('[Berlin Life] G4 pack not loaded', e.slug, err); });
     } else if ((d > FAR || (e !== nearest && d > NEAR * 0.6)) && e.built) dispose(e);
     if (e.built) {
       const vis = show && d < NEAR && e === nearest; e.built.group.visible = vis; anyVisible ||= vis;
-      for (const [o] of e.hidden) if (o.visible) o.visible = false;   // oude patches zetten zichtbaarheid terug
     }
   }
   // 's Avonds verlichte ramen, verre herkenningspunten in de nevel van de lucht.
@@ -520,16 +506,16 @@ export const Surroundings = {
   version: VERSION,
   slugs: SLUGS,
   has(line, id) { return line === 'U2' && SLUGS.includes(id); },
-  /** BlenderStationsV1.install: geïnstalleerd sjabloon (root) in de stationschunk (parent). */
-  register(g, root, parent, station, profile) {
+  /** Een station boven de grond staat er (root = het model): zet de echte omgeving eromheen (metro/StationModels.js). */
+  register(g, root, station, profile) {
     if (!this.has(profile.line || 'U2', profile.id)) return false;
     game = game || g;
-    entries.set(root, { root, parent, station, slug: profile.id, built: null, loading: false, hidden: new Map() });
+    entries.set(root, { root, station, slug: profile.id, built: null, loading: false });
     if (!tickId) tickId = Tick.every('g4.surroundings', 600, update);
     update();
     return true;
   },
-  /** BlenderStationsV1.drop */
+  /** Het station is weg. */
   unregister(root) { const e = entries.get(root); if (e) { dispose(e); entries.delete(root); } },
   status() {
     return { version: VERSION, packs: SLUGS.length, registered: entries.size, loaded: [...entries.values()].filter(e => e.built).map(e => e.slug),

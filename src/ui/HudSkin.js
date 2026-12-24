@@ -3,12 +3,13 @@
 // The screen borrows from the station itself: top left the enamel station sign (line, name, clock, wallet), top right the
 // amber departure board, below them the yellow discovery tag. Nothing is shown twice: the old wallet pill, the second
 // station chip and the audio credits are gone (credits: start screen). Hints are plain text and fade once you have read them.
-// Contents and behaviour stay with their owners (CleanHudV1, LineRuntime, Phase34CoreV1, Walk3D); this file only dresses them.
+// Contents and behaviour stay with their owners (HudSign, metro/Display, Discover, Walk3D); this file only dresses them.
 import { Tick } from '../state/Tick.js';
 
 const CSS = `
+body::after{content:'';position:fixed;inset:0;z-index:9000;pointer-events:none;background:radial-gradient(circle at 50% 45%,transparent 52%,rgba(0,0,0,.14))}
 :root{--sign:#f6f4ec;--ink:#17191c;--bvg:#f0c419;--amber:#ffb02e;--hudfont:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
-.topbar-left,#audioCreditsMini,#p34-dis,.p34-dis{display:none!important}
+.topbar-left,#audioCreditsMini{display:none!important}
 #cleanHudV1{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));z-index:11850;display:flex;flex-direction:column;align-items:flex-start;gap:5px;font-family:var(--hudfont);color:var(--ink);--name:min(300px,30vw)}#cleanHudV1 [hidden]{display:none!important}
 #cleanHudV1 .sign{display:flex;align-items:center;gap:9px;min-height:38px;box-sizing:border-box;padding:4px 13px 4px 5px;border-radius:5px;background:linear-gradient(180deg,#fcfbf7,#ebe8dc);box-shadow:0 0 0 1px #0003,0 3px 14px #0007,inset 0 0 0 1.5px #fffc}
 #cleanHudV1.street .sign{padding:4px 14px;box-shadow:0 0 0 1px #0003,0 3px 14px #0007,inset 0 0 0 2px #fcfbf7,inset 0 0 0 3.5px var(--ink)}
@@ -22,7 +23,6 @@ html.bl-talk #dfiV1,html.bl-talk #routeProgress,html.bl-talk #routeHudV1:not(.wa
 #trainStatus{opacity:0!important;pointer-events:none!important}
 #dfiV1{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:11840;background:#0b0c0c;border-radius:4px;padding:7px 11px 7px;min-width:206px;max-width:min(330px,42vw);box-shadow:0 0 0 1px #2c2f31,0 0 0 3px #16181a,0 4px 14px #0008;font:700 13px/1.42 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--amber);text-shadow:0 0 6px #ff9d1c66;pointer-events:none}
 #dfiV1:empty{display:none}#dfiV1 div{display:flex;gap:14px;justify-content:space-between;white-space:nowrap}#dfiV1 span{white-space:normal;overflow-wrap:break-word;min-width:0}#dfiV1 span+span{flex:none;white-space:nowrap}
-#p34-dis,.p34-dis{top:calc(max(10px,env(safe-area-inset-top)) + 106px)!important;right:max(12px,env(safe-area-inset-right))!important;border-radius:3px!important;background:var(--bvg)!important;color:var(--ink)!important;border:0!important;font:800 12px var(--hudfont)!important;letter-spacing:0!important;box-shadow:0 2px 9px #0006!important;min-height:34px!important;padding:0 11px!important}
 #hint{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;font:600 15px/1.35 var(--hudfont)!important;color:#fff!important;text-shadow:0 1px 2px #000,0 0 14px #000c,0 0 3px #000;transition:opacity .9s;text-wrap:balance}
 #hint.read{opacity:0!important}
 .look-label{animation:hudgone 1s 9s forwards}@keyframes hudgone{to{opacity:0;visibility:hidden}}
@@ -41,9 +41,9 @@ html.bl-talk #dfiV1,html.bl-talk #routeProgress,html.bl-talk #routeHudV1:not(.wa
 #routeHudV1{border:0!important;border-radius:5px!important;background:#14171bee!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 3px 14px #0007;font-family:var(--hudfont)!important}#routeHudV1.warn{box-shadow:inset 0 2px 0 #ff9f0a,0 3px 14px #0007}#routeHudV1.done{box-shadow:inset 0 2px 0 #38b26a,0 3px 14px #0007}#cityPlay,#lostPill{border-radius:5px!important;background:#14171bee!important;font-family:var(--hudfont)!important}
 .stick-base{border:0;background:#14171b40;box-shadow:inset 0 0 0 1.5px #f6f4ec40;backdrop-filter:none}.stick-knob{border:0;background:#f6f4ec59;box-shadow:0 2px 8px #0005}
 .rotate-hint{top:calc(max(8px,env(safe-area-inset-top)) + 214px)!important;border-radius:5px!important;background:#14171bd9!important;font:600 12px var(--hudfont)!important;width:max-content;max-width:86vw}
-@media (max-width:760px){#p34-dis{top:calc(max(8px,env(safe-area-inset-top)) + 84px)!important;right:8px!important}#cleanHudV1{left:8px;top:max(8px,env(safe-area-inset-top));--name:calc(100vw - 110px)}#dfiV1{top:calc(max(8px,env(safe-area-inset-top)) + 84px);left:8px;right:auto;max-width:calc(100vw - 150px);min-width:190px;font-size:12px}#hint{font-size:14px!important}}
+@media (max-width:760px){#cleanHudV1{left:8px;top:max(8px,env(safe-area-inset-top));--name:calc(100vw - 110px)}#dfiV1{top:calc(max(8px,env(safe-area-inset-top)) + 84px);left:8px;right:auto;max-width:calc(100vw - 150px);min-width:190px;font-size:12px}#hint{font-size:14px!important}}
 @media (orientation:portrait) and (max-width:760px){#routeProgress{top:calc(max(8px,env(safe-area-inset-top)) + 186px)!important}#walk3dBar{bottom:calc(env(safe-area-inset-bottom,0px) + 184px)!important}#walk3dGo{bottom:calc(env(safe-area-inset-bottom,0px) + 240px)!important}}
-@media (max-height:460px){#p34-dis{top:calc(max(8px,env(safe-area-inset-top)) + 88px)!important}#dfiV1{font-size:12px;padding:5px 9px}}`;
+@media (max-height:460px){#dfiV1{font-size:12px;padding:5px 9px}}`;
 
 const CREDITS = `Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).<br>
 People: MakeHuman community assets — base, skins, hair and clothes CC0 (Data Collection AB, J. Palmius, J. Hauquier, MargaretToigo, culturalibre, littleright, RehmanPolanski); clothes by Elvaerwyn, Mindfront, punkduck and janexx, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, resized and recoloured.<br>

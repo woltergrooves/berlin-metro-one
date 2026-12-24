@@ -10,6 +10,7 @@
 // Result: a card with a text to copy (also localStorage 'berlin-speedtest'). Time stands still during the test and you go back to where you were.
 import * as THREE from 'three';
 import { Tick } from '../state/Tick.js';
+import { clock } from '../state/Clock.js';
 import { FrameGovernor } from '../state/FrameGovernor.js';
 
 const PLACES = [['Alexanderplatz', 52.52205, 13.41220, 52.52330, 13.40960], ['Rosa-Luxemburg-Platz', 52.52640, 13.41060, 52.52905, 13.41010], ['Kottbusser Tor', 52.49915, 13.41830, 52.50080, 13.41960]];
@@ -68,8 +69,8 @@ async function compare(q0, pr0, ratio, note, R) {
 
 async function run() {
   if (state.on) return; const from = W().origin(); if (!from) { card('Get off first', ['Step out of the train, tram or car and start the test again.'], [['OK', close]]); return; }
-  state.on = true; state.stop = false; const g = game(), time = g.phase12State, sp0 = time?.speed ?? 1, note = t => { ui.querySelector('.now').textContent = t; }, R = [], lock = await navigator.wakeLock?.request?.('screen').catch(() => null); let life = null, X = null;
-  bar(); if (time) time.speed = 0; FrameGovernor.hold(true); const ratio = v => g.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, v)), pr0 = g.renderer.getPixelRatio(), busy0 = Tick.busy(), f0 = Tick.stats.frames, h = globalThis.BerlinClock?.hhmm; let busy = [];
+  state.on = true; state.stop = false; const g = game(), note = t => { ui.querySelector('.now').textContent = t; }, R = [], lock = await navigator.wakeLock?.request?.('screen').catch(() => null); let life = null, X = null;
+  bar(); clock.speed = 0; FrameGovernor.hold(true); const ratio = v => g.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, v)), pr0 = g.renderer.getPixelRatio(), busy0 = Tick.busy(), f0 = Tick.stats.frames, h = globalThis.BerlinClock?.hhmm; let busy = [];
   try {
     const rows = []; for (const [i, p] of [...PLACES, DRIVE].entries()) { if (state.stop) throw 0; note(`${i + 1}/5 · ${p[0]}`); if (W().life()) W().life().testMinutes = 1050; rows.push(await walk(p, i === 3 ? 16 : 1.9, i === 3 ? 20000 : 11000)); life = W().life(); life.testMinutes = 1050; }
     if (state.stop) throw 0; { const b = Tick.busy(), n = Math.max(1, Tick.stats.frames - f0); busy = Object.entries(b).map(([k, v]) => [k, (v - (busy0[k] || 0)) / n]).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, v]) => `${k} ${v.toFixed(2)}`); }
@@ -85,7 +86,7 @@ async function run() {
     const top = `BERLIN LIFE SPEED TEST 4 · ${new Date().toISOString().slice(0, 16)} · ${/iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? 'iPad' : /iPhone/.test(navigator.userAgent) ? 'iPhone' : 'computer'} · ${innerWidth}×${innerHeight} @${devicePixelRatio} · ${globalThis.BerlinRender?.quality} ${pr0.toFixed(2)} · ${(1000 / refresh).toFixed(0)} Hz · in-game ${h}`, st = W().city().stream.stats, ph = W().drive?.()?.phys?.stats, text = [top, ...R, ph?.steps ? `Physics (your last drive): ${ph.ms.toFixed(2)} ms per picture · up to ${ph.most} bodies` : 'Physics: drive a car first, then test again', `Busy per picture (ms): ${busy.join(' · ')}`, `Tiles ${st.loads} · errors ${st.errors}`].join('\n');
     state.result = text; try { localStorage.setItem('berlin-speedtest', text); } catch {} finish(); await W().restore(from); result(head, text);
   } catch (e) { finish(); if (W()?.status().active) await W().restore(from).catch(() => {}); if (e) { console.error('[SpeedTest]', e); card('The test stopped', [String(e.message || e)], [['Close', close]]); } else close(); }
-  function finish() { state.on = false; X?.drop(); X = null; if (life) { life.testMinutes = null; life.extra = 0; } if (time) time.speed = sp0; FrameGovernor.hold(false); lock?.release?.().catch?.(() => {}); }
+  function finish() { state.on = false; X?.drop(); X = null; if (life) { life.testMinutes = null; life.extra = 0; } clock.speed = 1; FrameGovernor.hold(false); lock?.release?.().catch?.(() => {}); }
 }
 
 // ── Screen ──

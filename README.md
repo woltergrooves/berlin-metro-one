@@ -62,12 +62,12 @@ src/
   main.js               ← ingang van de game
   boot/BootSequence.js  ← de enige opstartvolgorde (vervangt de oude keten van 49 modules)
   state/                ← centrale state en de "eigenaars": Store, Tick, RenderBase, MaterialBase,
-                          StationProfiles, Surroundings, SceneCache
+                          StationProfiles, Surroundings
   core/                 ← Game, PlayerController, InputController, motion
-  world/                ← stations, treinen, WorldStreamer, Alexanderplatz (AlexanderHub)
+  metro/                ← de U2, de U8 en Alexanderplatz: één onderdeel per onderwerp, Metro.js brengt ze samen (docs/METRO.md)
   lines/                ← nieuwe lijnen: LineWorld (stations, tunnel, viaduct, Stadtbahn-bogen en -hallen),
                           LineRuntime (createLine), LineTrains (treinen + vertrekborden), LineTransfers,
-                          LineSurroundings, GodTeleport, U1Line … U9Line, S5Line
+                          LineSurroundings, U1Line … U9Line, S5Line
   data/                 ← lijngegevens uit OpenStreetMap (u1.js … u9.js, s5.js)
   street/                ← Walk3D (buiten lopen), Exits, Places (winkels, portemonnee), Interior + SpaetiRoom + RoomKit (binnen)
   city/                  ← de open stad: tegels, verkeer, stations, kaart, mensen en dingen op straat (CityPoints)
@@ -98,11 +98,12 @@ Nieuwe code hoort bij één eigenaar; oude patches worden niet uitgebreid.
 | materialen, stationstexturen | `src/state/MaterialBase.js` |
 | uiterlijk per U2/U8-station | `src/state/StationProfiles.js` |
 | 3D-omgeving buitenstations U2 | `src/state/Surroundings.js` |
-| Alexanderplatz: trap, Verteilerebene, gang en trap naar de U8, uitgang | `src/world/AlexanderHub.js` |
-| nieuwe lijnen | `src/lines/` + `src/data/<lijn>.js` (recept: data + `<Lijn>Line.js` met `createLine`, eigen gebied op de z-as, regel in `BootSequence`, `osm2places.py`-lijst, `GodTeleport.js` ORDER/COLORS, `<lijn>-test.mjs`) |
+| de U2, de U8 en Alexanderplatz | `src/metro/` (lijst per onderwerp: `docs/METRO.md`) |
+| ontdekken: vragen op plekken, posters met werk, de app Discover | `src/city/Discovery.js`, `src/city/Stories.js`, `src/phone/DiscoverPage.js`, gegevens in `src/data/discoveries.js` |
+| nieuwe lijnen | `src/lines/` + `src/data/<lijn>.js` (recept: data + `<Lijn>Line.js` met `createLine`, eigen gebied op de z-as, regel in `BootSequence`, `osm2places.py`-lijst, `src/ui/GodMenu.js` ORDER/COLORS, `<lijn>-test.mjs`) |
 | Stadtbahnviaduct, -bogen en -hallen | `src/lines/LineWorld.js` (`archShell`, `stadtbahnHall`) |
 | treinen en vertrekborden nieuwe lijnen | `src/lines/LineTrains.js` |
-| GOD-teleportmenu | `src/lines/GodTeleport.js` (rest van het GOD-menu: `InspectorGodV3.js` + `GodMenuMobileFixV4.js`) |
+| GOD-menu, met teleport | `src/ui/GodMenu.js` |
 | telefoon: inhoud / tab Stad / uiterlijk | `src/systems/Phone.js` / `CityPhone.js` / `PhoneSkin.js` |
 | overstappen tussen lijnen | `src/lines/LineTransfers.js` |
 | spelerslocatie in de save | Store-sectie `location` |
@@ -111,24 +112,6 @@ Nieuwe code hoort bij één eigenaar; oude patches worden niet uitgebreid.
 | mensen, pakketjes, posters, voordeur op straat | `src/city/CityPoints.js` |
 | uitgangen van U2, U8 en Alexanderplatz | `src/street/Exits.js` (nieuwe lijnen: `LineRuntime.toStreet`) |
 | timers en frame-hooks | `src/state/Tick.js` (geen eigen `setInterval`/`requestAnimationFrame`) |
-
-### Alexanderplatz (`AlexanderHub.js`)
-
-Vervangt het uiterlijk van vijf oude lagen (AlexanderConcourse, AlexanderplatzUpgrade, U8Alexanderplatz,
-AlexanderTransitionFix, AlexanderTransferOverlay). Die blijven geladen omdat lopen, de U8-hal en de
-U8-trein eraan hangen, maar alles wat ze in de trap, de hal, de gang en de trap naar de U8 neerzetten
-wordt verborgen en opnieuw gebouwd:
-
-- U2-kant crème tegels met rood, U8-gang groene tegels (zelfde kleuren als de stationsprofielen);
-  terrazzovloer, plafondpanelen, TL-lijnen, glazen balustrade rond het trapgat, winkels en kaartautomaten;
-- één BVG-bordenset uit één textuur-atlas, hoog onder het plafond (niet meer midden in de doorgang);
-- een echte uitgangstrap naar het plein met daglicht, U-Bahn-paal en de Fernsehturm (dag/nacht);
-  bovenaan sta je in de open stad;
-- trappen hebben echte treden; de loophoogte in `PlayerConcoursePatch` is lineair en loopt gelijk met de treden;
-- alles per materiaal samengevoegd: weinig draw calls voor het hele gebied.
-
-Console: `BerlinAlexHub.status()`, `BerlinAlexHub.showOld(true)` (oud tonen om te vergelijken).
-Test: `tools/consolidation/alex-shots.mjs <url> <map> [kwaliteit] [uur] [blikken]`.
 
 ## Testen
 

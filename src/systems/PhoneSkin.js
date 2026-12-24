@@ -14,6 +14,7 @@ import { page as kutsche } from '../phone/KutschePage.js';
 import { install as inHand } from '../phone/Phone3D.js';
 import { page as bets } from '../phone/BetPage.js';
 import { page as me } from '../phone/MePage.js';
+import { page as discover } from '../phone/DiscoverPage.js';
 
 const APPS = [
   { tab: 'me', name: 'Me', icon: '🪪', bg: 'linear-gradient(160deg,#f3cdd2,#b98a9c)', page: me },
@@ -33,7 +34,7 @@ const APPS = [
   { tab: 'radio', name: 'Radio', icon: '📻', bg: 'linear-gradient(160deg,#ff8a5c,#d1335b)', page: el => globalThis.BerlinRadio?.page(el) },
   { tab: 'money', name: 'Money', icon: '💳', bg: 'linear-gradient(160deg,#3ecf8e,#0b8f5b)', page: el => globalThis.BerlinMoney?.page?.(el) },
   { tab: 'market', name: 'Depot', icon: '📈', bg: 'linear-gradient(160deg,#3c4454,#10141c)', page: el => globalThis.BerlinMarket?.page?.(el) },
-  { tab: 'work', name: 'Discover', icon: '🔎', bg: 'linear-gradient(160deg,#c58bff,#7a35d6)', open: () => globalThis.BerlinPhase34?.openDiscovery?.() },
+  { tab: 'discover', name: 'Discover', icon: '🔎', bg: 'linear-gradient(160deg,#c58bff,#7a35d6)', page: discover },
   { tab: 'bag', name: 'Bag', icon: '🎒', bg: 'linear-gradient(160deg,#9aa4b2,#4c5563)', open: () => globalThis.BerlinStreet?.bag?.() },
 ];
 const DOCK = ['dial', 'schnack', 'web'];   // dock onderin; de rest staat op het beginscherm
@@ -104,7 +105,7 @@ const euro = c => `€${((c || 0) / 100).toFixed(2)}`;
 const clockNow = g => {
   const c = globalThis.BerlinState?.clock;
   if (c?.hhmm) return { hhmm: c.hhmm, day: c.weekdayName || '' };
-  const x = ((Math.floor(g?.phase12State?.minutes || 0) % 1440) + 1440) % 1440;
+  const x = ((Math.floor(globalThis.BerlinClock.minute) % 1440) + 1440) % 1440;
   return { hhmm: `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`, day: '' };
 };
 

@@ -15,9 +15,12 @@ import { installTransfers, fromLine } from './LineTransfers.js';
 import { LineSurroundings } from './LineSurroundings.js';
 import { LineCrowd } from '../people/LineCrowd.js';
 import { clock } from '../state/Clock.js';
+import { TrainModels } from '../metro/TrainModels.js';
+import { leaveU8 } from '../metro/Place.js';
+import { eta, ride as rideText } from '../metro/Display.js';
 import { LineTrain, DepartureBoards, trackZ, platformSide, DOOR_OFFSETS, HALF_LEN, INSIDE_W, ALL_TRAINS, WORLDS, blocked, trackClear } from './LineTrains.js';
 
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), LIVE = [];   // LIVE: het beeld-werk van elke lijn
 
 /**
  * Runtime voor één lijn. stations = de stations van de lijnwereld (LineWorld); godStations = welke het GOD-menu
@@ -36,23 +39,17 @@ const relevant = () => ALL_TRAINS.filter(t => t.zones.some(z => z.id === ID));
 const isGuest = t => t.line.id !== ID && !line.ring;   // Ring: de S42 is een volwaardige tegenrichting
 /** Het station van deze wereld waar de trein nu staat (of null). */
 const localStation = t => { const r = t.stations[t.currentIndex]; return stations.find(s => s.id === r?.id && !s.shared) || null; };
-let game = null, world = null, trains = [], boards = null, surround = null, deco = null, crowd = null, crowdAt = 0;
-const status = { installed: false, enters: 0, leaves: 0, hud: false, god: false, model: withTrains ? 'laden' : 'geen treinen', boardings: 0, alightings: 0 };
+let game = null, world = null, trains = [], boards = null, surround = null, deco = null, crowd = null, crowdAt = 0, rest = 0;
+const status = { installed: false, enters: 0, leaves: 0, model: withTrains ? 'laden' : 'geen treinen', boardings: 0, alightings: 0 };
 
 const onLine = p => p?.__line === line.id;
 const openAir = st => st.kind !== 'tunnel';
-
-function resetOtherLines(p) {
-  p.activeTrain = null; p.__u8Active = false; p.__u8Area = false; p.__u8FullStation = null;
-  p.__u8LastTrainX = null; p.__u8ActiveTrainId = null; p.__u8LocalX = null; p.__u8LocalZ = null;
-  p.__openAirStation = false; globalThis.__berlinMetroU8Passenger = false;
-}
 
 /** Zet de speler op het perron van station `index` (GOD-menu; later ook overstappen). */
 function enter(index, { side = 1, dx = -10, at = null, below = false } = {}) {
   const st = stations[clamp(index | 0, 0, stations.length - 1)], p = game.player;
   if (!below && !st.shared && globalThis.BerlinWalk3D?.open?.(ID, st.index)) return;   // this station stands in the open city (CityPlatforms.js)
-  resetOtherLines(p);
+  leaveU8(p);
   const cs = crossSection(st.layout), band = cs.walk.length === 1 ? cs.walk[0] : cs.walk[side > 0 ? 1 : 0];
   p.__line = line.id; p.__lineStation = st.index; p.__lineOpenAir = openAir(st);
   // Na een overstap: naast het overstaptrapgat (het perron op kijkend).
@@ -181,7 +178,7 @@ function ride(p, delta) {
 
 /** Een meerijder komt vanuit een andere lijnwereld deze wereld binnen (U3b). */
 function join(t) {
-  const p = game.player; resetOtherLines(p); const i = world.indexOf(t.x); p.__line = ID; p.__lineStation = i; p.__lineOpenAir = openAir(stations[i]); world.prime(i); p.__lineTrain = t; t.rider = true; p.__lineRide = { ox: -2.7, oz: 0 }; p.yaw = t.direction > 0 ? -Math.PI / 2 : Math.PI / 2; ride(p, 0);
+  const p = game.player; leaveU8(p); const i = world.indexOf(t.x); p.__line = ID; p.__lineStation = i; p.__lineOpenAir = openAir(stations[i]); world.prime(i); p.__lineTrain = t; t.rider = true; p.__lineRide = { ox: -2.7, oz: 0 }; p.yaw = t.direction > 0 ? -Math.PI / 2 : Math.PI / 2; ride(p, 0);
 }
 function adopt(p, x) {
   const i = world.indexOf(x);
@@ -204,123 +201,32 @@ function updateTrains(p, delta) {
   }
 }
 
-function installMovement() {
-  const p = game.player, base = p.updateMovement;
-  p.updateMovement = function (delta) {
-    if (onLine(this) && !this.activeTrain) {
-      updateTrains(this, delta);
-      return this.__lineTrain ? ride(this, delta) : move(this, delta);
-    }
-    return base.call(this, delta);
-  };
+/** Eén stap van de speler op deze lijn (metro/Walking.js): eerst de treinen, dan de meerijder. */
+function walk(p, delta) { updateTrains(p, delta); return p.__lineTrain ? ride(p, delta) : move(p, delta); }
+
+// Treinmodel: het HK-model van de U2, of een eigen model (S-Bahn). Lukt het niet, dan gewone gele wagens.
+async function loadTrains() { const t = template ? template() : await TrainModels.load('U2'); for (const tr of trains) tr.build(t); status.model = t ? (template ? t.name || 'eigen' : 'HK') : 'reserve'; }
+
+/** Welke treinen je hoort (metro/Sound.js). */
+const heard = p => relevant().filter(t => t.visibleIn(ID) || p.__lineTrain === t).map(t => ({ t, d: Math.abs((t.drawX ?? t.x) - p.position.x), yours: t === p.__lineTrain, at: t.x }));
+
+/** Wat het scherm zegt (metro/Display.js): waar je bent, welke treinen komen, een korte uitleg. */
+function display(p) {
+  const t = p.__lineTrain, st = stations[p.__lineStation];
+  if (t) { const tl = t.timeline; return rideText(tl, t.line.id, 'Get off at an open door.', tl.state === 'boarding' ? `Doors open · you can get off now · next stop ${tl.destinationName}.` : `Nächster Halt: ${tl.destinationName}.`); }
+  const here = relevant().map(tr => [tr, tr.routeIndex(st.id)]).filter(([tr, i]) => i >= 0 && (tr.line.ring || (i + tr.direction >= 0 && i + tr.direction < tr.stations.length))), multi = new Set(here.map(([tr]) => tr.line.id)).size > 1;
+  const deps = here.map(([tr, i]) => [tr, tr.etaToStation(i)]).sort((a, b) => (line.sbahn ? 0 : b[0].direction - a[0].direction) || a[1] - b[1]).slice(0, 4).map(([tr, s]) => `${multi ? tr.line.id + ' ' : ''}${tr.timeline.terminusName} ${eta(s)}`);
+  return { name: st.name, status: deps.join(' · ') || ID, way: null, hint: here.some(([tr]) => tr.boardableAtStation(st)) ? 'Doors open · walk to a door and get on.' : hintFor(st) };
 }
-
-// Treinmodel: het HK-model van de U2 (BlenderTrainsV1), anders een eenvoudige gele trein.
-async function loadTrains() {
-  if (template) { const t = template(); for (const tr of trains) tr.build(t); status.model = t.name || 'eigen'; return; }
-  let template_ = null;
-  for (let i = 0; i < 80 && !globalThis.BerlinBlenderTrains?.load; i++) await Tick.sleep(250, 'boot.' + ID + 'Trains');
-  try { template_ = await globalThis.BerlinBlenderTrains?.load?.('U2'); } catch { template_ = null; }
-  for (const t of trains) t.build(template_);
-  status.model = template_ ? 'HK (Blender)' : 'reserve';
-}
-
-// Geluid: ritgeluid, waarschuwingssignaal bij het sluiten van de deuren (samples uit AudioSystem).
-function installAudio() {
-  Tick.every(`${ID}.audio`, 1000, () => {
-    const a = game.audioSystem, flag = '__lineAudio' + ID; if (!a || a[flag]) return;
-    a[flag] = true;
-    const base = a.update.bind(a), warned = new Map();
-    let lastX = new Map();
-    a.update = function () {
-      base();
-      const p = game.player; if (!this.unlocked || !onLine(p)) return;
-      let near = 0, speed = 0;
-      for (const t of relevant()) {
-        if (!t.visibleIn(ID) && p.__lineTrain !== t) continue;
-        const v = Math.min(40, Math.abs(t.x - (lastX.get(t) ?? t.x)) * 60); lastX.set(t, t.x);
-        const d = Math.abs((t.drawX ?? t.x) - p.position.x), n = p.__lineTrain === t ? 1 : Math.max(0, 1 - d / 90);
-        if (n > near) { near = n; speed = v; }
-        // Kort voor vertrek: het BVG-waarschuwingssignaal.
-        const left = (t.timeline.isTerminal ? CONFIG.train.terminalDwellSeconds : CONFIG.train.doorOpenSeconds) - t.timeline.stateTime;
-        const key = `${t.currentIndex}`;
-        if (t.state === 'boarding' && !t.timeline.isTerminal && left < (/^S/.test(ID) ? 3.1 : 0.72) && d < 48 && warned.get(t) !== key) { warned.set(t, key); if (!(/^S/.test(ID) && globalThis.BerlinCitySound?.door())) this.playSample(this.warning, 0.72); }
-      }
-      const moving = Math.min(1, speed / 18), target = near * (0.005 + 0.125 * moving);
-      this.ride.volume = clamp(this.ride.volume + (target - this.ride.volume) * 0.2, 0, 1);
-      this.ride.playbackRate = 0.94 + 0.12 * moving;
-    };
-  });
-}
-
-// HUD: lijnsymbool in de lijnkleur, stationsnaam, korte uitleg.
-function installHud() {
-  const hud = game.ui, flag = '__lineHud' + ID; if (!hud?.updatePlayer || hud[flag]) return;
-  hud[flag] = true; status.hud = true;
-  const base = hud.updatePlayer.bind(hud);
-  // game.ui is een doorgeefobject (BootSequence) zonder DOM-velden → elementen zelf opzoeken.
-  const q = id => document.querySelector(id);
-  const el = { hud: q('#hud'), stationName: q('#stationName'), trainStatus: q('#trainStatus'), hint: q('#hint'), routeProgress: q('#routeProgress'),
-    routeProgressFill: q('#routeProgressFill'), routeProgressDot: q('#routeProgressDot'), routeStartLabel: q('#routeStartLabel'), routeEndLabel: q('#routeEndLabel') };
-  hud.updatePlayer = function (player, ...args) {
-    base(player, ...args);
-    if (!onLine(player)) return;
-    const st = stations[player.__lineStation];
-    const t = player.__lineTrain, L = t ? t.line : line;
-    const badge = el.hud?.querySelector?.('.station-chip .u-badge');
-    if (badge) { badge.textContent = L.id; badge.style.background = L.color; badge.style.color = L.textColor || '#fff'; }
-    el.routeProgress?.classList?.toggle('hidden', !t);
-    if (t) {
-      // Meerijden: voortgang naar de volgende halte (zelfde balk als bij de U2).
-      const tl = t.timeline, end = tl.isTerminal, prog = end ? 1 : clamp(tl.routeProgress || 0, 0, 1), pct = `${prog * 100}%`;
-      if (el.routeProgressFill) el.routeProgressFill.style.width = pct;
-      if (el.routeProgressDot) el.routeProgressDot.style.left = pct;
-      if (el.routeStartLabel) el.routeStartLabel.textContent = tl.originName;
-      if (el.routeEndLabel) el.routeEndLabel.textContent = end ? 'Endstation' : tl.destinationName;
-      if (el.stationName) el.stationName.textContent = tl.state === 'cruising' ? 'Unterwegs' : tl.originName;
-      if (el.trainStatus) el.trainStatus.textContent = `${L.id} towards ${tl.terminusName}`;
-      if (el.hint) el.hint.textContent = end ? `${tl.originName} · terminus. Get off at an open door.`
-        : tl.state === 'boarding' ? `Doors open · you can get off now · next stop ${tl.destinationName}.`
-        : `Nächster Halt: ${tl.destinationName}.`;
-      return;
-    }
-    if (el.stationName) el.stationName.textContent = st.name;
-    const fmt = s => !Number.isFinite(s) ? '—' : s <= 0.9 ? 'now' : `${Math.floor(Math.ceil(s) / 60)}:${String(Math.ceil(s) % 60).padStart(2, '0')}`;
-    const here = relevant().map(tr => [tr, tr.routeIndex(st.id)]).filter(([tr, i]) => i >= 0 && (tr.line.ring || (i + tr.direction >= 0 && i + tr.direction < tr.stations.length)));
-    const multi = new Set(here.map(([tr]) => tr.line.id)).size > 1;
-    const deps = here.sort((a, b) => (line.sbahn ? 0 : b[0].direction - a[0].direction) || a[0].etaToStation(a[1]) - b[0].etaToStation(b[1]))
-      .slice(0, 4).map(([tr, i]) => `${multi ? tr.line.id + ' ' : ''}${tr.timeline.terminusName} ${fmt(tr.etaToStation(i))}`);
-    if (el.trainStatus) el.trainStatus.textContent = deps.join(' · ') || ID;
-    if (el.hint) el.hint.textContent = here.some(([tr]) => tr.boardableAtStation(st))
-      ? 'Doors open · walk to a door and get on.'
-      : st.transfer?.closed ? `Übergang ${st.transfer.label || st.transfer.line} (${st.transfer.note || 'not in the game yet'}) · wait for the ${ID} or take the stairs outside.`
-      : st.transfer ? `Transfer ${st.transfer.label || st.transfer.line}: stairwell on the side of ${st.index > 0 ? stations[st.index - 1].name : line.ring ? stations.at(-1).name : 'the tunnel end'}.`
-      : !withTrains ? `${ID} trains coming soon · take the stairs outside (Ausgang).`
-      : st.embank ? `Above-ground station · wait for the ${ID} or take the stairs outside (Ausgang).`
-      : line.ring ? `Ringbahn · wait for the S41 ↻ or S42 ↺ or take the stairs ${st.kind === 'cutting' ? 'up' : 'down'} (Ausgang).`
-      : line.sbahn && st.kind === 'tunnel' ? `Nord-Süd tunnel · wait for the S-Bahn or take the stairs up (Ausgang).`
-      : line.sbahn && st.kind === 'cutting' ? `S-Bahn in an open cutting · wait for the S-Bahn or take the stairs up to the street (Ausgang).`
-      : line.sbahn ? `S-Bahn on the Stadtbahn viaduct · wait for the S-Bahn or take the stairs down (Ausgang).`
-      : st.kind === 'viaduct' ? `Hochbahn above the street · wait for the ${ID} or take the stairs outside (Ausgang).`
-      : st.kind === 'cutting' ? `Open cutting · wait for the ${ID} or take the stairs up to the street (Ausgang).`
-      : `Underground station · wait for the ${ID} or take the stairs outside (Ausgang).`;
-  };
-}
-
-// GOD-menu: sinds 8 nov één teleportblok voor alle lijnen (src/lines/GodTeleport.js leest godStations).
-function installGod() { status.god = true; }
-
-// Hemel boven viaduct/ingraving (dag/nacht uit RenderBase), alleen tijdens het tekenen.
-function installSky() {
-  const r = game.renderer, render = r.render;
-  const sky = new THREE.Color();
-  r.render = function (scene, camera) {
-    const p = game.player;
-    if (scene !== game.scene || !onLine(p) || !p.__lineOpenAir) return render.call(this, scene, camera);
-    const bg = scene.background;
-    sky.copy(globalThis.BerlinRender?.sky || sky.setHex(0x9db7c5)); scene.background = sky;
-    try { return render.call(this, scene, camera); } finally { scene.background = bg; }
-  };
+function hintFor(st) {
+  const T = st.transfer, up = st.kind === 'cutting';
+  if (T?.closed) return `Übergang ${T.label || T.line} (${T.note || 'not in the game yet'}) · wait for the ${ID} or take the stairs outside.`;
+  if (T) return `Transfer ${T.label || T.line}: stairwell on the side of ${st.index > 0 ? stations[st.index - 1].name : line.ring ? stations.at(-1).name : 'the tunnel end'}.`;
+  if (!withTrains) return `${ID} trains coming soon · take the stairs outside (Ausgang).`;
+  if (st.embank) return `Above-ground station · wait for the ${ID} or take the stairs outside (Ausgang).`;
+  if (line.ring) return `Ringbahn · wait for the S41 ↻ or S42 ↺ or take the stairs ${up ? 'up' : 'down'} (Ausgang).`;
+  if (line.sbahn) return st.kind === 'tunnel' ? 'Nord-Süd tunnel · wait for the S-Bahn or take the stairs up (Ausgang).' : up ? 'S-Bahn in an open cutting · wait for the S-Bahn or take the stairs up to the street (Ausgang).' : 'S-Bahn on the Stadtbahn viaduct · wait for the S-Bahn or take the stairs down (Ausgang).';
+  return st.kind === 'viaduct' ? `Hochbahn above the street · wait for the ${ID} or take the stairs outside (Ausgang).` : up ? `Open cutting · wait for the ${ID} or take the stairs up to the street (Ausgang).` : `Underground station · wait for the ${ID} or take the stairs outside (Ausgang).`;
 }
 
 function frame() {
@@ -333,7 +239,7 @@ function frame() {
       p.__lineStation = i; p.__lineOpenAir = openAir(stations[i]);
     }
   }
-  const active = onLine(p);
+  const active = onLine(p), now = performance.now(); if (!active && now < rest) return; rest = active ? 0 : now + 2000;   // een lijn waar je niet bent: af en toe kijken of ze opgeruimd kan worden
   world.update(p.position.x, active);
   surround?.update(p, active, p.position.x);
   if (active) {
@@ -349,7 +255,7 @@ function frame() {
     boards?.update(p.__lineTrain ? null : stations[p.__lineStation], list, true);
   } else boards?.update(null, [], false);
   deco?.update(p, active);
-  const now = performance.now(), dt = Math.min(0.1, (now - crowdAt) / 1000); crowdAt = now;
+  const dt = Math.min(0.1, (now - crowdAt) / 1000); crowdAt = now;
   crowd?.update(p, active, active ? relevant() : [], clock.minute, dt);
 }
 
@@ -359,7 +265,7 @@ async function install() {
     if (g?.player && g.scene && g.renderer && Array.isArray(g.u8Trains)) {
       const flag = '__line' + ID; if (g[flag]) return; g[flag] = true; game = g;
       world = new LineWorld(g.scene, line, stations);
-      WORLDS[ID] = { world, line, api: { adopt, join } };
+      WORLDS[ID] = { world, line, api: { adopt, join, walk, heard, display } };
       crowd = new LineCrowd(world, line, stations);
       if (surroundings) surround = new LineSurroundings(world, line, stations);
       if (withTrains) {
@@ -383,10 +289,9 @@ async function install() {
       }
       if (withTrains || dfiRows > 2) boards = new DepartureBoards(line, world.root, dfiRows);
       if (decor) deco = decor(world, stations);
-      installMovement(); installHud(); installGod(); installSky(); installAudio();
-      if (withTrains) loadTrains();
+      if (withTrains) void loadTrains();
       for (const t of trains) t.place();
-      Tick.frame(ID + 'Line', { before: frame });
+      LIVE.push(frame); if (LIVE.length === 1) Tick.frame('Lines', { before() { if (Tick.away && Tick.stats.frames % 120) return; for (const f of LIVE) f(); } });
       if (transfers) installTransfers(g, { id: ID, stations, enter, sign: typeof transfers === 'object' ? transfers : null, detach: () => { if (onLine(g.player)) clearLine(g.player); } });   // U5: transfers = bord voor U2/U8
       status.installed = true;
       console.info(`[Metro] ${ID} ready`);

@@ -9,15 +9,15 @@ import { Tick } from './Tick.js';
 // Bestaande bronnen (zie docs/FASE-1-PLAN.md):
 //   geld      game.economy.balanceCents · localStorage 'metro-economy-v2'.balanceCents ·
 //             localStorage 'berlin-economy-v4@<slot>' (cash + bank)
-//   tijd      BerlinLife.state.clock (dag + minuut) · __berlinMetroTime.minutes
+//   tijd      state/Clock.js
 //   locatie   game.player.currentStation · open stad (player.__walk3d)
-//   carrière, reputatie   BerlinLife.state
 //   contacten, woning     'metro-economy-v2'
-//   ontdekkingen          'berlin-discovery-v4@<slot>' · BerlinLife.state.discovered
+//   ontdekkingen          city/Discovery.js, CityPlay.js (secties `discovery`, `sandbox`)
 //   saves                 BerlinSaveSlots
 
 import { wallet } from './Wallet.js';
 import { clock } from './Clock.js';
+import { readSection } from './Store.js';
 
 function readJson(key) {
   try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch { return null; }
@@ -37,7 +37,7 @@ function readMoney() {
   const game = globalThis.__berlinMetroGame;
   const slot = activeSlot();
   const v2 = readJson('metro-economy-v2');
-  const v4 = globalThis.BerlinPhase34?.economy || readJson(`berlin-economy-v4@${slot}`);
+  const v4 = readJson(`berlin-economy-v4@${slot}`);
   const sources = {
     game: num(game?.economy?.balanceCents),
     economyV2: num(v2?.balanceCents),
@@ -57,14 +57,12 @@ function readMoney() {
 
 function readTime() {
   // Sinds stap 4 is er één klok; de oude plekken zijn ervan afgeleid.
-  const metroMinutes = num(globalThis.__berlinMetroTime?.minutes);
-  const life = globalThis.BerlinLife?.state?.clock;
   return {
     day: clock.dayNumber,
     weekday: clock.weekdayName,
     minute: clock.minute,
     clock: clock.hhmm,
-    sources: { clock: clock.hhmm, berlinLife: hhmm(num(life?.minute)), metroTime: hhmm(metroMinutes), homeDay: num(readJson('metro-economy-v2')?.home?.day) },
+    sources: { clock: clock.hhmm, homeDay: num(readJson('metro-economy-v2')?.home?.day) },
   };
 }
 
@@ -80,21 +78,12 @@ function readLocation() {
 }
 
 function readLife() {
-  const s = globalThis.BerlinLife?.state;
   const v2 = readJson('metro-economy-v2');
-  const disc = readJson(`berlin-discovery-v4@${activeSlot()}`);
   return {
-    story: s?.story ? { chapter: s.story.chapter, stage: s.story.stage, goal: s.story.goal } : null,
-    career: s?.career ? { ...s.career } : null,
-    reputation: s?.reputation ? { ...s.reputation } : null,
     contacts: v2?.contacts ? Object.fromEntries(Object.entries(v2.contacts).filter(([k]) => !k.startsWith('__')).map(([k, c]) => [k, { met: !!c.met, relationship: c.relationship ?? 0 }])) : null,
     home: v2?.home ? { day: v2.home.day, nextRentDay: v2.home.nextRentDay, rentDebt: v2.home.rentDebt, roomScore: v2.home.roomScore } : null,
     inventory: v2?.home?.storageItems ? { ...v2.home.storageItems } : null,
-    discovery: {
-      discovered: Object.keys(disc?.discovered || {}).length,
-      visited: Object.keys(disc?.visited || {}).length,
-      jobLeads: Object.keys(disc?.jobLeads || {}).length,
-    },
+    discovery: { sights: readSection('sandbox')?.sights?.length || 0, solved: { ...readSection('discovery')?.solved } },
   };
 }
 
@@ -117,8 +106,7 @@ export function consistency(snap = snapshot()) {
   const m = Object.entries(snap.money.sources).filter(([, v]) => v !== null);
   if (new Set(m.map(([, v]) => v)).size > 1) issues.push({ area: 'geld', detail: Object.fromEntries(m) });
   const t = snap.time.sources;
-  if ((t.berlinLife && t.berlinLife !== t.clock) || (t.metroTime && t.metroTime !== t.clock)) issues.push({ area: 'tijd', detail: { klok: t.clock, berlinLife: t.berlinLife, metroTime: t.metroTime } });
-  if (snap.time.day !== null && t.homeDay !== null && snap.time.day !== t.homeDay) issues.push({ area: 'dag', detail: { berlinLife: snap.time.day, woning: t.homeDay } });
+  if (snap.time.day !== null && t.homeDay !== null && snap.time.day !== t.homeDay) issues.push({ area: 'dag', detail: { klok: snap.time.day, woning: t.homeDay } });
   return issues;
 }
 

@@ -18,8 +18,8 @@ const { SECTIONS, KEYS } = await import(src + '/state/Owner.js');
 /** Settings of this device: never part of a save, never shared. */
 const DEVICE = /^(berlin-(voices|sharp|heights|easy-drive|car-view|engine|map-off2?|map-photo|speedtest|ambience|steps|announce|radio.*|shader-log|stationlight|season|first-look|loaded-once|walk3d|music.*|en-strings-v1)|berlinLife\.quality|berlin\.safe\.backup.*|berlin-room|berlin-save-slots-v1\.before-format-2)$/;
 /** Luck in these files is only picture or sound. */
-const LOOK = /(lines\/LineWorld|TexturesV2|GfxV3|VisualPolish|CityFireworks|TrainPolish|CityWeather|\/sounds?\.js|\/snd\.js|systems\/(Ambience|CitySound|StreetMusic|CarRadio)|orchestra|musik|friedrichshain\/music|PoliceVan|people\/People\.js)/;
-const TIME_OK = /^(state\/(City|Season|Store|Clock|SaveFormat|EnglishSaveMigration)|systems\/(SaveSlotBootV1|SafeSaveBootstrapV1|SpeedTest))\.js$/, LUCK_OK = /^state\/(Chance|City)\.js$/, SOUND = /getChannelData|createBufferSource|createOscillator/;
+const LOOK = /(lines\/LineWorld|metro\/Paint|CityFireworks|CityWeather|\/sounds?\.js|\/snd\.js|systems\/(Ambience|CitySound|StreetMusic|CarRadio)|orchestra|musik|friedrichshain\/music|PoliceVan|people\/People\.js)/;
+const TIME_OK = /^(state\/(City|Season|Store|Clock|SaveFormat|EnglishSaveMigration)|systems\/(SaveSlots|SafeSave|SpeedTest))\.js$/, LUCK_OK = /^state\/(Chance|City)\.js$/, SOUND = /getChannelData|createBufferSource|createOscillator/;
 const files = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? (e.name === 'vendor' ? [] : files(`${d}/${e.name}`)) : e.name.endsWith('.js') ? [`${d}/${e.name}`] : []));
 const kids = n => Object.entries(n).filter(([k]) => k !== 'parent').flatMap(([, v]) => (Array.isArray(v) ? v : [v])).filter(v => v && typeof v.type === 'string'), walk = (n, f) => { f(n); for (const c of kids(n)) { c.parent = n; walk(c, f); } };
 const isRandom = n => n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && (n.callee.object.name === 'Math' && n.callee.property.name === 'random' || n.callee.object.name === 'crypto');
@@ -89,7 +89,7 @@ const open = (state, ms = 0) => { T += ms; if (state) mem.set('berlin-state-v2',
 }
 { // saving
   open(null); play(2); writes = 0; const h = clock.minute; play(50); if (writes > 6) no('saving', `${writes} times in fifty seconds`); if (Math.floor(h / 60) === Math.floor(clock.minute / 60) && writes < 4) no('saving', `only ${writes} times in fifty seconds`); writes = 0; at(2, 9, 59); writes = 0; play(2); if (!writes) no('saving', 'not at a new hour'); play(3); for (const f of on.pagehide) f(); if (Math.abs(stored().clock.minute - clock.minute) > 0.02) no('saving', 'not when the game closes');
-  const t = fs.readFileSync(src + '/systems/Phase12FixV2.js', 'utf8').match(/dt=Math\.min\(([\d.]+),/); if (!(t && +t[1] >= 0.2 && +t[1] <= 1)) no('saving', 'slow pictures make a slow clock, or being away counts as time');
+  const t = fs.readFileSync(src + '/core/Game.js', 'utf8').match(/clock\.tick\(Math\.min\(([\d.]+),/); if (!(t && +t[1] >= 0.2 && +t[1] <= 1)) no('saving', 'slow pictures make a slow clock, or being away counts as time');
 }
 { // owner and seed
   console.error = none; S.writeSection('nobody', 1); if (stored().nobody || S.readSection('nobody') !== null) no('owner', 'a section without an owner is saved'); console.error = error; const old = { schema: 2, updatedAt: T, clock: { dayNumber: 40, minute: 700, totalMinutes: 5e4, played: 900, weekdayOffset: 0 } }; open(old); if (city.seed !== 129) no('owner', `an old city gets seed ${city.seed}`); open(null); const a = city.seed; if (a === 129 || !(a > 0)) no('owner', 'a new city has no seed of its own'); play(20); open(stored()); if (city.seed !== a) no('owner', 'the seed is not kept'); if (stored().city.day !== clock.dayNumber) no('owner', 'the day of the city is not kept');

@@ -19,7 +19,8 @@ import { CONFIG } from '../config.js';
 import { clock } from '../state/Clock.js';
 import { SpaetiRoom } from './SpaetiRoom.js';
 import { Interior } from './Interior.js';
-import { U8_STOPS, U8_ALEX_INDEX, stopX } from '../systems/U8FullLineVisual.js';
+import { U8_STOPS, U8_ALEX_INDEX, U8_Y } from '../data/u8.js';
+import { leaveU8, standOnU8 } from '../metro/Place.js';
 import { CityStream, NAV } from '../city/CityStream.js';
 import { CityLife } from '../city/CityLife.js';
 import { CityStations } from '../city/CityStations.js';
@@ -33,7 +34,8 @@ import { CityMap } from '../city/CityMap.js';
 import { route, follow, line, far, long, Trail } from '../city/CityRoute.js';
 import { NavSign } from '../city/NavSign.js';
 import { CityDrive, TARIFF } from '../city/CityDrive.js';
-import { CityPlay, SIGHTS } from '../city/CityPlay.js';
+import { CityPlay } from '../city/CityPlay.js';
+import { SIGHTS } from '../data/discoveries.js';
 import { CityPolice } from '../city/CityPolice.js';
 import { CityBodies } from '../city/CityBodies.js';
 import { CityNight } from '../city/CityNight.js';
@@ -93,7 +95,7 @@ function setPos(x, z, y = null) {
 let gy = 0.1; const ground = (x, z) => { const n = city.stream.nav(x, z), g = n === NAV.road ? 0 : 0.1; gy += (g - gy) * 0.35; return gy; };
 
 function underground(p) {   // let go of trains and platforms
-  p.activeTrain = null; p.__u8Active = false; p.__u8Area = false; p.__u8FullStation = null; p.__u8ActiveTrainId = null; p.__openAirStation = false; globalThis.__berlinMetroU8Passenger = false;
+  leaveU8(p);
   if (p.__lineTrain) { p.__lineTrain.rider = false; p.__lineTrain = null; p.__lineRide = null; } p.__line = null; p.__lineStation = null; p.__lineOpenAir = false;
 }
 let entering = false;
@@ -159,7 +161,7 @@ function watch(p) {
 function platform(line, idx, name) { return hasOpen(line, idx) ? onto(line, idx) : platformBelow(line, idx, name); }
 function platformBelow(line, idx, name) {
   const p = game.player; p.pitch = 0;
-  if (line === 'U8') { if (idx === U8_ALEX_INDEX) return goUnder2(6, name); const alex = game.stations.find(s => s.id === 'alexanderplatz'); p.__line = null; p.__u8Active = false; p.__u8ActiveTrainId = null; p.__u8FullStation = idx; p.__u8Area = true; p.position.set(stopX(idx) + 20.4, EYE - 4, alex.z + 49); p.yaw = Math.PI / 2; for (const s of U8_STOPS) { if (s.id === U8_ALEX_INDEX) continue; const q = game.scene.getObjectByName(`U8:${s.name}`); if (q) q.visible = s.id === idx; } }
+  if (line === 'U8') { if (idx === U8_ALEX_INDEX) return goUnder2(6, name); standOnU8(p, idx, 20.4, game.metro.zc, EYE + U8_Y); p.yaw = Math.PI / 2; }
   else if (line === 'U2') return goUnder2(idx, name); else { const L = globalThis.BerlinLines?.[line]; if (!L?.enter) return goUnder2(6, 'Alexanderplatz'); L.enter(idx, { at: 'exit', below: true }); }
   if (name) game.ui?.notify?.(`${line} · ${name}`); return true;
 }
@@ -312,7 +314,7 @@ function offer(x, z) {
   const fa = !fly?.on && fairs.at(x, z); if (fa) return action(fa.text, fa.fn); const pl = !L.shopAt(x, z) && ground2.at(x, z); if (pl) return action(pl.text, pl.fn);
   const td = today.at(x, z);
   const s = L.shopAt(x, z), q = s ? null : looseSpot(x, z), S = globalThis.BerlinStreet, k = s?.spot || q, p = k ? S?.at(k.station, k.spot) : s && signPlace(s), o2 = p && S?.outdoors(p);
-  if (o2) return action(o2.text, o2.room ? () => goInside(p, s || { x: q.x, z: q.z, yaw: Math.atan2(x - q.x, z - q.z) }) : o2.fn); if (at) return action(at.text, at.fn); if (td) return action(td.text, td.fn); action('', null);
+  if (o2 && !(at && o2.last)) return action(o2.text, o2.room ? () => goInside(p, s || { x: q.x, z: q.z, yaw: Math.atan2(x - q.x, z - q.z) }) : o2.fn); if (at) return action(at.text, at.fn); if (td) return action(td.text, td.fn); action('', null);
 }
 /** A car that is not yours. Whoever sees it calls the police; a driver who has to get out always does. */
 function take(o) { const theft = o.kind === 'car' && !o.q.mine, [x, z] = local(), w = theft && law.witness(x, z); mount(o); if (!theft || !drive.kind) return; drive.hot = true; drive.seen = !!w; drive.since = performance.now(); if (w) law.report('steal', x, z, { by: w }); else { game.ui?.notify?.('Nobody saw you take it'); night2.garage?.hint(); } }
@@ -414,10 +416,10 @@ const hush = on => { if (on !== hushed) { hushed = on; document.documentElement.
 function company(p, dt) {
   const w = p.__walk3d || !life2 ? null : under; if (!w?.riding || !w.id) { if (below2?.on) { below2.on = false; hush(false); life2.rideOver(); action('', null); } return; } if (!below2) { below2 = { g: new THREE.Group(), on: false }; below2.g.name = 'Prop_Company'; game.scene.add(below2.g); }
   const t = p.__lineTrain, r = p.__lineRide, a = p.activeTrain, P = p.position, o = t ? { ox: r.ox, oz: r.oz, f: [1, 0], r: [0, 1], m: r.ox > 0 ? 12.5 : -12.5 } : a ? { ox: P.z - a.group.position.z, oz: P.x - a.trackX, f: [0, 1], r: [1, 0], m: 0 } : { ox: p.__u8LocalX ?? 0, oz: p.__u8LocalZ ?? 0, f: [1, 0], r: [0, 1], m: 0 }; below2.on = true;
-  life2.ride(Math.min(0.1, dt), { id: w.id, s: w.s, l: w.l, stop: t ? t.state !== 'cruising' : (a?.timeline || globalThis.__berlinMetroU8Train?.userData?.u8?.service?.timeline)?.state !== 'cruising', x: w.x, z: w.z, eye: game.camera.position, host: below2.g, at: { x: P.x - o.f[0] * o.ox - o.r[0] * o.oz, y: P.y - EYE + (t?.template?.userData?.cabs ? 0 : FLOOR), z: P.z - o.f[1] * o.ox - o.r[1] * o.oz }, f: o.f, r: o.r, ox: o.ox, oz: o.oz, lo: o.m - 9.5, hi: o.m + 9.5 });
+  life2.ride(Math.min(0.1, dt), { id: w.id, s: w.s, l: w.l, stop: t ? t.state !== 'cruising' : (a?.timeline || game.metro.trainU8?.timeline)?.state !== 'cruising', x: w.x, z: w.z, eye: game.camera.position, host: below2.g, at: { x: P.x - o.f[0] * o.ox - o.r[0] * o.oz, y: P.y - EYE + (t?.template?.userData?.cabs ? 0 : FLOOR), z: P.z - o.f[1] * o.ox - o.r[1] * o.oz }, f: o.f, r: o.r, ox: o.ox, oz: o.oz, lo: o.m - 9.5, hi: o.m + 9.5 });
   const h = life2.aboard.at(); action(h?.text || '', h?.fn); hush(!!life2.talk);
 }
-function buyTicket() { if (!globalThis.BerlinStreet?.charge(400, 'Ticket Berlin AB', { where: 'BVG', src: 'bvg' })) return; const s = game.metroEconomy; s.ticket = { type: 'AB', remainingMinutes: 120, boughtAt: game.phase12State?.minutes ?? 0 }; globalThis.BerlinStreet.earn(0); game.ui?.notify?.('🎫 AB ticket · two hours'); }
+function buyTicket() { if (!globalThis.BerlinStreet?.charge(400, 'Ticket Berlin AB', { where: 'BVG', src: 'bvg' })) return; const s = game.metroEconomy; s.ticket = { type: 'AB', remainingMinutes: 120, boughtAt: clock.minute }; globalThis.BerlinStreet.earn(0); game.ui?.notify?.('🎫 AB ticket · two hours'); }
 /** Through a gate into a yard, or back out. */
 function through(to, name) { fade(true, name); setTimeout(() => { setPos(to.x, to.z); if (city.stream.nav(to.x, to.z) === NAV.house) setPos(...city.stream.freeNear(to.x, to.z, false)); game.player.yaw = to.yaw + Math.PI; game.player.pitch = 0; setTimeout(() => fade(false), 160); }, 90); }
 function stopRide(q) { if (!riding) return; life2?.rideOver(); if (q?.line === '200') document.dispatchEvent(new CustomEvent('metro-surface-arrived', { detail: { id: `walk-${Date.now()}`, line: '200' } })); riding = null; H.floor = 0; city.rail.ride = null; if (!q) return; const [sx, sz] = q.side, S = city.stream; let at = null; for (let r = 2; r < 14 && !at; r += 0.8) { const x = q.x + sx * r, z = q.z + sz * r, n = S.nav(x, z); if ((n === NAV.walk || n === NAV.path || n === NAV.yard) && S.free(x, z)) at = [x, z]; } setPos(...(at || S.freeNear(q.x, q.z))); showBar(true); }

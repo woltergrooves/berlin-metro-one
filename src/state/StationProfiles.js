@@ -335,7 +335,7 @@ export const StationProfiles = {
       return false;
     }
   },
-  /** Heeft dit station een geladen G3b-profiel? Dan zijn oudere decoratielagen (Phase81) overbodig. */
+  /** Heeft dit station een geladen G3b-profiel? Then it owns the decoration. */
   covers(line, id) { const k = keyOf(line, id); return !!k && applied.has(k); },
   register(meta) { metaByKey.set(`${meta.line}:${meta.slug}`, meta); },
   status() { return { version: VERSION, profiles: Object.keys(P).length, ...counts, loaded: [...applied.keys()] }; },

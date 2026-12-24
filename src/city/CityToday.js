@@ -5,7 +5,7 @@ import { regie } from '../systems/Regie.js';
 import { season } from '../state/Season.js';
 import { special } from '../state/SpecialDay.js';
 import { readSection, writeSection } from '../state/Store.js';
-import { SIGHTS } from './CityPlay.js';
+import { SIGHTS } from '../data/discoveries.js';
 
 const h = n => { const s = Math.sin(n * 57.31 + 1.7) * 43758.5453; return s - Math.floor(s); }, KM = (n, w) => [`${w} ${n} kilometres`, n * 1000, 'm'];
 // [id, text, how often, unit, only when]

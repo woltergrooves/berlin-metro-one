@@ -8,10 +8,11 @@ Gebruik:
   python3 -I tools/places/osm2places.py fetch <repo> <cachemap>      # haalt OSM-uitsneden op (api.openstreetmap.org)
   python3 -I tools/places/osm2places.py build <repo> <cachemap>      # schrijft public/assets/places/<key>.json
 
-Stations: U1/U3 uit src/data/u1.js en u3.js, U2 en U8 uit src/systems/Phase67RestoreV2.js (zelfde coördinaten als Street View).
+Stations: U1/U3 uit src/data/u1.js en u3.js, U2 en U8 uit de bestaande pakketten in public/assets/places.
 <key> = genormaliseerde stationsnaam (zoals StreetCoreClean: kleine letters, zonder accenten, ß→ss, alleen a-z0-9).
 Kaartgegevens © OpenStreetMap-bijdragers (ODbL).
 """
+import glob
 import json, math, os, re, sys, time, unicodedata, urllib.request
 import xml.etree.ElementTree as ET
 
@@ -32,15 +33,11 @@ def stations(repo):
         src = open(os.path.join(repo, 'src/data/%s.js' % line.lower()), encoding='utf-8').read()
         for name, lat, lon in re.findall(r"\['[a-z-]+',\s*'([^']+)',\s*([\d.]+),\s*([\d.]+)", src):
             out.setdefault(norm(name), {'name': name, 'lat': float(lat), 'lon': float(lon), 'lines': set()})['lines'].add(line)
-    p67 = open(os.path.join(repo, 'src/systems/Phase67RestoreV2.js'), encoding='utf-8').read()
-    for line in ('U2', 'U8'):
-        m = re.search(r'const %s=\{(.*?)\};' % line, p67, re.S)
-        for name, lat, lon in re.findall(r"'([^']+)':\[([\d.]+),([\d.]+)\]", m.group(1)):
-            k = norm(name)
-            if k in out:
-                out[k]['lines'].add(line)
-            else:
-                out[k] = {'name': name, 'lat': float(lat), 'lon': float(lon), 'lines': {line}}
+    for path in glob.glob(os.path.join(repo, 'public/assets/places/*.json')):   # U2 and U8 have no coordinates in src: keep those of the packs
+        with open(path, encoding='utf-8') as fh:
+            d = json.load(fh)
+        for line in {'U2', 'U8'} & set(d['lines']):
+            out.setdefault(norm(d['station']), {'name': d['station'], 'lat': d['lat'], 'lon': d['lon'], 'lines': set()})['lines'].add(line)
     return out
 
 

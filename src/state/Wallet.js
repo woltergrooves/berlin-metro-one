@@ -4,7 +4,7 @@
 // elke savegame). De drie oude economieën blijven werken zoals ze geschreven zijn, maar lezen en
 // schrijven hun saldo via deze ene bron:
 //
-//   game.economy.balanceCents      (EconomySystem — earn/spend/Pfand/ticket)   → koppeling via de class
+//   game.economy.balanceCents      (EconomySystem)   → koppeling via de class
 //   game.metroEconomy.balanceCents ('metro-economy-v2' — winkels, jobs, huur …) → koppeling op het object
 //   ('berlin-economy-v4@slot', cash+bank, is alleen nog voor saves van een oudere versie)
 //
@@ -13,7 +13,7 @@
 //
 // Since roadmap 8f every change is also a line in the cash book: Money.js, the only file that should change the balance.
 //
-// Moet geladen worden direct na de save-keuze (SaveSlotBootV1) en vóór de Berlin Life-kern.
+// Moet geladen worden direct na de save-keuze (SaveSlots).
 import { EconomySystem } from '../systems/EconomySystem.js';
 import { safeParse, legacyBalance } from './SaveFormat.js';
 import { readSection, writeSection, saveFailed } from './Store.js';
@@ -48,16 +48,11 @@ function persist() {
   // (en terugdraaien naar een vorige versie) hetzelfde bedrag ziet.
   const v2 = safeParse(getItem('metro-economy-v2'));
   if (v2 && typeof v2 === 'object' && v2.balanceCents !== cents) { v2.balanceCents = cents; setItem('metro-economy-v2', JSON.stringify(v2)); }
-  const life = globalThis.BerlinLife?.state;
-  if (life?.economy && life.economy.balanceCents !== cents) { life.economy = { ...life.economy, balanceCents: cents }; globalThis.BerlinLife.save?.(); }
 }
 
-// Bij het laden meteen alle opgeslagen kopieën gelijkzetten. Anders zou de Berlin Life-kern bij het
-// starten een verouderd saldo uit zijn eigen opslag terugzetten.
+// Bij het laden meteen alle opgeslagen kopieën gelijkzetten.
 if (cents !== null) {
   persist();
-  const life = safeParse(getItem('berlinLifeCoreV1'));
-  if (life?.economy && life.economy.balanceCents !== cents) { life.economy.balanceCents = cents; setItem('berlinLifeCoreV1', JSON.stringify(life)); }
   const v4key = `berlin-economy-v4@${slot()}`, v4 = safeParse(getItem(v4key));
   if (v4 && typeof v4 === 'object') {
     const cash = Math.min(Math.max(0, num(v4.cash) || 0), cents);

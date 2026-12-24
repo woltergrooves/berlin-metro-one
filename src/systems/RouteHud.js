@@ -80,10 +80,10 @@ function currentLine(p) {
   if (p.activeTrain) return p.activeTrain.line || 'U2';
   return p.currentStation ? 'U2' : null;
 }
-/** Rijdend: { tl, dir } van de trein waarin je zit (nieuwe lijnen of U2), anders null. */
+/** Rijdend: { tl, dir, line } van de trein waarin je zit, anders null. */
 function ride(p) {
   if (p.__lineTrain) return { tl: p.__lineTrain.timeline, dir: p.__lineTrain.direction, line: p.__line };
-  if (p.activeTrain) return { tl: p.activeTrain.timeline || p.activeTrain, dir: p.activeTrain.direction, line: 'U2' };
+const t = p.activeTrain || globalThis.__berlinMetroGame.metro.trainU8; if (t) return { tl: t.timeline, dir: t.direction, line: t.line };
   return null;
 }
 
@@ -137,12 +137,6 @@ function update(game) {
     const left = leg.stops + (moving ? 1 : 0);
     if (moving && leg.stops === 0) return show(leg.chip || leg.line, `Get off at the next stop: <b>${esc(leg.to)}</b><small>${r.legs[1] ? `change there to the ${esc(r.legs[1].chip || r.legs[1].line)} towards ${esc(r.legs[1].dir)}` : '🧭 destination'} · ${mins}</small>`);
     return show(leg.chip || leg.line, `Stay on · <b>${haltes(left)}</b> to go to ${esc(leg.to)}<small>${r.legs[1] ? `change there to the ${esc(r.legs[1].chip || r.legs[1].line)}` : '🧭 ' + esc(dest)} · ${mins}</small>`);
-  }
-  // In de oude U8-trein (eigen systeem, geen tijdlijn hier): alleen haltes tellen.
-  if (globalThis.__berlinMetroU8Passenger && here === 'U8') {
-    if (leg.line !== 'U8') return show(leg.chip || leg.line, `<b>Get off</b> at ${esc(from)} · change to the <b>${esc(leg.chip || leg.line)}</b><small>towards ${esc(leg.dir)} · ${mins}</small>`);
-    return show('U8', leg.stops <= 1 ? `Get off at <b>${esc(leg.to)}</b><small>${r.legs[1] ? `change there to the ${esc(r.legs[1].chip || r.legs[1].line)}` : '🧭 destination'} · ${mins}</small>`
-      : `On the U8 · <b>${haltes(leg.stops)}</b> to go to ${esc(leg.to)}<small>${r.legs[1] ? `change there to the ${esc(r.legs[1].chip || r.legs[1].line)}` : '🧭 ' + esc(dest)} · ${mins}</small>`);
   }
   // Op het perron / in de hal.
   const shut = globalThis.BerlinRealService?.closed();

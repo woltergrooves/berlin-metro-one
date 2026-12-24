@@ -40,7 +40,7 @@ export function attachCityPhone({document,getGame,sync}){
       const deadline=new Date(job.expiresAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
       card('📦 Delivery in progress',`${job.from} → ${job.to}\n${nightRoute(job)||job.line}\nDeliver before ${deadline}\n€${(job.basePay/100).toFixed(2)}${job.maxTip?' + tip':''}\nDeliver outside at the destination.`);
     }
-    const availability=nightWorkAvailability(s,game.phase12State?.minutes??495);
+    const availability=nightWorkAvailability(s,globalThis.BerlinClock.minute??495);
     card('🌙 Night work with Deniz',availability.ready?`Pick up the box from Deniz at Kottbusser Tor.\nDestination: ${availability.offer.to}\n€${(availability.offer.basePay/100).toFixed(2)}`:availability.reason);
     document.querySelector('#phoneBodyV2').style.display='none';panel.style.display='block';
   }

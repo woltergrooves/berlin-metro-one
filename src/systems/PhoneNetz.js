@@ -7,9 +7,9 @@
 // • Routeplanner: van je huidige halte naar elke halte, met overstappen (Dijkstra over alle lijnen;
 //   overstap = zelfde stationsnaam op een andere lijn). Bij een actieve bezorging staat de bestemming al klaar.
 // • Leest de lijnen live uit het spel (BerlinLines), dus nieuwe lijnen en geopende overstappen komen er vanzelf bij.
-import { U8_STOPS } from './U8FullLineVisual.js';
+import { U8_STOPS } from '../data/u8.js';
 import { U3_ROUTE } from '../data/u3.js';
-import { ABO } from './Phase1315V1.js';
+import { ABO } from '../metro/Tickets.js';
 
 const ORDER = ['U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9', 'S5', 'S41', 'S2'];
 const COLORS = { U1: '#55a822', U2: '#da421e', U3: '#16683d', U4: '#ffd900', U5: '#7e5330', U6: '#8c6dab', U7: '#528dba', U8: '#224f86', U9: '#f3791d', S5: '#eb7405', S41: '#ad5937', S2: '#007734', S42: '#cb6418' };

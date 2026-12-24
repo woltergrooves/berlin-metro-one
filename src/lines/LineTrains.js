@@ -1,13 +1,15 @@
 // Berlin Life — LineTrains: treinen voor nieuwe metrolijnen (Mijlpaal 1, U1b).
 //
 // Dienstregeling = dezelfde TrainTimeline als de U2 en U8 (naderen, deuren, vertrekken, keren).
-// Uiterlijk = het Blender-model uit BlenderTrainsV1 (HK voor Kleinprofil), twee gekoppelde eenheden.
+// Uiterlijk = het model uit metro/TrainModels.js (HK voor Kleinprofil), twee gekoppelde eenheden.
 // Elke eenheid volgt zelf het spoor, ook in de S-bocht waar een middenperron overgaat in zijperrons.
 //
 // Assen zoals LineWorld: x langs de lijn, z dwars (in de ruimte van de lijnwereld), y = 0 = perronvloer.
 // Richting +1 (naar het laatste station) rijdt rechts (z > 0), richting −1 links.
 import * as THREE from 'three';
-import { TrainTimeline, RingTimeline } from '../systems/TrainTimeline.js';
+import { TrainTimeline, RingTimeline } from '../metro/TrainTimeline.js';
+import { makeCar, moveDoors } from '../metro/TrainModels.js';
+import { sleeper } from '../metro/Rest.js';
 import { CONFIG } from '../config.js';
 import { crossSection, HALF } from './LineWorld.js';
 
@@ -82,22 +84,6 @@ function destinationBoard(text, color, fg = '#fff') {
   return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
 }
 
-// Reserve-uiterlijk als het Blender-model niet laadt: gele bak met donkere ramen.
-const FALLBACK = { body: new THREE.MeshStandardMaterial({ color: 0xf2c400, roughness: 0.5 }), win: new THREE.MeshStandardMaterial({ color: 0x1a2228, roughness: 0.2, metalness: 0.4 }) };
-function fallbackUnit() {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(24.6, 3.2, HALF_W * 2), FALLBACK.body); body.position.y = 1.5; g.add(body);
-  const win = new THREE.Mesh(new THREE.BoxGeometry(22, 0.9, HALF_W * 2 + 0.04), FALLBACK.win); win.position.y = 2.0; g.add(win);
-  return { group: g, doors: { p: [], n: [] } };
-}
-
-function modelUnit(template) {
-  const root = template.clone(true); root.scale.z = WIDTH;
-  const doors = { p: [], n: [] };
-  root.traverse(o => { const m = /^Door_([pn])_(\d)_([LR])$/.exec(o.name); if (m) doors[m[1]].push({ mesh: o, rest: o.position.x, dir: m[3] === 'L' ? -1 : 1 }); });
-  return { group: root, doors };
-}
-
 let serial = 0;
 export class LineTrain {
   constructor({ line, stations, direction, startIndex, delay = 0, zones = null }) {
@@ -110,7 +96,7 @@ export class LineTrain {
     // S-Bahn (Fase 45b): de treinen rijden in het echt verder dan de lijnwereld → echte bestemming op film, bord en HUD.
     if (line.dest) this.timeline.ends = line.dest;
     this.door = 0; this.lastRecenter = -Infinity; this.rider = false;
-    this.group = new THREE.Group(); this.group.name = `LineTrain:${this.id}`; this.group.userData.line = line.id;
+    this.group = sleeper(new THREE.Group()); this.group.name = `LineTrain:${this.id}`; this.group.userData.line = line.id;
     this.units = []; this.openSide = 1;
   }
   get x() { return this.timeline.z; }
@@ -137,7 +123,7 @@ export class LineTrain {
     if (this.units.length) return;
     this.template = template;
     for (const off of UNITS) {
-      const u = template ? modelUnit(template) : fallbackUnit();
+      const u = makeCar(template, HALF_W); if (template) u.group.scale.z = WIDTH;
       u.offset = off; this.group.add(u.group); this.units.push(u);
     }
     // Eigen model met cabine aan beide kanten (BR 481): binnen het treinstel de overloop in plaats van de cabine.
@@ -176,7 +162,10 @@ export class LineTrain {
     this.place();
   }
 
-  /** Lokale dienst rond een wachtende speler (zelfde regels als U8Service.maintain). */
+  /** De dienstregeling heeft de trein verzet (RealService): neerzetten, deuren dicht. */
+  snap() { this.door = 0; this.setDestination(); this.place(); }
+
+  /** Lokale dienst rond een wachtende speler (zelfde regels als U8Train.maintain). */
   // lead/maxEta: een tweede lijn op hetzelfde perron (U3 op de U1) komt later, niet tegelijk met de eigen trein.
   maintain(index, now, { waiting = false, lead = 1.5, maxEta = 24, others = null } = {}) {
     if (TrainTimeline.real || this.rider || !waiting || !Number.isInteger(index) || index < 0) return false;
@@ -206,7 +195,7 @@ export class LineTrain {
       u.group.position.set(ux, 0, z); u.group.rotation.y = -Math.atan2(dz, 12);
       // Voorbij het eindpunt is er geen tunnel/viaduct: eenheid daar niet tekenen.
       u.group.visible = L ? ux > first - L / this.stations.length - HALF && ux < last + L / this.stations.length + HALF : ux > first - HALF + 10 && ux < last + HALF - 10;
-      for (const k of ['p', 'n']) for (const d of u.doors[k]) d.mesh.position.x = d.rest + d.dir * 1.05 * (k === side ? this.door : 0);
+      moveDoors(u, side, 1.05 * this.door);
     }
   }
 }
