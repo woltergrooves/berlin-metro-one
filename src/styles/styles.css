@@ -11,16 +11,6 @@ body { position: fixed; inset: 0; overscroll-behavior: none; }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 button { font: inherit; }
 .hidden { display: none !important; }
-.boot {
-  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
-  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
-  background: radial-gradient(circle at 50% 35%, #262626 0, #101010 38%, #040404 100%);
-}
-.boot-card { width: min(420px, 92vw); text-align: center; padding: 28px; border: 1px solid rgba(255,255,255,.14); border-radius: 24px; background: rgba(18,18,18,.78); backdrop-filter: blur(18px); box-shadow: 0 22px 70px rgba(0,0,0,.45); }
-.boot-card h1 { margin: 12px 0 6px; font-size: clamp(30px, 8vw, 46px); line-height: 1; }
-.boot-card p { margin: 0 0 20px; color: #c8c8c8; }
-.boot-card small { display: block; margin-top: 14px; color: #9a9a9a; line-height: 1.4; }
-#startButton { border: 0; border-radius: 999px; padding: 14px 26px; min-width: 150px; background: #f3d326; color: #111; font-weight: 800; font-size: 17px; }
 .u-badge { display: inline-grid; place-items: center; min-width: 56px; height: 38px; border-radius: 8px; padding: 0 10px; background: #e32636; color: white; font-weight: 900; letter-spacing: .03em; }
 .u-badge.small { min-width: 42px; height: 30px; border-radius: 6px; font-size: 14px; }
 .hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
@@ -88,20 +78,95 @@ button { font: inherit; }
   .interaction-button { min-width: 150px; min-height: 44px; bottom: max(56px, calc(env(safe-area-inset-bottom) + 48px)); }
 }
 /* Mac/desktop-bediening (16 nov 2026, InputController.bindDesktop) */
-.boot-card .desk-keys { display: none; margin-top: 6px; }
-@media (hover: hover) and (pointer: fine) { .boot-card .desk-keys { display: block; } }
 body.bl-mouselook .look-label { opacity: 0; }
 
-/* Start screen (22 Dec 2026): a platform behind an enamel station sign. */
-#boot.boot { background: linear-gradient(180deg, #0b0d10aa, #0b0d1066 40%, #0b0d10d9), url('/assets/tex/start.webp') center / cover no-repeat, #0b0d10; }
-#boot .boot-card { background: linear-gradient(180deg, #fbfaf5, #ece9de); color: #17191c; border: 0; border-radius: 6px; box-shadow: 0 0 0 1px #0004, inset 0 0 0 3px #fff9, 0 18px 60px #000a; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
-#boot .boot-card h1 { color: #17191c; letter-spacing: -.03em; }
-#boot .boot-card p, #boot .boot-card small { color: #4a4f56; }
-#boot .boot-card .u-badge { border-radius: 4px; }
-#boot #startButton { background: #1b4b9a; color: #fff; border-radius: 4px; border: 0; }
-#boot #blCredits { color: #3b3f45; }
-#boot #blCredits summary { color: #1b4b9a; }
-#boot #blCredits div { background: #0000000d; }
-#boot #blCredits a { color: #1b4b9a; }
 body:has(#boot:not(.hidden)) #p34-dis, body:has(#boot:not(.hidden)) #dfiV1 { display: none !important; }
-@media (max-height: 460px) { #boot .boot-card { padding: 14px 24px; max-height: calc(100dvh - 16px); overflow: auto; } #boot .boot-card h1 { font-size: 32px; margin: 6px 0 2px; } #boot .boot-card p { margin-bottom: 10px; } #boot .boot-card small { margin-top: 8px; } #boot #blCredits { margin-top: 4px; } }
+
+/* Title screen, main menu and loading (24 Dec 2026): ui/TitleScreen.js and ui/LoadingScreen.js. Here and not in the scripts, so that it stands there before any script has come.
+   --H = height of the picture (16:9, fills the screen), --T = where its top is. The words are tied to the picture: the column stands between them. */
+#boot, .tl-fade { --H: max(100dvh, 56.25vw); --T: calc((100dvh - var(--H)) * .6); --p: 0; --pad: max(20px, env(safe-area-inset-left), env(safe-area-inset-right)); --low: max(12px, env(safe-area-inset-bottom)); position: fixed; inset: 0; z-index: 99990; overflow: hidden; background: #ece3e8; color: #17191c; font: 500 15px/1.35 "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.tl-fade { background: none; pointer-events: none; opacity: 0; transition: opacity .8s ease-out; }
+.tl-scene { position: absolute; inset: 0; transform-origin: 50% calc(var(--T) + var(--H) * .5); transform: scale(calc(1 + var(--p) * .0014)); transition: transform 1.6s ease-out; }
+.tl-scene img { position: absolute; left: 50%; top: var(--T); height: var(--H); width: calc(var(--H) * 16 / 9); max-width: none; margin-left: calc(var(--H) * -8 / 9); }
+.tl-scene h1 { position: absolute; left: 0; right: 0; top: calc(var(--T) + var(--H) * .355); height: 0; margin: 0; font-weight: 700; font-size: calc(var(--H) * .15); line-height: 0; letter-spacing: -.045em; white-space: nowrap; }
+.tl-scene h1 { transition: opacity .2s; }
+#boot:has(.tl-sheet:not([hidden])) .tl-scene h1 { opacity: 0; }
+.tl-scene h1 span { position: absolute; top: 0; }
+.tl-scene h1 span:first-child { right: calc(50% + var(--H) * .05); }
+.tl-scene h1 span:last-child { left: calc(50% + var(--H) * .05); }
+#boot button { font: inherit; color: inherit; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; touch-action: manipulation; }
+#boot button:focus-visible, #boot a:focus-visible { outline: 3px solid #1b4b9a; outline-offset: 3px; border-radius: 4px; }
+.tl-tap { position: absolute; left: 0; right: 0; bottom: calc(var(--low) + 22px); margin: 0; text-align: center; font-size: 19px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #000a, 0 0 18px #000a; }
+#boot[data-stage=title] { cursor: pointer; }
+#boot:not([data-stage=title]) .tl-tap, #boot:not([data-stage=menu]) .tl-menu, #boot:not([data-stage=load]) .tl-ride { display: none; }
+.tl-band { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px var(--pad) var(--low); background: #fbfaf5; transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+#boot[data-stage=title] .tl-band { transform: translateY(100%); visibility: hidden; }
+
+/* the menu is a line with stops */
+.tl-menu { position: relative; display: flex; gap: 14px; }
+.tl-menu::before { content: ''; position: absolute; left: -100px; right: -100px; top: 39px; height: 8px; background: #f0c419; }
+#boot .tl-menu button { position: relative; flex: 1 1 0; min-width: 0; min-height: 92px; display: flex; flex-direction: column; justify-content: flex-start; }
+#boot .tl-menu button.first { flex-grow: 2; }
+.tl-menu b { font-size: 20px; line-height: 26px; letter-spacing: -.01em; white-space: nowrap; }
+.tl-menu i, .tl-track s { box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; background: #fbfaf5; border: 4px solid #17191c; }
+.tl-menu i { display: block; margin: 8px 0 7px; flex: none; }
+.tl-menu button:active i, .tl-menu button[aria-expanded=true] i { background: #17191c; }
+.tl-menu small { font-size: 14px; line-height: 18px; color: #454a51; }
+@media (hover: hover) { .tl-menu button:hover i { background: #17191c; } }
+
+/* loading: the same line, now you ride along it to the place where you start */
+.tl-ride { display: flex; align-items: center; gap: 22px; min-height: 92px; }
+.tl-ride > div { flex: 1; min-width: 0; position: relative; }
+.tl-ride .to { display: block; font-size: 20px; line-height: 26px; padding-right: 60px; letter-spacing: -.01em; }
+.tl-ride u { position: absolute; right: 0; top: 0; font-weight: 700; font-size: 20px; line-height: 26px; text-decoration: none; font-variant-numeric: tabular-nums; }
+.tl-track { position: relative; height: 34px; }
+.tl-track::before, .tl-track i { content: ''; position: absolute; left: calc(-1 * var(--pad)); right: 0; top: 13px; height: 8px; background: #d8d3c4; }
+.tl-track i { right: auto; width: calc(var(--pad) + 100% * var(--p) / 100); background: #f0c419; transition: width .8s ease-out; }
+.tl-track s { position: absolute; top: 8px; margin-left: -18px; border-color: #a7a294; transition: border-color .4s; }
+.tl-track s.on { border-color: #17191c; }
+.tl-track s.on:last-of-type { opacity: 0; }
+.tl-track svg { position: absolute; top: 1px; left: calc((100% - 74px) * var(--p) / 100); width: 74px; height: 26px; transition: left .8s ease-out; }
+.tl-ride .what, .tl-ride .note { font-size: 14px; line-height: 18px; color: #454a51; }
+.tl-ride .note:not(:empty) { margin-left: 10px; }
+#boot #startButton { flex: none; min-width: 150px; min-height: 60px; border-radius: 5px; background: #1b4b9a; color: #fff; font-size: 21px; font-weight: 700; text-align: center; }
+#boot #startButton:disabled { display: none; }
+
+/* what opens above the line: saves, new game, settings, credits */
+.tl-sheet { position: absolute; left: 0; bottom: 0; width: min(560px, 100%); max-height: calc(100dvh - var(--band, 120px) - max(10px, env(safe-area-inset-top))); margin-bottom: var(--band, 120px); overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 18px 22px 20px var(--pad); background: #fbfaf5; border-bottom: 1px solid #d8d3c4; border-radius: 0 5px 0 0; }
+.tl-sheet[hidden] { display: none; }
+.tl-sheet h2 { margin: 0 0 6px; font-size: 24px; line-height: 1.2; letter-spacing: -.02em; }
+.tl-sheet p { margin: 0 0 14px; color: #454a51; max-width: 62ch; }
+.tl-sheet .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 7px 0; border-top: 1px solid #e2ddcf; }
+.tl-sheet .row b { display: block; font-size: 16px; }
+.tl-sheet .row small { display: block; font-size: 14px; color: #454a51; }
+#boot .tl-sheet button.row { width: 100%; padding: 7px 0; border-top: 1px solid #e2ddcf; }
+.tl-sheet .play { flex: none; padding: 9px 16px; border-radius: 5px; background: #1b4b9a; color: #fff; font-weight: 700; }
+.tl-sheet .do { display: flex; flex-wrap: wrap; gap: 10px; }
+#boot .tl-sheet .do button, #boot .tl-sheet .seg button { min-height: 48px; padding: 0 18px; border-radius: 5px; background: #e6e2d5; font-weight: 700; }
+#boot .tl-sheet .do .go { background: #1b4b9a; color: #fff; }
+.tl-sheet .seg { display: flex; gap: 4px; flex: none; }
+#boot .tl-sheet .seg button { min-height: 44px; padding: 0 13px; }
+#boot .tl-sheet .seg button[aria-pressed=true] { background: #17191c; color: #fff; }
+.tl-sheet .sw { flex: none; box-sizing: border-box; width: 54px; height: 32px; border-radius: 16px; background: #bdb8aa; position: relative; transition: background .2s; }
+.tl-sheet .sw::after { content: ''; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .2s; }
+.tl-sheet [aria-checked=true] .sw { background: #1b4b9a; }
+.tl-sheet [aria-checked=true] .sw::after { left: 26px; }
+.tl-sheet .credits { font-size: 13px; line-height: 1.55; color: #30343a; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.tl-sheet .credits a { color: #1b4b9a; }
+
+@media (max-width: 900px) and (min-aspect-ratio: 1/1) { .tl-menu b { font-size: 18px; } }
+/* standing upright: one line of words above the column, the line of the menu runs down */
+@media (max-aspect-ratio: 1/1) {
+  .tl-scene h1 { top: calc(var(--T) + var(--H) * .17); font-size: min(17vw, var(--H) * .13); line-height: 1; height: auto; text-align: center; }
+  #boot .tl-scene h1 span, .tl-fade .tl-scene h1 span { position: static; }
+  .tl-menu { flex-direction: column; gap: 0; }
+  .tl-menu::before { left: 5px; right: auto; width: 8px; top: 24px; bottom: -80px; height: auto; }
+  #boot .tl-menu button, #boot .tl-menu button.first { flex: none; min-height: 50px; padding: 12px 0 12px 34px; }
+  .tl-menu i { position: absolute; left: 0; top: 16px; margin: 0; }
+  .tl-menu b { font-size: 20px; }
+  .tl-ride { flex-direction: column; align-items: stretch; gap: 14px; }
+  .tl-ride .note:not(:empty) { display: block; margin: 4px 0 0; }
+  .tl-sheet { border-radius: 0; }
+  .tl-sheet .row.wrap { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .tl-scene, .tl-band, .tl-track i, .tl-track svg, .tl-fade { transition: none; } .tl-scene { transform: none; } }
