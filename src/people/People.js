@@ -12,7 +12,8 @@
 //
 //   People.preload(ids?)          start loading (returns a Promise)
 //   People.spawn({ seed, kind })  → Figure or null while the models are still loading
-//   figure.update(dt, { speed, sit, phone, talk, look, crank, down, rise }) · figure.release()   (down 0 … 1 = lying on the ground, rise 0 … 1 = crouching while getting up: Walker.tumble)
+//   figure.wear({ skin, hair, top, legs, shoes })   your own figure: colours as sRGB strings, null = as it was made (state/Self.js)
+//   figure.update(dt, { speed, sit, phone, talk, look, crank, down, rise, act })   act = a name in ACTS (street/Gestures.js) · figure.release()   (down 0 … 1 = lying on the ground, rise 0 … 1 = crouching while getting up: Walker.tumble)
 //   BerlinPeople.status()
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
@@ -85,6 +86,24 @@ function material(id, entry, top, bottom, shoes = null) {
   m.customProgramCacheKey = () => (shoes != null ? 'berlin-person-shoes' : 'berlin-person');
   mats.set(key, m); return m;
 }
+/** Mean colour (linear) of one part of the picture of a model, read once: a new colour is made from the old one, so that shadows and folds stay. */
+function mean(entry, name) {
+  const M = (entry.means ||= {}); if (M[name]) return M[name]; const t = manifest.tiles[name], im = entry.tex?.image, out = [0.35, 0.35, 0.35]; if (!im?.width || !t) return out;
+  const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d', { willReadFrequently: true }), k = name === 'head' ? 0.25 : 0; g.drawImage(im, (t[0] + t[2] * k) * im.width, (t[1] + t[3] * k) * im.height, t[2] * (1 - 2 * k) * im.width, t[3] * (1 - 2 * k) * im.height, 0, 0, 32, 32); const d = g.getImageData(0, 0, 32, 32).data; let n = 0, r = [0, 0, 0];
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 140) { n++; for (let j = 0; j < 3; j++) r[j] += (d[i + j] / 255) ** 2.2; } if (n) for (let j = 0; j < 3; j++) out[j] = Math.max(0.012, r[j] / n); return (M[name] = out);
+}
+/** A material of one figure alone: skin (face and hands), hair and brows, top, trousers, shoes. */
+function ownMaterial(entry, look) {
+  const T = manifest.tiles, V = t => new THREE.Vector4(...t), U = { tTop: { value: V(T.top) }, tLegs: { value: V(T.bottom) }, tShoes: { value: V(T.shoes) }, tHair: { value: V(T.hair) }, tBrow: { value: V(T.brows) }, tHead: { value: V(T.head) }, tHand: { value: V(T.hands) } }, lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+  for (const [k, part] of [['top', 'top'], ['legs', 'bottom'], ['shoes', 'shoes'], ['hair', 'hair']]) { const c = look[k] ? new THREE.Color(look[k]) : null; U['c' + k] = { value: c ? new THREE.Vector4(c.r, c.g, c.b, 1 / Math.max(0.02, lum(mean(entry, part)))) : new THREE.Vector4(0, 0, 0, 0) }; }
+  const skin = look.skin ? new THREE.Color(look.skin) : null, a = mean(entry, 'head'); U.cskin = { value: skin ? new THREE.Vector3(skin.r / a[0], skin.g / a[1], skin.b / a[2]) : new THREE.Vector3(1, 1, 1) }; U.skin = { value: skin ? new THREE.Vector4(skin.r, skin.g, skin.b, 1 / lum(a)) : new THREE.Vector4(0, 0, 0, 0) };
+  const m = new THREE.MeshStandardMaterial({ name: 'Person', map: entry.tex, roughness: 0.86, metalness: 0, alphaTest: 0.42, side: THREE.DoubleSide }); m.userData.people = true;
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.fragmentShader = 'uniform vec4 tTop,tLegs,tShoes,tHair,tBrow,tHead,tHand,ctop,clegs,cshoes,chair; uniform vec3 cskin; uniform vec4 skin;\nbool inTile(vec2 p, vec4 t){return p.x>t.x&&p.y>t.y&&p.x<t.x+t.z&&p.y<t.y+t.w;}\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        float pl = dot(diffuseColor.rgb, vec3(.2126,.7152,.0722)); vec2 pu = vMapUv;
+        #define DYE(c, hi) if (c.a > 0.) diffuseColor.rgb = c.rgb * clamp(pl * c.a, .14, hi);
+        if (inTile(pu, tTop)) { DYE(ctop, 2.2) } else if (inTile(pu, tLegs)) { DYE(clegs, 2.2) } else if (inTile(pu, tShoes)) { DYE(cshoes, 1.9) } else if (inTile(pu, tHair) || inTile(pu, tBrow)) { DYE(chair, 2.4) } else if (inTile(pu, tHead) || inTile(pu, tHand)) { if (skin.a > 0.) diffuseColor.rgb = mix(min(vec3(1.), diffuseColor.rgb * cskin), skin.rgb * clamp(pl * skin.a, .2, 1.2), .65); }`); };
+  m.customProgramCacheKey = () => 'berlin-person-own'; return m;
+}
 const lin = v => Math.max(0.02, Math.pow(v, 2.2));
 
 // ── Contact shadow (one shared texture) ──────────────────────────────────────────────────────────────────
@@ -116,7 +135,18 @@ const NAMES = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head', 
 const ROW = new Float32Array(64), _m = new THREE.Quaternion(), _n = new THREE.Quaternion(), _d = new THREE.Vector3(), LIMB = [['thigh_', 't', 9], ['calf_', 'c', 15], ['upperarm_', 'u', 27], ['lowerarm_', 'f', 33]];
 const _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
 const Y = new THREE.Vector3(0, 1, 0);
-const ease = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, k) => a + (b - a) * k, beat = (t, n) => Math.sin(t * Math.PI * 2 * n), up01 = v => 0.5 + 0.5 * v;
+/** What arms do for a gesture: (t, right) → [upper arm forward (−), elbow, away from the body, inwards, forearm to the side]. body: what hips and knees do. */
+export const ACTS = {
+  stand: { arm: () => [0.02, 0.2, 0.05, 0.05, 0] },   // straight, for a passport picture
+  wave: { arm: (t, r) => (r ? [-1.25, 1.62, 0.5, -0.1, -0.28 + 0.42 * beat(t, 1.9)] : [0.02, 0.22, 0.06, 0.05, 0]) },
+  dance: { arm: (t, r) => { const q = beat(t, 1) * (r ? 1 : -1); return [-0.95 - 0.55 * q, 1.45 + 0.35 * beat(t + 0.12, 2), 0.42 + 0.12 * q, 0.15, 0.1 * q]; }, body: t => ({ yaw: 0.22 * beat(t, 1), roll: 0.1 * beat(t, 1), x: 0.06 * beat(t, 1), knee: 0.16 + 0.26 * up01(beat(t, 2)), side: 0.2 * beat(t, 1), nod: 0.13 * beat(t, 2) }) },
+  smoke: { arm: (t, r) => { const p = (t % 7) / 7, k = r ? Math.min(1, Math.max(0, p < 0.5 ? (p - 0.12) * 9 : (0.62 - p) * 9)) : 0; return r ? [ease(-0.22, -0.72, k), ease(1.25, 2.02, k), ease(0.1, 0.06, k), ease(0.25, 0.4, k), -0.62 * k] : [0.03, 0.75, 0.05, 0.75, 0]; } },
+  lean: { arm: (t, r) => [r ? -0.42 : -0.34, 1.36, 0.12, r ? 1.3 : 1.2, 0], body: () => ({ wall: 1, pitch: -0.05 }) },
+  selfie: { arm: (t, r) => (r ? [-1.52, 0.12, 0.34, 0.05, 0] : [0.02, 0.2, 0.05, 0.05, 0]), phone: 1 },
+  clap: { arm: t => [-0.72, 1.22, 0.1, 0.78 + 0.2 * beat(t, 2.6), 0] },
+  shrug: { arm: t => { const k = Math.sin(Math.min(1, (t % 2.8) / 1.5) * Math.PI) ** 0.7; return [-0.12 * k, 0.2 + 1.25 * k, 0.12 + 0.1 * k, 0.1 - 0.72 * k, 0]; }, body: t => { const k = Math.sin(Math.min(1, (t % 2.8) / 1.5) * Math.PI) ** 0.7; return { roll: 0.02 * k, tilt: 0.2 * k, lift: 0.05 * k }; } },
+};
 
 export class Figure {
   constructor(id, entry) {
@@ -148,10 +178,10 @@ export class Figure {
     this.Q = {}; for (const n of NAMES) this.Q[n] = new THREE.Quaternion();
     this.shadow = contactShadow(); this.root.add(this.shadow);
     this.phone = phoneMesh(); this.root.add(this.phone);
-    this.k = { walk: 0, sit: 0, phone: 0, pocket: 0, talk: 0, pose: 0 }; this.pose = null; this.phase = 0; this.t = 0; this.lookYaw = 0; this.lookPitch = 0; this.lookT = 0; this.lookTo = [0, 0]; this.lodD = 0; if (UNIFORM[id]) dressPolice(this, manifest.tiles.top, [manifest.tiles.head, manifest.tiles.hair]);
+    this.k = { walk: 0, sit: 0, phone: 0, pocket: 0, talk: 0, pose: 0, act: 0 }; this.pose = null; this.act = null; this.own = null; this.phase = 0; this.t = 0; this.lookYaw = 0; this.lookPitch = 0; this.lookT = 0; this.lookTo = [0, 0]; this.lodD = 0; if (UNIFORM[id]) dressPolice(this, manifest.tiles.top, [manifest.tiles.head, manifest.tiles.hair]);
   }
   dress(seed, plain = false) {
-    this.seed = seed; const r = mulberry(seed * 7919 + 13), e = models.get(this.id);
+    this.seed = seed; const r = mulberry(seed * 7919 + 13), e = models.get(this.id); this.own?.dispose(); this.own = null; this.act = null;
     let top = null, bottom = null;
     if (!this.info.fixed && !plain) { top = TOPS[(r() * TOPS.length) | 0]; bottom = BOTTOMS[(r() * BOTTOMS.length) | 0]; }
     const uni = UNIFORM[this.id], m = uni ? material(this.id, e, CLOTH.top, CLOTH.bottom, CLOTH.shoes) : material(this.id, e, top, bottom); for (const x of this.meshes) x.material = m;
@@ -159,6 +189,8 @@ export class Figure {
     this.phase = r(); this.t = r() * 40; this.sway = 0.7 + r() * 0.6; this.lean = r() < 0.5 ? -1 : 1; this.pockets = r() < (this.info.g === 'male' ? 0.4 : 0.2);
     this.way = undefined; for (const k in this.k) this.k[k] = 0; this.shadow.visible = true; this.root.visible = true; this.phone.visible = false; return this;
   }
+  /** Colours of its own (your figure). Goes back to the wardrobe of the crowd at the next dress(). */
+  wear(look) { const e = models.get(this.id); if (!e?.tex) return this; this.own?.dispose(); this.own = ownMaterial(e, look); for (const x of this.meshes) x.material = this.own; return this; }
   /** Set the total rotation (from the modelled pose, in figure axes) of a bone. */
   apply(n) {
     const R = this.rest[n]; if (!R) return; const par = this.parentOf[n];
@@ -170,12 +202,13 @@ export class Figure {
     dt = Math.min(0.1, dt); this.t += dt;
     const K = this.k, f = 1 - Math.exp(-dt * 9), speed = s.speed || 0;
     K.walk = ease(K.walk, speed > 0.06 ? 1 : 0, 1 - Math.exp(-dt * 7)); K.sit = ease(K.sit, s.sit ? 1 : 0, f); K.phone = ease(K.phone, s.phone ? 1 : 0, 1 - Math.exp(-dt * 5));
-    if (s.pose) this.pose = s.pose; K.pose = ease(K.pose, s.pose ? 1 : 0, 1 - Math.exp(-dt * 6)); K.pocket = ease(K.pocket, this.pockets && !s.phone && !s.talk && !s.sit && !s.pose ? 1 : 0, 1 - Math.exp(-dt * 4)); K.talk = ease(K.talk, s.talk ? 1 : 0, 1 - Math.exp(-dt * 5));
+    if (s.act) { if (this.act !== s.act) this.actT = 0; this.act = s.act; } this.actT = (this.actT || 0) + dt; K.act = ease(K.act, s.act && ACTS[s.act] ? 1 : 0, 1 - Math.exp(-dt * 7)); const A = K.act > 0.01 ? ACTS[this.act] : null, B = A?.body?.(this.actT) || null, bk = K.act;
+    if (s.pose) this.pose = s.pose; K.pose = ease(K.pose, s.pose ? 1 : 0, 1 - Math.exp(-dt * 6)); K.pocket = ease(K.pocket, this.pockets && !s.phone && !s.talk && !s.sit && !s.pose && !s.act ? 1 : 0, 1 - Math.exp(-dt * 4)); K.talk = ease(K.talk, s.talk ? 1 : 0, 1 - Math.exp(-dt * 5));
     if (s.lod !== undefined) { const far = s.lod > LOD_NEAR ? 1 : 0; if (this.meshes[far].visible !== true) { this.meshes[far].visible = true; this.meshes[1 - far].visible = false; } }
     const t = this.t, W = K.walk * (1 - K.sit), S = K.sit, P = K.phone, I = (1 - W) * (1 - S), Q = this.Q;
     const v = Math.max(speed, 0.3), stride = 1.38 * Math.sqrt(Math.min(2.4, v) / 1.3) * (this.info.h / 1.72), amp = Math.min(1.35, Math.sqrt(v / 1.3)) * W;
     const run = Math.max(0, Math.min(1, (speed - 1.9) / 1.2)), free = s.crank === undefined && !s.down && !s.rise && recorded(); if (free && !this.way) this.way = wayOf(this.seed, this.info);
-    const way = free ? this.way : null, leg = (this.thigh + this.shin) * this.scale, wWalk = way ? W * (1 - run) : 0, wStill = way ? I * (1 - K.pose) : 0, rec = Math.min(1, wWalk + wStill);
+    const way = free ? this.way : null, leg = (this.thigh + this.shin) * this.scale, wWalk = way ? W * (1 - run) : 0, wStill = way ? I * (1 - Math.max(K.pose, K.act)) : 0, rec = Math.min(1, wWalk + wStill);
     if (speed > 0.02) this.phase += speed * dt / (way ? ease(way.stride * leg * Math.min(1.35, (v / (way.stride * leg / way.time)) ** 0.32), stride, run) : stride);
     const ph = this.phase;
     // Look around: a new target now and then; down at the phone; or at a given direction.
@@ -192,6 +225,7 @@ export class Figure {
     e3(Q.spine_03, leanF + breathe * 1.6 + 0.07 * P + 0.05 * S, -yaw * 1.0, -roll * 0.6);
     e3(Q.neck_01, leanF * 0.6 + 0.10 * P + this.lookPitch * 0.35, this.lookYaw * 0.4 - yaw * 0.3, 0);
     e3(Q.head, this.lookPitch + (K.talk ? Math.sin(t * 5.1) * 0.02 * K.talk : 0), this.lookYaw, Math.sin(t * 0.5 + this.lean) * 0.03 * I);
+    if (B) { e3(Q.pelvis, (B.pitch || 0) * bk, (B.yaw || 0) * bk, (B.roll || 0) * bk); e3(Q.spine_02, leanF + breathe, -(B.yaw || 0) * 0.7 * bk, -(B.roll || 0) * bk); e3(Q.spine_03, leanF + breathe * 1.6, -(B.yaw || 0) * 1.3 * bk, -(B.roll || 0) * 1.4 * bk); e3(Q.head, this.lookPitch + (B.nod || 0) * bk, this.lookYaw, (B.tilt || 0) * bk); }
     // On a bike (s.crank = angle of the pedals): the feet follow the pedals, the back leans forward, both hands on the bar
     const bike = s.crank !== undefined, hipAt = ((s.seat ?? 0.9) + 0.085 * this.scale) / this.scale; if (bike) { e3(Q.spine_01, 0.16, 0, 0); e3(Q.spine_02, 0.26 + breathe, 0, 0); e3(Q.spine_03, 0.3 + breathe, 0, 0); }
     // Legs
@@ -204,6 +238,7 @@ export class Figure {
       const floor = s.seat !== undefined && s.seat < 0.25; hip = ease(hip, rad(floor ? (out * this.lean > 0 ? 118 : 92) : 83), S); knee = ease(knee, rad(floor ? (out * this.lean > 0 ? 96 : 14) : 86 + 6 * this.lean * out), S);   // on the ground: one leg straight, one knee up
       if (bike) { const a = s.crank + (side === 'l' ? 0 : Math.PI), fz = (0.17 + 0.165 * Math.sin(a)) / this.scale, fy = hipAt - (0.38 + 0.165 * Math.cos(a)) / this.scale, T = this.thigh, C = this.shin, D = Math.min(T + C - 0.004, Math.hypot(fz, fy)); hip = Math.atan2(fz, fy) + Math.acos(Math.min(1, (T * T + D * D - C * C) / (2 * T * D))); knee = Math.PI - Math.acos(Math.max(-1, (T * T + C * C - D * D) / (2 * T * C))); }
       if (s.down) { hip = ease(hip, out > 0 ? 0.42 : 0.08, s.down); knee = ease(knee, out > 0 ? 0.85 : 0.18, s.down); } if (s.rise) { hip += 1.5 * s.rise; knee += 2.05 * s.rise; }
+      if (B && !bike) { const w = (B.knee || 0) * bk, o1 = (B.side || 0) * out * bk; hip += w * 0.5 + Math.max(0, o1) * 0.7; knee += w + Math.max(0, o1) * 1.3; if (B.wall && out * this.lean > 0) { hip = ease(hip, 0.62, bk); knee = ease(knee, 1.42, bk); } }
       const splay = bike ? out * 0.02 : out * (0.03 * I + 0.09 * S - 0.01 * W), toe = out * (0.14 - 0.06 * W);
       e3(_q, -hip, toe * 0.5, splay); Q['thigh_' + side].copy(_q).multiply(this.down['t' + side]);
       e3(_q, -hip + knee, toe * 0.7, splay * 0.4); Q['calf_' + side].copy(_q).multiply(this.down['c' + side]);
@@ -223,12 +258,13 @@ export class Figure {
       if (K.talk > 0.01 && side === (this.lean > 0 ? 'l' : 'r')) { const g = K.talk * (0.6 + 0.4 * Math.sin(t * 0.9)); ua = ease(ua, -0.38 + 0.12 * Math.sin(t * 2.7), g); el = ease(el, 1.25 + 0.25 * Math.sin(t * 3.4), g); }
       if (K.pose > 0.01) {   // hands on an instrument: left = the neck, right = the strings or the bow
         const j = K.pose, L = side === 'l', v = this.pose === 'violin', st = this.stroke = Math.sin(t * (v ? 3.1 : 8.6)); ua = ease(ua, L ? (v ? -0.8 : -0.5) : (v ? -0.92 - st * 0.16 : -0.02), j); el = ease(el, L ? (v ? 1.62 : 1.5) : (v ? 1.35 - st * 0.3 : 1.25 + st * 0.09), j); inn = ease(inn, L ? (v ? 0.25 : -0.12 + Math.sin(t * 0.8) * 0.08) : (v ? 0.42 : 1.0), j); ab = ease(ab, L ? (v ? 0.25 : 0.32) : (v ? 0.5 : 0.28), j); }
+      let roll2 = 0; if (A) { const q = A.arm(this.actT, side === 'r'); ua = ease(ua, q[0], bk); el = ease(el, q[1], bk); ab = ease(ab, q[2], bk); inn = ease(inn, q[3], bk); roll2 = q[4] * bk; }
       if (s.down) { ua = ease(ua, out > 0 ? -0.9 : -0.25, s.down); el = ease(el, out > 0 ? 0.9 : 0.35, s.down); ab = ease(ab, 0.62, s.down); inn = ease(inn, 0, s.down); } if (s.rise) { ua = ease(ua, -0.75, s.rise); el = ease(el, 0.35, s.rise); }
       if (bike) { ua = -0.85; el = 0.35; ab = 0.1; inn = 0.02; }
       const tw = -1.15 * (1 - hold) - 0.1 * hold + 0.75 * S * (1 - hold);              // thumbs forward, palms to the body
       e3(_q, ua, -yaw * 0.8, out * ab); Q['upperarm_' + side].copy(_q).multiply(this.down['u' + side]);
-      e3(_q, ua - el, out * -inn, out * ab * 0.5); _q.multiply(_p.setFromAxisAngle(Y, out * tw * 0.45)); Q['lowerarm_' + side].copy(_q).multiply(this.down['f' + side]);
-      e3(_q, ua - el - 0.06 + 0.35 * hold, out * -inn * 1.1, 0); _q.multiply(_p.setFromAxisAngle(Y, out * tw)); Q['hand_' + side].copy(_q).multiply(this.down['f' + side]);
+      e3(_q, ua - el, out * -inn, out * (ab * 0.5 + roll2)); _q.multiply(_p.setFromAxisAngle(Y, out * tw * 0.45)); Q['lowerarm_' + side].copy(_q).multiply(this.down['f' + side]);
+      e3(_q, ua - el - 0.06 + 0.35 * hold, out * -inn * 1.1, out * roll2); _q.multiply(_p.setFromAxisAngle(Y, out * tw)); Q['hand_' + side].copy(_q).multiply(this.down['f' + side]);
       e3(Q['clavicle_' + side], 0, Q.spine_03.y * 1.6, 0); Q['clavicle_' + side].copy(Q.spine_03);
     }
     // The recorded movement over it. Arms that are busy (telephone, talking, an instrument) stay as computed.
@@ -249,15 +285,15 @@ export class Figure {
     for (const n of NAMES) this.apply(n);
     const pel = this.bones.pelvis, R = this.rest.pelvis;
     // Pelvis position in the axes of its parent (Root bone may be rotated: go through world axes of the figure).
-    _w.set(-0.018 * Math.sin(ph * Math.PI * 2) * amp + 0.03 * shift, this.dy, -0.02 * S);
+    _w.set(-0.018 * Math.sin(ph * Math.PI * 2) * amp + 0.03 * shift + (B?.x || 0) * bk, this.dy, -0.02 * S);
     if (!this.toParent) { const par = pel.parent; this.toParent = new THREE.Matrix4().copy(par.matrixWorld).invert().multiply(this.body.matrixWorld); this.toParent.setPosition(0, 0, 0); }
     pel.position.copy(R.lp).add(_w.applyMatrix4(this.toParent));
     this.shadow.scale.set(ease(0.95, 1.05, S), 1, ease(0.72 + 0.45 * W, 1.1, S));
     // Phone in the right hand
-    const showPhone = P > 0.6; if (this.phone.visible !== showPhone) this.phone.visible = showPhone;
-    if (showPhone) { this.bones.hand_r.updateWorldMatrix(true, false); this.root.worldToLocal(this.phone.position.setFromMatrixPosition(this.bones.hand_r.matrixWorld)); this.phone.position.y += 0.05; this.phone.position.z += 0.07; this.phone.position.x -= this.outr * 0.03; this.phone.rotation.set(-0.75, 0, 0); }
+    const showPhone = P > 0.6 || !!A?.phone && bk > 0.6; if (this.phone.visible !== showPhone) this.phone.visible = showPhone;
+    if (showPhone) { this.bones.hand_r.updateWorldMatrix(true, false); this.root.worldToLocal(this.phone.position.setFromMatrixPosition(this.bones.hand_r.matrixWorld)); this.phone.position.y += 0.05; this.phone.position.z += 0.07; this.phone.position.x -= this.outr * 0.03; this.phone.rotation.set(A?.phone ? 0 : -0.75, 0, 0); }
   }
-  release() { this.root.removeFromParent(); const p = pools.get(this.id) || []; if (p.length < 6) { p.push(this); counts.pooled++; } else this.meshes.forEach(m => m.skeleton.dispose?.()); pools.set(this.id, p); counts.live--; }
+  release() { this.own?.dispose(); this.own = null; for (const o of this.bits || []) o.removeFromParent(); this.bits = null; this.root.removeFromParent(); const p = pools.get(this.id) || []; if (p.length < 6) { p.push(this); counts.pooled++; } else this.meshes.forEach(m => m.skeleton.dispose?.()); pools.set(this.id, p); counts.live--; }
 }
 function e3(q, x, y, z) { _e.set(x, y, z); q.setFromEuler(_e); return q; }
 function mulberry(a) { a = a >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

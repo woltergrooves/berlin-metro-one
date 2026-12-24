@@ -110,7 +110,7 @@ export class Walker {
     if (d > range) { this.drop(); return done; }
     if (!this.fig) { this.fig = People.spawn({ seed: this.seed, kind: this.kind }); if (!this.fig) return done; this.parent.add(this.fig.root); Walker.live.add(this); }
     const r = this.fig.root; r.position.copy(this.pos); r.rotation.y = this.yaw;
-    if (d < 24 || (tick + this.seed) % 2) this.fig.update(d < 24 ? dt : dt * 2, { speed: this.v > 0.08 ? this.v : 0, sit: this.sit, seat: this.seat, phone: this.phone && !this.target, talk: this.talk, pose: this.pose, lod: d, look: this.target ? null : headYaw(this.pos.x, this.pos.z, this.yaw, eye) });
+    if (d < 24 || (tick + this.seed) % 2) this.fig.update(d < 24 ? dt : dt * 2, { speed: this.v > 0.08 ? this.v : 0, sit: this.sit, seat: this.seat, phone: this.phone && !this.target, talk: this.talk, pose: this.pose, act: this.target ? null : this.act, lod: d, look: this.target ? null : headYaw(this.pos.x, this.pos.z, this.yaw, eye) });
     return done;
   }
   /** Move to another parent (train ⇄ platform), keeping the figure. */

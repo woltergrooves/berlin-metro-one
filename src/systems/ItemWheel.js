@@ -8,24 +8,29 @@ import { Tick } from '../state/Tick.js';
 import { readSection, writeSection } from '../state/Store.js';
 import { held } from '../state/Held.js';
 import { HandHeld, USE } from '../street/HandHeld.js';
+import { moves, MOVES } from '../street/Moves.js';
 
-const N = 8, OWN = { phone: ['Phone', '📱'], camera: ['Camera', '📷'], ticket: ['Ticket', '🎫'] }, ICON = { umbrella: '☂️', torch: '🔦', camera: '📷', ticket: '🎫', spray: '🎨', wear: '🧥', hat: '🧢' }, HOLD = 170, REACH = 24;
-let game = null, hand = null, jump = null, btn = null, wheel = null, svg = null, state = null, open = false, sticky = false, hot = -1, drag = null, was = null;
-const S = () => globalThis.BerlinStreet, can = id => !!(OWN[id] || USE[id]), count = id => (OWN[id] ? 1 : S()?.has(id) || 0), nameOf = id => OWN[id] || S()?.nameOf(id) || [id, '📦'], save = () => writeSection('wheel', state);
+const N = 8, OWN = { phone: ['Phone', '📱'], camera: ['Camera', '📷'], ticket: ['Ticket', '🎫'], papers: ['Papers', '🪪'], moves: ['Gestures', '👋'] }, ICON = { papers: '🪪', umbrella: '☂️', torch: '🔦', camera: '📷', ticket: '🎫', spray: '🎨', wear: '🧥', hat: '🧢' }, HOLD = 170, REACH = 24;
+let game = null, hand = null, jump = null, btn = null, wheel = null, svg = null, state = null, open = false, sticky = false, page = '', hot = -1, drag = null, was = null;
+const S = () => globalThis.BerlinStreet, can = id => !!(OWN[id] || USE[id]), tally = id => (OWN[id] ? 1 : S()?.has(id) || 0), named = id => OWN[id] || S()?.nameOf(id) || [id, '📦'], save = () => writeSection('wheel', state);
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
-function load() { const s = readSection('wheel') || {}; state = { slots: Array.from({ length: N }, (_, i) => (s.slots ? s.slots[i] ?? null : ['phone', 'camera', 'ticket'][i] ?? null)), off: s.off || [] }; for (let i = 0; i < N; i++) if (state.slots[i] && !can(state.slots[i])) state.slots[i] = null; }
+function load() { const s = readSection('wheel') || {}; state = { slots: Array.from({ length: N }, (_, i) => (s.slots ? s.slots[i] ?? null : ['phone', 'camera', 'ticket'][i] ?? null)), off: s.off || [] }; for (let i = 0; i < N; i++) if (state.slots[i] && !can(state.slots[i])) state.slots[i] = null; if (!s.me) { state.me = 1; for (const id of ['moves', 'papers']) if (!state.slots.includes(id)) { const i = state.slots.lastIndexOf(null); if (i >= 0) state.slots[i] = id; } } else state.me = 1; }
 /** Things from the bag find a free place; something that is used up makes room when all places are taken. */
 function sync() {
   const items = game?.metroEconomy?.surfaceItems; if (!items) return; let changed = false;
-  for (const id in items) { if (!(items[id] > 0) || !USE[id] || state.slots.includes(id) || state.off.includes(id)) continue; let i = state.slots.indexOf(null); if (i < 0) i = state.slots.findIndex(q => !count(q)); if (i < 0) break; state.slots[i] = id; changed = true; } if (changed) save();
+  for (const id in items) { if (!(items[id] > 0) || !USE[id] || state.slots.includes(id) || state.off.includes(id)) continue; let i = state.slots.indexOf(null); if (i < 0) i = state.slots.findIndex(q => !tally(q)); if (i < 0) break; state.slots[i] = id; changed = true; } if (changed) save();
 }
-function toggle(id) { const i = state.slots.indexOf(id); if (i >= 0) { state.slots[i] = null; if (!state.off.includes(id)) state.off.push(id); } else { let k = state.slots.indexOf(null); if (k < 0) k = state.slots.findIndex(q => !count(q)); if (k < 0) { game.ui?.notify?.('All eight places are taken · take something out first'); return false; } state.slots[k] = id; state.off = state.off.filter(q => q !== id); } save(); return true; }
+function toggle(id) { const i = state.slots.indexOf(id); if (i >= 0) { state.slots[i] = null; if (!state.off.includes(id)) state.off.push(id); } else { let k = state.slots.indexOf(null); if (k < 0) k = state.slots.findIndex(q => !tally(q)); if (k < 0) { game.ui?.notify?.('All eight places are taken · take something out first'); return false; } state.slots[k] = id; state.off = state.off.filter(q => q !== id); } save(); return true; }
 
 function use(i) {
-  const id = state.slots[i]; if (!id) return; if (!count(id)) return game.ui?.notify?.(`No ${nameOf(id)[0]} left`);
-  if (id === 'phone') { if (document.pointerLockElement) document.exitPointerLock?.(); document.querySelector('#phoneBtnV2')?.click(); } else hand.use(id); face();
+  if (page) { const m = MOVES[i]; page = ''; if (m) moves.start(m[0]); return; }
+  const id = state.slots[i]; if (!id) return; if (!tally(id)) return game.ui?.notify?.(`No ${named(id)[0]} left`);
+  if (id === 'phone') { if (document.pointerLockElement) document.exitPointerLock?.(); document.querySelector('#phoneBtnV2')?.click(); } else if (id === 'moves') return gestures(); else hand.use(id); face();
 }
+
+/** The second page: eight gestures, always in the same place, so that your thumb knows them. */
+function gestures() { if (moves.on) return moves.stop(); setTimeout(() => { page = 'moves'; show(true, true); }, 0); }
 
 // ── The wheel ──
 const CSS = `.blRound{position:fixed;z-index:16018;display:none;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:#16191dd9;color:#fff;box-shadow:0 0 0 2px #ffffff30,0 4px 14px #0008;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.blRound svg{width:26px;height:26px;pointer-events:none}.blRound:active,.blRound.on{background:#f0c419;color:#16191d}.blRound:focus-visible{outline:3px solid #f0c419;outline-offset:3px}
@@ -35,16 +40,16 @@ html.bl-map .blRound,html.bl-sheet .blRound,html.bl-map #blWheel,html.bl-map #bl
 #blWheel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:16021;display:none;--w:min(86vw,72vh,400px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#blWheel.on{display:block}#blWheel svg{display:block;width:var(--w);height:var(--w);touch-action:none;cursor:pointer;filter:drop-shadow(0 6px 22px #000a)}
 #blWheel path{fill:#16191de6;stroke:#ffffff2b;stroke-width:1.5}#blWheel g.hot path{fill:#f0c419}#blWheel g.now path{stroke:#f0c419;stroke-width:4}#blWheel text{text-anchor:middle;pointer-events:none;font:700 15px var(--hudfont,"Helvetica Neue",Arial,sans-serif);fill:#fff}#blWheel .e{font-size:40px}#blWheel .q{font-size:14px;fill:#c9ced4}#blWheel g.hot .q{fill:#16191d}#blWheel g.none{opacity:.45}#blWheel circle{fill:#0d0f12f2;stroke:#ffffff2b;stroke-width:1.5}#blWheel .c1{font-size:18px}#blWheel .c2{font-size:13px;font-weight:500;fill:#c9ced4}`;
 const at = (x, y) => Math.floor(((Math.atan2(x, -y) / (2 * Math.PI) + 1 + 0.5 / N) % 1) * N);
-const HINT = { eat: 'eat it', drink: 'drink it', umbrella: 'open it', torch: 'switch it on', ticket: 'hold it up', camera: 'take pictures', spray: 'leave your tag', wear: 'put it on', hat: 'on or off' };
+const HINT = { eat: 'eat it', drink: 'drink it', umbrella: 'open it', torch: 'switch it on', ticket: 'hold it up', camera: 'take pictures', spray: 'leave your tag', wear: 'put it on', hat: 'on or off', papers: 'show who you are' };
 function paint() {
-  const p = (a, d) => `${(Math.sin(a) * d).toFixed(1)} ${(-Math.cos(a) * d).toFixed(1)}`, R = 197, r = 74, id = hot >= 0 ? state.slots[hot] : null, now = held.id;
-  svg.innerHTML = state.slots.map((q, i) => { const a = (i - 0.5) / N * 2 * Math.PI, b = (i + 0.5) / N * 2 * Math.PI, m = i / N * 2 * Math.PI, x = (Math.sin(m) * 138).toFixed(1), y = -Math.cos(m) * 138, n = q ? count(q) : 0, [name, e] = q ? nameOf(q) : ['Empty', ''];
-    return `<g role="option" aria-label="${esc(name)}" class="${i === hot ? 'hot ' : ''}${q && now && USE[q] === now ? 'now ' : ''}${q && !n ? 'none' : ''}"><path d="M${p(a, r)}L${p(a, R)}A${R} ${R} 0 0 1 ${p(b, R)}L${p(b, r)}A${r} ${r} 0 0 0 ${p(a, r)}Z"/>${q ? `<text class="e" x="${x}" y="${(y + 14).toFixed(1)}">${e}</text>${OWN[q] ? '' : `<text class="q" x="${x}" y="${(y + 35).toFixed(1)}">${n}</text>`}` : ''}</g>`; }).join('')
-    + `<circle r="68"/><text class="c1" y="0">${esc(cut(id ? nameOf(id)[0] : hot >= 0 ? 'Empty' : sticky ? 'Choose' : 'Push and let go', 15))}</text><text class="c2" y="20">${esc(id ? (id === 'phone' ? 'open it' : now && USE[id] === now ? 'put it away' : count(id) ? HINT[USE[id]] : 'none left') : hot >= 0 ? 'fill it in the bag' : sticky ? 'middle = close' : '')}</text>`;
+  const list = page ? MOVES.map(m => m[0]) : state.slots; const p = (a, d) => `${(Math.sin(a) * d).toFixed(1)} ${(-Math.cos(a) * d).toFixed(1)}`, R = 197, r = 74, id = hot >= 0 ? list[hot] : null, now = page ? moves.on : held.id, count = q => (page ? 1 : tally(q)), nameOf = q => (page ? [MOVES.find(m => m[0] === q)[2], MOVES.find(m => m[0] === q)[1]] : named(q)), kind = q => (page ? q : USE[q]);
+  svg.innerHTML = list.map((q, i) => { const a = (i - 0.5) / N * 2 * Math.PI, b = (i + 0.5) / N * 2 * Math.PI, m = i / N * 2 * Math.PI, x = (Math.sin(m) * 138).toFixed(1), y = -Math.cos(m) * 138, n = q ? count(q) : 0, [name, e] = q ? nameOf(q) : ['Empty', ''];
+    return `<g role="option" aria-label="${esc(name)}" class="${i === hot ? 'hot ' : ''}${q && now && kind(q) === now ? 'now ' : ''}${q && !n ? 'none' : ''}"><path d="M${p(a, r)}L${p(a, R)}A${R} ${R} 0 0 1 ${p(b, R)}L${p(b, r)}A${r} ${r} 0 0 0 ${p(a, r)}Z"/>${q ? `<text class="e" x="${x}" y="${(y + 14).toFixed(1)}">${e}</text>${page || OWN[q] ? '' : `<text class="q" x="${x}" y="${(y + 35).toFixed(1)}">${n}</text>`}` : ''}</g>`; }).join('')
+    + `<circle r="68"/><text class="c1" y="0">${esc(cut(id ? nameOf(id)[0] : hot >= 0 ? 'Empty' : page ? 'Gestures' : sticky ? 'Choose' : 'Push and let go', 15))}</text><text class="c2" y="20">${esc(id ? (page ? (now === id ? 'stop' : 'you see yourself') : id === 'phone' ? 'open it' : id === 'moves' ? 'wave, sit, dance …' : now && USE[id] === now ? 'put it away' : count(id) ? HINT[USE[id]] : 'none left') : hot >= 0 ? 'fill it in the bag' : sticky ? 'middle = close' : '')}</text>`;
 }
-function show(on, stay = false) { if (on && !ready()) return; open = on; sticky = on && stay; hot = -1; game.input.still = on; wheel.classList.toggle('on', on); btn.classList.toggle('on', on); if (on) { sync(); paint(); } }
+function show(on, stay = false) { if (on && !ready()) return; if (!on) page = ''; open = on; sticky = on && stay; hot = -1; game.input.still = on; wheel.classList.toggle('on', on); btn.classList.toggle('on', on); if (on) { sync(); paint(); } }
 function pick(i) { if (i !== hot) { hot = i; if (open) paint(); } }
-function done() { const i = hot; show(false); if (i >= 0) use(i); }
+function done() { const i = hot, q = page; show(false); if (i < 0) return; page = q; use(i); page = page === 'moves' && open ? page : ''; }
 /** Short press: use what is in your hand, or leave the wheel open. */
 function tap() { if (!hand.act()) show(true, true); face(); }
 
@@ -71,6 +76,6 @@ function keys() {
 function look() { if (!game) return; const on = ready(), W = globalThis.BerlinWalk3D, out = !!game.player.__walk3d, bike = out && !!W?.bike?.(), car = out && !!W?.car?.(), busy = out && W?.busy?.(); if (!on && open) show(false); jump.classList.toggle('bike', !!bike); if (jump.classList.contains('car') !== car) { jump.classList.toggle('car', car); jump.setAttribute('aria-label', car ? 'Hand brake' : 'Jump'); } const j = on && (!busy || bike || car) ? 'grid' : 'none', b = on ? 'grid' : 'none'; if (jump.style.display !== j) jump.style.display = j; if (btn.style.display !== b) btn.style.display = b; face(); }
 
 /** For the bag: a switch behind everything that can be used. */
-globalThis.BerlinWheel = { can, has: id => !!state?.slots.includes(id), toggle, own: () => Object.entries(OWN).map(([id, [n, e]]) => [id, n, e]), use: id => { const i = state.slots.indexOf(id); if (i >= 0) use(i); }, status: () => ({ slots: [...state.slots], held: held.id, open, sprays: hand?.sprays.length, left: hand?.left, air: game?.player.air, y: game?.player.jump.y }), hand: () => hand };
+globalThis.BerlinWheel = { can, has: id => !!state?.slots.includes(id), toggle, own: () => Object.entries(OWN).map(([id, [n, e]]) => [id, n, e]), use: id => { const i = state.slots.indexOf(id); if (i >= 0) use(i); }, status: () => ({ slots: [...state.slots], held: held.id, open, sprays: hand?.sprays.length, left: hand?.left, air: game?.player.air, y: game?.player.jump.y }), hand: () => hand, moves: () => ready() && gestures() };
 globalThis.BerlinJump = () => ready() && game.player.jump.press();
-(async () => { for (let i = 0; i < 900; i++) { const g = globalThis.__berlinMetroGame; if (g?.player?.jump && g.scene && g.ui && globalThis.BerlinStreet) { game = g; load(); hand = new HandHeld(g); build(); keys(); sync(); document.addEventListener('metro-economy-changed', () => { sync(); if (open) paint(); }); Tick.every('item-wheel', 250, look); return; } await Tick.sleep(150, 'boot.ItemWheel'); } })().catch(e => console.error('[Berlin Life] ItemWheel', e));
+(async () => { for (let i = 0; i < 900; i++) { const g = globalThis.__berlinMetroGame; if (g?.player?.jump && g.scene && g.ui && globalThis.BerlinStreet) { game = g; load(); hand = new HandHeld(g); moves.install(g, hand); build(); keys(); sync(); document.addEventListener('metro-economy-changed', () => { sync(); if (open) paint(); }); Tick.every('item-wheel', 250, look); return; } await Tick.sleep(150, 'boot.ItemWheel'); } })().catch(e => console.error('[Berlin Life] ItemWheel', e));

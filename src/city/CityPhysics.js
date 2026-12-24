@@ -16,6 +16,7 @@ import { season } from '../state/Season.js';
 import { H } from './CityHeights.js';
 import { CELL, NAV } from './CityStream.js';
 import { U } from './CityMaterials.js';
+import { self } from '../state/Self.js';
 
 let R = null, loading = null;
 /** Fetches the engine. → true when it is there; without it the easy driving of before goes on. */
@@ -130,7 +131,7 @@ export class CityPhysics {
   /** Grip (1 = dry asphalt) and how rough it is. Every ground is as fast as the next one, it only holds you less. */
   grip(x, z) {
     const S = this.city.stream, n = S.nav(x, z), t = S.tileAt(x, z), sett = n === NAV.road && S.setts(t, x, z), road = n === NAV.road || n === NAV.walk; let m = sett ? 0.84 : n === NAV.road ? 1 : n === NAV.walk ? 0.94 : n === NAV.green ? 0.6 : n === NAV.path ? 0.7 : 0.8;
-    m *= 1 - (sett ? 0.42 : road ? 0.27 : 0.36) * season.wet; m = mix(m, road ? 0.4 : 0.3, Math.min(1, season.snow * 1.1)); if (season.temp < -0.5 && season.wet > 0.3) m *= 0.75; return [m, sett ? 1 : n === NAV.path ? 0.6 : n === NAV.green ? 0.7 : 0];
+    m *= 1 - (sett ? 0.42 : road ? 0.27 : 0.36) * season.wet; m = mix(m, road ? 0.4 : 0.3, Math.min(1, season.snow * 1.1)); if (season.temp < -0.5 && season.wet > 0.3) m *= 0.75; m *= 1 + self.skill('drive') * 0.022; return [m, sett ? 1 : n === NAV.path ? 0.6 : n === NAV.green ? 0.7 : 0];
   }
 
   // ── Your tyres and springs, once per step ──

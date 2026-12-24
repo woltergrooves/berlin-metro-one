@@ -11,7 +11,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
 import { Tick } from '../state/Tick.js';
-import { readSection } from '../state/Store.js';
+import { self } from '../state/Self.js';
+import { sleeve as own, wearing } from '../people/Wardrobe.js';
+import { LOOKS, PLAIN } from '../data/self.js';
 
 /** Metres; the same numbers as in tools/people/build_hand.py. */
 const W = 0.0712, H = 0.1492, T = 0.0082, R = 0.0115, BEZEL = 0.0024, AWAY = 0.42, FACE = T / 2 + 0.0001;
@@ -61,11 +63,12 @@ export class Phone3D {
     await Tick.sleep(2500, 'boot.Phone3D'); if (!this.root) return;
     try {
       const g = await new GLTFLoader().loadAsync(new URL('/assets/people/phone_hand.glb', location.href).href), skin = g.scene.getObjectByName('Skin'), sleeve = g.scene.getObjectByName('Sleeve'), map = skin.material.map; map.anisotropy = 4;
-      this.add(skin.geometry, this.mat('Skin', { map, bumpMap: map, bumpScale: 0.6, roughness: 0.58, vertexColors: !!skin.geometry.attributes.color }), 'Hand'); this.cloth = this.mat('Sleeve', { color: SLEEVE.own, roughness: 0.96, vertexColors: true, side: THREE.DoubleSide }); this.add(sleeve.geometry, this.cloth, 'Sleeve'); status.hand = true; this.dress();
+      this.add(skin.geometry, this.skin = this.mat('Skin', { map, bumpMap: map, bumpScale: 0.6, roughness: 0.58, vertexColors: !!skin.geometry.attributes.color }), 'Hand'); this.cloth = this.mat('Sleeve', { color: SLEEVE.own, roughness: 0.96, vertexColors: true, side: THREE.DoubleSide }); this.add(sleeve.geometry, this.cloth, 'Sleeve'); status.hand = true; this.dress();
       await this.game.renderer.compileAsync?.(this.root, this.game.camera, this.game.scene);
     } catch (e) { status.error = String(e); console.warn('[Phone3D] hand', e); }
   }
-  dress() { const on = readSection('districts')?.city_west?.on; this.cloth?.color.set(SLEEVE[on] || SLEEVE.own); }
+  /** Your sleeve and your skin (state/Self.js). The hand is modelled in a light skin: darker is a colour over it. */
+  dress() { const { on } = wearing(), l = self.look(), tone = LOOKS.skin[1][l.skin] || PLAIN.skin[l.who]; this.cloth?.color.set(on === 'own' ? own() : SLEEVE[on] || SLEEVE.own); if (this.skin) { const c = this.skin.color; if (!tone) c.set('#ffffff'); else { c.set(tone); c.r = Math.min(1.12, c.r / 0.69); c.g = Math.min(1.12, c.g / 0.4); c.b = Math.min(1.12, c.b / 0.27); } } }
   // ── Every frame, before the picture is drawn ──
   step() {
     const n = performance.now(), dt = Math.min(0.04, (n - (this.t || n)) / 1000); this.t = n; const open = this.modal.style.display === 'flex';

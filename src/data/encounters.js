@@ -5,6 +5,7 @@
 //   call what they shout when you come close · label the yellow button · talk(c) the scene itself · left(c) when you walk off
 // QUEUED: scenes that only happen because of something you did before (c.later), or from inside a vehicle.
 import { chance } from '../state/Chance.js';
+import { self } from '../state/Self.js';
 const pick = a => a[(Math.random() * a.length) | 0], euro = c => `€${(c / 100).toFixed(2)}`;
 const DIR = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'], compass = a => DIR[(Math.round((Math.PI - a) / (Math.PI / 4)) % 8 + 8) % 8];
 
@@ -135,7 +136,7 @@ export const QUEUED = {
       if (ok) { await c.ask('“Guten Tag, die Fahrscheine bitte!”', ['Show your ticket']); await c.ask(pick(['“Thank you. Have a nice day.” They look almost disappointed.', '“Alles klar. Schönen Tag noch.”'])); c.rep(1); return c.drop(); }
       const a = await c.ask(known ? '“Guten Tag, die Fahrscheine … wait. I know you. Ticket. Now.”' : '“Guten Tag, die Fahrscheine bitte!”', ['Pay the €60', 'I only got on just now …', 'Give a false name']);
       if (a === 0) { if (c.pay(6000, 'the fine')) c.note('🎫 Fine paid · €60'); else { await c.ask('“Then you will get a letter.”'); c.later({ s: 'letter', in: 2, days: 40, data: { cents: 7000 } }); } c.memory.book(['ticket']); c.rep(-1); }
-      else if (a === 1) { if (chance(`inspection:${c.data.line}`, c.data.next?.[0] || '') < (c.memory.best() > 20 ? 0.7 : 0.35) && !known) { await c.ask('She looks at him. He looks out of the window. “Next stop there is a machine. Use it. We never met.”', undefined, 1); c.rep(1, 'Lucky'); } else { await c.ask('“Everybody only got on just now. Sixty euros.”', ['Pay']); c.memory.book(['ticket']); if (!c.pay(6000, 'the fine')) c.later({ s: 'letter', in: 2, days: 40, data: { cents: 7000 } }); } }
+      else if (a === 1) { self.train('talk', 5); if (chance(`inspection:${c.data.line}`, c.data.next?.[0] || '') < (c.memory.best() > 20 ? 0.7 : 0.35) + self.skill('talk') * 0.06 && !known) { await c.ask('She looks at him. He looks out of the window. “Next stop there is a machine. Use it. We never met.”', undefined, 1); c.rep(1, 'Lucky'); } else { await c.ask('“Everybody only got on just now. Sixty euros.”', ['Pay']); c.memory.book(['ticket']); if (!c.pay(6000, 'the fine')) c.later({ s: 'letter', in: 2, days: 40, data: { cents: 7000 } }); } }
       else if (!mueller) { await c.ask('“Hans Müller. Of course. Like the last four today.” He writes it down anyway. He also looks at your face, for quite a long time.'); c.deed('mueller', -4); c.rep(-1); }   // no letter reaches a Hans Müller, but these two know you for fourteen days
       else { await c.ask('“Herr Müller. All four of you.” He has kept the form. “Now the real one, please. It is a hundred and twenty this time, and it comes by post.”', ['All right. The real one']); c.mend('mueller'); c.memory.book(['ticket']); c.rep(-2); c.later({ s: 'letter', in: 2, days: 40, data: { cents: 12000 } }); }
       c.drop();

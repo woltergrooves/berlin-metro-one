@@ -10,6 +10,8 @@ import { Kit, display, goods, focus, lift } from './RoomKit.js';
 import { extras } from '../life/Bare.js';
 import { board } from './Finds.js';
 import { StreetMusic } from '../systems/StreetMusic.js';
+import { Glass } from '../people/Wardrobe.js';
+import { LookSheet } from '../ui/LookSheet.js';
 
 const H = 3;
 const LOOK = {   // wall, floor, counter, accent, sign colour, people behind and in front of the counter
@@ -133,6 +135,7 @@ export class Interior {
     up('shelf', -W / 2 + 0.2, 0.55, a => { k.box(wood, 0.34, 1.5, 0.04, 0, 0.75, -0.6, a); k.box(wood, 0.34, 1.5, 0.04, 0, 0.75, 0.6, a); for (let i = 0; i < 4; i++) { k.box(wood, 0.34, 0.03, 1.2, 0, 0.1 + i * 0.45, 0, a); if (i < 3) for (let j = 0; j < 9; j++) k.box(k.c(['#7a2f2a', '#2f4a63', '#c9b27a', '#3f5a3c'][(i + j) % 4]), 0.2, 0.26, 0.05, 0, 0.245 + i * 0.45, -0.5 + j * 0.06, a); } }, null, null, 0.24);
     up('turntable', W / 2 - 0.3, 1.75, a => { k.box(wood, 0.5, 0.6, 0.9, 0, 0.3, 0, a); k.box(k.c('#24272b', 0.4), 0.38, 0.08, 0.46, 0, 0.64, 0, a); k.mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.012, 30), k.c('#0c0d0f', 0.2), 0, 0.69, -0.03, a); k.mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.014, 20), k.c('#e4572e'), 0, 0.692, -0.03, a); }, () => 'Play a record', () => this.say('🎵 A record plays softly through the Altbau.'), 0.45);
     up('desk', -1.55, D / 2 - 0.42, a => { k.box(wood, 1.3, 0.04, 0.6, 0, 0.74, 0, a); for (const s of [-1, 1]) k.box(wood, 0.05, 0.73, 0.55, s * 0.6, 0.365, 0, a); k.box(k.c('#aeb4ba', 0.3, 0.6), 0.36, 0.015, 0.25, 0, 0.77, 0.02, a); const q = k.box(k.mat({ color: '#9fd0ff' }, true), 0.34, 0.22, 0.01, 0, 0.89, 0.15, a); q.rotation.x = 0.2; }, () => 'Look up the next job', () => this.say(`💻 ${U.nextJob()}`), 0.5);
+    this.glass = new Glass(this, { x: 2.45, z: D / 2 - 0.01, yaw: Math.PI, w: 0.72, near: 2.6, wall: '#ddd3bf', floor: '#a9794c' }); S(2.45, D / 2 - 0.1, () => (LookSheet.on ? '' : 'Look into the mirror'), () => { this.glass.aim(globalThis.__berlinMetroGame.player); LookSheet.open(); }, 2.1);
     // What you found in the city (src/street/Finds.js)
     const cork = new THREE.Group(); cork.position.set(-W / 2 + 0.03, 1.62, 2.12); cork.rotation.y = Math.PI / 2; this.group.add(cork); try { board(k, cork, 1.75, 1.15); } catch (e) { console.error('[Berlin Life] board', e); } S(-W / 2 + 0.3, 2.12, () => { const F = globalThis.BerlinFinds; return F ? `📌 ${F.count('photo')} photos · ${F.count('graffiti')} pieces · ${F.count('yard')} yards` : ''; }, () => { const F = globalThis.BerlinFinds, h = F?.hint(['photo', 'graffiti', 'yard'][(this.hint = ((this.hint ?? -1) + 1) % 3)]); this.say(h ? `Still missing: ${h.name}` : 'This wall is complete.'); }, 2.2);
     S(bx + 0.55, bz + 1.0, () => (U.has('bed') ? '' : `Buy a good bed · ${eur(U.defs.find(q => q.id === 'bed').price)}`), () => U.buy('bed'), 1.5);
@@ -145,7 +148,8 @@ export class Interior {
     if (this.hands) { const m = globalThis.BerlinClock?.minute ?? 0; this.hands[0].rotation.z = -(m / 720) * Math.PI * 2; this.hands[1].rotation.z = -(m / 60) * Math.PI * 2; } if (this.music && this.t > 0.8) { this.music.play(this.song); this.music.place(7, 0.6); }
     this.t += dt; this.day.color.setRGB(0.05 + 0.85 * daylight, 0.07 + 0.86 * daylight, 0.13 + 0.82 * daylight); lift(this.spots, this.on, dt); for (const s of this.sync || []) s(); for (const q of this.tags || []) { const p = q.parent.position; q.rotation.y = Math.atan2(eye.x - p.x, eye.z - p.z); }
     const k = this.keeper; if (k) { const near = Math.hypot(eye.x - k.pos.x, eye.z - k.pos.z) < 3; k.phone = !near; k.talk = near && Math.sin(this.t * 0.8) > 0.4; } for (const w of this.people) w.update(dt, eye, 20);
+    if (this.glass) { this.glass.update(dt, eye, globalThis.__berlinMetroGame?.player?.yaw || 0); if (LookSheet.on && !this.glass.open) LookSheet.close(); }
   }
-  dispose() { this.music?.stop?.(); for (const w of this.people) w.drop(); this.kit.dispose(); this.group.removeFromParent(); }
+  dispose() { this.glass?.drop(); if (this.glass) LookSheet.close(); this.music?.stop?.(); for (const w of this.people) w.drop(); this.kit.dispose(); this.group.removeFromParent(); }
 }
 function lathePts() { return new THREE.LatheGeometry([[0, 0], [0.036, 0], [0.038, 0.17], [0.014, 0.23], [0.013, 0.3], [0, 0.3]].map(q => new THREE.Vector2(...q)), 10); }

@@ -8,6 +8,8 @@ import { Tick } from '../state/Tick.js';
 import { readSection, writeSection } from '../state/Store.js';
 import { money } from '../state/Money.js';
 import { DISTRICT_ITEMS } from '../districts/index.js';
+import { THINGS } from '../data/self.js';
+import { self } from '../state/Self.js';
 
 const ECON_KEY = 'metro-economy-v2';
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '');
@@ -52,6 +54,7 @@ KINDS.fair.items.push(...DISTRICT_ITEMS);   // whatever the stalls and people of
 const OLD_ITEMS = { mate: ['Club-Mate', '🧉'], wasser: ['Wasser', '💧'], cola: ['Cola', '🥤'], chips: ['Chips', '🥔'], riegel: ['Schokoriegel', '🍫'], kaugummi: ['Kaugummi', '🟢'], delivery_package: ['Parcel (delivery)', '📦'] };
 const ITEM_NAMES = { ...OLD_ITEMS };
 for (const k of Object.values(KINDS)) for (const [id, n, , e] of k.items || []) ITEM_NAMES[id] ??= [n, e];
+Object.assign(ITEM_NAMES, THINGS);   // what you brought with you (roadmap 13b)
 
 
 let game = null, ui = null;
@@ -110,12 +113,12 @@ function act(p, a) {
   const k = KINDS[p.kind];
   if (a === 'pfand') { const s = econ(), n = s?.pfand || 0; if (!n) { notify('You have no empties with you'); return false; } s.pfand = 0; money.earn(n * 25, { label: `Pfand for ${n} bottle${n > 1 ? 's' : ''}`, where: p.name, src: 'pfand' }); saveEcon(s); passTime(3); visit(p); notify(`♻ ${n} bottles returned · +${euro(n * 25)}`); }
   else if (a === 'sit') { passTime(k.sit); visit(p); notify(`${k.sit} minutes at ${p.name}`); }
-  else if (a === 'rest') { passTime(k.rest); visit(p); notify(`🌳 Break at ${p.name}`); }
+  else if (a === 'rest') { passTime(k.rest); self.feel('mood', 3); self.feel('health', 1); visit(p); notify(`🌳 Break at ${p.name}`); }
   else if (a === 'meal') { if (!pay(k.meal.cost, 'a meal', { where: p.name, src: 'shop:restaurant' })) return false; passTime(k.meal.minutes); visit(p); notify(`🍽️ Ate at ${p.name} · ${euro(k.meal.cost)}`); }
-  else if (a === 'ticket') { if (!pay(k.ticket.cost, 'a ticket', { where: p.name, src: 'culture' })) return false; passTime(k.ticket.minutes); visit(p); notify(`🎟️ ${p.name} visited`); }
+  else if (a === 'ticket') { if (!pay(k.ticket.cost, 'a ticket', { where: p.name, src: 'culture' })) return false; passTime(k.ticket.minutes); self.feel('smarts', 4); visit(p); notify(`🎟️ ${p.name} visited`); }
   else if (a === 'club') return clubDoor(p);
   else if (a === 'stamp') {
-    const s = street(), key = stampKey(p); if (!s.stamps[key]) { s.stamps[key] = { name: p.name, station: p.station, day: dayNumber() }; saveStreet(s); status.stamps++; } visit(p); passTime(10);
+    const s = street(), key = stampKey(p); if (!s.stamps[key]) { s.stamps[key] = { name: p.name, station: p.station, day: dayNumber() }; saveStreet(s); status.stamps++; } visit(p); passTime(10); self.feel('smarts', 2);
     try { const d = globalThis.BerlinPhase34?.discovery; if (d) { d.discovered ??= {}; d.visited ??= {}; d.discovered['street:' + key] = true; d.visited['street:' + key] = (d.visited['street:' + key] || 0) + 1; } } catch {}   // phone and stamp book read this
     globalThis.BerlinLife?.save?.(); notify(`📸 Berlin Stamp: ${p.name}${facts(p)[0] ? ' · ' + facts(p)[0] : ''}`);
   }

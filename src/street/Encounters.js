@@ -24,6 +24,9 @@ import { QUEUED_RIDES } from '../data/rides.js';
 import { OnTheWay } from './OnTheWay.js';
 import { memory, districtOf, standing } from '../state/Memory.js';
 import { regie } from '../systems/Regie.js';
+import { self } from '../state/Self.js';
+import { chance } from '../state/Chance.js';
+import { KNOWN } from '../data/self.js';
 export { districtOf };
 
 const SCENES = [...MITTE, ...SCENES_BERLIN], QUEUED = { ...QUEUED1, ...QUEUED_BERLIN, ...QUEUED_RIDES }, REGULARS = [...REGULARS1], FACES = [...REGULARS1, ...DISTRICT_FACES], TOWN = 'ABCDEFMSPR-', SPOT = { play: /^(swing|slide|seesaw|tower|spring)$/, pitch: /^(goal|hoop)$/, hut: /^hut$/, pier: /^pier$/, market: /^market$/ };
@@ -108,7 +111,7 @@ export class Encounters {
   hold(w) { if (!w.held) return; if (!w.fig) { w.held.removeFromParent(); return; } if (w.held.parent !== w.fig.root) w.fig.root.add(w.held); const b = w.held.userData.bow; if (b) { const q = 0.13 + 0.12 * (w.fig.stroke || 0); b.position.set(0.1 - q * 0.68, 1.5, 0.24 + q * 0.73); } }
   anchor(w, o) { if (w) return { x: w.pos.x, y: (w.sit ? 1.25 : 1.68) + 0.1 + (w.aboard ? w.pos.y : 0), z: w.pos.z }; return { x: o.x, y: o.def.high ?? 0.6, z: o.z }; }
   shout(w, text) { this.shoutBy = w; this.shoutT = 3.6; this.shoutBoard.draw(text, w.bubbleName || '', 'say'); }
-  greet(r) { const m = this.person(r.id); if (!m.met) return r.call; const away = clock.dayNumber - m.last; return r.hello?.(m, away, this.save) || (away > 2 ? `There you are again!` : 'Hey, you!'); }
+  greet(r) { const m = this.person(r.id); if (!m.met) return r.call; const kn = self.known(); if (kn && chance('known:' + r.id, 'hello') < 0.3) { const L = KNOWN[kn.role].greet; return L[clock.livedDay % L.length]; } const away = clock.dayNumber - m.last; return r.hello?.(m, away, this.save) || (away > 2 ? `There you are again!` : 'Hey, you!'); }
   // ── The one button ──
   at(x, z) {
     const T = this.talk; if (T) { if (T.mode) { const t = T.mode.label(x, z); return { text: t, fn: () => T.mode?.press(x, z), hold: true }; } if (this.bubble.on) return { text: this.bubble.answers[this.bubble.sel], fn: () => this.choose(this.bubble.sel), hold: true }; return { text: '', hold: true }; }

@@ -6,6 +6,7 @@
 // The pay hangs on the work, never on how far the clock jumped. Which job you did yesterday counts for a tenth; repeating is not punished.
 // Save section `work`: jobs { id: [times, last day, new today, monday, times this week] }, week [monday, ids], owed [[day, cents, label, where, src]]
 import { WORK, FRESH, THREE, QUALITY } from '../data/economy.js';
+import { ROLE } from '../data/self.js';
 import { clock } from './Clock.js';
 import { limit } from './Limit.js';
 import { money } from './Money.js';
@@ -26,6 +27,7 @@ export const work = {
     const W = WORK[id], s = S(), j = job(s, id), a = work.offer(id, o.part), q = Math.max(0, Math.min(1, o.q ?? 0.73)), today = clock.dayNumber; if (j[1] !== today) j[2] = j[1] === today - 1 ? 0 : 1; j[1] = today; j[0]++; j[4]++; limit.use(key(id));
     const base = o.pay ?? a.pay * (QUALITY[0] + (QUALITY[1] - QUALITY[0]) * q), cents = ten(base * (j[2] ? 1 + FRESH : 1) + (o.more || 0)), tip = ten(o.tip ?? a.tip * q * 1.35), line = { label: o.label || W.name, where: o.where || '', src: o.src || `work:${id}`, kind: 'pay' }, up = stepOf(id, j[0]) > a.step;
     if (s.week[0] !== monday()) s.week = [monday(), []]; const three = !s.week[1].includes(id) && s.week[1].push(id) === 3; if (W.when !== 'now') s.owed.push([W.when === 'friday' ? friday() : today + 2, cents, line.label, line.where, line.src]); store(s);
+    document.dispatchEvent(new CustomEvent('berlin-did', { detail: { role: ROLE[id] } }));   // what a district knows you for (Self.js)
     if (W.when === 'now') money.earn(cents + tip, line); else if (tip) money.earn(tip, { ...line, label: `Tip · ${line.label}` });
     if (three) { money.earn(THREE, { label: 'Three kinds of work in one week', where: 'Word gets around', src: 'work', kind: 'pay' }); document.dispatchEvent(new CustomEvent('berlin-three-jobs')); }
     return { cents, tip, when: W.when, up, fresh: !!j[2], three };

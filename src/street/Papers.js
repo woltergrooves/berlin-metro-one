@@ -1,0 +1,17 @@
+// Berlin Life — Papers: what you can show when somebody asks who you are (roadmap 13b). Drawn on one card in your hand (HandHeld.js, thing `papers`) and listed on the telephone (phone/MePage.js).
+//   papers() → [{ id, name, sub, draw(x, w, h) }]     licence · registration · Abo · visiting card. Only what you really have
+import { self } from '../state/Self.js';
+import { registered } from '../life/story.js';
+import { portrait } from '../people/Wardrobe.js';
+import { KNOWN } from '../data/self.js';
+
+const F = '"Helvetica Neue",Arial,sans-serif', G = () => globalThis.__berlinMetroGame, name = () => self.name || 'Not given';
+const text = (x, t, a, b, s, w = 600, col = '#1d2430', most = 999) => { x.font = `${w} ${s}px ${F}`; x.fillStyle = col; x.fillText(t, a, b, most); };
+const bg = (x, w, h, a, b) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, w, h); };
+const ALL = [
+  { id: 'licence', name: 'Driving licence', has: () => self.made, sub: () => 'Class B, valid', draw(x, w, h) { bg(x, w, h, '#f3cdd2', '#e6dbe6'); x.strokeStyle = 'rgba(150,90,120,.25)'; for (let i = 0; i < 26; i++) { x.beginPath(); for (let a = 0; a <= w; a += 12) x.lineTo(a, i * 14 + Math.sin(a / 40 + i) * 7); x.stroke(); } text(x, 'FÜHRERSCHEIN', 176, 50, 34, 800, '#7a2f4a'); const p = portrait(); x.fillStyle = '#c3ccd1'; x.fillRect(24, 74, 132, 165); if (p) x.drawImage(p, 24, 74, 132, 165); [['1.', name()], ['3.', `Age ${self.age}`], ['8.', registered() ? 'Berlin' : 'On the way'], ['9.', 'B, and bicycles']].forEach(([a, b], i) => { text(x, a, 178, 104 + i * 42, 20, 500, '#7a6a78'); text(x, b, 212, 104 + i * 42, 27, 700, '#1d2430', w - 226); }); } },
+  { id: 'meldung', name: 'Registration', has: () => registered() && (globalThis.BerlinStreet?.has('meldung') || 0) > 0, sub: () => 'You live here. It says so', draw(x, w, h) { x.fillStyle = '#f7f5ec'; x.fillRect(0, 0, w, h); text(x, 'Meldebestätigung', 24, 48, 32, 800); text(x, 'Bezirksamt Lichtenberg von Berlin', 24, 78, 18, 500, '#5a6068'); text(x, name(), 24, 132, 30, 700, '#1d2430', w - 48); text(x, 'Rosa-Luxemburg-Platz', 24, 166, 22, 500); x.save(); x.translate(w - 96, h - 74); x.rotate(-0.2); x.strokeStyle = x.fillStyle = 'rgba(40,70,150,.75)'; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, 54, 0, 7); x.stroke(); x.font = `800 17px ${F}`; x.textAlign = 'center'; x.fillText('ZIMMER 14', 0, 6); x.restore(); } },
+  { id: 'abo', name: 'BVG-Abo', has: () => !!G()?.metroEconomy?.abo, sub: () => 'Get on wherever you like', draw(x, w, h) { x.fillStyle = '#f0c419'; x.fillRect(0, 0, w, h); x.fillStyle = '#17191c'; x.fillRect(0, h - 62, w, 62); text(x, 'ABO', 24, 104, 86, 900, '#17191c'); text(x, 'Berlin AB', 24, 146, 28, 700, '#17191c'); text(x, name(), 24, h - 22, 26, 700, '#f0c419', w - 48); } },
+  { id: 'card', name: 'Visiting card', has: () => self.made, sub: () => self.title(), draw(x, w, h) { x.fillStyle = '#fbfaf4'; x.fillRect(0, 0, w, h); x.fillStyle = '#17191c'; x.fillRect(24, h - 70, 46, 5); text(x, self.name || 'Ask me', 24, 96, 46, 800, '#17191c', w - 48); text(x, self.title(), 24, 140, 26, 500, '#4a5058', w - 48); text(x, 'Berlin', 24, h - 30, 22, 600, '#4a5058'); const k = self.known(); if (k) text(x, `In this part of town: ${KNOWN[k.role].n}`, 100, h - 30, 18, 500, '#8a9098', w - 124); } },
+];
+export const papers = () => ALL.filter(p => p.has());

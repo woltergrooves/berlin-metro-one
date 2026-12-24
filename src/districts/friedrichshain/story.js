@@ -5,6 +5,8 @@ import { work, paid } from '../../state/Work.js';
 import { PLANT, DOOR_V } from './works.js';
 import { city } from './mats.js';
 import { Walker } from '../../people/Crowd.js';
+import { self } from '../../state/Self.js';
+import { chic } from '../../people/Wardrobe.js';
 
 /** Filled in by live.js: { ctx, enter(mode) }. */
 export const link = { ctx: null, enter: null };
@@ -58,6 +60,7 @@ async function door(c, m) {
   const q1 = await c.ask('“How many are you?”', ['Just me', 'Me, and whoever I meet in there', 'I am waiting for eleven others']); p += [1, 1, -1][q1]; if (q1 === 2) why.push('many');
   const wear = [[c.has('jacket') ? 'My work jacket. It has pockets' : 'What I had on anyway', 1], ['Black. One has to, no?', 0], ['Look at the label', -1]]; const q2 = await c.ask('“And what is that you have on?”', wear.map(w => w[0])); p += wear[q2][1]; if (q2 === 2) why.push('label'); if (q2 === 1) await c.ask('“One does not have to. One may. In 1988 everybody in there wore grey and it was the best shift we had.”');
   const q3 = await c.ask('“Why here, why tonight?”', ['I heard it through the wall and wanted to be nearer', s.queued === n ? 'Because of Juno' : 'Somebody famous is playing, isn’t there?', 'My guidebook says so']); p += [2, s.queued === n ? 2 : -1, -1][q3]; if (q3 === 2 || q3 === 1 && s.queued !== n) why.push('why');
+  const kn = self.known(), sm = chic(); if (kn && /^(dj|door|dance)$/.test(kn.role)) { p += 2; await c.ask(kn.role === 'dance' ? '“You are the one who dances without music. In there you will find it easier.”' : '“You I know. From the other side of it.”', ['Good evening, Wanda']); } if (sm >= 78) p += 1; else if (sm < 22) p -= 1;
   const r = c.save.rep; if (r >= 25) { p += 2; await c.ask('“Wait. You are the one with the potatoes. Ninth floor, no lift. People talk, you know. Mostly nonsense. Not then.”'); } else if (r >= 8) p += 1; else if (r <= -12) { p -= 2; why.push('name'); await c.ask('“I have heard your name this week. Twice. This is a small city with a lot of windows.”'); }
   if (p >= 4) { s.pass = n; s.refused = 0; s.sour = s.nice = 0; keep(); m.bond++; const a = await c.ask('She looks at your shoes, at your face, at the sky. “Fifteen at the desk. No pictures. If somebody is not well, you say so to us. If you are not well, too. Have a good shift.”', ['Go in', 'In a minute']); if (a === 0) link.enter?.(); return; }
   s.no = n; s.refused = (s.refused || 0) + 1; keep(); const tip = why.includes('line') ? 'Next time stand in the line first. Half of what I want to know I see there.' : why.includes('name') ? 'Do somebody in the Kiez a favour. It gets round. The other thing does too.' : why.includes('why') ? 'Next time tell me something that you only know yourself.' : why.includes('many') ? 'Come with fewer people. It is easier to dance with those you do not know yet.' : 'It is about the mixture in there, tonight it is full of your sort. Nice people. Too many of them.';

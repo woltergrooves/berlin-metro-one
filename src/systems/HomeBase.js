@@ -7,6 +7,7 @@ import { money } from '../state/Money.js';
 import { week } from '../state/Week.js';
 import { memory } from '../state/Memory.js';
 import { HOMES, SPAETI } from '../data/economy.js';
+import { self } from '../state/Self.js';
 const KEY = 'metro-economy-v2', ROSA = 'Rosa-Luxemburg-Platz', euro = c => `€${((c || 0) / 100).toFixed(2)}`;
 
 function install(game) {
@@ -28,7 +29,7 @@ function install(game) {
   game.home = {
     info() { const s = S(); return s && { day: s.home.day, nextRentDay: s.home.nextRentDay, debt: s.home.rentDebt || 0, money: s.balanceCents || 0, pfand: s.pfand || 0, storedPfand: s.home.storagePfand || 0, items: things(s.surfaceItems), stored: things(s.home.storageItems), upgrades: s.home.upgrades || {} }; },
     /** quiet: not in your own bed (life/Jail.js). */
-    sleep(hour = 8, quiet = false) { const s = S(); if (!s) return; clock.nextMorning(hour); if (quiet) { settle(s); say(`🌅 ${hour}:00 · day ${s.home.day}`); return; } if (s.home.betterBed) s.home.wellRestedDay = s.home.day; settle(s); say(`🌅 Good morning · 8:00 · day ${s.home.day}${s.home.betterBed ? ' · ✨ well rested' : ''}`); },
+    sleep(hour = 8, quiet = false) { const s = S(); if (!s) return; clock.nextMorning(hour); if (quiet) { settle(s); say(`🌅 ${hour}:00 · day ${s.home.day}`); return; } if (s.home.betterBed) s.home.wellRestedDay = s.home.day; self.feel('health', s.home.betterBed ? 5 : 3); self.feel('mood', 3); settle(s); say(`🌅 Good morning · 8:00 · day ${s.home.day}${s.home.betterBed ? ' · ✨ well rested' : ''}`); },
     /** Settles the week when it is time. */
     week() { const s = S(); if (s) settle(s); },
     storePfand() { const s = S(), n = s?.pfand || 0; if (!n) return; s.home.storagePfand = (s.home.storagePfand || 0) + n; s.pfand = 0; save(s); say(`♻ ${n} bottles in the crate`); },

@@ -11,8 +11,10 @@ import { page as dial } from '../phone/DialPage.js';
 import { page as kutsche } from '../phone/KutschePage.js';
 import { install as inHand } from '../phone/Phone3D.js';
 import { page as bets } from '../phone/BetPage.js';
+import { page as me } from '../phone/MePage.js';
 
 const APPS = [
+  { tab: 'me', name: 'Me', icon: '🪪', bg: 'linear-gradient(160deg,#f3cdd2,#b98a9c)', page: me },
   { tab: 'home', name: 'Home', icon: '🏠', bg: 'linear-gradient(160deg,#ffb347,#ff7a2f)' },
   { tab: 'jobs', name: 'Jobs', icon: '📦', bg: 'linear-gradient(160deg,#ffd75e,#e9a400)' },
   { tab: 'map', name: 'BVG', icon: '🚇', bg: 'linear-gradient(160deg,#f5d000,#e3b700)', text: '#1a1a1a' },
