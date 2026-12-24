@@ -1,16 +1,16 @@
 // Berlin Life — TitleScreen (24 Dec 2026): the title, the main menu and what opens from it. One screen in three stages (data-stage of #boot): title → menu → load (ui/LoadingScreen.js).
 //   Title.choose({ saves, last })   the menu; resolves with the save to play, or 'new'. saves = SaveSlots.list(), last = the one that was played last
-//   Title.goal                      where you are going, for the loading line
 //   Title.leave()                   the picture fades and you are in the game
 //   Title.back()                    from the game to the main menu (button in the app Me): the page starts again, straight at the menu
 // The words, the picture and the line stand in index.html and styles.css, so that you see them at once. Settings here are the same keys that the game reads itself.
 import { CREDITS } from '../data/credits.js';
+import { Loading } from './LoadingScreen.js';
 
 const boot = document.getElementById('boot'), $ = q => boot.querySelector(q), sheet = $('.tl-sheet'), menu = $('.tl-menu'), MENU = 'berlin-to-menu';
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), euro = c => `€${((c || 0) / 100).toFixed(2)}`;
 const mobile = matchMedia('(pointer: coarse)').matches || /iPad|iPhone|iPod/i.test(navigator.userAgent), START = 'Berlin Hauptbahnhof';
-let ready = false, asked = false, open = '', goal = START, take = null, saves = [];
+let ready = false, asked = false, open = '', take = null, saves = [];
 try { asked = sessionStorage.getItem(MENU) === '1'; sessionStorage.removeItem(MENU); } catch { /* private mode */ }
 
 // ── sound: birds and wind of the Tiergarten, from the first tap until you are in the game ──
@@ -53,10 +53,9 @@ sheet.addEventListener('click', e => {
 });
 boot.querySelector('.tl-scene').addEventListener('click', () => { if (open) close(); });
 
-function pick(id) { if (!take) return; const s = saves.find(q => q.id === id); goal = s?.where || (s ? 'Berlin' : START); close(); void sound(); stage('load'); const t = take; take = null; requestAnimationFrame(() => setTimeout(() => t(id), 30)); }
+function pick(id) { if (!take) return; const s = saves.find(q => q.id === id); Loading.goal = s?.where || (s ? 'Berlin' : START); close(); void sound(); stage('load'); const t = take; take = null; requestAnimationFrame(() => setTimeout(() => t(id), 30)); }
 
 export const Title = {
-  get goal() { return goal; },
   choose(o) {
     saves = o.saves; const now = saves.find(s => s.id === o.last) || saves.find(s => s.id === 'main') || saves[0], own = saves.some(s => s.id === 'main'), item = (go, text, sub = '', cls = '', opens = true) => `<button type="button" data-go="${go}" class="${cls}"${opens ? ' aria-expanded="false"' : ''}><b>${text}</b><i></i>${sub ? `<small>${sub}</small>` : ''}</button>`;
     menu.innerHTML = (now ? item('continue', 'Continue', `${now.where ? esc(now.where) + '<br>' : ''}${facts(now)}${now.id === 'test' ? ', test save' : ''}`, 'first', false) : '') + item('new', 'New game', now ? '' : 'Make your character and arrive in Berlin.', now ? '' : 'first', own) + (saves.length > 1 ? item('load', 'Load game') : '') + item('settings', 'Settings') + item('credits', 'Credits');
@@ -70,3 +69,4 @@ export const Title = {
   },
   back() { globalThis.BerlinSaveSlots?.saveNow(); try { sessionStorage.setItem(MENU, '1'); } catch { /* private mode */ } location.reload(); },
 };
+Loading.leave = () => Title.leave();
