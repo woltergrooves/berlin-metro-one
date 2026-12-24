@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { U } from './CityMaterials.js';
 import { COL } from './MapLines.js';
+import { TrainModels } from '../metro/TrainModels.js';
 
 /** One unit is 24.9 m long, a train has four. HALF = half the width of the car, DOORS = middle of the doors along the unit. */
 export const UNIT = 24.9, UNITS = 4, WIDE = 0.72, HALF = 1.815 * WIDE, DOORS = [-8, -2.7, 2.7, 8], FLOOR = 0.95;
@@ -11,7 +12,7 @@ const MAX = 5, NEAR = 62, short = n => n.replace(/^(S\+U|U\+S|S|U) /, '').replac
 export class CityTrains {
   constructor(group) { this.group = group; this.parts = null; this.films = new Map(); this.plates = []; this.stats = { units: 0 }; this.low = globalThis.BerlinRender?.quality === 'laag'; }
   async load() {
-    const B = globalThis.BerlinBlenderTrains; if (this.asked || !B) return; this.asked = true; try { const root = await B.load('U2'); if (root) this.build(root); } catch (e) { console.warn('[City] train model', e); }
+    if (this.asked) return; this.asked = true; try { const root = await TrainModels.load('U2'); if (root) this.build(root); } catch (e) { console.warn('[City] train model', e); }
   }
   /** The metro lights its trains itself; out here the lamps inside shine a little by day and fully at night. */
   lit(m) {
@@ -19,7 +20,7 @@ export class CityTrains {
   }
   build(root) {
     root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), G = new Map(), mats = new Map(), mat = m => mats.get(m) || mats.set(m, this.lit(m)).get(m); root.traverse(o => {
-      if (!o.isMesh) return; let d = o; while (d && !/^Door_[pn]_\d_[LR]$/.test(d.name)) d = d.parent; const at = inv.clone().multiply(o.matrixWorld), n = d && /^Door_([pn])_(\d)_([LR])$/.exec(d.name), k = n ? n[1] + n[3] + (o === d || o.name !== 'DoorPane' ? '' : 'pane') : o.uuid; if (!G.has(k)) G.set(k, { geo: o.geometry, mat: mat(o.material), door: n && { p: n[1] === 'p' ? 1 : -1, d: n[3] === 'L' ? -1 : 1 }, at: [] }); G.get(k).at.push(at);
+      if (!o.isMesh || o.name === 'Doors_shut') return; let d = o; while (d && !/^Door_[pn]_\d_[LR]$/.test(d.name)) d = d.parent; const at = inv.clone().multiply(o.matrixWorld), n = d && /^Door_([pn])_(\d)_([LR])$/.exec(d.name), k = n ? n[1] + n[3] + (o === d || o.name !== 'DoorPane' ? '' : 'pane') : o.uuid; if (!G.has(k)) G.set(k, { geo: o.geometry, mat: mat(o.material), door: n && { p: n[1] === 'p' ? 1 : -1, d: n[3] === 'L' ? -1 : 1 }, at: [] }); G.get(k).at.push(at);
     });
     this.parts = [...G.values()].map(p => { const im = new THREE.InstancedMesh(p.geo, p.mat, MAX * p.at.length); im.name = 'City_Train'; im.count = 0; im.visible = false; im.frustumCulled = false; im.receiveShadow = !p.mat.transparent; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.group.add(im); return { ...p, im }; });
   }

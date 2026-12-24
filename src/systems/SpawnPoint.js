@@ -9,7 +9,8 @@ import { clock } from '../state/Clock.js';
 import { readSection, writeSection } from '../state/Store.js';
 import { People } from '../people/People.js';
 import { Props } from '../state/Props.js';
-import { U8_STOPS, U8_ALEX_INDEX, stopX } from './U8FullLineVisual.js';
+import { StationModels } from '../metro/StationModels.js';
+import { U8_STOPS, U8_ALEX_INDEX, stopX } from '../data/u8.js';
 
 const HOME = 'Rosa-Luxemburg-Platz', sleep = ms => new Promise(r => setTimeout(r, ms)), W = () => globalThis.BerlinWalk3D, L = id => globalThis.BerlinLines?.[id];
 const status = { started: false, at: null, error: null }; let game = null, last = '', skip = '';
@@ -22,14 +23,14 @@ export function here() {
   if (p.__walk3d) { const at = w?.at(); if (!at || w.flying()) return null; return { place: 'street', x: Math.round(at[0] * 10) / 10, z: Math.round(at[1] * 10) / 10, yaw: Math.round(p.yaw * 100) / 100, name: w.status().name }; }
   const on = (line, s) => (s ? { place: 'platform', line, id: s.id, name: s.name } : null);
   if (p.__line) return on(p.__line, L(p.__line)?.stations[p.__lineStation]);
-  const u8 = p.__u8Active ? globalThis.__berlinMetroU8Train?.userData?.u8?.currentIndex : p.__u8FullStation; if (Number.isInteger(u8)) return on('U8', U8_STOPS[u8]); if (p.__u8Area) return on('U8', U8_STOPS[U8_ALEX_INDEX]);
+  const u8 = p.__u8Active ? game.metro.trainU8?.currentStationIndex : p.__u8FullStation; if (Number.isInteger(u8)) return on('U8', U8_STOPS[u8]); if (p.__u8Area) return on('U8', U8_STOPS[U8_ALEX_INDEX]);
   return on('U2', p.activeTrain ? game.stations[p.activeTrain.currentStationIndex] : p.currentStation);
 }
 function keep() { if (!status.started) return; const at = here(); if (!at) return; const k = JSON.stringify(at); if (k === last || k === skip) return; last = k; skip = ''; writeSection('location', at); }
 
 async function platform(line, id) {
   const list = line === 'U2' ? game.stations : line === 'U8' ? U8_STOPS : (await until(() => L(line)?.enter && L(line), 40000, line)).stations, i = list.findIndex(s => s.id === id && !s.shared); if (i < 0) throw new Error(`no station ${line} ${id}`);
-  if (line === 'U8') await until(() => game.scene.getObjectByName(`U8:${list[i].name}`) || i === U8_ALEX_INDEX, 20000, 'U8').catch(() => {}); await W().platform(line, line === 'U8' ? list[i].id : i, list[i].name); if (line === 'U8' && i !== U8_ALEX_INDEX) game.player.position.x = stopX(i) + 8;   // not with your nose against the ticket machine
+  await W().platform(line, line === 'U8' ? list[i].id : i, list[i].name); if (line === 'U8' && i !== U8_ALEX_INDEX) game.player.position.x = stopX(i) + 8;   // not with your nose against the ticket machine
   return { text: `${list[i].name} · ${line}` };
 }
 async function put(loc) {
@@ -41,7 +42,7 @@ async function put(loc) {
   await W().first(); return { text: 'Berlin Hauptbahnhof' };
 }
 /** Smooth enough to begin: ten quick pictures in a row, and the station has its model. Never waits longer than ms. */
-async function calm(ms) { const t0 = performance.now(); let n = 0, t = t0; while (n < 10 && performance.now() - t0 < ms) { await new Promise(requestAnimationFrame); const q = performance.now(), b = !game.player.__walk3d && globalThis.BerlinBlenderStations?.check(); n = q - t < 90 && !(b && (b.queued || b.loading)) ? n + 1 : 0; t = q; } }
+async function calm(ms) { const t0 = performance.now(); let n = 0, t = t0; while (n < 10 && performance.now() - t0 < ms) { await new Promise(requestAnimationFrame); const q = performance.now(), b = !game.player.__walk3d && StationModels.check(); n = q - t < 90 && !(b && (b.queued || b.loading)) ? n + 1 : 0; t = q; } }
 
 export async function begin(ui) {
   game = await until(() => globalThis.__berlinMetroGame?.player && globalThis.__berlinMetroGame, 60000, 'The game'); const loc = readSection('location'); let note = '';

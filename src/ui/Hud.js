@@ -1,13 +1,8 @@
+// Berlin Life — Hud: the plain texts on the screen (index.html #hud). What they say below ground: metro/Display.js; in the city: street/Walk3D.js. Look: HudSkin.js.
+import { display } from '../metro/Display.js';
+
 function euro(cents) {
   return `€${(cents / 100).toFixed(2)}`;
-}
-
-function eta(seconds) {
-  if (!Number.isFinite(seconds)) return '--';
-  if (seconds <= 0.9) return 'now';
-  const whole = Math.max(0, Math.ceil(seconds));
-  const mins = Math.floor(whole / 60);
-  return `${mins}:${String(whole % 60).padStart(2, '0')}`;
 }
 
 /** 1.6 to 5 seconds: fifteen characters a second. With others waiting at most two thirds of it. */
@@ -31,16 +26,12 @@ export class Hud {
     this.toastTimer = null;
     this.line = '';
     this.lines = [];
-    this.trainStatuses = new Map();
+    this.shown = new Map();   // what stands on the screen now: writing the same text again would make the browser lay out the page for nothing
   }
 
   show() {
     this.hud.classList.remove('hidden');
     this.hud.setAttribute('aria-hidden', 'false');
-  }
-
-  onTrainStatus(train, text) {
-    this.trainStatuses.set(train.id, text);
   }
 
   updateEconomy(state) {
@@ -53,7 +44,7 @@ export class Hud {
       this.interactButton.classList.add('hidden');
       return;
     }
-    this.interactButton.textContent = interaction.kind === 'pfand' ? 'PICK UP · +€0.25' : 'USE MACHINE';
+    this.interactButton.textContent = interaction.button || interaction.label || 'USE';
     this.interactButton.classList.remove('hidden');
   }
 
@@ -73,48 +64,11 @@ export class Hud {
     this.toastTimer = setTimeout(() => this.nextLine(), readingTime(this.line, this.lines.length));
   }
 
-  updatePlayer(player, trains, stations) {
-    const activeTrain = player.activeTrain;
-    this.routeProgress.classList.toggle('hidden', !activeTrain);
-
-    if (activeTrain) {
-      const isTerminal = activeTrain.timeline.isTerminal;
-      const progress = isTerminal ? 1 : Math.max(0, Math.min(1, activeTrain.routeProgress || 0));
-      const percent = progress * 100;
-      this.routeProgressFill.style.width = `${percent}%`;
-      this.routeProgressDot.style.left = `${percent}%`;
-      this.routeStartLabel.textContent = activeTrain.originName;
-      this.routeEndLabel.textContent = isTerminal ? 'Endstation' : activeTrain.destinationName;
-      this.routeProgress.setAttribute('aria-label', `${activeTrain.originName} to ${isTerminal ? 'endstation' : activeTrain.destinationName}`);
-
-      this.stationName.textContent = activeTrain.state === 'cruising' ? 'Unterwegs' : activeTrain.originName;
-      this.trainStatus.textContent = this.trainStatuses.get(activeTrain.id) || `${activeTrain.line} towards ${activeTrain.terminusName}`;
-      this.hint.textContent = isTerminal
-        ? `${activeTrain.originName} · terminus. Get off to let the train continue.`
-        : activeTrain.state === 'boarding'
-          ? `Doors open · next stop ${activeTrain.destinationName}.`
-          : `${activeTrain.line} towards ${activeTrain.terminusName} · next stop ${activeTrain.destinationName}.`;
-      return;
-    }
-
-    const station = player.currentStation || stations?.[0];
-    if (!station) return;
-    this.stationName.textContent = station.name;
-
-    const available = trains
-      .filter((train) => station.index + train.direction >= 0 && station.index + train.direction < stations.length)
-      .map((train) => ({ train, eta: train.etaToStation(station.index) }))
-      .sort((a, b) => a.eta - b.eta);
-
-    if (!available.length) {
-      this.trainStatus.textContent = 'U2';
-      this.hint.textContent = 'Look at Pfand or the machine to interact with it.';
-      return;
-    }
-
-    this.trainStatus.textContent = available
-      .map(({ train, eta: seconds }) => `${train.terminusName} ${eta(seconds)}`)
-      .join(' · ');
-    this.hint.textContent = 'Both U2 directions run along the whole line. Look at Pfand or the machine to interact.';
+  put(key, value, write) { if (this.shown.get(key) !== value) { this.shown.set(key, value); write(value); } }
+  text(el, value) { this.put(el, value, v => { el.textContent = v; }); }
+  updatePlayer(player) {
+    if (player.__walk3d) { this.shown.clear(); return; }   // the city writes here itself
+    const d = display(globalThis.__berlinMetroGame); if (!d) return; this.text(this.stationName, d.name); this.text(this.trainStatus, d.status); this.text(this.hint, d.hint); this.put('way', !!d.way, on => this.routeProgress.classList.toggle('hidden', !on)); if (!d.way) return;
+    this.text(this.routeStartLabel, d.way.from); this.text(this.routeEndLabel, d.way.to); this.put('f', `${(d.way.f * 100).toFixed(1)}%`, f => { this.routeProgressFill.style.width = this.routeProgressDot.style.left = f; });
   }
 }

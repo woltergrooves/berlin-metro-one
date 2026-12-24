@@ -1,7 +1,7 @@
 // Berlin Life — Game State 2.0, stap 4: één klok (roadmap fase 1)
 //
 // Er was eerst geen gedeelde tijd:
-//   - de zichtbare klok + dag/nacht (fase 12, `__berlinMetroTime`): 1 spelminuut per seconde,
+//   - de zichtbare klok + dag/nacht (fase 12): 1 spelminuut per seconde,
 //     begon altijd om 08:15 en werd niet opgeslagen;
 //   - de Berlin Life-klok (`BerlinLife.state.clock`): weekdag + minuut, 0,4 spelminuut per seconde,
 //     wél opgeslagen; bepaalt openingstijden en weekdagen van activiteiten;
@@ -17,7 +17,7 @@
 //   livedDay    a new day AND eight hours really played since the last one: story, the house, everything "per day". Sleeping a hundred nights in a row is one lived day
 //   played      minutes really played (a minute a second). Only tick() counts: sleeping, waiting and jobs that move the clock do not (Limit.js, the own Späti)
 //
-// De oude plekken lezen en schrijven via deze klok (zie Phase12FixV2, BerlinLifeCoreV1, Phase162HomeV1).
+// core/Game.js laat hem lopen (elk beeld); de oude plekken lezen en schrijven via deze klok.
 import { readSection, writeSection } from './Store.js';
 import { safeParse } from './SaveFormat.js';
 
@@ -98,6 +98,8 @@ export const clock = {
   source,
   /** null = the usual pace (a minute a second). A number = clock seconds per real second: in the metro and on a ride the clock follows the timetable (RealService.js). */
   pace: null,
+  /** 0 = the usual pace stands still, without holding anything else (the speed test). */
+  speed: 1,
   /** true = time stands still (while the game loads, SpawnPoint.js). */
   hold: false,
   /** true = you share the city with friends (step 14). */
@@ -105,7 +107,7 @@ export const clock = {
   /** Read the time of the save that was just chosen. */
   reload() { const n = initial(); delete n.source; Object.assign(t, n); lastHour = Math.floor(t.minute / 60); lastDay = t.dayNumber; save(); },
   /** Eén frame/tick: echte seconden → spelminuten. Alleen de spellus roept dit aan. */
-  tick(realSeconds, speed = 1) { if (clock.hold) return; const s = Math.min(5, Math.max(0, realSeconds)) || 0; t.played += s * MINUTES_PER_SECOND; advance(clock.pace !== null ? s * clock.pace / 60 : s * MINUTES_PER_SECOND * speed); },
+  tick(realSeconds, speed = clock.speed) { if (clock.hold) return; const s = Math.min(5, Math.max(0, realSeconds)) || 0; t.played += s * MINUTES_PER_SECOND; advance(clock.pace !== null ? s * clock.pace / 60 : s * MINUTES_PER_SECOND * speed); },
   advance,
   /** A little time goes by for something you do (a coffee, a talk, a bench). The only way in for that: together the city has one clock, and then this does nothing. */
   pass(minutes) { if (!clock.shared) advance(minutes); },
@@ -125,17 +127,6 @@ export const clock = {
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   saveNow: save,
 };
-
-/** Een object met day (weekdag), minute en totalMinutes dat rechtstreeks op de klok werkt. */
-export function lifeClockView() {
-  const view = {};
-  Object.defineProperties(view, {
-    day: { enumerable: true, get: () => clock.weekday, set: v => clock.setWeekday(v) },
-    minute: { enumerable: true, get: () => t.minute, set: v => { const d = Number(v) - t.minute; if (d > 0 && d < 60) advance(d); else clock.setMinute(v); } },
-    totalMinutes: { enumerable: true, get: () => t.totalMinutes, set: () => {} },
-  });
-  return view;
-}
 
 /** Koppelt home.day aan de speldag. */
 export function bindHomeDay(home) {

@@ -1,16 +1,17 @@
 // Berlin Life — CityPoints: everything on the street that you can walk up to, so that no list or menu is needed.
-//   people     Miro (Alexanderplatz), Lea (Rosa-Luxemburg-Platz), Deniz (Kottbusser Tor) → a talk (ConversationCoreV4)
+//   people     Miro (Alexanderplatz), Lea (Rosa-Luxemburg-Platz), Deniz (Kottbusser Tor) → a talk (Conversation)
 //   parcel     Miro's delivery job stands on the pavement next to him; somebody waits for it at the address (DeliveryJobs → game.kurier)
 //   home       the front door of your flat                                (HomeBase, Interior 'flat')
-//   posters    work and stories of the station, one poster each             (CityEpisodesV1, CityFlowV3 → BerlinStreet.story)
+//   posters    work and stories of the station, one poster each             (Stories.js → BerlinStreet.story)
 //   courier    a cargo bike at every station: food runs                     (CityPlay.courier)
 //   flags      starts of the time trials                                    (CityPlay.race)
-//   places     Weltzeituhr, Gendarmenmarkt, Wall … with their own puzzle    (CityClean → BerlinCityDiscovery)
+//   places     Weltzeituhr, Gendarmenmarkt, Wall … with a question of the day (Discovery.js)
 import * as THREE from 'three';
 import { Walker } from '../people/Crowd.js';
 import { Props } from '../state/Props.js';
 import { Kit } from '../street/RoomKit.js';
 import { readSection } from '../state/Store.js';
+import { Discovery } from './Discovery.js';
 
 const MAIN = { Alexanderplatz: 'U2', 'Kottbusser Tor': 'U8' };   // the entrance where you come up from this line
 const NEAR = 150, FAR = 210, WHO = { miro: ['m_hoodie', 61], lea: ['f_sweater', 412], deniz: ['m_parka', 733] }, euro = c => `€${(c / 100).toFixed(2)}`;
@@ -27,10 +28,10 @@ export class CityPoints {
       if (job?.to === n) at('address', 9, { person: ['f_office', 88], beam: true, text: () => '📦 Hand over the parcel', fn: () => J.finish() });
       at('courier', 8, { build: g => this.bike(g), text: () => (this.play.job ? '' : '🥡 Courier work · bring food to a front door'), fn: () => this.play.courier() });
       if (n === 'Rosa-Luxemburg-Platz') L.push({ id: 'home', e, door: true, text: () => '🏠 Go home', fn: () => { const o = this.live.get('home'); this.goHome({ x: o.x, z: o.z, yaw: o.yaw }); } });
-      if (n === this.near?.()) (globalThis.BerlinStreet?.stories() || []).forEach((a, i) => at(a.id, 7 + i * 2.5, { build: g => this.poster(g, a), text: () => `${a.icon || '💼'} ${a.name}`, fn: () => globalThis.BerlinStreet.story(a.id) }));
+      Discovery.posters(n).forEach((a, i) => at('poster:' + a.id, 7 + i * 2.5, { build: g => this.poster(g, a), text: () => `${a.icon || '💼'} ${a.name}`, fn: () => globalThis.BerlinStreet?.story(a.id) }));
     }
     for (const r of this.play.starts()) if (Math.hypot(r.x - x, r.z - z) < NEAR) L.push({ id: 'race:' + r.r.id, x: r.x, z: r.z, build: g => this.flag(g), text: () => (this.play.job ? '' : `🏁 ${r.r.name} → ${r.r.way.at(-1)}${r.best ? ' · best ' + r.best : ''}`), fn: () => this.play.race(r.r) });
-    if (this.near?.()) for (const a of globalThis.BerlinCityDiscovery?.playable?.() || []) { const p = globalThis.BerlinCityDiscovery.geoPoint(a), [px, pz] = this.cityOf(p.lat, p.lng); L.push({ id: 'play:' + a.id, x: px, z: pz, bare: true, reach: 24, text: () => `${a.icon || '📍'} ${a.name}`, fn: () => globalThis.BerlinCityDiscovery.perform(a.id) }); }
+    for (const p of Discovery.questions()) { const [px, pz] = this.cityOf(...p.at); if (Math.hypot(px - x, pz - z) < NEAR) L.push({ id: 'ask:' + p.id, x: px, z: pz, bare: true, reach: p.reach || 24, text: () => `${p.icon} ${p.name}`, fn: () => globalThis.BerlinStreet?.story(p.id) }); }
     return L;
   }
   /** A free piece of pavement near an entrance, not on top of something else. */
@@ -60,7 +61,7 @@ export class CityPoints {
     for (const o of this.live.values()) { if (o.who) { const d = Math.hypot(o.x - x, o.z - z); o.who.face = d < 4 ? Math.atan2(x - o.x, z - o.z) : o.yaw; o.who.phone = d > 6; o.who.talk = d < 3 && !!o.d.talks && !!globalThis.BerlinTalk?.isOpen(); o.who.update(dt, eye, 90); if (o.g.userData.beam) { o.g.userData.beam.opacity = Math.max(0, Math.min(0.6, (d - 4) / 14)); o.g.userData.beam.visible = d > 4; } } }
   }
   /** The thing you are standing at. */
-  at(x, z) { let b = null, bd = 9; for (const o of this.live.values()) { const d = Math.hypot(o.x - x, o.z - z), r = o.d.reach || 2.5; if (d > r) continue; const q = o.d.bare ? 5 + d / 10 : d; if (q < bd) { const text = o.d.text(); if (text) { bd = q; b = { text, fn: o.d.fn, bare: o.d.bare }; } } } return b; }
+  at(x, z) { let b = null, bd = 9; for (const o of this.live.values()) { const d = Math.hypot(o.x - x, o.z - z), r = o.d.reach || 2.5; if (d > r) continue; const q = o.d.bare ? 5 + Math.min(d, 35) / 10 : d; if (q < bd) { const text = o.d.text(); if (text) { bd = q; b = { text, fn: o.d.fn, bare: o.d.bare }; } } } return b; }
   homeDoor() { return this.live.get('home') || null; }
   sleep() { for (const id of [...this.live.keys()]) this.drop(id); }
   // ── Looks ──

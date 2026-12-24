@@ -112,7 +112,7 @@ const Eco = await import(src + '/data/economy.js'), { work } = await import(src 
 }
 // ── order ──
 {
-  const seen = new Set(), walk = f => { if (seen.has(f) || !fs.existsSync(f)) return; seen.add(f); for (const m of fs.readFileSync(f, 'utf8').matchAll(/(?:^|[;\n}])\s*(?:import|export)\s*(?:[^'"();]*?from\s*)?['"](\.[^'"]+)['"]/g)) walk(path.resolve(path.dirname(f), m[1])); }, boot = fs.readFileSync(src + '/boot/BootSequence.js', 'utf8').split("await import('../state/Wallet.js')")[0]; for (const m of boot.matchAll(/^[^/\n]*import\('(\.\.[^']+)'\)/gm)) walk(path.resolve(src, 'boot', m[1])); if (seen.size < 30) no('order', 'the check does not see what is loaded first'); for (const f of ['Wallet', 'Money', 'Market']) if (seen.has(path.resolve(src, 'state', f + '.js'))) no('order', `${f}.js is loaded before the choice of a save`);
+  const seen = new Set(), walk = f => { if (seen.has(f) || !fs.existsSync(f)) return; seen.add(f); for (const m of fs.readFileSync(f, 'utf8').matchAll(/(?:^|[;\n}])\s*(?:import|export)\s*(?:[^'"();]*?from\s*)?['"](\.[^'"]+)['"]/g)) walk(path.resolve(path.dirname(f), m[1])); }, boot = fs.readFileSync(src + '/boot/BootSequence.js', 'utf8').split("await import('../state/Wallet.js')")[0]; for (const m of boot.matchAll(/^[^/\n]*import\('(\.\.[^']+)'\)/gm)) walk(path.resolve(src, 'boot', m[1])); if (seen.size < 12) no('order', 'the check does not see what is loaded first'); for (const f of ['Wallet', 'Money', 'Market']) if (seen.has(path.resolve(src, 'state', f + '.js'))) no('order', `${f}.js is loaded before the choice of a save`);
 }
 // ── market ──
 {

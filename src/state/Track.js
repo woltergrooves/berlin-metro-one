@@ -2,6 +2,7 @@
 // fastenings, and the covered conductor rail. One builder for the stations (StationKit), the U2 / U8 tunnels and the newer lines (LineWorld).
 import * as THREE from 'three';
 import { surface } from './Surface.js';
+import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 let M = null;
 export function trackMaterials() {
@@ -40,4 +41,20 @@ export function buildTrack(len, opts = {}) {
   const step = opts.step || 0.68, n = Math.floor(len / step), M4 = new THREE.Matrix4();
   for (const [geo, mat] of [[sleeperGeometry(), m.sleeper], [fixGeometry(), m.dark]]) { const im = new THREE.InstancedMesh(geo, mat, n); for (let i = 0; i < n; i++) im.setMatrixAt(i, M4.makeTranslation(-len / 2 + (i + 0.5) * len / n, 0, 0)); im.computeBoundingSphere(); im.name = 'Prop_' + mat.name; im.receiveShadow = true; g.add(im); }
   g.userData.dispose = () => { for (const x of own) x.dispose(); g.traverse(o => o.isInstancedMesh && o.dispose()); }; return g;
+}
+/**
+ * Several stretches of track as one group with one mesh per material, however many there are: a station or a tunnel with both its tracks costs what one track did.
+ * list = [{ len, at: [x, y, z], turn (around the upright axis), …the options of trackParts, walls, wallTop, step }]
+ */
+export function buildTracks(list) {
+  const m = trackMaterials(), by = new Map(), ties = [], group = new THREE.Group(), own = [], T = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0); group.name = 'Prop_Track';
+  const put = (mat, geo) => { const g = geo.index ? geo.toNonIndexed() : geo; if (!by.has(mat)) by.set(mat, []); by.get(mat).push(g.applyMatrix4(T)); };
+  for (const { len, at, turn = 0, walls = [], wallTop = 0, step = 0.68, ...opts } of list) {
+    T.compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromAxisAngle(up, turn), one); for (const [mat, geo] of trackParts(len, opts)) put(mat, geo);
+    for (const z of walls) { const h = wallTop + 0.62; put(m.wall, new THREE.BoxGeometry(len, h, 0.16).translate(0, -0.62 + h / 2, z)); }
+    for (let i = 0, n = Math.floor(len / step); i < n; i++) ties.push(new THREE.Matrix4().makeTranslation(-len / 2 + (i + 0.5) * len / n, 0, 0).premultiply(T));
+  }
+  for (const [mat, geos] of by) { const geo = mergeGeometries(geos, false), q = new THREE.Mesh(geo, mat); q.receiveShadow = true; q.name = 'Prop_' + mat.name; group.add(q); own.push(geo); }
+  for (const [geo, mat] of [[sleeperGeometry(), m.sleeper], [fixGeometry(), m.dark]]) { const im = new THREE.InstancedMesh(geo, mat, ties.length); ties.forEach((t, i) => im.setMatrixAt(i, t)); im.computeBoundingSphere(); im.name = 'Prop_' + mat.name; im.receiveShadow = true; group.add(im); }
+  group.userData.dispose = () => { for (const g of own) g.dispose(); group.traverse(o => o.isInstancedMesh && o.dispose()); }; return group;
 }

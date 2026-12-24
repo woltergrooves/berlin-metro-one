@@ -1,5 +1,5 @@
 import {CITY_MISSIONS,acceptCityMission,recordMissionVisit,recordMissionBus,cityMissionReady,claimCityMission} from './CityMissionModel.js';
-import {save,euro} from './ConversationModelV1.js';
+import {save,euro} from './ConversationModel.js';
 let station=null;
 const game=()=>globalThis.__berlinMetroGame;
 function close(){document.querySelector('#cityMissionsV1')?.remove();}

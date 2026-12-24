@@ -24,7 +24,7 @@ function dress(m) {
   };
   m.customProgramCacheKey = () => 'berlin-train'; m.needsUpdate = true;
 }
-/** One time per loaded train model (BlenderTrainsV1). */
+/** One time per loaded train model. */
 export function dressTrain(root) {
   const seen = new Set(); root.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (!seen.has(m)) { seen.add(m); if (m.name === 'BVG_Painted_Metal_Atlas') { if (m.map) { m.map.magFilter = m.map.minFilter = THREE.NearestFilter; m.map.generateMipmaps = false; m.map.needsUpdate = true; } dress(m); } else if (m.name === 'Smoked_Safety_Glass') { m.color.set('#1a2c33'); m.opacity = 0.3; m.roughness = 0.05; m.metalness = 0.3; m.envMapIntensity = 1.5; m.depthWrite = false; m.userData.outdoor = true; } } });
   const doors = []; root.traverse(o => { if (/^Door_[pn]_\d_[LR]$/.test(o.name)) doors.push(o); });

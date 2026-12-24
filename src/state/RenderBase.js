@@ -109,7 +109,7 @@ function markShadows() {
   counts.scans++;
   const cast = root => root?.traverse?.(o => { if (o.isMesh && !o.castShadow) { o.castShadow = true; counts.casters++; } });
   for (const t of game.trains || []) cast(t.group);
-  for (const t of game.u8Trains || []) cast(t.group || t);
+  for (const t of game.u8Trains || []) cast(t.group);
   // Reizigers hangen genest in stationsgroepen: één naamronde door de scene (±10k objecten, 1× per 2,5 s).
   const people = [];
   game.scene.traverse(o => { if (o.isSkinnedMesh && !o.castShadow) people.push(o); });
@@ -185,22 +185,20 @@ function applyEnvironment() {
   const prof = PROFILES[quality];
   let e; const st = prof.env ? StationLight.update(game, daylight()) : null;
   if (kind === 'openair') {
-    // Open-air station: dag/nacht uit de spelklok. Hemel = scene.background (Phase12FixV2 / BlenderStations).
+    // Open-air station: dag/nacht uit de spelklok.
     const d = daylight();
     horizon(_sky, d);
     e = { near: mix(40, 60, d), far: mix(140, 220, d), hemi: mix(0.34, 0.8, d), amb: mix(0.1, 0.08, d), key: mix(0.18, 2.5, d), env: mix(0.2, 0.42, d) };
     if (!p.__walk3d) { e.hemi = st ? mix(0.42, 0.85, d) : 0.85; e.amb = st ? 0.1 : mix(0.3, 0.1, d); if (prof.env) { skyLight(d); e.env = mix(0.5, 0.72, d); } }   // open-air station: the platform lamps are on
     else { e.near = mix(120, 320, d); e.far = mix(1100, 2700, d); e.hemi = mix(0.55, 0.95, d); e.amb = mix(0.3, 0.42, d); e.key = mix(0.25, 6.0, d); e.env = mix(0.7, 0.78, d); const g = Math.max(season.grey, season.fog); e.key *= 1 - 0.94 * g; e.env *= 1 + 0.35 * g * d; e.hemi *= 1 + 0.12 * g; if (season.fog > 0.04) { const v = 78 * 10 ** ((1 - season.fog) * 2); e.far = Math.min(e.far, v); e.near = Math.min(e.near, v * 0.05); } const wetAir = Math.max(season.rain, season.snowing); if (wetAir > 0.05) { e.far *= 1 - 0.5 * wetAir; e.near *= 1 - 0.7 * wetAir; } const cl = clamp01(d * 1.3 - 0.3) * (1 - g) * (p.__flyH > 20 ? 1 : 0.4); e.hemi *= 1 - 0.26 * cl; e.amb *= 1 - 0.5 * cl; e.env *= 1 - 0.16 * cl; e.key *= 1 + 0.1 * cl; rig.clear = cl; skyLight(d); if (p.__flyH > 20) { const k = Math.min(1, p.__flyH / 500); e.near *= 1 + k * 3; e.far *= 1 + k * 3.4; } }   // open city: the sky itself (in a shop: its lamps) gives the light
-    if (fog) fog.color.copy(_sky);
+    if (fog) fog.color.copy(_sky); if (scene.background?.isColor) scene.background.copy(_sky);
     rig.hemi.color.setHex(0xdfeeff); rig.hemi.groundColor.setHex(0x5a5650); if (p.__walk3d && rig.clear) rig.hemi.color.lerp(_z.setHex(0xc4dcff), rig.clear);   // clear noon as on the oblique photographs of 2025: less light from all sides, deeper and bluer shade
     if (p.__walk3d && _low.x > 0.02) rig.hemi.color.lerp(_z.setHex(_low.y > 0.5 ? 0xa9a2dc : 0xffbdbf), 0.42 * _low.x * (1 - Math.max(season.grey, season.fog)));   // the pink of the sky comes down on everything
     rig.key.color.setHex(d > 0.5 ? 0xfff6ea : d > 0.06 ? 0xffc48a : 0x9fb4ff);
   } else {
     e = ENV[kind]; if (st) e = { ...e, hemi: st.env ? 0.16 : 0.5, amb: st.env ? 0.03 : 0.1, key: 0.42, env: st.env ? 1 : 0.4 };   // the lamps of the station do the work (StationLight.js)
     if (fog) fog.color.setHex(e.fog);
-    // Volledig ondergronds (U8, U1-tunnel): geen hemel door tunnelgaten → achtergrond = mistkleur.
-    // (Phase12FixV2 zet de achtergrond elke frame op de hemel; dit `before`-deel loopt daarna.)
-    if (scene.background?.isColor && (kind === 'u8' || (kind === 'trein' && p?.__u8Active) || kind === 'ondergronds')) scene.background.setHex(e.fog);
+    if (scene.background?.isColor) scene.background.setHex(e.fog);   // onder de grond geen hemel door tunnelgaten: achtergrond = mistkleur
     rig.hemi.color.setHex(e.hemiSky); rig.hemi.groundColor.setHex(e.hemiGround); rig.key.color.setHex(e.keyColor);
   }
   if (fog) { fog.near = e.near; fog.far = e.far; }

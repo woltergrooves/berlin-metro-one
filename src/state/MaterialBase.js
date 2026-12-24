@@ -450,7 +450,7 @@ function treat(m, mesh) {
   if (!m.isMeshStandardMaterial || m.isMeshPhysicalMaterial && !m.name) return true;
   const fromGLB = !!BY_NAME[m.name];
   const role = roleOf(m, mesh);
-  // Bestaande code-PBR-materialen (GfxV3, Phase125, Blender-props) met eigen waarden alleen bijsturen
+  // Bestaande code-PBR-materialen (Blender-props) met eigen waarden alleen bijsturen
   // als ze in een herkende rol vallen; anders laten zoals ze zijn.
   if (m.userData.__fromLambert || fromGLB || role !== 'standaard') { applyRole(m, role); counts.tuned++; }
   if (role === 'tegel' && m.map) { const rm = roughnessFrom(m.map, 0.18, 0.85); if (rm) { m.roughnessMap = rm; m.roughness = 1; counts.roughMaps++; } }
@@ -471,6 +471,7 @@ function treat(m, mesh) {
 function treatMesh(o) {
   const mats = Array.isArray(o.material) ? o.material : [o.material];
   for (const m of mats) {
+    if (m?.isMeshBasicMaterial && m.toneMapped) { m.toneMapped = false; m.needsUpdate = true; }   // borden en lampen: de kleur zoals hij bedoeld is
     if (!m || m.isMeshBasicMaterial || m.isSpriteMaterial || m.isShaderMaterial || m.isLineBasicMaterial || m.isPointsMaterial) continue;
     if (m.name === 'Ceiling' && !o.geometry.attributes.uv) boxUV(o.geometry, 3);
     treat(m, o);
@@ -501,6 +502,8 @@ export const MaterialBase = {
     Tick.every('materials.scan', SCAN_MS, startScan);
     startScan();
   },
+  /** Iets nieuws dat meteen in beeld komt: niet wachten op de volgende ronde. */
+  treat(root) { if (game) root.traverse(o => { if (o.isMesh && o.material) treatMesh(o); }); },
   /** Na een kwaliteitswissel: direct een nieuwe ronde (laag → midden zet de Lambert-materialen om). */
   rescan() { if (game) startScan(); },
   status() { return { ...counts, byRole: { ...byRole }, stationTextures: stationTexCache.size }; },

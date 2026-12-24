@@ -75,7 +75,7 @@ export const SCENES = [
   { id: 'fahrschein', when: () => !globalThis.__berlinMetroGame?.metroEconomy?.abo, w: 0.9, hours: [9, 23], again: 3, at: ['station', 'stop'], cast: [{ k: 'm_old', seed: 402, at: [0, 0] }], call: ['Tageskarte? Halber Preis.', 'Psst. Ticket?'], label: 'A ticket?',
     async talk(c) {
       const a = await c.ask('“AB, still good for today, I am going home. Two euros. A new one costs four, as you know.”', ['Deal · €2', 'Let me see the stamp', 'No, thanks']); if (a === 2) return;
-      const good = Math.random() < 0.6, T = () => { const s = c.E.game.metroEconomy; if (s) { s.ticket = { type: 'AB', remainingMinutes: good ? 100 : 0.01, boughtAt: c.E.game.phase12State?.minutes ?? 0, used: true }; } };
+      const good = Math.random() < 0.6, T = () => { const s = c.E.game.metroEconomy; if (s) { s.ticket = { type: 'AB', remainingMinutes: good ? 100 : 0.01, boughtAt: globalThis.BerlinClock.minute, used: true }; } };
       if (a === 1) { await c.ask(good ? 'Stamped at 9:12 this morning. It looks right.' : 'The stamp is from yesterday. He suddenly finds the sky very interesting.'); if (!good) { await c.ask('“Oh! Wrong pocket. Nothing for ungood, wa?”'); c.rep(1, 'You look twice'); return c.leave(); } if (await c.ask('“Well?”', ['Deal · €2', 'No, thanks']) === 1) return; }
       if (!c.pay(200, 'the ticket')) return; T(); c.note(good ? '🎫 AB ticket · 100 minutes left' : '🎫 A ticket. Probably.'); c.leave();
     } },

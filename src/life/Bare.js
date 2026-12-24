@@ -1,5 +1,5 @@
 // Berlin Life — life/Bare: your flat as you find it: a mattress, a bulb, a window to the street, a table, and a rubber plant called Egon (roadmap 9).
-// Same rules as the big flat (HomeBase.js); what it says comes from First.js. After the first improvements (HomeUpgradesV1.js) more stands in it.
+// Same rules as the big flat (HomeBase.js); what it says comes from First.js. After the first improvements (HomeUpgrades.js) more stands in it.
 import { TalkRoom } from './Talk.js';
 import { egon, chair, lamp } from './rooms.js';
 import { S, is } from './story.js';

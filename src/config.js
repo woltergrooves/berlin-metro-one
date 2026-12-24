@@ -1,13 +1,11 @@
 export const CONFIG = {
   player: {
     eyeHeight: 1.68,
-    speed: 3.8,
+    speed: 5.2,
     lookSensitivity: 0.0042,
     maxPitch: Math.PI * 0.43,
   },
   render: {
-    mobilePixelRatio: 1.2,
-    desktopPixelRatio: 1.55,
     fogNear: 48,
     fogFar: 175,
     stationStreamRadius: 2,
@@ -18,12 +16,12 @@ export const CONFIG = {
     approachSpeed: 15,
     cruiseSpeed: 25,
     openDelaySeconds: 0.55,
-    doorOpenSeconds: 4.5,
-    departDelaySeconds: 0.75,
-    terminalDwellSeconds: 7,
-    recycleDelaySeconds: 1.2,
-    localLoopDelaySeconds: 5,
-    maxLocalStopsAway: 2,
+    doorOpenSeconds: 5.6,
+    departDelaySeconds: 0.9,
+    terminalDwellSeconds: 8,
+    recycleDelaySeconds: 0.8,
+    localLoopDelaySeconds: 2,
+    maxLocalStopsAway: 1,
     reverseInitialDelaySeconds: 10,
     estimatedRideSeconds: 9.5,
     tracks: {
@@ -32,8 +30,6 @@ export const CONFIG = {
     },
   },
   economy: {
-    startingCents: 0,
-    pfandCents: 25,
-    testTicketCents: 100,
+    startingCents: 8500,
   },
 };

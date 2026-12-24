@@ -1,4 +1,4 @@
-// Berlin Life — HomeBase: your flat at Rosa-Luxemburg-Platz (was Phase162HomeV1, a menu). Only the rules live here: rent, sleeping, storage.
+// Berlin Life — HomeBase: your flat at Rosa-Luxemburg-Platz. Only the rules live here: rent, sleeping, storage.
 // The flat itself is a room you walk through (src/street/Interior.js, kind 'flat'); its front door stands in the city (CityPoints.js).
 import { ping } from '../phone/ping.js';
 import { Tick } from '../state/Tick.js';

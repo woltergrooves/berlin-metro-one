@@ -3,7 +3,7 @@
 // line, small. KIEZ and SIGHT (src/data/placeLines.js, districts) decide which places count; their lines are not shown.
 import { KIEZ as K1, SIGHT as S1, slug } from '../data/placeLines.js';
 import { DISTRICT_KIEZ, DISTRICT_SIGHT, DISTRICT_MARKS } from '../districts/index.js';
-import { SIGHTS as SIGHTS1 } from '../city/CityPlay.js';
+import { SIGHTS as SIGHTS1 } from '../data/discoveries.js';
 export const KIEZ = { ...K1, ...DISTRICT_KIEZ }, SIGHT = { ...S1, ...DISTRICT_SIGHT }; const SIGHTS = [...SIGHTS1, ...DISTRICT_MARKS.filter(m => DISTRICT_SIGHT[m.n] && !SIGHTS1.some(s => s.name === m.n)).map(m => ({ name: m.n, x: m.x, z: m.z, r: m.near || 45 }))];
 const CSS = `#placeTitle{position:fixed;right:calc(max(10px,env(safe-area-inset-right)) + var(--mini,132px) + 14px);top:max(10px,env(safe-area-inset-top));z-index:11842;box-sizing:border-box;max-width:180px;padding:7px 11px 8px;border-top:3px solid #f0c419;border-radius:4px;background:#14171be8;color:#fff;box-shadow:0 3px 12px #0008;pointer-events:none;opacity:0;transform:translateX(10px);transition:opacity .3s,transform .3s;font-family:var(--hudfont,"Helvetica Neue"),Helvetica,Arial,sans-serif}
 #placeTitle.txt{max-width:290px}#placeTitle.on{opacity:1;transform:none}#placeTitle b{display:block;font-weight:800;font-size:15px;line-height:1.12;text-wrap:balance;overflow-wrap:break-word}#placeTitle span{display:block;margin-top:3px;font-weight:500;font-size:12px;line-height:1.25;color:#dfe3e8}#placeTitle span:empty{display:none}

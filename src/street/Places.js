@@ -10,6 +10,7 @@ import { money } from '../state/Money.js';
 import { DISTRICT_ITEMS } from '../districts/index.js';
 import { THINGS } from '../data/self.js';
 import { self } from '../state/Self.js';
+import { Discovery } from '../city/Discovery.js';
 
 const ECON_KEY = 'metro-economy-v2';
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '');
@@ -68,7 +69,7 @@ function econ() { let s = game?.metroEconomy; if (!s) { try { s = JSON.parse(loc
 function saveEcon(s) {
   if (!s) return; try { localStorage.setItem(ECON_KEY, JSON.stringify(s)); } catch {}
   if (game.economy) { game.economy.collectedPfand = s.pfand || 0; game.economy.hasTicket = !!s.ticket; }
-  game.ui?.updateEconomy?.({ balanceCents: s.balanceCents || 0, hasTicket: !!s.ticket, collectedPfand: s.pfand || 0, ticketCents: 400 }); document.dispatchEvent(new CustomEvent('metro-economy-changed')); globalThis.BerlinLife?.save?.();
+  game.ui?.updateEconomy?.({ balanceCents: s.balanceCents || 0, hasTicket: !!s.ticket, collectedPfand: s.pfand || 0, ticketCents: 400 }); document.dispatchEvent(new CustomEvent('metro-economy-changed'));
 }
 /** Everything the city asks for goes through here. o = { where, src } for the cash book (Money.js). */
 function pay(cents, what, o) {
@@ -120,8 +121,7 @@ function act(p, a) {
   else if (a === 'club') return clubDoor(p);
   else if (a === 'stamp') {
     const s = street(), key = stampKey(p); if (!s.stamps[key]) { s.stamps[key] = { name: p.name, station: p.station, day: dayNumber() }; saveStreet(s); status.stamps++; } visit(p); passTime(10); self.feel('smarts', 2);
-    try { const d = globalThis.BerlinPhase34?.discovery; if (d) { d.discovered ??= {}; d.visited ??= {}; d.discovered['street:' + key] = true; d.visited['street:' + key] = (d.visited['street:' + key] || 0) + 1; } } catch {}   // phone and stamp book read this
-    globalThis.BerlinLife?.save?.(); notify(`📸 Berlin Stamp: ${p.name}${facts(p)[0] ? ' · ' + facts(p)[0] : ''}`);
+    notify(`📸 Berlin Stamp: ${p.name}${facts(p)[0] ? ' · ' + facts(p)[0] : ''}`);
   }
   return true;
 }
@@ -137,7 +137,7 @@ const ROOMS = /^(spati|super|bakery|cafe|imbiss|restaurant|bar|mall|clothes|book
 function outdoors(p) {
   const k = KINDS[p?.kind]; if (!k) return null; if (!isOpen(p.kind)) return { text: `${p.name} · opens ${opens(p.kind)}`, fn: () => notify(`${p.name} is closed · opens ${opens(p.kind)}`) };
   if (ROOMS.test(p.kind)) return { text: `Go in · ${p.name}`, room: true }; if (k.club) return { text: `🎧 Queue at ${p.name} · ${euro(k.club.cost)}`, fn: () => act(p, 'club') }; if (k.ticket) return { text: `🎟️ ${p.name} · ${euro(k.ticket.cost)}`, fn: () => act(p, 'ticket') }; if (k.rest) return { text: `🌳 Take a break · ${k.rest} min`, fn: () => act(p, 'rest') };
-  if (k.stamp) { if (!street().stamps[stampKey(p)]) return { text: `📸 ${p.name} · Berlin Stamp`, fn: () => act(p, 'stamp') }; const w = wikiUrl(p); return w ? { text: `📖 Read about ${p.name}`, fn: () => window.open(w, '_blank', 'noopener') } : null; } return null;
+  if (k.stamp) { if (!street().stamps[stampKey(p)]) return { text: `📸 ${p.name} · Berlin Stamp`, fn: () => act(p, 'stamp') }; const w = wikiUrl(p); return w ? { last: true, text: `📖 Read about ${p.name}`, fn: () => window.open(w, '_blank', 'noopener') } : null; } return null;
 }
 // Shop signs of the city tiles have their own kinds.
 const fast = /d[oö]ner|kebab|kebap|imbiss|burger|pizza|curry|wurst|falafel|grill|asia|mcdonald|subway|kfc|pommes|gem[uü]se|bistro|wok|sushi/i;
@@ -154,13 +154,12 @@ function sheet(title, html) {
   ui.title.textContent = title; ui.body.innerHTML = html; ui.body.scrollTop = 0; ui.el.classList.add('on'); document.documentElement.classList.add('bl-sheet');
 }
 function closeSheet() { ui?.el.classList.remove('on'); document.documentElement.classList.remove('bl-sheet'); }
-/** Work and stories (CityEpisodesV1, CityFlowV3). */
+/** Work, stories and questions on the sheet (city/Discovery.js). */
 function story(id, view) {
-  const ep = globalThis.BerlinCityEpisodes, v = view || ep?.view?.(id); if (!v) return false;
+  const v = view || Discovery.view(id); if (!v) return false;
   sheet(v.title || 'Story', `<p>${esc(v.text || '')}</p>${(v.extras || []).filter(Boolean).map(t => `<div class="muted">${esc(t)}</div>`).join('')}${(v.actions || []).map(o => `<button class="c" data-o="${esc(o.id)}">${esc(o.label)}${o.detail ? `<small>${esc(o.detail)}</small>` : ''}</button>`).join('')}<button class="c end">${v.actions?.length ? 'Not now' : 'Done'}</button>`);
-  ui.body.querySelectorAll('[data-o]').forEach(b => { b.onclick = () => { let next = null; try { next = ep.choose(id, b.dataset.o); } catch (e) { console.error(e); } story(id, next || undefined); }; }); ui.body.querySelector('.end').onclick = closeSheet; return true;
+  ui.body.querySelectorAll('[data-o]').forEach(b => { b.onclick = () => { let next = null; try { next = Discovery.choose(id, b.dataset.o); } catch (e) { console.error(e); } story(id, next || undefined); }; }); ui.body.querySelector('.end').onclick = closeSheet; return true;
 }
-const stories = () => { try { return (globalThis.BerlinCityDiscovery?.activities?.() || []).filter(a => globalThis.BerlinCityEpisodes?.has?.(a.id) && !a.id.endsWith(':city-status')); } catch { return []; } };
 /** Your name in the Kiez, who you know there and what you found (Encounters.js, Finds.js). */
 function found() { const L = globalThis.BerlinStreetLife, F = globalThis.BerlinFinds; if (!L || !F) return ''; const w = L.known(); return `<h4>In the Kiez</h4><div class="r"><i>🤝</i><span>${esc(L.status().name)}<div class="muted">${w.length ? `You know ${esc(w.join(', '))}` : 'Nobody knows your name yet.'}</div></span></div>${[['photo', '📷', 'Old photos'], ['graffiti', '🎨', 'Graffiti'], ['yard', '🚪', 'Courtyards']].map(([k, e, n]) => `<div class="r"><i>${e}</i><span>${n}</span><b>${F.count(k)} / ${F.total(k)}</b></div>`).join('')}`; }
 function bag() {
@@ -172,7 +171,7 @@ function bag() {
 const nameOf = id => ITEM_NAMES[id] || [id.replaceAll('_', ' '), '📦'];
 
 export const BerlinStreet = {
-  load: loadPack, at, kind: k => KINDS[k] || null, thing: id => ITEM_NAMES[id] || null, item: (k, id) => KINDS[k]?.items?.find(q => q[0] === id) || null, fromSign, isOpen, outdoors, buy, act, story, stories, bag, closeSheet, sheetOpen: () => !!ui?.el.classList.contains('on'),
+  load: loadPack, at, kind: k => KINDS[k] || null, thing: id => ITEM_NAMES[id] || null, item: (k, id) => KINDS[k]?.items?.find(q => q[0] === id) || null, fromSign, isOpen, outdoors, buy, act, story, bag, closeSheet, sheetOpen: () => !!ui?.el.classList.contains('on'),
   /** Wallet for the open city: earn(cents, what, { where, src, kind }), charge(cents, what, { where, src }) → false when there is not enough. earn(0) = only save the bag. */
   earn: (c, what, o) => { const e = econ(); if (!e) return false; if (c) money.earn(c, { label: what, src: 'city', ...o }); saveEcon(e); return true; }, charge: pay, balance: () => money.balance, pfand: () => econ()?.pfand || 0,
   /** Things in the bag: how many, use one up, [name, emoji] (ItemWheel.js, HandHeld.js). */

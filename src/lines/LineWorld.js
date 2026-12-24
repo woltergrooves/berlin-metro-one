@@ -10,7 +10,8 @@
 import { buildLook, lookOf, topOf } from './StationLook.js';
 import * as THREE from 'three';
 import { photo } from '../state/Outdoor.js';
-import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
+import { Kit } from '../metro/Kit.js';
+import { sleeper, still } from '../metro/Rest.js';
 import { MaterialBase } from '../state/MaterialBase.js';
 import { trackParts, trackMaterials, sleeperGeometry } from '../state/Track.js';
 import { StationKit, pillarGeometry } from '../state/StationKit.js';
@@ -131,44 +132,6 @@ function waterTex() {
   }));
 }
 
-// ── Bouwset: verzamelt geometrie per materiaal en voegt die samen ──────────────────────────────────
-export class Kit {
-  constructor() { this.parts = new Map(); }
-  add(mat, geo) { if (!this.parts.has(mat)) this.parts.set(mat, []); this.parts.get(mat).push(geo); }
-  box(mat, sx, sy, sz, x, y, z, uvScale = 0, ry = 0) {
-    const g = new THREE.BoxGeometry(sx, sy, sz);
-    if (uvScale) MaterialBase.station.boxUV(g, uvScale);
-    if (ry) g.rotateY(ry);
-    g.translate(x, y, z); this.add(mat, g); return g;
-  }
-  // Verticale wand langs x op dwarspositie z, met de goede kant naar het spoor/perron.
-  wallX(mat, x0, x1, y0, y1, z, facing, W = 3, H = 4.4, Y0 = -0.2) {
-    const g = new THREE.PlaneGeometry(x1 - x0, y1 - y0);
-    const uv = g.attributes.uv;
-    for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, (x0 + u * (x1 - x0)) / W, (y0 + v * (y1 - y0) - Y0) / H); }
-    if (facing < 0) g.rotateY(Math.PI);
-    g.translate((x0 + x1) / 2, (y0 + y1) / 2, z); this.add(mat, g);
-  }
-  // Horizontaal vlak (vloer naar boven, plafond naar beneden).
-  flat(mat, x0, x1, z0, z1, y, up = true, tile = 4) {
-    const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0);
-    const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (x0 + uv.getX(i) * (x1 - x0)) / tile, (z0 + uv.getY(i) * (z1 - z0)) / tile);
-    g.rotateX(up ? -Math.PI / 2 : Math.PI / 2); g.translate((x0 + x1) / 2, y, (z0 + z1) / 2); this.add(mat, g);
-  }
-  plane(mat, w, h, matrix) { const g = new THREE.PlaneGeometry(w, h); g.applyMatrix4(matrix); this.add(mat, g); }
-  build(name) {
-    const group = new THREE.Group(); group.name = name;
-    for (const [mat, geos] of this.parts) {
-      const clean = geos.map(g => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); if (!n.attributes.uv) n.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n.attributes.position.count * 2), 2)); return n; });
-      const merged = mergeGeometries(clean, false); clean.forEach(g => g.dispose()); geos.forEach(g => g.dispose());
-      if (!merged) continue;
-      merged.computeBoundingSphere();
-      const mesh = new THREE.Mesh(merged, mat); mesh.name = name + ':' + mat.name; mesh.matrixAutoUpdate = false; mesh.updateMatrix();
-      mesh.receiveShadow = true; mesh.castShadow = !!this.open && !mat.transparent; group.add(mesh);
-    }
-    return group;
-  }
-}
 const M4 = (x, y, z, ry = 0) => new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z);
 
 // ── Dwarsprofiel per perronvorm ──────────────────────────────────────────────────────────────────
@@ -1177,7 +1140,7 @@ function riverOf(a, x0, x1) { const c = (x0 + x1) / 2, h = (a.bridge?.width || 5
 export class LineWorld {
   constructor(scene, line, stations) {
     this.scene = scene; this.line = line; this.stations = stations;
-    this.root = new THREE.Group(); this.root.name = 'Line:' + line.id; this.root.userData.line = line.id;
+    this.root = sleeper(new THREE.Group()); this.root.name = 'Line:' + line.id; this.root.userData.line = line.id;
     this.root.position.set(0, line.origin.y, line.origin.z);
     scene.add(this.root);
     this.m = mats(line);
@@ -1238,7 +1201,7 @@ export class LineWorld {
     if (c.children.length) g.add(c);
     if (kind === 'st') try { StationKit.furnishLine(g, a, crossSection(a.layout), topOf(a) ?? (isVault(a) ? 6.6 : a.kind === 'tunnel' ? TUNNEL_TOP : 3.4)); } catch (e) { console.error('[LineWorld] furniture', e); }
     g.position.x = a.x; g.userData.line = this.line.id; g.userData.lineStation = i;
-    this.root.add(g); this.built++;
+    this.root.add(still(g)); this.built++;
     (kind === 'st' ? this.stationGroups : this.segmentGroups).set(i, g);
   }
   /** Toon of verberg de tijdelijke stadsbebouwing (U1d: de OSM-omgeving neemt het over). */

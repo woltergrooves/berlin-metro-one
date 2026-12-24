@@ -13,7 +13,7 @@ function load() {
   return cache;
 }
 
-/** Forget what was read. SaveSlotBootV1 calls this after the choice: some modules read the store before it, and then the game played last would be written into the chosen save. */
+/** Forget what was read. SaveSlots calls this after the choice: some modules read the store before it, and then the game played last would be written into the chosen save. */
 export function reloadStore() { cache = null; }
 
 let told = 0;

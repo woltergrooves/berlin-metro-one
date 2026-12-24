@@ -1,8 +1,7 @@
 // Berlin Life — Crowd (22 Dec 2026): puts People figures on every passenger in the game.
 //
-// 1. Hosted passengers: the U2 and U8 passenger systems (NpcSystem.js, U8PassengerFlowV2.js) decide where people wait,
-//    walk, board and sit. They no longer draw anything themselves: stubPerson() gives them invisible limbs to pose, and
-//    host(n) lets a Figure follow. Whether somebody walks, sits or holds a phone is read from the position and those stubs.
+// 1. Hosted passengers: the passengers of the U2 and U8 (metro/u2, metro/u8) decide where people wait, walk, board and sit.
+//    host(n) lets a Figure follow; whether somebody walks is read from the position.
 // 2. Walker: a person that walks by itself towards a target (new lines: LineCrowd.js, streets: Walk3D.js).
 //
 // Only people near the player have a figure (they are pooled), so far-away stations cost nothing.
@@ -13,18 +12,13 @@ import { People } from './People.js';
 const RANGE = 46, MAX = People.mobile() ? 26 : 44;
 /** Height of the carriage floor above the platform and of the seats above that floor (bvg-h / bvg-hk models). */
 export const FLOOR = 0.27, SEAT = 0.37;
-const baseY = g => (g.position.y < -2 ? -3.93 : 0.0);                                 // U8 platform / U2 platform
 const hosted = new Set();
 let last = performance.now(), live = 0, tick = 0, seedNext = 101;
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 const angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const nextSeed = () => (seedNext = (seedNext * 48271) % 2147483647);
 
-/** Invisible limbs with the interface of the old box people. */
-export function stubPerson() {
-  const g = new THREE.Group(), o = () => new THREE.Object3D(), n = { g, torso: o(), head: o(), ll: o(), rl: o(), la: o(), ra: o(), phone: o() };
-  n.phone.visible = false; g.name = 'Passenger'; return n;
-}
+/** n = { g: the group that stands where this person is, state, sit, phone, floor (height of the ground here, 0 unless told otherwise) }. */
 export function host(n, { seed = nextSeed(), kind = null } = {}) {
   const h = { n, g: n.g, seed, kind, fig: null, parent: null, px: 0, pz: 0, speed: 0, yaw: null, seen: false };
   n.__person = h; hosted.add(h); return h;
@@ -56,12 +50,12 @@ function update() {
     if (h.parent !== g.parent) { h.parent = g.parent; h.px = x; h.pz = z; h.speed = 0; h.yaw = g.rotation.y; }
     const v = Math.hypot(x - h.px, z - h.pz) / dt; h.px = x; h.pz = z;
     if (v < 6) h.speed += (v - h.speed) * (1 - Math.exp(-dt * 10));
-    const sit = h.n.ll.rotation.x < -1, phone = !!h.n.phone.visible, walking = h.speed > 0.12;
+    const sit = h.n.sit, phone = h.n.phone, walking = h.speed > 0.12;
     // Turn smoothly.
     const want = g.rotation.y; h.yaw += angle(want - h.yaw) * (1 - Math.exp(-dt * 7));
-    h.fig.root.rotation.y = h.yaw - g.rotation.y; h.fig.root.rotation.z = -g.rotation.z;
+    h.fig.root.rotation.y = h.yaw - g.rotation.y;
     const inTrain = h.n.state === 'ride' || h.n.state === 'enter';                 // carriage floor and seats of the train models
-    h.y = (h.y ?? 0) + ((inTrain ? FLOOR - g.position.y : h.n.state === 'board' || h.n.state === 'exit' || h.n.state === 'wait' || h.n.state === 'leave' ? baseY(g) - g.position.y : 0) - (h.y ?? 0)) * (1 - Math.exp(-dt * 7)); h.fig.root.position.y = h.y;
+    h.y = (h.y ?? 0) + ((inTrain ? FLOOR - g.position.y : h.n.state === 'board' || h.n.state === 'exit' || h.n.state === 'wait' || h.n.state === 'leave' ? (h.n.floor ?? 0) - g.position.y : 0) - (h.y ?? 0)) * (1 - Math.exp(-dt * 7)); h.fig.root.position.y = h.y;
     if (d < 24 || tick % 2) h.fig.update(d < 24 ? dt : dt * 2, { speed: walking ? h.speed : 0, sit, seat: inTrain ? SEAT : undefined, phone: phone && !walking, lod: d, look: walking ? null : headYaw(_a.x, _a.z, h.yaw, eye) });
   }
 }
