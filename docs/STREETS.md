@@ -36,3 +36,5 @@ u runs along the wall with the house on your left hand side when you look along 
 Own styles beside the common ones: `street(DATA, { styles: { tiles: { bay: 3, … } } })` in marks.js.
 
 `stories.js`: `PLATES` `[house, x, z, title, text]` to read on the wall, `LINES` for passers-by, `SCENES`. `SIGHTS` in houses.js: `{ t1: ['Soho House', 45, 'One short line'] }`.
+
+Known limits of the builder: pieces of a round corner shorter than about a metre have no window (kudamm/extras.js `bend` puts them in), fronts that stand behind a low row of shops count as yard walls in the survey (kmallee/lib.js gives them their front back).

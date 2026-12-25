@@ -14,7 +14,7 @@ The code of a district is fetched when you come within 900 m of its radius, or w
 | field | what |
 |---|---|
 | `id, name, x, z, r` | centre and radius (metres) in which the live part is awake |
-| `skip` | `[x, z, radius, open]` survey blocks your building replaces. A block goes when its first corner is within 1.7 × radius **and** its furthest corner within 1.8 × radius. Its walls stay solid to walk into; `open: 1` = you can walk through |
+| `skip` | `[x, z, radius, open]` survey blocks your building replaces. A block goes when its first corner is within 1.7 × radius **and** its furthest corner within 1.8 × radius. Its walls stay solid to walk into; `open: 1` = you can walk through. Radius 0 = exactly one block: the point lies at three tenths of the first piece of one of its walls (`tools/district/street/build.py`) |
 | `marks` | `{ n: name, x, z, yaw, far: 900–3500 (seen from), near: 45 (name shown), make(g) }`: add meshes to group `g`, local axes, y = 0 is the ground |
 | `create(ctx)` | returns `{ update(dt, eye, x, z, night), at(x, z) → { text, fn } or null, sleep(), status() }`; called when somebody is near. `at` is asked ten times a second: keep it cheap |
 | `scenes`, `queued`, `regulars` | street scenes and people with a name, exactly as in `src/data/encounters.js`, `encountersBerlin.js` (fields `zone`, `at`) and `regulars.js`. For a scene that only fits here add `when: (save, E) => Math.hypot(E.px - X, E.pz - Z) < R` |

@@ -87,3 +87,15 @@ Zes nieuwe mappen: `marienviertel`, `mauerpark`, `checkpoint`, `friedrichstadt`,
 - **invaliden:** Museum für Naturkunde met dinozaal, Giraffatitan van 13,27 m, bot raden (−1927,−1217). Hamburger Bahnhof met hal en eigen werk "Nach Ihnen" van 560 stangen (−2422,−1039). Beide maandag dicht. Geschat: zuilen, beelden, torentoppen, opschriften. *Fout:* struiken zijn van dichtbij hoekig, een beeld van de stad staat voor de poorten, de Rieckhallen zijn nog meetblokken.
 - **Nagezocht met bronnen:** Topographie (1933, 1939, 1987, mei 2010, architecten), Käthe Niederkirchner, Friedrichstadt-Palast (1980, 1984, 2020), Mauermuseum 1963, preekstoel en orgel van de Marienkirche, Mauerpark 1994. De overige bordteksten zijn algemene kennis.
 - *Niet op beeld gezien:* winter, de molen in zijn geheel, einde van de karaoke, muntje, slot van de show. Niet op iPhone of iPad gemeten.
+
+## Stap C: vier grote straten huis voor huis (25 december 2026, 02:05 tot 04:10; vier agents)
+Nieuwe mappen `torstrasse`, `friedrichstrasse`, `kudamm`, `kmallee`; gedeelde bouwer `src/districts/street.js` (ook voor `linden`), gereedschap `tools/district/street`. Uitleg: `docs/STREETS.md`.
+- **Bronnen per huis:** adressen, verdiepingen en monumenten van de stad Berlijn (dl-de/zero), OpenStreetMap, de meting LoD2, en de schuine luchtfoto's van 2025 in de Berlin Economy Overview Map (alleen bekeken, niets overgenomen).
+- **Geteld:** Torstraße 160 huizen (151 op de luchtfoto bekeken), Friedrichstraße 91 (86), Kurfürstendamm 168 (166), Karl-Marx-Allee 73 (71). Verdiepingen en ramen per as deels geschat, begane grond onder bomen uit winkelgegevens.
+- **torstrasse:** met de hand o.a. nr. 1 (Soho House), 105 (post met ronde gevel), 231 (koepel), 120 (Aschinger), Rosenthaler Platz. 224 tot 228 is de bouwplaats van 2025. *Gok:* huizen in de steigers (129, 198, 200 tot 210), voordeuren. De muurschildering op 230 is van ons.
+- **friedrichstrasse:** Admiralspalast, Handelszentrum, Spreedreieck, IBA-huizen rond Kochstraße (207, 210 en andere), taz. *Fout:* achterkant van 147 standaard. *Gok:* vijf zuilen op het Admiralspalast, kleur 112B.
+- **kudamm:** Café Kranzler, nr. 237, ongeveer 55 huizen met de hand, bouwplaats 206 tot 209. Nr. 52 is standaard. *Gok:* hoogte van koepels en gevels.
+- **kmallee:** Kino International, Café Moskau, Kosmos, paviljoens, Haus Berlin, Haus des Kindes, Haus der Statistik, de arbeiderspaleizen. *Fout:* vleugel bij Frankfurter Tor (3120, 555) grijs blok, glazen paviljoens tonen winkelrekken. *Gok:* 127 tot 129 op 24,5 m. De verzonnen gevelpunten van `friedrichshain` bij 134 tot 143 zijn weg.
+- **Samen:** 48 borden om te lezen, 23 straatscènes, 54 zinnen van voorbijgangers. Mensen en gesprekken zijn verzonnen. Enkele borden rusten deels op algemene kennis (Café Moskau, Haus des Kindes, boekwinkel, Kosmos, 17 juni, latere geschiedenis van Torstraße 1).
+- **Bekend:** korte stukjes ronde hoek zonder ramen, zomerbomen op de Ku'damm verbergen veel gevels. **Niet gemeten:** snelheid op iPhone en iPad.
+- **Nieuw voor alle wijken:** `skip` met straal 0 = precies één meetblok (CityWorker).
