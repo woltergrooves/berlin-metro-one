@@ -2,7 +2,7 @@
 import { street } from '../street.js';
 import * as DATA from './data.js';
 import { LOOK, SIGHTS } from './houses.js';
-import { EXTRA } from './extras.js';
+import { EXTRA, door } from './extras.js';
 import { PLATES } from './stories.js';
 const STYLES = {
   putz: { bay: 2.7, st: 3.4, w: [1.25, 1.8, 0.85, 2], d: 0.2, look: 'plaster', bar: 0.7, frame: '#e8e6df' }, erd: { bay: 2.7, st: 4.2, w: [1.25, 2, 1.15, 2], d: 0.25, look: 'plaster', bar: 0.7, frame: '#dedbd2' },
@@ -16,4 +16,4 @@ const STYLES = {
 // the tower of Torstraße 1 is built by hand (extras.js): the survey has it with one tilted lid
 const AT = { ...DATA.AT }; delete AT.t1tower;
 export const ST = street({ ...DATA, AT }, { styles: STYLES });
-export const { groups, named, plates, sight } = ST.marks({ name: 'Torstraße', LOOK, EXTRA, SIGHTS, PLATES });
+export const { groups, named, plates, sight } = ST.marks({ name: 'Torstraße', LOOK, EXTRA: Object.fromEntries(ST.IDS.map(id => [id, c => { door(c); EXTRA[id]?.(c); }])), SIGHTS, PLATES });

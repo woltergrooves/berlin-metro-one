@@ -2,6 +2,7 @@
 //   EXTRA[id](c): c.far, c.near groups; c.at(x, z) city metres → metres in the group; c.word(text, w, h, x, z, y) letters on the wall (docs/STREETS.md). Everything along a wall: P(e, u, d) = u metres along it, d in front of it.
 import { Build, M, THREE, picture, put } from '../kit.js';
 import { SANS, edge } from '../street.js';
+import { AXIS } from './data.js';
 
 const PI = Math.PI, P = (e, u, d = 0) => [e.a[0] + e.t[0] * u + e.n[0] * d, e.a[1] + e.t[1] * u + e.n[1] * d];
 /** Another front on a part of a wall. */
@@ -21,6 +22,18 @@ function scaffold(c, a, b, h, col) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-t[1], t[0]], e = { a, b, l: L, t, n }; c.f.wall(a, b, 0, h, col, 'wall', {}); const k = new Build(), yaw = Math.atan2(n[0], n[1]);
   for (let u = 0; u <= L; u += L / Math.round(L / 2.6)) { const [x, z] = P(e, u, 0.12); k.box('#8d9396', 0.07, h + 1.1, 0.07, x, 0, z, yaw); } for (let y = 2.1; y < h + 0.5; y += 2.1) { const [x, z] = P(e, L / 2, 0.1); k.box('#a2947c', L, 0.09, 0.12, x, y, z, yaw).box('#8d9396', L, 0.05, 0.05, x, y + 1, z, yaw); } c.near.add(k.mesh(M.stone()));
 }
+/** Pieces of the front that lie back between bays: the survey calls them yard walls. They get the look of the house, high up the look of its top storey. s: 1 = the house looks south, -1 north. */
+const fill = (s, top = 'mansard', topCol = '#a4503f') => c => {
+  const o = c.o, L = c.H.W.flatMap(([y0, y1, yard, q]) => q.slice(1).map((b, i) => ({ y0, y1, yard, e: edge(q[i], b) }))).filter(w => w.e.l > 1.2 && w.e.n[1] * s > 0.7), m = L.filter(w => !w.yard && w.y0 < 2).sort((a, b) => b.e.l - a.e.l)[0]?.e; if (!m) return;
+  for (const { y0, y1, yard, e } of L) { if (!yard || y1 - y0 < 2.4 || (m.a[0] - e.a[0]) * m.n[0] + (m.a[1] - e.a[1]) * m.n[1] > 8) continue; const y = o.levels ? 3.4 + (y1 - 3.4) * o.levels[0][0] : y1; if (y0 > 15) patch(c, e, 0, e.l, y0, y1, topCol, top, { st: y1 - y0 }, 0.05); else { patch(c, e, 0, e.l, y0, y, o.col, o.body, { st: o.st, bay: o.bay }, 0.05); if (y < y1) patch(c, e, 0, e.l, y, y1, topCol, top, { st: y1 - y }, 0.05); } }
+};
+/** The street door every house has (relief, no mesh of its own): a piece of wall, two leaves, a pane over them, a step. */
+const DOORS = ['#4a3a2c', '#33443c', '#5a3030', '#2f3a48', '#6a4e36', '#3a3a3a'], OWN = new Set(['t1', 't34', 't42', 't67', 'tx_5', 't164', 't166', 't156', 't146', 't105', 't97', 't92', 't80', 't39', 't23', 't49']);
+export function door(c) {
+  if (OWN.has(c.id)) return; const o = c.o; let m = null; for (const [y0, , yard, q] of c.H.W) if (!yard && y0 < 2) for (let i = 0; i + 1 < q.length; i++) { const e = edge(q[i], q[i + 1]), x = (e.a[0] + e.b[0]) / 2 + c.m[0], z = (e.a[1] + e.b[1]) / 2 + c.m[1], k = Math.max(0, AXIS.findIndex(p => p[0] > x) - 1), s = z < AXIS[k][1] ? 1 : -1; if (e.n[1] * s > 0.6 && e.l > 4 && (!m || e.l > m.l)) m = e; }
+  if (!m) return; const n = Math.round(m.a[0] * 7 + m.l * 13), h = Math.min(o.h0 || 4.4, 4.6), u = Math.min(m.l - 1.6, Math.max(1.6, m.l * [0.5, 0.5, 0.24, 0.76][Math.abs(n) % 4])), w = o.baseCol || o.col, d = DOORS[Math.abs(n) % 6], r = c.r, L = o.line || w;
+  r.on(m, u - 1.15, u + 1.15, 0, h - 0.18, 0.08, w); r.on(m, u - 0.95, u - 0.76, 0, 3.35, 0.17, L); r.on(m, u + 0.76, u + 0.95, 0, 3.35, 0.17, L); r.on(m, u - 1.05, u + 1.05, 3.35, 3.55, 0.26, L); r.on(m, u - 0.76, u + 0.76, 2.55, 3.35, 0.1, '#27323a', 0, true); r.on(m, u - 0.76, u + 0.76, 0.12, 2.5, 0.11, d, 0, true); r.on(m, u - 0.02, u + 0.02, 0.12, 2.5, 0.14, '#1f1a16', 0, true); for (const k of [-0.4, 0.4]) { r.on(m, u + k - 0.26, u + k + 0.26, 1.35, 2.35, 0.13, o.sill === 2 ? '#3a464c' : d, 0, true); r.on(m, u + k - 0.26, u + k + 0.26, 0.3, 1.15, 0.13, d, 0, true); } r.on(m, u - 1, u + 1, 0, 0.13, 0.42, '#8b8a84');
+}
 const parasol = (k, col, x, y, z, r = 1.3) => k.cyl('#b9b3a4', 0.04, 0.04, 2.3, x, y, z, 5).add(new THREE.ConeGeometry(r, 0.55, 8), col, x, y + 2.45, z);
 
 export const EXTRA = {
@@ -39,6 +52,7 @@ export const EXTRA = {
     const q = document.createElement('canvas'); q.width = 512; q.height = 960; const g = q.getContext('2d'), sh = (col, ...p) => { g.fillStyle = col; g.beginPath(); p.forEach((v, i) => (i ? g.lineTo(...v) : g.moveTo(...v))); g.fill(); }; g.fillStyle = '#d9d8d2'; g.fillRect(0, 0, 512, 960); g.fillStyle = '#e8c65a'; g.beginPath(); g.arc(360, 300, 78, 0, 7); g.fill(); for (let i = 0; i < 9; i++) sh(['#7fa3b8', '#9dbac8', '#5f879e'][i % 3], [0, 620 + i * 38], [130, 590 + i * 38], [270, 640 + i * 38], [400, 596 + i * 38], [512, 630 + i * 38], [512, 668 + i * 38], [0, 668 + i * 38]);
     sh('#d58a7c', [70, 470], [210, 400], [330, 440], [440, 380], [380, 480], [250, 530], [180, 520]); sh('#b9695f', [210, 400], [250, 250], [330, 440]); sh('#3d4448', [440, 380], [482, 392], [430, 412]); g.fillStyle = '#3d4448'; g.beginPath(); g.arc(424, 398, 6, 0, 7); g.fill(); const w = c.wall(-1370, -886), [mx, mz] = P(w.e, w.e.l / 2, 0.06); c.far.add(put(picture(q, Math.min(9.6, w.e.l - 0.6), 17.5, { day: 0.03, night: 0.05 }), mx, 11.5, mz, w.yaw));
   },
+  t205: fill(1), t203: fill(1), t187: fill(1), t139: fill(1, 'putz', '#c9b997'), t163: fill(1, 'old', '#dfe0de'), t117: fill(1, 'putz', '#d8dada'), t103: fill(1, 'grid', '#c9d5cf'), t210: fill(-1), t206: fill(-1), t198: fill(-1), tx_9: fill(1, 'modern', '#d3d4d1'),
   t183: c => { const k = new Build(), [x, z] = c.at(-982.6, -1047.4); k.box('#cfc9ae', 5.4, 1.1, 5.4, x, 23.6, z, 0.3).spire('#9fa9ae', 4.3, 3.9, x, 24.7, z, 4, PI / 4 + 0.3).cyl('#7f898e', 0.07, 0.03, 1.4, x, 28.4, z, 6); c.far.add(k.mesh(M.stone())); },
   t164: c => { gate(c, -808, -1082, 3.2, 4.1, { col: '#a98a74', door: '#3f4a40' }); }, t166: c => gate(c, -828, -1070, 2.6, 3.7), t156: c => gate(c, -745, -1100, 2.4, 3.4),
   t146: c => {   // coupled windows: a thin column of sandstone in the middle of each
