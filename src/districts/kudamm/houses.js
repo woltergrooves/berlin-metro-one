@@ -5,11 +5,11 @@ export const LOOK = {
   // ── Halensee, from the west ──
   // Halenseestraße 2 (L) · 4 st · 1931-1940 · seen 2025: cream plaster, small windows, long red tile roof, brown plinth
   kx_1: { body: 'punch', col: '#ddd3ba', bay: 2.7, base: 'punch', h0: 4, st: 3.9, baseCol: '#cdb9a4', sill: 1, cornice: 0.35, slope: RED },
-  // 124A (L) · 4 st · 1931-1940 · seen 2025: the same block, one storey higher at the back, bays at the end
+  // 124A (L) · 4 st · 1931-1940 · seen 2025: the same block, one storey higher at the back
   k124a: { body: 'punch', col: '#ddd3ba', bay: 2.8, base: 'punch', h0: 4, st: 3.9, baseCol: '#cdb9a4', sill: 1, cornice: 0.35, slope: RED },
   // 124 (L) · 7 st · 1931-1940 · seen 2025: grey-white concrete, dark window bands, a low row of shops in front, aerials on the roof
   k124: { body: 'ribbon', col: '#c8c9c5', st: 3, base: 'shop', h0: 5, cornice: 0.2, roof: GREY, yard: '#cfd0cc' },
-  // 125A (R) · 8 st · 1921-1930 · seen 2025: tall dark slab with a white frame and an oval opening on the roof
+  // 125A (R) · 8 st · 1921-1930 · seen 2025: dark slab, white frame, an oval opening on the roof
   k125a: { body: 'ribbon', col: '#b9bcbd', st: 3.1, base: 'punch', h0: 4.4, cornice: 0.2, roof: '#2e3032', yard: '#d4d5d2', at: ({ dir }) => (dir === 'W' ? { body: 'grid', col: '#8d9296' } : null) },
   // 126+126A+127 (R) · 8 st · seen 2025: white with bays of dark blue glass, a round glass end to the east, planted roof with curved ridges
   k126: { body: 'punch', col: '#d9dad7', bay: 2.7, st: 3.1, base: 'shop', h0: 4.8, cornice: 0.3, roof: MOSS, at: ({ l, x }) => (x > -8305 || l < 4.6 ? { body: 'night', col: '#c7ccce' } : null) },
@@ -37,7 +37,7 @@ export const LOOK = {
   k120: { body: 'punch', col: '#e8e4da', bay: 2.9, st: 3, base: 'shop', h0: 4.4, cornice: 0.15, roof: '#5e6463', balc: [{ every: 4, off: 1, w: 2, kind: 'solid', rail: '#b98287' }] },
   // 119 (L) · 6 st · 1951-1960 · seen 2025: white bands, round ends, a glass storey under a planted roof, white sunshades of steel
   k119: { body: 'ribbon', col: '#dfe2e3', bay: 2.8, st: 3.35, base: 'lobby', h0: 4.6, cornice: 0.5, line: '#e7eaeb', top: 'glass', topCol: '#a9bcc0', roof: '#544a3f', yard: '#dfe2e3', skin: 'ribbon' },
-  // Bornstedter Straße 20 (L) · 1 st · seen 2025: a dark hut on the railway land
+  // Bornstedter Straße 20 (L) · 1 st · guess: a dark hut on the railway land
   kx_6: { body: 'brickold', col: '#a98f82', slope: '#5a5a58' },
   // 129A (R) · 7 st · Bauhaus · seen 2025: DIY store: a hall of glass to the street, flat white edge, dotted metal sheet on the sides
   k129a: { body: 'seam', col: '#a9adab', st: 6, cornice: 0.5, line: '#e4e4df', roof: '#5b492e', yard: '#a9adab', skin: 'seam', top: 'seam', at: ({ dir, z }) => (dir === 'N' && z < 2400 ? { body: 'wide', bay: 6, st: 9.5, base: 'lobby', h0: 6, col: '#c9cdcb' } : null) },
@@ -54,7 +54,7 @@ export const LOOK = {
   // ── Henriettenplatz to Joachim-Friedrich-Straße ──
   // 129D+129E (R) · ? st · mixed ages · seen 2025: station square: pale stone with tall double windows, eight storeys on round columns, courtyard gardens on the roof
   k129d: { body: 'square', col: '#d8cfc0', bay: 2.7, st: 3.35, base: 'arcade', h0: 8.6, cornice: 0.35, line: '#cfc5b4', roof: '#513b34', slope: '#8d8f8c', slopeSkin: 'seam', skin: 'square', top: 'square', topCol: '#d8cfc0', at: ({ z }) => (z > 2360 ? { base: 'shop', h0: 5 } : null) },
-  // 115B (L) · 9 st · 1931-1940 · Hinrich Baller · seen 2025: Hinrich Baller's corner: curved balconies of green glass, white concrete, a roof like folded leaves
+  // 115B (L) · 9 st · 1931-1940 · Hinrich Baller · seen 2025: curved balconies of green glass, white concrete, a roof like folded leaves
   k115b: { body: 'balcony', col: '#e4e7e1', bay: 2.4, st: 2.95, base: 'shop', h0: 4.6, cornice: 0.5, line: '#dfe5de', slope: '#8b9a9c', slopeSkin: 'seam', roof: '#5c6667', dorm: 0, balc: [{ every: 1, d: 1.5, kind: 'glass', rail: '#93bcae', to: 6 }], balcAll: true },
   // 115 (L) · 6 st · 1931-1940 · seen 2025: rounded corner, rose and white, balconies like ribbons
   k115: { body: 'punch', col: '#ead9d0', bay: 2.6, st: 3.1, base: 'shop', h0: 4.8, cornice: 0.3, line: '#efe9e2', slope: GREY, slopeSkin: 'seam', dorm: 0, balc: [{ every: 5, off: 0, w: 4, kind: 'solid', rail: '#efe6de' }] },
@@ -144,9 +144,9 @@ export const LOOK = {
   k160: { body: 'stucco', col: '#e8e7e2', base: 'shop', h0: 5, st: 4.5, sill: 2, line: '#f0efeb', cornice: 0.7, slope: '#ad4d3f', roof: '#5c5f62', dorm: 3.2, dormCol: '#e4e3de', top: 'punch', topCol: '#ad4d3f', balc: [{ every: 2, off: 1, from: 1, to: 2 }] },
   // 73 (L) · 7 st · 1971-1980 · seen 2025: white, stepped back towards the corner, brown balconies
   k73: { body: 'balcony', col: '#e6e4de', bay: 3.4, st: 3.2, base: 'shop', h0: 4.6, cornice: 0.25, roof: '#54473d', slope: '#7f6c5c', dorm: 0, top: 'balcony', topCol: '#e6e4de', balc: [{ every: 3, off: 0, w: 2, kind: 'solid', rail: '#b7a390', d: 1.3 }] },
-  // Waitzstraße 14 (L) · 6 st · 1971-1980 · seen 2025: grey slab of the 1970s in the side street
+  // Waitzstraße 14 (L) · 6 st · 1971-1980 · guess: grey slab of the 1970s in the side street
   kx_12: { body: 'balcony', col: '#cfd0cc', bay: 3.3, st: 3.1, base: 'shop', h0: 4.8, cornice: 0.2, roof: '#5e605f', balc: [{ every: 2, kind: 'solid', rail: '#dcdcd8' }] },
-  // 161+162+163 (R) · 8 storeys · 1971-1980 · seen 2025: one house for three numbers: yellow parapets, dark windows, pale blue stair towers, a white shelf over the shops
+  // 161+162+163 (R) · 8 storeys · 1971-1980 · seen 2025: yellow parapets, dark windows, pale blue stair towers, a white shelf over the shops
   k161: { body: 'ribbon', col: '#d9d39f', bay: 3, st: 3.15, base: 'shop', h0: 4, baseCol: '#8b8f93', line: '#e4e4de', cornice: 0.5, roof: '#6c6d6c', slope: '#6c6d6c', slopeSkin: 'bitumen', dorm: 0, top: 'ribbon', topCol: '#d9d39f', yard: '#dcd8b4' },
   // 72 (L) · 5 st · 1971-1980 · seen 2025: white corner, red mansard with a row of glass dormers, dark flat roof
   k72: { body: 'stucco', col: '#ecebe6', base: 'shop', h0: 5, st: 4.9, sill: 1, cornice: 0.45, slope: '#c0503f', roof: '#31353d', dorm: 3, dormCol: '#8f9aa0', top: 'punch', topCol: '#c0503f', balc: [{ every: 5, off: 2, from: 1, to: 2 }] },
@@ -181,7 +181,7 @@ export const LOOK = {
   k64: { body: 'ribbon', col: '#d8cdb9', bay: 5.66, st: 3.55, base: 'shop', h0: 4.2, line: '#e2d9c8', cornice: 0.4, roof: GREY, slope: '#5e6664', slopeSkin: 'bitumen', dorm: 0, top: 'glass', topCol: '#d9cdb8', pil: [1, 0.55, 0.4] },
   // 177 (R) · 6 st · 1901-1910 · seen 2025: white-grey, a strip of red tiles, two white stepped gables on the bays
   k177: { body: 'stucco', col: '#dfdfdb', base: 'shop', h0: 5, st: 4.35, sill: 2, line: '#e9e9e6', cornice: 0.6, levels: [[0.8, 'stucco', '#dfdfdb'], [1, 'punch', '#a5483d']], roof: '#4c4f51', slope: '#a5483d', dorm: 0, top: 'punch', topCol: '#a5483d', balc: [{ every: 2, off: 1, from: 1, to: 3 }] },
-  // 178 (R) · 7 st · 1901-1910 · Bayer-Haus · seen 2025: long office house: narrow stone fins from the second floor to the roof; in 2025 the roof was being renewed under scaffolding
+  // 178 (R) · 7 st · 1901-1910 · Bayer-Haus · seen 2025: long office house: narrow stone fins from the second floor to the roof; scaffolding on the roof
   k178: { body: 'slot', col: '#b3aa9b', bay: 1.7, st: 3.4, base: 'shop', h0: 5, line: '#c0b8a9', cornice: 0.5, slope: '#b4bcba', slopeSkin: 'seam', dorm: 0 },
   // 63 (L) · 8 st · 1901-1910 · seen 2025: pale stone, small windows in pairs, seven storeys
   k63: { body: 'square', col: '#cfc8ba', bay: 2.05, st: 3.2, base: 'shop', h0: 4.8, line: '#d9d3c7', cornice: 0.25, roof: '#5c5249', slope: '#5c5249', slopeSkin: 'bitumen', dorm: 0 },
@@ -208,7 +208,7 @@ export const LOOK = {
   k57: { body: 'blocks', col: '#e0d8c6', base: 'hall', h0: 8.6, st: 4.2, baseCol: '#c9bc9f', sill: 1, line: '#e8e1d2', cornice: 0.6, slope: '#7d4138', roof: '#666864', dorm: 3, dormCol: '#7d4138', top: 'blocks', topCol: '#e0d8c6', balc: [{ every: 5, off: 1, w: 3 }] },
   // 185 (R) · 6 st · 1903 · neo-baroque · seen 2025: pale stucco, a roof of light zinc with many small dormers, a round tower with a grey dome, two arched gables
   k185: { body: 'stucco', col: '#e2e1db', base: 'shop', h0: 5.2, st: 4.65, sill: 2, line: '#ecebe6', cornice: 0.8, slope: '#9ea6ae', slopeSkin: 'seam', roof: '#6c7174', dorm: 2.6, dormCol: '#8f979f', top: 'stucco', topCol: '#e2e1db', balc: [{ every: 3, off: 1, from: 1 }] },
-  // 56 (L) · 6 st · 1908 · Hans Toebelmann, Henry Gross · seen 2025: the eastern corner of the group: a dark round turret and a gable, awnings from the time of the 1940s shops
+  // 56 (L) · 6 st · 1908 · Hans Toebelmann, Henry Gross · seen 2025: the eastern corner of the group: a dark round turret and a gable
   k56: { body: 'blocks', col: '#e0d8c6', base: 'hall', h0: 8.6, st: 4.6, baseCol: '#c9bc9f', sill: 1, line: '#e8e1d2', cornice: 0.7, slope: '#7d4138', roof: '#666864', dorm: 3, dormCol: '#7d4138', top: 'blocks', topCol: '#e0d8c6', balc: [{ every: 3, off: 1, from: 1 }] },
   // 186+187 (R) · 6 st · mixed ages · Julius Schossow · seen 2025: warm white, red roof with white dormers, curved gables, a corner tower with a cage of iron for a dome
   k186: { body: 'stucco', col: '#e0dbce', base: 'shop', h0: 5, st: 4.35, sill: 2, line: '#eae6db', cornice: 0.75, slope: '#b8493c', roof: '#545758', dorm: 3, dormCol: '#e4e1d8', top: 'stucco', topCol: '#e0dbce', balc: [{ every: 3, off: 1 }] },
@@ -216,7 +216,7 @@ export const LOOK = {
   k54: { body: 'stucco', col: '#e2d8c4', base: 'shop', h0: 5.2, st: 4.35, sill: 2, line: '#ebe3d3', cornice: 0.7, slope: '#40597a', roof: '#686b6c', dorm: 4, dormCol: '#9fb0b8', top: 'stucco', topCol: '#e2d8c4', balc: [{ every: 5, off: 1, w: 3, kind: 'solid', rail: '#d8cdb8', from: 1 }] },
   // 53 (L) · 6 st · 1905 · Ludwig Engel · seen 2025: narrow and light, balconies one above the other, blue slate with one round dormer
   k53: { body: 'stucco', col: '#e9e2d2', base: 'shop', h0: 5.2, st: 4, sill: 2, line: '#f0ebdf', cornice: 0.7, slope: '#40597a', roof: '#686b6c', dorm: 0, top: 'stucco', topCol: '#e9e2d2', gables: [{ u: 0.5, w: 4, h: 2.4, shape: 'round' }], balc: [{ every: 1 }] },
-  // 188+189 (R) · 5 st · 1906 · Joseph Bering, Helmut von Lülsdorff · neo-baroque · seen 2025: the splendid one: white-grey baroque, pilasters under a shell gable, slate, a dome with a white lantern
+  // 188+189 (R) · 5 st · 1906 · Joseph Bering, Helmut von Lülsdorff · neo-baroque · seen 2025: white-grey baroque, pilasters under a shell gable, slate, a dome with a white lantern
   k188: { body: 'stucco', col: '#d9d9d3', base: 'shop', h0: 5.4, st: 4.75, sill: 2, line: '#e6e6e1', cornice: 0.9, slope: '#474d59', roof: '#545758', dorm: 3.4, dormCol: '#5b626e', top: 'stucco', topCol: '#d9d9d3', balc: [{ every: 3, off: 1, from: 1 }], at: ({ l, x }) => (l > 6 && Math.abs(x + 6298) < 3 ? { pil: [1, 0.7, 0.36], balc: null } : null) },
   // ── Schlüterstraße to Knesebeckstraße ──
   // 190+191+192 (R) · 6 st · 1905 · Hans Finder · neo-baroque · seen 2025: light stucco, steep brown-red roofs like tents over the bays, a green copper dome on the corner tower
@@ -225,7 +225,7 @@ export const LOOK = {
   k51: { body: 'stucco', col: '#dfd9cb', base: 'shop', h0: 5.2, st: 4.6, sill: 1, cornice: 0.5, slope: '#7a5148', dorm: 3.4, dormCol: '#7a5148', balc: [{ every: 4, off: 1 }] },
   // 50+50A (L) · 5 st · 1901 · Heinrich Munk · neo-baroque · seen 2025: cream palace with columns and deep loggias, a round corner tower that lost its hat and grew a garden
   k50: { body: 'stucco', col: '#ebe4d2', base: 'shop', h0: 5.4, st: 5, sill: 2, line: '#f2ecde', cornice: 0.9, roof: '#33353a', slope: '#4d5158', slopeSkin: 'seam', dorm: 0, top: 'stucco', topCol: '#ebe4d2', pil: [3, 0.8, 0.35], balc: [{ every: 3, off: 1 }], awn: '#cfa646', awnIf: k => k % 5 === 2 },
-  // 48+49 (L) · 5 st · 1901 · Heinrich Munk, Hermann Muthesius · neo-baroque · seen 2025: the cream palace next door: giant half columns, two deep bays under heavy gables, blue-grey slate
+  // 48+49 (L) · 5 st · 1901 · Heinrich Munk, Hermann Muthesius · neo-baroque · seen 2025: cream palace: giant half columns, two deep bays under heavy gables, blue-grey slate
   k48: { body: 'stucco', col: '#e9dfc8', base: 'hall', h0: 8.4, st: 4.7, baseCol: '#d4c5a4', sill: 2, line: '#f1e9d8', cornice: 1, slope: '#4c5a69', slopeSkin: 'seam', roof: '#525758', dorm: 3, dormCol: '#e4dcc8', top: 'stucco', topCol: '#e9dfc8', bays: [{ u: 0.2, w: 5, d: 1.5, to: 3 }, { u: 0.8, w: 5, d: 1.5, to: 3 }], gables: [{ u: 0.2, w: 6, h: 4.6, shape: 'round' }, { u: 0.8, w: 6, h: 4.6, shape: 'round' }], balc: [{ every: 4, off: 2, w: 1.6 }] },
   // 47 (L) · 7 st · 1901-1910 · OSM #E3DBCF · seen 2025: rose-beige slabs, dark windows set deep in pairs, a slanting copper edge on the roof
   k47: { body: 'square', col: '#e3d8cb', bay: 2.35, st: 3.1, base: 'shop', h0: 4.8, line: '#d3c5b6', cornice: 0.2, roof: '#5b4e46', slope: '#8d5b46', slopeSkin: 'seam', dorm: 0, top: 'square', topCol: '#e3d8cb', yard: '#e3d8cb' },
@@ -239,13 +239,13 @@ export const LOOK = {
   k45: { body: 'ribbon', col: '#b4c0b6', bay: 3.1, st: 3.3, base: 'shop', h0: 4.8, line: '#dfe3df', cornice: 0.25, roof: '#5e6564', slope: '#AFB7BB', slopeSkin: 'seam', dorm: 0, top: 'glass', topCol: '#aeb8b8', pil: [3, 0.45, 0.9] },
   // 199 (R) · 6 st · mixed ages · Leinehaus · seen 2025: brown-grey stone, flat windows, a barrel of zinc for a roof
   k199: { body: 'office', col: '#c4b7a2', bay: 3.4, st: 3.75, base: 'shop', h0: 5, line: '#d0c5b2', cornice: 0.35, roof: '#7a7e81', slope: '#b4bbc2', slopeSkin: 'seam', dorm: 0 },
-  // 44 (L) · 7 st · 1901-1910 · OSM #453C36 · seen 2025: narrow and almost black, thin balconies across the whole front
+  // 44 (L) · 7 st · 1901-1910 · OSM #453C36 · seen 2025: narrow, almost black, thin balconies across the whole front
   k44: { body: 'balcony', col: '#5b514a', bay: 3.2, st: 2.95, base: 'shop', h0: 4.6, line: '#6d625a', cornice: 0.2, roof: '#808587', top: 'glass', topCol: '#6b625c', balc: [{ every: 1, w: 1.05, d: 0.7, rail: '#2c2927' }] },
   // 200 (R) · 6 st · mixed ages · Lucullus-Haus · seen 2025: icy white stucco, ten windows wide, two bays with columns, loggias at both ends, a big plain grey roof
   k200: { body: 'stucco', col: '#dde4ea', base: 'shop', h0: 5, st: 4.2, sill: 2, line: '#eaeff3', cornice: 0.7, roof: '#5c5f61', slope: '#5c5f61', slopeSkin: 'bitumen', dorm: 0, top: 'stucco', topCol: '#dde4ea', balc: [{ every: 3, off: 0, from: 1 }] },
   // 43 (L) · 7 st · 1901-1910 · OSM #D7D7C6 · seen 2025: grey-white, small windows in long rows, a dark storey under the roof
   k43: { body: 'office', col: '#dbdbcf', bay: 1.75, st: 3.55, base: 'shop', h0: 5, line: '#e3e3da', cornice: 0.2, roof: '#4f4849', slope: '#323235', slopeSkin: 'bitumen', dorm: 0, top: 'ribbon', topCol: '#4b4c50' },
-  // 201 (R) · 6 st · mixed ages · seen 2025: a small neoclassical house: white below, a dark studio storey above, a little triangle in the middle
+  // 201 (R) · 6 st · mixed ages · seen 2025: white below, a dark studio storey above, a little triangle in the middle
   k201: { body: 'stucco', col: '#e2dfd5', base: 'shop', h0: 5, st: 4.2, sill: 2, line: '#ece9e1', cornice: 0.6, levels: [[0.8, 'stucco', '#e2dfd5'], [1, 'punch', '#595d63']], roof: '#5c5f61', slope: '#595d63', dorm: 0, bays: [{ u: 0.5, w: 5, d: 0.9, to: 2, balcony: {} }], gables: [{ u: 0.5, w: 5.4, h: 2 }] },
   // 202 (R) · 7 st · mixed ages · seen 2025: long grey slab with bands, a deep row of balconies under the roof, arcades down the side street
   k202: { body: 'ribbon', col: '#a6aaab', bay: 3, st: 3.35, base: 'arcade', h0: 4.8, line: '#c6cacb', cornice: 0.3, roof: '#585b5c', slope: '#585b5c', slopeSkin: 'bitumen', dorm: 0, top: 'ribbon', topCol: '#a6aaab', yard: '#c5b9a6' },
@@ -270,7 +270,7 @@ export const LOOK = {
   k34: { body: 'grid', col: '#6d757a', bay: 3.4, st: 3.35, base: 'lobby', h0: 5, line: '#7b8489', cornice: 0.2, roof: '#525132', slope: '#6d757a', slopeSkin: 'seam', dorm: 0, top: 'grid', topCol: '#6d757a' },
   // 33 (L) · 7 st · 1954 · Paul Schwebes · modern · seen 2025: white stripes and black stripes swinging round the corner, a thin shelf over the shops, a dark attic
   k33: { body: 'keys', col: '#eceeec', bay: 2.3, st: 3.3, base: 'shop', h0: 5, line: '#f2f3f1', levels: [[0.86, 'keys', '#eceeec'], [1, 'ribbon', '#cdbfae']], cornice: 0.3, belt: 0.9, roof: '#31353d', slope: '#31353d', slopeSkin: 'bitumen', dorm: 0 },
-  // 211 (R) · 5 st · up to 1900 · Maison de France · new_objectivity · OSM #e4e1d8 · seen 2025: the French house: smooth white plaster, plain double windows, a roof edge like a lid, shell limestone below
+  // 211 (R) · 5 st · up to 1900 · Maison de France · new_objectivity · OSM #e4e1d8 · seen 2025: smooth white plaster, plain double windows, a roof edge like a lid, shell limestone below
   k211: { body: 'punch', col: '#efede6', bay: 3.7, st: 4.7, base: 'shop', h0: 5.2, baseCol: '#c9c0ab', line: '#f2f0ea', sill: 0, cornice: 1, belt: 0.9, roof: '#6b6e69', slope: '#6b6e69', slopeSkin: 'bitumen', dorm: 0 },
   // 212 (R) · 6 st · up to 1900 · seen 2025: plain today, grey-beige, balconies to the little square
   k212: { body: 'stucco', col: '#dbd5c8', base: 'shop', h0: 5, st: 4.25, sill: 1, cornice: 0.5, roof: '#595d5c', slope: '#5a5f64', dorm: 3, dormCol: '#5a5f64', balc: [{ every: 3, off: 1 }], awn: '#e7e3da', awnIf: k => k < 3 },
@@ -280,7 +280,7 @@ export const LOOK = {
   k30: { body: 'stucco', col: '#dcdde2', base: 'shop', h0: 5, st: 4.6, sill: 2, line: '#e9e9ed', cornice: 0.7, slope: '#8f979d', slopeSkin: 'seam', roof: '#7a7569', dorm: 3, dormCol: '#8f979d', top: 'punch', topCol: '#8f979d', bays: [{ u: 0.3, w: 3.4, d: 0.8, to: 3 }], balc: [{ every: 2, off: 0, from: 1 }] },
   // 214 (R) · 6 st · up to 1900 · seen 2025: grey-beige, two bays with balconies, a dark mansard with a dormer at every window
   k214: { body: 'stucco', col: '#ddd7c9', base: 'shop', h0: 5, st: 4.65, sill: 2, line: '#e7e2d6', cornice: 0.7, slope: '#4a4f57', roof: '#585c5c', dorm: 2.4, dormCol: '#6d757c', top: 'stucco', topCol: '#ddd7c9', balc: [{ every: 2, off: 1, from: 1 }] },
-  // 29 (L) · 5 st · 1897 · Ferdinand Döbler · neo-baroque · seen 2025: the best kept front on this side: white baroque, two bays, a great gable in three waves with a mask in it, slate
+  // 29 (L) · 5 st · 1897 · Ferdinand Döbler · neo-baroque · seen 2025: white baroque, two bays, a great gable in three waves with a mask in it, slate
   k29: { body: 'stucco', col: '#edeae2', base: 'shop', h0: 5, st: 4.9, sill: 2, line: '#f5f3ee', cornice: 0.9, slope: '#454b55', roof: '#5b5e60', dorm: 3, dormCol: '#565d68', top: 'stucco', topCol: '#edeae2', balc: [{ every: 2, off: 1 }] },
   // 215 (R) · 6 st · up to 1900 · seen 2025: flat front in warm grey, a curved gable, slate
   k215: { body: 'stucco', col: '#d9d3c5', base: 'shop', h0: 5, st: 4.75, sill: 2, line: '#e4dfd3', cornice: 0.7, slope: '#4a4f57', roof: '#585c5c', dorm: 3, dormCol: '#6d757c', bays: [{ u: 0.5, w: 4.4, d: 0.9, to: 3, balcony: {} }], gables: [{ u: 0.5, w: 5.4, h: 3.6, shape: 'round' }], balc: [{ every: 5, off: 0 }, { every: 5, off: 4 }] },
@@ -289,7 +289,7 @@ export const LOOK = {
   // 216 (R) · 6 st · up to 1900 · seen 2025: corner in rich grey stucco, three waves of gables along the slate roof, bays with giants under them
   k216: { body: 'stucco', col: '#d8d4c8', base: 'shop', h0: 5, st: 4.5, sill: 2, line: '#e4e0d6', cornice: 0.8, slope: '#4a4f57', roof: '#54585a', dorm: 2.6, dormCol: '#8d969c', top: 'stucco', topCol: '#d8d4c8', bays: [{ u: 0.22, w: 4.4, d: 1, to: 3, balcony: {} }, { u: 0.72, w: 4.4, d: 1, to: 3, balcony: {} }], gables: [{ u: 0.22, w: 6, h: 3.4, shape: 'round' }, { u: 0.72, w: 6, h: 3.4, shape: 'round' }], balc: [{ every: 6, off: 3 }] },
   // ── Fasanenstraße to Joachimsthaler Straße ──
-  // 27 (L) · 12 st · up to 1900 · Hotel Bristol Berlin · seen 2025: the hotel of the 1950s: cream plaster in one long curve, brown square windows close together, a dark roof garden, green awnings over the terrace
+  // 27 (L) · 12 st · up to 1900 · Hotel Bristol Berlin · seen 2025: cream plaster in one long curve, brown square windows close together, a dark roof garden, green awnings over the terrace
   k27: { body: 'square', col: '#e4dcc9', bay: 2.35, st: 3.2, base: 'shop', h0: 4.8, line: '#ece5d6', cornice: 0.35, roof: '#32353a', awn: '#8d9f7c' },
   // 217 (R) · 6 st · up to 1900 · seen 2025: corner like a castle: steep brown-red roof, a gable with beams over the cut corner, small towers beside it, arches of loggias
   k217: { body: 'stucco', col: '#d6cab0', base: 'shop', h0: 5.2, st: 4.45, sill: 2, line: '#e0d6c0', cornice: 0.7, slope: '#8c4438', roof: '#5b5e5d', dorm: 3.2, dormCol: '#8c4438', top: 'punch', topCol: '#8c4438', balc: [{ every: 3, off: 1, from: 1 }] },
@@ -315,7 +315,7 @@ export const LOOK = {
   k21: { body: 'glass', col: '#8fb0b0', bay: 1.6, st: 3.55, base: 'lobby', h0: 4.8, line: '#9fb4b4', cornice: 0.15, belt: 0.1, roof: '#5b4235', slope: '#8fb3af', slopeSkin: 'lattice', dorm: 0, top: 'glass', topCol: '#8fb0b0', yard: '#8fb0b0', skin: 'glass' },
   // 21+22 (L) · 17 st · Kranzler Eck Berlin · seen 2025: the wedge itself: sixteen storeys of green glass, sharp as a ship
   k21_2: { body: 'glass', col: '#8db2b1', bay: 1.6, st: 3.5, base: 'lobby', h0: 4.8, line: '#9fb4b4', cornice: 0.15, belt: 0.1, roof: '#6c6f71', slope: '#8fb3af', slopeSkin: 'lattice', dorm: 0, top: 'glass', topCol: '#8db2b1', yard: '#8db2b1', skin: 'glass' },
-  // 19+20 (L) · 2 st · seen 2025: two low storeys in travertine and white, glass above glass, red and white awnings, a lawn of green triangles on the roof
+  // 19+20 (L) · 2 st · seen 2025: two low storeys, travertine and white, glass above glass, red and white awnings, a lawn of green triangles on the roof
   k19: { body: 'grid', col: '#e6dfcf', bay: 3.6, st: 4.4, base: 'shop', h0: 4.6, line: '#efeae0', cornice: 0.8, belt: 1.1, roof: '#796e5c', slope: '#5d6262', slopeSkin: 'bitumen', dorm: 0, top: 'glass', topCol: '#d8d2c4', yard: '#e6dfcf', skin: 'grid' },
   // ── Joachimsthaler Straße to Breitscheidplatz ──
   // 227+228 (R) · ? st · up to 1900 · seen 2025: bronze-black fins round the bend, two storeys of shops, a terrace, the top steps back three times
@@ -330,11 +330,11 @@ export const LOOK = {
   k15: { body: 'blocks', col: '#dcbb88', base: 'vault', h0: 5.6, st: 4.1, baseCol: '#cfa86f', sill: 2, line: '#e6c794', cornice: 0.95, slope: '#474d57', roof: '#484b4f', dorm: 3.2, dormCol: '#5b626c', top: 'blocks', topCol: '#dcbb88', balc: [{ every: 3, off: 0 }] },
   // 231 (R) · 7 st · up to 1900 · Galeria · seen 2025: department store of pale stone with five tall bays of slanting glass, a glass roof on steel arms above
   k231: { body: 'blind', col: '#d8d2c6', st: 5.4, base: 'shop', h0: 5.2, line: '#c9c3b7', cornice: 0.3, roof: '#3f4142', yard: '#d5d5d1', at: ({ l }) => (l > 7.4 && l < 10 ? { body: 'glass', col: '#8fa6aa', bay: 1.5, st: 4.4 } : null) },
-  // 14 (L) · 7 st · up to 1900 · seen 2025: new since 2021: warm white stone, a strict grid of tall windows, two storeys set back above a rusty planted roof
+  // 14 (L) · 7 st · up to 1900 · seen 2025: warm white stone, a strict grid of tall windows, two storeys set back above a rusty planted roof
   k14: { body: 'square', col: '#e6ddcc', bay: 2.35, st: 3.75, base: 'shop', h0: 5.6, line: '#ece5d7', cornice: 0.35, roof: '#5b3b30', slope: '#5b3b30', slopeSkin: 'bitumen', dorm: 0, top: 'square', topCol: '#e6ddcc', yard: '#e2dacb', skin: 'square', at: ({ x, front }) => (front && x > -5150 ? { body: 'grid', col: '#8c8b86', line: '#a3a29c', bay: 3 } : null) },
   // 234 (R) · 5 st · up to 1900 · seen 2025: dark sandstone, a bay with an open arbour in the middle, a steep roof of green glazed tiles
   k234: { body: 'blocks', col: '#b9a78b', base: 'shop', h0: 5.6, st: 4.3, sill: 2, line: '#c5b59b', cornice: 0.8, slope: '#4c6b4e', roof: '#5d605f', dorm: 3.4, dormCol: '#4c6b4e', top: 'blocks', topCol: '#b9a78b' },
-  // 12 (L) · 7 st · up to 1900 · seen 2025: its dark neighbour: black metal and deep glass behind a thin stone frame
+  // 12 (L) · 7 st · up to 1900 · seen 2025: black metal and deep glass behind a thin stone frame
   k12: { body: 'grid', col: '#8c8b86', bay: 3.2, st: 3.95, base: 'shop', h0: 5.6, line: '#a3a29c', cornice: 0.35, roof: '#5b5138', slope: '#5b5138', slopeSkin: 'bitumen', dorm: 0, top: 'square', topCol: '#d8d0c0', yard: '#d8d0c0', skin: 'square' },
   // Kurfürstendamm 12 to 14, eastern part · 2021 · seen 2025: the pale third of the group, towards the church square: broad openings in light stone, terraces with green edges
   k11: { body: 'grid', col: '#e4dccb', bay: 3.9, st: 3.9, base: 'arcade', h0: 5.6, line: '#ece5d7', cornice: 0.3, roof: '#545b41', slope: '#5b5c5a', slopeSkin: 'bitumen', dorm: 0, top: 'grid', topCol: '#e4dccb', yard: '#e4dccb', skin: 'grid' },
@@ -347,7 +347,7 @@ export const LOOK = {
   // ── Breitscheidplatz ──
   // Breitscheidplatz None (L) · 5 st · 1961 · Neue Kaiser-Wilhelm-Gedächtniskirche · Egon Eiermann · OSM #D0D1D6 · seen 2025: the low hall beside the octagon: a honeycomb of concrete and coloured glass, dark flat roof
   kx_17: { body: 'comb', col: '#8b9092', cornice: 0.35, line: '#6f7476', roof: '#33353a' },
-  // Tauentzienstraße 13 (R) · 6 st · 1955 · seen 2025: a white quarter circle of 1955: thin floors, glass between them, a black band under the roof
+  // Tauentzienstraße 13 (R) · 6 st · 1955 · seen 2025: a white quarter circle: thin floors, glass between them, a black band under the roof
   kx_21: { body: 'ribbon', col: '#e6e9e9', bay: 4.4, st: 4.3, base: 'lobby', h0: 5.2, line: '#f0f2f2', levels: [[0.84, 'ribbon', '#e6e9e9'], [1, 'blind', '#26282b']], cornice: 0.3, belt: 1.4, roof: '#494b4d', slope: '#494b4d', slopeSkin: 'bitumen', dorm: 0, balc: [{ every: 1, w: 1.1, d: 0.5, kind: 'solid', h: 0.3, rail: '#f0f2f2', to: 3 }] },
 };
 /** Houses that get a name on the map: id: [name, shown within so many metres, one short line]. Near the memorial on Breitscheidplatz only what the house is. */
