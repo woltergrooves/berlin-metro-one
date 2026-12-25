@@ -225,6 +225,7 @@ export const LineTransfers = {
   toU7: i => { const a = apis.find(x => x.id === 'U7'); return a ? toU1(i, a) : false; },
   toU9: i => { const a = apis.find(x => x.id === 'U9'); return a ? toU1(i, a) : false; },
   toS5: i => { const a = apis.find(x => x.id === 'S5'); return a ? toU1(i, a) : false; },
+  toS1: i => { const a = apis.find(x => x.id === 'S1'); return a ? toU1(i, a) : false; },
   toS2: i => { const a = apis.find(x => x.id === 'S2'); return a ? toU1(i, a) : false; },
   toS41: i => { const a = apis.find(x => x.id === 'S41'); return a ? toU1(i, a) : false; },
   status: () => ({ ...status, lines: apis.map(a => a.id), busy, chooser: !!chooser, points: signs.map(s => `${s.pt.kind}:${s.pt.name}`) }), toU1, toU2, toU8,

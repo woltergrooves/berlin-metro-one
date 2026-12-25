@@ -10,7 +10,7 @@ import { surface } from './Below.js';
 import { target, reroute } from './Way.js';
 import { fade, panel } from './Screen.js';
 
-const LINES = /^(U\d|S41|S5|S2)$/;
+const LINES = /^(U\d|S41|S5|S2|S1)$/;
 export function lineOf(n) { if (n.returnKind === 'u8') return ['U8', n.index]; if (n.returnKind === 'line') return [n.lineId || n.line, n.stationIndex]; if (n.returnKind === 'alex') return ['U2', 6]; const i = game.stations.findIndex(s => s.id === n.stationId); return ['U2', i]; }
 /** Down the stairs: onto the platform of this line. */
 export function goUnder(line, idx, name) {
@@ -21,7 +21,7 @@ export function goDown(p) {
   if (goDown.busy) return; const st = p.st, go = fn => () => { goDown.busy = false; fn(); }, L = []; const street = () => { const e = city.stations.arrival(city.stations.find(p.line, p.i, p.n), p.line); fade(true, 'Ausgang'); setTimeout(() => { standOff(); const b = e.dir + Math.PI, d = e.up ? 2.6 : 1.6; city.stations.settle(e); setPos(...city.stream.freeNear(e.x + Math.cos(b) * d, e.z + Math.sin(b) * d)); game.player.yaw = Math.atan2(-Math.cos(b), -Math.sin(b)); game.player.pitch = 0; if (target) reroute(); setTimeout(() => fade(false), 200); }, 120); };
   const back = () => stand(p, ...(t => [t.u, t.v, t.yaw])(city.plats.top(p))); p.own.forEach((q, k) => { if (q !== p) L.push([`${p.line} → ${city.plats.towards(q).join(' · ')}`, lineColour(p.line), go(() => onto(p.line, p.i, k))]); }); for (const [l, i] of st.others) L.push(...lineChoices(l, i, go, p.n)); if (!L.length) return street(); goDown.busy = true; panel(p.n, 'Where to?', [['Ausgang · street', '#1b4b9a', go(street)], ...L, ['Back to the platform', null, go(back)]]);
 }
-const lineColour = l => globalThis.BerlinLines?.[l]?.line?.color || { U2: '#da421e', U8: '#224f86' }[l] || '#17803f', LNAMES = { S41: 'S41 · S42 Ring', S5: 'S3 · S5 · S7 · S9', S2: 'S1 · S2 · S25 · S26' };
+const lineColour = l => globalThis.BerlinLines?.[l]?.line?.color || { U2: '#da421e', U8: '#224f86' }[l] || '#17803f', LNAMES = { S41: 'S41 · S42 Ring', S5: 'S3 · S5 · S7 · S9', S2: 'S2 · S25 · S26', S1: 'S1 to Schöneberg' };
 /** Buttons for one line at a station: one for each platform when it stands in the open city. */
 function lineChoices(l, i, go, name) { const P = hasOpen(l, i) ? city.plats.L.filter(q => q.line === l && q.i === i) : []; return P.length > 1 ? P.map((q, k) => [`${l} → ${city.plats.towards(q).join(' · ')}`, lineColour(l), go(() => onto(l, i, k))]) : [[LNAMES[l] || l, lineColour(l), go(() => { fade(true, name); setTimeout(() => { goUnder(l, i, name); if (!hasOpen(l, i)) setTimeout(() => fade(false), 250); }, 100); })]]; }
 /** Everything that still puts you on the old platform of such a station (GOD menu, transfers, a train of the metro world): on to the real one. */

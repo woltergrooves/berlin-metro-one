@@ -60,6 +60,7 @@ import('../lines/U7Line.js').catch(log('U7'));     // U7: Rudow ⇄ Rathaus Span
 import('../lines/U9Line.js').catch(log('U9'));     // U9: Osloer Straße ⇄ Rathaus Steglitz
 import('../lines/S5Line.js').catch(log('S5'));     // S-Bahn Stadtbahn: Westkreuz ⇄ Ostkreuz (Fase 45 deel a)
 import('../lines/S41Line.js').catch(log('S41'));   // S-Bahn Ringbahn S41/S42: 27 stations
+import('../lines/S1Line.js').catch(log('S1'));     // S-Bahn S1: Anhalter Bahnhof ⇄ Schöneberg
 import('../lines/S2Line.js').catch(log('S2'));     // S-Bahn Nord-Süd-Bahn S2/S25/S26: Gesundbrunnen ⇄ Südkreuz
 import('../systems/RouteHud.js').catch(log('RouteHud'));   // routeplanner-aanwijzing in de HUD (9 nov 2026)
 

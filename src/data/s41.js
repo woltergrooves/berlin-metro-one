@@ -63,7 +63,6 @@ const RAW = [
 // Overstappen (deel c, 9 nov 2026): open, behalve naar de Nord-Süd-Bahn (Südkreuz S2/S25/S26, Schöneberg S1) — die
 // komt later in het spel. Terug: op U2 (Schönhauser Allee) en U8 (Gesundbrunnen, Hermannstraße) een groen S-bord aan het
 // perroneinde (S41_SIGN); op de nieuwe lijnen en de Stadtbahn het eigen trapgat (`to: 'S41'`).
-const NOTE = 'the S1 branch comes later in the game';
 const T = (line, color, towards, extra = {}) => ({ line, color, towards, ...extra });
 const S_GREEN = '#008d4f';
 const S41_TRANSFERS = {
@@ -77,7 +76,7 @@ const S41_TRANSFERS = {
   hermannstrasse: T('U8', '#224f86', 'Wittenau · Hermannstraße', { station: 23 }),
   tempelhof: T('U6', '#8c6dab', 'Kurt-Schumacher-Pl. · Alt-Mariendorf', { station: 'tempelhof' }),
   suedkreuz: T('S', S_GREEN, 'Nord-Süd · Gesundbrunnen · Blankenfelde · Teltow', { label: 'S2 S25 S26', to: 'S2', station: 'suedkreuz' }),
-  schoeneberg: T('S', S_GREEN, 'Wannsee · Oranienburg', { label: 'S1', closed: true, note: NOTE }),
+  schoeneberg: T('S', S_GREEN, 'Wannsee · Oranienburg', { label: 'S1', to: 'S1', station: 'schoeneberg' }),
   'innsbrucker-platz': T('U4', '#ffd900', 'Nollendorfplatz', { station: 'innsbrucker-platz', text: '#1a1a1a' }),
   bundesplatz: T('U9', '#f3791d', 'Osloer Str. · Rathaus Steglitz', { station: 'bundesplatz' }),
   'heidelberger-platz': T('U3', '#16683d', 'Krumme Lanke · Warschauer Str.', { station: 'heidelberger-platz' }),

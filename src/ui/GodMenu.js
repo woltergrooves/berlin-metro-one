@@ -12,7 +12,7 @@ import { newTicket, ticketValid } from '../metro/Tickets.js';
 import { Kit } from '../metro/Kit.js';
 import { palette } from '../metro/Paint.js';
 
-const COLORS = { U1: '#55a822', U2: '#da421e', U3: '#16683d', U4: '#ffd900', U5: '#7e5330', U6: '#8c6dab', U7: '#528dba', U8: '#224f86', U9: '#f3791d', S5: '#eb7405', S41: '#ad5937', S2: '#007734' }, TEST = { label: 'GOD menu', src: 'god', kind: 'test' };
+const COLORS = { U1: '#55a822', U2: '#da421e', U3: '#16683d', U4: '#ffd900', U5: '#7e5330', U6: '#8c6dab', U7: '#528dba', U8: '#224f86', U9: '#f3791d', S5: '#eb7405', S41: '#ad5937', S2: '#007734', S1: '#da6ba2' }, TEST = { label: 'GOD menu', src: 'god', kind: 'test' };
 const CSS = `
 #god3{position:fixed;right:12px;bottom:14px;z-index:9300;background:#17191df2;color:#ffd928;border:1px solid #ffd92888;border-radius:11px;padding:9px 12px;font:900 12px Arial}
 #gp3{display:none;position:fixed;z-index:17000;inset:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#101114fa;color:#fff;border:1px solid #ffffff20;border-radius:16px;font-family:Arial;overflow:hidden auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}

@@ -415,6 +415,9 @@ function cuttingShell(kit, m, st, cs, x0, x1, isStation, city = kit) {
       const crown = new THREE.IcosahedronGeometry(3.1, 1); crown.scale(1, 1.25, 1); crown.translate(tx, CUT_TOP + hh + 2.6, tz); city.add(m.tree, crown);
     }
     if (st.profile?.city === 'platte') for (let vx = x0 + 16 + (seed % 9); vx < x1 - 6; vx += 44 + (seed % 9)) plattenbau(city, m, vx, s * (T + 26 + (vx % 9)), seed + Math.round(vx), ((seed + vx) | 0) % 3 !== 0);
+    else if (st.profile?.city === 'altbau') for (let vx = x0 + 8 + (seed % 5), k = 0; vx < x1; vx += 17, k++) {   // S1 in Schöneberg: a closed row of old houses behind the trees
+      const h = 16 + ((seed + k * 5) % 4) * 1.4, tz = s * (T + 27), f = std('Line_Facade_' + ((seed + k) % 8), '#ffffff', { map: facadeTex((seed + k) % 8), roughness: 0.9 }), g = new THREE.BoxGeometry(16.8, h, 12); g.translate(vx, CUT_TOP + h / 2, tz); city.add(f, g); gableRoof(city, m.concrete, vx, tz, 16.8, 13, CUT_TOP + h, 3.4);
+    }
     else for (let vx = x0 + 12 + (seed % 9); vx < x1 - 6; vx += 26 + (seed % 7)) villa(city, m, vx, s * (T + 20 + (vx % 7)), seed + Math.round(vx));
   }
   if (!isStation) return;

@@ -3,7 +3,7 @@
 //
 // Source: OpenStreetMap route relation 2269237 (S2: Bernau ⇒ Blankenfelde; stop coordinates + way tags layer/tunnel),
 // filled in with the real situation (recognisable, not 1:1). S1 (relation 1929070) leaves this track after Anhalter
-// Bahnhof for Yorckstraße (Großgörschenstraße) → Schöneberg → Wannsee; that branch comes later (like the U3 on the U1).
+// Bahnhof for Yorckstraße (Großgörschenstraße) → Schöneberg → Wannsee; that branch is src/data/s1.js.
 //
 // Cold War: between 1961 and 1989 West Berlin trains ran through this tunnel under East Berlin without stopping.
 // Nordbahnhof, Oranienburger Straße, Brandenburger Tor (then "Unter den Linden") and Potsdamer Platz were
@@ -42,7 +42,7 @@ const RAW = [
   ['friedrichstrasse',      'Friedrichstraße',       52.5202346, 13.3858855, 'tunnel',  0, ['U6', 'S3', 'S5', 'S7', 'S9', 'RE'],    'ece2c8', '7a3a2a', null],
   ['brandenburger-tor',     'Brandenburger Tor',     52.5164367, 13.3809354, 'tunnel',  0, ['U5'],                                  'e4e4dc', '2a4a7a', null],
   ['potsdamer-platz',       'Potsdamer Platz',       52.5092642, 13.3763912, 'tunnel',  0, ['U2', 'RE'],                            'e8dcc0', '2f5a3f', null],
-  ['anhalter-bahnhof',      'Anhalter Bahnhof',      52.5034307, 13.3813522, 'tunnel',  0, [],                                      'e6d8c2', '7a4a2a', null],
+  ['anhalter-bahnhof',      'Anhalter Bahnhof',      52.5034307, 13.3813522, 'tunnel',  0, ['S1'],                                  'e6d8c2', '7a4a2a', null],
   ['yorckstrasse',          'Yorckstraße',           52.4911281, 13.3719867, 'viaduct', 6, ['U7', 'S1'],                            null,     '5a4a3e', null],
   ['suedkreuz',             'Südkreuz',              52.4758197, 13.3648297, 'cutting', 0, ['S41', 'S42', 'S45', 'S46', 'RE', 'ICE'], null,   '9aa2a6', { city: 'platte' }],
 ];
@@ -63,6 +63,7 @@ const S2_TRANSFERS = {
     ] },
   'brandenburger-tor': { line: 'U5', color: '#7e5330', station: 'brandenburger-tor', towards: 'Hauptbahnhof · Hönow' },
   'potsdamer-platz': { line: 'U2', color: '#da421e', station: 'potsdamer-platz', towards: 'Pankow · Ruhleben' },
+  'anhalter-bahnhof': { line: 'S', to: 'S1', station: 'anhalter-bahnhof', label: 'S1', color: S_GREEN, towards: 'Schöneberg · Wannsee' },
   yorckstrasse: { line: 'U7', color: '#528dba', station: 'yorckstrasse', towards: 'Rudow · Rathaus Spandau' },
   suedkreuz: { line: 'S', to: 'S41', station: 'suedkreuz', label: 'S41 S42', color: S_GREEN, towards: 'Ringbahn · S41 ↻ · S42 ↺' },
 };
