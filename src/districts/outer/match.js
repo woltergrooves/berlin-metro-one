@@ -1,5 +1,5 @@
 // Berlin Life — outer/match: who plays when, and the whole match from kick-off to the final whistle, worked out beforehand from the number of the day: the same
-// goals in the same minute for everybody on that day. One game minute lasts one second, so ninety minutes are a minute and a half. Teams, colours, songs: ours.
+// goals in the same minute for everybody on that day. Near the ground one game minute lasts one second (clock.live), so ninety minutes are a minute and a half. Teams, colours, songs: ours.
 import { dice } from './lib.js';
 import { HOME, LENGTH, matches, score, drawn } from './league.js';
 

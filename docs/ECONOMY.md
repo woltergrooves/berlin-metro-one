@@ -5,7 +5,7 @@ Roadmap step 8f, in three blocks: **A** the money leaks (done), **B** a cash boo
 ## Rules
 - **Run `node tools/economy/check.mjs` before every push.** It needs no page: nights in a row, your own counter, resale on every day of the year, regulars who pay twice, files that change the balance themselves, 10,000 bookings, names for every payment, six old saves, what is loaded before the choice of a save, the market.
 - **Anything that pays and can be repeated asks `limit`** (`src/state/Limit.js`): `if (limit.left('desk')) { limit.use('desk'); … }`, or `limit.left('snow', 3)` for three times a day. A comparison with `clock.dayNumber` alone is not enough: sleeping makes a new day in one tap. The limit also wants eight hours that were really played.
-- **`clock.played`** = minutes really played, a minute a second. Only `clock.tick()` counts. Sleeping, `clock.pass()` and `c.time()` do not. Everything that earns without you (the Späti, later rent and other businesses) runs on at most 1.5 × played time.
+- **`clock.played`** = seconds really played. Only `clock.tick()` counts. Sleeping, `clock.pass()` and `c.time()` do not. Everything that earns without you (the Späti, later rent and other businesses) runs on at most 1.5 × played time.
 - **Whatever a customer pays for leaves the shelf:** `sell()` in `neukoelln/shop.js`.
 - **Two things never share an item id** when they cost different money. What can be sold in the second-hand shop stands in `SELL` (`city_west/shops.js`), below the cheapest price anywhere.
 - **Debt does not disappear:** rent you owe moves to Rosa-Luxemburg-Platz when you leave a flat (`game.home.owe`), Jette and Tadek want their €30 back (`wg.owe`), a fine for riding without a ticket is paid at once or in the BVG app.

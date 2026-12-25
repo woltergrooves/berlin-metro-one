@@ -13,11 +13,12 @@ Roadmap step 8g, done on 24 December 2026: time, owners and luck (block 1), name
 | Own day | `clock.dayNumber` | only what is yours: your day number, rent, “once a day”, what you did on which day |
 | Lived day | `clock.livedDay` | story deadlines, the house, wear of memory, everything "per day" |
 | Brake per job | `limit` (`src/state/Limit.js`) | everything that pays |
-| Played time | `clock.played`, minutes, one a second | deliveries, rest between events, income while you play |
+| Played time | `clock.played`, seconds | deliveries, rest between events, income while you play |
 
 - **An own day** begins when the clock goes over midnight while you are there. Sleeping goes to the next time it is 8:00: in bed at 1:00 is still the same day.
-- **A lived day** is a new own day and eight played hours since the last one. A hundred nights in a row are one lived day at most. Older saves start with all their days lived.
+- **A lived day** is a new own day and eight really played minutes (480 on `clock.played`) since the last one. A hundred nights in a row are one lived day at most. Older saves start with all their days lived.
 - **The date changes at 4:00 on the clock of the game**, so New Year's Eve does not break off. After more than an hour away it changes at once. Never use `new Date()` for a month or a feast.
+- **A day takes 48 real minutes** (`MINUTES_PER_SECOND` in `Clock.js`, since 25 Dec 2026; before that 24). Never write down that a second is a minute: use the constant. What moves on the minutes of the clock itself (football, trotting) calls `clock.live()` every frame while you are near, and then a minute lasts a second. Wages, limits and deliveries run on `clock.played` and did not change.
 - **Not playing is standing still.** Deliveries run on `clock.played` (`game.kurier.left()` = seconds left). Trains wait too when the game is in the background (`Timetable.js`).
 - **Moving the clock:** `ctx.time(20)`, `c.time(20)` or `clock.pass(20)`. Nothing else, except sleeping and the timetable. With friends (`clock.shared`, step 14) `pass` does nothing.
 - **Saving:** while time just passes the whole save is written at most every ten seconds, at every new hour and when the game closes. `SaveSlotBootV1` only copies it when something has changed.
@@ -33,7 +34,7 @@ The only file that writes a name, a bond, a fact or the record.
 
 ## Who may come to you: `src/systems/Regie.js`, rules in `src/state/RegieRules.js`
 - **Never more than one thing at a time.** Whatever comes to you by itself asks: `if (regie.may('scene', { … })) { regie.took('scene', { … }); … regie.over('scene'); }`. Sizes: danger, big, scene, small. Whoever may not just stands there; walking up to somebody is always allowed and never counts. People with a name may always say hello, except during a chase.
-- **Budget:** four notices in ten played minutes, three scenes a lived day, two messages a day, three days and 35 minutes between two big moments. Rest: 90 seconds after danger or a scene, 180 after a fine, 30 after something small. After opening the game 45 seconds, after more than an hour away five minutes (story that lay ready: one).
+- **Budget:** four notices in ten played minutes, five scenes a lived day, three messages a day, three days and 35 minutes between two big moments. Rest: 90 seconds after danger or a scene, 180 after a fine, 30 after something small. After opening the game 45 seconds, after more than an hour away five minutes (story that lay ready: one).
 - **Strangers do not use up the places of the story.** Pass `filler: true, ready: n` for anybody in the street. Without this rule the check loses half of the story.
 - **Silent** while you talk, are chased, drive, work or play a match (`regie.watch`). People in your train may speak to you.
 - **Messages and calls:** `regie.ask({ id, channel: 'mail', who, days, data })`; they wait their turn, also when the game is closed.

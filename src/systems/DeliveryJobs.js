@@ -32,7 +32,7 @@ function makeOffer(s){const w=(work.times('parcel',s.jobStats?.done),work.offer(
 /** More than this on one day Miro does not have. */
 const more=()=>work.left('parcel')>0;
 function currentOffer(s){if(!s.jobs.offer||s.jobs.offer.v!==2)s.jobs.offer=makeOffer(s);return s.jobs.offer}
-/** Seconds left. A delivery runs on clock.played (a second is a minute there): with the game closed, or while it loads, it stands still. `until` = when it is late. */
+/** Seconds left. A delivery runs on clock.played (seconds): with the game closed, or while it loads, it stands still. `until` = when it is late. */
 function left(j){return Math.max(0,Math.min(j.seconds,j.until-clock.played))}
 /** From before 24 Dec 2026, on the clock of the device: once the whole time again. */
 function adopt(game,s){const j=s.activeDelivery;if(j?.status!=='active'||Number.isFinite(j.until))return;j.seconds=Number.isFinite(j.seconds)?j.seconds:480;j.until=clock.played+j.seconds;delete j.expiresAt;save(game,s)}

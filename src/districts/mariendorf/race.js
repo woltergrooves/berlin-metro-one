@@ -1,5 +1,5 @@
 // Berlin Life — mariendorf/race: the trotting course as numbers. Where the track lies (city metres), who runs when, and every race from the car to the line, worked out beforehand from the day: the same
-// horses, the same winner and the same gallop for everybody. One game minute lasts a second, so a lap of 1,200 metres takes 80 to 90 of them. All horses, drivers and stables are invented.
+// horses, the same winner and the same gallop for everybody. Near the track one game minute lasts a second (clock.live), so a lap of 1,200 metres takes 80 to 90 of them. All horses, drivers and stables are invented.
 //   Friday evening, Sunday afternoon, and in the first days of August (the derby meeting) every evening. The rest of the week they train, on Wednesday and Thursday also under the lamps.
 import { rnd, clamp, PI, mix } from './lib.js';
 

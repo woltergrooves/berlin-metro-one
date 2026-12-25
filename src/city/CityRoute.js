@@ -6,7 +6,7 @@
 //                q  the line as you drive it, on the right-hand side of the road: [x, z, metres from the start, x and z of the middle of the street]
 //   follow()   where on the way you are, how far and how long still, and which turn comes next
 //   streets()  what lies in a square of 500 m, for the screen in the car (NavScreen.js)
-import { clock } from '../state/Clock.js';
+import { clock, MINUTES_PER_SECOND } from '../state/Clock.js';
 const base = new URL('/assets/city/', location.href).href, wait = new Map(); let worker = null, no = 0;
 function ask(o, ms = 25000) {
   if (!worker) { worker = new Worker(new URL('./RouteWorker.js', import.meta.url), { type: 'module' }); worker.onmessage = ({ data }) => { wait.get(data.id)?.(data.r); wait.delete(data.id); }; worker.onerror = e => { console.error('[City] way', e.message); for (const f of wait.values()) f(null); wait.clear(); worker = null; }; }
@@ -14,7 +14,7 @@ function ask(o, ms = 25000) {
 }
 /** a = which way the car points (map angle), so that the way does not begin with turning round. */
 export async function route(ax, az, bx, bz, mode = 'foot', a = null) {
-  const r = await ask({ what: 'way', ax, az, bx, bz, mode, a, now: [clock.minute, clock.weekday] }); if (!r?.P) return null; const P = []; for (let i = 0; i < r.P.length; i += 2) P.push([r.P[i], r.P[i + 1]]); return Object.assign(line(P, r.K, r.O, r.T, r.M, mode), { w: r.W });
+  const r = await ask({ what: 'way', ax, az, bx, bz, mode, a, now: [clock.minute, clock.weekday, MINUTES_PER_SECOND] }); if (!r?.P) return null; const P = []; for (let i = 0; i < r.P.length; i += 2) P.push([r.P[i], r.P[i + 1]]); return Object.assign(line(P, r.K, r.O, r.T, r.M, mode), { w: r.W });
 }
 /** Lengths, and the line on the right-hand side of the road. Also for a straight line that did not come from the worker. */
 export function line(P, k = P.map(() => 0), o = null, t = null, m = [], mode = 'foot') {

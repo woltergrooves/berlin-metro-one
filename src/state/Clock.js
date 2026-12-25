@@ -8,22 +8,21 @@
 //   - de woningdag (`metro-economy-v2`.home.day): telt bij middernacht van de zichtbare klok en bij slapen.
 //
 // Nu is er één klok. Gekozen (26 oktober 2026): de Berlin Life-klok is leidend, een nieuwe save
-// begint 's ochtends (08:15). Het tempo is dat van de zichtbare klok: 1 spelminuut per echte seconde
-// (een speldag = 24 minuten), zodat dag/nacht, kaartjes en huur hetzelfde blijven lopen.
+// begint 's ochtends (08:15). Pace since 25 Dec 2026: half a game minute a second, a day takes 48 real minutes.
 //
 //   dayNumber   speldag 1, 2, 3 … (= "Dag N" in het save-scherm en de woning)
 //   minute      0–1439 binnen de dag
 //   weekday     0 = maandag … 6 = zondag
-//   livedDay    a new day AND eight hours really played since the last one: story, the house, everything "per day". Sleeping a hundred nights in a row is one lived day
-//   played      minutes really played (a minute a second). Only tick() counts: sleeping, waiting and jobs that move the clock do not (Limit.js, the own Späti)
+//   livedDay    a new day AND 480 seconds (eight minutes) really played since the last one: story, the house, everything "per day". Sleeping a hundred nights in a row is one lived day
+//   played      seconds really played (older text calls them minutes; the pace of the day does not change them). Only tick() counts: sleeping, waiting and jobs that move the clock do not (Limit.js, the own Späti)
 //
 // core/Game.js laat hem lopen (elk beeld); de oude plekken lezen en schrijven via deze klok.
 import { readSection, writeSection } from './Store.js';
 import { safeParse } from './SaveFormat.js';
 
-export const MINUTES_PER_SECOND = 1;
+export const MINUTES_PER_SECOND = 0.5;   // a day takes 48 real minutes (25 Dec 2026, before that 24)
 export const NEW_GAME_MINUTE = 8 * 60 + 15;
-const LIVED = 480, SAVE_MS = 10000;   // played minutes that make a day count; the whole save is written at most this often while time just passes
+const LIVED = 480, SAVE_MS = 10000;   // played seconds that make a day count; the whole save is written at most this often while time just passes
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -54,7 +53,7 @@ const t = initial();
 const source = t.source;
 delete t.source;
 const listeners = new Set();
-let lastSaved = 0, dirty = false, lastHour = Math.floor(t.minute / 60), lastDay = t.dayNumber;
+let liveTill = 0, lastSaved = 0, dirty = false, lastHour = Math.floor(t.minute / 60), lastDay = t.dayNumber;
 
 function save() {
   dirty = false;
@@ -100,18 +99,20 @@ export const clock = {
   get hhmm() { const m = Math.floor(t.minute); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; },
   /** Waar de tijd bij het laden vandaan kwam: 'save', 'migratie' of 'nieuw'. */
   source,
-  /** null = the usual pace (a minute a second). A number = clock seconds per real second: in the metro and on a ride the clock follows the timetable (RealService.js). */
+  /** null = the usual pace (MINUTES_PER_SECOND). A number = clock seconds per real second: in the metro and on a ride the clock follows the timetable (RealService.js). */
   pace: null,
   /** 0 = the usual pace stands still, without holding anything else (the speed test). */
   speed: 1,
   /** true = time stands still (while the game loads, SpawnPoint.js). */
   hold: false,
+  /** Something here moves on the minutes of the clock itself (a football match, a trotting race): for the next moment a minute lasts a second, otherwise it would run in slow motion. Call it again every frame while you are there. */
+  live() { liveTill = performance.now() + 900; },
   /** true = you share the city with friends (step 14). */
   shared: false,
   /** Read the time of the save that was just chosen. */
   reload() { const n = initial(); delete n.source; Object.assign(t, n); lastHour = Math.floor(t.minute / 60); lastDay = t.dayNumber; save(); },
   /** Eén frame/tick: echte seconden → spelminuten. Alleen de spellus roept dit aan. */
-  tick(realSeconds, speed = clock.speed) { if (clock.hold) return; const s = Math.min(5, Math.max(0, realSeconds)) || 0; t.played += s * MINUTES_PER_SECOND; advance(clock.pace !== null ? s * clock.pace / 60 : s * MINUTES_PER_SECOND * speed); },
+  tick(realSeconds, speed = clock.speed) { if (clock.hold) return; const s = Math.min(5, Math.max(0, realSeconds)) || 0; t.played += s; advance(clock.pace !== null ? s * clock.pace / 60 : s * (performance.now() < liveTill ? 1 : MINUTES_PER_SECOND) * speed); },
   advance,
   /** A little time goes by for something you do (a coffee, a talk, a bench). The only way in for that: together the city has one clock, and then this does nothing. */
   pass(minutes) { if (!clock.shared) advance(minutes); },

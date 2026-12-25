@@ -4,7 +4,7 @@
 //            piece (not from corner to corner), because only then a forbidden turn can be respected. Always the whole city, so the fastest way is never outside the view.
 //            Inside the Ring the big streets jam at rush hour (state/Rush.js): counted for the moment at which you get there, and kept apart (W)
 //   on foot, by bike   squares of 2 km (w2) in a wide strip between here and there
-// In:  { id, base, what: 'way', ax, az, bx, bz, mode: 'foot' | 'bike' | 'car', a (direction of the car, map angle), now: [minute, weekday] }   or   { id, base, what: 'cell', i, j }: streets, water and parks to draw
+// In:  { id, base, what: 'way', ax, az, bx, bz, mode: 'foot' | 'bike' | 'car', a (direction of the car, map angle), now: [minute, weekday, minutes a second] }   or   { id, base, what: 'cell', i, j }: streets, water and parks to draw
 // Out: { id, P: [x, z, …], K: [kind of the piece that ends at point n], O: [how far to the right you drive, m], T: [seconds on a free road, 0 at the start], W: [seconds more because of the traffic], M: [turns] }   or null
 import { inRing, jam, crawl } from '../state/Rush.js';
 const S = 2000, Q = 4, TOP = 58, tiles = new Map(); let list = null, net = null;
@@ -43,8 +43,8 @@ function turn(A, a, b) {
   if (A.no.has(a * 1048576 + b)) return -1; const n = end(A, a), m = A.deg[n + 1] - A.deg[n]; if ((a ^ 1) === b) return m === 1 ? 22 : 45; if (m <= 1) return 0; const d = wrap(A.a0[b] - A.a1[a]), s = Math.abs(d), k = A.ek[a >> 1] & 7; if (s < 0.45) return 0; return (s > 2.5 ? 7 : 0) + (d > 0 ? 2.2 : k > 1 && k < 5 && A.ef[a >> 1] & 2 ? 7 : 4);   // + = to the right (z points south); to the left you wait for what comes towards you
 }
 const lights = (A, d) => (d & 1 ? A.eg[d >> 1] >> 4 : A.eg[d >> 1] & 15) * 6, avoid = (A, d) => (A.ef[d >> 1] & 8 ? 2.4 : 1);
-/** How many times longer than on a free road, on top of it, when you get to piece d after t seconds. Behind the wheel a second is a minute on the clock (Clock.js). */
-const slow = (A, d, t, now) => (now && A.ring[d >> 1] ? 1 / crawl(A.ek[d >> 1] & 7, jam(now[0] + t, now[1])) - 1 : 0);
+/** How many times longer than on a free road, on top of it, when you get to piece d after t seconds. now[2] = game minutes a second (Clock.js). */
+const slow = (A, d, t, now) => (now && A.ring[d >> 1] ? 1 / crawl(A.ek[d >> 1] & 7, jam(now[0] + t * now[2], now[1])) - 1 : 0);
 /** The pieces around a point that you can start from or end at, with what each costs. */
 function spots(A, x, z, a, last) {
   const L = []; let min = 1e9; const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL); for (let r = 1; r < 9; r++) { const seen = new Set(); L.length = 0; min = 1e9; for (let i = cx - r; i <= cx + r; i++) for (let j = cz - r; j <= cz + r; j++) for (const e of A.cells.get(key(i, j)) || []) { if (seen.has(e)) continue; seen.add(e); const c = A.ek[e]; if (last && ((c & 7) === 0 || c & 8)) continue; const P = shape(A, e); let b = null, l = 0; for (let k = 1; k < P.length; k++) { const q = near(x, z, ...P[k - 1], ...P[k]), w = Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); if (!b || q[0] < b.d) b = { d: q[0], x: q[1], z: q[2], s: l + w * q[3], k, e }; l += w; } L.push(b); min = Math.min(min, b.d); } if (min < (r - 0.5) * CELL) break; }

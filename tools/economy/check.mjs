@@ -25,10 +25,10 @@ const play = minutes => { for (let i = 0; i < minutes; i++) clock.tick(1); }, no
 
 // ── sleep ──
 {
-  const s = Shop.open(clock.dayNumber, clock.minute / 60, 0); s.staff = 'tarik'; s.hours = 3; fill(s); Shop.run(s, now(), ENV, clock.played); play(960); const worth = () => s.till - s.tab; Shop.run(s, now(), ENV, clock.played); if (!(s.till > 0)) no('sleep', 'the shop earns nothing on a day you play');
+  const s = Shop.open(clock.dayNumber, clock.minute / 60, 0); s.staff = 'tarik'; s.hours = 3; fill(s); Shop.run(s, now(), ENV, clock.played); play(1920); const worth = () => s.till - s.tab; Shop.run(s, now(), ENV, clock.played); if (!(s.till > 0)) no('sleep', 'the shop earns nothing on a day you play');
   clock.nextMorning(8); fill(s); Shop.run(s, now(), ENV, clock.played); const w0 = worth(); let desk = 0; if (limit.left('desk')) limit.use('desk');
   for (let i = 0; i < 100; i++) { clock.nextMorning(8); fill(s); Shop.run(s, now(), ENV, clock.played); if (limit.left('desk')) { limit.use('desk'); desk++; } } if (worth() !== w0) no('sleep', `100 nights bring the Späti ${eur(worth() - w0)}`); if (desk) no('sleep', `100 nights: ${desk} times paid at the desk`);
-  play(480); if (!limit.left('desk')) no('sleep', 'the desk stays closed after eight hours of play'); const a = clock.dayNumber; clock.advance(3000); if (clock.dayNumber === a || clock.played !== 1440) no('sleep', `clock.played counts jumps: ${clock.played}`);
+  play(480); if (!limit.left('desk')) no('sleep', 'the desk stays closed after eight minutes of play'); const a = clock.dayNumber; clock.advance(3000); if (clock.dayNumber === a || clock.played !== 2400) no('sleep', `clock.played counts jumps: ${clock.played}`);
 }
 // ── counter ──
 {

@@ -2,7 +2,7 @@
 // One source for everything that runs: the trains, trams and buses in the city (CityRail.js), the trains at the platforms of the metro (RealService.js),
 // the departure boards and the map. Where a train is follows from the time only, so above and below ground it is the same train.
 //   Service time = seconds since midnight. In the metro and while you ride it is the game clock itself (then the clock runs as fast as the trains need).
-//   In the street a game day takes 24 minutes; there the trains keep running in real seconds from the time at which you came up.
+//   In the street a game day takes 48 minutes; there the trains keep running in real seconds from the time at which you came up.
 // Four kinds of day: w Monday to Thursday, f Friday, a Saturday, o Sunday. In the nights before a working day the U-Bahn and S-Bahn really stop, about one to four o'clock: you can be stranded (RealService.closed).
 import { clock } from './Clock.js';
 import { liftLine } from '../city/CityLift.js';

@@ -6,7 +6,7 @@
 import { clock } from './Clock.js';
 import { readSection, writeSection } from './Store.js';
 
-export const REST = 480;   // played minutes, a minute a second
+export const REST = 480;   // played seconds
 const all = () => readSection('limits') || {}, fresh = e => !e || clock.dayNumber !== e[0] && clock.played - e[1] >= REST;
 export const limit = {
   left(key, n = 1) { const e = all()[key]; return fresh(e) ? n : Math.max(0, n - e[2]); },

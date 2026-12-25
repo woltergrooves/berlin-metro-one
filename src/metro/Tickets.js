@@ -3,7 +3,7 @@
 //   ticket   { type: 'AB', remainingMinutes } or { type: 'SHORT', remainingStops }
 //   abo      the day you bought it. aboN = the week. Whoever bought it before 24 Dec 2026 keeps it for nothing (aboFree). As a ticket it is an AB ticket that does not run out
 //   debtCents  an open fine: paid at once when you have the money, otherwise in the BVG app (PhoneNetz.js). ebe = this save has seen fines
-import { clock } from '../state/Clock.js';
+import { clock, MINUTES_PER_SECOND } from '../state/Clock.js';
 import { week } from '../state/Week.js';
 import { money } from '../state/Money.js';
 import { BVG } from '../data/economy.js';
@@ -55,7 +55,7 @@ export class Tickets {
 
   /** The ticket runs out: by the minute, or by the stop. */
   update(delta) {
-    const { s, game } = this; if (s.abo && !s.ticket?.abo) s.ticket = { ...ABO_TICKET }; if (!s.ticket || s.ticket.abo) return; if (s.ticket.type === 'AB') { s.ticket.remainingMinutes = Math.max(0, (s.ticket.remainingMinutes ?? 0) - delta * clock.speed); if (s.ticket.remainingMinutes <= 0) s.ticket = null; return; }
+    const { s, game } = this; if (s.abo && !s.ticket?.abo) s.ticket = { ...ABO_TICKET }; if (!s.ticket || s.ticket.abo) return; if (s.ticket.type === 'AB') { s.ticket.remainingMinutes = Math.max(0, (s.ticket.remainingMinutes ?? 0) - delta * MINUTES_PER_SECOND * clock.speed); if (s.ticket.remainingMinutes <= 0) s.ticket = null; return; }
     const p = game.player, t = p.activeTrain || game.metro.trainU8, at = t ? `${t.line}:${t.currentStationIndex}` : null; if (!at || at === this.stop) return; const first = this.stop === null; this.stop = at; if (first) return; s.ticket.remainingStops = Math.max(0, s.ticket.remainingStops - 1); if (!s.ticket.remainingStops) s.ticket = null; this.save();
   }
 }

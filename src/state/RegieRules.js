@@ -3,7 +3,7 @@
 //         What you do yourself (walking up to somebody, looking in a shop) never asks and never counts. Post, wages and a dot on the phone are silent.
 // A state is a plain object: { t0, away, till, log [[t, size]], scenes [day, n], mail [day, n], big [day, t], who { id: day }, life, turn { group: t } }. t = played seconds, day = lived day.
 export const REST = { danger: 90, fine: 180, big: 240, scene: 90, small: 30 };
-export const BUDGET = { window: 600, all: 4, scenes: 3, day: 3, mail: 2, bigDays: 3, bigPlay: 2100, start: 45, story: 60, back: 300, hour: 3600, hold: 90, late: 720, closing: 180 };
+export const BUDGET = { window: 600, all: 4, scenes: 3, day: 5, mail: 3, bigDays: 3, bigPlay: 2100, start: 45, story: 60, back: 300, hour: 3600, hold: 90, late: 720, closing: 180 };
 /** What you can be busy with. own = it belongs to this work; ride = people in the same train. */
 const BUSY = ['drive', 'work', 'match'];
 
