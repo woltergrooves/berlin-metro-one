@@ -11,7 +11,7 @@
 //   a talk     that was going on when the case began they let you finish, 90 seconds at most, and nothing runs on meanwhile. You cannot begin a chat to get rid of them (Encounters.at)
 // Four levels (24 Dec 2026, roadmap 8e, LEVEL): one van · two · three and a road block · four and two road blocks. It goes up when you drive off, ram a van, hurt more people or keep them
 //   behind you for long. Out of sight they search a circle around the place where they saw you last (`radar`, drawn by CityMap): outside it you lose them soonest. Nobody ever shoots.
-// A stolen car is reported by its owner after a while (NOTICED), seen or not: from then on every patrol that sees it knows it (`heat`).
+// A stolen car is reported by its owner after a while (NOTICED), seen or not: from then on every patrol that sees it knows it (`heat`). Once you have lost them it is over for that car (`cold`): the same theft never begins twice.
 // One case at a time; more offences go on the same bill. Everything follows from what people can see, nothing from chance. Time never jumps.
 // Looks: PoliceVan.js and people/PoliceOutfit.js. Now and then a patrol van drives along in the ordinary traffic (CityLife.spawnCar); it sees everything itself.
 // Console: BerlinWalk3D.law().status(), .report('steal', x, z).
@@ -63,10 +63,10 @@ export class CityPolice {
     if (!b) for (const [w, px, pz] of this.bodies.near(x, z, 27)) { const d = Math.hypot(px - x, pz - z); if (d > bd || child(w) || w.hurt || d > 6 && Math.cos(wrap(w.yaw - Math.atan2(x - px, z - pz))) < -0.2 || !this.clear(px, pz, x, z)) continue; bd = d; b = w; } this.seen = { t: now, x, z, w: b }; return b;
   }
   // ── The case ──
-  /** → the entry on the bill, or null. by = the witness or the victim. */
-  report(kind, x, z, { by = null, old = null } = {}) {
+  /** → the entry on the bill, or null. by = the witness or the victim · text = what you read instead of the line in LAW. */
+  report(kind, x, z, { by = null, old = null, text = '' } = {}) {
     if (globalThis.BerlinSpeedTest?.on) return null; if (this.case?.phase === 'back') this.close(); const L = LAW[kind], K = (this.case ||= { bill: [], t: 0, wait: 11, lost: 0, gone: 0, hot: 0, level: 1, more: [], blocks: [], next: 0, nextBlock: 0, phase: 'call', at: [x, z], seen: false, coat: memory.look(), talk0: this.E?.talk || null, held: 0 }); if (!K.bill.length) { this.stats.cases++; regie.took('danger'); } const again = K.bill.some(b => b.kind === kind), e = { kind, cents: L[again ? 1 : 0] }; if (kind === 'flee' && K.bill.filter(b => b.kind === 'flee').length > 1) return null; K.bill.push(e); K.at = [x, z]; K.lost = K.gone = 0; { const n = k => K.bill.filter(b => b.kind === k).length; this.raise(K, n('ram') > 2 ? 4 : n('fled') ? 3 : n('flee') > 1 || n('ram') > 1 || n('hit') > 3 ? 3 : n('flee') || n('ram') || n('race') || n('hit') > 1 ? 2 : 1); }
-    if (old) e.fact = old; else if (Math.abs(L[3]) > 3 && !again) { e.fact = memory.report(kind, L[3], { look: K.coat }); this.say(`👎 ${L[4]}`); } else this.E?.rep(again ? -1 : L[3], again ? '' : L[4]);
+    if (old) e.fact = old; else if (Math.abs(L[3]) > 3 && !again) { e.fact = memory.report(kind, L[3], { look: K.coat }); this.say(text || `👎 ${L[4]}`); } else this.E?.rep(again ? -1 : L[3], again ? '' : L[4]);
     if (by && 'cop' in by) K.wait = Math.min(K.wait, K.t + 1); else if (by && kind === 'steal') { by.phone = true; by.target = null; by.face = Math.atan2(x - by.pos.x, z - by.pos.z); setTimeout(() => { if (by.fig && this.case === K && !this.E?.talk) { by.bubbleName ||= ''; this.E.shout(by, ['“Hallo, Polizei? Somebody is stealing a car here!”', '“Eins-eins-null … ja, right now, in front of me!”', '“That is not your car! I am calling the police!”'][by.seed % 3]); } }, 900); for (const p of this.city.life.people) if (p.w === by) p.rest = 9; } return e;
   }
   /** More of them. Never down again: a case ends, it does not shrink. */
@@ -76,7 +76,7 @@ export class CityPolice {
   forgive(e) { const K = this.case; if (e?.fact) memory.mend(e.fact); this.E?.rep(3, 'You stopped and helped'); if (!K || !e) return; K.bill = K.bill.filter(b => b !== e); if (!K.bill.length && !/stop|talk/.test(K.phase)) this.close('They called it off'); }
   close(text = '') { const K = this.case; if (!K) return; this.case = null; if (K.o) this.E?.drop(K.o.key); if (K.c) this.home(K.c); this.stand(K); this.city.life.siren = this.city.life.sirens = null; if (text) this.say(text); this.chip(); }
   /** They cannot find you any more. */
-  escape(text) { const K = this.case; if (!K) return; this.stats.lost++; { const D = this.drive(); if (D.kind === 'car' && D.hot) D.since = Math.min(D.since ?? 1e15, performance.now() - NOTICED * 1000); } { const D = this.drive(), f = D.mine && memory.wanted(K.coat); if (f && K.seen) { cars.known(D.mine.c, f.i); setTimeout(() => this.say('📋 They have written down what your car looks like · another colour would help'), 5000); } } this.onLost?.(); regie.over('danger'); this.close(memory.wanted(K.coat) ? `${text} · but they have a description: ${coat(K.coat)}` : text); }
+  escape(text) { const K = this.case; if (!K) return; this.stats.lost++; { const D = this.drive(), q = D.kind === 'car' ? D : D.left; if (q?.hot) q.cold = true; } { const D = this.drive(), f = D.mine && memory.wanted(K.coat); if (f && K.seen) { cars.known(D.mine.c, f.i); setTimeout(() => this.say('📋 They have written down what your car looks like · another colour would help'), 5000); } } this.onLost?.(); regie.over('danger'); this.close(memory.wanted(K.coat) ? `${text} · but they have a description: ${coat(K.coat)}` : text); }
   letter(cents) { this.E?.later({ s: 'police-letter', in: 2, days: 40, data: { cents } }); }
 
   // ── The van ──
@@ -139,7 +139,7 @@ export class CityPolice {
   // ── A stolen car, afterwards ──
   /** Nobody is after you yet. When the owner has noticed, every patrol that sees the car knows it. */
   heat(x, z) {
-    const D = this.drive(), life = this.city.life, now = performance.now(), age = D.kind === 'car' && D.hot ? (now - (D.since ??= now)) / 1000 : 0, on = age > NOTICED && age < NOTICED + KNOWN; life.alert = on; if (!on) return; if (this.warned !== D.since) { this.warned = D.since; this.say('📻 This car has been reported stolen · stay away from patrols'); } if (now - (this.looked || 0) < 400) return; this.looked = now; for (const c of life.cars) if (c.cop && !c.crash && Math.hypot(c.x - x, c.z - z) < 48 && this.clear(c.x, c.z, x, z)) { this.report('steal', x, z, { by: c }); this.say('🚓 They have recognised the car'); return; }
+    const D = this.drive(), life = this.city.life, now = performance.now(), age = D.kind === 'car' && D.hot && !D.cold ? (now - (D.since ??= now)) / 1000 : 0, on = age > NOTICED && age < NOTICED + KNOWN; life.alert = on; if (!on) return; if (this.warned !== D.since) { this.warned = D.since; this.say('📻 This car has been reported stolen · stay away from patrols'); } if (now - (this.looked || 0) < 400) return; this.looked = now; for (const c of life.cars) if (c.cop && !c.crash && Math.hypot(c.x - x, c.z - z) < 48 && this.clear(c.x, c.z, x, z)) { this.report('steal', x, z, { by: c, text: '🚓 They have recognised the car' }); return; }
   }
   /** Your own car, and somebody wrote it down. */
   plates(x, z) {
