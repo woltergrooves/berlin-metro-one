@@ -5,7 +5,7 @@ import { Tick } from '../state/Tick.js';
 import { clock } from '../state/Clock.js';
 import { money } from '../state/Money.js';
 import * as M from '../state/Market.js';
-import { euro } from './MoneyPage.js';
+import { euro } from '../phone/BankPage.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], weekday = d => DAYS[(((clock.weekday + d - clock.dayNumber) % 7) + 7) % 7];
 const num = (v, a, b = a) => v.toLocaleString('en-GB', { minimumFractionDigits: a, maximumFractionDigits: b }), cost = c => { const v = c / 100; return `€${v >= 10000 ? num(v, 0) : v >= 1 ? num(v, 2) : v >= 0.01 ? num(v, 4) : num(v, 6)}`; }, pct = v => `${v < 0 ? '−' : '+'}${num(Math.abs(v) * 100, 2)}%`, up = v => (v < 0 ? 'dn' : 'up'), units = u => (u >= 1000 ? num(u, 0) : u >= 1 ? num(u, 0, 3) : num(u, 0, 6)), signed = c => `${c < 0 ? '−' : '+'}${euro(c)}`;

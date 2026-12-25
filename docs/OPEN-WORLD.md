@@ -343,3 +343,6 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 
 ## Your own car (roadmap 13c, 24 Dec 2026)
 See docs/LIFE.md. `city/OwnCar.js` draws it (parts, turning wheels, plate, lamps, boot), CityDrive gives it its own top speed, pull and sound (`DRIVE` in data/cars.js), CarCabin a seat of its own size.
+
+## Where a trip with the BVG begins (25 Dec 2026)
+`PhoneNetz.origin(game)` is the only answer to "from where": in the street your own spot with the stations around it (each with its walk), in a station that station, in a train the next stop. `planHere(dest)` takes the start with the shortest total time, so not always the nearest station. The player never fills in a start. `RouteHud` first walks you to the station, then gives the train; after a detour it plans again from where you are.

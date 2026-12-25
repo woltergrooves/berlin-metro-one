@@ -21,7 +21,7 @@ export class Tickets {
   constructor(game) {
     this.game = game; const s = (this.s = game.metroEconomy = read(game)); this.gone = new Set(); this.stop = null; if (s.abo && s.aboN === undefined && !s.aboFree) s.aboFree = 1; if (!s.ebe) { s.ebe = 1; s.debtCents = 0; }
     week.bill('abo', { label: 'BVG-Abo', ...SHOP, kind: 'small', whole: true, cents: () => (s.abo && !s.aboFree ? ABO : 0), on: (day, n) => (n - (s.aboN || 0)) % BVG.weeks === 0, take: (paid, due) => { if (paid >= due) return; s.abo = 0; s.ticket = null; delete s.aboN; this.save(); setTimeout(() => this.say(`🎫 Not enough for the Abo (${euro(due)}) · it has stopped, buy a ticket`), 5200); } });
-    money.expect('ebe', () => [{ label: 'Fine: no ticket', where: 'BVG app', cents: s.debtCents || 0, day: 0 }]); game.buyAbo = () => this.buyAbo(); game.payEbe = () => this.payFine(); this.save();
+    money.expect('ebe', () => [{ label: 'Fine: no ticket', where: 'BVG app', cents: s.debtCents || 0, day: 0, pay: () => this.payFine() }]); game.buyAbo = () => this.buyAbo(); game.payEbe = () => this.payFine(); this.save();
   }
   say(text) { this.game.ui?.notify?.(text); }
   /** Keep it, and show it on the screen. */

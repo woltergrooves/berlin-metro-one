@@ -2,6 +2,7 @@
 //   standing     your cars stand where you left them, also tomorrow; boot at the back, slip on the windscreen, parking inside the Ring
 //   Lots         two places where cars are sold (CarLots.js)          Ad     a private seller next to his car, from the site Kleinkram
 //   Workshop     repairs, paint and everything else you can have done, in Biggi's hall (Workshop.js)     Meet   Friday and Saturday evening, beautiful cars in a row (CarMeet.js)
+//   CarFix       377 real workshops beside the road, and the tow truck to the nearest one (CarFix.js)
 //   Shed         something under a sheet in a village                  Pumps  226 real filling stations (CarPumps.js)
 // Phone: src/phone/CarsPage.js. Console: BerlinStory.cars.status()
 import { cars } from '../state/Cars.js';
@@ -22,6 +23,8 @@ import { Stand, Talker, euro, note } from './Talk.js';
 import { send } from './mail.js';
 import { Lot } from './CarLots.js';
 import { Pumps } from './CarPumps.js';
+import { CarFix } from './CarFix.js';
+import { atTime } from '../state/Hours.js';
 import { Shed } from './CarShed.js';
 import { Workshop } from './Workshop.js';
 import { Meet } from './CarMeet.js';
@@ -34,8 +37,8 @@ export function walls(stream, x, z, a, k) { const [L, W] = SIZE[k], h = L / 2, w
 
 export class Cars {
   constructor(o) {
-    cars.reload(); this.o = o; this.t = 0; this.body = new Map(); this.spot = new Map(); this.lidK = 0; const D = o.drive(); if (D) D.fleet = this; this.lots = LOTS.map(d => new Lot(this, d)); this.pumps = new Pumps(this); this.shed = new Shed(this); this.shop = new Workshop(this); this.meet = new Meet(this);
-    this.stands = [new Stand(o.life2, { id: 'carseller', name: 'The seller', k: 'm_shirt', seed: 3300, label: () => `The ${this.ad ? nameOf(this.ad.k) : 'car'}`, call: 'You are here for the car?', talk: c => this.private(c) }, () => this.adSpot && [this.adSpot.sx, this.adSpot.sz, this.adSpot.yaw, 1], () => !!this.adSpot), this.shed.stand];
+    cars.reload(); this.o = o; this.t = 0; this.body = new Map(); this.spot = new Map(); this.lidK = 0; const D = o.drive(); if (D) D.fleet = this; this.lots = LOTS.map(d => new Lot(this, d)); this.pumps = new Pumps(this); this.fix = new CarFix(this); this.shed = new Shed(this); this.shop = new Workshop(this); this.meet = new Meet(this);
+    this.stands = [new Stand(o.life2, { id: 'carseller', name: 'The seller', k: 'm_shirt', seed: 3300, label: () => `The ${this.ad ? nameOf(this.ad.k) : 'car'}`, call: 'You are here for the car?', talk: c => this.private(c) }, () => this.adSpot && [this.adSpot.sx, this.adSpot.sz, this.adSpot.yaw, 1], () => !!this.adSpot), this.shed.stand, this.fix.stand];
   }
   get city() { return this.o.city; } get list() { return cars.list; } get data() { return cars.data; }
   /** One conversation at a time, for everybody who sells cars. */
@@ -59,7 +62,7 @@ export class Cars {
     if ((this.t -= dt) <= 0) { this.t = 0.5; for (const c of this.list) if (c !== M?.c) this.stand(c, x, z); for (const id of [...this.body.keys()]) if (!cars.get(id)) this.forget(id); this.adTick(x, z); }
     for (const c of this.list) { if (c === M?.c) continue; const b = this.body.get(c.id), q = this.spot.get(c.id); if (!b || !q) { b?.see(false); continue; } b.see((q[0] - x) ** 2 + (q[2] - z) ** 2 < 62500); b.at(q[0], q[1], q[2], -q[3], q.rot || null); b.slips(c.note || 0); if (b === this.lidOf) b.lid(this.lidK = Math.max(0, Math.min(1, this.lidK + (LookSheet.on ? dt * 2.2 : -dt * 2.2)))); else if (b.t) b.lid(0); }
     if (this.adBody) { const s = this.adSpot, n = !!s && Math.hypot(s.x - x, s.z - z) < 250; this.adBody.see(n); const q = this.adQ; if (n && q) this.adBody.at(q[0], q[1], q[2], -q[3], q.rot || null); }
-    for (const l of this.lots) l.update(dt, x, z); this.pumps.update(dt, x, z); this.shed.update(dt, x, z); this.shop.update(dt, x, z); this.meet.update(dt, x, z); OwnCar.litter(dt); for (const s of this.stands) s.update(dt, x, z);
+    for (const l of this.lots) l.update(dt, x, z); this.pumps.update(dt, x, z); this.fix.update(dt, x, z); this.shed.update(dt, x, z); this.shop.update(dt, x, z); this.meet.update(dt, x, z); OwnCar.litter(dt); for (const s of this.stands) s.update(dt, x, z);
     const T = this._t; if (T) { if (T.on !== this.was) { this.was = T.on; document.documentElement.classList.toggle('bl-talk', T.on); } T.update(dt, this.eye()); }
   }
   driving(dt, D, { c }) {
@@ -72,7 +75,7 @@ export class Cars {
     if (!q && c.bay) { let b = null, bd = 90; for (const [k] of life.lists) for (const p of k.parked || []) { const d = Math.hypot(p[0] - c.x, p[2] - c.z); if (!p.own && !p.mine && !p.want && d < bd) { bd = d; b = p; } } delete c.bay; if (b) { c.x = b[0]; c.z = b[2]; c.a = -b[3]; } cars.store(); if (!stream.tileAt(c.x, c.z)?.parked) return; }   // brought by the tow truck: the nearest bay
     if (!q) { const n = stream.nav(c.x, c.z); if (n === 3 || n === 4) [c.x, c.z] = stream.freeNear(c.x, c.z, false); this.clear(c.x, c.z, SIZE[c.k][0] / 2 + 1.2); q = [c.x, stream.nav(c.x, c.z) === 1 ? 0 : 0.1, c.z, -c.a, 1, c.col, 'my_' + c.k]; Object.assign(q, { own: c.id, mine: true, dent: c.dent, seg: walls(stream, c.x, c.z, c.a, c.k) }); t.parked.push(q); this.spot.set(c.id, q); life.pk = null; this.bodyOf(c); }
     else if (Math.abs(q[0] - c.x) + Math.abs(q[2] - c.z) > 0.08) { c.x = Math.round(q[0] * 100) / 100; c.z = Math.round(q[2] * 100) / 100; c.a = -q[3]; cars.store(); }   // somebody pushed it
-    if (q.locked && !q.clamp) { c.held = clock.dayNumber; cars.store(); } q.locked = q.clamp = c.held >= clock.dayNumber || !!c.dead; if (cars.rest(c, this.zone(c)) && Math.hypot(c.x - x, c.z - z) < 60) note('🧾 Somebody has put something under your wiper');
+    if (q.locked && !q.clamp) { c.held = clock.dayNumber; cars.store(); } q.locked = q.clamp = c.held >= clock.dayNumber || !!c.dead || !!c.fix; if (cars.rest(c, this.zone(c)) && Math.hypot(c.x - x, c.z - z) < 60) note('🧾 Somebody has put something under your wiper');
   }
   /** Out of the way with the parked cars of the street that stand in the same place. */
   clear(x, z, r) { const { life } = this.city; for (const [t] of life.lists) { if (t.d > 700) continue; for (let i = (t.parked?.length || 0) - 1; i >= 0; i--) { const q = t.parked[i]; if (q.own || q.mine || Math.hypot(q[0] - x, q[2] - z) > r + 1.6) continue; for (const s of q.seg || []) s[0] = s[2] = 1e9; t.parked.splice(i, 1); } } life.pk = null; }
@@ -90,7 +93,7 @@ export class Cars {
 
   // ── The yellow button ──
   at(x, z, hold) {
-    const T = this._t?.at(); if (T) return T; if (hold || this.o.drive()?.kind) return null; const D2 = this.shop.at(x, z) || this.meet.at(x, z) || this.near(x, z); if (D2) return D2; for (const l of this.lots) { const a = l.at(x, z); if (a) return a; } return null;
+    const T = this._t?.at(); if (T) return T; if (hold || this.o.drive()?.kind) return null; const D2 = this.shop.at(x, z) || this.meet.at(x, z) || this.near(x, z) || this.fix.near(x, z); if (D2) return D2; for (const l of this.lots) { const a = l.at(x, z); if (a) return a; } return null;
   }
   /** Something about a car of yours that you are standing next to. Nothing here = you get in (CityDrive.find). */
   near(x, z) {
@@ -98,13 +101,15 @@ export class Cars {
       const q = this.spot.get(c.id); if (!q || Math.abs(q[0] - x) > 6 || Math.abs(q[2] - z) > 6) continue; const a = -q[3], k = Math.cos(a), s = Math.sin(a), dx = x - q[0], dz = z - q[2], u = dx * k + dz * s, v = Math.abs(-dx * s + dz * k), [L, W] = SIZE[c.k], out = Math.hypot(Math.max(0, Math.abs(u) - L / 2), Math.max(0, v - W / 2)); if (out > 1.6) continue;
       if (c.note) return { text: `Read what is under the wiper${c.note > 1 ? ` (${c.note})` : ''}`, fn: () => { const n = c.note; c.note = 0; cars.store(); note(`🧾 “${NOTES[c.id % NOTES.length]}” · ${euro(MOTOR.fine * n)}, with the bill on Monday`); } };
       if (c.dead) return { text: `It does not start · battery and tyres ${euro(this.shed.cost)}`, fn: () => this.shed.revive(c) };
+      if (c.fix) return { text: `In repair · ready ${atTime(c.fix.t)}`, fn: () => note(`🔧 They are still at it. Ready ${atTime(c.fix.t)}`) };
+      if (u > L / 2 - 0.25 && v < W / 2 + 0.4 && cars.repair(c).drive) return { text: 'Call the tow truck', fn: () => this.fix.call(c) };
       if (u < -L / 2 + 0.25 && v < W / 2 + 0.5) return { text: cars.room(c) ? 'Open the boot' : 'The boot is a rumour', fn: () => (cars.room(c) ? this.boot(c) : note('There is room in there for a telephone, if the telephone is optimistic')) };
       if (c.held >= clock.dayNumber) return { text: 'Clamped until tomorrow', fn: () => note('🔒 A yellow clamp on the wheel. It comes off tomorrow') };
       if (u > L / 2 - 0.25 && v < W / 2 + 0.4 && this.zone(c) && !cars.covered(c)) return { text: `Parking ticket · ${euro(MOTOR.ticket)} for today`, fn: () => this.ticket(c) };
     } return null;
   }
   ticket(c) { if (cars.ticket(c)) { note('🅿️ Paid for today. The slip lies behind the windscreen, the wrong way up, as it should'); return true; } note('Not enough money for the ticket machine'); return false; }
-  wheel(x, z) { const D = this.o.drive(); return D?.mine ? this.pumps.at(D, D.mine.c) : null; }
+  wheel(x, z) { const T = this._t?.at(); if (T) return T; const D = this.o.drive(); return D?.mine ? this.pumps.at(D, D.mine.c) || this.fix.wheel(D, D.mine.c) : null; }
 
   // ── Boot ──
   boot(c) {
@@ -153,17 +158,17 @@ export class Cars {
 
   // ── Services from the phone ──
   can(c) { return cars.can(c) ? 'Somebody on a yellow moped stood there before you had hung up. Five litres are in.' : 'Not enough money. They do not come for a smile, we have asked.'; }
-  tow(c) { if (this.o.drive()?.mine?.c === c) return 'You are sitting in it.'; if (c.in) return 'It stands in your garage. The driver would have to bring his own door.'; if (!S()?.charge(MOTOR.tow, 'Towed to your door', { where: 'Breakdown service', src: 'car' })) return 'Not enough money for the tow truck.'; const h = this.home(), q = this.spot.get(c.id); if (q) this.lift(q); this.spot.delete(c.id); c.x = h.x; c.z = h.z; c.held = 0; c.bay = 1; cars.store(); this.t = 0; return 'It stands near your door. The driver has adjusted your seat. Nobody knows why.'; }
+  tow(c) { if (this.o.drive()?.mine?.c === c) return 'You are sitting in it.'; if (c.in) return 'It stands in your garage. The driver would have to bring his own door.'; if (c.fix) return `It is being repaired. Ready ${atTime(c.fix.t)}.`; if (!S()?.charge(MOTOR.tow, 'Towed to your door', { where: 'Breakdown service', src: 'car' })) return 'Not enough money for the tow truck.'; const h = this.home(), q = this.spot.get(c.id); if (q) this.lift(q); this.spot.delete(c.id); c.x = h.x; c.z = h.z; c.held = 0; c.bay = 1; cars.store(); this.t = 0; return 'It stands near your door. The driver has adjusted your seat. Nobody knows why.'; }
 
   // ── Map ──
-  marks() { const M = this.o.drive()?.mine?.c; return this.list.filter(c => c !== M).map(c => ({ name: cars.name(c), x: c.x, z: c.z, icon: 'car', label: `${c.plate}${c.held >= clock.dayNumber ? ' · clamped until tomorrow' : ''}${c.note ? ' · something is under the wiper' : ''}`, far: 1e9 })); }
-  onMap() { const L = this.lots.map(l => ({ k: 'homes', name: l.d.name, x: l.d.x, z: l.d.z, icon: 'car', shut: !l.open, label: `${l.d.label} · ${l.open ? `Open until ${l.d.hours[1]}:00` : `Opens at ${l.d.hours[0]}:00`}` })), a = this.ad, p = a && (this.adSpot || this.city.stations.places?.find(q => q.n === a.at)); if (p) L.push({ k: 'homes', name: `${nameOf(a.k)} · ${euro(a.price)}`, x: p.x, z: p.z, icon: 'car', label: `${SELLERS[a.who][0]} waits near ${a.at}, until tomorrow evening` }); return [...L, ...this.shed.onMap(), ...this.meet.onMap(), ...(this.list.length ? this.pumps.onMap(this.x ?? 0, this.z ?? 0) : [])]; }
+  marks() { const M = this.o.drive()?.mine?.c; return this.list.filter(c => c !== M).map(c => ({ name: cars.name(c), x: c.x, z: c.z, icon: 'car', label: `${c.plate}${c.fix ? ` · in repair, ready ${atTime(c.fix.t)}` : c.held >= clock.dayNumber ? ' · clamped until tomorrow' : ''}${c.note ? ' · something is under the wiper' : ''}`, far: 1e9 })); }
+  onMap() { const L = this.lots.map(l => ({ k: 'homes', name: l.d.name, x: l.d.x, z: l.d.z, icon: 'car', shut: !l.open, label: `${l.d.label} · ${l.open ? `Open until ${l.d.hours[1]}:00` : `Opens at ${l.d.hours[0]}:00`}` })), a = this.ad, p = a && (this.adSpot || this.city.stations.places?.find(q => q.n === a.at)); if (p) L.push({ k: 'homes', name: `${nameOf(a.k)} · ${euro(a.price)}`, x: p.x, z: p.z, icon: 'car', label: `${SELLERS[a.who][0]} waits near ${a.at}, until tomorrow evening` }); return [...L, ...this.shed.onMap(), ...this.meet.onMap(), ...(this.list.length ? [...this.pumps.onMap(this.x ?? 0, this.z ?? 0), ...this.fix.onMap(this.x ?? 0, this.z ?? 0)] : [])]; }
   /** Another save: other cars. */
   fresh() { for (const id of [...this.body.keys()]) this.forget(id); cars.reload(); this.t = 0; }
   sleep() { this._t?.abort(); this.meet.sleep(); this.t = 0; for (const s of this.stands) s.drop(); }
   status() { return { ...cars.status(), standing: this.spot.size, bodies: this.body.size, ad: this.ad, ads: this.ads(), lots: this.lots.map(l => l.stock()) }; }
   async poke(rnd, tell) {
     const w = this.lots[rnd(2)], L = w.stock(), i = rnd(L.length); for (const q of L) { tell(nameOf(q.k), 'answer'); tell(SAYS[q.k][0], 'text'); } if (L[i]) w.deal(L[i]); if (rnd(3) === 0) w.sell(); const A = this.ads(); if (A.length && !this.ad) tell(this.agree(A[rnd(A.length)].key, rnd(3)), 'text'); if (this.ad && rnd(3) === 0) { this.adSpot = { x: 0, z: 0, a: 0, sx: 1, sz: 1, yaw: 0 }; this.adQ = []; }
-    for (const c of this.list) { cars.drive(c, rnd(40000)); cars.rest(c, true); tell(this.parked(c) || 'free', 'answer'); if (rnd(5) === 0) tell(this.can(c), 'text'); if (rnd(9) === 0) tell(this.tow(c), 'text'); if (rnd(4) === 0) cars.fill(c, 'x'); }
+    for (const c of this.list) { cars.drive(c, rnd(40000)); cars.rest(c, true); tell(this.parked(c) || 'free', 'answer'); if (rnd(5) === 0) tell(this.can(c), 'text'); if (rnd(9) === 0) tell(this.tow(c), 'text'); if (rnd(6) === 0) tell(this.fix.tow(c, rnd(2) === 1), 'text'); if (rnd(4) === 0) cars.fill(c, 'x'); }
   }
 }

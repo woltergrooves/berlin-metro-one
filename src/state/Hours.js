@@ -18,4 +18,8 @@ export function hours(w, month, wd, h) {
 export const opens = w => hours(w, season.month, clock.weekday, Math.floor(clock.minute / 30));
 /** For a door: 'opens Monday at 9:00'. */
 export const later = w => { const t = opens(w).text; return t.charAt(0).toLowerCase() + t.slice(1); };
+/** Minutes until it opens, 0 = open now. */
+export function until(w) { const h = clock.minute / 30; for (let k = 0; k < 48 * 8; k++) { const t = Math.floor(h) + k; if (hours(w, season.month, (clock.weekday + Math.floor(t / 48)) % 7, t % 48).open) return k ? Math.round((t - h) * 30) : 0; } return 0; }
+/** A moment to come, t = day × 1440 + minute: 'today at 9:30', 'tomorrow at 8:00', 'Monday at 8:00' */
+export function atTime(t) { const d = Math.floor(t / 1440) - clock.dayNumber, m = Math.min(1435, Math.round(t % 1440 / 5) * 5), h = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; return `${d <= 0 ? 'today' : d === 1 ? 'tomorrow' : DAY[(clock.weekday + d) % 7]} at ${h}`; }
 export const dark = (h = clock.minute / 60) => h > season.down + 0.5 || h < season.rise - 0.5;

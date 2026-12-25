@@ -74,7 +74,7 @@ import('../systems/JobMigration.js').catch(log('Legacy job migration'));
 import('../systems/HomeUpgrades.js').catch(log('Home upgrades V1'));
 import('../systems/Contacts.js').catch(log('Contacts'));
 import('../systems/Phone.js').catch(log('Phone'));
-import('../systems/MoneyPage.js').catch(log('MoneyPage'));   // the app Money
+import('../phone/BankPage.js').catch(log('BankPage'));   // the app Bank: account, transfers, savings (state/Bank.js)
 import('../systems/MarketPage.js').catch(log('MarketPage'));   // the app Depot: shares and coins
 import('../systems/PhoneSkin.js').catch(log('PhoneSkin'));
 import('../systems/PhoneNetz.js').catch(log('PhoneNetz'));   // BVG-app: lijnenplan + routeplanner alle lijnen (9 nov 2026)   // telefoon als echte smartphone (8 nov 2026)

@@ -44,7 +44,7 @@ function install(game) {
     owe(cents) { const s = S(); if (!s || !(cents > 0)) return false; s.home.rentDebt = (s.home.rentDebt || 0) + cents; save(s); return true; },
     payRent() { const s = S(); if (!s) return; const d = Math.min(s.home.rentDebt || 0, money.balance); if (!d) return say('Not enough money'); s.home.rentDebt -= d; money.pay(d, { label: 'Rent from before', where: 'Rosa-Luxemburg-Platz', src: 'home', kind: 'rent' }); save(s); say(`💶 ${euro(d)} rent paid`); },
   };
-  money.expect('rent', () => { const h = S()?.home; return h ? [{ label: story() ? 'Rent, in the glove box' : 'Rent you owe', where: ROSA, cents: h.rentDebt || 0, day: 0 }] : []; });
+  money.expect('rent', () => { const h = S()?.home; return h ? [{ label: story() ? 'Rent, in the glove box' : 'Rent you owe', where: ROSA, cents: h.rentDebt || 0, day: 0, pay: story() ? null : () => game.home.payRent() }] : []; });
   const grant = s => { if (s.home.startGrantGiven || (s.balanceCents || 0) > 0) return; money.move(5000, { label: 'Starting budget', src: 'start' }); s.home.startGrantGiven = true; save(s); say('🏠 Starting budget received · €50'); };
   let n = 0, granted = false; Tick.frame('HomeBase', { after() { if (n++ % 60) return; const q = S(); if (!q) return; if (!granted) { granted = true; grant(q); week.start(q.home.nextRentDay); q.home.nextRentDay = week.next(); } settle(q); } });
 }

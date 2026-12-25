@@ -59,6 +59,12 @@ A blow has a place. `CityPhysics.blowAt` works it out from how much speed and ho
 - **Car park at the Funkturm:** `life/CarMeet.js`, Friday and Saturday from 19:00. Seven cars that follow from the week, a gap for yours, one verdict an evening. No money.
 - **Checks:** `node tools/life/cars.mjs` (rules, bills, every talk), `node tools/street/own.mjs` (crashes with the real physics). Pictures: `node tools/props/look_cars.mjs <png> <kinds> 35 4 0 '[{"dmg":…,"tune":…}]'` (`FOV=17` = closer).
 
+### Garages in the whole city and the tow truck (25 Dec 2026)
+- **377 real workshops** from OpenStreetMap (`src/data/repair.js`, made by `tools/city/build_garages.py` and `.mjs`), 133 with their own real hours. Signs carry no business name; the game names them by street. Inside the Ring the nearest is 670 m away on average.
+- **`src/life/CarFix.js`:** sign, tyres and a mechanic in front of the door, only near you. Repairs only; paint, tuning and parts stay with Biggi (Kfz Nowack). Shut = key box: leave the car, it is done when they are open again.
+- **Tow truck:** €45 (`MOTOR.tow`), to the nearest garage, with or without the repair. Yellow button in front of a broken car, or app My cars. `cars.book` and `c.fix` keep the job, `cars.ready` hands it over.
+- **Map:** the ten nearest. Check: `node tools/life/cars.mjs`.
+
 ## Your own home (roadmap 13e)
 `src/state/Homes.js` is the only file that writes the section `homes`: `{ list, main, sub, view, yes, seen, no }`, a home is `{ id, how, day, rent, dep, price, loan, loan0, owe, miss, cond, let, since, said, box }`. Places and words: `src/data/homes.js`. Amounts: `LIVE`, `AREAS`, `LOAN`, `LET`, `PAPERS` in `src/data/economy.js`. Sommer's flat and the three in Prenzlauer Berg keep their own code.
 

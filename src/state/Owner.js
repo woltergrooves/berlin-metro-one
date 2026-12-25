@@ -4,7 +4,7 @@
 //   both = still mixed up, has to be split before we play together (step 13f)
 // A new section starts with a line here. Store.js does not read or write a name that is not in this list.
 export const SECTIONS = {
-  wallet: 'me', money: 'me', market: 'me', limits: 'me', work: 'me', week: 'me', memory: 'me', regie: 'me', clock: 'me', location: 'me', waypoint: 'me', wheel: 'me',
+  wallet: 'me', money: 'me', bank: 'me', market: 'me', limits: 'me', work: 'me', week: 'me', memory: 'me', regie: 'me', clock: 'me', location: 'me', waypoint: 'me', wheel: 'me',
   street: 'me', lost: 'me', today: 'me', sandbox: 'me', discovery: 'me', roofs: 'me', encounters: 'me', garage: 'me', races: 'me', stunts: 'me',
   self: 'me',          // who you are: name, figure, values, skills, what you are known for (state/Self.js, roadmap 13b)
   story: 'me', kutsche: 'me', phone: 'me', web: 'me', jail: 'me', dealer: 'me', casino: 'me', bets: 'me',   // roadmap 9 to 9g (src/life, src/phone)

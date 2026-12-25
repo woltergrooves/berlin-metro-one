@@ -14,6 +14,12 @@ export const SHOP = {
   rear: '“The end that everybody sees who is slower than you.”', front: '“Shoes make people. Same with cars.”', back: '“Speed is easy. Stopping, that is the art.”', side: '“And now the unnecessary things. They are my favourites.”', paint: '“Three coats and one evening. Which one?”',
   fresh: 'New paint. Whoever was looking for the old colour is now looking for the wrong car.',
 };
+/** Every other workshop in the city (life/CarFix.js). */
+export const MECH = {
+  whole: ['“That one is healthy. Come back when it is not.”', '“Nothing broken. You drive like somebody with a licence.”'], none: '“And the car? I repair cars. For people there is Dr. Behm.”',
+  see: ['The mechanic wipes both hands on one trouser leg and walks round it.', 'A look, a knock, a very long breath in.', 'The mechanic says nothing and writes something down. Then a second line.'],
+  poor: '“That is not enough. But I can lend you a broom, for the glass.”', paid: ['“Done. The rattle is gone. If you miss it, I still have it.”', '“There. And next time: the pedal in the middle.”', '“Ready. I have also turned your radio down.”'],
+};
 /** With your own hands: three steps for every kind of damage. */
 export const STEPS = { scratch: ['Sand it down', 'Paint on it', 'Polish'], dent: ['Warm the sheet', 'Pull it out', 'Tap it flat'], lamp: ['Take the old lamp out', 'Put the other one in', 'See if it lights up'], window: ['Sweep out the glass', 'Put the rubber round it', 'Press the pane in'], bumper: ['Undo the bolts', 'Hold the bumper up', 'Bolts in, all of them'], door: ['Lift the door off', 'Hang the other one in', 'Shut it. Again. Harder'], pull: ['Jack it up', 'Turn the tie rod', 'Check it with a piece of string'], smoke: ['Let the water out', 'Swap the radiator', 'Fill it up'], engine: ['Hoist the engine out', 'Swap what is broken', 'Let it down again'] };
 /** After you have fitted it: what the last step says. */

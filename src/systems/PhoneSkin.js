@@ -37,7 +37,7 @@ const APPS = [
   { tab: 'bets', name: 'Wettbude', icon: '🎟️', bg: 'linear-gradient(160deg,#2f9a5f,#0f3324)', page: bets },
   { tab: 'taube', name: 'Taube', icon: '🕊️', bg: 'linear-gradient(160deg,#7cc4f4,#2b6cb0)', count: () => unread('taube'), page: (el, x) => chats(el, 'taube', x) },
   { tab: 'radio', name: 'Radio', icon: '📻', bg: 'linear-gradient(160deg,#ff8a5c,#d1335b)', page: el => globalThis.BerlinRadio?.page(el) },
-  { tab: 'money', name: 'Money', icon: '💳', bg: 'linear-gradient(160deg,#3ecf8e,#0b8f5b)', page: el => money.page?.(el) },
+  { tab: 'money', name: 'Bank', icon: '🏦', bg: 'linear-gradient(160deg,#2f6f8f,#0d2f45)', page: el => money.page?.(el), count: () => money.waiting?.() || 0 },
   { tab: 'market', name: 'Depot', icon: '📈', bg: 'linear-gradient(160deg,#3c4454,#10141c)', page: el => globalThis.BerlinMarket?.page?.(el) },
   { tab: 'discover', name: 'Discover', icon: '🔎', bg: 'linear-gradient(160deg,#c58bff,#7a35d6)', page: discover },
   { tab: 'bag', name: 'Bag', icon: '🎒', bg: 'linear-gradient(160deg,#9aa4b2,#4c5563)', open: () => globalThis.BerlinStreet?.bag?.() },
@@ -126,7 +126,7 @@ function install(game) {
   screen.innerHTML = `<div class="bl-island"></div>
     <div class="bl-home"><div class="bl-status"><span class="t">--:--</span><span class="r">${svg.signal}<span style="font-size:.8em;font-weight:700">5G</span><span class="bl-batt"><i><b></b></i></span></span></div>
       <div class="bl-widgets"><div class="bl-w"><small class="wd">Berlin</small><div class="big t">--:--</div><div class="sub w2"></div></div>
-        <div class="bl-w"><small>Wallet</small><div class="mid money">€0.00</div><div class="sub tk"></div><div class="sub du"></div></div></div>
+        <div class="bl-w"><small>Bank</small><div class="mid money">€0.00</div><div class="sub tk"></div><div class="sub du"></div></div></div>
       <div class="bl-grid"></div><div class="bl-dots"><i></i><i></i></div><div class="bl-dock"></div></div>
     <div class="bl-app" style="display:none"><div class="bl-status"><span class="t">--:--</span><span class="r">${svg.signal}<span style="font-size:.8em;font-weight:700">5G</span><span class="bl-batt"><i><b></b></i></span></span></div>
       <div class="bl-head"><button class="bl-back">‹ Apps</button></div><div class="bl-title" style="padding:0 16px 8px;font:700 30px -apple-system,system-ui,Arial;letter-spacing:-.02em;color:#fff"></div></div>

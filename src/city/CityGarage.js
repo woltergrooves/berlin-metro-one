@@ -96,7 +96,7 @@ export class CityGarage {
   }
   /** She stays where she is and can be asked again. */
   again() { setTimeout(() => { const o = this.o; if (o) { o.done = false; o.used = false; } }, 1500); }
-  onMap() { const L = [{ k: 'work', name: HALL.name, x: HALL.x, z: HALL.z, icon: 'wrench', label: `Repairs, paint and more for your own car · ${HALL.street} · never shut` }]; if (this.save.in) for (const q of this.left()) { const p = this.city.stations.places?.find(k => k.n === q.station); if (p) L.push({ k: 'work', name: q.name[0].toUpperCase() + q.name.slice(1), x: p.x, z: p.z + 24, icon: 'car', label: `Biggi pays ${euro(PAY[q.i])} · one is parked around here` }); } return L; }
+  onMap() { const L = [{ k: 'work', name: HALL.name, x: HALL.x, z: HALL.z, icon: 'wrench', label: `Paint, tuning and repairs for your own car · ${HALL.street} · never shut` }]; if (this.save.in) for (const q of this.left()) { const p = this.city.stations.places?.find(k => k.n === q.station); if (p) L.push({ k: 'work', name: q.name[0].toUpperCase() + q.name.slice(1), x: p.x, z: p.z + 24, icon: 'car', label: `Biggi pays ${euro(PAY[q.i])} · one is parked around here` }); } return L; }
   sleep() { this.o = null; this.guiding = false; this.inside = 0; }
   status() { return { week: this.week, list: this.list.map((q, i) => ({ ...q, done: this.save.done.includes(i) })), ...this.save, open: +this.open.toFixed(2), hunted: this.hunted }; }
 }

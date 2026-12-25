@@ -101,6 +101,15 @@ function show(chipId, html, cls = '') {
 const haltes = n => `${n} ${n === 1 ? 'stop' : 'stops'}`;
 const then = (r, k) => r.legs[k] ? ` · then <b>${esc(r.legs[k].chip || r.legs[k].line)}</b> towards ${esc(r.legs[k].dir)}` : '';
 
+/** On the street: which station to walk to, then the first train. Riding above ground: where to get off. */
+function outside(N, dest) {
+  const r = N.planHere(dest), o = r?.origin; if (!r) return hide(); const leg = r.legs[0], w = r.walk, mins = `±${Math.max(1, r.minutes)} min`;
+  if (!leg) { if (!w?.min && !o.ride) { if (arrivedFor !== dest) { arrivedFor = dest; arrivedAt = performance.now(); status.arrived++; } if (performance.now() - arrivedAt > 8000) return stop(); return show(null, `✓ Arrived at <b>${esc(dest)}</b><small>Route complete</small>`, 'done'); } return show(null, o.ride ? `Stay on until <b>${esc(dest)}</b><small>You are on the ${esc(o.ride)}</small>` : `Walk to <b>${esc(dest)}</b><small>${w.min} min on foot, quicker than any train</small>`); }
+  arrivedFor = null; const next = `<b>${esc(leg.chip || leg.line)}</b> towards ${esc(leg.dir)}`;
+  if (o.ride) return o.ride === (leg.chip || leg.line) || leg.line === 'S5' && /^S[3579]$/.test(o.ride) ? show(leg.chip || leg.line, `Stay on to <b>${esc(leg.to)}</b><small>${r.legs[1] ? `change there to the ${esc(r.legs[1].chip || r.legs[1].line)}` : esc(dest)} · ${mins}</small>`) : show(leg.chip || leg.line, `Get off at <b>${esc(leg.from)}</b><small>then ${next} · ${mins}</small>`);
+  return show(leg.chip || leg.line, w?.min ? `Walk to <b>${esc(w.n)}</b> · ${w.min} min<small>then ${next} · get off at ${esc(leg.to)} · ${mins}</small>` : `Down the stairs, take the ${next}<small>${haltes(leg.stops)} · get off at ${esc(leg.to)}${then(r, 1)} · ${mins}</small>`);
+}
+
 function update(game) {
   status.updates++;
   const N = globalThis.BerlinPhoneNetz, p = game?.player;
@@ -108,6 +117,7 @@ function update(game) {
   if (!N || !p || !dest) { arrivedFor = null; return hide(); }
   const rd = ride(p), tl = rd?.tl;
   const moving = tl && tl.state === 'cruising';
+  if (p.__walk3d) return outside(N, dest);
   const from = tl ? (moving ? tl.destinationName : tl.originName) : N.here(game);
   if (!from) return hide();
   const r = N.plan(from, dest);
