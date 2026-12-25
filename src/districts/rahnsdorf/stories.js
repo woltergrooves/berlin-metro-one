@@ -2,7 +2,7 @@
 import { season } from '../../state/Season.js';
 
 const QUIET = [[17027, 12265], [18564, 9297], [18286, 8718], [21032, 9420], [21504, 9990], [19773, 9368], [20407, 9762]], calm = E => QUIET.every(([x, z]) => Math.hypot(E.px - x, E.pz - z) > 160), ANY = (...L) => (s, E) => calm(E) && L.some(([x, z, r]) => Math.hypot(E.px - x, E.pz - z) < r), both = (a, b) => (s, E) => a(s, E) && b(s, E), ALLZ = 'ABCDEFGHIKLMOPRSVWYZ-', AT = ['walk', 'green', 'bench', 'station', 'plaza'];
-const pick = (c, L) => L[(c.day + L.length) % L.length], ready = (c, m) => (m.k.step ?? -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; }, VEN = [19960, 10330, 430], VILL = [18880, 10270, 190], BEACH = [18000, 8640, 130], GREEN = [17100, 12450, 110], DUNE = [20480, 9230, 200], warm = () => season.temp > 14 && season.rain < 0.3, dry = () => season.rain < 0.3;
+const pick = (c, L) => L[(c.cityDay + L.length) % L.length], ready = (c, m) => (m.k.step ?? -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; }, VEN = [19960, 10330, 430], VILL = [18880, 10270, 190], BEACH = [18000, 8640, 130], GREEN = [17100, 12450, 110], DUNE = [20480, 9230, 200], warm = () => season.temp > 14 && season.rain < 0.3, dry = () => season.rain < 0.3;
 
 export const scenes = [
   { id: 'rn-hut', zone: ALLZ, w: 9, hours: [9, 20], again: 6, at: AT, when: both(ANY(VEN), dry), cast: [{ k: 'm_suit', seed: 9301, at: [0, 0], name: 'Herr Lindqvist' }], props: [['bags', 0.8, 0.2]], call: ['Did you see a hat? Grey, going east?'], label: 'You have lost your hat?',

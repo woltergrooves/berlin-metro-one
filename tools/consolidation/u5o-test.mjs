@@ -23,7 +23,7 @@ await page.waitForFunction(() => window.BerlinCoreReady === true, null, { timeou
 await page.evaluate(() => document.querySelector('#startButton')?.click());
 await page.waitForFunction(() => globalThis.BerlinLines?.U5?.status().installed, null, { timeout: 200000 });
 await page.waitForTimeout(15000);
-await page.evaluate(h => globalThis.BerlinClock?.setHour?.(Number(h)), hour);
+await page.evaluate(h => globalThis.BerlinDev?.Clock?.setHour?.(Number(h)), hour);
 const shot = async name => { const s = await page.context().newCDPSession(page); const r = await s.send('Page.captureScreenshot', { format: 'png' }); await fs.writeFile(`${outDir}/${name}.png`, Buffer.from(r.data, 'base64')); await s.detach(); };
 const pos = () => page.evaluate(() => { const p = globalThis.__berlinMetroGame.player; return { x: Math.round(p.position.x * 10) / 10, line: p.__line, st: p.__lineStation, open: !!p.__lineOpenAir, street: !!p.__streetMode }; });
 const stand = (yaw, pitch = 0) => page.evaluate(([y, pt]) => { const p = globalThis.__berlinMetroGame.player; p.yaw = y; p.pitch = pt; }, [yaw, pitch]);

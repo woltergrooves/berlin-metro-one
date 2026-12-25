@@ -74,4 +74,4 @@ export const money = {
 };
 wallet.keep(line);
 open();
-globalThis.BerlinMoney = money;
+(globalThis.BerlinDev ??= {}).Money = money;

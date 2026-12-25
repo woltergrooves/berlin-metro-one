@@ -9,15 +9,16 @@ import { GOALS, SHOW, jar, card, flat } from './things.js';
 import { KUDAMM, showcase, BOOK_DOOR, OPER_DOOR, SECOND_DOOR, TAILOR_DOOR } from './stadt.js';
 import { KADEWE_DOOR, TDW_DOOR } from './west.js';
 import { live as palace, toCity } from './schloss.js';
+import { pick, look, chance, span } from '../../state/Chance.js';
 
-const PI = Math.PI, pick = a => a[(Math.random() * a.length) | 0], angle = a => Math.atan2(Math.sin(a), Math.cos(a));
+const PI = Math.PI, angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** Where the show case with your wish stands: north side of Kurfürstendamm, corner of Fasanenstrasse. */
 export const CASE = [-5494, 1672], BIKE_AT = [[-5491, 1675.5, 0.35], [-7614, -249, 0.1]];
 const SUIT_LINE = { suit: 'An usher looks at your suit and hands you a ticket somebody has given back. Row nineteen, middle.', track: 'The usher reads “1987” on your chest. “We have had worse in the front row,” she says, and holds the door open.', parrot: '“The birds have to be quiet during the overture,” says the usher.', leather: '“Third rank, on the left, that is where your colleagues are.”' };
 
 export class Live {
   constructor(ctx) {
-    Object.assign(this, { ctx, t: 0, wait: 25, cases: new Map(), walls: new Set() }); this.closet = new Closet(ctx); const s = ctx.save; s.jar ||= { goal: null, cents: 0 }; suitColour(s); const base = new Room({ wall: null, floor: null, ceiling: null }); this.root = base.group; this.kit = base.kit; this.root.name = 'CityWestLive'; ctx.city.root.add(this.root); this.makeCases(); this.showWish(); this.candles(); globalThis.BerlinWear = { now: () => this.closet.on, smart: () => this.closet.look.smart, warm: () => this.closet.warm };
+    Object.assign(this, { ctx, t: 0, wait: 25, cases: new Map(), walls: new Set() }); this.closet = new Closet(ctx); const s = ctx.save; s.jar ||= { goal: null, cents: 0 }; suitColour(s); const base = new Room({ wall: null, floor: null, ceiling: null }); this.root = base.group; this.kit = base.kit; this.root.name = 'CityWestLive'; ctx.city.root.add(this.root); this.makeCases(); this.showWish(); this.candles(); (globalThis.BerlinDev ??= {}).Wear = { now: () => this.closet.on, smart: () => this.closet.look.smart, warm: () => this.closet.warm };
     const h = () => ctx.hour, wd = () => ctx.clock.weekday, shut = t => () => ctx.say(t), room = (make, n, d) => ctx.enterRoom(make, n, d), C = this.closet;
     /** Doors and things: x, z, reach, what the button says and does. */
     this.things = [
@@ -28,7 +29,7 @@ export class Live {
       { ...TAILOR_DOOR, r: 3, f: () => (wd() > 4 || h() < 9 || h() >= 18 ? ['Schneiderei Perle · Mon to Fri, 9 to 18', shut('Behind the curtain a sewing machine is running. The door stays shut.')] : ['Go in · Schneiderei Perle', () => room(() => new Tailor(ctx, C), 'Schneiderei Perle', TAILOR_DOOR)]) },
       { ...BOOK_DOOR, r: 3, f: () => (wd() === 6 || h() < 10 || h() >= 20 ? ['Bookshop · opens 10:00', shut('Dark. Above it a train goes by, and all the books say yes.')] : ['Go in · bookshop in the arch', () => room(() => new Books(ctx), 'Buchhandlung im Bogen', BOOK_DOOR)]) },
       { ...OPER_DOOR, r: 5, f: () => this.opera() },
-      { ...TDW_DOOR, r: 3.4, f: () => (h() >= 19 && h() < 21 ? ['Theater des Westens · a musical · €12', () => { if (!ctx.pay(1200, 'the ticket')) return; ctx.time(150); ctx.say(['Forty people danced on two square metres of stairs. You walk home in step.', 'The villain had the best song. The villain always has the best song.', 'In the interval somebody proposed. She said: after the second act.'][ctx.clock.dayNumber % 3]); }] : ['Theater des Westens · box office 19:00', shut('The foyer is dark. One bulb is on, for the ghost. That is a theatre custom.')]) },
+      { ...TDW_DOOR, r: 3.4, f: () => (h() >= 19 && h() < 21 ? ['Theater des Westens · a musical · €12', () => { if (!ctx.pay(1200, 'the ticket')) return; ctx.time(150); ctx.say(['Forty people danced on two square metres of stairs. You walk home in step.', 'The villain had the best song. The villain always has the best song.', 'In the interval somebody proposed. She said: after the second act.'][ctx.clock.cityDay % 3]); }] : ['Theater des Westens · box office 19:00', shut('The foyer is dark. One bulb is on, for the ghost. That is a theatre custom.')]) },
       { x: CASE[0], z: CASE[1], r: 2.6, f: () => this.wish() },
       { x: -4685, z: 1433.2, r: 4, f: () => [h() > 7 && h() < 20 ? 'Listen at the elephant gate' : 'Say good night to the elephants', () => { ctx.time(2); ctx.say(h() > 7 && h() < 20 ? pick(['From behind the wall something trumpets. It could be a bus.', 'A child counts the toes of the stone elephant. Fifteen. He counts again. Fifteen.', 'It smells of hay, in the middle of a city of three and a half million.']) : 'They do not answer. One of them has its eyes open. No, that is stone.'); }] },
       { x: toCity(0.3, 62)[0], z: toCity(0.3, 62)[1], r: 5, f: () => ['Look up at the golden lady', () => { const p = ctx.game.player, [x, z] = toCity(0, -4.6), q = p.position, r = ctx.city.root.position; p.yaw = Math.atan2(-(x + r.x - q.x), -(z + r.z - q.z)); p.pitch = Math.atan2(47, Math.hypot(x + r.x - q.x, z + r.z - q.z)); const w = this.ctx.season.wind; ctx.say(w > 28 ? 'She turns so fast that she must be getting dizzy. Hold on to your hat.' : w > 12 ? 'She turns with the wind, a little to the left, a little to the right. Like everybody here.' : 'No wind. For once she knows where she is looking.'); }] },
@@ -61,8 +62,8 @@ export class Live {
   }
   // ── People have an opinion about what you wear ──
   react(dt, x, z) {
-    if ((this.wait -= dt) > 0) return; this.wait = 6; const E = this.ctx.life2(), p = this.ctx.game.player; if (!E || E.talk || E.shoutT > 0 || p.__walkInside) return; const C = this.closet, T = this.ctx.season.temp, L = T < 4 && C.warm < 2 ? REACT.cold : T > 23 && C.look.warm >= 3 ? REACT.hot : C.hat === 'cw_hat' && Math.random() < 0.3 ? REACT.hat : REACT[C.on]; if (!L) { this.wait = 60; return; }
-    const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw); for (const q of this.ctx.city.life.people) { const w = q.w; if (!w.fig) continue; const dx = w.pos.x - x, dz = w.pos.z - z, d = Math.hypot(dx, dz); if (d < 1 || d > 5 || (dx * fx + dz * fz) / d < 0.5) continue; const l = L.filter(a => a !== this.said); w.bubbleName = ''; if (!w.target) w.face = Math.atan2(-dx, -dz); this.said = pick(l.length ? l : L); E.shout(w, this.said); this.wait = 55 + Math.random() * 50; return; }
+    if ((this.wait -= dt) > 0) return; this.wait = 6; const E = this.ctx.life2(), p = this.ctx.game.player; if (!E || E.talk || E.shoutT > 0 || p.__walkInside) return; const C = this.closet, T = this.ctx.season.temp, L = T < 4 && C.warm < 2 ? REACT.cold : T > 23 && C.look.warm >= 3 ? REACT.hot : C.hat === 'cw_hat' && chance('hat', 'said', span(60)) < 0.3 ? REACT.hat : REACT[C.on]; if (!L) { this.wait = 60; return; }
+    const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw); for (const q of this.ctx.city.life.people) { const w = q.w; if (!w.fig) continue; const dx = w.pos.x - x, dz = w.pos.z - z, d = Math.hypot(dx, dz); if (d < 1 || d > 5 || (dx * fx + dz * fz) / d < 0.5) continue; const l = L.filter(a => a !== this.said); w.bubbleName = ''; if (!w.target) w.face = Math.atan2(-dx, -dz); this.said = pick(l.length ? l : L); E.shout(w, this.said); this.wait = 55 + look() * 50; return; }
   }
   update(dt, eye, x, z, night) {
     this.t += dt; void night; const F = palace.fortuna; if (F?.parent) { const w = this.ctx.season.wind || 8, a = Math.sin(this.t * 0.11) * 0.6 + Math.sin(this.t * (0.2 + w * 0.012)) * Math.min(1.1, w / 30) + this.ctx.season.day * 0.7; F.rotation.y += angle(a - F.rotation.y) * Math.min(1, dt * 0.8); }

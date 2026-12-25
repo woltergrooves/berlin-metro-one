@@ -14,7 +14,7 @@
 //   People.spawn({ seed, kind })  → Figure or null while the models are still loading
 //   figure.wear({ skin, hair, top, legs, shoes })   your own figure: colours as sRGB strings, null = as it was made (state/Self.js)
 //   figure.update(dt, { speed, sit, phone, talk, look, crank, down, rise, act })   act = a name in ACTS (street/Gestures.js) · figure.release()   (down 0 … 1 = lying on the ground, rise 0 … 1 = crouching while getting up: Walker.tumble)
-//   BerlinPeople.status()
+//   BerlinDev.People.status()
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
@@ -323,4 +323,4 @@ export const People = {
   },
   status() { return { ...counts, errors: [...counts.errors], models: [...models].filter(([, e]) => e.ready).map(([k]) => k), materials: mats.size }; },
 };
-globalThis.BerlinPeople = People;
+(globalThis.BerlinDev ??= {}).People = People;

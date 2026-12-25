@@ -4,7 +4,7 @@ import { season } from '../../state/Season.js';
 
 const Z = 'ABCDEFGIKLMOPRSVWYZ-', round = (x, z, r, also) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && Math.hypot(a + 7396, b + 2478) > 180 && (!also || also()); };
 const FUNK = round(-8960, 1105, 150), LAKE = round(-8130, 1580, 170), UNITE = round(-11150, 760, 190), PARK = round(-8300, -2820, 480), VILLA = round(-9316, 149, 190), TOWER = round(-9490, -235, 150);
-const pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
+const pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 
 export const scenes = [
   { id: 'we-gong', zone: Z, w: 3, hours: [9, 20], again: 4, when: FUNK, at: ['walk', 'wall', 'plaza', 'stop'], cast: [{ k: 'm_suit', seed: 16401, at: [0, 0], name: 'A man talking to a wall' }], props: [['thermos', 0.6, 0.1]], call: ['It is fifteen o’clock. No. It is FIFTEEN o’clock.', 'Fifteen. Fif-teen. Now I hear it as a colour.'], label: 'Who are you telling?',

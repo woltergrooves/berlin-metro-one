@@ -4,7 +4,7 @@ import { season } from '../../state/Season.js';
 
 const Z = 'ABCDEFGIKLMOPRSVWYZ-', round = (x, z, r, also) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r && (!also || also());
 const HARBOUR = round(-17865, 7130, 170), SUNNY = round(-17865, 7120, 190, () => season.mild), COLD = round(-17860, 7120, 190, () => season.winter), VILLAGE = round(-15450, 3310, 220), HILL = round(-15560, 3460, 170), MEADOW = round(-16205, 2660, 170), PARK = round(-17060, 6530, 190);
-const pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
+const pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 
 export const scenes = [
   { id: 'ga-umzug', zone: Z, w: 2.2, hours: [8, 18], again: 5, when: HARBOUR, at: ['walk', 'water', 'stop', 'plaza'], cast: [{ k: 'm_hoodie', seed: 7601, at: [0, 0], name: 'A man with a chair' }], props: [['box', 0.8, 0.1], ['suitcase', -0.8, 0.2]], call: ['Is there a rule about chairs?', 'It is only hand luggage. One hand, one luggage.'], label: 'Are you moving house?',

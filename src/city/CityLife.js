@@ -21,9 +21,11 @@ import { rush } from '../people/LineCrowd.js';
 import { inRing, jam, crawl } from '../state/Rush.js';
 import { U, crownsMat, crownGeometry, trunkFade } from './CityMaterials.js';
 import { SIZE } from '../data/cars.js';
+import { chance, dice, span } from '../state/Chance.js';
 import { join, follow, steer, brakeFor, pullFor, pedal } from './CarMotion.js';
+import { clock } from '../state/Clock.js';
 
-const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0], hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
+const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
 const CARS = ['car_hatch', 'car_wagon', 'car_old', 'car_hatch', 'car_suv', 'car_sedan', 'car_hatch', 'car_van', 'car_wagon'], LEN = { car_hatch: 4.05, car_old: 4.55, car_suv: 4.36, car_sedan: 4.75, car_wagon: 4.75, car_van: 5.15 };
 for (const k in SIZE) LEN['my_' + k] = SIZE[k][0];   // your own cars are drawn by OwnCar.js; here they only take their place
 const PAINT = ['#c9ccce', '#17191d', '#5b6167', '#eeeeea', '#1f3050', '#7a1f22', '#8a8f86', '#27443a', '#b9b4a6', '#33373d', '#a9adb1', '#0f1b2c', '#e9e9e6', '#22252a'];
@@ -91,18 +93,21 @@ export class CityLife {
     while (j !== end) {
       const a = e.p[j], b = e.p[j + dir], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; pts.push([[a[0] + nx * off, a[1] + nz * off], [b[0] + nx * off, b[1] + nz * off]]); j += dir; const J = N.get(e.ids[j]); if (!J || J.length < 2 && j !== end) continue;
       const opt = []; for (const [f, k] of J) { for (const d of [1, -1]) { if (f.one && d < 0) continue; if (d > 0 ? k >= f.p.length - 1 : k <= 0) continue; const q = f.p[k + d], l = Math.hypot(q[0] - b[0], q[1] - b[1]) || 1, dot = ((q[0] - b[0]) * (b[0] - a[0]) + (q[1] - b[1]) * (b[1] - a[1])) / (l * L); if (dot < -0.75) continue; opt.push([f, k, d, (f.cls <= 4 ? 2.4 : 1) * (dot > 0.8 ? 3 : 1)]); } }
-      if (opt.length > 1 || j === end) { if (!opt.length) { c.edge = null; break; } let w = Math.random() * opt.reduce((s, o) => s + o[3], 0), o = opt[0]; for (const q of opt) { w -= q[3]; if (w <= 0) { o = q; break; } } c.edge = [o[0], o[1], o[2]]; break; }
+      if (opt.length > 1 || j === end) { if (!opt.length) { c.edge = null; break; } opt.sort((p, q) => q[3] - p[3] || p[0].p[p[1] + p[2]][0] - q[0].p[q[1] + q[2]][0] || p[0].p[p[1] + p[2]][1] - q[0].p[q[1] + q[2]][1]); let w = (c.luck ||= dice(`car ${c.seed}`, 'way'))() * opt.reduce((s, o) => s + o[3], 0), o = opt[0]; for (const q of opt) { w -= q[3]; if (w <= 0) { o = q; break; } } c.edge = [o[0], o[1], o[2]]; break; }
     }
     for (const p of pts) join(c.path, ...p); if (j === end && c.edge && c.edge[0] === e && c.edge[1] === i) c.edge = null;
   }
   spawnCar(first, bike = false) {
     const x = this.eye.x, z = this.eye.z, C = [], J = bike ? 0 : this.jam || 0, here = J && this.here, yaw = globalThis.__berlinMetroGame?.player?.yaw ?? 0, reach = 240 - 80 * J; for (const [t] of this.lists) if (t.d < 260) for (const e of t.edges || []) if (e.cls < 9) { const p = e.p[(e.p.length / 2) | 0], d = Math.hypot(p[0] - x, p[1] - z), unseen = J > 0.3 && (p[0] - x) * Math.sin(yaw) + (p[1] - z) * Math.cos(yaw) > 0; if (d < reach && d > (first ? 14 : unseen ? 40 : J > 0.3 ? 60 : 95)) C.push([e, [9, 8, 7, 5, 4, 1, 1.3, 0.3, 2][e.cls] * Math.min(120, e.p.length * 12) * (e.cls < 5 ? 1 + J : 1) * (here && e.name === here ? 1 + 11 * J : 1)]); } if (!C.length) return null;
-    let w = Math.random() * C.reduce((s, q) => s + q[1], 0), e = C[0][0]; for (const q of C) { w -= q[1]; if (w <= 0) { e = q[0]; break; } } const dir = e.one || Math.random() < 0.5 ? 1 : -1, i = dir > 0 ? (Math.random() * (e.p.length - 1)) | 0 : 1 + ((Math.random() * (e.p.length - 1)) | 0), seed = (Math.random() * 1e6) | 0, n = CARS[seed % 9], taxi = seed % 11 === 0; const c = { n: taxi ? 'car_wagon' : n, col: taxi ? '#d9c79a' : n === 'car_van' && seed % 3 ? '#eeeeea' : PAINT[seed % 14], seed, edge: [e, i, dir], path: [], k: 0, v: 5, vmax: 9, stuck: 0, h: { len: LEN[taxi ? 'car_wagon' : n] } };
+    // Every street has a row of moments in this half hour at which a car comes, closer together the wider it is; the first one after the last car is next. So it hardly matters which streets a friend has in reach.
+    const now = span(30), M = (this.carsOn ||= {})[bike ? 'bike' : 'car'] ||= { now: null }; if (M.now !== now) { M.now = now; M.t = 0; M.row = new Map(); } let e = null, best = null;
+    for (const [f, w] of C) { f.luck ??= chance(`${f.p[0]}|${f.p[1]}`, 'street', 0); let q = M.row.get(f.luck); if (!q) M.row.set(f.luck, q = { n: 0, t: 0 }); while (q.t <= M.t) { const v = Math.sin((f.luck * 997 + q.n++ * 7.13 + now * 0.37 + (bike ? 3 : 0)) * 12.9898) * 43758.5453; q.t += (1e-9 - Math.log(1 - (v - Math.floor(v)))) / w; } if (!best || q.t < best.t) { best = q; e = f; } }
+    M.t = best.t; const R = dice(`street ${e.luck}`, `${bike ? 'bike' : 'car'} ${best.n}`, now); const dir = e.one || R() < 0.5 ? 1 : -1, i = (dir > 0 ? 0 : 1) + ((R() * (e.p.length - 1)) | 0); let seed = (R() * 1e6) | 0; while (this.cars.some(o => o.seed === seed)) seed++; const n = CARS[seed % 9], taxi = seed % 11 === 0; const c = { n: taxi ? 'car_wagon' : n, col: taxi ? '#d9c79a' : n === 'car_van' && seed % 3 ? '#eeeeea' : PAINT[seed % 14], seed, edge: [e, i, dir], path: [], k: 0, v: 5, vmax: 9, stuck: 0, h: { len: LEN[taxi ? 'car_wagon' : n] } };
     if (!bike && seed % (this.alert ? 7 : 31) === 0 && this.cars.filter(o => o.cop).length < (this.alert ? 2 : 1)) Object.assign(c, { n: 'car_van', col: '#eeeeea', cop: true, h: { len: LEN.car_van } });   // a patrol (CityPolice.js draws it)
     if (bike) Object.assign(c, { bike, n: seed % 3 ? 'bike' : 'bike_old', h: { len: 1.8 } }); this.route(c); if (c.path.length < 2) return null; [c.x, c.z] = c.path[0]; c.a = Math.atan2(c.path[1][1] - c.z, c.path[1][0] - c.x); if (this.stream.nav(c.x, c.z) !== 1 || this.cars.some(o => Math.hypot(o.x - c.x, o.z - c.z) < 11)) return null; return c;
   }
   drive(dt, busy, fixed, minutes) {
-    const J = this.jam = inRing(this.eye.x, this.eye.z) ? jam(minutes, globalThis.BerlinClock?.weekday ?? 0) : 0, now = this.t * 0.35; if (J && this.t - (this.hereAt ?? -9) > 1) { this.hereAt = this.t; this.here = this.street(this.eye.x, this.eye.z); }   // rush hour: a few more cars, all of them closer by, slow, and bunched in your own street
+    const J = this.jam = inRing(this.eye.x, this.eye.z) ? jam(minutes, clock.weekday) : 0, now = this.t * 0.35; if (J && this.t - (this.hereAt ?? -9) > 1) { this.hereAt = this.t; this.here = this.street(this.eye.x, this.eye.z); }   // rush hour: a few more cars, all of them closer by, slow, and bunched in your own street
     if (this.closed) { this.cars = this.cars.filter(c => Math.hypot(c.x - this.eye.x, c.z - this.eye.z) > 190); this.stats.cars = 0; return; }   // a market or a party on the street
     const want = Math.round((this.mobile ? 24 : 34) * (0.3 + 0.7 * busy) + 12 * J); for (let i = 0; i < 2 && this.cars.length < want; i++) { const c = this.spawnCar(this.t < 4); if (c) this.cars.push(c); }
     const all = this.cars.concat(fixed, this.strays || [], this.fallen || [], this.onRoad || []);   // strays: parked cars that were pushed onto the road
@@ -151,17 +156,23 @@ export class CityLife {
   }
   // ── People on the pavement ──
   step(w, from) {
-    const S = this.stream, x = w.pos.x, z = w.pos.z, h0 = w.yaw, opt = []; for (let k = 0; k < 12; k++) { const a = h0 + (k - 5.5) / 6 * Math.PI, d = 4 + (k % 3), px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d, n = S.nav(px, pz), m = S.nav(x + Math.sin(a) * d * 0.5, z + Math.cos(a) * d * 0.5); if (n < 0 || n === 3 || n === 4 || m === 3 || m === 4) continue; const c = v => (v === 2 || v === 6 ? 0 : v === 1 ? 2.2 : v === 5 ? 1.6 : 0.9), s = Math.cos(a - h0) * 1.2 + Math.random() * 0.8 - c(n) - c(m) * 0.6 - (S.nav(px + Math.sin(a + 1.57), pz + Math.cos(a + 1.57)) === 1 ? 0.25 : 0) - ((n === 1 || m === 1) && S.nav(x, z) !== 1 && this.signals.against(x, z, Math.sin(a), Math.cos(a)) ? 5 : 0); opt.push([s, px, pz]); }
+    const S = this.stream, x = w.pos.x, z = w.pos.z, h0 = w.yaw, opt = [], R = (w.luck ||= dice(`walker ${w.seed}`, 'way')); for (let k = 0; k < 12; k++) { const a = h0 + (k - 5.5) / 6 * Math.PI, d = 4 + (k % 3), px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d, n = S.nav(px, pz), m = S.nav(x + Math.sin(a) * d * 0.5, z + Math.cos(a) * d * 0.5); if (n < 0 || n === 3 || n === 4 || m === 3 || m === 4) continue; const c = v => (v === 2 || v === 6 ? 0 : v === 1 ? 2.2 : v === 5 ? 1.6 : 0.9), s = Math.cos(a - h0) * 1.2 + R() * 0.8 - c(n) - c(m) * 0.6 - (S.nav(px + Math.sin(a + 1.57), pz + Math.cos(a + 1.57)) === 1 ? 0.25 : 0) - ((n === 1 || m === 1) && S.nav(x, z) !== 1 && this.signals.against(x, z, Math.sin(a), Math.cos(a)) ? 5 : 0); opt.push([s, px, pz]); }
     opt.sort((a, b) => b[0] - a[0]); for (const [, px, pz] of opt.slice(0, 4)) if (S.free(px, pz, 0.4) && !S.crosses(x, z, px, pz)) { w.to(px, pz); return true; } void from; return false;
   }
-  spawnSpot(min, max) { for (let i = 0; i < 14; i++) { const a = Math.random() * 6.283, d = rnd(min, max), x = this.eye.x + Math.sin(a) * d, z = this.eye.z + Math.cos(a) * d, n = this.stream.nav(x, z); if ((n === 2 || n === 6) && this.stream.free(x, z, 0.5)) return [x, z]; } return null; }
+  /** Who comes next: in every half hour three people belong to every square of 30 metres, each with a number of their own, and the highest one who is not here yet comes first. So two friends see the same people, also when they do not stand in the same spot. */
+  somebody(min, max, kind, h) {
+    const now = span(30), i0 = Math.round(this.eye.x / 30), j0 = Math.round(this.eye.z / 30); if (this.cameAt !== now) { this.cameAt = now; this.came = new Set(); } let b = null;
+    for (let i = i0 - 2; i <= i0 + 2; i++) for (let j = j0 - 2; j <= j0 + 2; j++) for (let k = 0; k < 3; k++) { const id = `${i},${j},${k}`; if (this.came.has(id)) continue; const q = chance(id, 'walker', now); if (!b || q > b[0]) b = [q, id, i, j]; } if (!b) { this.came.clear(); return null; }
+    this.came.add(b[1]); const R = dice(b[1], 'walks', now), seed = 1 + ((R() * 2e9) | 0); if (this.people.some(p => p.w.seed === seed)) return null; const o = { y: 0.1, yaw: R.from(0, 6.28), speed: R.from(1.05, 1.6) * (season.rain > 0.3 ? 1.2 : 1), kind: who(kind, h, R), seed };
+    for (let t = 0; t < 14; t++) { const x = (b[2] + R() - 0.5) * 30, z = (b[3] + R() - 0.5) * 30, d = Math.hypot(x - this.eye.x, z - this.eye.z), n = this.stream.nav(x, z); if (d >= min && d <= max && (n === 2 || n === 6) && this.stream.free(x, z, 0.5)) return { ...o, x, z }; } return null;
+  }
   pedestrians(dt, minutes) {
-    const h = ((this.testMinutes ?? minutes) / 60) % 24, off = (globalThis.BerlinClock?.weekday ?? 0) > 4, busy = Math.max(off ? Math.max(h < 6 ? 0.22 : 0.3, 0.85 * Math.exp(-((h - 15) ** 2) / 14)) : rush(h), (off || (globalThis.BerlinClock?.weekday ?? 0) === 4 ? 0.9 : 0.7) * Math.exp(-((h - 21.5) ** 2) / 7));   // weekends start late and go on longer
+    const h = ((this.testMinutes ?? minutes) / 60) % 24, off = clock.weekday > 4, busy = Math.max(off ? Math.max(h < 6 ? 0.22 : 0.3, 0.85 * Math.exp(-((h - 15) ** 2) / 14)) : rush(h), (off || clock.weekday === 4 ? 0.9 : 0.7) * Math.exp(-((h - 21.5) ** 2) / 7));   // weekends start late and go on longer
     let shops = 0, bars = 0; for (const p of this.signsNear || []) { shops++; if (/bar|food|cafe|culture/.test(p.kind)) bars++; } const night = h > 18 || h < 2, home = this.stationNear < 90 && !off ? Math.exp(-((h - 8.2) ** 2) / 2) + Math.exp(-((h - 17.3) ** 2) / 3) : 0; const kind = this.stream.kind(this.eye.x, this.eye.z), wet = 1 - 0.45 * Math.max(season.rain, season.snowing * 0.6) - (season.temp < 0 ? 0.12 : 0), want = Math.round((this.mobile ? 19 : 28) * busy * (BUSY[kind] ?? 0.9) * wet * (0.35 + Math.min(0.65, shops / 26)) + (this.mobile ? 5 : 9) * home + (night ? Math.min(this.mobile ? 5 : 8, bars * 0.6) : 0)) + (this.extra || 0);   // commuters by the station, evenings where the bars are
-    if (this.people.length < want) { const q = this.spawnSpot(this.people.length < want - 6 ? 6 : 30, 60); if (q) this.people.push({ w: new Walker(this.group, { x: q[0], y: 0.1, z: q[1], yaw: rnd(0, 6.28), speed: rnd(1.05, 1.6) * (season.rain > 0.3 ? 1.2 : 1), kind: who(kind, h) }), rest: 0 }); }
+    if (this.people.length < want) { const o = this.somebody(this.people.length < want - 6 ? 6 : 30, 60, kind, h); if (o) this.people.push({ w: new Walker(this.group, o), rest: 0 }); }
     for (let i = this.people.length - 1; i >= 0; i--) {
       const p = this.people[i], w = p.w; if (p.rest > 0) { p.rest -= dt; if (p.rest <= 0) w.phone = false; } else if (!w.target && !this.step(w)) { w.yaw += 1.6; w.face = w.yaw; if (++p.fail > 6) p.rest = 3; } else p.fail = 0;
-      w.update(dt, this.eye, 62); if (!w.target && p.rest <= 0 && Math.random() < 0.02) { p.rest = rnd(3, 12); w.phone = Math.random() < 0.7; } if (w.dist > 68 || this.people.length > want + 4 && !w.hurt && !(p.rest > 5)) { w.drop(); this.people.splice(i, 1); }
+      w.update(dt, this.eye, 62); if (!w.target && p.rest <= 0 && (w.luck ||= dice(`walker ${w.seed}`, 'way'))() < 0.02) { p.rest = w.luck.from(3, 12); w.phone = w.luck() < 0.7; } if (w.dist > 68 || this.people.length > want + 4 && !w.hurt && !(p.rest > 5)) { w.drop(); this.people.splice(i, 1); }
     }
     this.stats.people = this.people.length; return busy;
   }
@@ -218,4 +229,4 @@ export class CityLife {
   take(b) { this.taken.add(b[2]); this.syncBottles(); return 1 + ((b[2].length * 7) % 2); }
   sleep() { this.siren = null; this.fallen = this.onRoad = []; this.riders.sleep(); this.users.sleep(); this.weather.sleep(); this.street2.sleep(); this.animals.sleep(); for (const p of this.people) p.w.drop(); this.people = []; this.cars = []; this.t = 0; }
 }
-void pick; void HEIGHT;
+void HEIGHT;

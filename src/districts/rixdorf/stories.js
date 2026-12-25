@@ -3,7 +3,7 @@
 import { season } from '../../state/Season.js';
 import { LOG, clockOf } from './race.js';
 
-const R = (x, z, r) => (save, E) => Math.hypot(E.px - x, E.pz - z) < r, both = (a, b) => (s, E) => a(s, E) && b(s, E), PLATZ = R(2470, 5080, 110), pick = (c, a) => a[Math.abs(c.day | 0) % a.length];
+const R = (x, z, r) => (save, E) => Math.hypot(E.px - x, E.pz - z) < r, both = (a, b) => (s, E) => a(s, E) && b(s, E), PLATZ = R(2470, 5080, 110), pick = (c, a) => a[Math.abs(c.cityDay | 0) % a.length];
 export const scenes = [
   { id: 'rx-apfel', w: 2, hours: [8, 19], again: 4, when: PLATZ, at: ['walk', 'plaza', 'wall'], cast: [{ k: 'm_old', seed: 7801, at: [-0.7, 0], name: 'Herr Tschernick' }, { k: 'f_sweater', seed: 7802, at: [0.9, 0.1], name: 'Isa' }], props: [['crate', 0.1, 0.7, 0.2]], call: ['I saw it first!', 'You are a witness!'], label: 'A witness of what?',
     async talk(c) { const a = await c.ask('“The horses have been past,” says Isa. “It is lying there, it is warm, and I have tomatoes on the balcony.” The old man has a shovel in his hand. “I have roses,” he says. “Since 1981.”', ['Half each', 'Whoever has the shovel', 'What do the horses say?']); if (a === 0) { c.time(5); await c.ask('He divides it with the edge of the shovel, very exactly, like a cake among sisters. In August somebody will put a tomato on his letter box and not say who.'); c.rep(3, 'You divided it fairly'); } else if (a === 1) { await c.ask('“Thank you,” says Herr Tschernick. Isa looks at her empty bucket. He looks at it as well. “Every second one is hers,” he says. “I am not a monster.”'); c.rep(1); } else await c.ask('“They were not asked,” says Isa. “They dropped out of the talks.”', undefined, 1); } },

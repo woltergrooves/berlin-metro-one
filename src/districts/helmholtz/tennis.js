@@ -53,7 +53,7 @@ export class Rundlauf {
   step(dt) {
     const g = this.go; if (g.over) return; g.t += dt; if (g.wait > 0) { g.wait -= dt; const k = clamp(1 - g.wait / g.wait0); g.now = g.pos.map((p, i) => round(g.was[i], p, k)); if (g.wait <= 0) { g.next = g.t + 1.0; g.len = 1.0; } return; }
     const k = clamp(1 - (g.next - g.t) / g.len), b = g.n - 1 + k; g.now = g.pos.map((p, i) => { const q = g.alive.indexOf(i); return q < 0 ? p : place(g.alive.length, q, Math.max(b, g.n0)); });
-    const p = this.hitter(g.n), late = p === 0 ? 0.32 : 0; if (g.t < g.next + late && !(p === 0 && g.done === g.n && g.t >= g.next)) return; let ok; if (p === 0) ok = g.done === g.n && g.good; else ok = rnd(this.ctx.clock.dayNumber * 7 + g.no, g.rally * 31 + g.n, p) > (TEAM[p][3] + g.n * 0.7) / 100 * (g.alive.length === 2 ? 0.8 : 1);
+    const p = this.hitter(g.n), late = p === 0 ? 0.32 : 0; if (g.t < g.next + late && !(p === 0 && g.done === g.n && g.t >= g.next)) return; let ok; if (p === 0) ok = g.done === g.n && g.good; else ok = rnd(this.ctx.clock.cityDay * 7 + g.no, g.rally * 31 + g.n, p) > (TEAM[p][3] + g.n * 0.7) / 100 * (g.alive.length === 2 ? 0.8 : 1);
     if (ok) { g.n++; g.best = Math.max(g.best, g.n - g.n0); g.len = pace(g.n); g.next = g.t + g.len; return; } this.miss(p);
   }
   miss(p) {

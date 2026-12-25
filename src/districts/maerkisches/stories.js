@@ -4,7 +4,7 @@
 import { season } from '../../state/Season.js';
 
 const QUIET = [[-3230, -7766], [-3266, -7655], [-2762, -8407], [-2560, -7660], [-2230, -6930], [-4966, -8237], [-5534, -7993]];
-const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
+const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 const LONG = round(-3260, -8640, 120), CENTRE = round(-3440, -8670, 120), POND = round(-3820, -9270, 130), ASP = round(-3385, -9160, 110), LOOP = round(-2235, -8885, 110), ROSE = round(-1860, -8960, 100), WITT = round(-5440, -8235, 110), HILL = round(-2330, -10150, 170), GATE = round(-3255, -7438, 60);
 

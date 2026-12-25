@@ -20,6 +20,8 @@ import * as THREE from 'three';
 import { surface } from './Surface.js';
 import { Tick } from './Tick.js';
 import { groundMaterial, facadeMaterial, treeGeometry, crownMaterial } from './Outdoor.js';
+/** The map around one of the newer lines is in view (LineSurroundings.js): then its makers are named too. */
+export const lineShows = { on: false };
 
 const VERSION = 1;
 const BASE = new URL('/assets/surroundings/', location.href);
@@ -491,7 +493,7 @@ function update() {
     }
   }
   lastNight = night;
-  const c = ensureCredit(); if (c) c.style.display = (anyVisible || globalThis.__lineOsmVisible) ? 'block' : 'none';
+  const c = ensureCredit(); if (c) c.style.display = (anyVisible || lineShows.on) ? 'block' : 'none';
 }
 
 /** Avondramen + nevel voor een los gebouwd pakket (LineSurroundings). */

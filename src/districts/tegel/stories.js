@@ -4,7 +4,7 @@ import { season } from '../../state/Season.js';
 import { clock } from '../../state/Clock.js';
 
 const QUIET = [[-5534, -8000], [-8766, -7820], [-8847, -7867]], calm = E => QUIET.every(([x, z]) => Math.hypot(E.px - x, E.pz - z) > 222), near = (X, Z, R) => (save, E) => Math.hypot(E.px - X, E.pz - Z) < R && calm(E), both = (a, b) => (s, E) => a(s, E) && b(s, E), ALLZ = 'ABCDEFGHIKLMOPRSVWYZ-', AT = ['walk', 'green', 'bench', 'station', 'plaza'];
-const pick = (c, L) => L[c.day % L.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; }, TXL = [-7735, -4000], QUAY = [-9075, -7990], ALT = [-8450, -7965], TOR = [-7905, -7220], WS = [-3739, -5715];
+const pick = (c, L) => L[c.cityDay % L.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; }, TXL = [-7735, -4000], QUAY = [-9075, -7990], ALT = [-8450, -7965], TOR = [-7905, -7220], WS = [-3739, -5715];
 
 export const scenes = [
   { id: 'tg-koffer', zone: ALLZ, w: 7, hours: [7, 21], again: 7, at: AT, when: near(...TXL, 260), cast: [{ k: 'm_suit', seed: 7301, at: [0, 0], name: 'Mr Halvorsen', phone: true }], props: [['bags', 0.8, 0.1]], call: ['Excuse me! Where is everybody?'], label: 'Are you looking for something?',

@@ -6,7 +6,7 @@ import { starts } from './race.js';
 
 const Z = 'ABCDEFGIKLMOPRSVWYZ-', QUIET = [[-2990, 10960, 260], [-2188, 8261, 190]], round = (x, z, r, also) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && QUIET.every(q => Math.hypot(a - q[0], b - q[1]) > q[2]) && (!also || also()); };
 const DAY = () => starts(clock.weekday, season.md).length > 0, TRAB = round(-1565, 10090, 190), RACE = round(-1565, 10070, 190, DAY), DORF = round(-1630, 8860, 200), FELD = round(-3040, 11860, 190), HILL = round(-3110, 13040, 240), MALZ = round(-1050, 14630, 190), POND = round(-160, 14250, 170), PARK = round(-2840, 9040, 260);
-const pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
+const pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 
 export const scenes = [
   { id: 'md-schuh', zone: Z, w: 2.6, hours: [12, 22], again: 5, when: RACE, at: ['walk', 'green', 'wall', 'plaza'], cast: [{ k: 'm_old', seed: 8801, at: [0, 0], name: 'A gentleman in one shoe' }], props: [['bags', 0.7, 0.1]], call: ['Have you a left foot?', 'It is only for one race.'], label: 'Where is the other shoe?',

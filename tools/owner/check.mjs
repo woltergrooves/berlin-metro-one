@@ -5,14 +5,15 @@
 //   time      the clock of the device (Date.now, new Date, performance.now is fine) outside the few places that are for it
 //   jump      the clock of the game moved in another way than clock.pass()
 //   foreign   writing in the save of Encounters from somewhere else
-//   seed      a day number of yours used to decide what lies in the city (counted roughly)
+//   seed      a day number of yours used to decide what lies in the city: that is clock.cityDay
+//   names     a name on globalThis that is not in names.mjs, is read but never set, or that nobody reads any more
 // luck, time, jump, foreign and seed are counted per file in baseline.json. A number may only go down; a new file starts at nothing. Went down? node tools/owner/check.mjs --keep writes the lower numbers.
 //   --all     show every place
 // After that it tries the rules themselves: sleep, lived days, deliveries, the date, saving, slow pictures, luck, old saves.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { parseAst } from 'rollup/parseAst';
 const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), src = repo + '/src', BASE = repo + '/tools/owner/baseline.json', ALL = process.argv.includes('--all'), KEEP = process.argv.includes('--keep'), none = () => {}, log = console.log, error = console.error; console.log = console.info = none;
 const bad = [], no = (w, t) => { if (!bad.some(b => b[0] === w && b[1] === t)) bad.push([w, t]); };
-const { SECTIONS, KEYS } = await import(src + '/state/Owner.js');
+const { NAMES } = await import('./names.mjs'), { SECTIONS, KEYS } = await import(src + '/state/Owner.js');
 
 // ── reading the code ──
 /** Settings of this device: never part of a save, never shared. */
@@ -20,20 +21,28 @@ const DEVICE = /^(berlin-(voices|sharp|heights|easy-drive|car-view|engine|map-of
 /** Luck in these files is only picture or sound. */
 const LOOK = /(lines\/LineWorld|metro\/Paint|CityFireworks|CityWeather|\/sounds?\.js|\/snd\.js|systems\/(Ambience|CitySound|StreetMusic|CarRadio)|orchestra|musik|friedrichshain\/music|PoliceVan|people\/People\.js)/;
 const TIME_OK = /^(state\/(City|Season|Store|Clock|SaveFormat|EnglishSaveMigration)|systems\/(SaveSlots|SafeSave|SpeedTest)|ui\/TitleScreen)\.js$/, LUCK_OK = /^state\/(Chance|City)\.js$/, SOUND = /getChannelData|createBufferSource|createOscillator/;
+/** Your own things: work, homes, letters, the week. They follow your own days. */
+const YOURS = /^(state|life|phone)\/|^data\/jail|^systems\/(Money|Market)Page/;
+const binds = (p, nm) => !p ? false : p.type === 'Identifier' ? p.name === nm : p.type === 'ObjectPattern' ? p.properties.some(q => binds(q.value || q.argument, nm)) : p.type === 'ArrayPattern' ? p.elements.some(q => binds(q, nm)) : p.type === 'AssignmentPattern' ? binds(p.left, nm) : p.type === 'RestElement' ? binds(p.argument, nm) : false;
+/** Is the nearest thing with this name something else than a day (a parameter, another const)? */
+const shadowed = n => { let p = n.parent, q = n; while (p) { if (/Function/.test(p.type) && p.params.some(a => binds(a, n.name))) return true; const L = p.type === 'VariableDeclaration' ? [p] : /^For/.test(p.type) ? [p.init, p.left].filter(v => v?.type === 'VariableDeclaration') : /^(BlockStatement|Program)$/.test(p.type) ? p.body.filter(v => v.type === 'VariableDeclaration') : []; for (const v of L) for (const e of v.declarations) if (binds(e.id, n.name)) { const i = e.init?.type === 'ArrowFunctionExpression' ? e.init.body : e.init; return !(i?.type === 'MemberExpression' && i.property.name === 'dayNumber'); } q = p; p = p.parent; } void q; return false; };
 const files = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? (e.name === 'vendor' ? [] : files(`${d}/${e.name}`)) : e.name.endsWith('.js') ? [`${d}/${e.name}`] : []));
 const kids = n => Object.entries(n).filter(([k]) => k !== 'parent').flatMap(([, v]) => (Array.isArray(v) ? v : [v])).filter(v => v && typeof v.type === 'string'), walk = (n, f) => { f(n); for (const c of kids(n)) { c.parent = n; walk(c, f); } };
 const isRandom = n => n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && (n.callee.object.name === 'Math' && n.callee.property.name === 'random' || n.callee.object.name === 'crypto');
 /** → { hits: { luck: [[line, text]] … }, names: ['§section', 'key', …] } for one file. */
 export function read(rel, text) {
-  const hits = { luck: [], time: [], jump: [], foreign: [], seed: [] }, names = [], ast = parseAst(text), consts = new Map(), wraps = new Map(), lines = [0]; for (let i = text.indexOf('\n'); i >= 0; i = text.indexOf('\n', i + 1)) lines.push(i + 1);
+  const hits = { luck: [], time: [], jump: [], foreign: [], seed: [] }, names = [], globals = [], days = new Map(), ast = parseAst(text), consts = new Map(), wraps = new Map(), lines = [0]; for (let i = text.indexOf('\n'); i >= 0; i = text.indexOf('\n', i + 1)) lines.push(i + 1);
   const at = n => { let a = 0, b = lines.length; while (a < b - 1) { const m = (a + b) >> 1; if (lines[m] <= n.start) a = m; else b = m; } return a + 1; }, hit = (k, n, q = n) => hits[k].push([at(n), text.slice(q.start, Math.min(q.end, q.start + 90)).replace(/\s+/g, ' ')]);
   walk(ast, n => { if (n.type !== 'VariableDeclarator' || n.id.type !== 'Identifier' || !n.init) return; if (n.init.type === 'Literal' && typeof n.init.value === 'string') consts.set(n.id.name, n.init.value); if (n.init.type === 'TemplateLiteral') consts.set(n.id.name, n.init.quasis[0].value.cooked); if (n.init.type === 'ArrowFunctionExpression' && n.init.body.type !== 'BlockStatement') { let r = false; walk(n.init, q => { r ||= isRandom(q); }); if (r) wraps.set(n.id.name, n.init); } });
+  walk(ast, n => { if (n.type !== 'VariableDeclarator' || n.id.type !== 'Identifier' || !n.init) return; const i = n.init.type === 'ArrowFunctionExpression' ? n.init.body : n.init; if (i.type === 'MemberExpression' && i.property.name === 'dayNumber') days.set(n.id.name, n.init !== i); });
   const str = n => (!n ? null : n.type === 'Literal' ? String(n.value) : n.type === 'TemplateLiteral' ? n.quasis[0].value.cooked : n.type === 'BinaryExpression' ? str(n.left) : n.type === 'Identifier' ? consts.get(n.name) ?? null : null), up = (n, re) => { let p = n.parent; while (p && !re.test(p.type)) p = p.parent; return p; };
   const audio = n => { let p = up(n, /Function/), i = 0; while (p && i++ < 2) { if (p.end - p.start < 2600 && SOUND.test(text.slice(p.start, p.end))) return true; p = up(p, /Function/); } return false; }, wrapped = [...wraps.values()];
   walk(ast, n => {
     if (n.type === 'NewExpression' && n.callee.name === 'Date' && !n.arguments.length && !TIME_OK.test(rel)) hit('time', n, n.parent);
     if (n.type === 'AssignmentExpression' || n.type === 'UpdateExpression') { const t = n.left || n.argument; if (rel !== 'street/Encounters.js' && /^(globalThis|window)\.Berlin\w+\??\.save\b|\bE\.save\./.test(text.slice(t.start, t.end))) hit('foreign', n); }
-    if (n.type === 'MemberExpression' && n.property.name === 'dayNumber' && !/^state\//.test(rel)) { let p = n.parent, i = 0; while (p && i++ < 5 && /Binary|Call|Template|Unary|Array/.test(p.type)) { if (p.type === 'BinaryExpression' && p.operator === '%' || p.type === 'CallExpression' && p.arguments.some(a => a.start <= n.start && a.end >= n.end) && /^(h|h1|hash|rnd|pick|seed|rand|roll|noise)$/i.test(p.callee.name || '')) { hit('seed', n, p); break; } p = p.parent; } }
+    if (n.type === 'MemberExpression' && !n.computed && /^(globalThis|window)$/.test(n.object.name) && /^(Berlin|berlin|__)/.test(n.property.name)) { const p = n.parent; globals.push([n.property.name, p.type === 'AssignmentExpression' && p.left === n ? 'set' : 'read', at(n)]); if (p.type === 'AssignmentExpression' && p.left === n && p.operator !== '=') globals.push([n.property.name, 'read', at(n)]); }
+    const alias = n.type === 'Identifier' && days.has(n.name) && !(n.parent.type === 'MemberExpression' && n.parent.property === n && !n.parent.computed) && n.parent.type !== 'VariableDeclarator' && days.get(n.name) === (n.parent.type === 'CallExpression' && n.parent.callee === n) && !shadowed(n);
+    if ((alias || n.type === 'MemberExpression' && (n.property.name === 'dayNumber' || n.property.name === 'day' && n.object.name === 'c')) && !YOURS.test(rel)) { let p = n.parent, i = 0; while (p && i++ < 5 && /Binary|Call|Template|Unary|Array/.test(p.type)) { if (p.type === 'BinaryExpression' && (/^[!=<>]/.test(p.operator) || p.operator === '%' && /weekday *[+-]/.test(text.slice(p.start, p.end)))) break; if (p.type === 'BinaryExpression' && p.operator === '%' && p.right.start > n.start || p.type === 'CallExpression' && p.arguments.some(a => a.start <= n.start && a.end >= n.end) && /^(h|h1|hash|rnd|pick|seed|rand|roll|noise)$/i.test(p.callee.name || '')) { hit('seed', n, p); break; } p = p.parent; } }
     if (n.type !== 'CallExpression') return; const c = n.callee, name = c.name || c.property?.name, o = c.type === 'MemberExpression' ? text.slice(c.object.start, c.object.end) : '';
     if ((/^(readSection|writeSection)$/.test(name) || name === 'section' && /^(life|phone)\//.test(rel)) && !/^(state\/Store|life\/save)\.js$/.test(rel)) names.push([`§${str(n.arguments[0]) ?? '?'}`, at(n)]);
     if (/localStorage$/.test(o) && /^(get|set)Item$/.test(name) || o === 'indexedDB' && name === 'open' || /^(getItem|setItem)$/.test(c.name || '')) { const k = str(n.arguments[0]); if (k !== null) names.push([k, at(n)]); }
@@ -41,11 +50,12 @@ export function read(rel, text) {
     if (rel !== 'state/Clock.js' && (/(^|\.)(\w*[cC]lock|C|__berlinMetroTime)$|^clock\(\)\??$/.test(o.replace(/\?$/, '')) && /^(advance|nextMorning|setHour|setMinute|addMinutes|setDay|setWeekday)$/.test(name))) hit('jump', n);
     if (o === 'Date' && name === 'now' && !TIME_OK.test(rel)) hit('time', n, n.parent);
   });
-  return { hits, names };
+  return { hits, names, globals };
 }
-const KINDS = ['luck', 'time', 'jump', 'foreign', 'seed'], now = {}, used = new Set(), where = {}; let count = 0;
+const KINDS = ['luck', 'time', 'jump', 'foreign', 'seed'], G = { set: new Map(), read: new Map() }, now = {}, used = new Set(), where = {}; let count = 0;
 for (const f of files(src)) {
   const rel = f.slice(src.length + 1); let r; try { r = read(rel, fs.readFileSync(f, 'utf8')); } catch (e) { no('storage', `${rel} cannot be read: ${e.message}`); continue; } count++;
+  for (const [k, how, line] of r.globals) { if (!Object.hasOwn(NAMES, k)) no('names', `${rel}:${line} globalThis.${k}: use an import, or BerlinDev when it is for the console (tools/owner/names.mjs)`); G[how].set(k, `${rel}:${line}`); }
   for (const [k, line] of r.names) { if (k[0] === '§') { const s = k.slice(1); used.add(s); if (!Object.hasOwn(SECTIONS, s)) no('storage', `${rel}:${line} section "${s}" has no owner: add it to src/state/Owner.js`); } else { const q = Object.keys(KEYS).find(q => (q.endsWith('@') ? k.startsWith(q) : k === q)); if (!q && !DEVICE.test(k)) no('storage', `${rel}:${line} "${k}" has no owner: Owner.js, or DEVICE in this check when it is a setting`); } }
   for (const k of KINDS) if (r.hits[k].length) { (now[k] ||= {})[rel] = r.hits[k].length; (where[k] ||= []).push(...r.hits[k].map(h => `${rel}:${h[0]}  ${h[1]}`)); }
 }
@@ -53,8 +63,9 @@ if (count < 900) no('storage', `only ${count} files read: the check does not see
 const sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0), old = fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE, 'utf8')) : null; let lower = 0;
 if (old) for (const k of KINDS) for (const f of new Set([...Object.keys(now[k] || {}), ...Object.keys(old[k] || {})])) { const a = now[k]?.[f] || 0, b = old[k]?.[f] || 0; if (a > b) no(k, `${f}: ${a}, was ${b}${b ? '' : ' (new)'}: ${where[k].filter(h => h.startsWith(f + ':')).slice(0, 6).join('\n        ')}`); else if (a < b) lower += b - a; }
 if (!old || KEEP && !bad.length) fs.writeFileSync(BASE, JSON.stringify(Object.fromEntries(KINDS.map(k => [k, Object.fromEntries(Object.entries(now[k] || {}).sort())])), null, 1) + '\n');
+for (const [k, at] of G.read) if (!G.set.has(k)) no('names', `${at} reads globalThis.${k}, which nobody sets`); for (const k of Object.keys(NAMES)) if (!G.set.has(k)) no('names', `${k} is in names.mjs, but nobody sets it`); else if (!G.read.has(k) && !/^Berlin(CoreReady|Dev)$/.test(k)) no('names', `${G.set.get(k)} sets globalThis.${k}, but nothing in the game reads it: into BerlinDev`);
 // The check itself: a file that does everything wrong has to be caught.
-{ const r = read('street/New.js', "const a = Math.random(); const b = Date.now(); clock.advance(5); globalThis.BerlinStreetLife.save.rep = 3; const d = [1, 2][clock.dayNumber % 2]; writeSection('nobody', 1);"); for (const k of KINDS) if (r.hits[k].length !== 1) no(k, `a wrong file is not caught (${r.hits[k].length})`); if (r.names[0]?.[0] !== '§nobody') no('storage', 'a wrong section is not caught'); }
+{ const r = read('street/New.js', "const a = Math.random(); const b = Date.now(); clock.advance(5); globalThis.BerlinStreetLife.save.rep = 3; const d = [1, 2][clock.dayNumber % 2]; writeSection('nobody', 1);"); for (const k of KINDS) if (r.hits[k].length !== 1) no(k, `a wrong file is not caught (${r.hits[k].length})`); if (r.names[0]?.[0] !== '§nobody') no('storage', 'a wrong section is not caught'); const q = read('districts/new/live.js', "const day = () => ctx.clock.dayNumber; const a = L[day() % 3]; const f = day => rnd(day, 2); const b = L[c.day % 2]; if (s.day === day()) globalThis.BerlinNew = 1;"); if (q.hits.seed.length !== 2) no('seed', `your own day under another name: ${q.hits.seed.length} caught, not 2`); if (q.globals[0]?.[0] !== 'BerlinNew') no('names', 'a new name is not caught'); }
 
 // ── trying the rules ──
 const mem = new Map(), on = {}; let T = Date.UTC(2026, 11, 31, 21, 0), writes = 0; Date.now = () => T;   // 31 December, 22:00 in Berlin
@@ -96,5 +107,5 @@ const open = (state, ms = 0) => { T += ms; if (state) mem.set('berlin-state-v2',
   open(old); const x = [...Array(2000).keys()].map(i => chance('place' + i, 'bottles', 12)); at(12, 9); if (x.some((v, i) => v !== chance('place' + i, 'bottles'))) no('luck', 'two players in one city see something else'); const m = x.reduce((p, q) => p + q, 0) / x.length; if (Math.abs(m - 0.5) > 0.03 || new Set(x).size < 1990 || x.some(v => v < 0 || v >= 1)) no('luck', `chance() is not even: ${m}`); const y = x.map((_, i) => chance('place' + i, 'bottles', 13)), cor = x.reduce((p, v, i) => p + (v - 0.5) * (y[i] - 0.5), 0) / x.length * 12; if (Math.abs(cor) > 0.08) no('luck', `a day follows from the day before: ${cor.toFixed(2)}`);
 }
 console.error = error;
-for (const w of ['storage', ...KINDS, 'sleep', 'lived', 'pass', 'deliveries', 'date', 'saving', 'owner']) { const L = bad.filter(b => b[0] === w), n = KINDS.includes(w) ? `  ${sum(now[w])} old places in ${Object.keys(now[w] || {}).length} files` : ''; log(`${L.length ? '✗' : '✓'} ${w}${n}`); for (const [, t] of L) log('    ' + t); if (ALL && where[w]) for (const h of where[w]) log('      ' + h); }
+for (const w of ['storage', ...KINDS, 'names', 'sleep', 'lived', 'pass', 'deliveries', 'date', 'saving', 'owner']) { const L = bad.filter(b => b[0] === w), n = KINDS.includes(w) ? `  ${sum(now[w])} old places in ${Object.keys(now[w] || {}).length} files` : ''; log(`${L.length ? '✗' : '✓'} ${w}${n}`); for (const [, t] of L) log('    ' + t); if (ALL && where[w]) for (const h of where[w]) log('      ' + h); }
 if (lower && !KEEP) log(`${lower} fewer than before: node tools/owner/check.mjs --keep`); process.exit(bad.length ? 1 : 0);

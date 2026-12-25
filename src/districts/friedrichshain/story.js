@@ -7,10 +7,11 @@ import { city } from './mats.js';
 import { Walker } from '../../people/Crowd.js';
 import { self } from '../../state/Self.js';
 import { chic } from '../../people/Wardrobe.js';
+import { pick } from '../../state/Chance.js';
 
 /** Filled in by live.js: { ctx, enter(mode) }. */
 export const link = { ctx: null, enter: null };
-const euro = c => `€${(c / 100).toFixed(2)}`, pick = a => a[(Math.random() * a.length) | 0], near = (X, Z, R) => (save, E) => Math.hypot(E.px - X, E.pz - Z) < R, ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
+const euro = c => `€${(c / 100).toFixed(2)}`, near = (X, Z, R) => (save, E) => Math.hypot(E.px - X, E.pz - Z) < R, ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 // ── The night: from ten to seven, Thursday to Sunday ──
 export const nightNo = () => clock.dayNumber - (clock.minute < 720 ? 1 : 0), nightDay = () => (clock.weekday + (clock.minute < 720 ? 6 : 0)) % 7, isNight = () => clock.minute >= 1320 || clock.minute < 420, isOpen = () => isNight() && nightDay() > 2;
 const me = () => (link.ctx ? (link.ctx.save.club ||= {}) : {}), keep = () => link.ctx?.store();

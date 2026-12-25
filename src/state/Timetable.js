@@ -65,4 +65,4 @@ export const Timetable = {
 };
 // The game was away (another app, the screen off): the trains waited too, so your train is still where you left it.
 let away = 0; document.addEventListener('visibilitychange', () => { const t = performance.now(); if (document.hidden) away = t; else if (away) { if (Timetable.anchor) Timetable.anchor.at += t - Math.max(away, Timetable.anchor.at); away = 0; } });
-globalThis.BerlinTimetable = Timetable;
+(globalThis.BerlinDev ??= {}).Timetable = Timetable;

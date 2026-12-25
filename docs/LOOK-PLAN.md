@@ -25,4 +25,4 @@ Rules
 - Quality: Low = no shadows, no environment light. Medium = still sun shadow, renewed after 7 m. High = live shadows.
 - New neighbourhood: `osm2walk.py` → `osm2routes.py` → entry in `SPOTS` (Walk3D.js).
 
-Console: `BerlinCrowd.status()`, `BerlinPeople.status()`, `BerlinWalk3D.status()`, `BerlinAmbience.status()`.
+Console: `BerlinDev.Crowd.status()`, `BerlinDev.People.status()`, `BerlinWalk3D.status()`, `BerlinDev.Ambience.status()`.

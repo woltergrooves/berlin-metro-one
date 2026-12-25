@@ -17,12 +17,12 @@ await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b
 await page.evaluate(() => [...document.querySelectorAll('button')].find(b => /new game/i.test(b.textContent))?.click());
 await page.waitForFunction(() => window.BerlinCoreReady === true, null, { timeout: 300000 });
 await page.evaluate(() => document.querySelector('#startButton')?.click());
-await page.waitForFunction(() => globalThis.BerlinGodTeleport?.status().installed && globalThis.BerlinLines?.U9?.status().installed, null, { timeout: 300000 });
+await page.waitForFunction(() => globalThis.BerlinDev?.GodTeleport?.status().installed && globalThis.BerlinLines?.U9?.status().installed, null, { timeout: 300000 });
 await page.waitForTimeout(8000);
 const shot = async name => { const s = await page.context().newCDPSession(page); const r = await s.send('Page.captureScreenshot', { format: 'png' }); await fs.writeFile(`${outDir}/${name}.png`, Buffer.from(r.data, 'base64')); await s.detach(); };
 const open = () => page.evaluate(() => document.querySelector('#god3').click());
 const where = () => page.evaluate(() => { const p = globalThis.__berlinMetroGame.player; return { line: p.__line, st: p.__lineStation, u8: p.__u8FullStation, cur: p.currentStation?.id, z: Math.round(p.position.z) }; });
-const st = await page.evaluate(() => globalThis.BerlinGodTeleport.status());
+const st = await page.evaluate(() => globalThis.BerlinDev?.GodTeleport.status());
 check('9 lijnen', st.lines.length === 9, JSON.stringify(st.lines));
 check('geen oude per-lijn-blokken', await page.evaluate(() => !document.querySelector('#U7God,#U1God,#U9God')));
 await open(); await page.waitForTimeout(800); await shot('god_open');

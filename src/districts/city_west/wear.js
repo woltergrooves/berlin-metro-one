@@ -12,7 +12,7 @@ const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^
 
 // ── What it costs today ── January and July: real sales. Warm things are cheap in summer, a few per cent up or down every day.
 export const sale = () => season.month === 1 || season.month === 7;
-export const drift = id => 1 + ((hash(id + clock.dayNumber) % 13) - 6) / 100;
+export const drift = id => 1 + ((hash(id + clock.cityDay) % 13) - 6) / 100;
 export function price(base, id = '', warm = 0) { const m = season.month, day = drift(id), s = sale() ? 0.62 : 1, w = warm > 1 ? (m >= 5 && m <= 8 ? 0.8 : m >= 11 ? 1.08 : 1) : 1; return Math.max(100, Math.round(base * day * s * w / 100) * 100 - (base > 2000 ? 10 : 0)); }
 export const euro = c => `€${(c / 100).toFixed(2)}`;
 

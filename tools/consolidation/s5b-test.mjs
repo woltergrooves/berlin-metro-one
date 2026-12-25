@@ -25,7 +25,7 @@ const shot = async name => { const s = await page.context().newCDPSession(page);
 const S = () => page.evaluate(() => globalThis.BerlinLines.S5.status());
 // Spel vooruitspoelen tot `cond` waar is (headless ±1 fps): per stap 2 spelseconden.
 const until = async (cond, maxSec = 400) => { for (let t = 0; t < maxSec; t += 2) { if (await page.evaluate(cond)) return true; await page.evaluate(() => globalThis.BerlinLines.S5.simulate(2)); } return page.evaluate(cond); };
-await page.evaluate(h => globalThis.BerlinClock?.setHour?.(Number(h)), hour);
+await page.evaluate(h => globalThis.BerlinDev?.Clock?.setHour?.(Number(h)), hour);
 
 // 1. Treinen: 10 stuks (S5 2×2, S3/S7/S9 1×2), eigen model.
 let st = await S();

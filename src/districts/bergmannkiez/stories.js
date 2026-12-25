@@ -2,7 +2,7 @@
 // place. Format as in src/data/encountersBerlin.js and regulars.js. Nothing begins at the cemeteries, on the Mehringdamm in front of the barracks, or right beside a Stolperstein.
 
 const STONES = [[-1261, 3386], [-1244, 3504], [-1177, 3503], [-1613, 2890]], QUIET = [[-1400, 2707, 150], [-717, 3521, 130], [-559, 3531, 130], [-409, 3511, 130], [-240, 3560, 150], ...STONES.map(q => [...q, 14])];
-const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < q[2]); }, pick = (c, a) => a[Math.abs(c.day * 5 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
+const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < q[2]); }, pick = (c, a) => a[Math.abs(c.cityDay * 5 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 const SQUARE = round(-1240, 3450, 95), HALL = round(-980, 3345, 110), STREET = round(-1180, 3300, 190), HOF = round(-1660, 2950, 120), WATER = round(-1335, 3575, 80), KIEZ = round(-1130, 3350, 330);
 

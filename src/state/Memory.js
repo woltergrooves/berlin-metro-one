@@ -86,4 +86,4 @@ export const memory = {
 };
 clock.subscribe(() => { if (s) turn(); });
 document.addEventListener('berlin-three-jobs', () => memory.small(2));
-globalThis.BerlinMemory = memory;
+(globalThis.BerlinDev ??= {}).Memory = memory;

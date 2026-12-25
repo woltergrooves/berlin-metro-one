@@ -10,6 +10,7 @@ import { fixture, phase, ball, score, lately, next, outcome, FORM, L2, B2, LENGT
 import { CUPNAME } from './league.js';
 import { CX, CZ, YAW, BAYS, ring, open, seat, ground, LOW, UP } from './bowl.js';
 import { AF, SIDES, place } from './koepenick.js';
+import { dice, look } from '../../state/Chance.js';
 
 const PHONE = () => !!globalThis.matchMedia?.('(pointer: coarse)').matches, BPS = 1.6, COATS = ['#2b3138', '#4a5560', '#6b5a48', '#8a3a33', '#3f5a48', '#c9c2b0', '#35507a', '#7a6a8a', '#1d1f22', '#a07c4a'];
 // The two grounds: where the group stands, where you stand in it, where the gate is, where the stalls and the fans are (city metres)
@@ -28,7 +29,7 @@ export class MatchDay {
   constructor(ctx) { this.ctx = ctx; this.live = null; this.sound = new Crowd(); this.t = 0; this.joy = 0; this.sad = 0; this.beat = 0; this.seen = -1; this.in = null; this.half = PHONE(); }
   get now() { return this.ctx.clock.minute; }
   /** Today's match as long as something is going on around it, or null. After midnight it is another day: no match starts that late. */
-  today() { const c = this.ctx.clock, f = fixture(c.dayNumber, c.weekday); if (!f) return null; const p = phase(this.now - f.kick); return p.k === 'closed' ? null : [f, this.now - f.kick, p]; }
+  today() { const c = this.ctx.clock, f = fixture(c.cityDay, c.weekday); if (!f) return null; const p = phase(this.now - f.kick); return p.k === 'closed' ? null : [f, this.now - f.kick, p]; }
   // ── Everything that stands there ──
   build(f) {
     this.clear(); const G = GROUNDS[f.ground], g = (this.g = new THREE.Group()); g.name = 'OuterMatch'; g.position.set(G.x, 0, G.z); g.rotation.y = G.yaw; this.ctx.city.root.add(g); this.live = f; this.G = G; const c = Math.cos(G.yaw), s = Math.sin(G.yaw); this.local = (X, Z) => [(X - G.x) * c - (Z - G.z) * s, (X - G.x) * s + (Z - G.z) * c]; this.city = (x, z) => [G.x + x * c + z * s, G.z - x * s + z * c];
@@ -95,7 +96,7 @@ export class MatchDay {
   /** Six fans who walk: to the ground before, home after the match. */
   walk(dt, eye, x, z, t, p) {
     const go = p.k === 'before' ? 1 : p.k === 'after' ? -1 : 0, R = this.G.route; if (!go) { for (const w of this.walkers) w.drop(); this.walkers.length = 0; return; }
-    if (this.walkers.length < 6 && Math.random() < dt * 1.4) { const r = R[Math.floor(Math.random() * R.length)]; let b = null; for (let i = 0; i + 1 < r.length; i++) for (let k = 0; k < 1; k += 0.1) { const X = mix(r[i][0], r[i + 1][0], k), Z = mix(r[i][1], r[i + 1][1], k), d = Math.hypot(X - x, Z - z); if (d > 16 && d < 60 && (!b || Math.random() < 0.3)) b = [X, Z, r, i]; } if (b) { const q = this.ctx.city.stream.freeNear(b[0], b[1]); if (Math.hypot(q[0] - x, q[1] - z) > 9) { const w = new Walker(this.ctx.city.root, { x: q[0], y: 0.1, z: q[1], speed: go > 0 ? 1.5 : 1.25, seed: Math.floor(Math.random() * 9e5) }), i = go > 0 ? b[3] + 1 : b[3]; w.way = go > 0 ? b[2].slice(i) : b[2].slice(0, i + 1).reverse(); w.fan = Math.random(); w.sad = this.sadEnd; this.walkers.push(w); } } }
+    if (this.walkers.length < 6 && look() < dt * 1.4) { const Q = dice(`fans ${this.live.home.id}`, `${go} ${this.fans = (this.fans || 0) + 1}`), r = Q.of(R); let b = null; for (let i = 0; i + 1 < r.length; i++) for (let k = 0; k < 1; k += 0.1) { const X = mix(r[i][0], r[i + 1][0], k), Z = mix(r[i][1], r[i + 1][1], k), d = Math.hypot(X - x, Z - z); if (d > 16 && d < 60 && (!b || Q() < 0.3)) b = [X, Z, r, i]; } if (b) { const q = this.ctx.city.stream.freeNear(b[0], b[1]); if (Math.hypot(q[0] - x, q[1] - z) > 9) { const w = new Walker(this.ctx.city.root, { x: q[0], y: 0.1, z: q[1], speed: go > 0 ? 1.5 : 1.25, seed: 1 + Math.floor(Q() * 9e5) }), i = go > 0 ? b[3] + 1 : b[3]; w.way = go > 0 ? b[2].slice(i) : b[2].slice(0, i + 1).reverse(); w.fan = Q(); w.sad = this.sadEnd; this.walkers.push(w); } } }
     for (const w of this.walkers) { if (!w.target) { const n = w.way.shift(); if (n) { const q = this.ctx.city.stream.freeNear(n[0] + (w.fan - 0.5) * 5, n[1] + (w.fan - 0.5) * 5); w.to(...q); } else w.over = true; } w.talk = !w.sad && w.fan < 0.5; w.update(dt, eye, 70); if (w.neck && w.neck[0] !== w.fig) { w.neck[1].removeFromParent(); w.neck = null; } if (w.fig && !w.neck) { const s = new THREE.Mesh(this.neck(), mat('scarf-' + this.live.home.id, { vertexColors: false, color: w.fan < 0.7 ? this.live.home.col : this.live.home.col2 })); w.fig.root.add(s); w.neck = [w.fig, s]; } if (w.over || w.dist > 78) { w.neck?.[1].removeFromParent(); w.neck = null; w.drop(); w.gone = true; } } this.walkers = this.walkers.filter(w => !w.gone);
   }
   // ── Every frame ──
@@ -142,6 +143,6 @@ export class MatchDay {
   }
   clear() { if (!this.live) return; if (this.in) { this.in.over = true; this.in = null; globalThis.BerlinStory?.bets?.watch(null); } this.near?.dispose(); this.crowd?.dispose(); this.near = this.crowd = this.neck2 = null; for (const w of this.walkers || []) { w.neck?.[1].removeFromParent(); w.drop(); } this.walkers = []; this.sound.stop(); this.g.removeFromParent(); this.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (!Object.values(this.geo || {}).includes(o.geometry) && o.geometry !== this.neckGeo) o.geometry?.dispose?.(); if (o.material && !o.material.userData?.shared) { o.material.map?.dispose(); o.material.dispose(); } }); this.g = this.live = null; this.fk = null; JOY.value = 0; LIGHT.value = 0; WAVE.value = -99; }
   sleep() { this.clear(); }
-  status() { return this.live ? { match: `${this.live.home.name} ${score(this.live, this.mt ?? -1).join(':')} ${this.live.away.name}`, minute: Math.round(this.mt), phase: this.p?.k, in: !!this.in } : { next: next(this.ctx.clock.dayNumber, this.ctx.clock.weekday, this.now)?.[1].home.name }; }
+  status() { return this.live ? { match: `${this.live.home.name} ${score(this.live, this.mt ?? -1).join(':')} ${this.live.away.name}`, minute: Math.round(this.mt), phase: this.p?.k, in: !!this.in } : { next: next(this.ctx.clock.cityDay, this.ctx.clock.weekday, this.now)?.[1].home.name }; }
 }
 export const ITEMS = [['stadionwurst', 'Stadium bratwurst in a roll', 400, '🌭'], ['becherbier', 'Beer in a cup', 480, '🍺'], ['schal-kranich', 'Kranich scarf, petrol and cream', 1800, '🧣'], ['schal-biber', 'Biber scarf, amber and bark', 1800, '🧣']];

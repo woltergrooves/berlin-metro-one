@@ -24,6 +24,7 @@ import './Torch.js';
 import { Tick } from './Tick.js';
 import { clock } from './Clock.js';
 import { SkyDome } from './Outdoor.js';
+import { MaterialBase } from './MaterialBase.js';
 
 const STORE_KEY = 'berlinLife.quality';
 export const PROFILES = {
@@ -245,7 +246,7 @@ export const RenderBase = {
     quality = q;
     try { localStorage.setItem(STORE_KEY, q); } catch {}
     applyQuality();
-    globalThis.BerlinMaterials?.rescan?.();   // G3a: laag → midden zet Lambert-materialen direct om
+    MaterialBase.rescan?.();   // G3a: laag → midden zet Lambert-materialen direct om
     return true;
   },
   /** Draws a room while the street outside has its own light (HomeView.js): lamps from above and what comes in through the windows, no haze, no rain on the floor. cosy = 1: only the lamps. */
@@ -260,7 +261,7 @@ export const RenderBase = {
     const r = game?.renderer;
     return { quality, auto: !storedQuality(), environment: current, toneMapping: 'Neutral', exposure: r?.toneMappingExposure,
       pixelRatio: r?.getPixelRatio(), shadows: !!r?.shadowMap.enabled, ...counts,
-      materials: globalThis.BerlinMaterials?.status?.() && (({ converted, tuned }) => ({ converted, tuned }))(globalThis.BerlinMaterials.status()),
+      materials: MaterialBase.status?.() && (({ converted, tuned }) => ({ converted, tuned }))(MaterialBase.status()),
       stationProfiles: globalThis.BerlinStationProfiles?.status?.().templates ?? null };
   },
   // GOD-menu: kwaliteitskeuze.

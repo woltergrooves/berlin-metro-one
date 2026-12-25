@@ -15,7 +15,7 @@ const SPOTS = [[-4.1, -0.5], [4.1, -0.5], [-4.1, -4.7], [4.1, -4.7], [0, -5]], K
 
 export class Tanz extends Room {
   constructor(ctx) {
-    super({ name: 'Uferstudios', W, D, H, door: 5, wall: '#d9d4c8', floor: '#3a3633', ceiling: '#5b5852', light: '#fff4e4', dim: 1 }); this.ctx = ctx; this.S = ctx.save.tanz ||= { n: 0 }; this.piece = PIECES[ctx.clock.dayNumber % 3]; this.d = null; this.dimmed = 1;
+    super({ name: 'Uferstudios', W, D, H, door: 5, wall: '#d9d4c8', floor: '#3a3633', ceiling: '#5b5852', light: '#fff4e4', dim: 1 }); this.ctx = ctx; this.S = ctx.save.tanz ||= { n: 0 }; this.piece = PIECES[ctx.clock.cityDay % 3]; this.d = null; this.dimmed = 1;
     this.build((k, g) => { this.walls(k, g); this.floorOf(k, g); }); this.team = SPOTS.map(([x, z], i) => this.person({ x, z, yaw: i === 4 ? 0 : PI, kind: KINDS[i], seed: 9320 + i })); this.team[4].talk = true; this.crowd([[-7, 0, 6.6, PI / 2 + 0.3, 'sit', 4], [-7, 0, 5.4, PI / 2, 'sit', 19], [-7, 0, 4.2, PI / 2, 'sit', 30]]);
     this.block(-W / 2, -6.6, 3.4, 7.4); this.block(5.6, 7.5, -8.8, -7.2);
     this.spot(0, 1.5, -5, () => (this.d ? '' : this.S.day === ctx.clock.dayNumber ? '🩰 “Once more, from the top?”' : '🩰 “Do you want to stand in? One of us has a cold.”'), () => this.start(), 9.6); this.spot(-7, 1, 5.4, () => (this.d ? '' : '💬 People on the bench'), () => this.bench(), 2.2); this.spot(6.6, 1, -7.9, () => (this.d ? '' : '🥁 The drum'), () => { Snd.count((this.dr = (this.dr || 0) + 1)); if (this.dr % 6 === 0) this.tell('The drum', 'Everybody in the room has started to walk in time without noticing. You could be in charge of a small country with this.', 6500); }, 1.8);

@@ -28,7 +28,7 @@ export const TAUT_SKIP = ROWS.flatMap(({ F, n }) => Array.from({ length: n * 2 }
 const ROW = 1, POTS = [0, 1, 2].map(i => ROWS[ROW].F.to(15.2 + i * 1.25, -4.9)), MAN = ROWS[ROW].F.to(13.2, -5.2), NAME = ['blue', 'yellow', 'red'];
 export class Painter {
   constructor(ctx, root) { Object.assign(this, { ctx, root, k: 0, state: 0 }); this.title = (a, b, ms = 8500) => ctx.title().show(a, b, ms); }
-  get day() { return this.ctx.clock.dayNumber; } get mine() { return DOORS.filter(d => d.row === ROW)[1 + Math.abs(this.day) % 5]; }
+  get day() { return this.ctx.clock.dayNumber; } get cityDay() { return this.ctx.clock.cityDay; } get mine() { return DOORS.filter(d => d.row === ROW)[1 + Math.abs(this.cityDay) % 5]; }
   there() { const { season: s, hour: h, clock: c } = this.ctx; return c.weekday < 6 && h >= 8 && h < 17 && s.rain < 0.3 && s.temp > -6; }
   make() {
     this.g = new THREE.Group(); this.root.add(this.g); const geo = new Build().box('#ffffff', 1.02, 2.1, 0.08, 0, 0.15, 0).box('#d8d5cc', 0.34, 0.5, 0.1, 0, 1.45, 0).box('#c9ccd0', 0.05, 0.16, 0.14, 0.4, 1.05, 0).mesh(M.plain()); this.doors = many(geo.geometry, M.plain(), DOORS.map(d => [d.x, 0, d.z, d.yaw, 1, 1, 1, DOOR[d.c]]), false); this.g.add(this.doors);

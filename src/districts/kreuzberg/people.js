@@ -1,6 +1,7 @@
 // Berlin Life — Kreuzberg/people: street scenes that only fit here, two people with a name and a story over several days (all invented), what people say in
 // passing, and one line for each quarter and sight. Same format as src/data/encountersBerlin.js and regulars.js.
-const pick = a => a[(Math.random() * a.length) | 0], round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, any = (...f) => (s, E) => f.some(q => q(s, E));
+import { pick } from '../../state/Chance.js';
+const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, any = (...f) => (s, E) => f.some(q => q(s, E));
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; }, TOR = round(610, 2270, 190), ORANIEN = any(round(690, 2010, 170), round(900, 2110, 190), round(500, 1930, 170)), PARK = round(1950, 2590, 260), WATER = any(round(900, 2700, 260), round(1200, 2860, 260)), SQUARE = round(1130, 1720, 220);
 
 export const scenes = [
@@ -38,9 +39,9 @@ export const scenes = [
     } },
   { id: 'kb-tavla', w: 1.6, hours: [13, 23], again: 3, when: any(TOR, PARK, round(1000, 2300, 260)), at: ['bench', 'cafe', 'walk', 'plaza'], cast: [{ k: 'm_old', seed: 4150, at: [-0.7, 0], face: 1.4, name: 'Orhan' }, { k: 'm_suit', seed: 4151, at: [0.7, 0], face: -1.4, name: 'Dr. Stein' }], props: [['stall', 0, 0, 1.57]], call: ['Şeş beş!', 'You are blowing on the dice again!'], label: 'Who is winning?',
     async talk(c) {
-      const a = await c.ask('“He is a judge,” says Orhan, “and I am a greengrocer. At the board he has never been right once in nineteen years.” The other one shakes the dice as if he wanted to wake them.', ['Bet €2 on Orhan', 'Bet €2 on the judge', 'Throw the dice for them']); const luck = 1 + ((c.day * 7 + 3) % 6), two = 1 + ((c.day * 11 + 1) % 6);
+      const a = await c.ask('“He is a judge,” says Orhan, “and I am a greengrocer. At the board he has never been right once in nineteen years.” The other one shakes the dice as if he wanted to wake them.', ['Bet €2 on Orhan', 'Bet €2 on the judge', 'Throw the dice for them']); const luck = 1 + ((c.cityDay * 7 + 3) % 6), two = 1 + ((c.cityDay * 11 + 1) % 6);
       if (a === 2) { await c.ask(luck === two ? `Double ${luck}. Both of them are silent. “Who is this person?” whispers the judge.` : `${luck} and ${two}. Orhan nods slowly. “An honest throw. Boring, but honest.”`); c.rep(luck === two ? 3 : 1, luck === two ? 'Good hands at Kottbusser Tor' : ''); return; }
-      if (!c.pay(200, 'the bet')) return void await c.ask('“On credit? In front of a judge?”'); c.time(15); const orhan = c.day % 3 !== 0; await c.ask(orhan ? 'Orhan claps the board shut. “Nineteen years and one day.”' : 'The judge throws a double six. He stands up. He has never stood up before. “Objection overruled!”', undefined, orhan ? 0 : 1); if ((a === 0) === orhan) c.earn(400, '🎲 Your bet'); c.rep(1);
+      if (!c.pay(200, 'the bet')) return void await c.ask('“On credit? In front of a judge?”'); c.time(15); const orhan = c.cityDay % 3 !== 0; await c.ask(orhan ? 'Orhan claps the board shut. “Nineteen years and one day.”' : 'The judge throws a double six. He stands up. He has never stood up before. “Objection overruled!”', undefined, orhan ? 0 : 1); if ((a === 0) === orhan) c.earn(400, '🎲 Your bet'); c.rep(1);
     } },
   { id: 'kb-lindenblatt', w: 1.4, hours: [9, 19], again: 6, when: SQUARE, at: ['bench', 'green', 'walk'], cast: [{ k: 'f_long', seed: 4160, at: [0, 0], name: 'Lady with a sketch pad' }], call: ['Please, do not move. You are the scale.'], label: 'Me?',
     async talk(c) {

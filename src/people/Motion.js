@@ -3,6 +3,7 @@
 //   A moment is a row of numbers: rotation vectors of pelvis, chest and head, then directions of thigh, calf, foot, upper arm and forearm, left and right.
 //   People.js asks moment() and lays it over the computed pose: running, cycling, sitting, falling and playing an instrument stay computed.
 import * as THREE from 'three';
+import { clock } from '../state/Clock.js';
 
 let D = null, M = null, wait = null; const S = new Map();
 export function loadMotion() {
@@ -19,7 +20,7 @@ const WAYS = {
 };
 const LIST = Object.fromEntries(Object.entries(WAYS).map(([k, t]) => [k, t.split(' ').flatMap(q => { const [n, c] = q.split('*'); return Array(+c).fill(n); })]));
 export function wayOf(seed, info) {
-  if (!D) return null; const L = LIST[/old/.test(info.age + info.id) ? 'old' : info.g] || LIST.male, m = globalThis.BerlinClock?.minute ?? 720; if ((m > 1350 || m < 300) && seed % 7 === 3 && !/old/.test(info.id)) return S.get('Drunk'); return S.get(L[Math.floor(seed * 0.61803 % 1 * L.length)]) || S.get('Neutral');
+  if (!D) return null; const L = LIST[/old/.test(info.age + info.id) ? 'old' : info.g] || LIST.male, m = clock.minute; if ((m > 1350 || m < 300) && seed % 7 === 3 && !/old/.test(info.id)) return S.get('Drunk'); return S.get(L[Math.floor(seed * 0.61803 % 1 * L.length)]) || S.get('Neutral');
 }
 export const way = n => S.get(n) || null;
 /** One moment: w = weight of the walk at phase ph (0 … 1), i = weight of standing at time t (s). Fills out[C]. */

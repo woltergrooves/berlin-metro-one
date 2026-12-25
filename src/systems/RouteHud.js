@@ -149,7 +149,7 @@ function install() {
   const game = globalThis.__berlinMetroGame;
   if (!game?.player || !globalThis.BerlinPhoneNetz) return false;
   Tick.every('route.hud', 700, () => { try { update(game); } catch (e) { status.error = String(e); } });
-  globalThis.BerlinRouteHud = { status: () => ({ ...status }), update: () => update(game), stop, open: openPlanner };
+  (globalThis.BerlinDev ??= {}).RouteHud = { status: () => ({ ...status }), update: () => update(game), stop, open: openPlanner };
   return true;
 }
 Tick.until('route.hud.install', 500, install, 120000);

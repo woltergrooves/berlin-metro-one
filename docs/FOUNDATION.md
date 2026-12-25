@@ -1,15 +1,16 @@
 # Foundation: time and owners
 
-Roadmap step 8g, done on 24 December 2026: time, owners and luck (block 1), names and bonds (2a), the director (2b), facts and police (3). The rest comes with later steps: who tells whom and the story (4, step 9), equal luck (5, before 9b), phone (6, 9d), prison (7, 9e), birthdays (8, 13g), a city of its own (9, 13f), together (10 and 11, 14 and 15).
+Roadmap step 8g, done on 24 December 2026: time, owners and luck (block 1), names and bonds (2a), the director (2b), facts and police (3). The rest comes with later steps: who tells whom and the story (4, step 9), equal luck (5, done on 25 December 2026), phone (6, 9d), prison (7, 9e), birthdays (8, 13g), a city of its own (9, 13f), together (10 and 11, 14 and 15).
 
-**Run `node tools/owner/check.mjs`, `node tools/memory/check.mjs` and `node tools/regie/check.mjs` before every push**, next to the code check and `tools/economy/check.mjs`. It reads all of `src/` and tries the rules below without a page.
+**Run `node tools/owner/check.mjs`, `node tools/owner/friends.mjs`, `node tools/memory/check.mjs` and `node tools/regie/check.mjs` before every push**, next to the code check and `tools/economy/check.mjs`. It reads all of `src/` and tries the rules below without a page.
 
 ## Which clock?
 | Word | Where | For |
 |---|---|---|
 | City clock | `cityClock` (`src/state/City.js`): `day`, `minute`, `weekday`, `date` | light, shops, crowds, timetable, what lies in the street |
 | Real date | `season.today`, `season.md` … (kept in `city.date`) | season, weather, feasts, strike, task of the day |
-| Own day | `clock.dayNumber` | your day number, rent |
+| Day of the city | `clock.cityDay` (= `cityClock.day`, `ctx.clock.cityDay`, `c.cityDay`) | **what lies, stands, plays or is said in the city.** Alone it is your own day number, on a visit that of the host (`clock.host`) |
+| Own day | `clock.dayNumber` | only what is yours: your day number, rent, “once a day”, what you did on which day |
 | Lived day | `clock.livedDay` | story deadlines, the house, wear of memory, everything "per day" |
 | Brake per job | `limit` (`src/state/Limit.js`) | everything that pays |
 | Played time | `clock.played`, minutes, one a second | deliveries, rest between events, income while you play |
@@ -49,9 +50,23 @@ The only file that writes a name, a bond, a fact or the record.
 - **`city.seed`:** a number for every city. The course of the market follows from it (`COURSES` in `Market.js`). Cities from before keep the old course.
 
 ## Luck
-- `chance(place, name)` (`src/state/Chance.js`): the same for everybody in the same city on the same day.
-- `look()`: only for what may differ on two screens.
+Since 25 December 2026 (block 5) nothing in the city is decided by the device any more. `src/state/Chance.js`:
+
+- `chance(place, name, day)`: a number for a place, the same for everybody in the same city on the same day. `span(60)` as the day: the same for an hour on the clock.
+- `dice(place, name, day)`: a whole row of luck from one throw: `R()`, `R.from(2, 5)`, `R.of(list)`. **A person or a car has dice of their own from their number (`seed`)**, so that everything they do follows from it. In step 14 a friend only has to hear the number and the spot.
+- `pick(list)`: one of the lines somebody can say, the same during an hour on the clock.
+- `look()`: only for what may differ on two screens: a sound, a splash, how a child runs about, when the next stranger speaks.
 - Never `Math.random()` in new code.
 
+**Choose from what is there, not from the player.** Two friends never stand in exactly the same spot. So do not throw dice round the player, but let every square, street or scene throw a number of its own and take the best one in reach: `Encounters.choice` and `.spot`, `CityLife.somebody` and `.spawnCar`. Sort a list first when it comes from the tiles, because every device loads them in another order.
+
+**What luck cannot do:** a car or a passer-by has the same number, face and way for both, but after a minute not the same place to the metre: that depends on the device and on who stood in front of it. Step 14 has to send the places.
+
+`tools/owner/friends.mjs` plays two friends, one on day 12 and one on day 40, with other scenes seen, tiles in another order and four metres apart, and compares what they get.
+
+## Names on globalThis
+- **An import first.** A name on `globalThis` is only for parts that load at different moments or need each other. `tools/owner/names.mjs` has every one with the reason; the check refuses any other, and also a name that is read but never set.
+- **For the console and the tools:** `(globalThis.BerlinDev ??= {}).Thing = thing;`. So `BerlinDev.Clock`, `BerlinDev.Season.set({ weather: 'snow' })`, `BerlinDev.Money`. The game never reads from it.
+
 ## The numbers in the check
-`tools/owner/baseline.json` counts per file what is still wrong: luck per device, the clock of the device, jumps of the clock, writing in somebody else's save, your day number as the seed of the city. **A number may only go down, and a new file starts at nothing.** After cleaning up: `node tools/owner/check.mjs --keep`. `--all` shows every place. The old places are converted in block 5, before step 9b.
+`tools/owner/baseline.json` counts per file what is still wrong: the clock of the device (mostly animals and boats that already run alike), jumps of the clock, writing in somebody else's save. Luck per device and your own day as the seed of the city are at nought. **A number may only go down, and a new file starts at nothing.** After cleaning up: `node tools/owner/check.mjs --keep`. `--all` shows every place.

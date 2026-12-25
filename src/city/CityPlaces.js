@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { Walker } from '../people/Crowd.js';
 import { clock } from '../state/Clock.js';
+import { chance, span } from '../state/Chance.js';
 
 const rnd = (x, z, k = 0) => { const s = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); }, TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), DAY = { Mo: 0, Tu: 1, We: 2, Th: 3, Fr: 4, Sa: 5, Su: 6 };
 /** Is a market open? s = opening_hours of OpenStreetMap (the simple forms), nothing known: Tuesday, Friday, Saturday from 8 to 14. */
@@ -76,7 +77,7 @@ export class CityPlaces {
       if (d < bd && (RIDE[n] || REST[n])) { bd = d; b = RIDE[n] ? { text: RIDE[n][0], fn: () => this.ride(n, X, Z, s) } : { text: REST[n][0], fn: () => this.rest(n) }; } }
     return b;
   }
-  rest(n) { const [, min, say] = REST[n]; globalThis.BerlinClock?.pass(min); const w = Math.random() < 0.5; this.game.ui?.notify?.(say || (w ? '🏓 21 to 17. He wants a rematch on Sunday' : '🏓 12 to 21. She plays here every day')); }
+  rest(n) { const [, min, say] = REST[n]; clock.pass(min); const w = chance('table tennis', 'who wins', span(60)) < 0.5; this.game.ui?.notify?.(say || (w ? '🏓 21 to 17. He wants a rematch on Sunday' : '🏓 12 to 21. She plays here every day')); }
   // ── Sitting on it ──
   ride(n, x, z, s) { globalThis.BerlinToday?.count('play'); this.act = { n, x, z, yaw: s[4] || 0, t: 0, f: RIDE[n][1], from: this.at0 }; const p = this.game.player; this.act.look = p.yaw; p.pitch = 0; p.__speed = 0; }
   stop() { const a = this.act; if (!a) return; if (this.ballMesh) this.ballMesh.visible = false; this.act = null; const p = this.game.player; p.pitch = 0; if (a.turned !== undefined) p.yaw = a.turned; if (a.ball && a.n) this.game.ui?.notify?.(a.goal ? `⚽ ${a.hit} of ${a.n} in` : `🏀 ${a.hit} of ${a.n} in`); }

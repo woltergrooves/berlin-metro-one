@@ -1,6 +1,7 @@
 import { Tick } from '../state/Tick.js';
 import { work, paid } from '../state/Work.js';
 import { clock } from '../state/Clock.js';
+import { dice } from '../state/Chance.js';
 const KEY='metro-economy-v2';
 const U2=['Pankow','Vinetastraße','Schönhauser Allee','Eberswalder Straße','Senefelderplatz','Rosa-Luxemburg-Platz','Alexanderplatz','Klosterstraße','Märkisches Museum','Spittelmarkt','Hausvogteiplatz','Stadtmitte','Anton-Wilhelm-Amo-Straße','Potsdamer Platz','Mendelssohn-Bartholdy-Park','Gleisdreieck','Bülowstraße','Nollendorfplatz','Wittenbergplatz','Zoologischer Garten','Ernst-Reuter-Platz','Deutsche Oper','Bismarckstraße','Sophie-Charlotte-Platz','Kaiserdamm','Theodor-Heuss-Platz','Neu-Westend','Olympia-Stadion','Ruhleben'];
 const U8=['Wittenau','Rathaus Reinickendorf','Karl-Bonhoeffer-Nervenklinik','Lindauer Allee','Paracelsus-Bad','Residenzstraße','Franz-Neumann-Platz','Osloer Straße','Pankstraße','Gesundbrunnen','Voltastraße','Bernauer Straße','Rosenthaler Platz','Weinmeisterstraße','Alexanderplatz','Jannowitzbrücke','Heinrich-Heine-Straße','Moritzplatz','Kottbusser Tor','Schönleinstraße','Hermannplatz','Boddinstraße','Leinestraße','Hermannstraße'];
@@ -19,15 +20,15 @@ const DESTS=[
 ];
 const CARGO=['snack box','drinks pack','small order','magazine bundle','shopping bag'];
 const euro=c=>`€${((c||0)/100).toFixed(2)}`;
-const rand=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
 function state(game){if(game.metroEconomy)return game.metroEconomy;try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}}
 function ensure(s){if(!s)return null;s.surfaceItems??={};s.jobs??={};s.jobHistory??=[];s.jobStats??={done:0,failed:0,reputation:0};return s}
 function save(game,s){if(!s)return;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{};if(game.economy){game.economy.collectedPfand=s.pfand||0;game.economy.hasTicket=!!s.ticket}game.ui?.updateEconomy?.({balanceCents:s.balanceCents||0,hasTicket:!!s.ticket,collectedPfand:s.pfand||0,ticketCents:400});document.dispatchEvent(new CustomEvent('metro-economy-changed'))}
 function hopsTo(d){const ai2=U2.indexOf('Alexanderplatz'),ai8=U8.indexOf('Alexanderplatz');return d.line==='U8'?Math.abs(U8.indexOf(d.name)-ai8):Math.abs(U2.indexOf(d.name)-ai2)}
 /** Miro gives the long ways to those he knows. */
 const reach=step=>step?[...DESTS].sort((a,b)=>hopsTo(b)-hopsTo(a)).slice(0,step>1?4:7):DESTS;
-function weightedPick(step=0){const bag=[];for(const d of reach(step))for(let i=0;i<d.weight;i++)bag.push(d);return bag[Math.floor(Math.random()*bag.length)]}
-function makeOffer(s){const w=(work.times('parcel',s.jobStats?.done),work.offer('parcel'));let d=weightedPick(w.step);const last=s.jobs?.lastDestination;for(let i=0;i<8&&d.name===last;i++)d=weightedPick(w.step);const hops=hopsTo(d);const seconds=Math.max(180,Math.min(480,150+hops*20+rand(0,35)));const mid=reach(w.step).reduce((n,q)=>n+hopsTo(q),0)/reach(w.step).length,part=Math.max(.85,Math.min(1.2,.7+.3*hops/mid)),basePay=Math.round(w.pay*part/10)*10,maxTip=Math.round(w.tip*2*part/10)*10;return {v:2,id:`offer-${Date.now()}-${rand(100,999)}`,from:'Alexanderplatz',to:d.name,line:d.line,note:d.note,cargo:CARGO[rand(0,CARGO.length-1)],hops,seconds,basePay,maxTip}}
+function weightedPick(step,R){const bag=[];for(const d of reach(step))for(let i=0;i<d.weight;i++)bag.push(d);return R.of(bag)}
+/** The n-th parcel of today: opening the game again does not give another one. */
+function makeOffer(s){const w=(work.times('parcel',s.jobStats?.done),work.offer('parcel'));const st=s.jobStats||{},n=(st.done||0)+(st.failed||0),R=dice(`parcel ${n}`,'offer'),rand=(a,b)=>Math.floor(R.from(a,b+1));let d=weightedPick(w.step,R);const last=s.jobs?.lastDestination;for(let i=0;i<8&&d.name===last;i++)d=weightedPick(w.step,R);const hops=hopsTo(d);const seconds=Math.max(180,Math.min(480,150+hops*20+rand(0,35)));const mid=reach(w.step).reduce((n,q)=>n+hopsTo(q),0)/reach(w.step).length,part=Math.max(.85,Math.min(1.2,.7+.3*hops/mid)),basePay=Math.round(w.pay*part/10)*10,maxTip=Math.round(w.tip*2*part/10)*10;return {v:2,id:`offer-${clock.dayNumber}-${n}`,from:'Alexanderplatz',to:d.name,line:d.line,note:d.note,cargo:CARGO[rand(0,CARGO.length-1)],hops,seconds,basePay,maxTip}}
 /** More than this on one day Miro does not have. */
 const more=()=>work.left('parcel')>0;
 function currentOffer(s){if(!s.jobs.offer||s.jobs.offer.v!==2)s.jobs.offer=makeOffer(s);return s.jobs.offer}

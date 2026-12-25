@@ -18,7 +18,7 @@ await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b
 await page.evaluate(() => [...document.querySelectorAll('button')].find(b => /new game/i.test(b.textContent))?.click());
 await page.waitForFunction(() => window.BerlinCoreReady === true, null, { timeout: 300000 });
 await page.evaluate(() => document.querySelector('#startButton')?.click());
-await page.waitForFunction(() => globalThis.BerlinLines?.S2?.status().installed && globalThis.BerlinRouteHud, null, { timeout: 200000 });
+await page.waitForFunction(() => globalThis.BerlinLines?.S2?.status().installed && globalThis.BerlinDev?.RouteHud, null, { timeout: 200000 });
 await page.waitForTimeout(15000);
 const shot = async name => { const s = await page.context().newCDPSession(page); const r = await s.send('Page.captureScreenshot', { format: 'png' }); await fs.writeFile(`${outDir}/${name}.png`, Buffer.from(r.data, 'base64')); await s.detach(); };
 const pos = () => page.evaluate(() => { const g = globalThis.__berlinMetroGame, p = g.player; return { x: Math.round(p.position.x * 10) / 10, z: Math.round(p.position.z), line: p.__line, st: p.__lineStation, street: !!p.__streetMode }; });
@@ -30,7 +30,7 @@ const walkUntil = async (cond, yaw = 1.57, ms = 90000, arg = null) => {
   await page.waitForTimeout(2500);
   return ok;
 };
-await page.evaluate(h => globalThis.BerlinClock?.setHour?.(Number(h)), hour);
+await page.evaluate(h => globalThis.BerlinDev?.Clock?.setHour?.(Number(h)), hour);
 const L = 'S2', S = (fn, arg) => page.evaluate(fn, arg);
 const st = () => S(() => globalThis.BerlinLines.S2.status());
 
@@ -110,7 +110,7 @@ await page.waitForTimeout(2500);
 const r = await S(() => [globalThis.BerlinPhoneNetz.plan('Gesundbrunnen', 'Potsdamer Platz'), globalThis.BerlinPhoneNetz.plan('Alexanderplatz', 'Anhalter Bahnhof')]);
 check('planner: Gesundbrunnen → Potsdamer Platz = S2', /S2/.test(r[0]?.legs?.[0]?.chip || ''), JSON.stringify(r[0]).slice(0, 200));
 check('planner: Alexanderplatz → Anhalter Bahnhof', !!r[1] && r[1].legs.some(g => /S2/.test(g.chip)), JSON.stringify(r[1]).slice(0, 300));
-const god = await S(() => globalThis.BerlinGodTeleport?.status?.());
+const god = await S(() => globalThis.BerlinDev?.GodTeleport?.status?.());
 check('GOD menu knows S2', JSON.stringify(god || {}).includes('S2'), JSON.stringify(god).slice(0, 200));
 
 console.log('result', pass, '/', pass + fail);

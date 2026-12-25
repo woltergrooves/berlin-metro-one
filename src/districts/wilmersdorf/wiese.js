@@ -30,7 +30,7 @@ const COLD = 170;
 export class Wiese {
   constructor(o) { this.o = o; this.ctx = o.ctx; this.m = null; this.tray = null; this.box = null; this.job = null; this.held = null; this.chatN = {}; }
   get s() { const s = (this.ctx.save.thai ||= {}); s.words ||= {}; return s; }
-  get day() { return this.ctx.clock.dayNumber; }
+  get day() { return this.ctx.clock.dayNumber; } get cityDay() { return this.ctx.clock.cityDay; }
   isOpen() { return open(this.ctx.season, this.ctx.clock.weekday, this.ctx.hour); }
   title(n, l, ms = 8000) { this.ctx.title().show(n, l, ms); }
   // ── Every frame ──
@@ -70,14 +70,14 @@ export class Wiese {
     }
   }
   // ── Whose blanket? Every day another one has room. ──
-  free(h) { const K = Object.keys(HOSTS), i = ((this.day % 4) + 4) % 4; return h === K[i] || h === K[(i + 2) % 4] && this.ctx.hour > 15; }
+  free(h) { const K = Object.keys(HOSTS), i = ((this.cityDay % 4) + 4) % 4; return h === K[i] || h === K[(i + 2) % 4] && this.ctx.hour > 15; }
   ask(h) {
     const w = this.m.hosts[h], T = TALK[h], t = this.tray; if (!w || !t) return;
     this.talk(w, HOSTS[h][2], async c => {
       if (!this.free(h)) { t.no.includes(h) || t.no.push(h); await c.ask(T[0], [t.no.length > 1 ? 'Then I will go on' : 'Never mind, enjoy it']); if (t.no.length === 3) c.note('That was three blankets. The fourth one is always nicer'); return; }
       const a = await c.ask(T[1], h === 'cross' ? ['The Ob', 'No idea. May I sit anyway?'] : ['Thank you', 'I will not stay long']); if (this.tray !== t) return; const D = DISHES[t.dish], cold = t.t > COLD, s = this.s; Snd.slurp(); c.time(8);
       const taste = t.dish === 0 ? ['Sour, sweet, crunchy, and no fire anywhere. It is a salad that means well.', 'After the third bite you notice that your ears are taking part.', 'You do not say anything for a while. Somebody passes you rice, then water, then more rice. “Khun Malee?” they ask. You nod with wet eyes.'][t.hot] : ['', 'The outside is sweet and a little burnt, and that is the best part. You wipe your fingers on the grass like everybody else.', 'You wait, as Khun Nok has said. You do not wait long enough. You look at the sky with an open mouth.', 'The broth is clear and has worked for a long time. It is quiet on the blanket as long as there is some left.', 'A squeeze of lime, some peanuts. You understand why Uwe has stayed.', 'It gets three colours lighter while you drink. You have stirred it after all.', 'Warm rice, cold mango, a little salt. You look at your trouser leg. It really is longer.'][t.dish];
-      await c.ask(`${cold ? 'It has gone cold on the way. ' : ''}${taste}`, [cold ? 'Still good' : 'Go on eating']); const L = T[2], n = ((this.day + (s.ate || 0)) % L.length + L.length) % L.length; c.time(12); await c.ask(h === 'cross' && a === 0 ? L[0] : h === 'cross' && !n ? L[1] : L[n], ['Listen a little longer', 'I have to go on']); if (this.tray !== t) return;
+      await c.ask(`${cold ? 'It has gone cold on the way. ' : ''}${taste}`, [cold ? 'Still good' : 'Go on eating']); const L = T[2], n = ((this.cityDay + (s.ate || 0)) % L.length + L.length) % L.length; c.time(12); await c.ask(h === 'cross' && a === 0 ? L[0] : h === 'cross' && !n ? L[1] : L[n], ['Listen a little longer', 'I have to go on']); if (this.tray !== t) return;
       c.take(D[0]); t.mesh.geometry.dispose(); this.held?.removeFromParent(); this.held = null; this.tray = null; this.dirty = t.id; s.ate = (s.ate || 0) + 1; this.ctx.store(); c.time(15); c.rep(s.ate === 1 ? 3 : 1, s.ate === 1 ? 'You have eaten on a strange blanket' : ''); this.o.later(() => this.ctx.say(`The plate goes back to ${TRADERS[t.id].n}: ${eur(PF)}`), 3200);
     }, h);
   }

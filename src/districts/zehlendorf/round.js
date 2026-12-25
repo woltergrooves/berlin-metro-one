@@ -50,7 +50,7 @@ export class Round {
   }
 
   aim(d) { const [x, z] = this.pos, a = this.me.yaw, b = [0, 0.3, -0.3, 0.7, -0.7, 1.2, -1.2, 1.8, -1.8, 2.5, -2.5, PI].find(q => wet(x - Math.sin(a + q) * d, z - Math.cos(a + q) * d)) ?? 0; return [x, z, -Math.sin(a + b), -Math.cos(a + b)]; }
-  throwStick(cb) { const [x, z, u, v] = this.aim(9); this.wood ||= (() => { const k = new Skin(); k.bar('#7a5a3c', [-0.22, 0, 0], [0.2, 0.02, 0], 0.03).bar('#6b4c32', [0.05, 0, 0], [0.14, 0.09, 0.02], 0.018); const m = k.mesh(M.plain()); this.root.add(m); return m; })(); this.wood.visible = true; const D = 9 + rnd(this.n, 4, this.ctx.clock.dayNumber) * 4; this.stick = { t: 0, x, z, X: x + u * D, Z: z + v * D, cb }; this.fetch = 'go'; noise(0, 0.3, 0.1, 900, 0.5); }
+  throwStick(cb) { const [x, z, u, v] = this.aim(9); this.wood ||= (() => { const k = new Skin(); k.bar('#7a5a3c', [-0.22, 0, 0], [0.2, 0.02, 0], 0.03).bar('#6b4c32', [0.05, 0, 0], [0.14, 0.09, 0.02], 0.018); const m = k.mesh(M.plain()); this.root.add(m); return m; })(); this.wood.visible = true; const D = 9 + rnd(this.n, 4, this.ctx.clock.cityDay) * 4; this.stick = { t: 0, x, z, X: x + u * D, Z: z + v * D, cb }; this.fetch = 'go'; noise(0, 0.3, 0.1, 900, 0.5); }
   run(dt) {
     const s = this.stick, D = this.dog, W = this.wood; s.t += dt; const k = Math.min(1, s.t / 1.05), slow = wet(D.x, D.z) && !this.frozen;
     if (this.fetch === 'go') {
@@ -60,7 +60,7 @@ export class Round {
 
   pick() { this.stone = { mode: 'hand', t: 0 }; noise(0, 0.08, 0.1, 1500); if (!this.ctx.save.best) this.ctx.say('🪨 Throw when it lies flat'); }
   flat(t) { return Math.sin(t * 2.5); }
-  throwStone() { const S = this.stone, q = 1 - Math.abs(this.flat(S.t)), [x, z, dx, dz] = this.aim(8), n = Math.round(q ** 1.6 * (this.frozen ? 14 : 10) + rnd(S.t * 10 | 0, this.ctx.clock.dayNumber)); Object.assign(S, { mode: 'fly', t: 0, n: Math.max(0, n), j: 0, x, z, dx, dz, d: 0, from: 0, len: Math.max(4.4, edge(x, z) + 1.5) }); noise(0, 0.18, 0.1, 1200, 0.5); }
+  throwStone() { const S = this.stone, q = 1 - Math.abs(this.flat(S.t)), [x, z, dx, dz] = this.aim(8), n = Math.round(q ** 1.6 * (this.frozen ? 14 : 10) + rnd(S.t * 10 | 0, this.ctx.clock.cityDay)); Object.assign(S, { mode: 'fly', t: 0, n: Math.max(0, n), j: 0, x, z, dx, dz, d: 0, from: 0, len: Math.max(4.4, edge(x, z) + 1.5) }); noise(0, 0.18, 0.1, 1200, 0.5); }
   fly(dt) {
     const S = this.stone; S.t += dt; const m = this.pebble ||= (() => { const k = new Skin(); k.add(new THREE.SphereGeometry(0.055, 10, 7).scale(1.25, 0.4, 1), '#7d8288', 0, 0, 0); const o = k.mesh(M.plain()); this.root.add(o); return o; })(); m.visible = true;
     if (S.mode === 'hand') { const [x, z] = this.pos; if (S.t > 14 || Math.hypot(x - (S.px ??= x), z - (S.pz ??= z)) > 7) { this.stone = null; m.visible = false; return; } const a = this.me.yaw, tilt = this.flat(S.t); m.position.set(x - Math.sin(a) * 0.62 + Math.cos(a) * 0.2, 1.42 + tilt * 0.03, z - Math.cos(a) * 0.62 - Math.sin(a) * 0.2); m.rotation.set(0, a, tilt * 0.9, 'YXZ'); return; }

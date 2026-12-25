@@ -4,7 +4,7 @@ import { KB } from './town.js';
 
 /** Graves, memorial, Stolpersteine: within 150 m of them no scene begins. */
 const QUIET = [[8360, 6412], [7532, 6342], [7411, 6621], [7391, 6613], [7327, 6383], [7238, 6228], [7264, 6529], [7788, 7649], [7733, 7542], [6844, 7172], [6784, 7122]];
-const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
+const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 const SQUARE = round(7430, 6850, 95), CAMPUS = round(7880, 7050, 170), STREET = round(7760, 6850, 230), BANK = round(7990, 7400, 170), VILLAS = round(7740, 6410, 170), CORNER = round(8080, 7110, 170), WEST = round(7340, 7110, 110);
 

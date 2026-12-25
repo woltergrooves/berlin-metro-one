@@ -55,7 +55,7 @@
   }catch(e){summary.storageAvailable=false;summary.error=String(e?.message||e)}
   return summary
  }
- window.BerlinSaveGuard={version:1,get status(){return {...status}},validate,captureLive,exportData,backupKey:KEY,
+ (globalThis.BerlinDev ??= {}).SaveGuard={version:1,get status(){return {...status}},validate,captureLive,exportData,backupKey:KEY,
   // Deliberately no restore or automatic migration; avoids overwriting existing saves.
   readBackup:()=>{try{const x=localStorage.getItem(KEY);return x?JSON.parse(x):null}catch{return null}}
  };

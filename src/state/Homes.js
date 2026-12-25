@@ -75,4 +75,4 @@ for (const id of Object.keys(ADDR)) week.bill('home:' + id, {
 });
 /** Tenants pay on Monday as well, and only for weeks that were really played. A quarter of what is over goes to the tax office at once. */
 week.onSettled(() => { let sum = 0, out = 0; for (const e of S().list) { if (e.how === 'own' && e.let) { out += due(e); if (e.since < week.n) { const c = homes.brings(e); sum += c; money.earn(c, { label: 'Rent from your tenant', where: homes.name(e.id), src: 'homes', kind: 'rent' }); } } } const tax = ten(Math.max(0, sum - out - LET.free) * LET.tax); if (tax) money.pay(tax, { label: 'Tax on rent', where: 'Finanzamt', src: 'homes', kind: 'rent' }); });
-globalThis.BerlinHomes = homes;
+(globalThis.BerlinDev ??= {}).Homes = homes;

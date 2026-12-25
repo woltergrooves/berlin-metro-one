@@ -4,7 +4,7 @@ import { season } from '../../state/Season.js';
 
 const Z = 'ABCDEFGIKLMOPRSVWYZ-', QUIET = [[-7646, 9510, 170], [-5209, 10518, 170]], round = (x, z, r, also) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && QUIET.every(q => Math.hypot(a - q[0], b - q[1]) > q[2]) && (!also || also()); };
 const BURG = round(-7735, 9200, 190), HILL = round(-5690, 11600, 170), WEST = round(-7900, 8310, 150), DORF = round(-6550, 9000, 150), KANAL = round(-6740, 9680, 190), WILD = round(-4035, 9660, 170), TRAM = round(-5850, 10050, 120), LANK = round(-3890, 8880, 150);
-const pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
+const pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 
 export const scenes = [
   { id: 'lf-paket', zone: Z, w: 3, hours: [9, 18], again: 4, when: BURG, at: ['walk', 'wall', 'green', 'plaza'], cast: [{ k: 'f_stripe', seed: 14401, at: [0, 0], name: 'A parcel driver' }], props: [['boxes', 0.7, 0.15]], call: ['Hello? Castle?', 'I have a parcel for the drawbridge!'], label: 'Is nobody at home?',

@@ -88,4 +88,4 @@ week.bill('cars', {
   label: 'Your car', where: () => `Tax, insurance, permit${S().list.some(c => c.fines) ? ', fines' : ''}`, src: 'car', cents: due,
   take(paid, all) { let gap = all - paid; for (const c of S().list) { c.weeks = (c.weeks || 0) + 1; c.fines = 0; c.owe = 0; if (c.tune?.tyres === 'sport' && c.weeks - (c.tw || 0) >= TUNE.weeks) { delete c.tune.tyres; delete c.tp?.tyres; c.bald = 1; } } for (const c of S().list) { const most = spec(c).week * MOTOR.owe, o = Math.min(gap, most); c.owe = o; gap -= o; } cars.store(); },   // what you cannot pay stays open, up to four weeks of it; nobody takes your car away
 });
-globalThis.BerlinCars = cars;
+(globalThis.BerlinDev ??= {}).Cars = cars;

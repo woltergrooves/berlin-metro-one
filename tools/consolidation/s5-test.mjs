@@ -32,7 +32,7 @@ const walkUntil = async (cond, yaw = 1.57, ms = 90000) => {
   await page.waitForTimeout(2500);
   return ok;
 };
-await page.evaluate(h => globalThis.BerlinClock?.setHour?.(Number(h)), hour);
+await page.evaluate(h => globalThis.BerlinDev?.Clock?.setHour?.(Number(h)), hour);
 const SKIP = !!process.env.SKIP, L = 'S5';
 
 const n = await page.evaluate(() => globalThis.BerlinLines.S5.stations.length);
@@ -55,7 +55,7 @@ for (const i of [2, 8]) {
   await page.waitForTimeout(1500); await shot(`s5_${i}_straat`);
 }
 // 3. GOD-menu: lijnchip S5 en teleport.
-const god = await page.evaluate(() => { const r = globalThis.BerlinGodTeleport?.teleport?.('S5', 5); const p = globalThis.__berlinMetroGame.player; return { r, line: p.__line, st: p.__lineStation, s: globalThis.BerlinGodTeleport?.status?.() }; });
+const god = await page.evaluate(() => { const r = globalThis.BerlinDev?.GodTeleport?.teleport?.('S5', 5); const p = globalThis.__berlinMetroGame.player; return { r, line: p.__line, st: p.__lineStation, s: globalThis.BerlinDev?.GodTeleport?.status?.() }; });
 check('GOD teleport S5 Bellevue', god.line === L && god.st === 5, JSON.stringify(god).slice(0, 300));
 // 4. Afgesloten overstaptrapgaten (Zoo → U2/U9, Alexanderplatz → U2/U5/U8).
 for (const i of [3, 9]) {

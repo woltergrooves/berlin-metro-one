@@ -2,7 +2,7 @@
 //   Tierheim   Hausvaterweg in Falkenberg: twenty animals, ten minutes with each, three questions, then one comes home with you (life/shelter.js)
 //   Den        at home: a basket, a bowl, and animals that walk about the room by themselves, whichever home it is
 //   walk       take the lead from the basket: the dog walks in front of you through the real street, waits at shops, and hides nothing. Not in trains and cars: there it comes along and you do not see it
-// Phone: Me → Pets (phone/MePage.js). Console: BerlinPets.status(), BerlinStory.pets.give('dackel')
+// Phone: Me → Pets (phone/MePage.js). Console: BerlinDev.Pets.status(), BerlinStory.pets.give('dackel')
 import { ANIMALS, ASKED, BREEDS, GIFTS, NEIGHBOUR, STEP } from '../data/pets.js';
 import { PETS } from '../data/economy.js';
 import { pets } from '../state/Pets.js';

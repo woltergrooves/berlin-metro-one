@@ -30,6 +30,7 @@
 10. Façades and courtyards · 11. playgrounds, allotments, markets, building sites · 12. events and crowds everywhere · 13. weather, seasons and the city calendar
 
 ## Part 4 — Together in the city (2 to 4 friends)
+13f ✅ (25 Dec 2026) tidy code: metro, Discovery and Walk3D in clear parts, every global name with a reason, and luck that is the same for two friends (docs/FOUNDATION.md)
 14 sharing one city · 15 out together · 16 Zwartrijder, the group game
 
 ## Part 5 — District by district

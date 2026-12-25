@@ -18,7 +18,7 @@ await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b
 await page.evaluate(() => [...document.querySelectorAll('button')].find(b => /new game/i.test(b.textContent))?.click());
 await page.waitForFunction(() => window.BerlinCoreReady === true, null, { timeout: 300000 });
 await page.evaluate(() => document.querySelector('#startButton')?.click());
-await page.waitForFunction(() => globalThis.BerlinLines?.S41?.status().installed && globalThis.BerlinRouteHud, null, { timeout: 200000 });
+await page.waitForFunction(() => globalThis.BerlinLines?.S41?.status().installed && globalThis.BerlinDev?.RouteHud, null, { timeout: 200000 });
 await page.waitForTimeout(15000);
 const shot = async name => { const s = await page.context().newCDPSession(page); const r = await s.send('Page.captureScreenshot', { format: 'png' }); await fs.writeFile(`${outDir}/${name}.png`, Buffer.from(r.data, 'base64')); await s.detach(); };
 const pos = () => page.evaluate(() => { const g = globalThis.__berlinMetroGame, p = g.player; return { x: Math.round(p.position.x * 10) / 10, z: Math.round(p.position.z), line: p.__line, st: p.__lineStation, street: !!p.__streetMode }; });
@@ -30,7 +30,7 @@ const walkUntil = async (cond, yaw = 1.57, ms = 90000, arg = null) => {
   await page.waitForTimeout(2500);
   return ok;
 };
-await page.evaluate(h => globalThis.BerlinClock?.setHour?.(Number(h)), hour);
+await page.evaluate(h => globalThis.BerlinDev?.Clock?.setHour?.(Number(h)), hour);
 const L = 'S41', S = (fn, arg) => page.evaluate(fn, arg);
 const st = () => S(() => globalThis.BerlinLines.S41.status());
 
@@ -123,7 +123,7 @@ for (const [i, id, y] of [[1, 'schoenhauser-allee', 7.0], [16, 'bundesplatz', 7.
 await S(() => globalThis.BerlinLines.S41.enter(0));
 await page.waitForTimeout(2500);
 await S(() => globalThis.BerlinPhoneNetz.setDest('Ostkreuz'));
-const lay = await S(() => { globalThis.BerlinRouteHud.update(); const e = document.querySelector('#routeHudV1').getBoundingClientRect(); const over = [...document.querySelectorAll('#hud .topbar > *, #hud .topbar-left > *')].map(c => c.getBoundingClientRect()).filter(r => r.width && r.left < e.right && r.right > e.left && r.top < e.bottom && r.bottom > e.top); return { top: e.top, over: over.length, text: document.querySelector('#routeHudV1').textContent }; });
+const lay = await S(() => { globalThis.BerlinDev?.RouteHud.update(); const e = document.querySelector('#routeHudV1').getBoundingClientRect(); const over = [...document.querySelectorAll('#hud .topbar > *, #hud .topbar-left > *')].map(c => c.getBoundingClientRect()).filter(r => r.width && r.left < e.right && r.right > e.left && r.top < e.bottom && r.bottom > e.top); return { top: e.top, over: over.length, text: document.querySelector('#routeHudV1').textContent }; });
 await shot('s41b_routebalk');
 check('routebalk vrij van het stationsvak', lay.over === 0 && /S4/.test(lay.text), JSON.stringify(lay));
 const r = await S(() => [globalThis.BerlinPhoneNetz.plan('Gesundbrunnen', 'Wedding'), globalThis.BerlinPhoneNetz.plan('Hauptbahnhof', 'Prenzlauer Allee')]);

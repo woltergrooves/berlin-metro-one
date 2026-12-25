@@ -21,7 +21,7 @@ await page.waitForFunction(() => window.BerlinCoreReady === true, null, { timeou
 await page.evaluate(() => document.querySelector('#startButton')?.click());
 await page.waitForFunction(() => globalThis.BerlinLines?.S5?.status().installed, null, { timeout: 200000 });
 await page.waitForTimeout(8000);
-await page.evaluate(h => globalThis.BerlinClock?.setHour?.(Number(h)), hour);
+await page.evaluate(h => globalThis.BerlinDev?.Clock?.setHour?.(Number(h)), hour);
 const shot = async name => { const s = await page.context().newCDPSession(page); const r = await s.send('Page.captureScreenshot', { format: 'png' }); await fs.writeFile(`${outDir}/${name}.png`, Buffer.from(r.data, 'base64')); await s.detach(); };
 const list = process.env.ONLY ? process.env.ONLY.split(',').map(Number) : [...Array(14).keys()];
 for (const i of list) {
