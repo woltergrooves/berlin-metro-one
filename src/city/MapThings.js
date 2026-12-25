@@ -4,17 +4,10 @@
 import { THINGS } from '../data/things.js';
 import { FAIRS } from '../data/fairs.js';
 import { clock } from '../state/Clock.js';
+import { hours, hhmm } from '../state/Hours.js';
 import { season } from '../state/Season.js';
 
-const DAY = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], MONTH = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-/** Half hours → 18:30 */
-export const hhmm = h => `${Math.floor(h / 2) % 24}:${h % 2 ? '30' : '00'}`;
-/** When a thing is open: w = 0 (always) or the windows of data/things.js → { open, text } */
-export function hours(w, month, wd, h) {
-  if (!w) return { open: true, text: '' }; const on = (m, d) => w.filter(q => m >= q[0] && m <= q[1] && q[2] >> d & 1), now = on(month, wd).find(q => h >= q[3] && h < q[4]) || on(month, (wd + 6) % 7).find(q => h + 48 < q[4]); if (now) return { open: true, text: now[4] - now[3] >= 48 ? 'Open all day' : `Open until ${hhmm(now[4])}` };
-  for (let k = 0; k < 8; k++) { const L = on(month, (wd + k) % 7).filter(q => k || q[3] > h).sort((a, b) => a[3] - b[3]); if (L.length) return { open: false, text: `Opens ${k ? (k === 1 ? 'tomorrow' : DAY[(wd + k) % 7]) + ' ' : ''}at ${hhmm(L[0][3])}` }; }
-  for (let k = 1; k < 12; k++) { const m = (month + k - 1) % 12 + 1; if (w.some(q => m >= q[0] && m <= q[1])) return { open: false, text: `Open again in ${MONTH[m]}` }; } return { open: false, text: 'Closed' };
-}
+export { hours, hhmm };
 let key = '', L = [];
 export const mapThings = {
   list() {

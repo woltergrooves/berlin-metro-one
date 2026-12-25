@@ -2,8 +2,9 @@
 //   lost property   people say what they have lost, never what it looks like: go along the shelf, read the labels, take the right one. Now and then you bring something back to somebody yourself
 //   driving         Jolanda Ruppert: three times on the platform, then you drive with her beside you, after ten times alone, after thirty the night line. The stick is the lever: forward = power, back = brake
 // Save section `bvg`: met, jo, home { id, day } what you are carrying to somebody, had [ids], best (how well you drive), day
-import { DAYS, DOOR, FROM, HI, HOMEWARD, JO, LOST, PLATFORM, RUNS, SAY, TO } from '../data/bvg.js';
+import { DOOR, HI, HOMEWARD, JO, LOST, PLATFORM, RUNS, SAY, WHEN } from '../data/bvg.js';
 import { clock } from '../state/Clock.js';
+import { later, opens } from '../state/Hours.js';
 import { dice, pick } from '../state/Chance.js';
 import { self } from '../state/Self.js';
 import { paid, work } from '../state/Work.js';
@@ -15,15 +16,15 @@ import { section } from './save.js';
 
 const B = section('bvg', () => ({ met: 0, jo: 0, home: null, had: [], best: 0, night: 0 })), hour = () => clock.minute / 60, mix = (L, r) => L.map(q => [r(), q]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
 let R = null, asked = false; const rooms = () => { if (!asked) { asked = true; import('./bvgrooms.js').then(m => { R = m; }).catch(e => { console.warn('[Bvg] rooms', e?.message || e); setTimeout(() => { asked = false; }, 6000); }); } return R; };
-export const open = () => DAYS.includes(clock.weekday) && hour() >= FROM && hour() < TO;
+export const open = () => opens(WHEN).open;
 
 export class Bvg {
   constructor(o) {
-    this.o = o; this.t = 1; this.fronts = new Fronts(o, [{ ...DOOR, map: { icon: 'bag', label: () => 'Lost property and driving school · Mon, Tue, Thu, Fri 9 to 17' } }]);
+    this.o = o; this.t = 1; this.fronts = new Fronts(o, [{ ...DOOR, map: { icon: 'bag', open: () => open() || this.night, label: () => `${registered() ? 'Lost property office, and the way into the cab of a U-Bahn' : 'Work for you as soon as you have your Anmeldung'} · ${!open() && this.night ? 'Night line until 3:00' : opens(WHEN).text}` } }]);
     this.stands = HOMEWARD.map(h => new Stand(o.life2, { id: `home-${h.id}`, cast: [{ k: h.who[0], seed: h.who[1], name: h.who[2] }], label: 'Bring something back', talk: c => this.back(c, h) }, () => { const S = o.city.stream; if (!S.loaded(h.at[0], h.at[1], 25)) return [...h.at, 0]; const [x, z] = S.freeNear(...h.at); return [x, z, h.who[1] % 6]; }, () => B.home?.id === h.id && hour() > 8 && hour() < 22));
   }
   update(dt, x, z) { this.fronts.update(dt, x, z); for (const s of this.stands) s.update(dt, x, z); if ((this.t -= dt) > 0) return; this.t = 1.5; const p = this.fronts.L[0]; if (Math.hypot(p.x - x, p.z - z) < 90) rooms(); }
-  at(x, z, hold) { if (hold || this.o.drive()?.kind || !this.fronts.at(x, z)) return null; const late = this.night; return { text: open() || late ? '☂️ Go in · BVG Fundbüro' : 'BVG Fundbüro · closed', fn: () => (open() || late ? this.enter() : note(HI.closed)) }; }
+  at(x, z, hold) { if (hold || this.o.drive()?.kind || !this.fronts.at(x, z)) return null; const late = this.night; return { text: open() || late ? '☂️ Go in · BVG Fundbüro' : `BVG Fundbüro · ${later(WHEN)}`, fn: () => (open() || late ? this.enter() : note(HI.closed)) }; }
   /** After thirty runs Jolanda is there on weekend nights as well. */
   get night() { return work.times('bvg') >= 30 && (clock.weekday > 3) && (hour() >= 21 || hour() < 3); }
   enter() { const M = rooms(); if (!M) return void note('The door sticks. Try again in a moment'); this.o.enter(() => new M.Office({ day: open(), shelf: () => mix(LOST.map((q, i) => [i, ...q]), dice('fund', clock.dayNumber)).slice(0, 14).sort((a, b) => a[1].localeCompare(b[1])), spots: r => this.office(r) }), DOOR.name, this.fronts.door('bvg')); }

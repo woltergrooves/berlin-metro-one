@@ -1,5 +1,5 @@
 // Berlin Life — life/Fronts: a front door with a sign on a real house, for a place that is always there (roadmap 13g: Tierheim, practice, gym, evening school, university).
-//   new Fronts(o, [{ id, door: [x, z, yaw], name, sub, col (door), sign (board), ink, map: { icon, label } }])      update(dt, x, z)      at(x, z) → the place whose door you stand at      onMap()
+//   new Fronts(o, [{ id, door: [x, z, yaw], name, sub, col (door), sign (board), ink, map: { icon, label, open } }])      update(dt, x, z)      at(x, z) → the place whose door you stand at      onMap()
 import { THREE } from './Talk.js';
 import { Kit } from '../street/RoomKit.js';
 
@@ -14,5 +14,5 @@ export class Fronts {
   }
   at(x, z) { return this.L.find(p => Math.hypot(p.x - x, p.z - z) < 1.9) || null; }
   door(id) { const [x, z, yaw] = this.L.find(p => p.id === id).door; return { x, z, yaw }; }
-  onMap() { return this.L.map(p => ({ k: 'work', name: p.name, x: p.x, z: p.z, icon: p.map.icon, label: p.map.label() })); }
+  onMap() { return this.L.map(p => ({ k: 'work', name: p.name, x: p.x, z: p.z, icon: p.map.icon, label: p.map.label(), shut: p.map.open ? !p.map.open() : false })); }
 }

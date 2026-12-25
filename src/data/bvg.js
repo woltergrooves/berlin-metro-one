@@ -1,7 +1,8 @@
 // Berlin Life — working for the BVG (roadmap 25): the lost property office and the driver's cab. Words, things and runs only. Places and opening hours are real (Rudolfstraße 1 to 8; Monday, Tuesday, Thursday, Friday 9 to 17),
 // station names and distances too (stations.json); everybody who works or loses something here is invented. A balloon holds at most 420 characters, an answer 64.
 export const DOOR = { id: 'bvg', door: [2990.12, 1748.53, 2.693], name: 'BVG Fundbüro', sub: 'Fundsachen · Fahrdienst', col: '#3a3f45', sign: '#f0d722', ink: '#17181a', map: { icon: 'bag' } };
-export const DAYS = [0, 1, 3, 4], FROM = 9, TO = 17;
+/** Monday, Tuesday, Thursday, Friday 9 to 17 (state/Hours.js). */
+export const WHEN = [[1, 12, 27, 18, 34]];
 export const HI = {
   met: ['“Lost property,” says Frau Petersen. “Forty thousand things a year. Umbrellas, teeth, one grand piano stool. Have you lost something, or are you looking for work?”', ['Work', 'Only my way']],
   paper: ['“Are you registered? Anmeldung? Without it I cannot give you a pass, and without a pass you are yourself a lost item.”', 'I will see to it'], shift: ['“Good. The queue is standing outside. People tell you what they have lost. Never what it looks like. Listen, walk along the shelf, look closely. And do not let anybody talk you into anything.”', 'Next, please'], done: ['“Enough for today,” says Frau Petersen. “Somebody else will cry tomorrow.”', 'Until tomorrow'], closed: 'Lost property is open on Monday, Tuesday, Thursday and Friday, 9 to 17',

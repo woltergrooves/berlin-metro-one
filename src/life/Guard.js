@@ -9,6 +9,7 @@
 import { ARMS, BANNED, CHECK, DOWN, MUG, OFFICE, SHOP, YELL, ZONES } from '../data/guard.js';
 import { GUARD } from '../data/economy.js';
 import { clock } from '../state/Clock.js';
+import { later, opens } from '../state/Hours.js';
 import { chance, dice, pick, span } from '../state/Chance.js';
 import { held } from '../state/Held.js';
 import { memory } from '../state/Memory.js';
@@ -24,10 +25,10 @@ import { send } from './mail.js';
 
 export const G = section('guard', () => ({ spray: 0, rounds: 0, mug: 0, asked: 0, paid: 0, kws: 0, told: 0, met: 0, n: 0 }));
 const hour = () => clock.minute / 60, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), child = w => (w.size || 1) < 0.85;
-const OPEN = { arms: () => clock.weekday < 6 && hour() >= 10 && hour() < 18, licence: () => [0, 1, 3].includes(clock.weekday) && hour() >= 9 && hour() < 14 };
+const WHEN = { arms: [[1, 12, 63, 20, 36]], licence: [[1, 12, 11, 18, 28]] };
 const PLACES = [
-  { id: 'arms', door: [-3562.31, -3392.61, -0.77], name: 'WAFFEN WUTTKE', sub: 'Jagd · Angeln · Selbstschutz · Schirme', col: '#3a3027', sign: '#2f3a2c', ink: '#e8dcb8', map: { icon: 'bag', label: () => `Self-defence, fishing rods, umbrellas · Monday to Saturday 10 to 18` } },
-  { id: 'licence', door: [-1440.97, 3836.89, -1.147], name: 'Polizei Berlin', sub: 'Waffenbehörde', col: '#5a6470', sign: '#1f4f8f', ink: '#ffffff', map: { icon: 'columns', label: () => 'Licences for weapons · Monday, Tuesday, Thursday 9 to 14' } },
+  { id: 'arms', door: [-3562.31, -3392.61, -0.77], name: 'WAFFEN WUTTKE', sub: 'Jagd · Angeln · Selbstschutz · Schirme', col: '#3a3027', sign: '#2f3a2c', ink: '#e8dcb8', map: { icon: 'bag', open: () => opens(WHEN.arms).open, label: () => `Self-defence, fishing rods, umbrellas · ${opens(WHEN.arms).text}` } },
+  { id: 'licence', door: [-1440.97, 3836.89, -1.147], name: 'Polizei Berlin', sub: 'Waffenbehörde', col: '#5a6470', sign: '#1f4f8f', ink: '#ffffff', map: { icon: 'columns', open: () => opens(WHEN.licence).open, label: () => `Licences for weapons · ${opens(WHEN.licence).text}` } },
 ];
 let R = null, asked = false; const rooms = () => { if (!asked) { asked = true; import('./guardrooms.js').then(m => { R = m; }).catch(e => { console.warn('[Guard] rooms', e?.message || e); setTimeout(() => { asked = false; }, 6000); }); } return R; };
 
@@ -48,7 +49,7 @@ export class Guard {
       if (!A || this.o.drive()?.kind || this.E?.talk) return null; if (id === 'knall') return { text: A.does[0], hold: true, fn: () => this.fire(x, z) };
       const q = this.front(x, z, A.reach); if (!q) return null; const f = this.foes.get(q[0]), push = id === 'fists' && !(f?.first || f?.n); return { text: push ? A.does[0] : A.does.at(-1), hold: true, fn: () => this.strike(id, q, x, z) };
     }
-    if (this.o.drive()?.kind) return null; const p = this.fronts.at(x, z); if (!p) return null; if (!OPEN[p.id]()) return { text: `${p.name} · closed`, fn: () => note(p.id === 'arms' ? 'The deer above the door looks at you. It has got time' : OFFICE.shut) };
+    if (this.o.drive()?.kind) return null; const p = this.fronts.at(x, z); if (!p) return null; if (!opens(WHEN[p.id]).open) return { text: `${p.name} · ${later(WHEN[p.id])}`, fn: () => note(p.id === 'arms' ? 'The deer above the door looks at you. It has got time' : OFFICE.shut) };
     return { text: p.id === 'arms' ? '🦌 Go in · Waffen Wuttke' : '📄 Go in · licences', fn: () => this.enter(p.id) };
   }
   // ── What you do ──

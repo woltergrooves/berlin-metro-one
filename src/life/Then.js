@@ -5,17 +5,21 @@
 // Save section `then`: got (photos you have), seen { id: day }, found { 'id:n': 1 }, file (1 = read, 2 = left closed), told
 import { FILE, FILE_END, LIND, SAY, SHOTS } from '../data/then.js';
 import { clock } from '../state/Clock.js';
+import { dark, hhmm } from '../state/Hours.js';
+import { season } from '../state/Season.js';
 import { self } from '../state/Self.js';
 import { years } from '../state/Years.js';
 import { Stand, note } from './Talk.js';
 import { section } from './save.js';
 
+/** He sits there as long as he can see his pictures: from 9 until the sun goes down, at the latest 19:00. */
+const until = () => Math.min(19, Math.floor(season.down * 2) / 2), sits = () => hour() >= 9 && hour() < until();
 const T = section('then', () => ({ got: 0, seen: {}, found: {}, file: 0, met: 0 })), IDS = Object.keys(SHOTS), hour = () => clock.minute / 60, FAR = 105;
 let W = null, asked = false; const world = () => { if (!asked) { asked = true; import('./thenworld.js').then(m => { W = m; }).catch(e => { console.warn('[Then] world', e?.message || e); setTimeout(() => { asked = false; }, 6000); }); } return W; };
 const cross = (a, b, c, d) => { const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
 
 export class Then {
-  constructor(o) { this.o = o; this.t = 1; this.on = null; const S = () => o.city.stream; this.stands = [new Stand(o.life2, { id: 'lindemann', name: 'Herr Lindemann', stranger: 'The man on the folding chair', reg: true, k: LIND.who[0], seed: LIND.who[1], label: () => (T.met ? 'Talk to Herr Lindemann' : 'Talk to the man on the folding chair'), talk: c => this.lind(c) }, () => { const [x, z] = LIND.at; if (!S().loaded(x, z, 25)) return [x, z, 0]; const [a, b] = S().freeNear(x, z); return [a, b, 0.78]; }, () => hour() >= 9 && hour() < 19 && !this.on)]; }
+  constructor(o) { this.o = o; this.t = 1; this.on = null; const S = () => o.city.stream; this.stands = [new Stand(o.life2, { id: 'lindemann', name: 'Herr Lindemann', stranger: 'The man on the folding chair', reg: true, k: LIND.who[0], seed: LIND.who[1], label: () => (T.met ? 'Talk to Herr Lindemann' : 'Talk to the man on the folding chair'), talk: c => this.lind(c) }, () => { const [x, z] = LIND.at; if (!S().loaded(x, z, 25)) return [x, z, 0]; const [a, b] = S().freeNear(x, z); return [a, b, 0.78]; }, () => sits() && !this.on)]; }
   /** The photo you could hold up here. */
   here(x, z) { for (let i = 0; i < T.got; i++) { const s = SHOTS[IDS[i]]; if (Math.hypot(s.spot[0] - x, s.spot[1] - z) < 7) return IDS[i]; } return null; }
   update(dt, x, z) {
@@ -23,7 +27,7 @@ export class Then {
   }
   at(x, z, hold) {
     if (this.o.drive()?.kind) return null; if (this.on) { const s = SHOTS[this.on.id]; if (hold) return null; let b = null, bd = 2.6; s.look.forEach((q, i) => { const d = Math.hypot(q[0] - x, q[1] - z); if (d < bd) { bd = d; b = i; } }); return b === null ? { text: '📷 Lower the photo', fn: () => this.lower() } : { text: s.look[b][2], fn: () => this.look(b) }; }
-    if (hold) return null; const id = this.here(x, z); if (!id) return null; const s = SHOTS[id]; if (s.night && hour() < 19.5 && hour() > 5) return { text: '📷 The photo is too dark for the day', fn: () => note('Come back in the evening') }; return { text: '📷 Hold up the photo', fn: () => this.raise(id) };
+    if (hold) return null; const id = this.here(x, z); if (!id) return null; const s = SHOTS[id]; if (s.night && !dark()) return { text: '📷 The photo is too dark for the day', fn: () => note(`Come back when it is dark. Today that is from ${hhmm(Math.ceil((season.down + 0.5) * 2))}`) }; return { text: '📷 Hold up the photo', fn: () => this.raise(id) };
   }
   // ── Then ──
   raise(id) {
@@ -45,7 +49,10 @@ export class Then {
     if (T.got === 1) { T.got = 2; T.store(); await say(SAY.second); return void await say(SAY.second2); } if (T.got === 2) { T.got = 3; T.store(); await say(SAY.third); return void await say(SAY.third2); } if (T.file) return void await say(SAY.after);
     await say(SAY.end); if (await say(SAY.end2)) { T.file = 2; T.store(); c.bond('lindemann', 2); return void await say(SAY.closed); } for (const p of FILE) await c.ask(p, ['Turn the page']); T.file = 1; T.store(); await say(FILE_END); c.bond('lindemann', 4); self.gain?.('heart', 1); years.mark('file'); c.rep(2);
   }
-  onMap() { return IDS.slice(0, T.got).map(id => ({ k: 'work', name: `Photo: ${SHOTS[id].n}`, x: SHOTS[id].spot[0], z: SHOTS[id].spot[1], icon: 'camera', label: `${SHOTS[id].when} · hold it up here` })); }
+  onMap() {
+    const L = IDS.slice(0, T.got).map(id => { const no = SHOTS[id].night && !dark(); return { k: 'work', name: `Photo: ${SHOTS[id].n}`, x: SHOTS[id].spot[0], z: SHOTS[id].spot[1], icon: 'camera', shut: !!no, label: `${SHOTS[id].when} · ${no ? 'Only when it is dark' : 'Hold it up here'}` }; });
+    if (!T.file) L.push({ k: 'fun', name: T.met ? 'Herr Lindemann' : 'The man on the folding chair', x: LIND.at[0], z: LIND.at[1], icon: 'camera', big: 1, shut: !sits(), label: `Old photographs of the Wall · ${sits() ? `There until ${hhmm(until() * 2)}` : `There from 9:00${hour() < 9 ? '' : ' tomorrow'}`}` }); return L;
+  }
   away() { this.lower(); }
   sleep() { this.lower(); for (const s of this.stands) s.drop(); }
   async poke(rnd, tell) { const say = async (t, A = ['Go on']) => { tell(t, 'text'); A.forEach(q => tell(q, 'answer')); return rnd(A.length); }, c = { ask: say, think: say, bond() {}, rep() {}, note: t => tell(t, 'note') }, keep = JSON.stringify(T); T.met = rnd(2); T.got = rnd(4); T.file = rnd(3); T.seen = Object.fromEntries(IDS.filter(() => rnd(3)).map(k => [k, 1])); for (const s of Object.values(SHOTS)) { tell(s.back, 'note'); tell(s.tell, 'text'); for (const q of s.look) { tell(q[2], 'answer'); tell(q[4], 'text'); } } await this.lind(c); for (const k in T) delete T[k]; Object.assign(T, JSON.parse(keep)); T.store(); }

@@ -8,6 +8,7 @@
 import { CARS, HEIST } from '../data/economy.js';
 import { BUYERS, DEAL, FAMOUS, HOUSE, MAL, NEWS, SAID, SHOP, Z } from '../data/heist.js';
 import { clock } from '../state/Clock.js';
+import { opens } from '../state/Hours.js';
 import { chance, dice } from '../state/Chance.js';
 import { cars } from '../state/Cars.js';
 import { memory } from '../state/Memory.js';
@@ -25,14 +26,14 @@ import { section } from './save.js';
 import { send } from './mail.js';
 
 const H = section('heist', () => ({ phase: 0, m: '', id: '', days: [], mal: 0, malDay: 0, copy: 0, tries: 0, last: 0, loot: null, gone: {}, met: 0, deal: 0, dealDay: 0, sold: 0, news: null, night: 0 }));
-const ALL = { gg: GW, ang: AW }, workOf = (m, id) => ALL[m]?.find(w => w.id === id) || null, hour = () => clock.minute / 60, size = w => Math.max(...w.cm), seen = () => Object.values(readSection('districts') || {}).reduce((a, d) => a + (d?.art?.gg?.length || 0) + (d?.art?.ang?.length || 0), 0);
+const AWAKE = [[1, 12, 127, 20, 46]], ALL = { gg: GW, ang: AW }, workOf = (m, id) => ALL[m]?.find(w => w.id === id) || null, hour = () => clock.minute / 60, size = w => Math.max(...w.cm), seen = () => Object.values(readSection('districts') || {}).reduce((a, d) => a + (d?.art?.gg?.length || 0) + (d?.art?.ang?.length || 0), 0);
 let R = null, asked = false; const rooms = () => { if (!asked) { asked = true; import('./nightroom.js').then(m => { R = m; }).catch(e => { console.warn('[Heist] rooms', e?.message || e); setTimeout(() => { asked = false; }, 6000); }); } return R; };
 /** What a buyer pays: cents. Famous ones bring more, and there are fewer people for them. */
 export const worth = (w, copy) => { const [lo, hi] = copy ? HEIST.swap : HEIST.sell, q = Math.min(1, (FAMOUS.includes(w.id) ? 0.55 : 0.1) + dice('heist', w.id)() * 0.45); return Math.round((lo + (hi - lo) * q) / 1000) * 1000; };
 
 export class Heist {
   constructor(o) {
-    this.o = o; this.t = 1; this.fronts = new Fronts(o, [{ id: 'stamps', ...SHOP, map: { icon: 'bag', label: () => 'Stamps · whenever he is awake' } }]); const S = this.o.city.stream, spot = (x, z) => { if (!S.loaded(x, z, 25)) return [x, z, 0]; const [a, b] = S.freeNear(x, z); return [a, b, 0.4]; };
+    this.o = o; this.t = 1; this.fronts = new Fronts(o, [{ id: 'stamps', ...SHOP, map: { icon: 'bag', open: () => opens(AWAKE).open, label: () => `Stamps · ${opens(AWAKE).open ? 'He is awake until 23:00' : 'He is asleep until 10:00'}` } }]); const S = this.o.city.stream, spot = (x, z) => { if (!S.loaded(x, z, 25)) return [x, z, 0]; const [a, b] = S.freeNear(x, z); return [a, b, 0.4]; };
     this.stands = [new Stand(o.life2, { id: 'malwina', name: 'Malwina', k: 'f_old', seed: 9620, label: () => (H.met ? 'Talk to Malwina' : 'Give her a light'), call: MAL.call, talk: c => this.malwina(c) }, () => { const h = HOUSE[H.m]; return h ? spot(...h.smoke) : null; }, () => H.phase === 2 && !!H.m && (hour() > 20.5 && hour() < 23.5 || hour() > 4.5 && hour() < 6.5), 90),
       ...BUYERS.map((B, i) => new Stand(o.life2, { id: `buyer-${i}`, cast: [{ k: B.who[0], seed: B.who[1], name: B.who[2] }], label: 'Say good evening', talk: c => this.buyer(c, B, i) }, () => spot(...B.at), () => H.deal === i + 1 && (hour() >= 22 || hour() < 3), 80))];
     week.onSettled(() => this.monday());
@@ -54,7 +55,7 @@ export class Heist {
     for (const [id, q] of Object.entries(H.gone)) if (!q.found && clock.livedDay >= q.until) { q.found = 1; H.news = { k: 'gone', m: q.m, day: clock.livedDay }; H.store(); send('kiezblatt', SAID.gone[q.copy ? 1 : 0].replace('%', HOUSE[q.m].the), { name: 'Kiezblatt', key: `heist:${id}:${H.tries}` }); }
   }
   at(x, z, hold) {
-    if (hold || this.o.drive()?.kind) return null; if (this.fronts.at(x, z)) return { text: hour() >= 10 && hour() < 23 ? '📮 Go in · Briefmarken Zwirner' : 'Briefmarken Zwirner · asleep', fn: () => { if (hour() < 10 || hour() >= 23) return void note('Behind the shop somebody is snoring in a cultivated way'); this.shop(); } };
+    if (hold || this.o.drive()?.kind) return null; if (this.fronts.at(x, z)) return { text: opens(AWAKE).open ? '📮 Go in · Briefmarken Zwirner' : 'Briefmarken Zwirner · asleep', fn: () => { if (!opens(AWAKE).open) return void note('Behind the shop somebody is snoring in a cultivated way'); this.shop(); } };
     const h = H.phase === 2 && HOUSE[H.m]; if (h && H.mal >= 3 && hour() >= 1 && hour() < 4 && H.night !== clock.livedDay && Math.hypot(h.door[0] - x, h.door[1] - z) < 7 && !this.o.law()?.case) return { text: '🌙 The staff door', fn: () => this.night(x, z) }; return null;
   }
   shop() { const M = rooms(); if (!M) return void note('The door sticks. Try again in a moment'); this.o.enter(() => new M.Stamps({ spots: r => r.say(r.z, () => (H.phase ? 'Talk to Herr Zwirner' : 'Look at stamps'), c => this.zwirner(c, r.z)) }), SHOP.name, this.fronts.door('stamps')); }

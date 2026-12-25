@@ -157,7 +157,7 @@ export class Cars {
 
   // ── Map ──
   marks() { const M = this.o.drive()?.mine?.c; return this.list.filter(c => c !== M).map(c => ({ name: cars.name(c), x: c.x, z: c.z, icon: 'car', label: `${c.plate}${c.held >= clock.dayNumber ? ' · clamped until tomorrow' : ''}${c.note ? ' · something is under the wiper' : ''}`, far: 1e9 })); }
-  onMap() { const L = this.lots.map(l => ({ k: 'homes', name: l.d.name, x: l.d.x, z: l.d.z, icon: 'car', label: `${l.d.label} · ${l.d.hours[0]} to ${l.d.hours[1]}` })), a = this.ad, p = a && (this.adSpot || this.city.stations.places?.find(q => q.n === a.at)); if (p) L.push({ k: 'homes', name: `${nameOf(a.k)} · ${euro(a.price)}`, x: p.x, z: p.z, icon: 'car', label: `${SELLERS[a.who][0]} waits near ${a.at}, until tomorrow evening` }); return [...L, ...this.shed.onMap(), ...this.meet.onMap(), ...(this.list.length ? this.pumps.onMap(this.x ?? 0, this.z ?? 0) : [])]; }
+  onMap() { const L = this.lots.map(l => ({ k: 'homes', name: l.d.name, x: l.d.x, z: l.d.z, icon: 'car', shut: !l.open, label: `${l.d.label} · ${l.open ? `Open until ${l.d.hours[1]}:00` : `Opens at ${l.d.hours[0]}:00`}` })), a = this.ad, p = a && (this.adSpot || this.city.stations.places?.find(q => q.n === a.at)); if (p) L.push({ k: 'homes', name: `${nameOf(a.k)} · ${euro(a.price)}`, x: p.x, z: p.z, icon: 'car', label: `${SELLERS[a.who][0]} waits near ${a.at}, until tomorrow evening` }); return [...L, ...this.shed.onMap(), ...this.meet.onMap(), ...(this.list.length ? this.pumps.onMap(this.x ?? 0, this.z ?? 0) : [])]; }
   /** Another save: other cars. */
   fresh() { for (const id of [...this.body.keys()]) this.forget(id); cars.reload(); this.t = 0; }
   sleep() { this._t?.abort(); this.meet.sleep(); this.t = 0; for (const s of this.stands) s.drop(); }

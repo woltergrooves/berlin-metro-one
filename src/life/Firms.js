@@ -6,6 +6,7 @@
 import { FIRMS } from '../data/economy.js';
 import { ACTS, CALLS, CARS_ON, CHAT, DOORS, NIGHT, NO, NOISES, OWNERS, PROBLEMS, SALE, SIGNS, SLOTS, SUB, TEAM } from '../data/firms.js';
 import { clock } from '../state/Clock.js';
+import { later, opens } from '../state/Hours.js';
 import { chance, dice } from '../state/Chance.js';
 import { firms } from '../state/Firms.js';
 import { self } from '../state/Self.js';
@@ -16,12 +17,12 @@ import { Stand, euro, note } from './Talk.js';
 import { send } from './mail.js';
 
 let M = null, asked = false; const rooms = () => { if (!asked) { asked = true; import('./firmrooms.js').then(m => { M = m; }).catch(e => { console.warn('[Firms] rooms', e?.message || e); setTimeout(() => { asked = false; }, 6000); }); } return M; };
-const KINDS = Object.keys(DOORS), hour = () => clock.minute / 60, OPEN = { garage: () => clock.weekday < 6 && hour() >= 8 && hour() < 19, taxi: () => true, club: () => hour() >= 14 || hour() < 6 }, WHEN = { garage: 'Monday to Saturday, 8 to 19', taxi: 'always', club: 'from 14 o’clock' };
+const KINDS = Object.keys(DOORS), hour = () => clock.minute / 60, WHEN = { garage: [[1, 12, 63, 16, 38]], taxi: 0, club: [[1, 12, 127, 28, 60]] };
 const mix = (L, r) => L.map(q => [r(), q]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
 
 export class Firms {
   constructor(o) {
-    this.o = o; this.t = 2; this.L = KINDS.map(k => { const d = DOORS[k]; return { id: k, door: d.door, name: d.for, sub: d.sub, col: d.col, sign: d.sign, ink: d.ink, map: { icon: d.icon, label: () => (firms.get(k) ? `Yours · ${euro(firms.get(k).till)} in the till` : `For sale · ${euro(FIRMS[k].price)}`) } }; }); this.fronts = new Fronts(o, this.L); this.stands = []; this.key = ''; this.signs();
+    this.o = o; this.t = 2; this.L = KINDS.map(k => { const d = DOORS[k]; return { id: k, door: d.door, name: d.for, sub: d.sub, col: d.col, sign: d.sign, ink: d.ink, map: { icon: d.icon, open: () => opens(WHEN[k]).open, label: () => `${firms.get(k) ? `Yours · ${euro(firms.get(k).till)} in the till` : `For sale · ${euro(FIRMS[k].price)}`} · ${opens(WHEN[k]).text || 'Somebody is always there'}` } }; }); this.fronts = new Fronts(o, this.L); this.stands = []; this.key = ''; this.signs();
     firms.on((what, f) => { if (what === 'buy' || what === 'sell') this.signs(); if (what === 'week' && firms.list.length) { const L = firms.list.filter(q => q.till > 0); if (L.length) send('firms', `Monday. In the till: ${L.map(q => `${q.sign} ${euro(q.till)}`).join(', ')}.`, { name: 'Your firms' }); else for (const q of firms.list.filter(p => p.slate)) send('firms', `A bad week at ${q.sign}. ${euro(q.slate)} is on the slate.`, { name: 'Your firms' }); } });
   }
   /** The name you chose hangs above the door. */
@@ -36,7 +37,7 @@ export class Firms {
     for (const [f, q] of L) { const P = PROBLEMS[f.k].L[q[0]], i = Math.min(q[2], P.stops.length - 1), S = P.stops[i], id = `firm-${q[0]}-${i}`, had = old.find(s => s.def.id === id); if (had) { this.stands.push(had); continue; } this.stands.push(new Stand(this.o.life2, { id, cast: [{ k: S.who[0], seed: S.who[1], name: S.who[2] }], label: S.label, call: S.call, talk: async c => { const r = await S.talk(c); if (r === 'next') return firms.step(f.k, q[0], i + 1); if (typeof r === 'number') this.over(f, q[0], r, c); } }, () => { const s = this.o.city.stream; if (!s.loaded(S.at[0], S.at[1], 25)) return [S.at[0], S.at[1], 0]; const [a, b] = s.freeNear(S.at[0], S.at[1]); return [a, b, chance(id, 'yaw') * 6.28]; }, () => f.open.includes(q) && q[2] === i)); } for (const s of old) if (!this.stands.includes(s)) { s.want = () => false; if (!s.o?.talking) s.drop(); }
   }
   over(f, id, how, c) { firms.solved(f.k, id, how); self.train('talk', 1); years.mark('firm'); c.rep(how > 0.5 ? 3 : how < 0 ? -1 : 1, how > 0.5 ? `They talk about ${f.sign}` : ''); this.key = ''; }
-  at(x, z) { if (this.o.drive()?.kind) return null; const p = this.fronts.at(x, z); if (!p) return null; const f = firms.get(p.id); if (!OPEN[p.id]()) return { text: `${p.name} · ${WHEN[p.id]}`, fn: () => note(f ? 'Everybody has gone home. Even bosses need sleep' : `Open ${WHEN[p.id]}`) }; return { text: f ? `🔑 ${f.sign} · yours` : `🚪 Go in · ${p.name}`, fn: () => this.enter(p.id) }; }
+  at(x, z) { if (this.o.drive()?.kind) return null; const p = this.fronts.at(x, z); if (!p) return null; const f = firms.get(p.id); if (!opens(WHEN[p.id]).open) return { text: `${p.name} · ${later(WHEN[p.id])}`, fn: () => note(f ? 'Everybody has gone home. Even bosses need sleep' : opens(WHEN[p.id]).text) }; return { text: f ? `🔑 ${f.sign} · yours` : `🚪 Go in · ${p.name}`, fn: () => this.enter(p.id) }; }
   enter(k) { const R = rooms(); if (!R) return void note('The door sticks. Try again in a moment'); firms.visit(k); const p = this.L.find(q => q.id === k), f = firms.get(k); this.o.enter(() => new R[k]({ name: p.name, mine: !!f, team: TEAM[k], n: f?.weeks || 0, spots: r => this.spots(k, r) }), p.name, this.fronts.door(k)); }
   spots(k, r) {
     const a = r.team[0], b = r.team[1], get = () => firms.get(k); r.say(a, () => (get() ? `Talk to ${a.name}` : `Ask about the ${k === 'taxi' ? 'taxi firm' : k}`), c => (get() ? this.boss(k, c, a) : this.sale(k, c, a, r))); if (b) r.say(b, `Talk to ${b.name}`, c => this.chat(k, c, b, 1));

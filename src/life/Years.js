@@ -26,10 +26,10 @@ import { send } from './mail.js';
 const hour = () => clock.minute / 60, at = (a, b, days = 7) => hour() >= a && hour() < b && clock.weekday < days, till = (ok, t, from) => (ok ? `Open until ${t}` : `Opens at ${from}`), turnOf = (key, n) => Math.floor(chance('years:' + key, 'mix') * n) % n;
 const OPEN = { praxis: () => at(8, 18, 6), gym: () => at(6, 24), vhs: () => at(9, 21), uni: () => at(8, 20) };
 const PLACES = [
-  { id: 'praxis', door: [293.48, -949.22, 2.688], name: 'Dr. med. H. Behm', sub: 'Hausarzt · Zähne: Bruder, gleiche Tür', col: '#5f7f8f', sign: '#f4f4ee', ink: '#1f4f6f', map: { icon: 'person', label: () => `Doctor and dentist · ${till(OPEN.praxis(), '18:00', '8:00, not on Sundays')}` } },
-  { id: 'gym', door: [993.1, -1367.49, -0.555], name: 'KRAFTRAUM KALLE', sub: 'Eisen. Keine Kurse. Seit 1987', col: '#24282c', sign: '#17191b', ink: '#e8b72e', map: { icon: 'ball', label: () => `Gym · ${till(OPEN.gym(), 'midnight', '6:00')}` } },
-  { id: 'vhs', door: [-461.72, -799.93, 1.074], name: 'Volkshochschule Mitte', sub: 'Abends klüger als morgens', col: '#a65a3a', sign: '#c8321f', ink: '#ffffff', map: { icon: 'book', label: () => `Evening school, four courses · ${till(OPEN.vhs(), '21:00', '9:00')}` } },
-  { id: 'uni', door: [-944.92, 174.27, 0.087], name: 'Humboldt-Universität', sub: 'Institut für Stadtgeschichte', col: '#4a3320', sign: '#d8cbb0', ink: '#2b2118', map: { icon: 'columns', label: () => `University · ${till(OPEN.uni(), '20:00', '8:00')}` } },
+  { id: 'praxis', door: [293.48, -949.22, 2.688], name: 'Dr. med. H. Behm', sub: 'Hausarzt · Zähne: Bruder, gleiche Tür', col: '#5f7f8f', sign: '#f4f4ee', ink: '#1f4f6f', map: { icon: 'person', open: () => OPEN.praxis(), label: () => `Doctor and dentist · ${till(OPEN.praxis(), '18:00', '8:00, not on Sundays')}` } },
+  { id: 'gym', door: [993.1, -1367.49, -0.555], name: 'KRAFTRAUM KALLE', sub: 'Eisen. Keine Kurse. Seit 1987', col: '#24282c', sign: '#17191b', ink: '#e8b72e', map: { icon: 'ball', open: () => OPEN.gym(), label: () => `Gym · ${till(OPEN.gym(), 'midnight', '6:00')}` } },
+  { id: 'vhs', door: [-461.72, -799.93, 1.074], name: 'Volkshochschule Mitte', sub: 'Abends klüger als morgens', col: '#a65a3a', sign: '#c8321f', ink: '#ffffff', map: { icon: 'book', open: () => OPEN.vhs(), label: () => `Evening school, four courses · ${till(OPEN.vhs(), '21:00', '9:00')}` } },
+  { id: 'uni', door: [-944.92, 174.27, 0.087], name: 'Humboldt-Universität', sub: 'Institut für Stadtgeschichte', col: '#4a3320', sign: '#d8cbb0', ink: '#2b2118', map: { icon: 'columns', open: () => OPEN.uni(), label: () => `University · ${till(OPEN.uni(), '20:00', '8:00')}` } },
 ];
 let R = null, asked = false, heard = false; const fetchRooms = () => { if (!asked) { asked = true; import('./yearrooms.js').then(m => { R = m; }).catch(e => { console.warn('[Years] rooms not loaded', e?.message || e); setTimeout(() => { asked = false; }, 6000); }); } return R; };
 

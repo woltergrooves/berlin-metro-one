@@ -72,6 +72,8 @@ A blow has a place. `CityPhysics.blowAt` works it out from how much speed and ho
 - **Checks:** `node tools/life/homes.mjs`. Pictures: `tools/city/shots.mjs` with `home: 'al1'` (`at`, `look`, `empty`) or `door: 'al1'`. Console: `BerlinStory.homes.show('da1')`.
 
 ## Rules
+
+**When is it open?** `src/state/Hours.js` is the only place that knows (25 Dec 2026). A place has one list of windows, in the shape of `data/things.js`: `[first month, last month, days, from, to in half hours]`. `opens(WHEN).open` lets you in, `.text` stands on the map and on the door, `map.open` of a `Fronts` place turns its icon grey. Never write hours into a text. Real things keep real hours and seasons: boats April to October, the lost property office Monday, Tuesday, Thursday, Friday 9 to 17; `dark()` is the real sun. Check: `node tools/life/when.mjs`.
 - Talks: `c.ask(text, answers, who)`; balloons up to 420 characters, answers up to 64.
 - Rooms: extend `TalkRoom` (Talk.js) and open with `o.enter(make, name, door)`.
 - Odds live only in `odds.js`. `prove()` plays 100,000 rounds each and must find a win for the house everywhere.
@@ -174,6 +176,7 @@ Pictures: `tools/city/shots.mjs` with `then: 'bernauer' | 'zimmer' | 'boese'`.
 `src/life/Water.js` (section `water`), words and jetties `src/data/water.js`, amounts `WATER` in `economy.js`.
 
 - **Four jetties** on real shores: Spree (Treptow), Müggelsee, Havel, Tegeler See. Swan €15, rowing boat €12, raft €45. After three trips a swan of your own for €850 and €12 a week, usable at all four.
+- **Season.** April to October, 10 to 20, in October to 18; not in a storm. In the winter the boats are in the shed, the sign says so and your own swan costs nothing.
 - **Water** is `wet()`: `nav === 4`, or inside the outlines of `data/ortsteile.js` (that is how you get under bridges).
 - **The stick** is throttle and rudder, looking round stays free. The boat is an `act` of CityPlaces (`ride()` from districts/gruenau/lib.js).
 - **Out there:** ten things to fish out (also in Discover), two a day that you do not have yet; drifting, bell, swimming from 20 °C, stepping ashore anywhere.
