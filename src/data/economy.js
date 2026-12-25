@@ -106,6 +106,8 @@ export const HEALTH = { pills: 500, day: 600, month: 2400, weeks: 4 };
 export const LEARN = { aid: { cost: 3500, n: 1, min: 120, pass: 3 }, keeper: { cost: 2000, n: 4, min: 90, pass: 3 }, coach: { cost: 2500, n: 5, min: 90, pass: 3 }, medic: { cost: -1200, n: 8, min: 120, pass: 4 }, degree: { cost: 1500, n: 12, min: 90, pass: 4 } };
 /** GUARD (roadmap 24b): what Herr Wuttke asks, the small licence (service.berlin.de 330238; half of it comes back when you are refused), a fine for what you may not carry. */
 export const GUARD = { tierspray: 1290, schlaeger: 2900, stock: 3500, knall: 13900, runden: 690, licence: 9200, back: 4600, days: 3, fine: 9000 };
+/** What things cost that nobody writes a receipt for (data/drugs.js), once each: on the street, `club` = weed from the growers' club with a card for four weeks. Drinks stand with the bar and the Späti. fine = having some on you, by how hard the law is about it. */
+export const HIGH = { price: { weed: 1000, speed: 1000, xtc: 1000, mush: 1200, mmc: 2500, coke: 4500, ket: 2500, lsd: 1000, ghb: 600, heroin: 1500 }, club: 700, card: 2000, weeks: 4, week: 3, fine: { soft: 6000, hard: 15000 } };
 /** Money without papers does not count from here on, and never for a flat you buy. */
 /** Your own firms (roadmap 24d; PLAN-economie chapter 7). week = [worst, ordinary, best], net. need: your best name, weeks in business (your Späti counts), rides with Kutsche.
  *  size: the biggest counts whole, the next for less · cap: all of them together in a week · fresh: so many lived days after a visit it runs by itself, then `fade` a day less · open: with a problem lying there · boss: the manager's share · back: what a buyer pays. */

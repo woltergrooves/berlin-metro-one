@@ -1,0 +1,28 @@
+// Berlin Life — lotse: what is said in the Lotsenstelle and in the growers' club (life/Habits.js). Both are invented. Drug checking exists in Berlin since 2023, growers' clubs since 2024.
+export const TALK = {
+  first: '“Nowak. You do not have to tell me your name, and nothing that you say here goes out through that door. First the important question: tea or water?”',
+  what: '“And? What is it that you cannot leave alone?” She asks it as if she were asking for the time. That helps.',
+  none: '“Nothing? Then you are here for the biscuits. That is allowed as well. They are from Tuesday.”',
+  fine: '“From what you tell me it is not the boss in your house yet,” says Frau Nowak. “If one day it answers the door before you do, then come back.”',
+  sit: 'She pushes the biscuits over to you and says nothing. It is quite a good nothing. After a while the man on the sofa says: “Rain,” and he is right.',
+  start: '“Good. Then we do it like this: you come by every few days, and you do not have to be a hero in between. Heroes have the worst numbers in my book.”',
+  risk: '“This one you do not stop by yourself. I mean that. Your body has got used to it, and if you take it away from one day to the next it can end with a seizure. There is a doctor, there is medicine, and it costs you nothing. You did the hardest thing just now, when you came in.”',
+  heroin: '“There is medicine from the doctor for that. It takes away the cold and the shaking, and then you have your hands free for the rest of your life. On the days when you come here you get it. No, it is not cheating. Nobody calls glasses cheating.”',
+  again: ['“There you are again.” She has written something down, and it is not about you.', '“Day by day. That is what is written on that awful poster. The poster is awful, and it is right.”', '“You look as if you had slept,” says Frau Nowak. “I am allowed to say that. I have seen the other one.”', '“I have stopped counting for you,” she says. “You can do that yourself now.”'],
+  today: '“You were here today already. Go outside. Do something with your hands. Tomorrow we go on.”',
+  talks: ['“When do you want it most?” You think about it. “When nothing is happening,” you say. “Then,” says Frau Nowak, “we have to see to it that something happens at six in the evening.”', '“Who would notice, if you were gone for three days?” It is a bad question. You find four names. That is more than you had thought.', '“What was good about it?” You are surprised that somebody asks. You tell her. She nods. “You will miss that,” she says. “It would be a lie to say anything else.”', '“Which way do you go home?” She takes out a map and draws you another one, round the corner where he always stands. It is four minutes longer.', '“And what do you say when somebody holds it out to you?” You practise. She plays the friend. She is terribly good at it.', 'The man from the sofa tells you how he stopped, eleven times. “The twelfth time I did it badly,” he says. “But it held.”'],
+  going: '“It will come back tonight,” says Frau Nowak. “It always comes at the same time, like a neighbour. It stays for twenty minutes. Nobody has ever told you that, have they? Twenty minutes.”',
+  slip: '“You took something. I do not need the look, I only write down the day. A slip is a slip. It becomes a fall when you stop coming here because of it.”',
+  better: '“It is getting smaller,” says Frau Nowak. She sounds neither surprised nor proud. “Do not throw a party for it. Or do. With cake.”',
+  empty: '“Without a sample I can only tell you your future,” says Juna, “and I am not trained for that.” Behind her a machine hums as big as a fridge.',
+  check: '“A crumb is enough. I do not ask where it is from. Nearly every second one that we look at is not what it says on the bag, or it is much too strong.” What shall she look at?',
+  bin: 'It goes into a yellow bucket with a lid. “That was the best thing that you have bought this week,” says Juna.',
+  club: {
+    paper: '“Residence in Germany, § 12,” says Herr Pohl. “With the Anmeldung, please. I know that you live here. I can see it on your shoes. But I need it on paper.”',
+    join: 'Herr Pohl wears a tie with little watering cans on it. “Welcome to the general meeting. That is to say, I am the general meeting, the others are with the plants. Do you want to join?”',
+    rules: '“Forty-one paragraphs. No smoking in the club. No smoking in front of the club. No music with a message. § 17, cake, was passed with one vote against it.” That vote was his.',
+    poor: '“The treasurer accepts no promises,” says Herr Pohl. “I made that rule. It was because of my brother.”', welcome: 'You get a card, a folder and a leaflet about addiction with a phone number. “Please read the leaflet,” he says. “I have to say that. But I also mean it.”',
+    enough: '“That was your share for this week. § 9. In my day we did not even have a week.” He closes the cash box, and he turns the key twice.', hand: '“You are entitled to % more this week. With a label, a batch number and a signature. Here. And here. And once more here, for the auditor.”',
+    plants: ['“Plant number seven is depressed,” says Frau Ziegler from the back. “We play her Schubert.”', '“She was a kindergarten teacher,” whispers Herr Pohl, and looks at Frau Ziegler. “You can hear it. They all have names.”', '“They grow faster since we stopped holding the meetings in there.” That surprises nobody but Herr Pohl.'],
+  },
+};

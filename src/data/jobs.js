@@ -1,6 +1,6 @@
 // Berlin Life — data/jobs: every kind of work, for the app Work on the phone (phone/WorkPage.js). What it pays, how often and the steps are WORK in economy.js; here only words, places and hours (state/Hours.js).
 //   n name · icon · what you do · how you begin · at [x, z] or the name of a station · open windows (0 = always, left out = nothing to say) · app = the app that does it · story = only in a life that began on the train
-export const HOURS = { praxis: [[1, 12, 63, 16, 36]], gym: [[1, 12, 127, 12, 48]], vhs: [[1, 12, 127, 18, 42]], uni: [[1, 12, 127, 16, 40]], shelter: [[1, 12, 127, 20, 36]] };
+export const HOURS = { praxis: [[1, 12, 63, 16, 36]], gym: [[1, 12, 127, 12, 48]], vhs: [[1, 12, 127, 18, 42]], uni: [[1, 12, 127, 16, 40]], shelter: [[1, 12, 127, 20, 36]], lotse: [[1, 12, 31, 20, 40], [1, 12, 32, 24, 36]], daumen: [[1, 12, 22, 30, 42], [1, 12, 32, 24, 36]] };
 const NIGHT = [[1, 12, 120, 44, 62]];
 export const JOBS = {
   parcel: { n: 'Parcels for Miro', icon: '📦', what: 'You carry, the train does the rest. Against the clock.', how: 'The boxes next to the Späti at Alexanderplatz', at: 'Alexanderplatz', open: 0 },

@@ -10,6 +10,7 @@ import { money } from '../state/Money.js';
 import { DISTRICT_ITEMS } from '../districts/index.js';
 import { THINGS } from '../data/self.js';
 import { GUARD } from '../data/economy.js';
+import { BAG } from '../data/drugs.js';
 import { self } from '../state/Self.js';
 import { Discovery } from '../city/Discovery.js';
 import { clock } from '../state/Clock.js';
@@ -24,7 +25,7 @@ const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^
 // items: [id, name, price in cents, emoji]. What you buy goes into the bag.
 const KINDS = {
   spati:  { label: 'Späti', emoji: '🏪', color: '#f2c230', group: 'eten', hours: [6, 26], pfand: true, items: [
-    ['mate', 'Club-Mate', 220, '🧉'], ['sterni', 'Sternburg', 130, '🍺'], ['wasser', 'Wasser', 120, '💧'], ['cola', 'Cola', 180, '🥤'], ['chips', 'Chips', 250, '🥔'], ['kaugummi', 'Kaugummi', 100, '🟢'], ['schirm', 'Umbrella', 690, '☂️'], ['taschenlampe', 'Torch', 790, '🔦']] },
+    ['mate', 'Club-Mate', 220, '🧉'], ['sterni', 'Sternburg', 130, '🍺'], ['pfeffi', 'Peppermint schnapps', 150, '🌱'], ['wasser', 'Wasser', 120, '💧'], ['cola', 'Cola', 180, '🥤'], ['chips', 'Chips', 250, '🥔'], ['kaugummi', 'Kaugummi', 100, '🟢'], ['schirm', 'Umbrella', 690, '☂️'], ['taschenlampe', 'Torch', 790, '🔦']] },
   super:  { label: 'Supermarkt', emoji: '🛒', color: '#f2c230', group: 'eten', hours: [7, 22], pfand: true, items: [
     ['broetchen', 'Brötchen', 45, '🥖'], ['banane', 'Banane', 35, '🍌'], ['wasser', 'Wasser', 50, '💧'], ['pasta', 'Pasta', 129, '🍝'], ['kaese', 'Käse', 249, '🧀'], ['hundefutter', 'Hundefutter', 650, '🦴'], ['katzenfutter', 'Katzenfutter', 550, '🐟']] },
   bakery: { label: 'Bäckerei', emoji: '🥐', color: '#e8a54b', group: 'eten', hours: [6, 18], items: [
@@ -35,7 +36,7 @@ const KINDS = {
     ['doener', 'Döner', 700, '🥙'], ['duerum', 'Dürüm', 780, '🌯'], ['currywurst', 'Currywurst', 450, '🌭'], ['pommes', 'Pommes', 350, '🍟'], ['ayran', 'Ayran', 180, '🥛']] },
   restaurant: { label: 'Restaurant', emoji: '🍽️', color: '#d9694a', group: 'eten', hours: [12, 23], meal: { cost: 1450, minutes: 60 } },
   bar:    { label: 'Bar', emoji: '🍻', color: '#b0569c', group: 'uit', hours: [17, 27], sit: 30, items: [
-    ['bier', 'Bier', 450, '🍺'], ['radler', 'Radler', 420, '🍋'], ['mate', 'Club-Mate', 350, '🧉']] },
+    ['bier', 'Bier', 450, '🍺'], ['radler', 'Radler', 420, '🍋'], ['korn', 'Korn', 300, '🥃'], ['longdrink', 'Long drink', 850, '🍹'], ['sekt', 'Sekt', 500, '🥂'], ['mate', 'Club-Mate', 350, '🧉']] },
   club:   { label: 'Club', emoji: '🎧', color: '#7c4dbd', group: 'uit', hours: [23, 31], club: { cost: 1500, minutes: 180 } },
   mall:   { label: 'Department store', emoji: '🏬', color: '#4f8fd6', group: 'winkel', hours: [10, 20], sit: 30, items: [
     ['parfum', 'Parfum', 3900, '🧴'], ['pralinen', 'Pralinen', 1290, '🍫'], ['schal', 'Schal', 2900, '🧣'], ['jacket', 'Jacke', 8900, '🧥'], ['schirm', 'Umbrella', 1490, '☂️']] },
@@ -59,6 +60,7 @@ KINDS.fair.items.push(['akkordeon', 'Accordion', 24000, '🪗']);   // from Frau
 const OLD_ITEMS = { mate: ['Club-Mate', '🧉'], wasser: ['Wasser', '💧'], cola: ['Cola', '🥤'], chips: ['Chips', '🥔'], riegel: ['Schokoriegel', '🍫'], kaugummi: ['Kaugummi', '🟢'], delivery_package: ['Parcel (delivery)', '📦'] };
 const ITEM_NAMES = { ...OLD_ITEMS };
 for (const k of Object.values(KINDS)) for (const [id, n, , e] of k.items || []) ITEM_NAMES[id] ??= [n, e];
+Object.assign(ITEM_NAMES, BAG);   // what has no price card (data/drugs.js)
 Object.assign(ITEM_NAMES, THINGS);   // what you brought with you (roadmap 13b)
 
 

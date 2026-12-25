@@ -7,6 +7,7 @@ import { clock } from '../state/Clock.js';
 import { later, opens } from '../state/Hours.js';
 import { dice, pick } from '../state/Chance.js';
 import { self } from '../state/Self.js';
+import { high } from '../state/High.js';
 import { paid, work } from '../state/Work.js';
 import { years } from '../state/Years.js';
 import { Fronts } from './Fronts.js';
@@ -50,7 +51,7 @@ export class Bvg {
   async back(c, h) { const [t, A, L] = h.talk, a = await c.ask(t, A); await c.ask(L[a], ['Take care']); B.had.push(h.id); B.home = null; B.store(); c.earn(800, 'Somebody was pleased'); c.rep(3, 'You brought something back'); years.mark('brought'); self.feel('mood', 6); }
   // ── Driving ──
   async jolanda(c, r) {
-    const w = r.jo, say = (t, A) => c.ask(t, Array.isArray(A) ? A : [A], w); if (!B.jo) { if (await say(...JO.first)) return; B.jo = 1; B.store(); } if (!registered()) return void await say(...HI.paper); if (!work.left('bvg')) return void await (work.offer('bvg'), say(...(clock.weekday > 3 ? JO.week : JO.none)));
+    const w = r.jo, say = (t, A) => c.ask(t, Array.isArray(A) ? A : [A], w); if (!B.jo) { if (await say(...JO.first)) return; B.jo = 1; B.store(); } if (!registered()) return void await say(...HI.paper); const off = high.unfit(); if (off) return void await say(`Beside the door hangs a tube, and you have to blow into it before every shift. It reads: ${off}. “Go home,” says Jolanda. She is not angry. That is worse. “Eight hundred people sit behind you in there.”`, 'You are right'); if (!work.left('bvg')) return void await (work.offer('bvg'), say(...(clock.weekday > 3 ? JO.week : JO.none)));
     const q = work.offer('bvg'), n = q.n; if (n === 0 || n === 3 || n === 10 || n === 30) await say(JO.steps[q.step], 'Understood'); if (q.step === 0) { if (await say(`“Platform, one shift, €${(q.pay / 100).toFixed(2)} on Friday. ${n ? `That is number ${n + 1} of 3.` : 'You get a yellow waistcoat. It suits nobody.'}”`, ['Give me the waistcoat', 'Not today'])) return; return this.platform(c); }
     const L = mix(RUNS, dice('bvg', clock.dayNumber)).slice(0, 2), a = await say(`“€${(q.pay / 100).toFixed(2)}, on Friday. Which one?”`, [...L.map(l => `${l.line} to ${l.to}`), 'Not today']); if (a > 1) return; this.drive(L[a], q.step);
   }

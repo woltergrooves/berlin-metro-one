@@ -4,6 +4,7 @@
 //          O sports ground · W forest · Z cemetery · L open land · Y water
 //   at     also: play (a playground) pitch (a goal or hoop) hut (a garden house) pier market
 import { pick, chance, span } from '../state/Chance.js';
+import { high } from '../state/High.js';
 const euro = c => `€${(c / 100).toFixed(2)}`;
 export const SCENES_BERLIN = [
   // ── Somebody else is in trouble (roadmap 24b): you may help, and there is more than one way ──
@@ -15,6 +16,17 @@ export const SCENES_BERLIN = [
       const g = globalThis.BerlinStory?.guard, big = (globalThis.BerlinSelf?.skill('talk') || 0) + (c.night ? 0 : 1); const b = await c.ask('“Or?” asks the tall one.', ['Or you play something', 'Or you will be on nine telephones', 'Stay standing there'], 0); if (b === 0) { await c.ask('He looks at the guitar. “I can do Wonderwall,” he says. He can. The other one sings. Nobody had expected that, them least of all.', ['Not bad'], 0); c.rep(3, 'That could have gone differently'); return; }
       if (b === 1 || big > 1) { await c.ask('He looks round. At the stop people have stopped looking at their telephones and are looking at him. That is something he does not like. “It has only got six strings anyway,” he says.', ['Six is enough'], 0); c.leave(0); c.leave(1); c.rep(4, 'You did not walk past'); await c.ask('“Thanks,” says Jannis. He counts the strings. Six.', ['Get home safely'], 2); return; } void g;
       await c.ask('He gives you a push, only a small one, to see what happens. Nothing happens. You stay standing there. It is surprisingly hard to do something to somebody who just stands there.', ['Stand'], 0); c.leave(0); c.leave(1); c.rep(4, 'You did not walk past'); await c.ask('“Were you not afraid?” asks Jannis. “Very,” you say. He nods. He plays that at the corner: Very.', ['Good night'], 2);
+    } },
+  // ── What goes round ── (state/High.js; adults only, never near a playground)
+  { id: 'high-bank', w: 0.8, zone: 'ABCPY', hours: [18, 26], again: 5, at: ['bench', 'walk'], cast: [{ k: 'f_club', seed: 7601, at: [0, 0], name: 'Merle' }, { k: 'm_hoodie', seed: 7602, at: [0.9, 0.2], name: 'Ole' }], call: ['You look like somebody who knows a word with seven letters.'], label: 'Sit down with them',
+    async talk(c) {
+      const a = await c.ask('A crossword, two thermos flasks, and a joint that goes from one hand to the other. “Seven letters,” says Ole. “Something you have too much of in Berlin.” Merle holds the joint out to you as if it were a pen.', ['Take it', 'No thanks. Scaffolding?', 'Walk on'], 0); if (a === 2) return void await c.ask('“Walking,” says Ole. He counts. “Seven! It fits!”', ['You are welcome'], 1);
+      if (a === 1) { await c.ask('Merle counts on her fingers and runs out of fingers. “Eleven,” she says. “But you are right.” She puts the joint away. “It is much nicer with somebody who can still count.”', ['Next one'], 0); c.rep(1); return; } high.take('weed', 'ok'); await c.ask('For a long time nobody says anything. “Pigeons,” you say then. All three of you think about it. “They are all the same one,” says Ole.', ['That explains a lot'], 1);
+    } },
+  { id: 'high-floor', w: 0.8, hours: [21, 29], again: 6, at: ['station', 'stop', 'wall'], cast: [{ k: 'm_club', seed: 7603, at: [0, 0], sit: true, name: 'The boy in the silver jacket' }, { k: 'f_stripe', seed: 7604, at: [1.1, 0.3], name: 'His friend' }], call: ['Can somebody help me? He is not answering properly.'], label: 'What is wrong with him?',
+    async talk(c) {
+      const a = await c.ask('He must be twenty-five, and he is very pale. “He only had a little,” says his friend. “And two beers. He just wants to sleep.” His head falls forward.', ['Ring 112. Now', 'Let him sleep', 'What did he take?'], 1); if (a === 1) { await c.ask('You are already at the corner when you hear the siren. Somebody else has rung. You do not find out how it went on.', ['…'], null); c.rep(-3, 'You did not ring'); return; }
+      if (a === 2) await c.ask('“G,” she says, very quietly. “Will he get into trouble?” “No,” you say. “Nobody gets into trouble for ringing.” With alcohol there is nothing to wait for.', ['Ring 112'], 1); await c.ask('You turn him on his side. You say his name, and she says it as well: Jonas, Jonas. The ambulance takes six minutes. It is the longest song of the evening.', ['Stay'], 1); c.time(15); await c.ask('“Good that you rang,” says the paramedic. She says it to both of you, and she waits until you have heard it.', ['Goodbye'], null); c.rep(5, 'You did not walk past');
     } },
   // ── Slab estates ──
   { id: 'platte-lift', zone: 'E', w: 1.4, hours: [9, 20], again: 3, at: ['wall', 'walk'], cast: [{ k: 'f_old', seed: 3101, at: [0, 0], name: 'Frau Lehmann' }], props: [['bags', 0.7, 0.1]], call: ['Fährt der Aufzug bei Ihnen?'], label: 'Is the lift broken?',

@@ -2,9 +2,12 @@
 // What somebody says hangs as a board above their head; your answers hang below it. The answer you look at is yellow, and the one yellow
 // button (#walk3dGo) says and does it. You can also tap a board. Boards keep the same size on the screen whatever the distance.
 import * as THREE from 'three';
+import { self } from '../state/Self.js';
 
 const FONT = '"Helvetica Neue",Helvetica,Arial,sans-serif', W = 1024, PAD = 34;
 function lines(x, text, w) { const out = []; for (const part of String(text).split('\n')) { let q = ''; for (const s of part.split(' ')) { const t = q ? q + ' ' + s : s; if (x.measureText(t).width > w && q) { out.push(q); q = s; } else q = t; } out.push(q); } return out; }
+/** What you say when you have had too much: only your own answers, and always readable. */
+export const slur = (t, k) => (k < 0.38 ? t : t.replace(/s(?![hs])/g, 'sh').replace(/([aeiou])(?=[a-z]{3})/g, (m, v, i) => (k > 0.6 && i % 5 === 0 ? v + v : v)));
 export class Board {
   constructor(parent) {
     this.c = document.createElement('canvas'); this.c.width = W; this.c.height = 512; this.x = this.c.getContext('2d'); this.t = new THREE.CanvasTexture(this.c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.generateMipmaps = false; this.t.minFilter = THREE.LinearFilter;
@@ -12,6 +15,7 @@ export class Board {
   }
   /** name = yellow strip on top (who speaks). kind: 'say' | 'answer' | 'on'. */
   draw(text, name, kind) {
+    if (kind !== 'say') text = slur(text, self.body.tongue);
     const key = kind + '|' + name + '|' + text; if (key === this.key) return; this.key = key; const x = this.x, big = kind === 'say'; x.font = `${big ? 500 : 700} ${big ? 47 : 45}px ${FONT}`; const L = lines(x, text, W - PAD * 2 - (big ? 0 : 60)), lh = big ? 59 : 54, top = name ? 74 : 0, h = top + PAD * 1.5 + L.length * lh; this.h = h;
     if (this.c.height !== Math.ceil(h)) { this.c.height = Math.ceil(h); this.t.dispose(); } x.clearRect(0, 0, W, h); const r = 12; x.beginPath(); x.roundRect ? x.roundRect(0, 0, W, h, r) : x.rect(0, 0, W, h); x.fillStyle = kind === 'on' ? '#f0c419' : big ? '#fbfaf5' : 'rgba(20,23,28,.88)'; x.fill();
     if (name) { x.save(); x.clip(); x.fillStyle = '#f0c419'; x.fillRect(0, 0, W, top); x.restore(); x.fillStyle = '#17191c'; x.font = `800 41px ${FONT}`; x.textBaseline = 'middle'; x.fillText(name, PAD, top / 2 + 2); }

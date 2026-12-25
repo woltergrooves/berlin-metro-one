@@ -39,6 +39,8 @@ export const self = {
   /** A year older. Slowly the body gets a little less and the head a little more; it stops long before it hurts. */
   older() { const q = S(); q.age++; if (q.age > 45) q.base.health = Math.max(35, r1(q.base.health - 0.6)); if (q.age <= 70) q.base.smarts = Math.min(80, r1(q.base.smarts + 0.5)); store(); for (const f of listen) f(); return q.age; },
   hurt: { breath: 1, pace: 1 },
+  /** What you have drunk and taken does this to you; only state/High.js and street/HighView.js write it. lean and wheel = radians off the straight line now, tongue = how much you slur, shake = how much your hands tremble. */
+  body: { pace: 1, breath: 1, talk: 0, sway: 0, tongue: 0, shake: 0, lean: 0, wheel: 0 },
   /** Something that stays: a diploma makes you a little cleverer for good. */
   gain(k, n) { const q = S(); if (!(k in q.base)) return; q.base[k] = clamp(q.base[k] + n, 20, 90); q.val[k] = r1(clamp(q.val[k] + n)); store(); },
   // ── Values ──
@@ -51,12 +53,12 @@ export const self = {
   part(k) { const l = self.skill(k); return l + 1 >= STEPS.length ? 1 : (self.xp(k) - STEPS[l]) / (STEPS[l + 1] - STEPS[l]); },
   train(k, n = 1) { turn(); const was = self.skill(k), v = room(k, n); if (v <= 0) return 0; S().xp[k] = r1(self.xp(k) + v); store(); const now = self.skill(k); if (now > was) globalThis.__berlinMetroGame?.ui?.notify?.(`${SKILLS[k].icon} ${SKILLS[k].up[now - 1]}`); return v; },
   /** odds: how believable it is, 0 … 1, from somebody who never lies. */
-  lie(place, name, odds) { const l = self.skill('talk'), ok = chance(`lie:${place}`, name) < Math.min(0.92, odds + l * 0.07 + (self.val('smarts') - 50) / 500); self.train('talk', ok ? 6 : 4); return ok; },
+  lie(place, name, odds) { const l = self.skill('talk'), ok = chance(`lie:${place}`, name) < Math.min(0.92, odds + self.body.talk + l * 0.07 + (self.val('smarts') - 50) / 500); self.train('talk', ok ? 6 : 4); return ok; },
   // ── Breath: how long you can really run (Walk3D.js, every frame) → how much faster than a brisk pace ──
   /** What is left of your breath, 0 … 1. */
   get wind() { return wind; },
   breath(dt, run) {
-    const l = self.skill('legs'), T = (7 + l * 8) * (0.55 + S().val.health / 110) * self.hurt.breath; if (!(run > 3.1)) { wind = Math.min(1, wind + dt / 14); return 0; } wind = Math.max(0, wind - dt / T); const on = Math.min(1, (run - 3.1) / 0.8) * Math.min(1, wind * 6); return on * (0.22 + l * 0.07);
+    const l = self.skill('legs'), T = (7 + l * 8) * (0.55 + S().val.health / 110) * self.hurt.breath * self.body.breath; if (!(run > 3.1)) { wind = Math.min(1, wind + dt / 14); return 0; } wind = Math.max(0, wind - dt / T); const on = Math.min(1, (run - 3.1) / 0.8) * Math.min(1, wind * 6); return on * (0.22 + l * 0.07);
   },
   // ── What you are known for ──
   did(role, n = 1, d = memory.place) {

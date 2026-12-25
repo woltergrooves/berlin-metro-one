@@ -10,6 +10,8 @@ import { ILLS, COURSES } from '../data/years.js';
 import { MOTOR } from '../data/economy.js';
 import { cars } from '../state/Cars.js';
 import { clock } from '../state/Clock.js';
+import { high } from '../state/High.js';
+import { DOORS, say } from '../data/drugs.js';
 import { firms } from '../state/Firms.js';
 import { homes } from '../state/Homes.js';
 import { memory } from '../state/Memory.js';
@@ -26,6 +28,7 @@ export function needs() {
   const L = [], put = (icon, n, t, ...go) => L.push({ icon, n, t, go }), now = clock.dayNumber;
   const f = memory.wanted(); if (f) put('🚓', 'The police have a description', `They are looking for ${coat(f.l)}. Another coat helps`, 'app', 'me');
   if (years.ill) put(ILLS[years.ill.k].icon, ILLS[years.ill.k].n, years.ill.seen ? 'The doctor has seen it. It takes its time' : ILLS[years.ill.k].way, 'app', 'me');
+  const w = high.want(), H = high.data.help, L0 = DOORS.lotse; if (w) put(w.risk ? '⚠️' : '🧭', w.risk ? 'Do not stop this by yourself' : `You are craving ${w.k === 'alcohol' ? 'a drink' : say(w.k)}`, `Lotsenstelle, ${L0.street}. It costs nothing`, 'way', L0.door[0], L0.door[1], L0.name); else if (H && H.day !== clock.livedDay) put('🧭', 'Frau Nowak is expecting you', `Lotsenstelle, ${L0.street} · visit ${H.n + 1}`, 'way', L0.door[0], L0.door[1], L0.name); if (high.weak) put('🚑', 'You are still weak', 'Take it slowly until tomorrow', 'app', 'me');
   for (const p of pets.list) { if (!p.bowl) put(p.cat ? '🐈' : '🐕', `${p.name}’s bowl is empty`, 'Food from any supermarket or Späti, then fill it at home', 'app', 'me'); else if (!p.cat && p.m < WALK) put('🐕', `${p.name} wants to go out`, 'The lead lies in the basket at home', 'app', 'me'); }
   for (const c of cars.list) { const n = cars.name(c); if (c.held >= now) put('🚗', `${n} is clamped`, 'Until tomorrow', 'app', 'cars'); else if (!c.dead && cars.range(c) < 15) put('⛽', `${n} is nearly empty`, `${Math.round(cars.range(c))} km left`, 'app', 'cars'); if (c.note) put('🧾', `Something is under the wiper of ${n}`, euro(MOTOR.fine * c.note), 'way', c.x, c.z, n); }
   for (const q of firms.list) { if (q.open.length) put('⚠️', q.sign, 'Something has gone wrong. They have written to you', 'app', 'work'); else if (q.slate) put('⚠️', q.sign, `${euro(q.slate)} on the slate`, 'app', 'work'); if (q.till > 0) put('💶', q.sign, `${euro(q.till)} in the till`, 'app', 'work'); }
