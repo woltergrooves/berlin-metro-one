@@ -85,6 +85,10 @@ function crane(k, h) {
 }
 const box4 = (x, z, yaw, a, b) => { const c = Math.cos(yaw), s = Math.sin(yaw), P = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([u, v]) => [x + u * c + v * s, z - u * s + v * c]), o = []; P.forEach((p, i) => o.push(...p, ...P[(i + 1) % 4])); return o; };
 
+/** Monuments a district has built itself: here no ball on a plinth in their place. */
+/** Graves and memorials that a made-up garden must not grow into: [x, z, radius]. */
+const BARE = [[8914, -5507, 26], [-8041, -15686, 12]];
+const BUILT = new Set(['Schildhorndenkmal', 'Oberst Wilhelm Staehle']);
 /** Everything of one tile. D = the file, o: { S(x,z) street buffer, B(x,z) things, F(x,z) fence buffer, tall(x,z), nav, segs, X0, Z0, at, detail } → { spots, more } */
 export function places(D, o) {
   GREEN = [];
@@ -133,13 +137,13 @@ export function places(D, o) {
   // ── Single things ──
   const taken = new Map(); for (const [n, x, z, yw, t] of D.n || []) {
     const X = x / 10, Z = z / 10; if (n === 'stolper') { const key = `${Math.round(X * 1.5)},${Math.round(Z * 1.5)}`, i = taken.get(key) || 0; taken.set(key, i + 1); const u = X + (i % 4) * 0.13, v = Z + Math.floor(i / 4) * 0.13; poly([u - 0.05, v - 0.05, u + 0.05, v - 0.05, u + 0.05, v + 0.05, u - 0.05, v + 0.05], 0.1, SURF.brass); if (t) spots.push(['stolper', u, v, t]); continue; }
-    if (!MAKE[n] || at(X, Z) === 1) continue; thing(n, X, Z, yw / 100); if (t) spots.push([n, X, Z, t]);
+    if (!MAKE[n] || at(X, Z) === 1 || n === 'art' && t && BUILT.has(t.split('|')[0])) continue; thing(n, X, Z, yw / 100); if (t) spots.push([n, X, Z, t]);
   }
   if (detail) decorate(D.k || '');
   // ── What fits the kind of block ──
   function decorate(K) {
     for (let j = 0; j < 10; j++) for (let i = 0; i < 10; i++) {
-      const b = K[j * 10 + i], x0 = i * 50 - 250, z0 = j * 50 - 250, spot = (q, r = 1.1, green = false) => { const x = x0 + 50 * H(x0, z0, q * 2 + 1), z = z0 + 50 * H(z0, x0, q * 2 + 2); if (!inBox(x, z)) return null; for (const [u, v] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const n = at(x + u, z + v); if (n !== 5 && (green || n !== 0)) return null; } return [x, z, H(x, z)]; };
+      const b = K[j * 10 + i], x0 = i * 50 - 250, z0 = j * 50 - 250, spot = (q, r = 1.1, green = false) => { const x = x0 + 50 * H(x0, z0, q * 2 + 1), z = z0 + 50 * H(z0, x0, q * 2 + 2); if (!inBox(x, z) || BARE.some(q => Math.hypot(x + X0 - q[0], z + Z0 - q[1]) < q[2])) return null; for (const [u, v] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const n = at(x + u, z + v); if (n !== 5 && (green || n !== 0)) return null; } return [x, z, H(x, z)]; };
       if (/[ABC]/.test(b)) for (let q = 0; q < 7; q++) { const s = spot(q, 1.3); if (!s) continue; const [x, z, h] = s, yaw = h * 6.28; if (q < 3) for (let n = 0; n < 2 + h * 3; n++) more.push(['wheelie', x + n * 0.62, z, 0, ['#3a3f42', '#d9b324', '#2f5f95', '#6a4a30'][(n + q) % 4]]); else if (q === 3) more.push([h < 0.5 ? 'bike' : 'bike_old', x, z, yaw], ['bike', x + 0.6, z + 0.2, yaw]); else if (q === 4) { rack(k.set(x, z, yaw), h); } else if (q === 5) thing('planter', x, z, yaw, h); else more.push(['bench_city', x, z, yaw]); }
       else if (/[DE]/.test(b)) for (let q = 0; q < 4; q++) { const s = spot(q, 1.8); if (!s) continue; const [x, z, h] = s; if (q < 2) rack(k.set(x, z, h * 6.28), h); else if (q === 2) more.push(['bench_city', x, z, h * 6.28]); else for (let n = 0; n < 3; n++) bush(k.set(x + n * 1.3, z), 0, 0, 0.6 + h * 0.3, (h * (n + 3)) % 1); }
       else if (/[GV]/.test(b)) for (let q = 0; q < 11; q++) { const s = spot(q, 2, true); if (!s) continue; const [x, z, h] = s; k.set(x, z, h * 6.28); if (q < 6) for (let n = 0; n < 2 + h * 3; n++) bush(k, n * 1.1, (n % 2) * 0.5, 0.45 + ((h * (n + 5)) % 1) * 0.5, (h * (n + 2)) % 1); else if (q === 6 && h < 0.45) { k.cyl(0, 0.7, 0, 1.75, 1.75, 0.1, '#2f6aa0', 16, '#17191b'); for (let a = 0; a < 6; a++) { const u = Math.cos(a / 6 * TAU) * 1.75, v = Math.sin(a / 6 * TAU) * 1.75; k.rod([u, 0, v], [u, 2.5, v], 0.025, STEEL); k.rod([u, 2.45, v], [Math.cos((a + 1) / 6 * TAU) * 1.75, 2.45, Math.sin((a + 1) / 6 * TAU) * 1.75], 0.015, '#23272a', 3); } segs.push(...box4(x, z, 0, 1.5, 1.5)); } else if (q === 7) { k.box(0, 0.7, 0, 1.6, 0.05, 0.9, of(WOOD, h)); for (const [u, v] of [[-0.7, -0.35], [0.7, -0.35], [-0.7, 0.35], [0.7, 0.35]]) k.rod([u, 0, v], [u, 0.7, v], 0.03, of(WOOD, h)); for (const [u, v] of [[-0.45, 0.85], [0.45, 0.85], [-0.45, -0.85], [0.45, -0.85]]) { k.box(u, 0.42, v, 0.45, 0.05, 0.45, of(WOOD, h)); k.box(u, 0.47, v * 1.24, 0.45, 0.45, 0.05, of(WOOD, h)); k.box(u, 0, v, 0.08, 0.42, 0.08, of(WOOD, h)); } } else if (q === 8 && h < 0.5) MAKE.swing(k, h); else if (q === 9 && h < 0.4) hut(k, 2.6, 2, 's', h * 2), segs.push(...box4(x, z, h * 6.28, 1.3, 1)); else if (q === 10) rack(k, h); }

@@ -99,3 +99,24 @@ Nieuwe mappen `torstrasse`, `friedrichstrasse`, `kudamm`, `kmallee`; gedeelde bo
 - **Samen:** 48 borden om te lezen, 23 straatscènes, 54 zinnen van voorbijgangers. Mensen en gesprekken zijn verzonnen. Enkele borden rusten deels op algemene kennis (Café Moskau, Haus des Kindes, boekwinkel, Kosmos, 17 juni, latere geschiedenis van Torstraße 1).
 - **Bekend:** korte stukjes ronde hoek zonder ramen, zomerbomen op de Ku'damm verbergen veel gevels. **Niet gemeten:** snelheid op iPhone en iPad.
 - **Nieuw voor alle wijken:** `skip` met straal 0 = precies één meetblok (CityWorker).
+
+## Stap D: de stille randen (25 december 2026)
+Zes gebieden, samen 82 km². Buiten elke wijk lag 14,7% van de kaart, nu 6,0% (57 van 948 km²).
+
+| Wijk | Wat er staat | Wat je er doet |
+|---|---|---|
+| grunewald | Jagdschloss (1542) met het hele hof, zuil op Schildhorn, schoorsteen en machinehuis aan de Teufelssee | stoommachine aan de gang krijgen, oriëntatieloop met vijf posten, veer naar Lindwerder, zandhelling, honing |
+| frohnau | alle 48 huizen van de Invalidensiedlung, Naturschutzturm, steen voor Wilhelm Staehle, tuin van Hannah Höch | elke dag een boom planten die echt doorgroeit, de toren op, collage maken |
+| falkenberg | omtrek van de opgeblazen kerk, graf van de familie Von Humboldt, boomgaard, rieselfelder | elk seizoen ander werk in de boomgaard, vogelhut, stuw, kudde |
+| seddin | steiger met vlotten, drie belboeien, zuidpunt van Berlijn, uitzicht Gosener Berge | zelf een vlot sturen: bellen, anker, zwemmen; soep |
+| eiskeller | ijskelder, thermometer, ijsbaan, paddenscherm, kraanvogelbank | ijs zagen (winter), padden overzetten (maart), vuurvliegjes (zomer), kraanvogels (herfst) |
+| kirschallee | vier rijen kersenbomen op de oude grensstrook, theekraam | bloesem en picknick (12 april tot 6 mei), wens ophangen, thee en mochi |
+
+Per wijk ook 2 of 3 straatscènes, één vaste bekende met een verhaal in drie delen, losse zinnen en bordjes. Vijftien nieuwe dingen op de kaart.
+
+**Geschat of verzonnen:** hoogte van de zuil en de schoorsteen; ramen en deuren van het Jagdschloss (kleur, daken en vormen naar de luchtfoto bekeken) en van de Invalidensiedlung (geen beeld gevonden, algemene kennis); afstand tussen de kersenbomen, de laatste 280 m ligt buiten de kaart; de toren staat ongeveer 25 m te ver naar het westen omdat de kaart daar ophoudt; ijsheuvel, boomgaard met pers, stuw, overstapjes, vlotverhuur, prijzen en vaartijden; alle mensen.
+**Feiten zonder tweede bron:** details van de Jaxa-sage, schilderijen in het Jagdschloss, zandgroeve tot in de jaren 80, Staehle, Hobrecht.
+**Onderweg gerepareerd:** de vlotten voeren bijna nooit uit (wind is in km/h), toren en zuidpunt lagen buiten hun eigen wijk, stadsbomen stonden door de kersenbomen heen, naast twee monumenten stond een standaardbeeld en op de kerkresten een trampoline.
+**Niet op beeld gezien:** alle straatscènes, vuurvliegjes, padden, kraanvogels in de lucht, zwemmen vanaf het vlot, collage, de zuidpunt zelf. Niet op iPhone of iPad gemeten.  Het uitzicht vanaf de Gosener Berge is alleen vlak bekeken: de heuvels zelf staan niet op de losse plaatjes.
+**Nog zonder wijk (6,0%):** stroken bij Heinersdorf, Lichtenrade, Rudow, Buch-Noord, Hellersdorf-Noord, Staaken-West en Köpenick. Gewone woonstraten en velden uit de stadsgegevens, zonder eigen plekken.
+
