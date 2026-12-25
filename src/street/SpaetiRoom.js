@@ -7,6 +7,7 @@ import { photo } from '../state/Outdoor.js';
 import { surface } from '../state/Surface.js';
 import { Props } from '../state/Props.js';
 import { Kit, display, focus, lift } from './RoomKit.js';
+import { look } from '../state/Chance.js';
 
 const W = 6.2, D = 8, H = 2.9, C = c => new THREE.Color(c);
 const DRINKS = [['#7a4a1c', '#e9b93a'], ['#2f5c33', '#d9d2b8'], ['#6b3a18', '#c8392b'], ['#7a4a1c', '#f2f0e6'], ['#b9c9d2', '#3b7fc4'], ['#2a1a14', '#d8261c'], ['#2f5c33', '#f0c419'], ['#a8c7a0', '#ffffff']];
@@ -64,7 +65,7 @@ export class SpaetiRoom {
   focus(x, z, yaw) { return (this.on = focus(this.spots, x, z, yaw)); }
   update(dt, eye, daylight) {
     this.t += dt; lift(this.spots, this.on, dt); this.day.color.setRGB(0.05 + 0.85 * daylight, 0.07 + 0.86 * daylight, 0.13 + 0.82 * daylight); const near = Math.hypot(eye.x + 2.35, eye.z - 1.25) < 3.4; this.keeper.talk = near && Math.sin(this.t * 0.8) > 0.5; this.keeper.phone = !near; this.keeper.update(dt, eye, 20);
-    if (!this.guest.target && Math.sin(this.t * 0.21) > 0.995) this.guest.to(this.guest.pos.x > 0 ? -1.2 : 0.9, -2.3 - Math.random() * 0.4); if (!this.guest.target) this.guest.face = Math.PI; this.guest.update(dt, eye, 20);
+    if (!this.guest.target && Math.sin(this.t * 0.21) > 0.995) this.guest.to(this.guest.pos.x > 0 ? -1.2 : 0.9, -2.3 - look() * 0.4); if (!this.guest.target) this.guest.face = Math.PI; this.guest.update(dt, eye, 20);
   }
   dispose() { this.keeper.drop(); this.guest.drop(); this.kit.dispose(); for (const x of [...this.geos, ...this.mats, ...this.texs]) x.dispose(); this.group.removeFromParent(); }
 }

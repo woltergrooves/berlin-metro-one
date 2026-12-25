@@ -5,7 +5,7 @@ import { SPOTS } from './zitadelle.js';
 
 /** Memorials and Stolpersteine: within 150 m of them no scene begins. */
 const QUIET = [[-13552, -2269], [-13644, -2450], [-13642, -2362], [-13759, -2316], [-13835, -2354], [-13772, -2196], [-13812, -2156], [-13868, -2107], [-13738, -2102], [-9753, -2189], [-9550, -2123], [-9074, -2377]];
-const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
+const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 const FORT = round(-13215, -2680, 190), HALL = round(-14010, -2150, 95), KOLK = round(-13480, -2620, 110), STATION = round(-9765, -2425, 170), CLOCK = round(-9400, -1900, 230);
 

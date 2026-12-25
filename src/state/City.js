@@ -32,8 +32,8 @@ export const city = {
     last = night(); store(); if (s.date !== d0) for (const fn of fns) fn();
   },
 };
-export const cityClock = { get day() { return clock.dayNumber; }, get minute() { return clock.minute; }, get weekday() { return clock.weekday; }, get weekdayName() { return clock.weekdayName; }, get date() { return s.date; } };
+export const cityClock = { get day() { return clock.cityDay; }, get minute() { return clock.minute; }, get weekday() { return clock.weekday; }, get weekdayName() { return clock.weekdayName; }, get date() { return s.date; } };
 
 clock.subscribe(() => { if (s.day !== clock.dayNumber) { s.day = clock.dayNumber; store(); } const n = night(); if (n !== last) { last = n; turn(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) hidden = Date.now(); else if (hidden) { const away = Date.now() - hidden; hidden = 0; if (away > HOUR) turn(); for (const fn of back) fn(away / 1000); } });
-globalThis.BerlinCity = { status: () => ({ ...s, real: real() }) };
+(globalThis.BerlinDev ??= {}).City = { status: () => ({ ...s, real: real() }) };

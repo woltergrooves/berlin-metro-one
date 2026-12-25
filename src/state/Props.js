@@ -75,4 +75,4 @@ export const Props = {
   drop(group) { group.userData.dropped = true; for (const im of group.children) im.dispose?.(); group.removeFromParent(); },   // geometry and materials are shared: they stay
   status: () => ({ ...status, items: items.size }),
 };
-globalThis.BerlinProps = Props;
+(globalThis.BerlinDev ??= {}).Props = Props;

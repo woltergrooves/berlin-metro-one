@@ -23,7 +23,7 @@ while (Date.now() - t0 < 100000 && stable < 4) { await page.waitForTimeout(2000)
 await page.addStyleTag({ content: 'body > *:not(#app):not(canvas){visibility:hidden!important} #app > *:not(canvas){visibility:hidden!important}' }).catch(() => {});
 const pitch = Number(pitchArg), yaws = yawArg.split(',').map(Number);
 async function settle(ms) { const f0 = await page.evaluate(() => globalThis.__berlinMetroGame.renderer.info.render.frame); await page.waitForFunction(n => globalThis.__berlinMetroGame.renderer.info.render.frame > n, f0 + 4, { timeout: 120000 }); await page.waitForTimeout(ms); }
-await page.evaluate(h => globalThis.BerlinClock?.setHour?.(Number(h)), hourArg);
+await page.evaluate(h => globalThis.BerlinDev?.Clock?.setHour?.(Number(h)), hourArg);
 for (const id of list.split(',')) {
   const ok = await page.evaluate(([id, x, dz]) => { const g = globalThis.__berlinMetroGame, p = g.player, st = g.stations.find(s => s.id === id); if (!st) return false;
     p.__u8Area = false; p.__u8FullStation = null; p.position.set(Number(x), p.position.y < -1 ? p.position.y + 4 : p.position.y, st.z + Number(dz)); p.yaw = 1.57; p.pitch = 0; return true; }, [id, xArg, dzArg]);
@@ -31,7 +31,7 @@ for (const id of list.split(',')) {
   await page.waitForFunction(id => (globalThis.BerlinSurroundings?.status().loaded || []).includes(id), id, { timeout: 120000 }).catch(() => console.log('G4 niet geladen', id));
   await page.waitForTimeout(5000);
   for (const yaw of yaws) {
-    await page.evaluate(([y, pt, h]) => { const p = globalThis.__berlinMetroGame.player; p.yaw = y; p.pitch = pt; globalThis.BerlinClock?.setHour?.(Number(h)); }, [yaw, pitch, hourArg]);
+    await page.evaluate(([y, pt, h]) => { const p = globalThis.__berlinMetroGame.player; p.yaw = y; p.pitch = pt; globalThis.BerlinDev?.Clock?.setHour?.(Number(h)); }, [yaw, pitch, hourArg]);
     await settle(1200);
     await page.screenshot({ path: `${outDir}/${id}_y${yaw}_h${hourArg}_dz${dzArg}.png`, timeout: 240000 });
     const info = await page.evaluate(() => { const g = globalThis.__berlinMetroGame, i = g.renderer.info.render; return { calls: i.calls, tris: i.triangles, g4: globalThis.BerlinSurroundings?.status(), open: g.player.__openAirStation }; });

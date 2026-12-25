@@ -31,4 +31,4 @@ export const regie = {
 };
 Tick.every('regie', 1000, () => regie.tick());
 onReturn(away => { if (away > 60) R.reopen(S(), clock.played, away); });
-globalThis.BerlinRegie = regie;
+(globalThis.BerlinDev ??= {}).Regie = regie;

@@ -86,6 +86,10 @@ function advance(minutes) {
 
 export const clock = {
   get dayNumber() { return t.dayNumber; },
+  /** The day of the city you are in: alone your own day number, together that of the host. For everything that lies, stands or is said in the city; dayNumber is only for what is yours. */
+  get cityDay() { return clock.host ?? t.dayNumber; },
+  /** null, or the day number of the friend in whose city you are (step 14). */
+  host: null,
   get minute() { return t.minute; },
   get totalMinutes() { return t.totalMinutes; },
   get played() { return t.played; },
@@ -140,5 +144,5 @@ export function bindHomeDay(home) {
 }
 
 save();
-globalThis.BerlinClock = clock;
+(globalThis.BerlinDev ??= {}).Clock = clock;
 console.info(`[Berlin Life] Game State 2.0 step 4: one clock · day ${t.dayNumber} (${clock.weekdayName}) ${clock.hhmm} · from ${source}`);

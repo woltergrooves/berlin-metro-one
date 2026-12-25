@@ -3,7 +3,7 @@ import { season } from '../../state/Season.js';
 
 const Z = 'ABCDEFGIKLMOPRSVWYZ-', round = (x, z, r, also) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r && (!also || also()), any = (...L) => (s, E) => L.some(f => f(s, E));
 const LAKE = also => any(round(-12500, 8000, 240, also), round(-13460, 8440, 260, also), round(-13840, 8500, 220, also), round(-14370, 8900, 220, also), round(-13250, 8030, 260, also)), MEX = round(-12150, 8820, 130), NIKO = round(-14720, 9440, 130), DORF = round(-12090, 10280, 160, () => season.month > 2 && season.month < 11);
-const pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
+const pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 
 export const scenes = [
   { id: 'zl-berta', zone: Z, w: 2.4, hours: [8, 20], again: 5, when: LAKE(), at: ['walk', 'green', 'water', 'wall'], cast: [{ k: 'f_long', seed: 8510, at: [0, 0], name: 'A woman with a lead and no dog' }], call: ['Berta! Berta, komm!', 'Have you seen a dog? She has not seen me either.'], label: 'Which way did she go?',

@@ -1,5 +1,5 @@
 // Berlin Life — CityFireworks (23 Dec 2026): New Year's Eve over the whole city. One draw call; rockets everywhere, a few from dusk, hundreds at midnight.
-// The bang comes later the further away it is (340 m/s). Console: BerlinFireworks.test() for one minute of midnight.
+// The bang comes later the further away it is (340 m/s). Console: BerlinDev.Fireworks.test() for one minute of midnight.
 import * as THREE from 'three';
 import { clock } from '../state/Clock.js';
 import { season } from '../state/Season.js';
@@ -8,7 +8,7 @@ import { People } from '../people/People.js';
 
 const PER = 110, COL = [['#ffd98a', '#fff4d8'], ['#ff4a5a', '#ffd34a'], ['#5ac8ff', '#ffffff'], ['#6aff8a', '#fff0a0'], ['#c88aff', '#ff8ad0'], ['#ff9a3a', '#ffe2a0']];
 export class CityFireworks {
-  constructor(group) { this.group = group; this.i = 0; this.wait = 0; this.n = People.mobile() ? 26 : 44; this.end = 0; globalThis.BerlinFireworks = { test: (s = 60) => { this.end = performance.now() + s * 1000; } }; }
+  constructor(group) { this.group = group; this.i = 0; this.wait = 0; this.n = People.mobile() ? 26 : 44; this.end = 0; (globalThis.BerlinDev ??= {}).Fireworks = { test: (s = 60) => { this.end = performance.now() + s * 1000; } }; }
   make() {
     const N = this.n * PER, g = this.g = new THREE.BufferGeometry(); for (const [k, s] of [['position', 3], ['aV', 3], ['aC', 3], ['aT', 2]]) { const a = new THREE.BufferAttribute(new Float32Array(N * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } g.attributes.aT.array.fill(-99); this.u = { t: { value: 0 }, s: { value: 1 } };
     const m = new THREE.ShaderMaterial({ name: 'City_Fireworks', uniforms: this.u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: `attribute vec3 aV, aC; attribute vec2 aT; uniform float t, s; varying vec4 c; void main() { float q = t - aT.x, L = aT.y; vec3 p = position; float a = 0.; if (q > 0. && q < L) { float k = (1. - exp(-1.7 * q)) / 1.7; p += aV * k - vec3(0., 1.9 * q * q, 0.); a = pow(1. - q / L, 1.2) * (q > L * .55 ? .55 + .45 * sin(q * 40. + position.x * 9. + aV.x * 50.) : 1.); } a *= .2 + .8 * min(1., q * 3.5); vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = a > 0. ? clamp(s * 3.2 / -mv.z, 2.6, 22.) : 0.; if (a <= 0.) gl_Position = vec4(2., 2., 2., 1.); c = vec4(aC * (q < .25 ? 3. : 1.8), a); }`, fragmentShader: 'varying vec4 c; void main() { float l = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(c.rgb, c.a * smoothstep(1., .1, l));\n#include <colorspace_fragment>\n}' });

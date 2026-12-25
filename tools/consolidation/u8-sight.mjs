@@ -23,7 +23,7 @@ while (Date.now() - t0 < 100000 && stable < 4) { await page.waitForTimeout(2000)
 await page.addStyleTag({ content: 'body > *:not(#app):not(canvas){visibility:hidden!important} #app > *:not(canvas){visibility:hidden!important}' }).catch(() => {});
 async function settle(ms) { const f0 = await page.evaluate(() => globalThis.__berlinMetroGame.renderer.info.render.frame); await page.waitForFunction(n => globalThis.__berlinMetroGame.renderer.info.render.frame > n, f0 + 4, { timeout: 120000 }); await page.waitForTimeout(ms); }
 await page.evaluate(async () => { const T = await import('three'); globalThis.BerlinRaycaster = T.Raycaster; });
-await page.evaluate(h => globalThis.BerlinClock?.setHour?.(Number(h)), hourArg);
+await page.evaluate(h => globalThis.BerlinDev?.Clock?.setHour?.(Number(h)), hourArg);
 for (const idx of list.split(',').map(Number)) {
   // Zelfde als GOD → U8 (InspectorGodV3 tp8), plus een optionele verschuiving langs het perron.
   await page.evaluate(([i, dx, dz]) => { const g = globalThis.__berlinMetroGame, p = g.player, a = g.stations.find(s => s.id === 'alexanderplatz');

@@ -32,7 +32,7 @@ const waitChooser = async () => {
   await page.evaluate(() => { globalThis.__berlinMetroGame.player.input.moveY = 0; });
   return ok;
 };
-await page.evaluate(h => globalThis.BerlinClock?.setHour?.(Number(h)), hour);
+await page.evaluate(h => globalThis.BerlinDev?.Clock?.setHour?.(Number(h)), hour);
 
 const SKIP = !!process.env.SKIP;
 // 1. Alle vijf stations, foto langs het perron.

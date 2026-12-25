@@ -21,7 +21,7 @@
 // G3b: ook de stationsprofiel-texturen (wand, plafond, zuil, glaswand) worden hier gemaakt: MaterialBase.station.
 //
 // Werkwijze: één scanronde per 2 s door de scene, verdeeld over frames (max. 1.500 objecten per frame);
-// elk materiaal wordt één keer behandeld (WeakSet). Status: BerlinMaterials.status().
+// elk materiaal wordt één keer behandeld (WeakSet). Status: BerlinDev.Materials.status().
 import * as THREE from 'three';
 import { surfaceFor } from './Surface.js';
 import { Tick } from './Tick.js';
@@ -517,4 +517,4 @@ export const MaterialBase = {
   },
   roles: ROLES,
 };
-globalThis.BerlinMaterials = MaterialBase;
+(globalThis.BerlinDev ??= {}).Materials = MaterialBase;

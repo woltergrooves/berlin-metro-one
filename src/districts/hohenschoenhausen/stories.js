@@ -4,7 +4,7 @@ import { season } from '../../state/Season.js';
 
 const Z = 'ABCDEFGIKLMOPRSVWYZ-', QUIET = [6287, -2367, 260], round = (x, z, r, also) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && Math.hypot(a - QUIET[0], b - QUIET[1]) > QUIET[2] && (!also || also()); };
 const COLD = () => season.month > 9 || season.month < 5, BEACH = round(5215, -3270, 170, COLD), LIDO = round(5225, -3230, 170, () => season.month > 4 && season.month < 10 && season.mild), OBER = round(5550, -3070, 260), SLABS = round(6700, -4850, 420), LOOP = round(6010, -5790, 260), DORF = round(5170, -6500, 260), ICE = round(5040, -2240, 230), MANOR = round(6700, -3135, 170);
-const pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
+const pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 
 export const scenes = [
   { id: 'hs-hut', zone: Z, w: 2.6, hours: [8, 15], again: 5, when: BEACH, at: ['walk', 'green', 'wall', 'water'], cast: [{ k: 'm_hoodie', seed: 7801, at: [0, 0], name: 'A young man in a bathrobe' }], props: [['bags', 0.7, 0.1]], call: ['Is my hat on straight?', 'I only need somebody who has seen it.'], label: 'What are you waiting for?',

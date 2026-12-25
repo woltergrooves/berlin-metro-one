@@ -24,7 +24,7 @@ const snap = () => page.evaluate(() => {
   const g = globalThis.__berlinMetroGame, vis = [];
   g.scene.traverse(o => { if (o.name && /[:A-Z]/.test(o.name) && o.visible && o.parent?.visible !== false && o.parent === g.scene) vis.push(o.name); });
   return { frame: g.renderer.info.render.frame, clock: globalThis.BerlinState?.clock?.now?.() ?? g.phase12State?.minutes ?? null, visible: [...new Set(vis)].sort(),
-    hooks: globalThis.BerlinTick?.frames?.() ?? null, tick: globalThis.BerlinTick?.stats ?? null, station: g.player?.currentStation?.id ?? null };
+    hooks: globalThis.BerlinDev?.Tick?.frames?.() ?? null, tick: globalThis.BerlinDev?.Tick?.stats ?? null, station: g.player?.currentStation?.id ?? null };
 });
 const a = await snap(); await page.waitForTimeout(20000); const b = await snap();
 const res = { waitedMs: Date.now() - t0, flags: JSON.parse(last), frames20s: b.frame - a.frame, clockA: a.clock, clockB: b.clock, station: b.station,

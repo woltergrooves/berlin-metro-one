@@ -5,7 +5,7 @@ import { season } from '../../state/Season.js';
 import { limit } from '../../state/Limit.js';
 
 const QUIET = [[-108, 336], [-167, 375], [405, 172], [310, 869], [609, 748], [595, 738], [-79, 135], [154, 119], [608, 970]];
-const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
+const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 const LOCK = round(130, 480, 110), DIG = round(90, 345, 95), PARO = round(262, 300, 62), ISLE = round(20, 600, 130), HAFEN = round(215, 668, 95), MUSEUM = round(410, 628, 90);
 

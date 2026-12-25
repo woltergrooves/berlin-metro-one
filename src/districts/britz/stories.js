@@ -3,7 +3,7 @@
 import { season } from '../../state/Season.js';
 
 const QUIET = [[2335, 7815], [2303, 8089], [2393, 8223], [2550, 8273], [2375, 8069], [2461, 8183], [2860, 8174], [5573, 11265]];
-const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
+const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 const HUF = round(2600, 7965, 100), IDEAL = round(3950, 10500, 130), HALF = round(3836, 10460, 120), PEN = round(1905, 8250, 95), MILL = round(1504, 9750, 120), DIAL = round(655, 9225, 100), MALL = round(2865, 10070, 130), RUDOW = round(5370, 11050, 130);
 

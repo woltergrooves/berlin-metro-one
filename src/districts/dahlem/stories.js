@@ -1,6 +1,6 @@
 // Berlin Life — dahlem/stories: street scenes that only fit here, three people with a name and a story over several days (all invented), what people say in passing, one line for each
 // quarter and sight. Same format as src/data/encountersBerlin.js and regulars.js. Nothing of this happens near the churchyard of Sankt Annen.
-const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, any = (...f) => (s, E) => f.some(q => q(s, E)), pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length];
+const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, any = (...f) => (s, E) => f.some(q => q(s, E)), pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length];
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; }, Z = 'ABCDEFGIKLMOPRSVW-';
 const GARDEN = round(-7095, 6890, 190), HILL = round(-6810, 6660, 190), DORF = round(-8196, 6625, 62), CAMPUS = any(round(-8385, 7262, 110), round(-8200, 7150, 150)), STREET = any(round(-5830, 6380, 330), round(-6080, 6800, 160)), KREISEL = any(round(-6110, 6870, 130), round(-6200, 7010, 150)), KINO = round(-5640, 6030, 120);
 

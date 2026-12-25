@@ -16,6 +16,8 @@ import { install as inHand } from '../phone/Phone3D.js';
 import { page as bets } from '../phone/BetPage.js';
 import { page as me } from '../phone/MePage.js';
 import { page as discover } from '../phone/DiscoverPage.js';
+import { clock } from '../state/Clock.js';
+import { money } from '../state/Money.js';
 
 const APPS = [
   { tab: 'me', name: 'Me', icon: '🪪', bg: 'linear-gradient(160deg,#f3cdd2,#b98a9c)', page: me },
@@ -33,7 +35,7 @@ const APPS = [
   { tab: 'places', name: 'Places', icon: '📍', bg: 'linear-gradient(160deg,#ff6b6b,#d63031)' },
   { tab: 'city', name: 'City', icon: '🌙', bg: 'linear-gradient(160deg,#6c7cff,#3a3fbf)', city: true },
   { tab: 'radio', name: 'Radio', icon: '📻', bg: 'linear-gradient(160deg,#ff8a5c,#d1335b)', page: el => globalThis.BerlinRadio?.page(el) },
-  { tab: 'money', name: 'Money', icon: '💳', bg: 'linear-gradient(160deg,#3ecf8e,#0b8f5b)', page: el => globalThis.BerlinMoney?.page?.(el) },
+  { tab: 'money', name: 'Money', icon: '💳', bg: 'linear-gradient(160deg,#3ecf8e,#0b8f5b)', page: el => money.page?.(el) },
   { tab: 'market', name: 'Depot', icon: '📈', bg: 'linear-gradient(160deg,#3c4454,#10141c)', page: el => globalThis.BerlinMarket?.page?.(el) },
   { tab: 'discover', name: 'Discover', icon: '🔎', bg: 'linear-gradient(160deg,#c58bff,#7a35d6)', page: discover },
   { tab: 'bag', name: 'Bag', icon: '🎒', bg: 'linear-gradient(160deg,#9aa4b2,#4c5563)', open: () => globalThis.BerlinStreet?.bag?.() },
@@ -106,7 +108,7 @@ const euro = c => `€${((c || 0) / 100).toFixed(2)}`;
 const clockNow = g => {
   const c = globalThis.BerlinState?.clock;
   if (c?.hhmm) return { hhmm: c.hhmm, day: c.weekdayName || '' };
-  const x = ((Math.floor(globalThis.BerlinClock.minute) % 1440) + 1440) % 1440;
+  const x = ((Math.floor(clock.minute) % 1440) + 1440) % 1440;
   return { hhmm: `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`, day: '' };
 };
 
@@ -172,7 +174,7 @@ function install(game) {
     screen.querySelector('.w2').textContent = job ? `📦 to ${job.to}` : (s.home?.day ? `Day ${s.home.day}` : '');
     screen.querySelector('.money').textContent = euro(s.balanceCents);
     screen.querySelector('.tk').textContent = s.abo ? '🎫 BVG-Abo' : !s.ticket ? '🎫 no ticket' : s.ticket.type === 'AB' ? `🎫 AB · ${Math.max(0, Math.ceil(s.ticket.remainingMinutes || 0))} min` : `🎫 Kurzstrecke · ${Math.max(0, s.ticket.remainingStops || 0)}`;
-    screen.querySelector('.du').textContent = globalThis.BerlinMoney?.next?.() || '';
+    screen.querySelector('.du').textContent = money.next?.() || '';
     const batt = Math.max(12, 100 - Math.floor(((Date.now() - (game.__blPhoneSince ||= Date.now())) / 60000) % 88));   // loopt langzaam leeg
     screen.querySelectorAll('.bl-batt b').forEach(el => { el.style.width = batt + '%'; el.style.background = batt < 20 ? '#ff3b30' : '#fff'; });
     const unread = document.querySelector('#phoneBadgeV2'), n = unread?.style.display !== 'none' ? unread?.textContent : '';

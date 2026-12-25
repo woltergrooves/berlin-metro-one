@@ -25,6 +25,7 @@ import { regie } from '../systems/Regie.js';
 import { FINES } from '../data/economy.js';
 import { self } from '../state/Self.js';
 import { cars } from '../state/Cars.js';
+import { clock } from '../state/Clock.js';
 const again = () => (self.name ? ` You again, ${self.name}.` : ' You again.');
 
 const euro = c => `€${(c / 100).toFixed(2).replace('.00', '')}`, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), LEN = 5.15, MOST = FINES.level[1][2], HOLD = 90, FAR = 34;   // seconds they wait for you to finish a talk · metres from which a patrol knows a coat
@@ -208,7 +209,7 @@ export class CityPolice {
   ran(away = true) { const K = this.case; if (!K || /back|mount/.test(K.phase)) return; const [x, z] = this.at(); if (K.near && away) this.report('flee', x, z); K.o?.cast.forEach((w, i) => { w.pace = 5; w.to(...this.door(K.c, i)); }); K.phase = 'mount'; K.best = null; K.m = 3.5; K.near = false; K.still = 0; K.tail = 0; K.told = true; }
   // ── What they say ──
   async talk(c) {
-    const K = this.case; if (!K) return; if (!K.bill.length) { await c.ask('“All settled among yourselves already? Then we will not keep you. Schönen Tag noch.”', ['Goodbye']); return this.done(K); } const kinds = new Set(K.bill.map(b => b.kind)), known = memory.priors(), old = K.bill.some(b => b.fact && b.fact.day < (globalThis.BerlinClock?.livedDay ?? 1)), sorry = known > 2 ? 0.9 : 0.75; let f = 1;
+    const K = this.case; if (!K) return; if (!K.bill.length) { await c.ask('“All settled among yourselves already? Then we will not keep you. Schönen Tag noch.”', ['Goodbye']); return this.done(K); } const kinds = new Set(K.bill.map(b => b.kind)), known = memory.priors(), old = K.bill.some(b => b.fact && b.fact.day < clock.livedDay), sorry = known > 2 ? 0.9 : 0.75; let f = 1;
     if (K.level > 2) await c.ask(['“Three vans and a road block. My colleague had to put down his Currywurst. He is still talking about it.”', '“Half the district was out for you. I hope it was worth it, because now comes the paperwork.”'][K.level - 3], ['I am sorry']); else if (kinds.has('flee')) await c.ask('“So. Engine off, hands where I can see them. That was a very short holiday.”', ['Sorry. I panicked']);
     if (old) await c.ask(`“You match a description. ${coat(K.coat).replace(/^./, q => q.toUpperCase())}. We have read it out every morning this week.”`, ['Lots of people wear that', 'All right']);
     if (kinds.has('steal')) {

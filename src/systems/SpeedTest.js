@@ -70,7 +70,7 @@ async function compare(q0, pr0, ratio, note, R) {
 async function run() {
   if (state.on) return; const from = W().origin(); if (!from) { card('Get off first', ['Step out of the train, tram or car and start the test again.'], [['OK', close]]); return; }
   state.on = true; state.stop = false; const g = game(), note = t => { ui.querySelector('.now').textContent = t; }, R = [], lock = await navigator.wakeLock?.request?.('screen').catch(() => null); let life = null, X = null;
-  bar(); clock.speed = 0; FrameGovernor.hold(true); const ratio = v => g.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, v)), pr0 = g.renderer.getPixelRatio(), busy0 = Tick.busy(), f0 = Tick.stats.frames, h = globalThis.BerlinClock?.hhmm; let busy = [];
+  bar(); clock.speed = 0; FrameGovernor.hold(true); const ratio = v => g.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, v)), pr0 = g.renderer.getPixelRatio(), busy0 = Tick.busy(), f0 = Tick.stats.frames, h = clock.hhmm; let busy = [];
   try {
     const rows = []; for (const [i, p] of [...PLACES, DRIVE].entries()) { if (state.stop) throw 0; note(`${i + 1}/5 · ${p[0]}`); if (W().life()) W().life().testMinutes = 1050; rows.push(await walk(p, i === 3 ? 16 : 1.9, i === 3 ? 20000 : 11000)); life = W().life(); life.testMinutes = 1050; }
     if (state.stop) throw 0; { const b = Tick.busy(), n = Math.max(1, Tick.stats.frames - f0); busy = Object.entries(b).map(([k, v]) => [k, (v - (busy0[k] || 0)) / n]).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, v]) => `${k} ${v.toFixed(2)}`); }

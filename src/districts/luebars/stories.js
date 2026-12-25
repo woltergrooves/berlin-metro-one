@@ -3,7 +3,7 @@
 import { season } from '../../state/Season.js';
 
 const QUIET = [[-6866, -13104], [-6940, -13108], [-5868, -10706], [-7678, -12392], [-8278, -13236], [-6774, -13703], [-8479, -12826], [-8378, -12803], [-6524, -11200]];
-const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
+const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 const VILLAGE = round(-3240, -11335, 130), TRACK = round(-3290, -11535, 170), STEG = round(-4718, -11612, 130), LUDOLF = round(-7845, -12775, 110), ZELT = round(-7680, -12890, 115), HERMSDORF = round(-6570, -11060, 120);
 

@@ -41,4 +41,4 @@ export const week = {
   status: () => ({ ...S(), next: week.next(), due: week.due() }),
 };
 money.expect('week', () => week.due());
-globalThis.BerlinWeek = week;
+(globalThis.BerlinDev ??= {}).Week = week;

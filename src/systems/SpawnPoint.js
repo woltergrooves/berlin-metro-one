@@ -56,4 +56,4 @@ export async function begin(ui) {
   await ui.ready(at.text, note); clock.hold = false; status.started = true; last = loc && !skip ? JSON.stringify(here()) : '';
   Tick.every('spawn.keep', 2500, keep); addEventListener('pagehide', keep); document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
 }
-globalThis.BerlinSpawn = { status: () => ({ ...status }), here };
+(globalThis.BerlinDev ??= {}).Spawn = { status: () => ({ ...status }), here };

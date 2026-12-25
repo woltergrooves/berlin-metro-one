@@ -4,7 +4,7 @@ import { season } from '../../state/Season.js';
 
 const Z = 'ABCDEFGIKLMOPRSVWYZ-', QUIET = [[7098, -12265, 170], [6194.7, -12784.1, 160], [6143.1, -12273.4, 160], [5862.9, -13047.3, 160]], round = (x, z, r, also) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && QUIET.every(q => Math.hypot(a - q[0], b - q[1]) > q[2]) && (!also || also()); };
 const HOUSES = round(6840, -12510, 230), CHURCH = round(6430, -12740, 170), PARK = round(6330, -13000, 190), KAROW = round(5320, -10160, 260), PONDS = round(3860, -11290, 330), BLANK = round(3250, -8120, 230), CAMPUS = round(6640, -11680, 260), GARDENS = round(4180, -11010, 220);
-const pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
+const pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 
 export const scenes = [
   { id: 'bu-schuhe', zone: Z, w: 2.6, hours: [9, 19], again: 5, when: HOUSES, at: ['walk', 'green', 'plaza', 'wall'], cast: [{ k: 'm_old', seed: 9201, at: [-0.5, 0], face: 0.5, name: 'Two gentlemen in slippers' }, { k: 'm_shirt', seed: 9202, at: [0.7, 0], face: -0.5, name: 'The other one' }], call: ['Do not turn round. Is she looking?', 'As far as the gate, no further.'], label: 'Where are you two going?',

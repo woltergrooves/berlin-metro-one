@@ -12,6 +12,7 @@ import { board } from './Finds.js';
 import { StreetMusic } from '../systems/StreetMusic.js';
 import { Glass } from '../people/Wardrobe.js';
 import { LookSheet } from '../ui/LookSheet.js';
+import { clock } from '../state/Clock.js';
 
 const H = 3;
 const LOOK = {   // wall, floor, counter, accent, sign colour, people behind and in front of the counter
@@ -107,7 +108,7 @@ export class Interior {
   }
   /** Tables with guests; one chair is free. */
   tables(n) {
-    const { kit: k } = this, P = [[-2.3, 0.35], [-2.3, 2.45], [2.35, 0.2], [-0.35, 2.75]].slice(0, n), top = this.wood('#7a5232'), leg = k.c('#24272b', 0.4, 0.5), hi = this.kind === 'imbiss', free = this.seed % Math.max(1, n), hr = (globalThis.BerlinClock?.minute ?? 720) / 60, quiet = this.kind === 'bar' ? hr > 5 && hr < 20 : this.kind === 'restaurant' ? hr < 12 || hr > 14.5 && hr < 18 : hr < 8.5 || hr > 18, kinds = ['f_long', 'm_parka', 'f_office', 'm_shirt', 'f_club', 'm_old'];
+    const { kit: k } = this, P = [[-2.3, 0.35], [-2.3, 2.45], [2.35, 0.2], [-0.35, 2.75]].slice(0, n), top = this.wood('#7a5232'), leg = k.c('#24272b', 0.4, 0.5), hi = this.kind === 'imbiss', free = this.seed % Math.max(1, n), hr = clock.minute / 60, quiet = this.kind === 'bar' ? hr > 5 && hr < 20 : this.kind === 'restaurant' ? hr < 12 || hr > 14.5 && hr < 18 : hr < 8.5 || hr > 18, kinds = ['f_long', 'm_parka', 'f_office', 'm_shirt', 'f_club', 'm_old'];
     P.forEach(([x, z], i) => {
       const g = this.fixed, y = hi ? 1.05 : 0.74; k.mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.035, 26), top, x, y, z, g); k.mesh(new THREE.CylinderGeometry(0.03, 0.03, y, 10), leg, x, y / 2, z, g); k.mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.03, 20), leg, x, 0.015, z, g); this.blocks.push([x - 0.34, x + 0.34, z - 0.34, z + 0.34]);
       if (hi) { const w = new Walker(this.group, { x: x + 0.62, y: 0, z: z + 0.1, yaw: -Math.PI / 2, kind: kinds[(i + this.seed) % 6], seed: 300 + i + this.seed }); w.face = w.yaw; this.people.push(w); return; }
@@ -145,7 +146,7 @@ export class Interior {
   resolve(x0, z0, x, z) { const r = 0.26, { W, D } = this; x = Math.max(-W / 2 + r, Math.min(W / 2 - r, x)); z = Math.max(-D / 2 + r, z); for (const [a, b, c, d] of this.blocks) if (x > a - r && x < b + r && z > c - r && z < d + r) { if (!(x0 > a - r && x0 < b + r)) x = x0; else z = z0; } if (z > D / 2 - 0.3 && !(x > 0.75 && x < 1.65)) z = D / 2 - 0.3; return [x, z]; }
   focus(x, z, yaw) { return (this.on = focus(this.spots, x, z, yaw)); }
   update(dt, eye, daylight) {
-    if (this.hands) { const m = globalThis.BerlinClock?.minute ?? 0; this.hands[0].rotation.z = -(m / 720) * Math.PI * 2; this.hands[1].rotation.z = -(m / 60) * Math.PI * 2; } if (this.music && this.t > 0.8) { this.music.play(this.song); this.music.place(7, 0.6); }
+    if (this.hands) { const m = clock.minute; this.hands[0].rotation.z = -(m / 720) * Math.PI * 2; this.hands[1].rotation.z = -(m / 60) * Math.PI * 2; } if (this.music && this.t > 0.8) { this.music.play(this.song); this.music.place(7, 0.6); }
     this.t += dt; this.day.color.setRGB(0.05 + 0.85 * daylight, 0.07 + 0.86 * daylight, 0.13 + 0.82 * daylight); lift(this.spots, this.on, dt); for (const s of this.sync || []) s(); for (const q of this.tags || []) { const p = q.parent.position; q.rotation.y = Math.atan2(eye.x - p.x, eye.z - p.z); }
     const k = this.keeper; if (k) { const near = Math.hypot(eye.x - k.pos.x, eye.z - k.pos.z) < 3; k.phone = !near; k.talk = near && Math.sin(this.t * 0.8) > 0.4; } for (const w of this.people) w.update(dt, eye, 20);
     if (this.glass) { this.glass.update(dt, eye, globalThis.__berlinMetroGame?.player?.yaw || 0); if (LookSheet.on && !this.glass.open) LookSheet.close(); }

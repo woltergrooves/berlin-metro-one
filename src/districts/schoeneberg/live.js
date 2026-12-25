@@ -50,9 +50,9 @@ export function create(ctx) {
   };
 
   // ── The turntable: thirty tonnes, one bar, and it does not stop when you do ──
-  const horst = () => { const h = hour(); return h >= 10 && h < (ctx.season.month > 10 || ctx.season.month < 3 ? 15.5 : 17); }, still = () => (save.turn?.day === C.dayNumber ? MEET + PI : REST(C.dayNumber));
+  const horst = () => { const h = hour(); return h >= 10 && h < (ctx.season.month > 10 || ctx.season.month < 3 ? 15.5 : 17); }, still = () => (save.turn?.day === C.dayNumber ? MEET + PI : REST(C.cityDay));
   const push = () => {
-    const st = { a: REST(C.dayNumber), w: 0, walk: 0, said: 9, tries: 0 }, goal = MEET + PI; title('Horst Wendland, engine driver, retired', '“Stick forward is pushing, back is holding against it. She rolls on when you stop, so stop early. When the rails meet, drop the latch.”', 9000);
+    const st = { a: REST(C.cityDay), w: 0, walk: 0, said: 9, tries: 0 }, goal = MEET + PI; title('Horst Wendland, engine driver, retired', '“Stick forward is pushing, back is holding against it. She rolls on when you stop, so stop early. When the rails meet, drop the latch.”', 9000);
     ride({ n: 'sb-turn', f: t => {
       const dt = clamp(t - (st.t ?? t), 0, 0.05), [, my] = stick(); st.t = t; if (!st.ok) { st.w += (my * (my > 0 ? 0.021 : 0.03) - st.w * 0.26) * dt; if (Math.abs(st.w) < 0.0006 && Math.abs(my) < 0.05) st.w = 0; st.a += st.w * dt; if (st.a > goal + 0.5) { st.a = goal + 0.5; st.w = 0; } if (st.a < goal - 2.6) { st.a = goal - 2.6; st.w = 0; } } else st.a += (goal - st.a) * Math.min(1, dt * 6); if (YARD.bridge) YARD.bridge.rotation.y = st.a; st.walk += Math.abs(st.w) * 11 * dt; if (st.walk > 0.62) { st.walk = 0; Snd.step(st.k = (st.k || 0) + 1); if (st.k % 3 === 0) Snd.groan(clamp(st.w * 12)); }
       const m = (goal - st.a) * 10.6, tell = m > 6 ? 9 : m > 3 ? 4 : m > 1.2 ? 2 : m > 0.35 ? 1 : m > -0.35 ? 0 : -1; if (tell !== st.said && !st.ok) { if (tell < st.said || tell === 0) ctx.say({ 4: '“Six metres!”', 2: '“Three! Slowly now!”', 1: '“One! Let her roll!”', 0: '“There!”', '-1': '“Too far! Pull her back!”' }[tell] || ''); st.said = tell; }

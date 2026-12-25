@@ -41,4 +41,4 @@ export const Discovery = {
     s.solved[id] = n + 1; s.day[id] = clock.dayNumber; save(s); o.learned(); return { title: p.name, text: a.why, actions: [], extras: [n + 1 < p.ask.length ? 'Another question tomorrow' : 'That was the last one here', '🧠 A little wiser'] };
   },
 };
-globalThis.BerlinDiscovery = Discovery;
+(globalThis.BerlinDev ??= {}).Discovery = Discovery;

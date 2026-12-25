@@ -4,7 +4,7 @@ import { season } from '../../state/Season.js';
 
 /** Memorials and churchyards: within 150 m of them no scene begins. */
 const QUIET = [[11838, 1429], [12132, 1129], [14214, 1233], [13840, 1765], [13800, 1750], [11686, 1487], [13152, 2240]];
-const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
+const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 const PARK = round(13900, 2200, 190), TRAM = round(13742, 1200, 230), MONATE = round(12850, 2420, 330), LAKE = round(12430, 2230, 330), BOOKS = round(13529, 2990, 170), OST = round(13900, 1250, 650);
 

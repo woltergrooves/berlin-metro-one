@@ -202,5 +202,5 @@ export const Tick = {
   },
   get stats() { return { tasks: tasks.size, wakeups, armed: handle !== null, frameHooks: frameHooks.filter(h => !h.dead).length, frames: frameCount, frameMs }; },
 };
-globalThis.BerlinTick = Tick;
+(globalThis.BerlinDev ??= {}).Tick = Tick;
 export default Tick;

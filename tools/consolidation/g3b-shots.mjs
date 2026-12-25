@@ -42,8 +42,8 @@ for (const raw of list.split(',')) {
   }, [u8, id, yaw, pitch]);
   if (!ok) { console.log('onbekend station', raw); continue; }
   await page.waitForTimeout(7000);
-  const sc = await page.evaluate(() => globalThis.BerlinMaterials?.status().scans ?? -1);
-  if (sc >= 0) await page.waitForFunction(n => globalThis.BerlinMaterials.status().scans >= n + 2, sc, { timeout: 240000 }).catch(() => {});
+  const sc = await page.evaluate(() => globalThis.BerlinDev?.Materials?.status().scans ?? -1);
+  if (sc >= 0) await page.waitForFunction(n => globalThis.BerlinDev?.Materials.status().scans >= n + 2, sc, { timeout: 240000 }).catch(() => {});
   await settle(1500);
   await page.screenshot({ path: `${outDir}/${raw.replace(':', '-')}.png`, timeout: 240000 });
   const info = await page.evaluate(() => ({ st: globalThis.__berlinMetroGame.player.currentStation?.id, prof: globalThis.BerlinStationProfiles?.status?.() }));

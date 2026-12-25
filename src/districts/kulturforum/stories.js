@@ -3,7 +3,7 @@
 import { season } from '../../state/Season.js';
 
 const QUIET = [[-2664, 921, 150], [-3130, 1220, 150], [-2193, 1006, 45], [-2025, 565, 200], [-2196, 634, 150]], round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < q[2]); }, Z = 'ABCDEFGIKLMOPRSVWYZ-';
-const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; }, pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length];
+const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; }, pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length];
 const PLATZ = round(-2200, 1080, 170), FORUM = round(-2730, 1130, 120), LAWN = round(-2285, 1400, 200), STABI = round(-2640, 1270, 110), LINK = round(-2345, 1330, 210), WALL = (_, E) => Math.hypot((E.px ?? 1e6) + 2193, (E.pz ?? 1e6) - 1006) < 60, CANAL = round(-2570, 1490, 130), SLOPE = round(-2840, 1195, 90), SITE = round(-2690, 1180, 130), concerts = () => season.month >= 9 || season.month <= 6;
 
 export const scenes = [

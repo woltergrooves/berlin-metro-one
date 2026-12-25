@@ -93,4 +93,4 @@ export const Creator = {
 };
 /** Keys are for this screen only: nobody walks, jumps or opens the telephone behind it. */
 function keys(e) { if (!el?.contains(e.target)) e.stopImmediatePropagation(); else if (e.target.tagName !== 'INPUT') e.stopPropagation(); }
-globalThis.BerlinCreator = Creator;
+(globalThis.BerlinDev ??= {}).Creator = Creator;

@@ -1,5 +1,5 @@
 // Berlin Life — MoneyPage: the app Money on the phone. Top to bottom: what you have, this week, what is coming (three at most), the last fifteen lines of the cash book (src/state/Money.js).
-// It draws itself again only when something changed. Tap on the strip top left (HudSkin.js) opens it: BerlinMoney.show().
+// It draws itself again only when something changed. Tap on the strip top left (HudSkin.js) opens it: BerlinDev.Money.show().
 import { Tick } from '../state/Tick.js';
 import { clock } from '../state/Clock.js';
 import { money } from '../state/Money.js';

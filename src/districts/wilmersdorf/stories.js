@@ -2,7 +2,7 @@
 // what people say in passing, one line for the quarters and sights. Everybody in here is invented. Nothing happens in front of the mosque, the cathedral or the Kreuzkirche.
 import { season } from '../../state/Season.js';
 
-const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, both = (a, b) => (s, E) => a(s, E) && b(s, E), pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], ready = (c, m) => (m.k.step ?? -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
+const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, both = (a, b) => (s, E) => a(s, E) && b(s, E), pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], ready = (c, m) => (m.k.step ?? -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 const Z = 'ABCDEFGHIKLMOPRSVWYZ-', AT = ['walk', 'green', 'plaza', 'bench', 'station'], MARKT = both(round(-6442, 2850, 120), () => season.month > 3 && season.month < 11), PLATZ = round(-6440, 3070, 150), RHEIN = round(-6440, 5010, 230), PARK = round(-6470, 3850, 330), RATHAUS = round(-8262, 4482, 130), BUEHNE = round(-7235, 2095, 150), LIDO = round(-8595, 2640, 210);
 
 export const scenes = [

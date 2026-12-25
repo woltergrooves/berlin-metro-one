@@ -11,7 +11,7 @@
 // tunnelmond); rivieren onder bruggen (Oberbaumbrücke) blijven vrij (LineWorld.clearZones).
 //
 // Status: BerlinLines.U1.surroundings() of BerlinLineSurroundings.status().
-import { buildPack, tintPack, disposePack, osmCredit } from '../state/Surroundings.js';
+import { buildPack, tintPack, disposePack, osmCredit, lineShows } from '../state/Surroundings.js';
 
 const RANGE = 160;              // m langs de lijn: verder van elk pakketstation → niets tonen
 const SHOW_NEAR = 110;          // ook buiten de open lucht tonen (tunnelmond) tot zo ver van het station
@@ -71,7 +71,7 @@ export class LineSurroundings {
     for (const [id, e] of this.built) { const vis = open && e === show; e.built.group.visible = vis; any ||= vis; if (vis) e.usedAt = now; }
     this.visible = any;
     this.world.setCity(!any);
-    globalThis.__lineOsmVisible = any;
+    lineShows.on = any;
     if (any !== this.creditShown) { const c = osmCredit(); if (c) c.style.display = any ? 'block' : 'none'; this.creditShown = any; }
     // Opruimen: niet actief → na 20 s alles weg; anders hooguit KEEP pakketten.
     if (!active) { if (this.built.size && now - (this.inactiveSince ??= now) > 20000) this.clear(); return; }

@@ -47,7 +47,7 @@ const place = (v) => page.evaluate(([n, x, fl, rz, yaw, pitch, h]) => {
   p.currentStation = st; p.activeTrain = null; p.__u8Active = false;
   p.__u8Area = x > 5.8; p.__u8FullStation = x > 40 ? 14 : null;
   p.position.set(x, 1.7 + fl, st.z + rz); p.yaw = yaw; p.pitch = pitch;
-  globalThis.BerlinClock?.setHour?.(Number(h));
+  globalThis.BerlinDev?.Clock?.setHour?.(Number(h));
 }, [...v, hourArg]);
 for (const v of views) {
   await place(v);

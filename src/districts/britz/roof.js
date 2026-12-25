@@ -19,7 +19,7 @@ export class Roof {
   }
   number(n) { const d = this.disp; if (!d || d.n === n) return; d.n = n; const x = d.c.getContext('2d'); x.fillStyle = '#1a1512'; x.fillRect(0, 0, 128, 64); x.fillStyle = '#ff8a3a'; x.font = '700 50px "Courier New", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n === 0 ? 'E' : n > 29 ? 'D' : String(n), 64, 35); d.t.needsUpdate = true; }
   start() {
-    if (this.go) return; const go = (this.go = { dir: 1, t: 0, x: D.x, z: D.z + 3.5, walk: 0, seen: new Set(), stage: 'lift' }), who = HALT[((this.ctx.clock.dayNumber * 3 + Math.floor(this.ctx.hour / 3)) % HALT.length + HALT.length) % HALT.length]; go.who = who; this.lift = this.cabin(); this.lift.position.set(D.x, 0.1, D.z); this.root.add(this.lift); this.ctx.through({ x: IDEAL_DOOR[0], z: IDEAL_DOOR[1], yaw: 0 }, 'Fritz-Erler-Allee 120'); Snd.clunk();
+    if (this.go) return; const go = (this.go = { dir: 1, t: 0, x: D.x, z: D.z + 3.5, walk: 0, seen: new Set(), stage: 'lift' }), who = HALT[((this.ctx.clock.cityDay * 3 + Math.floor(this.ctx.hour / 3)) % HALT.length + HALT.length) % HALT.length]; go.who = who; this.lift = this.cabin(); this.lift.position.set(D.x, 0.1, D.z); this.root.add(this.lift); this.ctx.through({ x: IDEAL_DOOR[0], z: IDEAL_DOOR[1], yaw: 0 }, 'Fritz-Erler-Allee 120'); Snd.clunk();
     setTimeout(() => { if (this.go !== go) return; go.act = this.ride({ n: 'britz-ideal', x: 0, z: 0, yaw: 0, f: t => this.eye(go, t) }, () => this.button()); Snd.lift(); this.title('Frau Kossack', '“Thirty floors, and then one flight that is not on the buttons.” She turns a small key next to the display. “From the cooperative. I look after the roof, the cellar and everybody in between.”', 9000); }, 140);
   }
   eye(go, t) {

@@ -16,7 +16,7 @@ await page.evaluate(() => document.querySelector('#startButton')?.click());
 await page.waitForTimeout(15000);
 await page.screenshot({ path: out + '_2_world.png' });
 console.log('HUD:', await page.evaluate(() => document.querySelector('#hud')?.innerText.replace(/\s+/g, ' ').slice(0, 500)));
-console.log('MIG:', JSON.stringify(await page.evaluate(() => globalThis.BerlinEnglishMigration?.status())));
+console.log('MIG:', JSON.stringify(await page.evaluate(() => globalThis.BerlinDev?.EnglishMigration?.status())));
 await page.evaluate(() => document.querySelector('#phoneBtnV2')?.click()); await page.waitForTimeout(1500);
 await page.screenshot({ path: out + '_3_phone.png' });
 console.log('PHONE:', await page.evaluate(() => document.querySelector('#phoneModalV2')?.innerText.replace(/\s+/g, ' ').slice(0, 400)));

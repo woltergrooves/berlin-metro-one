@@ -30,7 +30,7 @@ await page.evaluate(() => document.querySelector('#startButton')?.click());
 await page.waitForFunction(() => window.BerlinBuildStatus?.hybridActivities === 6, null, { timeout: 120000 }).catch(() => {});
 await page.waitForTimeout(8000);
 
-const sample = async () => page.evaluate(() => ({ ...window.__timerProbe(), tick: window.BerlinTick ? { ...window.BerlinTick.stats, list: window.BerlinTick.list() } : null }));
+const sample = async () => page.evaluate(() => ({ ...window.__timerProbe(), tick: window.BerlinDev?.Tick ? { ...window.BerlinDev?.Tick.stats, list: window.BerlinDev?.Tick.list() } : null }));
 const ui = () => page.evaluate(() => ({
   chip: document.querySelector('#bl-chip')?.textContent, clock: window.BerlinState?.clock?.label ?? window.BerlinState?.snapshot?.().time,
   hud: ['#bl-chip', '#phoneButtonV2', '#bc-invite', '#metroHighlightPin', '#highlightRouteHudV2'].map(s => [s, !!document.querySelector(s)]),

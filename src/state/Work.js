@@ -38,4 +38,4 @@ export const work = {
 };
 /** For the small line on the screen: "€26.40 · paid on Friday". */
 export const paid = r => `€${((r.when === 'now' ? r.cents + r.tip : r.cents) / 100).toFixed(2)}${r.when === 'friday' ? ' · paid on Friday' : r.when === 'later' ? ' · in two days' : ''}${r.fresh ? ' · a tenth more for a change' : ''}`;
-globalThis.BerlinWork = work;
+(globalThis.BerlinDev ??= {}).Work = work;

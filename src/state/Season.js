@@ -3,7 +3,7 @@
 //             the usual weather for the month, chosen by the date, so that everybody sees the same.
 //   date      the real one, as City.js keeps it: it changes at 4:00 on the clock of the game, not in the middle of an evening. The clock of the game only decides the hour and the day of the week.
 //   season.*  leaf 0 bare … 1 full · autumn 0 … 1 · snow lying 0 … 1 · wet 0 … 1 · rain, snowing 0 … 1 · fog 0 … 1 · grey (overcast) 0 … 1 · temp °C
-// To try something: BerlinSeason.set({ date: '05-01', weather: 'snow' }) or the buttons in the test menu; BerlinSeason.set() goes back to the real thing.
+// To try something: BerlinDev.Season.set({ date: '05-01', weather: 'snow' }) or the buttons in the test menu; BerlinDev.Season.set() goes back to the real thing.
 import * as THREE from 'three';
 import { clock } from './Clock.js';
 import { city, berlinOffset } from './City.js';
@@ -61,4 +61,4 @@ async function ask() {
 apply(); city.onDate(apply); void ask(); setInterval(() => { if (!document.hidden) void ask(); }, 15 * 60e3);
 /** Called every frame by RenderBase: outside or not. */
 export function weatherOn(out) { const s = season; if (out) SKYW.set(s.snow, s.wet, s.leaf, s.autumn); else SKYW.set(0, 0, 1, 0); }
-globalThis.BerlinSeason = season;
+(globalThis.BerlinDev ??= {}).Season = season;

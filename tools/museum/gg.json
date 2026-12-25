@@ -1,0 +1,1307 @@
+{
+ "museum": "Gemäldegalerie",
+ "works": [
+  {
+   "id": "obj-869623",
+   "n": "Hieronymus Holzschuher",
+   "by": "Albrecht Dürer",
+   "year": "1526",
+   "room": "r1",
+   "wall": "e",
+   "line": "A city councillor, 57 years old, and he has already noticed you.",
+   "more": [
+    "He came from one of the families that ran Nuremberg. He was mayor there, and he knew Dürer personally.",
+    "The picture still has its old frame with a wooden lid that slides shut. Most of the time nobody saw it, which may be why it looks so fresh.",
+    "Around 1812 a famous collector saw it and thought it was a fake. It looked too much like a Dürer to him."
+   ],
+   "look": [
+    [
+     0.47,
+     0.3,
+     8,
+     "There is a window in each eye, with its bars. He is in a room, and now you are in it too."
+    ],
+    [
+     0.21,
+     0.33,
+     4,
+     "Hair by hair, with a very thin brush. Dürer had patience, and so did Holzschuher."
+    ],
+    [
+     0.23,
+     0.03,
+     5,
+     "His name, the year 1526 and his age, all in Latin. No secrets here."
+    ]
+   ],
+   "frame": "plain"
+  },
+  {
+   "id": "obj-868769",
+   "n": "The Merchant Georg Gisze",
+   "by": "Hans Holbein the Younger",
+   "year": "1532",
+   "room": "r1",
+   "wall": "e",
+   "line": "A merchant from Danzig in his London office, with his best things on the table by pure chance.",
+   "more": [
+    "Gisze worked at the Steelyard, the trading post of the German merchants in London. He was 34 when Holbein painted him.",
+    "On the wall stands his motto in Latin. It says there is no joy without sorrow, an honest thing to write in an office.",
+    "The flowers in the vase may be a sign of love. Two years later he went home to Danzig and got married."
+   ],
+   "look": [
+    [
+     0.79,
+     0.81,
+     6,
+     "He is just opening a letter. The address calls him brother, so it comes from the family."
+    ],
+    [
+     0.52,
+     0.89,
+     6,
+     "A small round clock, the newest technology of 1532. He put it where you cannot miss it."
+    ],
+    [
+     0.37,
+     0.83,
+     5,
+     "Venetian glass, as thin as air. You can see his sleeve and the carpet right through it."
+    ],
+    [
+     0.06,
+     0.28,
+     6,
+     "The motto, with his name under it, straight on the wall. The landlord probably had an opinion."
+    ]
+   ],
+   "frame": "dutch"
+  },
+  {
+   "id": "obj-863503",
+   "n": "The Queen of Sheba before Solomon",
+   "by": "Konrad Witz",
+   "year": "about 1435",
+   "room": "r1",
+   "wall": "n",
+   "line": "The queen brings a golden gift, and the king brings the better hat.",
+   "more": [
+    "The Queen of Sheba came from far away because Solomon was said to be wise. She brought gold and spices, a polite way to start a conversation.",
+    "This was one part of a large altarpiece, probably made for a church in Basel. The middle of it is lost, and nobody knows what it showed.",
+    "Witz gives cloth the weight of stone. Look at the folds, you could cut bread with them."
+   ],
+   "look": [
+    [
+     0.24,
+     0.25,
+     4,
+     "Red velvet, gold and stones. If you have a hat like this, you do not need a crown."
+    ],
+    [
+     0.55,
+     0.4,
+     4,
+     "The gift. Her hand is still on it and his hand is already open."
+    ],
+    [
+     0.28,
+     0.9,
+     3,
+     "Folds with hard bright edges and deep shadows. This is how Witz makes flat wood look round."
+    ]
+   ],
+   "frame": "gothic",
+   "old": 1
+  },
+  {
+   "id": "obj-868435",
+   "n": "The Madonna in the Church",
+   "by": "Jan van Eyck",
+   "year": "about 1437/40",
+   "room": "r2",
+   "wall": "s",
+   "line": "A whole cathedral on a piece of oak about as tall as a school ruler.",
+   "more": [
+    "Mary is much too big for the building, and Van Eyck did that on purpose. An old idea calls her the house of God, so she is as tall as one.",
+    "Churches point to the east, so this sunlight comes from the north. The sun never does that. It is meant as light from somewhere else.",
+    "In March 1877 it was stolen. Ten days later it was back in the museum. The old frame never came home."
+   ],
+   "look": [
+    [
+     0.92,
+     0.487,
+     7,
+     "Two angels sing from one book, far behind her. In real life they are about two centimetres tall."
+    ],
+    [
+     0.82,
+     0.455,
+     7,
+     "A statue of Mary with her child, between two candles. The large Mary looks as if she had just climbed down."
+    ],
+    [
+     0.93,
+     0.71,
+     6,
+     "Two patches of sun on the floor. A few strokes, and the stone looks warm."
+    ],
+    [
+     0.65,
+     0.395,
+     5,
+     "A crown full of stones, and every stone has its own tiny light."
+    ]
+   ],
+   "frame": "gothic",
+   "crop": [
+    0.137,
+    0.068,
+    0.87,
+    0.931
+   ],
+   "mask": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     0.226
+    ],
+    [
+     0.0043,
+     0.1981
+    ],
+    [
+     0.017,
+     0.1706
+    ],
+    [
+     0.0381,
+     0.1441
+    ],
+    [
+     0.067,
+     0.119
+    ],
+    [
+     0.1033,
+     0.0957
+    ],
+    [
+     0.1464,
+     0.0747
+    ],
+    [
+     0.1956,
+     0.0562
+    ],
+    [
+     0.25,
+     0.0407
+    ],
+    [
+     0.3087,
+     0.0283
+    ],
+    [
+     0.3706,
+     0.0193
+    ],
+    [
+     0.4347,
+     0.0138
+    ],
+    [
+     0.5,
+     0.012
+    ],
+    [
+     0.5653,
+     0.0138
+    ],
+    [
+     0.6294,
+     0.0193
+    ],
+    [
+     0.6913,
+     0.0283
+    ],
+    [
+     0.75,
+     0.0407
+    ],
+    [
+     0.8044,
+     0.0562
+    ],
+    [
+     0.8536,
+     0.0747
+    ],
+    [
+     0.8967,
+     0.0957
+    ],
+    [
+     0.933,
+     0.119
+    ],
+    [
+     0.9619,
+     0.1441
+    ],
+    [
+     0.983,
+     0.1706
+    ],
+    [
+     0.9957,
+     0.1981
+    ],
+    [
+     1,
+     0.226
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "obj-867340",
+   "n": "Portrait of a Young Woman with a Winged Bonnet",
+   "by": "Rogier van der Weyden",
+   "year": "about 1440",
+   "room": "r2",
+   "wall": "s",
+   "line": "She looks straight at you, and in 1440 that was quite new.",
+   "more": [
+    "Most people in portraits of that time look past you or pray. Rogier was one of the first painters in the Netherlands who let the sitter look back.",
+    "Some say she is his own wife. Nobody can prove it, so she keeps it to herself.",
+    "The bonnet says good middle class. Ladies at court wore tall pointed hats and had to think about doors."
+   ],
+   "look": [
+    [
+     0.48,
+     0.17,
+     7,
+     "Two pins hold the linen together. Every morning somebody had to do this without a drawing."
+    ],
+    [
+     0.67,
+     0.2,
+     5,
+     "The cloth is so fine that her forehead shines through it."
+    ],
+    [
+     0.77,
+     0.95,
+     5,
+     "Folded hands with rings. She lays them on the edge of the picture as if it was a table."
+    ]
+   ],
+   "frame": "plain"
+  },
+  {
+   "id": "obj-870214",
+   "n": "Portrait of a Young Lady",
+   "by": "Petrus Christus",
+   "year": "about 1470",
+   "room": "r2",
+   "wall": "n",
+   "line": "Nobody knows her name, and she does not look as if she will tell you.",
+   "more": [
+    "There are many guesses, from an English earl's family to a French lady in an old Florentine list. None of them can be proved.",
+    "It is the only portrait of a woman by Petrus Christus that we know.",
+    "Look behind her. There is a wall with wooden panelling, so she stands in a real room, with light from the left."
+   ],
+   "look": [
+    [
+     0.41,
+     0.28,
+     6,
+     "A loop of black velvet on a very high forehead. The hair is combed back tightly, because fashion wanted it so."
+    ],
+    [
+     0.4,
+     0.43,
+     5,
+     "Dark eyes that look a little sideways. You have the feeling that you are late."
+    ],
+    [
+     0.53,
+     0.76,
+     4,
+     "A gold necklace in three rows. The blue dress has ermine along the edge, so money was no problem."
+    ]
+   ],
+   "frame": "plain"
+  },
+  {
+   "id": "obj-867614",
+   "n": "Netherlandish Proverbs",
+   "by": "Pieter Bruegel the Elder",
+   "year": "1559",
+   "room": "r2",
+   "wall": "e",
+   "line": "More than a hundred proverbs in one village, and nobody there learns anything.",
+   "more": [
+    "In the middle a wife hangs a blue cloak on her old husband. In Dutch that meant she was cheating on him. The picture was once called The Blue Cloak.",
+    "On the house on the left hangs a globe with its cross pointing down. It is the sign for a world that stands on its head.",
+    "Some of them still work without a translation. On the left a man runs his head against a brick wall."
+   ],
+   "look": [
+    [
+     0.26,
+     0.69,
+     7,
+     "He puts on full armour to hang a bell on the cat. Big preparations for a small enemy."
+    ],
+    [
+     0.53,
+     0.9,
+     6,
+     "The calf has already drowned. Now he fills up the well."
+    ],
+    [
+     0.34,
+     0.87,
+     6,
+     "One man shears a sheep and his neighbour tries it with a pig. Much noise and little wool."
+    ],
+    [
+     0.17,
+     0.1,
+     5,
+     "A roof tiled with tarts means the land of plenty. Better not to think about the rent."
+    ]
+   ],
+   "frame": "dutch"
+  },
+  {
+   "id": "obj-870835",
+   "n": "Two Chained Monkeys",
+   "by": "Pieter Bruegel the Elder",
+   "year": "1562",
+   "room": "r2",
+   "wall": "e",
+   "line": "Outside are Antwerp, the river and the sky. Inside are two monkeys on one ring.",
+   "more": [
+    "Bruegel watched real animals. They are red-capped mangabeys from West Africa, a long way from home.",
+    "Broken nutshells lie on the sill. Perhaps they gave their freedom for a snack. People are known to do that too.",
+    "He painted it shortly before he moved from Antwerp to Brussels. It may have been a goodbye present for a friend."
+   ],
+   "look": [
+    [
+     0.48,
+     0.7,
+     5,
+     "The chains are only held by a toggle in the ring. Push it back and they are free. Nobody has tried."
+    ],
+    [
+     0.3,
+     0.55,
+     5,
+     "This one looks at you. The other one has stopped looking."
+    ],
+    [
+     0.5,
+     0.38,
+     3.5,
+     "Antwerp in the haze, with ships on the Scheldt. The two birds above it have no chain."
+    ],
+    [
+     0.76,
+     0.86,
+     5,
+     "The nut. It was probably not worth it."
+    ]
+   ],
+   "frame": "dutch",
+   "crop": [
+    0.004,
+    0.004,
+    0.992,
+    0.994
+   ]
+  },
+  {
+   "id": "obj-865663",
+   "n": "Landscape with Cows and Duck Hunters",
+   "by": "Peter Paul Rubens",
+   "year": "1635/38",
+   "room": "r3",
+   "wall": "e",
+   "line": "A quiet evening by the water, until somebody on the right fires a gun.",
+   "more": [
+    "Rubens was the man for saints, heroes and kings. He painted far fewer landscapes, and here you see how much he liked the country around Antwerp.",
+    "The women milk the cows and fill copper cans to sell the milk. It is the last hour of light, and nobody hurries except the ducks.",
+    "Painters use things twice too. The three cows and the two seated women in the middle come from an older picture of his, now in Munich."
+   ],
+   "look": [
+    [
+     0.86,
+     0.8,
+     5,
+     "The flash of the shot. In a second this will be a picture without ducks."
+    ],
+    [
+     0.21,
+     0.8,
+     5,
+     "She milks and does not even turn round. She knows these hunters."
+    ],
+    [
+     0.33,
+     0.92,
+     6,
+     "A copper can lies on its side. We hope it was empty."
+    ]
+   ],
+   "frame": "gold"
+  },
+  {
+   "id": "obj-864024",
+   "n": "Magdalena and Jan Baptist de Vos, the Painter's Children",
+   "by": "Cornelis de Vos",
+   "year": "1621/22",
+   "room": "r3",
+   "wall": "n",
+   "line": "The painter's own children, caught with cherries and a peach.",
+   "more": [
+    "Magdalena was about three and her brother about two. They look up as if you had come in without knocking.",
+    "The picture probably hung in the painter's house in Antwerp as an advertisement. Every customer could see what he was able to do.",
+    "Large portraits of children were mostly for princes in those days. These two only had a father with a brush."
+   ],
+   "look": [
+    [
+     0.55,
+     0.65,
+     6,
+     "Five or six cherries, and a very careful hand. Lace and cherry juice do not go well together."
+    ],
+    [
+     0.41,
+     0.48,
+     6,
+     "Somebody was about to eat this peach. Now it has to wait until you have gone."
+    ],
+    [
+     0.86,
+     0.75,
+     5,
+     "The sole of a small shoe, seen from below. People who paint kings never get to paint this."
+    ]
+   ],
+   "frame": "gold",
+   "crop": [
+    0.005,
+    0.005,
+    0.992,
+    0.992
+   ]
+  },
+  {
+   "id": "obj-868879",
+   "n": "The Mennonite Preacher Cornelis Anslo and His Wife",
+   "by": "Rembrandt van Rijn",
+   "year": "1641",
+   "room": "r4",
+   "wall": "n",
+   "line": "He talks, she listens, and the candle has heard it all before.",
+   "more": [
+    "Anslo was a rich cloth merchant in Amsterdam. He was also a preacher of the Mennonites, and that is how he wanted to be painted.",
+    "When his brother-in-law's business failed, Anslo paid the huge debts, although he did not have to. He thought that otherwise his sermons would be worth nothing.",
+    "A poet of the time told Rembrandt to paint Anslo's voice. So here is a man in the middle of a sentence."
+   ],
+   "look": [
+    [
+     0.57,
+     0.5,
+     5,
+     "The hand comes out of the picture towards you. It is the loudest thing in the room."
+    ],
+    [
+     0.84,
+     0.36,
+     5,
+     "His wife Aeltje. In 1641 they had been married for thirty years. She still listens, or she is very good at it."
+    ],
+    [
+     0.21,
+     0.45,
+     3,
+     "The open Bible gets the best light in the picture. That was surely part of the order."
+    ]
+   ],
+   "frame": "dutch"
+  },
+  {
+   "id": "obj-871387",
+   "n": "Moses with the Tablets of the Law",
+   "by": "Rembrandt van Rijn",
+   "year": "1659",
+   "room": "r4",
+   "wall": "nw",
+   "line": "Will he smash the tablets or show them to us? Rembrandt leaves the question in the air.",
+   "more": [
+    "In the Bible Moses breaks the first tablets in anger and later brings new ones. He looks more worried than angry, so this may be the second time.",
+    "Under the paint is an earlier version. There the tablets lean further back, as if he was about to throw them.",
+    "Old pictures often gave Moses horns. In Hebrew the words for horn and for shining are related, and a translator took the wrong one. Rembrandt solved it with hair.",
+    "The colours were once much stronger. The cloak was probably deep purple before the paint turned grey."
+   ],
+   "look": [
+    [
+     0.53,
+     0.385,
+     6,
+     "Two tufts of hair, just where other painters put the horns."
+    ],
+    [
+     0.52,
+     0.1,
+     4,
+     "The commandments in Hebrew, with almost no mistakes. Rembrandt did his homework."
+    ],
+    [
+     0.5,
+     0.44,
+     5,
+     "This is a tired man with bad news. The stone looks light compared with that."
+    ]
+   ],
+   "frame": "dutch",
+   "crop": [
+    0.003,
+    0.003,
+    0.994,
+    0.991
+   ]
+  },
+  {
+   "id": "obj-865524",
+   "n": "The Man with the Golden Helmet",
+   "by": "Circle of Rembrandt",
+   "year": "1650/60",
+   "room": "r4",
+   "wall": "ne",
+   "line": "For almost ninety years this was Berlin's favourite Rembrandt. Since 1986 we do not know who painted it.",
+   "more": [
+    "The museum bought it in 1897 as a real Rembrandt. The director was sure, and the city loved it.",
+    "In 1986, after long studies, the experts took the great name away. It was probably painted in Amsterdam, by somebody who worked in Rembrandt's workshop or close to it.",
+    "Not one brushstroke changed that year, only the label. Look at the helmet and ask yourself if you mind.",
+    "People once thought he was Rembrandt's brother. He is a model, and the helmet is the star. It was already an antique and cost a fortune."
+   ],
+   "look": [
+    [
+     0.42,
+     0.25,
+     4,
+     "The paint lies so thick here that it catches real light. Gold made out of brown, yellow and white."
+    ],
+    [
+     0.5,
+     0.47,
+     4,
+     "His face stays in the shade. He looks down, as if all the fuss was not his business."
+    ],
+    [
+     0.31,
+     0.62,
+     6,
+     "One white spot, and the collar is made of iron."
+    ]
+   ],
+   "frame": "dutch",
+   "died": 1669
+  },
+  {
+   "id": "obj-864632",
+   "n": "Gallant Conversation",
+   "by": "Gerard ter Borch",
+   "year": "1654/55",
+   "room": "r5",
+   "wall": "e",
+   "line": "Everybody looks at the dress, and nobody ever sees her face.",
+   "more": [
+    "For a long time it was called The Paternal Admonition: a father has a serious word with his daughter. That title comes from a French print of 1765.",
+    "The father is much too young for that, and he came with a sword. It is more likely that he is trying to charm her.",
+    "Some people saw a coin between his fingers. The museum looked very closely, and there is none.",
+    "More than twenty old copies and imitations are known. Satin sells."
+   ],
+   "look": [
+    [
+     0.35,
+     0.72,
+     3,
+     "White satin that you can almost hear. Goethe admired this dress too, and he was hard to please."
+    ],
+    [
+     0.7,
+     0.5,
+     6,
+     "The raised hand. No coin, just talk."
+    ],
+    [
+     0.58,
+     0.55,
+     5,
+     "She looks very hard into her wine glass. That is also an answer."
+    ]
+   ],
+   "frame": "dutch"
+  },
+  {
+   "id": "obj-870774",
+   "n": "The Glass of Wine",
+   "by": "Jan Vermeer",
+   "year": "1658/60",
+   "room": "r5",
+   "wall": "e",
+   "line": "She has emptied her glass, he holds the jug, and he has no glass himself.",
+   "more": [
+    "An instrument lies on the chair and sheet music on the table. Perhaps they played together before. Now he waits.",
+    "The woman in the coloured window holds a pair of reins. She stands for keeping measure. It is the only good advice in the room, and nobody looks at it.",
+    "Vermeer takes a step back here. The floor, the wall and the light are as important as the two people."
+   ],
+   "look": [
+    [
+     0.79,
+     0.34,
+     5,
+     "The glass hides her face. Perhaps that is why she takes so long."
+    ],
+    [
+     0.08,
+     0.24,
+     4,
+     "The good advice, in coloured glass. It gets the best light in the room, and that does not help."
+    ],
+    [
+     0.53,
+     0.41,
+     6,
+     "His hand is already on the jug. He is patient, but he is ready."
+    ],
+    [
+     0.45,
+     0.55,
+     4,
+     "The instrument is a cittern, a cousin of the guitar. It is off duty."
+    ]
+   ],
+   "frame": "dutch"
+  },
+  {
+   "id": "obj-863178",
+   "n": "Young Lady with a Pearl Necklace",
+   "by": "Jan Vermeer",
+   "year": "1663/65",
+   "room": "r5",
+   "wall": "e",
+   "line": "Nothing happens here, and Vermeer needed a whole empty wall for it.",
+   "more": [
+    "There used to be more in it. Technical photos show a map behind her and a kind of lute on the chair. Vermeer painted over both.",
+    "She looks into the mirror by the window. We only see it from the side, so what she sees stays between the two of them.",
+    "The table and the cloth in front are almost black. Your eye goes round them, straight to the yellow jacket."
+   ],
+   "look": [
+    [
+     0.75,
+     0.28,
+     6,
+     "She holds the pearls by yellow ribbons. Each pearl is only a small dot of light."
+    ],
+    [
+     0.05,
+     0.17,
+     5,
+     "The mirror from the side. A black frame, and that is all you get."
+    ],
+    [
+     0.6,
+     0.6,
+     5,
+     "A bowl and a powder brush in the shadow. Getting ready took time, and nobody has cleared up."
+    ],
+    [
+     0.82,
+     0.19,
+     6,
+     "A red ribbon in her hair. In a picture this quiet it is almost a shout."
+    ]
+   ],
+   "frame": "dutch"
+  },
+  {
+   "id": "obj-864344",
+   "n": "Winter Landscape with Skaters at Sunset",
+   "by": "Aert van der Neer",
+   "year": "1655/60",
+   "room": "r5",
+   "wall": "n",
+   "line": "The sun goes down behind the church, and nobody wants to go home yet.",
+   "more": [
+    "Van der Neer painted winter and moonlight again and again. While he was alive hardly anybody thanked him for it.",
+    "The light starts behind the church tower, runs across the ice and ends at your feet.",
+    "Everybody is out: people who work, people who play and people who only talk. One is on his hands and knees, for reasons of his own."
+   ],
+   "look": [
+    [
+     0.57,
+     0.83,
+     5,
+     "He carries a load on his back and still skates in style."
+    ],
+    [
+     0.93,
+     0.88,
+     6,
+     "She has brought her own chair out on the ice. Two boys have come to see why."
+    ],
+    [
+     0.325,
+     0.64,
+     4,
+     "The church tower stands exactly where the sun goes down. A painter may arrange such things."
+    ],
+    [
+     0.405,
+     0.84,
+     6,
+     "Down on the ice. It happens to everybody once."
+    ]
+   ],
+   "frame": "dutch",
+   "crop": [
+    0.004,
+    0.004,
+    0.99,
+    0.995
+   ]
+  },
+  {
+   "id": "obj-864593",
+   "n": "Still Life with a Chinese Porcelain Jar",
+   "by": "Willem Kalf",
+   "year": "1662",
+   "room": "r5",
+   "wall": "n",
+   "line": "Porcelain from China, fruit from the south and a peel that never quite reaches the floor.",
+   "more": [
+    "The jar was probably already old when Kalf painted it. The little figures on it are the eight immortals of Taoism, two by two.",
+    "Kalf had his favourite things and used them in many pictures. He only moved them around. Good actors get more than one role.",
+    "Most of the table disappears in the dark. A dot of light here and there, and you believe the rest."
+   ],
+   "look": [
+    [
+     0.53,
+     0.8,
+     3.5,
+     "A lemon, peeled in one long turn. Try it at home and you will respect him."
+    ],
+    [
+     0.39,
+     0.62,
+     6,
+     "Two of the immortals, standing on the outside of the jar. They have seen a lot of lemons."
+    ],
+    [
+     0.485,
+     0.47,
+     7,
+     "The knob of the lid is a small lion dog. He guards whatever is inside."
+    ],
+    [
+     0.72,
+     0.48,
+     4,
+     "A large wine glass. It is hardly there at all, only its reflections are."
+    ]
+   ],
+   "frame": "dutch"
+  },
+  {
+   "id": "obj-863623",
+   "n": "Malle Babbe",
+   "by": "Frans Hals",
+   "year": "about 1640/46",
+   "room": "r5",
+   "wall": "s",
+   "line": "She laughs with an owl on her shoulder, and neither of them cares what we think.",
+   "more": [
+    "Malle means mad. That is what Haarlem called her. Her real name was Barbara Claes, and it was found again in the archives only some years ago.",
+    "In 1646 she was sent to a house for the poor and the sick, and she lived there for fifteen years. Hals probably knew her from the street.",
+    "Proper people did not show their teeth in a portrait. Hals gave the laugh to her, and she has kept it for almost four hundred years."
+   ],
+   "look": [
+    [
+     0.76,
+     0.25,
+     4,
+     "In Dutch you could be as drunk as an owl. This one looks perfectly sober."
+    ],
+    [
+     0.51,
+     0.46,
+     4,
+     "A laugh in a few seconds of paint. Another moment and it would be gone."
+    ],
+    [
+     0.42,
+     0.64,
+     4,
+     "From here it is only quick strokes. Go two metres back and it is a collar."
+    ]
+   ],
+   "frame": "dutch"
+  },
+  {
+   "id": "obj-862469",
+   "n": "The Marsham Children",
+   "by": "Thomas Gainsborough",
+   "year": "1787",
+   "room": "r6",
+   "wall": "n",
+   "line": "Four children, two dogs and a lot of hazelnuts.",
+   "more": [
+    "Charles, Frances, Harriet and Amelia were the children of an English lord. Charles will get the title one day. For now he shares the nuts.",
+    "Amelia, the youngest, sits apart with the family's favourite dog. His name is Fidèle, and she is the only one who looks at you.",
+    "Gainsborough was sixty and liked to paint in dim light, sometimes even by candle. Go close, and the leaves turn into quick scribbles."
+   ],
+   "look": [
+    [
+     0.15,
+     0.62,
+     4,
+     "Amelia and Fidèle. He would like to get down, and she has not decided yet."
+    ],
+    [
+     0.48,
+     0.48,
+     5,
+     "Hazelnuts from his hand into her apron. There is no better bag."
+    ],
+    [
+     0.14,
+     0.84,
+     3.5,
+     "The other dog, the one nobody is carrying. He has noticed."
+    ]
+   ],
+   "frame": "gold"
+  },
+  {
+   "id": "obj-863888",
+   "n": "Self-Portrait",
+   "by": "Anna Dorothea Therbusch",
+   "year": "probably 1782",
+   "room": "r6",
+   "wall": "w",
+   "line": "A painter from Berlin, about sixty, looks up from her book to see who is disturbing her.",
+   "more": [
+    "She was born in Berlin, the daughter of a painter, and married the owner of an inn called The White Dove. For almost ten years she taught herself.",
+    "At forty she went to work at the court in Stuttgart, then in Mannheim. In 1767 the academy in Paris made her a member.",
+    "The picture is not finished. It may be the last thing she painted."
+   ],
+   "look": [
+    [
+     0.54,
+     0.25,
+     6,
+     "Her glass hangs from a band on her head, so both hands stay free. Practical, and she does not hide it."
+    ],
+    [
+     0.78,
+     0.46,
+     4,
+     "The book is only sketched. She is the only one who knows what it says."
+    ],
+    [
+     0.55,
+     0.68,
+     3,
+     "The silk is almost done. The dark corner on the left still had to wait."
+    ]
+   ],
+   "frame": "gold"
+  },
+  {
+   "id": "obj-870570",
+   "n": "The Draughtsman",
+   "by": "Jean Siméon Chardin",
+   "year": "1737",
+   "room": "r6",
+   "wall": "w",
+   "line": "A boy sharpens his chalk, and for this moment there is nothing else in the world.",
+   "more": [
+    "Young artists had to copy other people's pictures for a long time first. Chardin did not think much of this training. He is very kind to the boy.",
+    "Chardin painted it twice, both times in 1737. The other one hangs in the Louvre.",
+    "This one was probably bought for Frederick the Great in 1747. In the 1920s it left the royal family, and in 1931 it came to the museum."
+   ],
+   "look": [
+    [
+     0.3,
+     0.67,
+     5,
+     "The knife, the chalk holder and ten careful fingers. Please do not say anything now."
+    ],
+    [
+     0.25,
+     0.79,
+     4,
+     "He has just drawn a head on the blue paper, perhaps a satyr from an older picture."
+    ],
+    [
+     0.47,
+     0.85,
+     4,
+     "The red ribbon of his folder. Cover it with your thumb and the whole picture falls asleep."
+    ]
+   ],
+   "frame": "gold",
+   "crop": [
+    0.006,
+    0.004,
+    0.99,
+    0.994
+   ]
+  },
+  {
+   "id": "obj-866248",
+   "n": "Peasant Couple Eating Peas",
+   "by": "Georges de La Tour",
+   "year": "about 1622/25",
+   "room": "r7",
+   "wall": "n",
+   "line": "Two people, two bowls, one spoon in the air and no time for visitors.",
+   "more": [
+    "They are almost as big as you are, and they stand very close. No table, no house and no story, just lunch.",
+    "La Tour was famous, and then he was forgotten for more than two hundred years. This picture only turned up in 1975.",
+    "Old copies show that about ten centimetres are missing, mostly at the bottom. Somebody must have been short of wall."
+   ],
+   "look": [
+    [
+     0.33,
+     0.35,
+     4,
+     "She stops with her mouth open, because you came in. You could at least wish her a good lunch."
+    ],
+    [
+     0.62,
+     0.77,
+     4,
+     "Yellow peas, painted one by one. He looks at them and at nothing else."
+    ],
+    [
+     0.66,
+     0.15,
+     4,
+     "Every line on his forehead has its own shadow. This light does nobody a favour."
+    ]
+   ],
+   "frame": "dutch"
+  },
+  {
+   "id": "obj-867299",
+   "n": "The Campo di Rialto",
+   "by": "Canaletto",
+   "year": "about 1758/59",
+   "room": "r7",
+   "wall": "w",
+   "line": "Venice on a working day: banks, shops, laundry and a roof that needs repair.",
+   "more": [
+    "A merchant from Berlin ordered it. Sigismund Streit did business on this square, and he wanted people at home to see where.",
+    "He gave it to a school in Berlin, the Graues Kloster. It still belongs to his foundation, and the museum has it on loan.",
+    "The famous Rialto Bridge is just outside the picture. Streit asked for the plain side of the square, the one with the offices."
+   ],
+   "look": [
+    [
+     0.73,
+     0.26,
+     6,
+     "Men at work on the roof. Venice is always being repaired, and here is the proof."
+    ],
+    [
+     0.92,
+     0.76,
+     5,
+     "Gilded furniture for sale in the open air. One hopes it stays dry."
+    ],
+    [
+     0.735,
+     0.7,
+     6,
+     "The men in black at their desks are from the state bank. You can tell, even from up here."
+    ],
+    [
+     0.485,
+     0.37,
+     7,
+     "Somebody has hung out the washing. The most honest detail in Venice."
+    ]
+   ],
+   "frame": "gold"
+  },
+  {
+   "id": "obj-869327",
+   "n": "Clarissa Strozzi at the Age of Two",
+   "by": "Titian",
+   "year": "1542",
+   "room": "r8",
+   "wall": "w",
+   "line": "She is two, the dog wants the pretzel, and Titian was quick enough.",
+   "more": [
+    "In Italy portraits of a child alone were still very rare. This is one of the first.",
+    "Her parents came from Florence and lived in Venice in exile. In the year of this picture they had to leave Venice too.",
+    "The golden ball on her chain holds perfume. In a city full of canals that was useful at any age."
+   ],
+   "look": [
+    [
+     0.58,
+     0.45,
+     5,
+     "The pretzel. The dog has excellent manners, or he has already had one."
+    ],
+    [
+     0.923,
+     0.452,
+     8,
+     "Two white swans on a pond, each one made of a few strokes."
+    ],
+    [
+     0.375,
+     0.85,
+     6,
+     "The perfume ball hangs almost down to her shoes. She will grow into it."
+    ],
+    [
+     0.15,
+     0.1,
+     4,
+     "The stone plate says that she is two years old, and that it is 1542."
+    ]
+   ],
+   "frame": "gold",
+   "crop": [
+    0.003,
+    0.003,
+    0.985,
+    0.997
+   ]
+  },
+  {
+   "id": "obj-862782",
+   "n": "Ugolino Martelli",
+   "by": "Agnolo Bronzino",
+   "year": "about 1540",
+   "room": "r8",
+   "wall": "w",
+   "line": "A young man with three books, who would like you to read the titles.",
+   "more": [
+    "Ugolino was a scholar from Florence, about twenty years old. He wrote poems, read Greek and later became a bishop in France.",
+    "He sits in the courtyard of the family palace. Every single thing here was chosen, and he looks away as if he had not noticed.",
+    "The marble David behind him belonged to the family. Today it stands in a museum in Washington."
+   ],
+   "look": [
+    [
+     0.22,
+     0.79,
+     5,
+     "The open book is Homer, in Greek. His finger keeps the place, so please be quick."
+    ],
+    [
+     0.72,
+     0.76,
+     4,
+     "A book by Pietro Bembo, a poet who was still alive. Homer for the brain, Bembo for the fashion."
+    ],
+    [
+     0.07,
+     0.45,
+     4,
+     "The family's David, with the head of Goliath under his foot. Bronzino first painted him much larger."
+    ]
+   ],
+   "frame": "gold"
+  },
+  {
+   "id": "obj-870478",
+   "n": "Bianca Ponzoni Anguissola",
+   "by": "Sofonisba Anguissola",
+   "year": "1557",
+   "room": "r8",
+   "wall": "n",
+   "line": "The painter was in her early twenties, and this is probably her mother.",
+   "more": [
+    "Sofonisba Anguissola is the first woman in Italy from whom we know a large number of paintings. From 1560 she worked at the court of the King of Spain.",
+    "The family was noble and lived in Cremona. The dress, the pearls and the gold say so before anybody asks.",
+    "She signed it on the left, under the back of the chair, with her full name and the date."
+   ],
+   "look": [
+    [
+     0.76,
+     0.9,
+     5,
+     "A real fur with a head of gold and jewels, on a chain. Very expensive, and nobody had to feed it."
+    ],
+    [
+     0.5,
+     0.2,
+     4,
+     "She looks at the painter the way mothers look when you have been working too long."
+    ],
+    [
+     0.54,
+     0.36,
+     6,
+     "Pearls, coloured stones and gold thread. The daughter got every one of them right."
+    ]
+   ],
+   "frame": "gold"
+  },
+  {
+   "id": "obj-865492",
+   "n": "The Dormition of the Virgin",
+   "by": "Giotto",
+   "year": "about 1310",
+   "room": "r9",
+   "wall": "w",
+   "line": "Everybody has come to say goodbye to Mary, angels included.",
+   "more": [
+    "It stood on a side altar of the church of Ognissanti in Florence, where people prayed for the dead. The graves were in the floor right in front of it.",
+    "Giotto puts his people one behind the other, and suddenly there is room in the picture. Around 1310 that was news.",
+    "Look at the faces. Nobody makes a scene. They bend down, hold something or just stand there, as people do."
+   ],
+   "look": [
+    [
+     0.49,
+     0.228,
+     7,
+     "Jesus has a small child on his arm. It is Mary's soul, and he has come to fetch it."
+    ],
+    [
+     0.51,
+     0.73,
+     3.5,
+     "He kneels with his back to us and holds her. He has forgotten that anybody is looking."
+    ],
+    [
+     0.72,
+     0.47,
+     5,
+     "Two angels with long twisted candles. Even their wings are tidy."
+    ]
+   ],
+   "frame": "gothic",
+   "crop": [
+    0.014,
+    0.028,
+    0.986,
+    0.965
+   ],
+   "mask": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     0.328
+    ],
+    [
+     0.505,
+     0.004
+    ],
+    [
+     1,
+     0.328
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "obj-863431",
+   "n": "The Presentation of Christ in the Temple",
+   "by": "Andrea Mantegna",
+   "year": "about 1454",
+   "room": "r9",
+   "wall": "n",
+   "line": "A mother holds on to her child, and an old man holds out his hands.",
+   "more": [
+    "Mary and Joseph bring the baby to the temple. Old Simeon knows at once who this child is and wants to hold him. Mary is not so sure.",
+    "The two at the edges do not listen at all. They may be the painter and his wife Nicolosia, who had married shortly before.",
+    "The stone frame is painted. Mary's elbow and the child's cushion lie on it, almost in our room.",
+    "Years later his brother-in-law Giovanni Bellini painted his own version. That one hangs in Venice."
+   ],
+   "look": [
+    [
+     0.885,
+     0.36,
+     5,
+     "Perhaps Mantegna himself. He looks into the distance as if he was waiting for a bus."
+    ],
+    [
+     0.105,
+     0.36,
+     5,
+     "Perhaps his wife Nicolosia. She has seen something on the left that we cannot see."
+    ],
+    [
+     0.37,
+     0.27,
+     5,
+     "Wrapped up like a parcel, as people did with babies then. He has an opinion about it."
+    ],
+    [
+     0.17,
+     0.9,
+     4,
+     "Mary's elbow on the edge of the frame. Reach out, and the guard will be with you shortly."
+    ]
+   ],
+   "frame": "gold"
+  },
+  {
+   "id": "obj-866815",
+   "n": "Profile Portrait of a Young Woman",
+   "by": "Sandro Botticelli",
+   "year": "1475/80",
+   "room": "r9",
+   "wall": "s",
+   "line": "The hair alone must have taken all morning, in the painting too.",
+   "more": [
+    "People used to say that she is Simonetta Vespucci, a famous beauty of Florence who died in 1476.",
+    "Today it is seen as an ideal picture, so perhaps nobody ever looked quite like this. That should be a comfort to all of us.",
+    "The women in Botticelli's pictures of old myths wear their hair in the same fantastic way."
+   ],
+   "look": [
+    [
+     0.575,
+     0.65,
+     4,
+     "A plait with pearls, all the way down. Count them if you have the time."
+    ],
+    [
+     0.76,
+     0.28,
+     4,
+     "Plaits, loops and black ribbons. Somewhere under all this there is a head."
+    ],
+    [
+     0.28,
+     0.27,
+     5,
+     "Her whole face from the side in one clear line. Botticelli drew with the brush."
+    ]
+   ],
+   "frame": "gold"
+  }
+ ]
+}
