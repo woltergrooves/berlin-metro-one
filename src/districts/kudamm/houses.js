@@ -103,7 +103,7 @@ export const LOOK = {
   // ── Joachim-Friedrich-Straße to Lehniner Platz ──
   // 100A+100 (L) · 8 st, 24/27 m · block: 1901-1910 · Pro Seniore Residenz Kurfürstendamm · seen 2025: long white house, French windows in pairs, beige shops, two flat roofs with red plants, green awnings
   k100a: { body: 'punch', col: '#e9e7e1', bay: 2.55, st: 3.2, base: 'shop', h0: 4.8, baseCol: '#cdbd9e', sill: 1, cornice: 0.35, roof: '#5b2e25', slope: GREY, dorm: 0, top: 'punch', topCol: '#e9e7e1', awn: '#2a5b52', awnIf: k => k > 5 && k < 10, balc: [{ every: 4, off: 1, w: 0.7, d: 0.35 }] },
-  // 142+143+146+147 (R) · 2 st, 21/32 m · block: 1971-1980 · seen 2025: a mountain range of the 1970s: pale grey towers, dark balconies, a white terrace band over two storeys of shops
+  // 142+143+146+147 (R) · 2 st, 21/32 m · block: 1971-1980 · seen 2025: stepped grey towers, dark balconies, a white terrace band over two storeys of shops
   k142: { body: 'balcony', col: '#dcdfe0', bay: 3.5, st: 3.15, base: 'shop', h0: 5, cornice: 0.35, line: '#eceeee', roof: '#3a3b3e', slope: '#3a3b3e', slopeSkin: 'bitumen', dorm: 0, top: 'balcony', topCol: '#dcdfe0', yard: '#cfd2d2' },
   // 97+98 (L) · 6 st, 25/25 m · block: 1901-1910 · seen 2025: pale yellow, simplified after the war, loggias in the middle, a dark blue awning
   k97: { body: 'stucco', col: '#ecdfb6', base: 'shop', h0: 4.8, st: 3.5, sill: 1, cornice: 0.35, roof: '#666e6c', slope: '#9ba6a3', slopeSkin: 'seam', dorm: 0, awn: '#2f4a80', top: 'stucco', topCol: '#ecdfb6', balc: [{ every: 6, off: 3, w: 2, kind: 'solid', rail: '#e3d5ab' }] },
@@ -139,14 +139,14 @@ export const LOOK = {
   // 159 (R) · 6 st, 25/28 m · block: 1901-1910 · seen 2025: sand-coloured, the richest stucco of the row, a barrel of glass in the roof
   k159: { body: 'stucco', col: '#d6c49b', base: 'shop', h0: 5, st: 3.95, sill: 2, line: '#dfd0ab', cornice: 0.7, slope: '#b05648', roof: '#524337', dorm: 0, top: 'punch', topCol: '#b05648', balc: [{ every: 2, off: 1 }] },
   // 74+74A (L) · 8 st, 22/27 m · block: 1971-1980 · seen 2025: white with three tall bays of blue glass, terraces and solar panels
-  k74: { body: 'punch', col: '#e9ebea', bay: 2.7, st: 3.05, base: 'shop', h0: 4.6, cornice: 0.2, roof: '#928f83', slope: '#7f9fb0', slopeSkin: 'lattice', dorm: 0, top: 'glass', topCol: '#86a9ba', yard: '#e4e3dc', at: ({ x, l }) => (Math.abs(x + 7112) < 2 || Math.abs(x + 7088) < 2 || l < 4 ? { body: 'night', col: '#6f9db3' } : null) },
+  k74: { body: 'punch', col: '#e9ebea', bay: 2.7, st: 3.05, base: 'shop', h0: 4.6, cornice: 0.2, roof: '#928f83', slope: '#a3adb1', slopeSkin: 'seam', dorm: 0, top: 'glass', topCol: '#86a9ba', yard: '#e4e3dc', at: ({ x, l }) => (Math.abs(x + 7112) < 2 || Math.abs(x + 7088) < 2 || l < 4 ? { body: 'night', col: '#6f9db3' } : null) },
   // 160 (R) · 6 st, 23/29 m · block: 1901-1910 · seen 2025: white hotel corner, red roof with pointed gables, dark arcades of loggias
   k160: { body: 'stucco', col: '#e8e7e2', base: 'shop', h0: 5, st: 4.5, sill: 2, line: '#f0efeb', cornice: 0.7, slope: '#ad4d3f', roof: '#5c5f62', dorm: 3.2, dormCol: '#e4e3de', top: 'punch', topCol: '#ad4d3f', balc: [{ every: 2, off: 1, from: 1, to: 2 }] },
   // 73 (L) · 7 st, 22/26 m · block: 1971-1980 · seen 2025: white, stepped back towards the corner, brown balconies
   k73: { body: 'balcony', col: '#e6e4de', bay: 3.4, st: 3.2, base: 'shop', h0: 4.6, cornice: 0.25, roof: '#54473d', slope: '#7f6c5c', dorm: 0, top: 'balcony', topCol: '#e6e4de', balc: [{ every: 3, off: 0, w: 2, kind: 'solid', rail: '#b7a390', d: 1.3 }] },
   // Waitzstraße 14 (L) · 6 st, 21/21 m · block: 1971-1980 · seen 2025: grey slab of the 1970s in the side street
   kx_12: { body: 'balcony', col: '#cfd0cc', bay: 3.3, st: 3.1, base: 'shop', h0: 4.8, cornice: 0.2, roof: '#5e605f', balc: [{ every: 2, kind: 'solid', rail: '#dcdcd8' }] },
-  // 161+162+163 (R) · 8 storeys · block: 1971-1980 · seen 2025: one long house for three numbers: yellow parapets, dark windows, pale blue stair towers, a white shelf over the shops
+  // 161+162+163 (R) · 8 storeys · block: 1971-1980 · seen 2025: one house for three numbers: yellow parapets, dark windows, pale blue stair towers, a white shelf over the shops
   k161: { body: 'ribbon', col: '#d9d39f', bay: 3, st: 3.15, base: 'shop', h0: 4, baseCol: '#8b8f93', line: '#e4e4de', cornice: 0.5, roof: '#6c6d6c', slope: '#6c6d6c', slopeSkin: 'bitumen', dorm: 0, top: 'ribbon', topCol: '#d9d39f', yard: '#dcd8b4' },
   // 72 (L) · 5 st, 25/30 m · block: 1971-1980 · seen 2025: white corner, red mansard with a row of glass dormers, dark flat roof
   k72: { body: 'stucco', col: '#ecebe6', base: 'shop', h0: 5, st: 4.9, sill: 1, cornice: 0.45, slope: '#c0503f', roof: '#31353d', dorm: 3, dormCol: '#8f9aa0', top: 'punch', topCol: '#c0503f', balc: [{ every: 5, off: 2, from: 1, to: 2 }] },
@@ -221,7 +221,7 @@ export const LOOK = {
   // ── Schlüterstraße to Knesebeckstraße ──
   // 190+191+192 (R) · 6 st, 23/28 m · 1905 · Hans Finder · neo-baroque · seen 2025: light stucco, steep brown-red roofs like tents over the bays, a green copper dome on the corner tower
   k190: { body: 'stucco', col: '#e2dccb', base: 'shop', h0: 5.2, st: 4.45, sill: 2, line: '#ece7da', cornice: 0.8, slope: '#7f453b', dorm: 3.2, dormCol: '#8ea3ac', top: 'stucco', topCol: '#e2dccb', balc: [{ every: 3, off: 1, from: 1 }] },
-  // 51 (L) · 1902-1904 · Ludwig Bosse · own from the survey · seen 2025: on George-Grosz-Platz: smooth plaster since the 1950s, brown tiles, a grey bell of a dome on the corner
+  // 51 (L) · 1902-1904 · Ludwig Bosse · seen 2025: on George-Grosz-Platz: smooth plaster since the 1950s, brown tiles, a grey bell of a dome on the corner
   k51: { body: 'stucco', col: '#dfd9cb', base: 'shop', h0: 5.2, st: 4.6, sill: 1, cornice: 0.5, slope: '#7a5148', dorm: 3.4, dormCol: '#7a5148', balc: [{ every: 4, off: 1 }] },
   // 50+50A (L) · 5 st, 16/25 m · 1901 · Heinrich Munk · neo-baroque · seen 2025: cream palace with columns and deep loggias, a round corner tower that lost its hat and grew a garden
   k50: { body: 'stucco', col: '#ebe4d2', base: 'shop', h0: 5.4, st: 5, sill: 2, line: '#f2ecde', cornice: 0.9, roof: '#33353a', slope: '#4d5158', slopeSkin: 'seam', dorm: 0, top: 'stucco', topCol: '#ebe4d2', pil: [3, 0.8, 0.35], balc: [{ every: 3, off: 1 }], awn: '#cfa646', awnIf: k => k % 5 === 2 },
@@ -309,7 +309,7 @@ export const LOOK = {
   k224: { body: 'office', col: '#efe9da', bay: 3.4, st: 3.55, base: 'shop', h0: 4.6, line: '#f4f0e6', cornice: 0.3, belt: 1.2, roof: '#5c605d', slope: '#5c605d', slopeSkin: 'bitumen', dorm: 0, awn: '#3f8f8a', awnIf: k => k < 2 },
   // 24 (L) · 8 st, 22/33 m · block: ? · Lindner Hotel Berlin Am Ku'damm · seen 2025: travertine grid of 1960, dark panes and dark panels, a glass storey on top
   k24: { body: 'grid', col: '#d6cebd', bay: 2.55, st: 3.5, base: 'shop', h0: 4.8, line: '#ded7c8', cornice: 0.25, roof: '#666a6c', slope: '#666a6c', slopeSkin: 'bitumen', dorm: 0, top: 'glass', topCol: '#b9c2c4' },
-  // 225+226 (R) · 5 st, 25/25 m · block: gemischte Baualtersklasse · seen 2025: two houses of the 1890s behind one smooth white front with a slight bend, travertine round two floors of shops, a black flat roof
+  // 225+226 (R) · 5 st, 25/25 m · block: gemischte Baualtersklasse · seen 2025: one smooth white front with a slight bend, travertine round two floors of shops, a black flat roof
   k225: { body: 'punch', col: '#eceeed', bay: 3.05, st: 4.4, base: 'shop', h0: 5, baseCol: '#cbbf9f', levels: [[0.2, 'wide', '#cbbf9f'], [1, 'punch', '#eceeed']], line: '#e4e2da', sill: 1, cornice: 0.3, roof: '#28282c', slope: '#28282c', slopeSkin: 'bitumen', dorm: 0, yard: '#e6e2d6' },
   // 21+22+23 (L) · ? st, 28/34 m · block: ? · Kranzler Eck Berlin · seen 2025: the lower glass of the wedge, a passage under a glass sail, an office house of steel behind
   k21: { body: 'glass', col: '#8fb0b0', bay: 1.6, st: 3.55, base: 'lobby', h0: 4.8, line: '#9fb4b4', cornice: 0.15, belt: 0.1, roof: '#5b4235', slope: '#8fb3af', slopeSkin: 'lattice', dorm: 0, top: 'glass', topCol: '#8fb0b0', yard: '#8fb0b0', skin: 'glass' },
@@ -320,7 +320,7 @@ export const LOOK = {
   // ── Joachimsthaler Straße to Breitscheidplatz ──
   // 227+228 (R) · ? st, 23/42 m · block: bis 1900 · seen 2025: bronze-black fins round the bend, two storeys of shops, a terrace, the top steps back three times
   k227: { body: 'fins', col: '#776c63', st: 3.9, base: 'lobby', h0: 5.2, baseCol: '#4a443f', line: '#6b625a', cornice: 0.5, roof: '#6a5d54', slope: '#7d7a76', slopeSkin: 'seam', dorm: 0, skin: 'fins', top: 'fins', topCol: '#776c63' },
-  // 227+228 (R) · 12 st, 48/50 m · block: bis 1900 · seen 2025: the tower of the same house, a white blank side to the east
+  // 227+228 (R) · 12 st, 48/50 m · block: bis 1900 · seen 2025: the tower of the same house, blank to the east
   k227_2: { body: 'fins', col: '#776c63', st: 3.9, base: 'lobby', h0: 5.2, baseCol: '#4a443f', line: '#6b625a', cornice: 0.5, roof: '#323031', slope: '#7d7a76', slopeSkin: 'seam', dorm: 0, skin: 'fins', blank: 'E', top: 'fins', topCol: '#776c63', yard: '#dadcdc' },
   // 17 (L) · 5 st, 22/22 m · block: bis 1900 · Hotel Boulevard Berlin · seen 2025: white hotel, round corner, brown stone round two floors of shops, flat beige roof
   k17: { body: 'punch', col: '#edece7', bay: 2.9, st: 4.1, base: 'shop', h0: 5, baseCol: '#8b7160', levels: [[0.2, 'wide', '#9a806c'], [1, 'punch', '#edece7']], line: '#f2f1ed', sill: 1, cornice: 0.5, roof: '#766f63', yard: '#e4dccb' },
@@ -336,7 +336,7 @@ export const LOOK = {
   k234: { body: 'blocks', col: '#b9a78b', base: 'shop', h0: 5.6, st: 4.3, sill: 2, line: '#c5b59b', cornice: 0.8, slope: '#4c6b4e', roof: '#5d605f', dorm: 3.4, dormCol: '#4c6b4e', top: 'blocks', topCol: '#b9a78b' },
   // 12 (L) · 7 st, 25/32 m · block: bis 1900 · seen 2025: its dark neighbour: black metal and deep glass behind a thin stone frame
   k12: { body: 'grid', col: '#8c8b86', bay: 3.2, st: 3.95, base: 'shop', h0: 5.6, line: '#a3a29c', cornice: 0.35, roof: '#5b5138', slope: '#5b5138', slopeSkin: 'bitumen', dorm: 0, top: 'square', topCol: '#d8d0c0', yard: '#d8d0c0', skin: 'square' },
-  // Kurfürstendamm 12 to 14, eastern part · 2021 · own from the survey · seen 2025: the pale third of the group, towards the church square: broad openings in light stone, terraces with green edges
+  // Kurfürstendamm 12 to 14, eastern part · 2021 · seen 2025: the pale third of the group, towards the church square: broad openings in light stone, terraces with green edges
   k11: { body: 'grid', col: '#e4dccb', bay: 3.9, st: 3.9, base: 'arcade', h0: 5.6, line: '#ece5d7', cornice: 0.3, roof: '#545b41', slope: '#5b5c5a', slopeSkin: 'bitumen', dorm: 0, top: 'grid', topCol: '#e4dccb', yard: '#e4dccb', skin: 'grid' },
   // 235 (R) · 2 st, 27/29 m · block: bis 1900 · seen 2025: an arch of glass between white piers, bottle-green metal, green roof tiles
   k235: { body: 'grid', col: '#6c8570', bay: 4.2, st: 4.1, base: 'shop', h0: 6, line: '#e3e4de', baseCol: '#e3e4de', cornice: 0.4, roof: '#5c3f36', slope: '#4c6b4e', dorm: 0, pil: [2, 1.1, 0.6] },
@@ -350,5 +350,13 @@ export const LOOK = {
   // Tauentzienstraße 13 (R) · 6 st, 27/27 m · 1955 · seen 2025: a white quarter circle of 1955: thin floors, glass between them, a black band under the roof
   kx_21: { body: 'ribbon', col: '#e6e9e9', bay: 4.4, st: 4.3, base: 'lobby', h0: 5.2, line: '#f0f2f2', levels: [[0.84, 'ribbon', '#e6e9e9'], [1, 'blind', '#26282b']], cornice: 0.3, belt: 1.4, roof: '#494b4d', slope: '#494b4d', slopeSkin: 'bitumen', dorm: 0, balc: [{ every: 1, w: 1.1, d: 0.5, kind: 'solid', h: 0.3, rail: '#f0f2f2', to: 3 }] },
 };
-/** Houses that get a name on the map: id: [name, shown within so many metres, one short line]. */
-export const SIGHTS = {};
+/** Houses that get a name on the map: id: [name, shown within so many metres, one short line]. Near the memorial on Breitscheidplatz only what the house is. */
+export const SIGHTS = {
+  k19: ['Café Kranzler', 34, 'A red and white hat on a corner since 1958. West Berlin met underneath.'], k21_2: ['Neues Kranzler Eck', 34, 'Helmut Jahn’s wedge of glass, between two houses of the fifties.'], k227: ['Ku’damm-Eck', 34, 'The round front on Joachimsthaler Platz, from 2001.'],
+  k15: ['Kurfürstendamm 15', 18, 'Built in 1889. The oldest face on this stretch.'], k26: ['Haus Wien', 18, 'A temple. The gods were on the screen.'], k25: ['Hotel Zoo', 16, 'The front is from 1892, the two glass floors on top are from the fifties.'], k27: ['Hotel Bristol', 34, 'Older taxi drivers still say Kempinski.'],
+  k225: ['Astor Film Lounge', 20, 'A cinema you enter through a snail shell of travertine.'], k217: ['Kurfürstendamm 217', 20, 'Beams in the gable, as if a castle had moved into town.'], k213: ['Kurfürstendamm 213', 20], k211: ['Maison de France', 26, 'White, calm and French since 1950.'], k33: ['Haus Königstadt', 24, 'Black and white stripes that take the corner without braking.'],
+  k36: ['Kurfürstendamm 36', 16], k50: ['Kurfürstendamm 50', 22, 'The round tower lost its hat. Now it has a garden.'], k48: ['Kurfürstendamm 48', 18], k188: ['Kurfürstendamm 188', 26, 'The dome was built again in the 1980s. You can see it from three corners.'], k185: ['Kurfürstendamm 185', 22],
+  k62: ['Kurfürstendamm 62', 30, 'An onion in the middle and a pepper pot on either side.'], k64: ['ECO-Haus', 26, 'In 1955 about a thousand people made clothes here.'], k67: ['Dorette-Haus', 24, 'Named after a dress.'], k69: ['Kurfürstendamm 69', 26], k70: ['Handtuchhaus', 18, 'Helmut Jahn got a plot as wide as a towel, and leaned out.'],
+  k156: ['Universum am Lehniner Platz', 34, 'Part of Erich Mendelsohn’s block of the late 1920s.'], k115b: ['Kurfürstendamm 115', 20, 'Hinrich Baller does not like straight balconies.'], k106: ['VW-Porsche-Haus', 24, 'A house of 1906, made over for a car dealer in 1956.'], k123: ['Kurfürstendamm 123', 24, 'August Aschinger had it built in 1903. His garden restaurant lay in front.'],
+  k236: ['Marmorhaus', 18, 'A cinema from 1913 until 2001, in white Silesian marble.'], k237: ['Haus Kaisereck', 26, 'By Johann Emil Schaudt, who also designed the KaDeWe.'], k234: ['Hofkonditorei Schilling', 16, 'A coffee house from 1902 until 1993.'], kx_21: ['Ehemaliges DEFAKA', 26, 'A department store of 1955 by Paul Schwebes.'],
+};
