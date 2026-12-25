@@ -4,6 +4,7 @@ import { Tick } from '../state/Tick.js';
 import { lineOf, u8Stop } from '../metro/Place.js';
 import { U8_STOPS } from '../data/u8.js';
 import { clock } from '../state/Clock.js';
+import { installHudState } from './HudState.js';
 const euro = c => `€${((c || 0) / 100).toFixed(2)}`, pad = n => String(n).padStart(2, '0');
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const TICKET = svg('<path d="M3 7h18v3.500a1.500 1.500 0 0 0 0 3V17H3v-3.500a1.500 1.500 0 0 0 0-3z"/><path d="M14.500 7.500v9" stroke-dasharray="1.500 3"/>'), BOTTLE = svg('<path d="M10 2.500h4M10.500 3v5c0 1.500-2.500 2.500-2.500 5.500V20a1.500 1.500 0 0 0 1.500 1.500h5A1.500 1.500 0 0 0 16 20v-6.500c0-3-2.500-4-2.500-5.500V3M8 14h8"/>'), BAG = svg('<path d="M6 10a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM9.500 6V4.500A1.500 1.500 0 0 1 11 3h2a1.500 1.500 0 0 1 1.500 1.500V6M6 13.500h12M12 13.500v2.500"/>');
@@ -22,5 +23,5 @@ export function installHudSign(game) {
     text($('hudStationV1'), station(game)); text($('hudClockV1'), `${clock.weekdayName.slice(0, 3)} ${clock.hhmm}`); text($('hudMoneyV1'), euro(s.balanceCents)); tail('hudTicketV1', ticket(s)); tail('hudPfandV1', s.pfand ? String(s.pfand) : '');
     const j = s.activeDelivery, on = j?.status === 'active', box = $('hudJobV1'); if (box.hidden === on) box.hidden = !on; if (on) { const sec = Math.ceil(game.kurier?.left() || 0); text($('hudJobRouteV1'), `${j.from} → ${j.to}`); text($('hudJobTimeV1'), `${Math.floor(sec / 60)}:${pad(sec % 60)}`); box.classList.toggle('late', sec < 60); }
   }
-  let t = 0; Tick.frame('HudSign', { after() { if (t++ % 10 === 0) render(); } }); render();
+  let t = 0; Tick.frame('HudSign', { after() { if (t++ % 10 === 0) render(); } }); render(); installHudState(h);
 }

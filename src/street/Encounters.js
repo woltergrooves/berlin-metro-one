@@ -126,7 +126,7 @@ export class Encounters {
   begin(o) {
     if (this.talk) return; const c = this.context(o); this.talk = { o, who: o.cast[0] || null, ax: () => (this.talk?.who?.pos.x ?? o.x), az: () => (this.talk?.who?.pos.z ?? o.z), reach: o.def.stayNear }; o.talking = true; this.shoutT = 0; this.shoutBoard.hide(); this.mark(o); const me = o.reg ? this.person(o.reg.id) : null, day = clock.dayNumber;
     if (me) { c.away = me.met ? day - me.last : 0; c.first = !me.met; if (me.last !== day) { me.bond += me.met ? 1 : 0; me.n++; } me.last = day; }
-    Promise.resolve().then(async () => { if (o.reg && await globalThis.BerlinStory?.extra(o.reg.id, c, me)) return; return o.def.talk(c, me); }).catch(e => { if (e !== GONE) console.error('[Encounters]', o.key, e); }).finally(() => { if (me) me.met = 1; this.end(o); });
+    Promise.resolve().then(async () => { if (o.reg && await globalThis.BerlinStory?.extra(o.reg.id, c, me)) return; return o.def.talk(c, me); }).catch(e => { if (e !== GONE) console.error('[Encounters]', o.key, e); }).finally(() => { if (me) { me.met = 1; me.who = o.reg.name; } this.end(o); });
   }
   mark(o) { if (o.used) return; o.used = true; if (o.key.startsWith('s:')) { const s = (this.save.seen[o.def.id] ||= [0, 0]); s[0]++; s[1] = clock.dayNumber; } if (o.q) this.save.queue = this.save.queue.filter(q => q !== o.q); this.store(); }
   end(o) { o.talking = false; o.speaker = null; if (!o.reg) o.done = true; else o.called = true; if (this.talk?.o === o) { this.talk = null; this.bubble.close(); } this.quiet = performance.now() + 9000; if (o.key !== 'x:police') regie.over(o.reg ? 'small' : 'scene'); this.store(); }
@@ -175,6 +175,8 @@ export class Encounters {
   force(id) { const s = SCENES.find(q => q.id === id) || QUEUED[id], at = this.spot(s.at || ['walk'], this.px, this.pz, 3, 40) || this.spot(['walk'], this.px, this.pz, 3, 40); if (!at) return null; for (const [k, o] of this.live) if (!o.fixed) this.drop(k); return this.add('s:' + id, { id, ...s }, at); }
   /** For the map: the people you know, where they are at this hour. */
   onMap() { const h = clock.minute / 60, L = []; for (const r of FACES) { if (!this.save.people[r.id]?.met) continue; const q = r.day.find(d => (h >= d[0] && h < d[1]) || (h + 24 >= d[0] && h + 24 < d[1])); if (q) L.push({ k: 'people', name: r.name, x: q[2], z: q[3], icon: 'person', label: 'Here now' }); } return L; }
+  /** For the phone: everybody who knows you, the closest first, and where they are now if they are out. */
+  friends() { const now = this.onMap(), L = []; for (const [id, m] of Object.entries(this.save.people)) { const n = FACES.find(r => r.id === id)?.name || m.who; if (!m.met || !n || L.some(q => q.name === n)) continue; const p = now.find(q => q.name === n); L.push({ id, name: n, bond: memory.bond(id), at: p ? [p.x, p.z] : null }); } return L.sort((a, b) => b.bond - a.bond || (b.at ? 1 : 0) - (a.at ? 1 : 0)); }
   known() { return FACES.filter(r => this.save.people[r.id]?.met).map(r => r.name); }
   status() { return { rep: memory.here, name: `${memory.place}: ${standing(memory.here)}`, live: [...this.live].map(([k, o]) => `${k} ${Math.round(Math.hypot(o.x - this.px, o.z - this.pz))} m`), queue: this.save.queue, seen: this.save.seen, walked: Math.round(this.walked), need: Math.round(this.need) }; }
 }

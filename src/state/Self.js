@@ -53,6 +53,8 @@ export const self = {
   /** odds: how believable it is, 0 … 1, from somebody who never lies. */
   lie(place, name, odds) { const l = self.skill('talk'), ok = chance(`lie:${place}`, name) < Math.min(0.92, odds + l * 0.07 + (self.val('smarts') - 50) / 500); self.train('talk', ok ? 6 : 4); return ok; },
   // ── Breath: how long you can really run (Walk3D.js, every frame) → how much faster than a brisk pace ──
+  /** What is left of your breath, 0 … 1. */
+  get wind() { return wind; },
   breath(dt, run) {
     const l = self.skill('legs'), T = (7 + l * 8) * (0.55 + S().val.health / 110) * self.hurt.breath; if (!(run > 3.1)) { wind = Math.min(1, wind + dt / 14); return 0; } wind = Math.max(0, wind - dt / T); const on = Math.min(1, (run - 3.1) / 0.8) * Math.min(1, wind * 6); return on * (0.22 + l * 0.07);
   },

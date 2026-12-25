@@ -12,6 +12,8 @@ import { homes } from '../state/Homes.js';
 import { clock } from '../state/Clock.js';
 import { chance } from '../state/Chance.js';
 import { held } from '../state/Held.js';
+import { HOURS } from '../data/jobs.js';
+import { opens } from '../state/Hours.js';
 import { limit } from '../state/Limit.js';
 import { memory } from '../state/Memory.js';
 import { season } from '../state/Season.js';
@@ -23,8 +25,8 @@ import { euro, note } from './Talk.js';
 import { day as storyDay } from './story.js';
 import { send } from './mail.js';
 
-const hour = () => clock.minute / 60, at = (a, b, days = 7) => hour() >= a && hour() < b && clock.weekday < days, till = (ok, t, from) => (ok ? `Open until ${t}` : `Opens at ${from}`), turnOf = (key, n) => Math.floor(chance('years:' + key, 'mix') * n) % n;
-const OPEN = { praxis: () => at(8, 18, 6), gym: () => at(6, 24), vhs: () => at(9, 21), uni: () => at(8, 20) };
+const hour = () => clock.minute / 60, till = (ok, t, from) => (ok ? `Open until ${t}` : `Opens at ${from}`), turnOf = (key, n) => Math.floor(chance('years:' + key, 'mix') * n) % n;
+const OPEN = Object.fromEntries(['praxis', 'gym', 'vhs', 'uni'].map(k => [k, () => opens(HOURS[k]).open]));
 const PLACES = [
   { id: 'praxis', door: [293.48, -949.22, 2.688], name: 'Dr. med. H. Behm', sub: 'Hausarzt · Zähne: Bruder, gleiche Tür', col: '#5f7f8f', sign: '#f4f4ee', ink: '#1f4f6f', map: { icon: 'person', open: () => OPEN.praxis(), label: () => `Doctor and dentist · ${till(OPEN.praxis(), '18:00', '8:00, not on Sundays')}` } },
   { id: 'gym', door: [993.1, -1367.49, -0.555], name: 'KRAFTRAUM KALLE', sub: 'Eisen. Keine Kurse. Seit 1987', col: '#24282c', sign: '#17191b', ink: '#e8b72e', map: { icon: 'ball', open: () => OPEN.gym(), label: () => `Gym · ${till(OPEN.gym(), 'midnight', '6:00')}` } },

@@ -278,6 +278,14 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 - Top left `CleanHudV1.js`: a sign (street sign outside, line badge + station below ground) and one thin dark strip: day, time, money, and ticket / empty bottles only when you have them, bag. A job is a yellow strip under it. Top right the little map with the logo beside it, below ground the departure board above it.
 - One look, in `HudSkin.js`: cream signs with ink letters, dark strips `#14171b`, BVG yellow only for what you can do or earn. Corners 5 px, no blur, no pills. New elements follow this.
 
+### What the game knows, you can see (25 Dec 2026)
+- **Second strip** (`src/ui/HudState.js`, `chips()`): only there when something matters now, at most four things. In your own car: tank (bar and km) or battery, condition, and when you stand still what parking costs here. On foot: breath, the dog's walk, what is left in the can. Always: jail, ill, a coat the police know, coffee. New state = one `put()` there, with an icon in `ICON`. Never a second strip of your own.
+- **In the car:** eight lights between the dials (`fuel()` in `CarCabin.js`), above the hub of the wheel, because everything lower is hidden by it.
+- **App Today** (`src/phone/TodayPage.js`): `needs()` is the only list of what waits for you. A new system that wants something from the player = one line there. The number on the icon is the length of that list.
+- **App Work** (`src/phone/WorkPage.js`): every kind of work with hours, pay, steps and what is still missing. Words in `src/data/jobs.js`, pay in `economy.js`. New work = one line in both.
+- Today and Work replaced Home, Jobs, City and Places. `Phone.js` only draws the BVG plan.
+- **Check:** `node tools/life/ui.mjs`. Pictures: `node tools/life/room.mjs <dir> apps apps2 apps3 apps4 strip strip2`.
+
 ## Navigation (23 Dec 2026)
 - **Nets:** `tools/city/build_nav.py` (scan, car, foot) from OpenStreetMap: `nav/car.bin` (all streets for cars: directions, speed limits, lights, forbidden turns, names, lane offset, water and parks) and `w2/` (feet and bikes, squares of 2 km). Every piece is laid over the ground of the game (picture `nav` in `t2`; version 2 keeps the difference with the row above), so a tunnel or passage that the game has not got is never part of a way. Run it again after new tiles.
 - **Search:** `RouteWorker.js`. By car from piece to piece over the whole city (needed for forbidden turns), cost = seconds: limit (at most 58 km/h, what a car does here), lights 6 s, turns 2 to 7 s, turning round 45 s. Compared with a full search on 60 trips: always the same time. On foot and by bike the shortest way is the fastest.

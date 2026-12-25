@@ -10,7 +10,7 @@ import { Walker } from '../../people/Crowd.js';
 /** Where you get in, where the boat lies, and where you stand afterwards. */
 export const LAWN = { n: 'Urbanhafen', on: [57, 2694.5], boat: [62, 2682], out: { x: 58, z: 2694, yaw: 0.2 } }, MARKET = { n: 'Maybachufer', on: [963, 2722], boat: [965.5, 2711.5], out: { x: 962, z: 2722, yaw: PI } };
 const CORNER = 640, TIE = [LAWN, MARKET], TUNE = { x: 0, z: 0 };
-export const boatDay = c => c.season.temp > -2 && c.season.rain < 0.55 && c.hour >= 8 && c.hour < Math.min(22, Math.max(16.6, c.season.down + 0.9));
+export const boatDay = c => c.season.month > 3 && c.season.month < 11 && c.season.rain < 0.55 && c.hour >= 8 && c.hour < Math.min(22, Math.max(16.6, c.season.down + 0.9));
 const marketOn = c => (c.clock.weekday === 1 || c.clock.weekday === 4) && c.hour >= 11 && c.hour < 18.4;
 
 export class Boot {

@@ -15,13 +15,15 @@ import { work } from '../state/Work.js';
 import { Kit } from '../street/RoomKit.js';
 import { NAV } from '../city/CityStream.js';
 import { LookSheet } from '../ui/LookSheet.js';
+import { HOURS } from '../data/jobs.js';
+import { opens } from '../state/Hours.js';
 import { Fronts } from './Fronts.js';
 import { THREE, euro, note } from './Talk.js';
 import { S as story } from './story.js';
 import { send } from './mail.js';
 import { bark, miaow, purr } from './petsound.js';
 
-const HOUSE = { id: 'shelter', door: [9508.57, -5380.67, 2.752], name: 'Tierheim Berlin', sub: 'Hunde, Katzen, eine Gans', col: '#3f7a5a', sign: '#3f7a5a', ink: '#ffffff', map: { icon: 'paw', open: () => open(), label: () => `Dogs and cats · ${open() ? 'Open until 18:00' : 'Opens at 10:00'}` } }, open = () => clock.minute >= 600 && clock.minute < 1080;
+const HOUSE = { id: 'shelter', door: [9508.57, -5380.67, 2.752], name: 'Tierheim Berlin', sub: 'Hunde, Katzen, eine Gans', col: '#3f7a5a', sign: '#3f7a5a', ink: '#ffffff', map: { icon: 'paw', open: () => open(), label: () => `Dogs and cats · ${open() ? 'Open until 18:00' : 'Opens at 10:00'}` } }, open = () => opens(HOURS.shelter).open;
 const G = () => globalThis.__berlinMetroGame, one = (L, key) => L[Math.floor(chance('pets:' + key, 'say') * L.length) % L.length], angle = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), he = p => (ANIMALS[p.k]?.she ? 'She' : 'He'), him = p => (ANIMALS[p.k]?.she ? 'her' : 'him'), its = p => (ANIMALS[p.k]?.she ? 'her' : 'his');
 let lib = null, asked = false, heard = false;
 /** Bodies and the hall are only fetched when there is somebody to see. */

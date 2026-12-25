@@ -20,6 +20,8 @@ export class CityToday {
   fresh() { if (this.save.n === this.n) return; if (!this.save.done) this.save.streak = 0; Object.assign(this.save, { n: this.n, k: 0, told: 0, done: 0 }); this.store(); }
   store() { writeSection('today', this.save); }
   get task() { const L = TASKS.filter(t => !t[4] || t[4]()), r = h(this.n); if (h(this.n + 0.3) < 0.34) { const s = SIGHTS[Math.floor(r * SIGHTS.length)]; return { id: 'sight', text: `Stand in front of this: ${s.name}`, goal: 1, unit: '', s }; } const t = L[Math.floor(r * L.length)]; return { id: t[0], text: t[1], goal: t[2], unit: t[3] }; }
+  /** For the phone: { text, sub, k 0 … 1, goal, done, streak, at }. */
+  get line() { this.fresh(); const t = this.task, s = this.save; return { text: t.text, sub: t.unit === 'm' ? `${(s.k / 1000).toFixed(1)} of ${t.goal / 1000} km` : `${Math.floor(s.k)} of ${t.goal} ${t.unit}`, k: Math.min(1, s.k / t.goal), goal: t.goal, done: !!s.done, streak: s.streak, at: t.s ? [t.s.x, t.s.z, t.s.name] : null }; }
   /** Something happened: roof, yard, market, talk, hoop, play, bell, find, swim, wine, pfand. */
   count(id, n = 1) { this.fresh(); const t = this.task; if (this.save.done || t.id !== id) return; this.save.k += n; if (this.save.k >= t.goal) this.finish(); else if (t.unit !== 'm') { this.store(); this.game.ui?.notify?.(`📰 ${Math.floor(this.save.k)} of ${t.goal} ${t.unit}`); } }
   finish() { const s = this.save; s.done = 1; s.streak++; s.last = this.n; this.store(); const c = 1500 + Math.min(6, s.streak - 1) * 500; globalThis.BerlinStreet?.earn(c, 'Job of the day', { where: 'Heute in Berlin', src: 'today' }); this.game.ui?.notify?.(`📰 Heute in Berlin: done · +€${(c / 100).toFixed(2)}${s.streak > 1 ? ` · ${s.streak} days in a row` : ''}`); }

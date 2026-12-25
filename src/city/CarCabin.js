@@ -35,6 +35,7 @@ export const revs = (v, g) => clamp(850 + Math.abs(v) * [720, 420, 290, 225, 185
 /** The hand on the knob of the gear lever: palm down, thumb to the inside. */
 const KNOB = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 1, 0), V(-1, 0, 0), V(0, 0, 1)));
 
+const PUMP = globalThis.Path2D && new Path2D('M4 20.5V5.5A1.5 1.5 0 0 1 5.5 4h6A1.5 1.5 0 0 1 13 5.5v15zM6.3 6.300v3.800h4.400V6.300zM14.500 11.500H16a1 1 0 0 1 1 1V17a2.200 2.200 0 0 0 4.400 0V9l-3.200-3.200-1.200 1.200 2.500 2.600V17a.500.500 0 0 1-1 0v-4.500A2.500 2.500 0 0 0 16 10h-1.500z'), BOLT = globalThis.Path2D && new Path2D('M13 2.5 5 13.5h6l-1 8 8-11h-6z');
 export class CarCabin {
   constructor(root) { this.root = root; this.g = null; this.key = ''; this.wheel = 0; this.hands = null; this.lean = this.nod = 0; this.gear = 1; this.rpm = 850; this.shift = 9; this.v = 0; this.wipe = 0; }
   mat(name, color, o = {}) { const m = new THREE.MeshStandardMaterial({ name: 'Cabin_' + name, color, roughness: 0.75, metalness: 0, ...o }); m.userData.outdoor = true; return m; }
@@ -77,7 +78,12 @@ export class CarCabin {
   }
   face() {
     const g = this.cv.getContext('2d'); g.fillStyle = '#0b0d0f'; g.fillRect(0, 0, 512, 208); const dial = (x, max, step, small, unit, red) => { g.strokeStyle = '#2b3136'; g.lineWidth = 3; g.beginPath(); g.arc(x, 110, 92, 0, 7); g.stroke(); g.textAlign = 'center'; g.textBaseline = 'middle'; for (let v = 0; v <= max; v += small) { const a = (-220 + 260 * v / max) * Math.PI / 180, big = v % step === 0; g.strokeStyle = red && v >= red ? '#ff5a36' : '#f3f5f2'; g.lineWidth = big ? 4 : 2; g.beginPath(); g.moveTo(x + Math.cos(a) * 88, 110 + Math.sin(a) * 88); g.lineTo(x + Math.cos(a) * (big ? 74 : 80), 110 + Math.sin(a) * (big ? 74 : 80)); g.stroke(); if (big) { g.fillStyle = '#f3f5f2'; g.font = '700 17px Arial'; g.fillText(v, x + Math.cos(a) * 58, 110 + Math.sin(a) * 58); } } g.fillStyle = '#9aa3a8'; g.font = '600 13px Arial'; g.fillText(unit, x, 150); };
-    dial(125, 120, 20, 10, 'km/h'); dial(387, 6, 1, 0.5, '× 1000 / min', 5);
+    dial(125, 120, 20, 10, 'km/h'); dial(387, 6, 1, 0.5, '× 1000 / min', 5); this.tank = ''; this.fuel(0.6);
+  }
+  /** The tank between the two dials: eight lights above the hub of the wheel, amber when it gets low and red when it is nearly empty. */
+  fuel(k, km = 99, power = false) {
+    const n = k > 0 ? Math.max(1, Math.ceil(k * 8 - 0.01)) : 0, low = km < 5 ? 2 : km < 15 ? 1 : 0, key = `${n}|${low}|${power}`; if (key === this.tank || !this.cv) return; this.tank = key; const g = this.cv.getContext('2d'); g.fillStyle = '#0b0d0f'; g.fillRect(222, 6, 68, 190);
+    for (let i = 0; i < 8; i++) { g.fillStyle = i < n ? (low === 2 ? '#ff5a36' : low ? '#ffb02e' : '#f3f5f2') : '#343b41'; g.fillRect(234, 75 - i * 6, 44, 4); } g.fillStyle = low === 2 ? '#ff5a36' : low ? '#ffb02e' : '#dfe4e2'; g.save(); g.translate(244, 6); if (PUMP) g.fill(power ? BOLT : PUMP); g.restore(); if (this.tx) this.tx.needsUpdate = true;
   }
   drop() { if (!this.g) return; this.g.removeFromParent(); for (const q of this.geos) q.dispose(); for (const m of this.mats) { m.map?.dispose(); m.dispose(); } this.g = null; this.key = this.key || ''; }
   hide() { if (this.g) this.g.visible = false; }
@@ -103,6 +109,7 @@ export class CarCabin {
     // lever: odd gears forward, even ones back, in three gates
     { const k = Math.min(1, Math.max(0, (this.shift - 0.18) / 0.22)), gx = [-0.16, -0.16, 0, 0, 0.16][this.gear - 1], gz = this.gear % 2 ? -0.2 : 0.2, L = this.lever.rotation; L.z += (-gx - L.z) * k * Math.min(1, dt * 16); L.x += (gz - L.x) * k * Math.min(1, dt * 16); }
     // dials
+    if (car.tank) this.fuel(...car.tank);
     const deg = f => (130 - 260 * clamp(f, 0, 1.02)) * Math.PI / 180; this.needles[0].rotation.z = deg(Math.abs(v) * 3.6 / 120); this.needles[1].rotation.z = deg((this.rpm + Math.sin(T * 31) * 14) / 6000); const n = U.night.value; this.vc.emissive.setRGB(0.016 * n, 0.017 * n, 0.02 * n); this.fm.color.setScalar(0.62 + 0.3 * n); this.sm.color.setScalar(0.92 - 0.22 * n);
     // where the screen stands: always whole in the picture on an iPad, above the buttons of the game
     { const r = innerWidth / innerHeight, [d, H, z] = this.sgAt; const x = r > 1.8 ? 0.02 : 0.025 - Math.max(0, 1.44 - r) * 0.3; this.sg.position.set(x, d + 0.108 + H / 2, z); this.radio.group.position.set(x, d + 0.052, z + 0.012); }   // the radio stands under it
