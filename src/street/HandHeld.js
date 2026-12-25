@@ -5,6 +5,7 @@
 //   ticket       in your hand with the minutes that are left; inspectors in the tram take a look
 //   papers       licence, registration, Abo, visiting card (Papers.js). The button turns to the next one; with the visiting card in front of somebody you give it away
 //   camera       a real picture of what you see, to keep on your own device; at a sight it earns the stamp as well
+//   guard        what you defend yourself with (fists, spray, bat, baton, blank gun). The yellow button does it, life/Guard.js decides what follows
 //   spray        your own tag on a wall, low on the wall, not at a shop with a name. It stays (save section `sprays`); people who see it think less of you
 // The things stand in the game world just in front of the eyes (group with userData.outside: the open city draws it too), so light, fog and hills are right.
 import * as THREE from 'three';
@@ -15,7 +16,7 @@ import { TORCH } from '../state/Torch.js';
 import { season } from '../state/Season.js';
 import { clock } from '../state/Clock.js';
 import { readSection, writeSection } from '../state/Store.js';
-import { Ambience } from '../systems/Ambience.js';
+import { noise } from './noise.js';
 import { self } from '../state/Self.js';
 import { papers } from './Papers.js';
 
@@ -24,18 +25,12 @@ const set = (s, v) => Object.fromEntries(s.split(' ').map(id => [id, v]));
 export const USE = {
   ...set('chips broetchen banane kaese brezel croissant franzbroetchen kuchen doener duerum currywurst pommes pralinen obst bratwurst mandeln goezleme mais koefte oliven baklava brot fisch fischbroetchen kimchi bunnem phobo momos empanada pulled stadionwurst spaetzle tiramisu drachenfrucht sauerteig cw_torte cw_lachs cw_auster wd_brisket wd_fisch wd_schnitzel wd_oliven wd_kaese wd_brot bergkaese', 'eat'),
   ...set('mate wasser cola kaffee cappuccino flatwhite filterkaffee caphesua ayran limo sterni bier radler becherbier hallenbier gluehwein caipi wd_wein', 'drink'),
-  schirm: 'umbrella', cw_schirm: 'umbrella', taschenlampe: 'torch', jacket: 'wear', shirt: 'wear', cap: 'hat', cw_hat: 'hat', schal: 'hat', spray: 'spray', ticket: 'ticket', camera: 'camera', papers: 'papers',
+  schirm: 'umbrella', cw_schirm: 'umbrella', taschenlampe: 'torch', jacket: 'wear', shirt: 'wear', cap: 'hat', cw_hat: 'hat', schal: 'hat', spray: 'spray', ticket: 'ticket', camera: 'camera', papers: 'papers', ...set('fists tierspray schlaeger stock knall', 'guard'),
 };
 const AWAKE = set('mate cola kaffee cappuccino flatwhite filterkaffee caphesua', 1), BOTTLE = set('mate wasser cola limo sterni', 1), BEER = set('sterni bier radler becherbier hallenbier gluehwein caipi wd_wein', 1), SPRAYS = 6, TAGS = 5, KEEP = 60, FRESH = /^(banane|obst|fisch|brot|wasser|oliven|gemuese|cw_lachs|wd_fisch|momos|kimchi|drachenfrucht)$/;
 /** What hangs in the wardrobe of city_west/wear.js as a jacket and as a shirt, and how it is called. */
 const CLOTHES = { jacket: { rain: 'Yellow raincoat', coat: 'Winter coat', leather: 'Leather jacket', track: 'Tracksuit top', loden: 'Loden coat', suit: 'The suit' }, shirt: { white: 'White shirt', navy: 'Navy jumper', parrot: 'Parrots' } };
 const S = () => globalThis.BerlinStreet, W = () => globalThis.BerlinWalk3D, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
-/** Short noises, made on the spot: a hiss, a click, a bite. */
-function noise(len, freq, gain, q = 0.8) {
-  const c = Ambience.ctx; if (!c || c.state !== 'running') return; const b = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.008); g.gain.setValueAtTime(gain, t + len * 0.7); g.gain.linearRampToValueAtTime(0, t + len); s.connect(f).connect(g).connect(Ambience.master); s.start(t);
-}
 
 export class HandHeld {
   constructor(game) {
@@ -47,13 +42,13 @@ export class HandHeld {
   // ── Taking and putting away ──
   /** From the wheel. id = thing in the bag, 'ticket' or 'camera'. */
   use(id) {
-    const what = USE[id]; if (!what) return; if (W()?.wheel?.()) return this.say('Hands on the wheel · park first'); if (what === 'eat' || what === 'drink') return this.consume(id, what); if (what === 'wear' || what === 'hat') return this.dress(id, what); if (held.id === what) return this.away();
+    const what = USE[id]; if (!what) return; if (W()?.wheel?.()) return this.say('Hands on the wheel · park first'); if (what === 'eat' || what === 'drink') return this.consume(id, what); if (what === 'wear' || what === 'hat') return this.dress(id, what); if (held.id === what && (what !== 'guard' || held.what === id)) return this.away();
     if (W()?.busy?.()) return this.say('You need your hands free for that'); if (what === 'ticket' && !this.ticket) return this.say('No valid ticket · buy one at a machine or on the tram'); if (what === 'papers' && !papers().length) return this.say('🪪 No papers yet. Somebody would have to ask you who you are first');
-    this.away(); if (this.bite) { this.bite.g.visible = false; this.bite = null; } held.id = what; this.id = id; this.now = this.model(what === 'umbrella' ? 'open' : id); this.now.visible = true; this.rise = 0; noise(0.09, what === 'umbrella' ? 500 : 1800, 0.05);
+    this.away(); if (this.bite) { this.bite.g.visible = false; this.bite = null; } held.id = what; held.what = what === 'guard' ? id : null; this.id = id; this.now = this.model(what === 'umbrella' ? 'open' : id); this.now.visible = true; this.rise = 0; noise(0.09, what === 'umbrella' ? 500 : 1800, 0.05);
     if (what === 'camera') { this.finder(true); this.say('📷 Tap the button for a picture'); } else if (what === 'spray') this.say('🎨 Stand in front of a wall and tap the button'); else if (what === 'umbrella' && season.rain < 0.05 && season.snowing < 0.05) this.say('☂️ It is not even raining');
     if (what === 'ticket') this.show(); if (what === 'papers') { this.sheet = 0; this.leaf(); }
   }
-  away() { if (this.now) this.now.visible = false; this.now = null; this.finder(false); held.id = null; held.dry = false; TORCH.x = 0; }
+  away() { if (this.now) this.now.visible = false; this.now = null; this.finder(false); held.id = held.what = null; held.dry = false; TORCH.x = 0; }
   /** A short tap on the button while you hold something: → true when that did something. */
   act() { if (held.id === 'papers') return this.turn(); if (held.id === 'camera') { this.shoot(); return true; } if (held.id === 'spray') { this.spray(); return true; } if (held.id) { this.away(); return true; } return false; }
   /** Something else on: strangers and the police remember a coat, not a face (Memory.js). Again = the next one, or off. */
@@ -71,7 +66,7 @@ export class HandHeld {
   // ── Models ──
   model(id, what) {
     let g = this.models.get(id); if (g) return g; const k = this.kit;
-    if (id === 'open') g = this.umbrella(); else if (id === 'ticket') g = this.paper(); else if (id === 'papers') g = this.wallet(); else if (id === 'camera') g = new THREE.Group(); else { g = goods(k, GOODS[id] ? id : what === 'drink' ? 'kaffee' : 'broetchen'); }
+    if (id === 'open') g = this.umbrella(); else if (id === 'ticket') g = this.paper(); else if (id === 'papers') g = this.wallet(); else if (id === 'camera' || id === 'fists') g = new THREE.Group(); else { g = goods(k, GOODS[id] ? id : what === 'drink' ? 'kaffee' : 'broetchen'); }
     g.userData.s = g.scale.x; g.traverse(o => { o.frustumCulled = false; o.castShadow = o.receiveShadow = false; }); this.root.add(g); this.models.set(id, g); return g;
   }
   /** Open umbrella: eight ribs, seen from below. Origin = the hand. */
@@ -101,12 +96,13 @@ export class HandHeld {
   // ── Every frame, with the camera in place ──
   view(dt) {
     const p = this.player, c = this.game.camera, outside = p.__walk3d && !p.__walkInside, busy = p.__walk3d && !!W()?.busy?.(); this.t += dt; if (this.tipsy > 0) { this.tipsy = Math.max(0, this.tipsy - dt / 90); c.rotation.z = busy ? c.rotation.z : this.tipsy > 0 ? Math.sin(this.t * 1.1) * 0.035 * this.tipsy : 0; }
-    if (p.__walk3d) this.tags(dt); else if (this.live.size) for (const [, m] of this.live) m.visible = false; if (busy && held.id) this.away(); this.root.visible = !!(this.now || this.bite); held.dry = held.id === 'umbrella' && outside; TORCH.x = held.id === 'torch' ? 15 : 0; if (!this.root.visible) return;
+    { const j = (performance.now() - held.jolt) / 420; if (held.jolt && j < 1) { const q = Math.sin(j * Math.PI) * (1 - j); c.rotation.z += q * 0.16; c.rotation.x -= q * 0.1; } } if (p.__walk3d) this.tags(dt); else if (this.live.size) for (const [, m] of this.live) m.visible = false; if (busy && held.id) this.away(); this.root.visible = !!(this.now || this.bite); held.dry = held.id === 'umbrella' && outside; TORCH.x = held.id === 'torch' ? 15 : 0; if (!this.root.visible) return;
     this.root.position.copy(c.position); this.root.rotation.set(0, p.yaw, 0); const f = this.player.input, walk = Math.min(1, Math.hypot(f.moveX, f.moveY)), bob = Math.sin(this.t * 8.5) * 0.006 * walk, w = clamp(c.aspect, 0.5, 1.6), put = (g, x, y, z, rx = 0, ry = 0, rz = 0) => { const s = Math.sin(p.pitch), q = Math.cos(p.pitch); g.position.set(x, y * q - z * s, z * q + y * s); g.rotation.set(p.pitch + rx, ry, rz, 'YXZ'); };
     if (this.bite) { const b = this.bite, k = (b.t += dt) / 1.9, up = Math.sin(clamp(k * 1.25, 0, 1) * Math.PI * 0.5), nib = Math.sin(clamp((k - 0.35) * 1.8, 0, 1) * Math.PI * 2) ** 2; put(b.g, 0.14 * w * (1 - up * 0.45), -0.46 + up * 0.2 + nib * 0.07, -0.5 + nib * 0.13, b.what === 'drink' ? nib * 0.9 : 0.3, 0.4); const bites = k > 0.75 ? 2 : k > 0.48 ? 1 : 0; if (bites > b.n) { b.n = bites; noise(b.what === 'drink' ? 0.16 : 0.07, b.what === 'drink' ? 420 : 1500, 0.07, 2); if (b.what === 'eat') b.g.scale.setScalar(b.g.userData.s * (0.78 - bites * 0.17)); } if (k >= 1) { b.g.visible = false; this.bite = null; if (this.back && !held.id) { const id = this.back; this.back = null; this.use(id); } } return; }
     const g = this.now; if (!g) return; this.rise = Math.min(1, (this.rise || 0) + dt * 4); const lift = (1 - this.rise) ** 2 * -0.3; g.visible = held.id !== 'umbrella' || outside;
     if (held.id === 'umbrella') { g.position.set(0.2, -0.32 + lift + bob, -0.33); g.rotation.set(-0.1, 0, 0.1); }   // stays upright when you look up or down
     else if (held.id === 'torch') put(g, 0.17 * w, -0.2 + lift + bob, -0.42, -Math.PI / 2 + 0.06, 0, -0.1); else if (held.id === 'ticket') { put(g, 0.09 * w, -0.2 + lift + bob, -0.36, -0.12, -0.18); if ((this.pn = (this.pn || 0) + dt) > 1) { this.pn = 0; this.print(); } }
+    else if (held.id === 'guard') { const k = Math.max(0, 1 - (performance.now() - held.strike) / 380), sw = Math.sin(k * Math.PI), far = held.what === 'tierspray' || held.what === 'knall'; put(g, (far ? 0.13 : 0.24) * w - sw * (far ? 0 : 0.3), -0.27 + lift + bob + (far ? 0.05 : sw * 0.14), -0.5 - (far ? 0 : sw * 0.16), far ? -0.02 + (held.what === 'knall' ? sw * 0.5 : 0) : 0.35 - sw * 1.25, far ? 0 : 0.2, far ? 0 : -0.35 + sw * 0.9); }
     else if (held.id === 'papers') put(g, 0.05 * w, -0.17 + lift + bob, -0.3, -0.16, -0.12); else if (held.id === 'spray') { const s = this.hiss > 0 ? Math.sin(this.t * 9) * 0.05 : 0; this.hiss = Math.max(0, (this.hiss || 0) - dt); put(g, 0.17 * w + s, -0.25 + lift + bob + (this.hiss > 0 ? 0.07 : 0), -0.46, 0.05, 1.3); }
   }
   // ── Camera ──

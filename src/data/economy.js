@@ -104,5 +104,15 @@ export const PETS = { fee: { dog: 12000, cat: 6000 }, food: { dog: 650, cat: 550
 export const HEALTH = { pills: 500, day: 600, month: 2400, weeks: 4 };
 /** Learning: cents a lesson (less than nothing = they pay you), lessons, minutes of the clock, how many of five questions have to be right at the end. */
 export const LEARN = { aid: { cost: 3500, n: 1, min: 120, pass: 3 }, keeper: { cost: 2000, n: 4, min: 90, pass: 3 }, coach: { cost: 2500, n: 5, min: 90, pass: 3 }, medic: { cost: -1200, n: 8, min: 120, pass: 4 }, degree: { cost: 1500, n: 12, min: 90, pass: 4 } };
+/** GUARD (roadmap 24b): what Herr Wuttke asks, the small licence (service.berlin.de 330238; half of it comes back when you are refused), a fine for what you may not carry. */
+export const GUARD = { tierspray: 1290, schlaeger: 2900, stock: 3500, knall: 13900, runden: 690, licence: 9200, back: 4600, days: 3, fine: 9000 };
 /** Money without papers does not count from here on, and never for a flat you buy. */
+/** Your own firms (roadmap 24d; PLAN-economie chapter 7). week = [worst, ordinary, best], net. need: your best name, weeks in business (your Späti counts), rides with Kutsche.
+ *  size: the biggest counts whole, the next for less · cap: all of them together in a week · fresh: so many lived days after a visit it runs by itself, then `fade` a day less · open: with a problem lying there · boss: the manager's share · back: what a buyer pays. */
+export const FIRMS = {
+  garage: { price: 240000, week: [-4000, 20000, 30000], name: 25, weeks: 4 }, taxi: { price: 320000, week: [-6000, 24000, 36000], name: 25, rides: 40 }, club: { price: 600000, week: [-12000, 30000, 45000], name: 55, weeks: 8 },
+  size: [1, 0.8, 0.6, 0.5], cap: 75000, fresh: 3, fade: 0.2, open: 0.75, most: 2, boss: 0.15, back: 0.7,
+};
+/** A painting that is not yours (roadmap 24e; PLAN-economie chapter 9): [least, most] for taking it and for changing it over · copy, days = the forger · wait = lived days of quiet afterwards · seen = works looked at closely before Zwirner knows you · most = longest side in cm · cop = how often a buyer is a policeman, for an ordinary and a famous one · raid = a week, with it on your wall */
+export const HEIST = { sell: [840000, 1960000], swap: [700000, 1680000], copy: 120000, days: 4, wait: 28, seen: 20, most: 220, cop: [0.28, 0.45], raid: 0.12, fine: 150000, reward: 180000 };
 export const PAPERS = 200000;

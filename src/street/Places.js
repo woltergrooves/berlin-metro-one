@@ -9,6 +9,7 @@ import { readSection, writeSection } from '../state/Store.js';
 import { money } from '../state/Money.js';
 import { DISTRICT_ITEMS } from '../districts/index.js';
 import { THINGS } from '../data/self.js';
+import { GUARD } from '../data/economy.js';
 import { self } from '../state/Self.js';
 import { Discovery } from '../city/Discovery.js';
 import { clock } from '../state/Clock.js';
@@ -53,6 +54,7 @@ const KINDS = {
 };
 // Names for things from older systems (same bag).
 KINDS.fair.items.push(...DISTRICT_ITEMS);   // whatever the stalls and people of a district sell: buy({ kind: 'fair', name }, id)
+for (const [id, n, e] of [['tierspray', 'Animal spray', '💨'], ['schlaeger', 'Baseball bat', '⚾'], ['stock', 'Telescopic baton', '🦯'], ['knall', 'Blank gun', '💥']]) KINDS.fair.items.push([id, n, GUARD[id], e]);   // Herr Wuttke has them (life/Guard.js)
 KINDS.fair.items.push(['akkordeon', 'Accordion', 24000, '🪗']);   // from Frau Zipperling (data/years.js); nobody sells it
 const OLD_ITEMS = { mate: ['Club-Mate', '🧉'], wasser: ['Wasser', '💧'], cola: ['Cola', '🥤'], chips: ['Chips', '🥔'], riegel: ['Schokoriegel', '🍫'], kaugummi: ['Kaugummi', '🟢'], delivery_package: ['Parcel (delivery)', '📦'] };
 const ITEM_NAMES = { ...OLD_ITEMS };

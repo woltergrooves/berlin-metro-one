@@ -101,3 +101,39 @@ Two owners: `src/state/Years.js` (section `years`) and `src/state/Pets.js` (sect
 - **Parked by the player:** love, marriage, children, family. Not here, and not as an event either.
 
 Checks: `node tools/life/years.mjs` before every push. Pictures: `tools/life/pets-look.mjs` (breeds), `tools/life/room.mjs` (rooms, phone, walk).
+
+## Defending yourself (roadmap 24b, 25 Dec 2026)
+
+`src/life/Guard.js` (section `guard`), words and zones in `src/data/guard.js`, rooms in `guardrooms.js`, amounts `GUARD` in `economy.js`.
+
+- **In your hand.** Fists, spray, bat, baton and blank gun are things in the wheel (`held.id === 'guard'`, `held.what`). The yellow button names what will happen to whoever stands in front of you.
+- **Never a target:** children, animals, police, somebody sitting, anybody of a story or a scene. `Guard.fair()` decides, nobody else.
+- **Who began?** `foe.first` = they did. Then nothing is reported, until they lie down or run (`foe.over`). The rest goes to `law.report('fight' | 'armed' | 'shot')`.
+- **You lose** by sitting on a kerb: twenty minutes later, at most €20 poorer. No blood, nobody dies.
+- **Checks.** Three real ban zones and all stations (rules of 2025). `search()` takes what is not allowed, `strip()` does the same when the police already had you.
+- **Licence.** €92, three lived days, refused with a record and then half comes back.
+
+Check: `node tools/life/guard.mjs`. Pictures: `tools/life/room.mjs <out> arms arms2 licence`.
+
+## Your own firms (roadmap 24d, 25 Dec 2026)
+
+A garage in Huttenstraße, a taxi firm in Ratiborstraße, a club in Köpenicker Straße. Bookkeeping `src/state/Firms.js` (section `firms`), amounts `FIRMS` in `economy.js`, words and problems `src/data/firms.js`, doors, talks and streets `src/life/Firms.js`, rooms `firmrooms.js`.
+
+- **Money.** The week is settled on Monday with everything else and goes into the till of the firm; you fetch it there. A bad week: till, pocket, slate. All firms together at most €750.
+- **Being there.** Three lived days after a visit it runs by itself, then a fifth less every day.
+- **The small job.** Once a lived day, inside: listen to a car, send the right driver, put a night together.
+- **Problems.** One a week at most. A new one = one entry in `PROBLEMS`: `msg`, `from`, `stops`; a talk gives back `'next'`, a number (over, and how well) or nothing (not yet).
+
+Check: `node tools/life/firms.mjs`. Pictures: `tools/life/room.mjs <out> garage taxi club`.
+
+## A painting that is not yours (roadmap 24e, 25 Dec 2026)
+
+`src/life/Heist.js` (section `heist`), words `src/data/heist.js`, the night and the stamp shop `src/life/nightroom.js`, amounts `HEIST` in `economy.js`. The paintings are real, everything behind them is invented.
+
+- **Beginning.** Herr Zwirner, Stuttgarter Platz: with a greeting from Dr. Brehm (jail) or after 20 works looked at closely.
+- **Preparing.** Choose in the gallery, count steps on three days, Malwina the cleaner on three evenings, a copy (four days). `Gallery.focus` asks `heist.focus()`, `Gallery` hides what is in `heist.missing()`.
+- **The night.** The light on the floor is exactly what they see (`ray()` against `WALLS`). One wrong press, or a full heart, and the bells go: kind `art`, level 4.
+- **Afterwards.** Sell (one buyer can be a policeman; his talk gives him away), give back, or an easel at home with a small risk every Monday.
+- **Order.** 24c (the big break-in) is not built yet, so 24e begins without a crew.
+
+Check: `node tools/life/heist.mjs`. Pictures: `tools/life/room.mjs <out> night night2 night3 stamps`.
