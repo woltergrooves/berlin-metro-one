@@ -18,7 +18,7 @@ function open() {
   for (const id of Object.keys(DATA.AT)) { const H = raw.unpack(id); let X = 0, Z = 0, Y = 0; AT[id] = [DATA.AT[id][0], out.length]; const pt = (x, z) => { w(D(x) - X); w(D(z) - Z); X = D(x); Z = D(z); }, poly = L => { w(L.length); for (const V of L) { w(V.length); for (const [x, y, z] of V) { pt(x, z); w(D(y) - Y); Y = D(y); } } };
     w(H.W.length); for (const [y0, y1, , L] of H.W) { w(D(y0)); w(D(y1)); w(0); w(L.length); for (const [x, z] of L) pt(x, z); }
     w(H.F.length); for (const [h, R] of H.F) { w(D(h)); w(R.length); for (const r of R) { w(r.length); for (const [x, z] of r) pt(x, z); } }
-    const keep = V => { const y = V.map(p => p[1]); return STEEP.has(id) || Math.max(...y) - Math.min(...y) < 1.6; }; poly(H.S.filter(keep)); poly(H.G.filter(keep)); }
+    const keep = V => { const y = V.map(p => p[1]), up = Math.max(...y) - Math.min(...y); return STEEP.has(id) || up < 1.6 || up < 7.2 && Math.abs(V.reduce((q, p, i) => { const n = V[(i + 1) % V.length]; return q + p[0] * n[2] - n[0] * p[2]; }, 0)) > 24; }; poly(H.S.filter(keep)); poly(H.G); }
   let o = ''; for (let i = 0; i < out.length; i += 3) { const v = out[i] << 16 | (out[i + 1] || 0) << 8 | (out[i + 2] || 0); o += B[v >> 18] + B[v >> 12 & 63] + B[v >> 6 & 63] + B[v & 63]; } return { ...DATA, AT, PACK: o };
 }
 export const ST = street(open(), { styles: STYLES });
