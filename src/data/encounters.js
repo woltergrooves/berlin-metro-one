@@ -4,9 +4,10 @@
 //   cast [{ k figure, seed, name, at [right, forward], face, sit, seat, phone, chat, still, pose, hold }] · props [[EncounterKit or Props name, x, z, yaw, …]]
 //   call what they shout when you come close · label the yellow button · talk(c) the scene itself · left(c) when you walk off
 // QUEUED: scenes that only happen because of something you did before (c.later), or from inside a vehicle.
-import { chance } from '../state/Chance.js';
+import { chance, pick, span } from '../state/Chance.js';
 import { self } from '../state/Self.js';
-const pick = a => a[(Math.random() * a.length) | 0], euro = c => `€${(c / 100).toFixed(2)}`;
+import { clock } from '../state/Clock.js';
+const euro = c => `€${(c / 100).toFixed(2)}`;
 const DIR = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'], compass = a => DIR[(Math.round((Math.PI - a) / (Math.PI / 4)) % 8 + 8) % 8];
 
 export const SCENES = [
@@ -21,7 +22,7 @@ export const SCENES = [
     } },
   { id: 'directions', w: 1.5, hours: [8, 23], again: 1, at: ['walk', 'station', 'plaza'], call: ['Entschuldigung … sorry?', 'Excuse me!'], cast: [{ k: 'f_long', seed: 77, at: [-0.35, 0], phone: true }, { k: 'm_shirt', seed: 78, at: [0.45, -0.1] }], props: [['suitcase', 1.05, 0.05, 0.3]], label: 'Can I help you?',
     async talk(c) {
-      const L = c.nearest('far').slice(0, 5), [d, p] = pick(L.length ? L : c.nearest()), want = Math.atan2(p.x - c.o.x, p.z - c.o.z), a = await c.point(`“We are looking for the station ${p.n}. Which way is it?”`);
+      const F = c.nearest('far').slice(0, 5), L = F.length ? F : c.nearest(), [d, p] = L[chance('tourists', 'where', span(60)) * L.length | 0], want = Math.atan2(p.x - c.o.x, p.z - c.o.z), a = await c.point(`“We are looking for the station ${p.n}. Which way is it?”`);
       if (a === null) { await c.ask('“No problem, we will ask somebody else. Schönen Tag noch!”'); return c.leave(); }
       const off = Math.abs(Math.atan2(Math.sin(a - want), Math.cos(a - want))); c.time(2);
       if (off < 0.65) { const b = await c.ask(`“That way, ${compass(a)}. How long will it take?”`, [`About ${Math.max(2, Math.round(d * 1.3 / 80))} minutes on foot`, 'I will walk you there', 'No idea, but it is worth it']); if (b === 1) { c.go(p.x, p.z, p.n); c.later({ s: 'walked-there', in: 0, days: 0, x: p.x, z: p.z, data: { n: p.n } }); await c.ask('“Really? You are the first Berliner today who is not in a hurry!”'); } else await c.ask('“Danke! And they told us people here are rude.”'); c.rep(b === 1 ? 1 : 2, 'You know your way around'); c.leave(); }
@@ -29,7 +30,7 @@ export const SCENES = [
     } },
   { id: 'wallet', w: 1.1, again: 5, at: ['walk', 'bench', 'stop'], props: [['wallet', 0, 0, 0.7]], label: 'Pick up the wallet', reach: 2.1, high: 0.5, title: 'Wallet',
     async talk(c) {
-      const cash = 4500 + ((Math.random() * 9) | 0) * 500, d = c.door(130, 420); c.hide('wallet'); const who = pick([['Jonas Brandt', 'm_suit', 91], ['Selin Aydın', 'f_office', 92], ['Marta Nowak', 'f_sweater', 93]]);
+      const cash = 4500 + (chance('wallet', 'cash') * 9 | 0) * 500, d = c.door(130, 420); c.hide('wallet'); const who = pick([['Jonas Brandt', 'm_suit', 91], ['Selin Aydın', 'f_office', 92], ['Marta Nowak', 'f_sweater', 93]]);
       const a = await c.think(`A worn brown wallet. ${euro(cash)}, a library card and an ID: ${who[0]}${d ? `, ${d.name}` : ''}.`, [d ? `Bring it to ${d.name}` : 'Hand it in at the BVG', `Keep the ${euro(cash)}`, 'Put it back']);
       if (a === 0) { if (!d) { c.rep(3, 'Handed in'); c.time(15); return; } c.go(d.x, d.z, d.name); c.later({ s: 'wallet-owner', in: 0, days: 2, x: d.x, z: d.z, yaw: d.yaw, data: { cash, who } }); c.note(`👛 ${who[0]} lives at ${d.name}`); }
       else if (a === 1) { const seen = c.seen(); c.earn(cash, '👛 You keep the money'); c.deed('wallet', -5, { seen }); if (seen) c.later({ s: 'wallet-angry', in: 1, days: 9, data: { cash, who } }); }   // nobody saw it? Then only you know
@@ -75,7 +76,7 @@ export const SCENES = [
   { id: 'fahrschein', when: () => !globalThis.__berlinMetroGame?.metroEconomy?.abo, w: 0.9, hours: [9, 23], again: 3, at: ['station', 'stop'], cast: [{ k: 'm_old', seed: 402, at: [0, 0] }], call: ['Tageskarte? Halber Preis.', 'Psst. Ticket?'], label: 'A ticket?',
     async talk(c) {
       const a = await c.ask('“AB, still good for today, I am going home. Two euros. A new one costs four, as you know.”', ['Deal · €2', 'Let me see the stamp', 'No, thanks']); if (a === 2) return;
-      const good = Math.random() < 0.6, T = () => { const s = c.E.game.metroEconomy; if (s) { s.ticket = { type: 'AB', remainingMinutes: good ? 100 : 0.01, boughtAt: globalThis.BerlinClock.minute, used: true }; } };
+      const good = chance('ticket', 'good', span(60)) < 0.6, T = () => { const s = c.E.game.metroEconomy; if (s) { s.ticket = { type: 'AB', remainingMinutes: good ? 100 : 0.01, boughtAt: clock.minute, used: true }; } };
       if (a === 1) { await c.ask(good ? 'Stamped at 9:12 this morning. It looks right.' : 'The stamp is from yesterday. He suddenly finds the sky very interesting.'); if (!good) { await c.ask('“Oh! Wrong pocket. Nothing for ungood, wa?”'); c.rep(1, 'You look twice'); return c.leave(); } if (await c.ask('“Well?”', ['Deal · €2', 'No, thanks']) === 1) return; }
       if (!c.pay(200, 'the ticket')) return; T(); c.note(good ? '🎫 AB ticket · 100 minutes left' : '🎫 A ticket. Probably.'); c.leave();
     } },
@@ -95,7 +96,7 @@ export const SCENES = [
       const I = [['platte', 'the record', 1200], ['buch', 'the book', 800], ['schal', 'the scarf', 1500], ['jacket', 'the leather jacket', 6000]], [id, n, p] = pick(I), fair = p * 0.6;
       const a = await c.ask(`“${n[0].toUpperCase() + n.slice(1)}? ${euro(p)}. My husband hated it, so it is good.”`, [`${euro(p)}, taken`, `${euro(p * 0.65)}?`, `${euro(p * 0.35)}, last offer`, 'Any old photos?']);
       if (a === 3) { if (c.find('photo')) { if (!c.pay(200, 'the photo')) c.note('She gives it to you anyway'); c.rep(1); } else await c.ask('“Sold them all to a man from Stuttgart.”'); return; }
-      const bid = [p, p * 0.65, p * 0.35][a], yes = bid >= fair || Math.random() < 0.25; if (!yes) { const b = await c.ask(`“For that I would rather eat it. ${euro(p * 0.75)}, because you have a nice face.”`, [`${euro(p * 0.75)}, deal`, 'Then not']); if (b === 1) return; if (c.pay(Math.round(p * 0.75), n)) { c.give(id); c.rep(1, 'You can haggle'); } return; }
+      const bid = [p, p * 0.65, p * 0.35][a], yes = bid >= fair || chance('haggle', id, span(60)) < 0.25; if (!yes) { const b = await c.ask(`“For that I would rather eat it. ${euro(p * 0.75)}, because you have a nice face.”`, [`${euro(p * 0.75)}, deal`, 'Then not']); if (b === 1) return; if (c.pay(Math.round(p * 0.75), n)) { c.give(id); c.rep(1, 'You can haggle'); } return; }
       if (c.pay(Math.round(bid), n)) { c.give(id); c.time(5); await c.ask(a === 0 ? '“Without haggling? You are not from here, are you.”' : '“Na jut. Take it before I change my mind.”'); c.rep(a ? 2 : 0, a ? 'You can haggle' : ''); }
     } },
   { id: 'baum', w: 0.8, hours: [10, 20], again: 12, at: ['shop', 'station', 'walk'], when: s => !s.flags.tree, cast: [{ k: 'f_long', seed: 705, at: [0, 0], name: 'Hatice' }], props: [['sapling', 1.6, -0.5, 0]], call: ['Two minutes for a tree?', 'Do you live around here?'], label: 'What is it about?',

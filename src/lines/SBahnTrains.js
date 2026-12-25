@@ -12,6 +12,7 @@
 // (z 10,4 / 17,4) naast de S-Bahn. Alleen decor; alleen zichtbaar en actief als de speler op de Stadtbahn is.
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
+import { chance } from '../state/Chance.js';
 
 const W = 1.815;                                 // halve breedte vóór de 0,85-schaal van LineTrains
 const L = 12.2;                                  // halve wagenlengte
@@ -211,7 +212,7 @@ export class FernbahnTraffic {
       else { a.x = a.stop; a.v = 0; a.dwell += dt; if (a.dwell > 22) a.dwell = -1; }
     } else { a.v = Math.min(a.vmax, a.v + acc * dt); a.x += a.dir * a.v * dt; }
     a.g.position.x = a.x;
-    if (a.dir * (a.x - p.position.x) > 620 || a.x < -700 || a.x > this.stations.at(-1).x + 700) { a.g.visible = false; this.active = null; this.next = 50 + Math.random() * 60; }
+    if (a.dir * (a.x - p.position.x) > 620 || a.x < -700 || a.x > this.stations.at(-1).x + 700) { a.g.visible = false; this.active = null; this.next = 50 + 60 * chance('long-distance', `train ${this.count}`); }
   }
   hide() { if (this.active) { this.active.g.visible = false; this.active = null; this.next = 20; } }
   status() { return { active: this.active ? { kind: this.active.kind, dir: this.active.dir, x: Math.round(this.active.x), stop: this.active.stop } : null, count: this.count, next: +this.next.toFixed(1) }; }

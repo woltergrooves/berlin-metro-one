@@ -8,7 +8,7 @@
 //   movement      comes up from your side, lights up, and then lies still so that you can read; a tap makes it give a little; lowers with a dark screen
 //   walking       PhoneWalk.js says how far it is lowered: further away, down and on a wide screen to the left, so that the road stays free
 // The matrix of the models is set at the moment of drawing (onBeforeRender), because hills, cars and trains still move the camera after the game has placed it.
-// Console: BerlinPhone3D.status(), .look({ pitch, yaw, roll }) to try another angle.
+// Console: BerlinDev.Phone3D.status(), .look({ pitch, yaw, roll }) to try another angle.
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
 import { Tick } from '../state/Tick.js';
@@ -92,4 +92,4 @@ export class Phone3D {
     this.glass.style.transform = `matrix3d(${M.map((v, i) => (i === 10 ? 1 : v / n).toPrecision(9)).join(',')})`; this.glass.style.setProperty('--shine', `${(50 + (e.y - r.yaw) * 160 + (e.x - r.pitch) * 90).toFixed(1)}%`);
   }
 }
-export const install = (game, modal, glass) => { const p = new Phone3D(game, modal, glass); globalThis.BerlinPhone3D = { status: () => ({ ...status, open: p.open, lowered: p.walk.g }), look: o => { Object.assign(p.rest, o); p.key = ''; } }; return p; };
+export const install = (game, modal, glass) => { const p = new Phone3D(game, modal, glass); (globalThis.BerlinDev ??= {}).Phone3D = { status: () => ({ ...status, open: p.open, lowered: p.walk.g }), look: o => { Object.assign(p.rest, o); p.key = ''; } }; return p; };

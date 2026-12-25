@@ -19,7 +19,7 @@ await page.waitForFunction(() => window.BerlinCoreReady === true, null, { timeou
 await page.evaluate(() => document.querySelector('#startButton')?.click());
 await page.waitForFunction(() => globalThis.BerlinLines?.Transfers?.status().installed, null, { timeout: 200000 });
 await page.waitForTimeout(15000);
-await page.evaluate(h => globalThis.BerlinClock?.setHour?.(Number(h)), hour);
+await page.evaluate(h => globalThis.BerlinDev?.Clock?.setHour?.(Number(h)), hour);
 const where = () => page.evaluate(() => { const g = globalThis.__berlinMetroGame, p = g.player;
   return { line: p.__line || (Number.isInteger(p.__u8FullStation) ? 'U8' : 'U2'), u1: p.__lineStation, u8: p.__u8FullStation ?? null, u2: p.currentStation?.id,
     pos: [p.position.x, p.position.y, p.position.z].map(v => Math.round(v * 10) / 10), loc: JSON.parse(localStorage.getItem('berlin-state-v2') || '{}').location ?? null,

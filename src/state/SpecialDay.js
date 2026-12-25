@@ -3,7 +3,7 @@
 //   blackout   Stromausfall: one district without light, windows and lamps dark after sunset
 //   snow       when so much snow lies in the real Berlin that the buses give up: no buses, snow to shovel
 //   marathon   the last Sunday of September: the run through the Brandenburg Gate (src/data/fairs.js)
-// To try one: BerlinSpecial.test('strike'), or the button in the test menu.
+// To try one: BerlinDev.Special.test('strike'), or the button in the test menu.
 import { season } from './Season.js';
 import { clock } from './Clock.js';
 const h = n => { const s = Math.sin(n * 91.17 + 4.7) * 43758.5453; return s - Math.floor(s); }, OLD = { Mitte: [-900, 400], Kreuzberg: [300, 2300], Neukölln: [2000, 4800], Friedrichshain: [3200, 700], 'Prenzlauer Berg': [1700, -2200], Wedding: [-2200, -3300], Moabit: [-4200, -900], Charlottenburg: [-6800, 900], Schöneberg: [-3300, 3600], Lichtenberg: [7200, 700], Treptow: [5200, 4500], Köpenick: [13500, 8500], Tempelhof: [-600, 5800], Pankow: [1000, -5500], Weißensee: [4600, -4200], Steglitz: [-5200, 8000], Spandau: [-13800, -1900] };
@@ -25,4 +25,4 @@ export const special = {
   get pay() { return special.id === 'strike' && special.on ? 1.5 : special.id === 'snow' ? 1.3 : 1; },
   text() { const q = TEXT[special.id]; return q ? [q[0], typeof q[1] === 'function' ? q[1](special.day) : q[1]] : null; }, test(id) { season.set({ special: id || undefined }); return special.day; },
 };
-globalThis.BerlinSpecial = special;
+(globalThis.BerlinDev ??= {}).Special = special;

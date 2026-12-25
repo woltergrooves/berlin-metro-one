@@ -3,7 +3,9 @@
 //   stays: does not get off at the next stop · c.data.next: the stops still to come, c.data.line: the line
 //   reg: somebody with a name who remembers you (m.k.part = how far the story is), once a day
 // One balloon is at most 35 words. Never c.time() in here: on a ride the clock belongs to the timetable.
-const pick = a => a[(Math.random() * a.length) | 0], euro = c => `€${(c / 100).toFixed(2)}`, game = () => globalThis.__berlinMetroGame, finds = () => globalThis.BerlinFinds;
+import { pick, chance, span } from '../state/Chance.js';
+import { clock } from '../state/Clock.js';
+const euro = c => `€${(c / 100).toFixed(2)}`, game = () => globalThis.__berlinMetroGame, finds = () => globalThis.BerlinFinds;
 const once = (c, m, part) => { m.k.part = part; m.bond++; };
 /** A rumour is always true: it leads to something you have not found yet. */
 const rumour = (id, kind, cast, call, text, found) => ({ id, w: 0.9, again: 3, cast, call, label: 'Listen in', when: () => !!finds()?.hint(kind),
@@ -23,7 +25,7 @@ export const RIDES = [
       const a = await c.ask('“Audition on Thursday. My flatmate says one more prelude and she moves out. Honestly: was that good?”', ['The beginning, yes', 'Very good', 'You are rushing it']); c.flag('geige', c.day); c.flag('geigeSaid', a);
       await c.ask(a === 1 ? '“That is kind. It is also what my mother says.”' : a === 0 ? '“The beginning. Everybody likes the beginning.” She writes something on the sheet.' : '“… Yes. I am. Because I am afraid of bar twenty.” She plays bar twenty.'); c.rep(1);
     } },
-  { id: 'ride-geige-2', w: 3, on: 'ult', hours: [8, 23], when: s => s.flags.geige > 0 && !s.flags.geigeEnd && globalThis.BerlinClock?.dayNumber > s.flags.geige + 2, cast: [{ k: 'f_long', seed: 2202, hold: 'violin', name: 'Mira' }], call: 'You! From the train!', label: 'Mira!',
+  { id: 'ride-geige-2', w: 3, on: 'ult', hours: [8, 23], when: s => s.flags.geige > 0 && !s.flags.geigeEnd && clock.dayNumber > s.flags.geige + 2, cast: [{ k: 'f_long', seed: 2202, hold: 'violin', name: 'Mira' }], call: 'You! From the train!', label: 'Mira!',
     async talk(c) {
       c.flag('geigeEnd', true); const honest = c.is('geigeSaid') === 2; await c.ask(honest ? '“Bar twenty. I counted, like you said. Third desk, second violins, from February. I will be able to pay rent!”' : '“They stopped me in bar twenty. Everybody had told me it was good.” She is not angry. “Next audition is in May.”', [honest ? 'Third desk is wonderful' : 'I should have told you']);
       if (honest) { await c.ask('“My flatmate cried. From relief, I think.”'); c.rep(4, 'An honest ear'); } else { await c.ask('“Next time, tell me the truth. On a train nobody can walk out.”'); c.rep(1); }
@@ -52,7 +54,7 @@ export const RIDES = [
     async talk(c, m) {
       const N = c.data.next; if (c.first) { c.told(); await c.ask('“Tilda. I want to drive one of these. First I have to know every line by heart, both ways, in my sleep. You check me, all right?”', ['Go ahead']); }
       if ((m.k.right || 0) >= 5) return void await c.ask(pick(['“I passed! I start on the U55. Yes, I know it no longer exists. That is my trainer\'s joke.”', '“First week in the cab. You see the tunnel from the front and think: this is all mine until ten past two.”', '“Somebody waved at me from the platform today. I waved back. That is against the rules. Probably.”']));
-      const ok = Math.random() < 0.5, says = ok ? N[2] : N[3], a = await c.ask(`“After ${N[0]} comes ${N[1]}, and after ${N[1]} comes … ${says}!”`, ['Correct!', `No, ${ok ? `that is ${N[3]}` : 'you skipped one'}`]);
+      const ok = chance('stations', N[0], span(60)) < 0.5, says = ok ? N[2] : N[3], a = await c.ask(`“After ${N[0]} comes ${N[1]}, and after ${N[1]} comes … ${says}!”`, ['Correct!', `No, ${ok ? `that is ${N[3]}` : 'you skipped one'}`]);
       if ((a === 0) === ok) { m.k.right = (m.k.right || 0) + 1; await c.ask(ok ? '“Ha! In my sleep.”' : `“${N[2]}! Of course. I always forget it, and it has never done anything to me.”`); if (m.k.right === 5) { await c.ask('“That was the last card. Exam tomorrow. Here, for the lessons.”'); c.earn(1500, '🎓 Private tuition'); c.rep(3, 'Somebody passed because of you'); } else c.rep(1); }
       else { await c.ask(`She looks at the plan above the door. “It is ${N[2]}. You are guessing too! Good. Then I am not the only one.”`); }
     } },
@@ -71,7 +73,7 @@ export const RIDES = [
     async talk(c) { const o = game().kurier.offer(), a = await c.ask(`“One parcel too many. ${o.to}, ${o.note}. ${euro(o.basePay)} and whatever they tip. It fits under your arm.”`, ['Give it to me', 'Not today']); if (a) return void await c.ask('“Then I will ride past it for the third time.”'); if (game().kurier.takeOver(c.data.next[0])) await c.ask('“You are saving my evening. And do not shake it. I did, and now I am worried.”'); } },
   { id: 'ride-flowers', w: 1.1, on: 'ultb', hours: [9, 18], again: 4, cast: [{ k: 'f_old', seed: 2231, name: 'Frau Albrecht' }], call: 'Young person! Do you have good knees?', label: 'Good knees?',
     async talk(c) {
-      const L = c.nearest('far').slice(2, 9), q = L.length ? pick(L)[1] : null; if (!q) return void await c.ask('“I only wanted to know. Mine are from 1941.”');
+      const L = c.nearest('far').slice(2, 9), q = L.length ? L[chance('conductor', 'where', span(60)) * L.length | 0][1] : null; if (!q) return void await c.ask('“I only wanted to know. Mine are from 1941.”');
       const a = await c.ask(`“These flowers are for my sister. She is waiting at ${q.n}, upstairs, and the lift is broken again. I can do down. I cannot do up.”`, ['I will bring them to her', 'I have to go on']); if (a) return void await c.ask('“Then I will call her. She will say it is typical. She does not even mean the lift.”');
       c.give('blumen'); c.note(`💐 For the sister at ${q.n}`); c.go(q.x, q.z, q.n); c.later({ s: 'ride-sister', in: 0, days: 1, x: q.x, z: q.z }); await c.ask('“She has a green coat and an opinion. You cannot miss her.”');
     } },
@@ -86,7 +88,7 @@ export const RIDES = [
   // ── Just people ──
   { id: 'ride-tourists', w: 1.3, on: 'ult', hours: [9, 23], again: 1, when: (s, E, o) => o.next.length > 3, cast: [{ k: 'f_long', seed: 2240, name: 'Tourist' }, { k: 'm_shirt', seed: 2241, name: 'Her brother' }], call: 'Sorry, does this go to the centre?', label: 'Where do you want to go?',
     async talk(c) {
-      const N = c.data.next, here = Math.random() < 0.5, all = c.nearest().map(q => q[1].n).filter(n => !N.some(k => k.includes(n) || n.includes(k))), want = here || !all.length ? N[2] : all[Math.min(all.length - 1, 12)], yes = N.includes(want), a = await c.ask(`“We want to go to ${want}. Are we on the right train?”`, ['Yes, stay on', 'No, get off and change']);
+      const N = c.data.next, here = chance('right-train', String(N[0]), span(60)) < 0.5, all = c.nearest().map(q => q[1].n).filter(n => !N.some(k => k.includes(n) || n.includes(k))), want = here || !all.length ? N[2] : all[Math.min(all.length - 1, 12)], yes = N.includes(want), a = await c.ask(`“We want to go to ${want}. Are we on the right train?”`, ['Yes, stay on', 'No, get off and change']);
       if ((a === 0) === yes) { await c.ask(yes ? '“See? I told you.” Her brother folds up a map that is bigger than he is.' : '“See? I TOLD you.” They have clearly been having this conversation since the airport.'); c.rep(2, 'You know your way around'); } else { await c.ask('They look at the plan above the door, then at you, then at the plan. “We will ask somebody else. Thank you.”'); c.rep(-1); }
     } },
   { id: 'ride-poet', w: 0.9, on: 'ult', hours: [12, 24], again: 3, cast: [{ k: 'f_club', seed: 2242, name: 'Poems, one euro' }], call: 'A poem? One euro, any subject.', label: 'A poem',

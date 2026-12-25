@@ -1,6 +1,6 @@
 // Berlin Life — treptow/stories: street scenes that only fit here, three people with a name and a story over several days (all invented), what people say in passing, and
 // one line for each quarter and sight. Same format as src/data/encountersBerlin.js and regulars.js. Nothing of this happens at the war memorial.
-const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, any = (...f) => (s, E) => f.some(q => q(s, E)), pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length];
+const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, any = (...f) => (s, E) => f.some(q => q(s, E)), pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length];
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; }, Z = 'ABCDEFGIKLMOPRSVW-';
 const HARBOUR = round(4735, 3705, 130), ISLAND = round(4850, 3690, 110), WOOD = any(round(5380, 4010, 260), round(5030, 3950, 170)), EGG = round(5745, 4320, 130), RADIO = round(6125, 4650, 210), TOWN = round(4735, 4050, 110), WORKS = any(round(7150, 6600, 420), round(6700, 6300, 300));
 

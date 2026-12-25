@@ -7,8 +7,9 @@ import { M, THREE } from '../kit.js';
 import { work, paid } from '../../state/Work.js';
 import { F, Works, rnd } from './mats.js';
 import { TRACKS, ownFiles, keepFiles } from './music.js';
+import { pick } from '../../state/Chance.js';
 
-const PI = Math.PI, W = 30, D = 46, H = 8.4, COL = [[-8, 9], [8, 9], [-8, 1], [8, 1], [-8, -7], [8, -7], [-8, -15], [8, -15]], GONE = Symbol('gone'), pick = a => a[(Math.random() * a.length) | 0], euro = c => `€${(c / 100).toFixed(2)}`;
+const PI = Math.PI, W = 30, D = 46, H = 8.4, COL = [[-8, 9], [8, 9], [-8, 1], [8, 1], [-8, -7], [8, -7], [-8, -15], [8, -15]], GONE = Symbol('gone'), euro = c => `€${(c / 100).toFixed(2)}`;
 const BAR = [['wasser', 'Tap water', 0, '“Water costs nothing. Drink it as if it did.”'], ['mate', 'Mate', 400, '“Cold, sharp, honest. Like the entrance.”'], ['bier', 'Beer', 450, '“One euro deposit. The bottle has a home to go to.”'], ['kaffee', 'Coffee', 250, '“At this hour? Respect.”']];
 const STRANGERS = [
   ['m_shirt', 'Ole', [['“I measure tunnels. All day I look for cracks. Here I look at nothing. It is very hard, I need practice.”', ['And, any cracks?', 'Nothing is a good start'], ['“Column three, a hair. It has been there since 1954. It is allowed to stay.”', '“That is what my doctor says. He charges more.”']]]],

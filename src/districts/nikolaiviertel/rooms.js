@@ -19,7 +19,7 @@ export const FINDS = [
 const LAYERS = ['#7a6a55', '#5e4c3a', '#46382c', '#b79a68'], NAMES = ['rubble of 1945', 'brown cultural layer', 'black, wet and full of things', 'yellow sand, no people before this'];
 export class DigTent extends Room {
   constructor(ctx) {
-    super({ name: 'Grabung Molkenmarkt', W: 12, D: 11, H: 3.1, wall: '#e9e7df', floor: '#6d5d4a', ceiling: '#f1f0ea', light: '#fbf6ea' }); this.ctx = ctx; this.day = ctx.clock.dayNumber; const d = (ctx.save.dig ||= {}); if (d.day !== this.day) { d.day = this.day; d.L = Array(12).fill(0); d.n = 0; } this.d = d; d.box ||= {}; this.say = (t, l, ms = 7500) => ctx.title().show(t, l, ms); const k = this.kit;
+    super({ name: 'Grabung Molkenmarkt', W: 12, D: 11, H: 3.1, wall: '#e9e7df', floor: '#6d5d4a', ceiling: '#f1f0ea', light: '#fbf6ea' }); this.ctx = ctx; this.day = ctx.clock.dayNumber; this.cityDay = ctx.clock.cityDay; const d = (ctx.save.dig ||= {}); if (d.day !== this.day) { d.day = this.day; d.L = Array(12).fill(0); d.n = 0; } this.d = d; d.box ||= {}; this.say = (t, l, ms = 7500) => ctx.title().show(t, l, ms); const k = this.kit;
     this.build((k, g) => { const steel = k.c('#b9bdc0', 0.4, 0.6), wood = k.c('#a88a5c', 0.8), dark = k.c('#3a2f26', 0.95); for (const x of [-5.9, -2, 2, 5.9]) for (const z of [-5.4, 5.4]) k.box(steel, 0.07, 3.1, 0.07, x, 1.55, z, g); for (const z of [-5.4, -1.8, 1.8]) k.box(steel, 12, 0.06, 0.06, 0, 3.02, z, g);
       // planks round the field, strings, numbers
       for (const s of [-1, 1]) { k.box(wood, 5.9, 0.42, 0.12, 0, 0.21, -1.2 + s * 2.2, g); k.box(wood, 0.12, 0.42, 4.5, s * 2.9, 0.21, -1.2, g); } k.box(dark, 5.7, 0.03, 4.3, 0, 0.02, -1.2, g); for (let i = 1; i < 4; i++) k.box(k.c('#efe9da'), 0.012, 0.012, 4.4, -2.8 + i * 1.4, 0.45, -1.2, g); for (let i = 1; i < 3; i++) k.box(k.c('#efe9da'), 5.8, 0.012, 0.012, 0, 0.45, -3.3 + i * 1.4, g);
@@ -36,7 +36,7 @@ export class DigTent extends Room {
   total() { return Object.values(this.d.box).reduce((a, b) => a + b, 0); }
   set(q) { const l = this.d.L[q.i], y = [0.4, 0.29, 0.18, 0.07][l]; q.o.material.color.set(LAYERS[l]); q.o.position.y = y - 0.2; q.bits.position.y = y; q.bits.visible = l < 3; }
   /** Same day, same square, same layer: the same find for everybody. */
-  hidden(q, l) { const r = rnd(this.day * 3.1 + q.i, l * 7.7, 5); return r < [0.24, 0.42, 0.6][l] ? FINDS[Math.floor(rnd(q.i * 5.3, this.day, l) * 8) % 8] : null; }
+  hidden(q, l) { const r = rnd(this.cityDay * 3.1 + q.i, l * 7.7, 5); return r < [0.24, 0.42, 0.6][l] ? FINDS[Math.floor(rnd(q.i * 5.3, this.cityDay, l) * 8) % 8] : null; }
   label(q) { if (q.find) return `Lift it: ${q.find[1].toLowerCase()}`; const l = this.d.L[q.i]; if (l > 2) return ''; if (this.d.n >= 14) return 'Enough for today'; return `${l < 2 ? 'Trowel' : 'Brush'} · square ${q.name}`; }
   dig(q) {
     const l = this.d.L[q.i]; if (q.find) { const f = q.find; q.find = null; q.m.removeFromParent(); this.d.box[f[0]] = (this.d.box[f[0]] || 0) + 1; Snd.box(); this.ctx.store(); const kinds = Object.keys(this.d.box).length; this.say(`${f[1]} · box ${100 + this.d.box[f[0]]}, square ${q.name}`, f[3], 9000); if (kinds >= 5 && !this.d.card) { this.d.card = 1; this.ctx.rep(5, 'You may call yourself a digging helper'); } else if (this.d.box[f[0]] === 1) this.ctx.rep(1); return; }

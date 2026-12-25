@@ -4,7 +4,7 @@ import { season } from '../../state/Season.js';
 
 /** Memorials and Stolpersteine: within 150 m of them no scene begins. */
 const QUIET = [[-17868, -1445], [-17978, -983], [-17992, -991], [-18147, -1671], [-15760, -943], [-16683, -512], [-17943, -2791]];
-const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
+const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 const HILL = round(-17490, -240, 330), GARTEN = round(-17700, -2790, 330), PLAN = round(-17660, -2840, 140), NORD = round(-16500, -680, 420), ZEP = round(-18970, -1750, 330), WEG = round(-18020, -690, 260);
 

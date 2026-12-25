@@ -3,8 +3,9 @@
 import { season } from '../../state/Season.js';
 import { B } from './wind.js';
 import { hint, where, T } from './trail.js';
+import { pick } from '../../state/Chance.js';
 
-const R = (x, z, r) => (save, E) => Math.hypot(E.px - x, E.pz - z) < r, NK = R(1700, 4350, 1500), FIELD = (save, E) => E.px > -1450 && E.px < 640 && E.pz > 4380 && E.pz < 5650, SONNE = (save, E) => { const x = E.px, z = E.pz; return x > 1130 && x < 2900 && Math.abs((x - 1130) * 0.62 - (z - 3560) * 0.78) < 130; }, pick = a => a[(Math.random() * a.length) | 0], euro = c => `€${(c / 100).toFixed(2)}`;
+const R = (x, z, r) => (save, E) => Math.hypot(E.px - x, E.pz - z) < r, NK = R(1700, 4350, 1500), FIELD = (save, E) => E.px > -1450 && E.px < 640 && E.pz > 4380 && E.pz < 5650, SONNE = (save, E) => { const x = E.px, z = E.pz; return x > 1130 && x < 2900 && Math.abs((x - 1130) * 0.62 - (z - 3560) * 0.78) < 130; }, euro = c => `€${(c / 100).toFixed(2)}`;
 export const scenes = [
   { id: 'nk-tauben', w: 1.3, hours: [8, 20], again: 4, when: NK, at: ['plaza', 'bench', 'walk'], cast: [{ k: 'm_old', seed: 6101, at: [0, 0], name: 'Herr Radtke' }], props: [['crate', 0.8, 0.1, 0.3]], call: ['Pscht! He is landing.', 'Do you see a pigeon with a blue ring?'], label: 'Which pigeon?',
     async talk(c) { const a = await c.ask('“Homing pigeon. Released in Posen this morning. The others are home. Only Dieter is not. Dieter always looks at things.”', ['Wait with him (20 min)', 'Maybe he likes Posen', 'What does he look at?']); if (a === 1) return void await c.ask('“Everybody likes Posen. One comes home all the same.”'); if (a === 2) await c.ask('“Building sites, mostly. In that he takes after me.”'); c.time(20); await c.ask('Something grey comes over the roofs, turns round once for the audience and lands on his cap. “Four hours late,” says Herr Radtke, and his voice does something. “We will not talk about it.”'); c.rep(3, 'Dieter is home'); } },

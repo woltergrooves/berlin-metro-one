@@ -25,7 +25,7 @@ export class Roof {
   }
   number(n) { const d = this.disp; if (!d || d.n === n) return; d.n = n; const x = d.c.getContext('2d'); x.fillStyle = '#10181a'; x.fillRect(0, 0, 128, 64); x.fillStyle = '#7fe0b4'; x.font = '700 50px "Courier New", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n === 0 ? 'E' : n > 18 ? 'D' : String(n), 64, 35); d.t.needsUpdate = true; }
   start() {
-    if (this.go) return; const go = (this.go = { dir: 1, t: 0, u: HOME[0], v: HOME[1], walk: 0, stage: 'lift' }), who = HALT[((this.ctx.clock.dayNumber * 5 + Math.floor(this.ctx.hour / 3)) % HALT.length + HALT.length) % HALT.length]; go.who = who; this.lift = this.cabin(); this.lift.position.set(HEAD[0], 0.1, HEAD[1]); this.root.add(this.lift); this.ctx.through({ x: DOOR[0], z: DOOR[1], yaw: 0 }, 'Wilhelmsruher Damm'); Snd.clunk();
+    if (this.go) return; const go = (this.go = { dir: 1, t: 0, u: HOME[0], v: HOME[1], walk: 0, stage: 'lift' }), who = HALT[((this.ctx.clock.cityDay * 5 + Math.floor(this.ctx.hour / 3)) % HALT.length + HALT.length) % HALT.length]; go.who = who; this.lift = this.cabin(); this.lift.position.set(HEAD[0], 0.1, HEAD[1]); this.root.add(this.lift); this.ctx.through({ x: DOOR[0], z: DOOR[1], yaw: 0 }, 'Wilhelmsruher Damm'); Snd.clunk();
     setTimeout(() => { if (this.go !== go) return; go.act = this.ride({ n: 'mv-roof', x: 0, z: 0, yaw: 0, f: t => this.eye(go, t) }, () => this.button()); Snd.lift(); this.title('Frau Rabe', '“Eighteen floors and a key.” She puts it into the panel and turns. On the notice next to the door somebody is looking for a tortoise.', 8500); }, 140);
   }
   eye(go, t) {

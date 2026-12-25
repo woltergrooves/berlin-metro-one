@@ -220,7 +220,7 @@ export class First {
     } });
   }
   async room14(c, w) {
-    const say = (t, A) => c.ask(t, A, w), stamp = async k => { flag('paper', k); c.give('meldung'); c.rep(4); globalThis.BerlinDistricts?.stamp?.(); c.note('📄 You live here. It says so'); if (is('dog') !== 'parts') return; };
+    const say = (t, A) => c.ask(t, A, w), stamp = async k => { flag('paper', k); c.give('meldung'); c.rep(4); c.note('📄 You live here. It says so'); if (is('dog') !== 'parts') return; };
     if (is('paper')) return void await say(is('wuttke.home') ? '“You said something to her. She makes me breakfast now. At five. I start at eight.”' : '“Next please.”', ['Goodbye']);
     if (is('blank')) { const L = []; if (is('form.in')) L.push(['Hand him the form', 'brandt']); L.push(['Sign it yourself, now', 'forged'], ['I have never seen Sommer', 'follows']); const k = L[await say('“You again. Do you have the confirmation?”', L.map(q => q[0]))][1]; return this.sign(c, w, k, stamp); }
     const a = await say('Herr Wuttke does not look up. “Next please. Surname?”', ['Say your own name', 'Sommer']); if (a) return this.sommer(c, w, stamp);

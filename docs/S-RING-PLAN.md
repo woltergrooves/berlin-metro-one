@@ -51,7 +51,7 @@ richting, aantal haltes en waar je uitstapt of overstapt. Rijdend: "Blijf zitten
 volgende halte", ⚠ bij de verkeerde richting (nieuwe lijnen; niet U2/U3). Aangekomen: ✓, na 8 s weg. Tik = BVG-app,
 × = route stoppen. Bron: `BerlinPhoneNetz.dest` / `.plan()`. **Fix 9 nov (melding speler):** het balkje viel onder het
 stationsvak linksboven → `layout()` meet alle zichtbare HUD-elementen bovenin die horizontaal overlappen en zet het balkje
-eronder (`position: fixed`, z-index 30, ook bij draaien van het scherm); `BerlinRouteHud.status().top`. Console: `BerlinRouteHud.status()`, `.update()`, `.stop()`.
+eronder (`position: fixed`, z-index 30, ook bij draaien van het scherm); `BerlinDev.RouteHud.status().top`. Console: `BerlinDev.RouteHud.status()`, `.update()`, `.stop()`.
 
 ## Test
 `tools/consolidation/s41b-test.mjs <url> <map>` (deel b–d) → **23/24** (de ene FOUT is de bedoeld geblokkeerde loop bij

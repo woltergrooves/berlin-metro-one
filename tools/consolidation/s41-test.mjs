@@ -21,7 +21,7 @@ await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b
 await page.evaluate(() => [...document.querySelectorAll('button')].find(b => /new game/i.test(b.textContent))?.click());
 await page.waitForFunction(() => window.BerlinCoreReady === true, null, { timeout: 300000 });
 await page.evaluate(() => document.querySelector('#startButton')?.click());
-await page.waitForFunction(() => globalThis.BerlinLines?.S41?.status().installed && globalThis.BerlinRouteHud, null, { timeout: 200000 });
+await page.waitForFunction(() => globalThis.BerlinLines?.S41?.status().installed && globalThis.BerlinDev?.RouteHud, null, { timeout: 200000 });
 await page.waitForTimeout(15000);
 const shot = async name => { const s = await page.context().newCDPSession(page); const r = await s.send('Page.captureScreenshot', { format: 'png' }); await fs.writeFile(`${outDir}/${name}.png`, Buffer.from(r.data, 'base64')); await s.detach(); };
 const pos = () => page.evaluate(() => { const g = globalThis.__berlinMetroGame, p = g.player; return { x: Math.round(p.position.x * 10) / 10, z: Math.round(p.position.z), line: p.__line, st: p.__lineStation, street: !!p.__streetMode }; });
@@ -33,8 +33,8 @@ const walkUntil = async (cond, yaw = 1.57, ms = 90000) => {
   await page.waitForTimeout(2500);
   return ok;
 };
-const hud = () => page.evaluate(() => { const e = document.querySelector('#routeHudV1'); globalThis.BerlinRouteHud.update(); return { shown: !!e && e.style.display === 'flex', text: e?.textContent || '', cls: e?.className || '' }; });
-await page.evaluate(h => globalThis.BerlinClock?.setHour?.(Number(h)), hour);
+const hud = () => page.evaluate(() => { const e = document.querySelector('#routeHudV1'); globalThis.BerlinDev?.RouteHud.update(); return { shown: !!e && e.style.display === 'flex', text: e?.textContent || '', cls: e?.className || '' }; });
+await page.evaluate(h => globalThis.BerlinDev?.Clock?.setHour?.(Number(h)), hour);
 const SKIP = !!process.env.SKIP, L = 'S41';
 
 const n = await page.evaluate(() => globalThis.BerlinLines.S41.stations.length);
@@ -64,7 +64,7 @@ for (const [i, y] of [[1, 1.5], [8, -6]]) {
   await page.waitForTimeout(1500); await shot(`s41_${i}_straat`);
 }
 // 4. GOD-menu: lijnchip S41 en teleport.
-const god = await page.evaluate(() => { const r = globalThis.BerlinGodTeleport?.teleport?.('S41', 12); const p = globalThis.__berlinMetroGame.player; return { r, line: p.__line, st: p.__lineStation }; });
+const god = await page.evaluate(() => { const r = globalThis.BerlinDev?.GodTeleport?.teleport?.('S41', 12); const p = globalThis.__berlinMetroGame.player; return { r, line: p.__line, st: p.__lineStation }; });
 check('GOD teleport S41 Tempelhof', god.line === L && god.st === 12, JSON.stringify(god).slice(0, 300));
 // 5. Dicht overstaptrapgat (Schönhauser Allee → U2).
 await page.evaluate(() => globalThis.BerlinLines.S41.enter(1, { dx: -13 }));
@@ -104,7 +104,7 @@ await page.evaluate(() => globalThis.BerlinLines.S5.enter(10));
 await page.waitForTimeout(2500);
 h = await hud();
 check('HUD: aangekomen', h.shown && /Arrived/.test(h.text), JSON.stringify(h));
-await page.evaluate(() => { globalThis.BerlinPhoneNetz.setDest('Zoologischer Garten'); globalThis.BerlinRouteHud.update(); document.querySelector('#routeHudV1 .rh-x').click(); });
+await page.evaluate(() => { globalThis.BerlinPhoneNetz.setDest('Zoologischer Garten'); globalThis.BerlinDev?.RouteHud.update(); document.querySelector('#routeHudV1 .rh-x').click(); });
 h = await hud();
 check('HUD: × stopt de route', !h.shown && !(await page.evaluate(() => globalThis.BerlinPhoneNetz.dest)), JSON.stringify(h));
 // Ring: zonder treinen niet in de planner; met (tijdelijk) rijdende Ring rond de naad.

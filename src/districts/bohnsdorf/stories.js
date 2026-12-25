@@ -3,7 +3,7 @@
 
 /** Memorials and Stolpersteine: within 150 m of them no scene begins. */
 const QUIET = [[11024, 11998], [9784, 13528], [10624, 13353], [10682, 13380], [10746, 14679], [7714, 12183], [8626, 11043], [8856, 13530], [8894, 13490], [7478, 12576], [8424, 11102], [8474, 10601], [8975, 10764], [9923, 12069], [9694, 12300], [7563, 12043]];
-const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
+const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 const HOF = round(10600, 12262, 120), WEG = round(10425, 12300, 160), KOSMOS = round(7790, 13030, 260), FELD = round(9740, 14780, 260), BAHN = round(9930, 12720, 170), PREUSSEN = round(9226, 11560, 190), KOELN = round(8920, 13130, 200);
 

@@ -20,15 +20,15 @@ const T0 = Date.now();
 await page.goto(url);
 await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => /new game/i.test(b.textContent)), null, { timeout: 300000 });
 // Bij de save-keuze wachten de meeste opstartlussen nog: 5 s stil meten.
-const m0 = await page.evaluate(() => ({ ...window.__bw(), w: window.BerlinTick?.stats?.wakeups ?? null, n: window.BerlinTick?.list?.().filter(t => t.kind === 'once').length ?? null }));
+const m0 = await page.evaluate(() => ({ ...window.__bw(), w: window.BerlinDev?.Tick?.stats?.wakeups ?? null, n: window.BerlinDev?.Tick?.list?.().filter(t => t.kind === 'once').length ?? null }));
 await page.waitForTimeout(5000);
-const m1 = await page.evaluate(() => ({ ...window.__bw(), w: window.BerlinTick?.stats?.wakeups ?? null, n: window.BerlinTick?.list?.().filter(t => t.kind === 'once').length ?? null }));
+const m1 = await page.evaluate(() => ({ ...window.__bw(), w: window.BerlinDev?.Tick?.stats?.wakeups ?? null, n: window.BerlinDev?.Tick?.list?.().filter(t => t.kind === 'once').length ?? null }));
 const atSaveMenu5s = { setTimeoutCallbacks: m1.timeouts - m0.timeouts, short: m1.t100 - m0.t100, tickWakeups: m1.w == null ? null : m1.w - m0.w, sleepers: m1.n };
 await page.evaluate(() => [...document.querySelectorAll('button')].find(b => /new game/i.test(b.textContent))?.click());
 await page.waitForFunction(() => window.BerlinCoreReady === true, null, { timeout: 300000 });
 await page.evaluate(() => document.querySelector('#startButton')?.click());
 const tStart = Date.now();
-const sample = () => page.evaluate(() => ({ ...window.__bw(), sleepers: window.BerlinTick?.list?.().filter(t => t.kind === 'once').map(t => t.name) ?? null, wakeups: window.BerlinTick?.stats?.wakeups ?? null }));
+const sample = () => page.evaluate(() => ({ ...window.__bw(), sleepers: window.BerlinDev?.Tick?.list?.().filter(t => t.kind === 'once').map(t => t.name) ?? null, wakeups: window.BerlinDev?.Tick?.stats?.wakeups ?? null }));
 const flags = () => page.evaluate(() => { const g = globalThis.__berlinMetroGame || {}; const o = {}; for (const k of Object.keys(g)) { const v = g[k]; if (/version|^__/i.test(k) && v != null && typeof v !== 'function') o[k] = typeof v === 'object' ? 'obj' : String(v); } return o; });
 const s0 = await sample(); await page.waitForTimeout(10000); const s10 = await sample();
 await page.waitForTimeout(Math.max(0, 70000 - (Date.now() - tStart))); const s70 = await sample();

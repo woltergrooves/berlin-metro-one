@@ -32,7 +32,7 @@ export class Street {
       const way = K > 0.01 && K < 0.99 && Math.hypot(b.position.x - px, b.position.z - pz) > 0.0005 ? Math.atan2(b.position.x - px, b.position.z - pz) : (K > 0.5 ? Math.atan2(OUT[1], -OUT[0]) + (i % 3 ? 0 : PI) : w + (back ? PI : 0)); b.rotation.y += turn(way + Math.sin(this.t * 0.4 + i * 2) * 0.14 - b.rotation.y) * Math.min(1, dt * 2.5); } }
   /** Sit down on the edge with your feet above the water. */
   bank() {
-    const { ctx } = this, g = (this.on = { over: false, k: 'bank' }); ctx.through({ x: BANK[0], z: BANK[1], yaw: 2.6 }, 'At the water'); this.later(() => { if (this.on !== g) return; g.act = this.ride({ n: 'kulturforum-bank', x: EDGE[0], z: EDGE[1], yaw: 0, f: t => ({ x: 0, z: 0, y: 1.05 + Math.sin(t * 1.3) * 0.006, turn: -0.56, pitch: -0.1, end: g.over }) }, () => ({ text: 'Get up', fn: () => { g.over = true; } })); this.title('Landwehrkanal', LOOK[(ctx.clock.dayNumber + (ctx.hour * 2 | 0)) % LOOK.length], 9500); }, 160);
+    const { ctx } = this, g = (this.on = { over: false, k: 'bank' }); ctx.through({ x: BANK[0], z: BANK[1], yaw: 2.6 }, 'At the water'); this.later(() => { if (this.on !== g) return; g.act = this.ride({ n: 'kulturforum-bank', x: EDGE[0], z: EDGE[1], yaw: 0, f: t => ({ x: 0, z: 0, y: 1.05 + Math.sin(t * 1.3) * 0.006, turn: -0.56, pitch: -0.1, end: g.over }) }, () => ({ text: 'Get up', fn: () => { g.over = true; } })); this.title('Landwehrkanal', LOOK[(ctx.clock.cityDay + (ctx.hour * 2 | 0)) % LOOK.length], 9500); }, 160);
   }
   // ── The board: it rolls by itself, you only have a foot ──
   board() {

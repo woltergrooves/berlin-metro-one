@@ -19,7 +19,7 @@ async function boot(choice) {
   return labels.map(l => l.replace(/\n/g, ' | ')).filter(l => /Doorgaan/.test(l));
 }
 const read = step => page.evaluate(step => {
-  const g = globalThis.__berlinMetroGame, L = globalThis.BerlinLife?.state?.clock, C = globalThis.BerlinClock;
+  const g = globalThis.__berlinMetroGame, L = globalThis.BerlinLife?.state?.clock, C = globalThis.BerlinDev?.Clock;
   const hm = m => m == null ? null : `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
   const store = (() => { try { return JSON.parse(localStorage.getItem('metro-economy-v2'))?.home?.day; } catch { return null; } })();
   return { step, clock: C ? `dag ${C.dayNumber} ${C.weekdayName} ${C.hhmm}` : null,
@@ -40,9 +40,9 @@ rows.push(await read('3 debug: 23:00'));
 await page.evaluate(() => globalThis.__berlinMetroTime.addMinutes(90));
 await page.waitForTimeout(2500);
 rows.push(await read('4 +90 min (over middernacht)'));
-await page.evaluate(() => globalThis.BerlinClock?.nextMorning?.(8));
+await page.evaluate(() => globalThis.BerlinDev?.Clock?.nextMorning?.(8));
 await page.waitForTimeout(2500);
-rows.push(await read('5 slapen (BerlinClock.nextMorning)'));
+rows.push(await read('5 slapen (BerlinDev?.Clock.nextMorning)'));
 await page.waitForTimeout(2500);
 await page.reload({ waitUntil: 'load' });
 rows.push({ labels: await boot(/Doorgaan/) });

@@ -2,7 +2,7 @@
 // passing, one line for each quarter and sight. Same format as src/data/encountersBerlin.js and regulars.js. Nothing of this happens near the flak tower.
 import { season } from '../../state/Season.js';
 
-const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, any = (...f) => (s, E) => f.some(q => q(s, E)), pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length];
+const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, any = (...f) => (s, E) => f.some(q => q(s, E)), pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length];
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; }, Z = 'ABCDEFGIKLMOPRSVWZY-';
 const LEO = round(-3260, -3160, 150), ROSES = (s, E) => round(-1350, -3060, 130)(s, E) && !round(-1523, -3140, 190)(s, E), HALL = round(-4712, -970, 120), COURT = round(-3680, -895, 130), HARBOUR = any(round(-4600, -1960, 150), round(-4400, -2090, 170)), STAR = round(-3960, 455, 190), PALACE = round(-3690, 190, 130), PARK = any(round(-3500, 520, 260), round(-3300, 700, 260), round(-4300, 600, 220)), WORKS = round(-5640, -1120, 170);
 

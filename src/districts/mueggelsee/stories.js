@@ -2,7 +2,7 @@
 // Everybody in here is invented. The rules are those of src/data/encountersBerlin.js and regulars.js. Flag 'mg-key': Gitta lets you up the tower after closing time.
 import { season } from '../../state/Season.js';
 
-const Z = 'ABCDEFGIKLMOPRSVWYZ-', near = (X, Y, R) => (save, E) => Math.hypot(E.px - X, E.pz - Y) < R, pick = (c, a) => a[(c.day + a.length) % a.length], ready = (c, m) => (m.k.step ?? -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
+const Z = 'ABCDEFGIKLMOPRSVWYZ-', near = (X, Y, R) => (save, E) => Math.hypot(E.px - X, E.pz - Y) < R, pick = (c, a) => a[(c.cityDay + a.length) % a.length], ready = (c, m) => (m.k.step ?? -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 /** Doors with Stolpersteine: nothing cheerful happens within 150 metres of them. */
 const STONES = [[14563, 7494], [14582, 7625], [14579, 7680], [14518, 7972], [14547, 8027], [14532, 7838], [14716, 8103], [15059, 8333], [14600, 8474], [14265, 7998], [14307, 7566]], away = f => (s, E) => f(s, E) && !STONES.some(([x, z]) => Math.hypot(E.px - x, E.pz - z) < 150);
 const STREET = away(near(14515, 8280, 130)), PARK = away(near(14710, 8630, 170)), HILL = near(14490, 11660, 330), LAKE = away(near(14800, 8580, 420)), BREW = away(near(14430, 8400, 150)), TUN = away(near(14523, 8662, 95));

@@ -62,7 +62,7 @@ Geen stap verandert de gameplay, behalve waar dat hieronder expliciet staat.
    aankoop in de andere economie overschreven. In de test: €85 + €10 loon − €2 aankoop + €5 fooi gaf
    €83 in plaats van €98; na herladen bleef €83 staan. Nu overal €98, ook na herladen.
    Bestaande saves houden het saldo dat de game tot nu toe toonde.
-4. ✅ **Eén klok** — `src/state/Clock.js` (`BerlinState.clock`, ook `BerlinClock`), opgeslagen in
+4. ✅ **Eén klok** — `src/state/Clock.js` (`BerlinState.clock`, ook `BerlinDev.Clock`), opgeslagen in
    `berlin-state-v2`. Speldag (`dayNumber`), minuut en weekdag staan op één plek. De zichtbare klok en
    dag/nacht (`__berlinMetroTime`, `phase12State`), de Berlin Life-klok (`BerlinLife.state.clock`) en de
    woningdag (`home.day`) lezen en schrijven via die klok. Slapen = `nextMorning(8)`.
@@ -164,7 +164,7 @@ Stap 7 bleek drie soorten losse timers te hebben. Daarom in drie delen:
 3. **`game.loop`-wrappers** (✅ deel 3): 26 systemen die zich om de game-loop heen wikkelen.
 
 Deel 1:
-- Nieuw: `src/state/Tick.js` (`BerlinTick`, ook als `BerlinState.tick`). Eén timer voor alles:
+- Nieuw: `src/state/Tick.js` (`BerlinDev.Tick`, ook als `BerlinState.tick`). Eén timer voor alles:
   taken die binnen 16 ms van elkaar aan de beurt zijn draaien in dezelfde wekbeurt, herhalende taken
   pauzeren als het tabblad verborgen is, wacht-taken (`until`) stoppen zelf bij succes of time-out,
   en een fout in één taak stopt de andere niet. `Tick.list()` toont per taak naam, interval,
@@ -179,7 +179,7 @@ Deel 1:
   | lopende `setInterval`-timers na start | 21 | 0 |
   | timer-wekbeurten per 10 s | 454 | 205 |
   | wekbeurten in 5 s verborgen tabblad | 189 | 18 (alleen wacht-taken) |
-  | taken | 21 losse timers | dezelfde 21 als `BerlinTick`-taken |
+  | taken | 21 losse timers | dezelfde 21 als `BerlinDev.Tick`-taken |
 
   HUD, klok, saldo en console-meldingen gelijk. `probe3.mjs`: 0 fouten, zelfde 4 "no button"-stappen.
 - Gevonden, niet aangepast: de Phase 8.5.1-fix kan nooit starten. Hij wacht op

@@ -38,7 +38,7 @@ for (const t of ['home', 'jobs', 'map', 'contacts', 'places']) tabs[t] = await p
 rows.push({ tabs });
 await page.evaluate(() => { const s = globalThis.__berlinMetroGame.metroEconomy; s.contacts ??= {}; s.contacts.miro ??= {}; Object.assign(s.contacts.miro, { met: true, relationship: 1, lastTalkDay: s.home.day }); localStorage.setItem('metro-economy-v2', JSON.stringify(s)); document.dispatchEvent(new CustomEvent('metro-contacts-changed')); });
 rows.push(await state('2 Miro ontmoet'));
-await page.evaluate(() => globalThis.BerlinClock.nextMorning(8));
+await page.evaluate(() => globalThis.BerlinDev?.Clock.nextMorning(8));
 await page.waitForTimeout(2500);
 rows.push(await state('3 geslapen'));
 rows.push({ chats: await phoneTab('contacts') });

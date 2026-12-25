@@ -46,4 +46,4 @@ export const pets = {
 };
 clock.subscribe(() => { if (s) turn(); });
 week.bill('dogtax', { label: 'Hundesteuer', where: 'Finanzamt', src: 'pets', on: (d, n) => n % PETS.weeks === 0, cents: () => (pets.dog ? PETS.tax : 0) });
-globalThis.BerlinPets = pets;
+(globalThis.BerlinDev ??= {}).Pets = pets;

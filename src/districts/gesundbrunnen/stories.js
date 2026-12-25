@@ -4,7 +4,7 @@ import { YARD, STUDIO } from './ufer.js';
 import { FGATE } from './bad.js';
 
 const QUIET = [[-524, -3954], [-545, -3979], [-1783, -3689], [-3894, -4708]];
-const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
+const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < 150); }, pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], Z = 'ABCDEFGIKLMOPRSVWYZ-';
 const ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 const UFER = round(-2150, -3710, 150), SOLD = round(-1520, -4470, 230), LIBR = round(-1890, -3860, 100), BRIDGE = round(-985, -3310, 150), HOF = round(-1190, -5550, 160), COURT = round(-2140, -3510, 130), PANKE = round(-2240, -3540, 170), KOLONIE = round(-1840, -4480, 200);
 

@@ -3,8 +3,9 @@
 import { clock } from '../../state/Clock.js';
 import { season } from '../../state/Season.js';
 import { fixture, outcome, LENGTH } from './match.js';
+import { pick } from '../../state/Chance.js';
 
-const pick = a => a[(Math.random() * a.length) | 0], near = (X, Z, R) => (save, E) => Math.hypot(E.px - X, E.pz - Z) < R, today = () => fixture(clock.dayNumber, clock.weekday), ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
+const near = (X, Z, R) => (save, E) => Math.hypot(E.px - X, E.pz - Z) < R, today = () => fixture(clock.cityDay, clock.weekday), ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 /** Match day around a ground: minutes since kick-off between a and b. */
 const match = (g, a, b, X, Z, R) => (save, E) => { const f = today(), t = f ? clock.minute - f.kick : 1e9; return !!f && f.ground === g && t > a && t < b && Math.hypot(E.px - X, E.pz - Z) < R; };
 const OLY = [-11300, 330], AFO = [10720, 7120], ALLZ = 'ABCDEFGIKLMOPRSVWYZ-';
@@ -58,7 +59,7 @@ export const regulars = [
     hello: (m, d) => (m.k.part > 4 ? 'Dieter says hello! Can you believe it?' : d > 3 ? 'I am already at the letter Ö without you!' : m.bond > 2 ? 'Sit down, I need somebody with young eyes.' : 'Ah, the one who can hold thread.'),
     async talk(c, m) {
       if (c.first) { c.told(); await c.ask('“Rosi. I sew the flag for the back straight. Nineteen metres of beaver. My dining table is one metre sixty, so I sew him outdoors, in pieces, and people think I am homeless with taste.”', ['It is a beautiful beaver']); }
-      const F = c.E && fixture(c.day, clock.weekday), a = await c.ask(F?.ground === 'af' ? '“Today they play! And I have no left paw yet. So?”' : '“Well? Hands clean?”', ['Thread the needle for her', 'How is the flag getting on?', 'Tell me about the club']);
+      const F = c.E && fixture(clock.cityDay, clock.weekday), a = await c.ask(F?.ground === 'af' ? '“Today they play! And I have no left paw yet. So?”' : '“Well? Hands clean?”', ['Thread the needle for her', 'How is the flag getting on?', 'Tell me about the club']);
       if (a === 0) { if (m.k.thread === c.day) return void await c.ask('“You have done that today. If I had two of you, I would have a factory.”'); m.k.thread = c.day; m.k.threads = (m.k.threads || 0) + 1; c.time(5); m.bond++; await c.ask(m.k.threads === 5 ? '“Five! You know what, I sew your initial into the tail. Nobody will see it, but on Sunday you will know: I am part of the beaver.”' : 'You need four tries. She needs none, she only wants company. “Amber,” she says. “Not orange. Amber.”'); if (m.k.threads === 5) { c.give('schal-biber'); c.note('🧣 A Biber scarf, from the leftovers of the flag'); c.rep(3, 'Part of the beaver'); } else c.rep(1); return; }
       if (a === 2) return void await c.ask(pick(['“In winter they had no money for heating the pitch. So we lit three hundred candles round it. It did not help at all. It was wonderful.”', '“My husband laid the steps on the forest side. Volunteers, every evening after work, for the price of a beer. The beer we also paid ourselves.”', '“We lose a lot. But we lose together. Have you ever lost alone? It is much worse.”']));
       const p = m.k.part || 0; if (!ready(c, m)) return void await c.ask('“More tomorrow. I sew and I talk, but not both quickly.”');

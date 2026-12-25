@@ -23,7 +23,7 @@ Dicht: Westhafen (S41/S42), Bundesplatz (S41/S42/S46), Rathaus Steglitz (S1).
 12 nieuw (`ONLY_LINES=U9`) → 171 haltes.
 
 ## GOD-menu (zelfde dag)
-`src/lines/GodTeleport.js` = enige eigenaar van het teleportdeel: lijnchips U1–U9, lijst per lijn (overstapbadges, 📍 huidige halte), zoeken over alle lijnen, kopje Tools. `LineRuntime.installGod` maakt geen eigen blok meer; de API geeft `godStations`. Console: `BerlinGodTeleport.status()`, `.teleport('U9', 7)`.
+`src/lines/GodTeleport.js` = enige eigenaar van het teleportdeel: lijnchips U1–U9, lijst per lijn (overstapbadges, 📍 huidige halte), zoeken over alle lijnen, kopje Tools. `LineRuntime.installGod` maakt geen eigen blok meer; de API geeft `godStations`. Console: `BerlinDev.GodTeleport.status()`, `.teleport('U9', 7)`.
 
 ## Tests
 - `tools/consolidation/u9-test.mjs <url> <map>` (env `NORIDE=1` / `SKIP=1`) → 35/35 en 19/19.

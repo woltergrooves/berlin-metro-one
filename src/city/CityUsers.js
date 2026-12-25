@@ -7,6 +7,8 @@ import { Walker } from '../people/Crowd.js';
 import { People } from '../people/People.js';
 import { season } from '../state/Season.js';
 import { merged } from './CityPlaces.js';
+import { look } from '../state/Chance.js';
+import { clock } from '../state/Clock.js';
 
 const hash = (x, z, k = 0) => { const s = Math.sin(x * 12.9898 + z * 78.233 + k * 31.7) * 43758.5453; return s - Math.floor(s); }, TAU = Math.PI * 2, bell = (h, m, w) => Math.exp(-((h - m) ** 2) / (w * w));
 /** Who walks here, by kind of block (CityStream.kind); everybody else may come as well. */
@@ -14,7 +16,8 @@ export const WHO = { M: ['m_suit', 'f_office', 'm_suit', 'f_sweater'], E: ['m_ol
 /** How many of them, compared with a street in Mitte. */
 export const BUSY = { A: 1.1, B: 1, C: 0.95, M: 1.1, S: 0.8, F: 0.75, E: 0.8, D: 0.65, P: 0.9, O: 0.6, G: 0.35, V: 0.3, K: 0.4, I: 0.32, R: 0.5, Z: 0.25, L: 0.25, W: 0.16, Y: 0.4 };
 const COLD = ['m_parka', 'f_sweater', 'f_office', 'm_suit', 'm_old', 'f_old', 'm_hoodie'], NIGHT = ['m_club', 'f_club', 'm_hoodie', 'f_long', 'm_parka'];
-export function who(letter, h) { const r = Math.random(); if (season.winter && r < 0.55) return COLD[(Math.random() * COLD.length) | 0]; if ((h > 21 || h < 5) && r < 0.6) return NIGHT[(Math.random() * NIGHT.length) | 0]; const l = WHO[letter]; return l && r < 0.7 ? l[(Math.random() * l.length) | 0] : null; }
+/** R: the dice of this place (Chance.js). */
+export function who(letter, h, R) { const r = R(); if (season.winter && r < 0.55) return R.of(COLD); if ((h > 21 || h < 5) && r < 0.6) return R.of(NIGHT); const l = WHO[letter]; return l && r < 0.7 ? R.of(l) : null; }
 
 // Nobody has a picnic here: sheep, goats and memorials [x, z, radius]
 const NO_LAWN = [[6853, -494, 190], [1922, 8257, 34], [6980, 9110, 260], [-12122, 10240, 40], [4002, 3521, 300], [8810, 3880, 90], [-16710, 9225, 110], [-2938, 10958, 90], [5363, 659, 120]];
@@ -30,7 +33,7 @@ export class CityUsers {
   }
   /** What people would do around here now → [distance, key, make()] */
   plans(h) {
-    const e = this.life.eye, S = this.life.stream, L = [], dry = season.rain < 0.1 && season.snowing < 0.1, off = (globalThis.BerlinClock?.weekday ?? 0) > 4, add = (d, k, f, w = 1) => L.push([d - w * 12, k, f]), play = [];
+    const e = this.life.eye, S = this.life.stream, L = [], dry = season.rain < 0.1 && season.snowing < 0.1, off = clock.weekday > 4, add = (d, k, f, w = 1) => L.push([d - w * 12, k, f]), play = [];
     for (const [t] of this.life.lists) {
       if (t.d > 60) continue; for (const s of t.places?.spots || []) {
         const x = s[1] + t.cx, z = s[2] + t.cz, d = Math.hypot(x - e.x, z - e.z); if (d > 46) continue; const n = s[0], r = hash(x, z), key = `${n}${x.toFixed(1)},${z.toFixed(1)}`;
@@ -52,17 +55,17 @@ export class CityUsers {
   // ── What they do: each returns { w: walkers, tick(dt) } ──
   playground(x, z) {
     const w = [], g = this.near(x, z, 4, 7, 1); if (g) w.push(this.man(...g, { kind: ['f_sweater', 'm_shirt', 'f_long', 'm_parka'][(hash(x, z) * 4) | 0], yaw: Math.atan2(x - g[0], z - g[1]), set: { phone: hash(z, x) > 0.5 } })); for (let i = 0; i < 3; i++) { const q = this.near(x, z, 1.5, 6, 3 + i); if (q) w.push(this.man(...q, { kind: ['f_stripe', 'm_hoodie', 'm_shirt', 'f_sweater'][(i + hash(x, z) * 4 | 0) % 4], size: 0.62 + 0.1 * hash(i, x), pace: 2.6, act: 'run' })); }
-    return { w, tick: () => { for (const m of w) if (m.act && !m.target && Math.random() < 0.012) { const q = this.near(x, z, 1, 8, Math.random() * 99); if (q && !this.life.stream.crosses(m.pos.x, m.pos.z, ...q)) m.to(...q); } } };
+    return { w, tick: () => { for (const m of w) if (m.act && !m.target && look() < 0.012) { const q = this.near(x, z, 1, 8, look() * 99); if (q && !this.life.stream.crosses(m.pos.x, m.pos.z, ...q)) m.to(...q); } } };
   }
   match(x, z, yaw = 0, hoop = false) {   // whoever is closest to the ball goes for it and plays it on, now and then at the goal
     const fx = Math.sin(yaw), fz = Math.cos(yaw), w = [], cx = x + fx * (hoop ? 3.2 : 8), cz = z + fz * (hoop ? 3.2 : 8); for (let i = 0; i < (hoop ? 2 : People.mobile() ? 3 : 4); i++) { const a = i * 1.7 + 0.4, r = hoop ? 1.6 : 4.5; w.push(this.man(cx + Math.sin(a) * r, cz + Math.cos(a) * r, { kind: ['m_shirt', 'f_stripe', 'm_hoodie', 'f_long'][i], pace: 3.4 })); }
     const b = { x: cx, z: cz, y: 0.21, vx: 0, vz: 0, vy: 0, hoop }; let rest = 0; return { w, ball: b, tick: dt => {
       b.vy -= 9.8 * dt; b.x += b.vx * dt; b.z += b.vz * dt; b.y += b.vy * dt; if (b.y < 0.21) { b.y = 0.21; b.vy = b.vy < -1 ? -b.vy * 0.55 : 0; b.vx *= 1 - dt * 1.1; b.vz *= 1 - dt * 1.1; } const u = (b.x - x) * fx + (b.z - z) * fz, s = (b.x - x) * fz - (b.z - z) * fx; if (u < 0.2 || u > (hoop ? 8 : 20) || Math.abs(s) > (hoop ? 5 : 10)) { b.vx = b.vz = 0; b.x = cx; b.z = cz; b.y = 1.4; }
-      if ((rest -= dt) > 0) return; const near = w.map(m => [Math.hypot(m.pos.x - b.x, m.pos.z - b.z), m]).sort((p, q) => p[0] - q[0]), [d, m] = near[0]; if (d < 0.75 && b.y < 1.3) { const goal = Math.random() < 0.3 || hoop, o = goal ? { x: x + (Math.random() - 0.5) * 1.6 * fz, z: z - (Math.random() - 0.5) * 1.6 * fx } : near.at(-1)[1].pos, dx = o.x - b.x, dz = o.z - b.z, L = Math.hypot(dx, dz) || 1, v = hoop ? Math.sqrt(L * 5.2) : goal ? 11 : 4 + L * 0.5; b.vx = dx / L * v; b.vz = dz / L * v; b.vy = hoop ? 6.6 : goal ? 2.6 : 1; if (hoop) b.y = 1.9; rest = 0.7; m.target = null; } else if (!m.target || Math.hypot(m.target[0] - b.x, m.target[1] - b.z) > 0.6) m.to(b.x, b.z);
-      for (const [, q] of near.slice(1)) if (!q.target && Math.random() < 0.02) { const a = Math.random() * TAU, r = hoop ? 2 : 6; q.to(cx + Math.sin(a) * r, cz + Math.cos(a) * r); } } };
+      if ((rest -= dt) > 0) return; const near = w.map(m => [Math.hypot(m.pos.x - b.x, m.pos.z - b.z), m]).sort((p, q) => p[0] - q[0]), [d, m] = near[0]; if (d < 0.75 && b.y < 1.3) { const goal = look() < 0.3 || hoop, o = goal ? { x: x + (look() - 0.5) * 1.6 * fz, z: z - (look() - 0.5) * 1.6 * fx } : near.at(-1)[1].pos, dx = o.x - b.x, dz = o.z - b.z, L = Math.hypot(dx, dz) || 1, v = hoop ? Math.sqrt(L * 5.2) : goal ? 11 : 4 + L * 0.5; b.vx = dx / L * v; b.vz = dz / L * v; b.vy = hoop ? 6.6 : goal ? 2.6 : 1; if (hoop) b.y = 1.9; rest = 0.7; m.target = null; } else if (!m.target || Math.hypot(m.target[0] - b.x, m.target[1] - b.z) > 0.6) m.to(b.x, b.z);
+      for (const [, q] of near.slice(1)) if (!q.target && look() < 0.02) { const a = look() * TAU, r = hoop ? 2 : 6; q.to(cx + Math.sin(a) * r, cz + Math.cos(a) * r); } } };
   }
   pingpong(x, z, yaw) { const fx = Math.sin(yaw), fz = Math.cos(yaw), w = [1, -1].map((s, i) => this.man(x + fx * 1.85 * s, z + fz * 1.85 * s, { yaw: s > 0 ? yaw + Math.PI : yaw, kind: i ? 'f_stripe' : 'm_hoodie', set: { talk: true } })), b = { x, y: 1, z, hoop: false, small: true }; let t = 0; return { w, ball: b, tick: dt => { t += dt; const k = t % 1.5 / 1.5, u = k < 0.5 ? k * 4 - 1 : 3 - k * 4; b.x = x + fx * u * 1.5; b.z = z + fz * u * 1.5; b.y = 0.86 + Math.abs(Math.sin((1 - Math.abs(u)) * Math.PI * 1.1)) * 0.24; } }; }
-  gardener(x, z, yaw) { const q = this.near(x, z, 2.2, 5, 4); if (!q) return null; const m = this.man(...q, { yaw: yaw + 2, kind: hash(x, z) > 0.5 ? 'm_old' : 'f_old', pace: 0.7 }); return { w: [m], tick: () => { if (!m.target && Math.random() < 0.004) { const p = this.near(x, z, 1.8, 6, Math.random() * 99); if (p && !this.life.stream.crosses(m.pos.x, m.pos.z, ...p)) m.to(...p); } } }; }
+  gardener(x, z, yaw) { const q = this.near(x, z, 2.2, 5, 4); if (!q) return null; const m = this.man(...q, { yaw: yaw + 2, kind: hash(x, z) > 0.5 ? 'm_old' : 'f_old', pace: 0.7 }); return { w: [m], tick: () => { if (!m.target && look() < 0.004) { const p = this.near(x, z, 1.8, 6, look() * 99); if (p && !this.life.stream.crosses(m.pos.x, m.pos.z, ...p)) m.to(...p); } } }; }
   angler(x, z) { const S = this.life.stream; let yaw = 0, b = 0; for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; let n = 0; for (let r = 2; r < 12; r += 2) if (S.nav(x + Math.sin(a) * r, z + Math.cos(a) * r) === 4) n++; if (n > b) { b = n; yaw = a; } } if (!b) return null; const m = this.man(x, z, { yaw, kind: 'm_old' }); return { w: [m], rod: [x + Math.cos(yaw) * 0.25, z - Math.sin(yaw) * 0.25, yaw] }; }
   sitters(x, z, yaw, off, n) { const w = []; for (let i = 0; i < n; i++) { const s = i ? -1 : 1, X = x + Math.sin(yaw) * off * s, Z = z + Math.cos(yaw) * off * s; w.push(this.man(X, Z, { yaw: s > 0 ? yaw + Math.PI : yaw, set: { sit: true, seat: 0.45, talk: !i } })); } return { w }; }
   bench(q) { const two = hash(q[2], q[0]) > 0.6, w = []; for (let i = 0; i < (two ? 2 : 1); i++) { const s = two ? (i ? 0.42 : -0.42) : (hash(q[0], q[2]) - 0.5) * 0.8; w.push(this.man(q[0] + Math.cos(q[3]) * s + Math.sin(q[3]) * 0.12, q[2] - Math.sin(q[3]) * s + Math.cos(q[3]) * 0.12, { yaw: q[3], set: { sit: true, seat: 0.45, phone: !two && hash(q[2], q[0], 3) > 0.4, talk: two && !i } })); } return { w }; }

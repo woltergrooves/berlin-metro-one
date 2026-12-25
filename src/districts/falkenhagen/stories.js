@@ -3,7 +3,7 @@
 import { season } from '../../state/Season.js';
 
 const QUIET = [[-17348, -5793], [-17656, -4336], [-17984, -3975], [-15652, -6444], [-14591, -6119], [-15790, -4677], [-18333, -4557]], calm = E => QUIET.every(([x, z]) => Math.hypot(E.px - x, E.pz - z) > 190), ANY = (...L) => (s, E) => calm(E) && L.some(([x, z, r]) => Math.hypot(E.px - x, E.pz - z) < r), both = (a, b) => (s, E) => a(s, E) && b(s, E), ALLZ = 'ABCDEFGHIKLMOPRSVWYZ-', AT = ['walk', 'green', 'bench', 'station', 'plaza'];
-const pick = (c, L) => L[(c.day + L.length) % L.length], ready = (c, m) => (m.k.step ?? -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; }, LAKE = [-16340, -3380, 330], EAST = [-16230, -3200, 260], CENTRE = [-15540, -3750, 330], SPEK = [-16950, -3750, 330], SIEG = [-15590, -3440, 260], STIFT = [-14310, -5930, 380], dry = () => season.rain < 0.3;
+const pick = (c, L) => L[(c.cityDay + L.length) % L.length], ready = (c, m) => (m.k.step ?? -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; }, LAKE = [-16340, -3380, 330], EAST = [-16230, -3200, 260], CENTRE = [-15540, -3750, 330], SPEK = [-16950, -3750, 330], SIEG = [-15590, -3440, 260], STIFT = [-14310, -5930, 380], dry = () => season.rain < 0.3;
 
 export const scenes = [
   { id: 'fk-korb', zone: ALLZ, w: 9, hours: [8, 18], again: 6, at: AT, when: ANY(CENTRE, SPEK), cast: [{ k: 'm_hoodie', seed: 6510, at: [0, 0], name: 'Milan, nine' }], props: [['crate', 0.7, 0.2]], call: ['Not so fast! It is swinging!'], label: 'Who is up there?',

@@ -24,7 +24,7 @@ await page.waitForFunction(() => window.BerlinCoreReady === true, null, { timeou
 await page.evaluate(() => document.querySelector('#startButton')?.click());
 const snap = () => page.evaluate(() => {
   const g = globalThis.__berlinMetroGame || {};
-  const tasks = globalThis.BerlinTick?.list?.() ?? [];
+  const tasks = globalThis.BerlinDev?.Tick?.list?.() ?? [];
   return {
     sinceSaveS: null,
     streetOutdoorVersion: g.streetOutdoorVersion ?? null,
@@ -33,7 +33,7 @@ const snap = () => page.evaluate(() => {
     untilTasks: tasks.filter(t => t.kind === 'until').map(t => t.name),
     consistency: globalThis.BerlinStationConsistency ?? null,
     hinterhof: globalThis.BerlinHinterhofLocation?.validate?.() ?? null,
-    hooks: globalThis.BerlinTick?.frames?.().length ?? null,
+    hooks: globalThis.BerlinDev?.Tick?.frames?.().length ?? null,
   };
 });
 const at = async s => { const w = tSave + s * 1000 - Date.now(); if (w > 0) await page.waitForTimeout(w); const r = await snap(); r.sinceSaveS = s; return r; };

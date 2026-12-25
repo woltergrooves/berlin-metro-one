@@ -6,7 +6,7 @@ import { BED } from './bed.js';
 
 const Z = 'ABCDEFGIKLMOPRSVWYZ-', round = (x, z, r, also) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r && (!also || also());
 const PARK = round(-540, -9500, 210), DEERS = round(-560, -9735, 130), YARD = round(-800, -11030, 120), CROSS = round(-930, -11050, 170), TRAM = round(765, -9545, 110), FRENCH = round(1940, -9790, 190), WALLWAY = round(-2190, -11285, 160), HILLFOOT = round(400, -13290, 230);
-const pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
+const pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 
 export const scenes = [
   { id: 'bf-schild', zone: Z, w: 2.6, hours: [9, 19], again: 5, when: PARK, at: ['walk', 'green', 'bench', 'wall'], cast: [{ k: 'm_suit', seed: 9841, at: [0, 0], name: 'A man with a label in his hand' }], call: ['Excuse me. Do you know this tree?', 'It was lying here. Between two of them!'], label: 'What have you got there?',

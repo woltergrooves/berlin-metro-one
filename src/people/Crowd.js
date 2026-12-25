@@ -118,4 +118,4 @@ export class Walker {
 void People.preload().catch(e => console.warn('[Berlin Life] people not loaded', e));
 Tick.frame('People', { before: update });
 export const Crowd = { status: () => ({ hosted: hosted.size, live, max: MAX, ...People.status() }) };
-globalThis.BerlinCrowd = Crowd;
+(globalThis.BerlinDev ??= {}).Crowd = Crowd;

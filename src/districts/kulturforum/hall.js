@@ -23,7 +23,7 @@ const QUIET = [11, 6, 3, 11, 4, 6, 7, 8], calm = i => QUIET[Math.abs(i) % 8] + 1
 export class Hall extends Room {
   /** go(where) leaves for the foyer; N = tonight { part, … } */
   constructor(ctx, go, N) {
-    super({ name: 'Philharmonie · Großer Saal', W: 60, D: 70, H: 20, wall: null, floor: null, ceiling: null, light: '#ffe9c8' }); Object.assign(this, { ctx, go, N, part: N.part, piece: programme(ctx.clock.dayNumber)[N.part - 1], state: 'find', st: 0, lift: rowY(4), want: rowY(4), dimmed: 0, lit: -1, blacks: new Map(), house: [], O: new Orchestra({ wet: 0.55, vol: 0.85, drums: 1.5 }) }); this.music = this.O;
+    super({ name: 'Philharmonie · Großer Saal', W: 60, D: 70, H: 20, wall: null, floor: null, ceiling: null, light: '#ffe9c8' }); Object.assign(this, { ctx, go, N, part: N.part, piece: programme(ctx.clock.cityDay)[N.part - 1], state: 'find', st: 0, lift: rowY(4), want: rowY(4), dimmed: 0, lit: -1, blacks: new Map(), house: [], O: new Orchestra({ wet: 0.55, vol: 0.85, drums: 1.5 }) }); this.music = this.O;
     this.build(k => this.make(k)); this.fill(); this.players(); this.lookAt = 0;
   }
   title(t, l, ms = 7500) { this.ctx.title().show(t, l, ms); }

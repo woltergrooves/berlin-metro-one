@@ -60,4 +60,4 @@ export const StationModels = {
   /** For the start (SpawnPoint): is anything still on its way? */
   check: () => ({ queued: queue.length, loading: busy, loads, errors: [...errors], stations: [...records.values()].map(r => `${r.profile.line}:${r.profile.name}`) }),
 };
-globalThis.BerlinStations = StationModels;
+(globalThis.BerlinDev ??= {}).Stations = StationModels;

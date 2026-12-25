@@ -5,7 +5,7 @@
 // This runs once at boot, before any system reads localStorage: it walks every save key (also the
 // JSON strings nested in the save-slot registry) and replaces known old texts with their English
 // version. Only text values change — keys, ids and numbers stay untouched.
-// Console: BerlinEnglishMigration.status()
+// Console: BerlinDev.EnglishMigration.status()
 
 const FLAG = 'berlin-en-strings-v1';
 const DUTCH = /\b(de|het|een|naar|voor|bij|niet|geen|nog|je|van|op|uit|met|Koerier\w*|Buurvrouw|bezorg\w*|halte\w*|Dag)\b/;
@@ -62,4 +62,4 @@ async function run() {
 }
 
 try { await run(); } catch (e) { status.error = String(e); console.warn('[Berlin Life] English save migration failed', e); }
-globalThis.BerlinEnglishMigration = { status: () => ({ ...status }) };
+(globalThis.BerlinDev ??= {}).EnglishMigration = { status: () => ({ ...status }) };

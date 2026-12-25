@@ -10,8 +10,9 @@
 import * as THREE from 'three';
 import { Walker } from '../people/Crowd.js';
 import { SIZE } from '../data/cars.js';
+import { pick } from '../state/Chance.js';
 
-const HALF = { car_hatch: [2.02, 0.86], car_sedan: [2.36, 0.9], car_wagon: [2.36, 0.88], car_van: [2.56, 0.98], car_old: [2.26, 0.82], car_suv: [2.16, 0.92] }, pick = a => a[(Math.random() * a.length) | 0];
+const HALF = { car_hatch: [2.02, 0.86], car_sedan: [2.36, 0.9], car_wagon: [2.36, 0.88], car_van: [2.56, 0.98], car_old: [2.26, 0.82], car_suv: [2.16, 0.92] };
 const JUMP = ['“Ey! Spinnst du?”', '“This is a pavement, not a race track!”', '“Hast du sie noch alle?!”', '“I nearly had a heart attack!”', '“Augen auf im Straßenverkehr!”', '“Who gave you a licence?”'];
 const DOWN = ['“Au! Are you blind?”', '“My knee … I am calling the police!”', '“Stay right there! I have got your number plate!”', '“You just drove into me!”'];
 const SHOVE = ['“Ey, pass uff!”', '“Easy. The pavement is wide enough.”', '“Hallo? I am standing here.”', '“Sorry. No, wait, that was you.”', '“Nich so stürmisch.”'], RIDER = ['“My bike! Look at my bike!”', '“I had right of way!”', '“Typical car driver!”'];
@@ -26,7 +27,7 @@ export class CityBodies {
   *near(x, z, r) {
     const R = this.city.root.matrixWorld.elements; for (const w of Walker.live) { const m = w.fig?.root.parent?.matrixWorld.elements; if (!m || m[0] < 0.999 || m[10] < 0.999) continue; const px = w.pos.x + m[12] - R[12], pz = w.pos.z + m[14] - R[14], y = w.pos.y + m[13] - R[13]; if (y > 0.9 || y < -0.5 || Math.abs(px - x) > r || Math.abs(pz - z) > r) continue; yield [w, px, pz]; }
   }
-  shout(w, list, wait = 2500) { const t = performance.now(), E = this.life2(); if (t - this.said < wait || !E || E.talk) return; this.said = t; w.bubbleName ||= ''; E.shout(w, typeof list === 'string' ? list : pick(list)); }
+  shout(w, list, wait = 2500) { const t = performance.now(), E = this.life2(); if (t - this.said < wait || !E || E.talk) return; this.said = t; w.bubbleName ||= ''; E.shout(w, typeof list === 'string' ? list : pick(list, w.seed)); }
   // ── On foot ──
   /** Where you end up when you want to stand at (x, z). fast = you are in a hurry. */
   walk(x, z, fast) {

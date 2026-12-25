@@ -6,7 +6,7 @@ import { season } from '../../state/Season.js';
 const QUIET = [[3432, -2815, 170], [3500, -2700, 260], [3700, -2580, 330], [3950, -2430, 330], [4100, -2300, 300], [393, -5466, 160]], Z = 'ABCDEFGIKLMOPRSVWYZ-';
 const round = (x, z, r, also) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < q[2]) && (!also || also()); };
 const LAKE = round(3790, -3800, 330), WARM = round(3790, -3800, 330, () => season.mild), ALT = round(60, -5665, 300), HALL = round(-265, -5560, 130), PARK = round(-640, -5610, 240), CALI = round(1605, -3620, 170), PALACE = round(-40, -6540, 230), HEINI = round(2060, -5070, 230);
-const pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
+const pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 
 export const scenes = [
   { id: 'pk-erbsen', zone: Z, w: 1.9, hours: [8, 19], again: 5, when: LAKE, at: ['water', 'green', 'walk'], cast: [{ k: 'm_old', seed: 9801, at: [0, 0], name: 'Man with peas' }], props: [['bags', 0.6, 0.1]], call: ['Not bread. Peas!', 'Forty-one. I have counted.'], label: 'What are you feeding them?',

@@ -5,7 +5,7 @@
 //   corners   floor, wall and ceiling shade each other where they meet; the trough of the track is dark
 // Materials that only exist above ground have `defines.NO_STATION` (CityMaterials.js) and do not carry any of this.
 // It hangs in three.js' own shader chunks (Standard materials only), with one shared set of numbers; switched off (w = 0) it costs one test per pixel.
-// Off: localStorage 'berlin-stationlight' = '0'. Console: BerlinStationLight.status(), .shoot().
+// Off: localStorage 'berlin-stationlight' = '0'. Console: BerlinDev.StationLight.status(), .shoot().
 import * as THREE from 'three';
 import { Tick } from './Tick.js';
 import { lampsOf, lookOf } from '../lines/StationLook.js';
@@ -88,4 +88,4 @@ export const StationLight = {
   shoot() { kept.clear(); if (at) { at.since = 0; at.wait = 0; } }, status: () => ({ ...status, kept: [...kept.keys()], row: { ...V.slRow }, min: { ...V.slMin }, max: { ...V.slMax } }),
 };
 Tick.frame('StationLight', { after: () => StationLight.after(), under: true });
-globalThis.BerlinStationLight = StationLight;
+(globalThis.BerlinDev ??= {}).StationLight = StationLight;

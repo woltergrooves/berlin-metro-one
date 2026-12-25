@@ -26,4 +26,4 @@ export async function sharpen(renderer) {
   } catch (e) { status.state = 'off'; status.error = String(e.message || e); console.info('[City] sharp façades stay off:', status.error); } finally { loader.dispose(); status.ms = Math.round(performance.now() - t0); }
 }
 export const Sharp = { status: () => ({ ...status }) };
-globalThis.BerlinSharp = Sharp;
+(globalThis.BerlinDev ??= {}).Sharp = Sharp;

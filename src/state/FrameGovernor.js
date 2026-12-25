@@ -11,4 +11,4 @@ export const FrameGovernor = {
   hold(on) { held = on; n = sum = slow = good = 0; if (on) i = 0; apply?.(); },
   status() { return { scale: this.scale, ms: +this.ms.toFixed(1), changes: this.changes, capped }; },
 };
-globalThis.BerlinFrames = FrameGovernor;
+(globalThis.BerlinDev ??= {}).Frames = FrameGovernor;

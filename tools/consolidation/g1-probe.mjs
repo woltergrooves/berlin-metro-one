@@ -1,6 +1,6 @@
 // Mijlpaal 0 / G1 (prestaties): kosten per frame-hook meten, oud vs. nieuw.
 // Start een nieuwe save, wacht tot de systemen stil staan en meet daarna over een venster:
-// gemiddelde ms per frame voor elke hook (verschil van twee BerlinTick.frames()-snapshots), frames, fouten.
+// gemiddelde ms per frame voor elke hook (verschil van twee BerlinDev?.Tick.frames()-snapshots), frames, fouten.
 // Fase A: speler op het startstation (U2). Fase B: speler in de U8-hal (Alexanderplatz), als dat lukt.
 // Usage: node g1-probe.mjs <url> <out.json> [vensterMs=20000]
 import { chromium, devices } from 'playwright';
@@ -21,7 +21,7 @@ const flags = () => page.evaluate(() => { const g = globalThis.__berlinMetroGame
 let last = '', stable = 0; const t0 = Date.now();
 while (Date.now() - t0 < 100000 && stable < 5) { await page.waitForTimeout(2000); const f = JSON.stringify(await flags()); stable = f === last ? stable + 1 : 0; last = f; }
 const snap = () => page.evaluate(() => ({ t: performance.now(), frame: globalThis.__berlinMetroGame.renderer.info.render.frame,
-  hooks: globalThis.BerlinTick.frames().map(h => ({ name: h.name, runs: h.runs, busy: h.avgMs * h.runs, errors: h.errors })),
+  hooks: globalThis.BerlinDev?.Tick.frames().map(h => ({ name: h.name, runs: h.runs, busy: h.avgMs * h.runs, errors: h.errors })),
   scene: (() => { let n = 0; globalThis.__berlinMetroGame.scene.traverse(() => n++); return n; })() }));
 async function measure(label) {
   const a = await snap(); await page.waitForTimeout(+win); const b = await snap();

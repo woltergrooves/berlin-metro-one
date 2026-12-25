@@ -32,7 +32,7 @@ const GLOBE = ['It lies under the open middle of the roof, so that it rains on t
 
 export class Hill {
   constructor(ctx, root, tools) { Object.assign(this, { ctx, root, ...tools, mode: null }); this.me = ctx.game.player; }
-  get wind() { return windOf(this.ctx.clock.dayNumber); }
+  get wind() { return windOf(this.ctx.clock.cityDay); }
   stick() { const i = this.me.input; return [clamp(i?.moveX || 0, -1, 1), clamp(i?.moveY || 0, -1, 1)]; }
   start() {
     if (this.mode) return; this.mode = 'up'; this.s = 0; this.last = 0; this.n = 0; const F = frame(...STAIR); this.look = Math.atan2(-F.c, -F.s); this.act = this.ride({ n: 'lf-hill', f: t => this.frame(t) }, () => this.button());

@@ -4,7 +4,7 @@ import { season } from '../../state/Season.js';
 
 const Z = 'ABCDEFGIKLMOPRSVWYZ-', round = (x, z, r, also) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && Math.hypot(a + 16710, b - 9225) > 260 && (!also || also()); };
 const BEACH = round(-15905, 8620, 260, () => season.mild && season.month > 4 && season.month < 10), STAIRS = round(-15840, 8640, 170), LANDING = round(-19650, 9590, 130), ISLE = round(-19700, 9330, 330), HARBOUR = round(-16010, 10460, 190), GARDEN = round(-16740, 9690, 110), HILL = round(-20040, 10070, 130), COLD = round(-15880, 8620, 260, () => season.winter);
-const pick = (c, a) => a[Math.abs(c.day * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
+const pick = (c, a) => a[Math.abs(c.cityDay * 7 + a.length) % a.length], ready = (c, m) => (m.k.step || -9) < c.day, done = (c, m, part) => { m.k.part = part; m.k.step = c.day; };
 
 export const scenes = [
   { id: 'wa-loch', zone: Z, w: 2.2, hours: [10, 18], again: 5, when: BEACH, at: ['walk', 'green', 'wall'], cast: [{ k: 'm_shirt', seed: 7801, at: [0, 0], name: 'A father with a bucket' }], props: [['bags', 0.7, 0.1]], call: ['Do you have a spade for grown-ups?', 'It is only for the children. Of course.'], label: 'What are you building?',

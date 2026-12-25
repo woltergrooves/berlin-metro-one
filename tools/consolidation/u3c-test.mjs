@@ -23,7 +23,7 @@ await page.waitForFunction(() => globalThis.BerlinLines?.U3?.status().installed 
 await page.waitForTimeout(15000);
 const shot = async name => { const s = await page.context().newCDPSession(page); const r = await s.send('Page.captureScreenshot', { format: 'png' }); await fs.writeFile(`${outDir}/${name}.png`, Buffer.from(r.data, 'base64')); await s.detach(); };
 const pos = () => page.evaluate(() => { const g = globalThis.__berlinMetroGame, p = g.player; return { x: p.position.x, z: p.position.z, line: p.__line, st: p.__lineStation, u8: p.__u8FullStation, hint: document.querySelector('#hint, .hint')?.textContent || '' }; });
-await page.evaluate(h => globalThis.BerlinClock?.setHour?.(Number(h)), hour);
+await page.evaluate(h => globalThis.BerlinDev?.Clock?.setHour?.(Number(h)), hour);
 
 // 1. Afgesloten trapgaten: zichtbaar, en je loopt er niet in.
 for (const [i, label] of [[8, 'S'], [9, 'U7'], [11, 'U9']]) {

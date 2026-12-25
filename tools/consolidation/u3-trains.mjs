@@ -20,7 +20,7 @@ await page.evaluate(() => document.querySelector('#startButton')?.click());
 await page.waitForFunction(() => globalThis.BerlinLines?.U3?.status().installed && globalThis.BerlinLines?.U1?.status().installed, null, { timeout: 200000 });
 await page.waitForFunction(() => globalThis.BerlinLines.U3.status().model !== 'laden', null, { timeout: 120000 }).catch(() => console.log('model laadt niet'));
 await page.waitForTimeout(6000);
-await page.evaluate(h => globalThis.BerlinClock?.setHour?.(Number(h)), hour);
+await page.evaluate(h => globalThis.BerlinDev?.Clock?.setHour?.(Number(h)), hour);
 const st = l => page.evaluate(l => globalThis.BerlinLines[l].status(), l);
 const P = () => page.evaluate(() => { const p = globalThis.__berlinMetroGame.player; return { line: p.__line, st: p.__lineStation, x: +p.position.x.toFixed(1), z: +p.position.z.toFixed(1), riding: p.__lineTrain?.id ?? null }; });
 async function settle(ms) { const f0 = await page.evaluate(() => globalThis.__berlinMetroGame.renderer.info.render.frame); await page.waitForFunction(n => globalThis.__berlinMetroGame.renderer.info.render.frame > n, f0 + 4, { timeout: 300000 }); await page.waitForTimeout(ms); }

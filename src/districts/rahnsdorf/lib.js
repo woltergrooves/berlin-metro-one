@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Build, M, picture, many } from '../kit.js';
 import { Ambience } from '../../systems/Ambience.js';
+import { look } from '../../state/Chance.js';
 
 export const PI = Math.PI, TAU = PI * 2, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, smooth = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 /** The same number for the same place, on every device. */
@@ -78,7 +79,7 @@ export const Snd = {
   wash: v => n(620, 0.5, 1.6, 0.07 * v, 0, 'bandpass', 0.5, 380),
   paddle: (v = 1) => { n(900, 0.8, 0.42, 0.13 * v, 0, 'bandpass', 0.05, 420); for (const t of [0.5, 0.62, 0.8]) o(1300 - t * 500, 0.07, 0.018 * v, t, 'sine', 800); }, plop: (v = 1) => { n(900, 1.1, 0.14, 0.2 * v, 0, 'bandpass', 0.003, 420); o(520, 0.13, 0.1 * v, 0.02, 'sine', 240); }, step: i => { n(700 * (i % 2 ? 1.07 : 1), 1, 0.08, 0.12); },
   thud: () => { n(240, 1.2, 0.22, 0.4); o(70, 0.3, 0.3, 0, 'triangle', 45); }, hey: f => { o(f ? 480 : 230, 0.16, 0.07, 0, 'triangle', f ? 560 : 270, 0.03); o(f ? 560 : 270, 0.26, 0.08, 0.2, 'triangle', f ? 400 : 190, 0.03); }, quack: () => { for (let i = 0; i < 4; i++) { o(330 - i * 12, 0.09, 0.05, i * 0.15, 'sawtooth', 240, 0.01); n(1100, 3, 0.08, 0.05, i * 0.15); } },
-  row: (v = 1) => { o(190, 0.22, 0.03, 0, 'sawtooth', 150, 0.05); n(700, 0.8, 0.5, 0.15 * v, 0.12, 'bandpass', 0.08, 380); for (const t of [0.75, 0.86]) o(1200 - t * 400, 0.06, 0.016 * v, t, 'sine', 760); }, sizzle: v => n(5200, 0.7, 0.3, 0.05 * v, 0, 'highpass', 0.04), crackle: v => n(2600 + Math.random() * 2400, 7, 0.03, 0.16 * v), lid: () => { o(1240, 0.5, 0.06); o(1870, 0.35, 0.04); n(900, 2, 0.08, 0.15); },
+  row: (v = 1) => { o(190, 0.22, 0.03, 0, 'sawtooth', 150, 0.05); n(700, 0.8, 0.5, 0.15 * v, 0.12, 'bandpass', 0.08, 380); for (const t of [0.75, 0.86]) o(1200 - t * 400, 0.06, 0.016 * v, t, 'sine', 760); }, sizzle: v => n(5200, 0.7, 0.3, 0.05 * v, 0, 'highpass', 0.04), crackle: v => n(2600 + look() * 2400, 7, 0.03, 0.16 * v), lid: () => { o(1240, 0.5, 0.06); o(1870, 0.35, 0.04); n(900, 2, 0.08, 0.15); },
   gong: (v = 1) => { for (const [f, a, l] of [[640, 0.15, 1.1], [1620, 0.07, 0.6], [2510, 0.04, 0.4]]) o(f, l, a * v); }, motor: (v, r) => { o(58 + r * 74, 0.36, 0.05 * v, 0, 'sawtooth', 0, 0.08); n(300 + r * 500, 0.8, 0.36, 0.06 * v, 0, 'bandpass', 0.08); }, joint: v => { for (const t of [0, 0.11]) n(190, 1.3, 0.07, 0.32 * v, t, 'lowpass'); }, brake: () => n(2700, 9, 1.5, 0.035, 0, 'bandpass', 0.25, 1900), scrape: () => { for (const t of [0, 0.16, 0.3]) n(2100, 1.6, 0.13, 0.13, t, 'bandpass', 0.03, 1500); },
   organ: L => { for (const [f, t, l] of L) for (const [k, a] of [[1, 0.05], [2, 0.03], [3, 0.012], [4, 0.01]]) o(f * k, l, a, t, 'sine', 0, 0.07); },
 };
