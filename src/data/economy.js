@@ -20,8 +20,8 @@ export const WORK = {
   courier: { name: 'Parcel courier', when: 'friday', slip: 1, step: '9', steps: [[0, 2800, 300, 480, 2, 12], [10, 4250, 550, 660, 1, 6], [25, 5450, 650, 660, 1, 6], [60, 8000, 1100, 780, 1, 6]] },
   kutsche: { name: 'Kutsche', when: 'friday', made: 1, steps: [[0, 2000, 400, 435, 2, 14], [10, 2550, 550, 400, 3, 21], [40, 3200, 700, 390, 3, 21], [120, 4650, 1100, 420, 2, 14]] },
   tarek: { name: 'Painting for Tarek', when: 'friday', step: '24', steps: [[0, 2500, 0, 480, 1, 3], [4, 3750, 0, 560, 1, 3], [10, 5000, 0, 640, 1, 3], [20, 7500, 0, 780, 1, 3]] },
-  bvg: { name: 'U-Bahn driver', when: 'friday', slip: 1, step: '25', steps: [[0, 3200, 0, 480, 1, 5], [3, 4100, 0, 520, 1, 5], [10, 5450, 150, 600, 1, 5], [30, 6900, 250, 600, 1, 5]] },
-  fundbuero: { name: 'Lost property office', when: 'friday', slip: 1, step: '25', steps: [[0, 1700, 250, 420, 2, 10], [6, 2700, 500, 450, 1, 5], [15, 4000, 650, 500, 1, 5], [30, 6100, 950, 600, 1, 5]] },
+  bvg: { name: 'U-Bahn driver', when: 'friday', slip: 1, made: 1, steps: [[0, 3200, 0, 480, 1, 5], [3, 4100, 0, 520, 1, 5], [10, 5450, 150, 600, 1, 5], [30, 6900, 250, 600, 1, 5]] },
+  fundbuero: { name: 'Lost property office', when: 'friday', slip: 1, made: 1, steps: [[0, 1700, 250, 420, 2, 10], [6, 2700, 500, 450, 1, 5], [15, 4000, 650, 500, 1, 5], [30, 6100, 950, 600, 1, 5]] },
   bar: { name: 'Bar', when: 'now', step: '25', steps: [[0, 1450, 650, 420, 1, 7], [3, 1900, 1450, 420, 1, 7], [10, 2400, 2400, 420, 1, 7], [25, 3350, 3500, 480, 1, 7]] },
   // these four want a diploma (LEARN, life/Years.js)
   praxis: { name: 'At the desk of the practice', when: 'friday', made: 1, needs: 'medic', steps: [[0, 2600, 0, 300, 1, 5], [6, 3600, 0, 330, 1, 5]] },

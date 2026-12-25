@@ -147,3 +147,13 @@ The app Discover is the book of the city. `src/state/Been.js` (section `been`) k
 - **Named places** come from `marks` and `sight` of the districts: a new mark with a line counts by itself.
 
 Check: `node tools/life/been.mjs`. Pictures: `tools/life/room.mjs <out> disc disc2 disc3`.
+
+## Working for the BVG (roadmap 25, 25 Dec 2026)
+
+One door in Rudolfstraße (the real address and hours of the lost property office). `src/life/Bvg.js` (section `bvg`), words and runs `src/data/bvg.js`, rooms `src/life/bvgrooms.js`. Pay: jobs `fundbuero` and `bvg` in `WORK`.
+
+- **Lost property.** People say what it means to them, the label says what it is. `LOST` = [model, colour, label, what the owner says]. From the second shift on, every other time something goes back to somebody in the city (`HOMEWARD`).
+- **Driving.** Three shifts on the platform, seven with Jolanda Ruppert beside you, then alone, after thirty the night line as well. The stick is the lever. Marks: stop board (45 %), ride (30 %), timetable (25 %).
+- **The cab** uses the same eighteen tunnel pieces and two platforms again and again. A new run = one line in `RUNS`, with real distances.
+
+Check: `node tools/life/bvg.mjs` (a bot drives every run). Pictures: `tools/life/room.mjs <out> fund cab cab2 cab3`.
