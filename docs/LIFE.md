@@ -101,3 +101,16 @@ Two owners: `src/state/Years.js` (section `years`) and `src/state/Pets.js` (sect
 - **Parked by the player:** love, marriage, children, family. Not here, and not as an event either.
 
 Checks: `node tools/life/years.mjs` before every push. Pictures: `tools/life/pets-look.mjs` (breeds), `tools/life/room.mjs` (rooms, phone, walk).
+
+## Defending yourself (roadmap 24b, 25 Dec 2026)
+
+`src/life/Guard.js` (section `guard`), words and zones in `src/data/guard.js`, rooms in `guardrooms.js`, amounts `GUARD` in `economy.js`.
+
+- **In your hand.** Fists, spray, bat, baton and blank gun are things in the wheel (`held.id === 'guard'`, `held.what`). The yellow button names what will happen to whoever stands in front of you.
+- **Never a target:** children, animals, police, somebody sitting, anybody of a story or a scene. `Guard.fair()` decides, nobody else.
+- **Who began?** `foe.first` = they did. Then nothing is reported, until they lie down or run (`foe.over`). The rest goes to `law.report('fight' | 'armed' | 'shot')`.
+- **You lose** by sitting on a kerb: twenty minutes later, at most €20 poorer. No blood, nobody dies.
+- **Checks.** Three real ban zones and all stations (rules of 2025). `search()` takes what is not allowed, `strip()` does the same when the police already had you.
+- **Licence.** €92, three lived days, refused with a record and then half comes back.
+
+Check: `node tools/life/guard.mjs`. Pictures: `tools/life/room.mjs <out> arms arms2 licence`.

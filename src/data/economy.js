@@ -104,5 +104,7 @@ export const PETS = { fee: { dog: 12000, cat: 6000 }, food: { dog: 650, cat: 550
 export const HEALTH = { pills: 500, day: 600, month: 2400, weeks: 4 };
 /** Learning: cents a lesson (less than nothing = they pay you), lessons, minutes of the clock, how many of five questions have to be right at the end. */
 export const LEARN = { aid: { cost: 3500, n: 1, min: 120, pass: 3 }, keeper: { cost: 2000, n: 4, min: 90, pass: 3 }, coach: { cost: 2500, n: 5, min: 90, pass: 3 }, medic: { cost: -1200, n: 8, min: 120, pass: 4 }, degree: { cost: 1500, n: 12, min: 90, pass: 4 } };
+/** GUARD (roadmap 24b): what Herr Wuttke asks, the small licence (service.berlin.de 330238; half of it comes back when you are refused), a fine for what you may not carry. */
+export const GUARD = { tierspray: 1290, schlaeger: 2900, stock: 3500, knall: 13900, runden: 690, licence: 9200, back: 4600, days: 3, fine: 9000 };
 /** Money without papers does not count from here on, and never for a flat you buy. */
 export const PAPERS = 200000;
