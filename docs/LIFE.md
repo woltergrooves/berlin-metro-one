@@ -168,3 +168,14 @@ Check: `node tools/life/bvg.mjs` (a bot drives every run). Pictures: `tools/life
 - **A new place:** a middle in `C` of the tool, an entry in `SHOTS`, and a drawing in `print()`.
 
 Pictures: `tools/city/shots.mjs` with `then: 'bernauer' | 'zimmer' | 'boese'`.
+
+## On the water (roadmap 27, 25 Dec 2026)
+
+`src/life/Water.js` (section `water`), words and jetties `src/data/water.js`, amounts `WATER` in `economy.js`.
+
+- **Four jetties** on real shores: Spree (Treptow), Müggelsee, Havel, Tegeler See. Swan €15, rowing boat €12, raft €45. After three trips a swan of your own for €850 and €12 a week, usable at all four.
+- **Water** is `wet()`: `nav === 4`, or inside the outlines of `data/ortsteile.js` (that is how you get under bridges).
+- **The stick** is throttle and rudder, looking round stays free. The boat is an `act` of CityPlaces (`ride()` from districts/gruenau/lib.js).
+- **Out there:** ten things to fish out (also in Discover), two a day that you do not have yet; drifting, bell, swimming from 20 °C, stepping ashore anywhere.
+
+Pictures: `tools/city/shots.mjs` with `boat: ['swan', 0, 30, 0.5]`.

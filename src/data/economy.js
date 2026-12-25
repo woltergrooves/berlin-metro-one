@@ -115,4 +115,6 @@ export const FIRMS = {
 };
 /** A painting that is not yours (roadmap 24e; PLAN-economie chapter 9): [least, most] for taking it and for changing it over · copy, days = the forger · wait = lived days of quiet afterwards · seen = works looked at closely before Zwirner knows you · most = longest side in cm · cop = how often a buyer is a policeman, for an ordinary and a famous one · raid = a week, with it on your wall */
 export const HEIST = { sell: [840000, 1960000], swap: [700000, 1680000], copy: 120000, days: 4, wait: 28, seen: 20, most: 220, cop: [0.28, 0.45], raid: 0.12, fine: 150000, reward: 180000 };
+/** Boats (roadmap 27): an hour or two on the water, one that is yours, its place at the jetty a week, somebody who fetches the boat when you got out elsewhere. */
+export const WATER = { swan: 1500, row: 1200, raft: 4500, own: 85000, week: 1200, fetch: 500, trips: 3 };
 export const PAPERS = 200000;
