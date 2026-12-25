@@ -22,20 +22,7 @@ function tower(g) {
   const E = D + 3.7; c.dome(CU, 4.35, 4.9, 0, E, 0, { n: 40, ribs: 16, rib: CUD, top: 1.05 }).cyl(CU, 1.5, 1.4, 0.4, 0, E + 4.7, 0, 20).cyl(CUD, 1.55, 1.55, 0.18, 0, E + 7.3, 0, 20); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; k.cyl(TRIM, 0.15, 0.13, 2.2, Math.sin(a) * 1.15, E + 5.1, Math.cos(a) * 1.15, 8); } l.cyl('#ffe9c0', 0.55, 0.55, 2.0, 0, E + 5.2, 0, 12); c.dome(CU, 1.45, 1.3, 0, E + 7.45, 0, { n: 20 }).cyl(CU, 0.16, 0.03, 3.1, 0, E + 8.7, 0, 8).ball('#caa64a', 0.24, 0, E + 9.3, 0, 10);
   g.add(k.mesh(M.lit()), gl.mesh(M.glass()), c.mesh(M.metal()), l.mesh(M.glow(), false));
 }
-/** Front of a residential house from the first floor up; the shops below stay as they are. w along x, looks to +z. */
-function front(g, w, out = 0) {   // out: how far the shops stand out before the wall above them
-  const k = new Works(), gl = new Works(), y = 5.75, h = 26.4, n = Math.round(w / 24), S = w / n; k.box(TRIM, w, 0.55, 0.75, 0, y - 0.55, 0.2).box('#8f8468', w, 0.5, 0.12, 0, 0, out + 0.02).box(STONE, w, 1.2, 0.07, 0, y - 1.7, out + 0.03);
-  // the shops: stone pillars and large panes, so thin that the real signs and doors stay in front of them
-  { const N = Math.round(w / 4.1), b = w / N, z = out + 0.03; if (out) k.box(STONE, w, 0.35, out + 0.5, 0, y - 0.35, out / 2).box(TRIM, w, 0.3, 0.3, 0, y - 0.05, out + 0.2); for (let i = 0; i <= N; i++) k.box(STONE, i % 3 ? 0.7 : 1.5, y - 1.7, 0.09, Math.max(-w / 2 + 0.4, Math.min(w / 2 - 0.4, -w / 2 + i * b)), 0.5, z); for (let i = 0; i < N; i++) { const x = -w / 2 + (i + 0.5) * b; gl.box('#28323a', b - 0.7, y - 2.2, 0.03, x, 0.5, z); k.box('#4a4f50', b - 0.7, 0.07, 0.05, x, 2.9, z + 0.005).box('#4a4f50', 0.07, y - 2.2, 0.05, x, 0.5, z + 0.005); } }
-  for (let i = 0; i < n; i++) { const x = -w / 2 + (i + 0.5) * S, big = i % 2 === 0 || i === n - 1, z = big ? 0.75 : 0.42; k.front(big ? TILE : '#d5c7a6', gl, { w: S, h, x, y, z, nx: 7, ny: 7, ww: 1.32, wh: 2.0, y0: 0.95, sh: 3.55, trim: TRIM, cornice: 0 });
-    if (big) { for (const u of [-3, -1, 1, 3]) k.box(TRIM, 0.62, 18.3, 0.3, x + u * S / 14, y + 7.2, z + 0.12).box(SH, 0.86, 0.5, 0.42, x + u * S / 14, y + 25.0, z + 0.14).box(SH, 0.8, 0.45, 0.4, x + u * S / 14, y + 7.0, z + 0.13); for (const u of [-1, 0, 1]) { const X = x + u * S / 7; for (const r of [2, 4]) { k.box(TRIM, 2.1, 0.18, 1.1, X, y + 0.7 + r * 3.55, z + 0.5); for (let q = 0; q < 9; q++) k.box('#3c4442', 0.035, 0.85, 0.035, X - 0.98 + q * 0.245, y + 0.88 + r * 3.55, z + 1.0); k.box('#3c4442', 2.0, 0.05, 0.06, X, y + 1.72 + r * 3.55, z + 1.0); } } k.box(TRIM, S * 0.62, 1.7, 0.5, x, y + h + 0.4, z - 0.1).prism(TRIM, [[-S * 0.31, 0], [S * 0.31, 0], [0, 1.9]], 0.5, x, y + h + 2.1, z - 0.35); for (const u of [-1, 1]) urn(k, x + u * S * 0.45, y + h + 0.4, z - 0.1, 1.05); }
-    else { rail(k, S, x, y + h + 0.4, z); for (let q = 0; q < 3; q++) k.box('#b5794f', 1.3, 0.75, 0.06, x + (q - 1) * S / 3.5, y + 24.6, z + 0.02).box('#7f9a8c', 0.5, 0.5, 0.09, x + (q - 1) * S / 3.5, y + 24.72, z + 0.02); }
-    k.box(TRIM, S, 0.28, 0.22, x, y + 7.0, z + 0.08).box(TRIM, S + 0.3, 0.45, 0.95, x, y + h, z + 0.12).box(SH, S, 0.3, 0.45, x, y + h - 0.35, z + 0.1); for (let q = 0; q < 16; q++) k.box(SH, 0.3, 0.24, 0.6, x - S / 2 + (q + 0.5) * S / 16, y + h - 0.25, z + 0.2); }
-  g.add(k.mesh(M.stone()), gl.mesh(M.glass()));
-}
-const mid = (a, b) => ({ x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2 });
 export const marks = [
   { n: 'Frankfurter Tor', x: 3009.4, z: 387.5, yaw: -A, far: 2600, near: 34, make: tower }, { n: 'Frankfurter Tor', x: 2992.4, z: 481, yaw: PI - A, far: 2600, near: 34, make: tower },
-  { n: 'Karl-Marx-Allee', ...mid([2878.4, 368.0], [3000.6, 390.7]), yaw: -A, far: 900, near: 30, make: g => front(g, 121, 1.62) }, { n: 'Karl-Marx-Allee', ...mid([2890.6, 456.5], [2984.8, 474.2]), yaw: PI - A, far: 900, near: 30, make: g => front(g, 94.5) },
 ];
 export const skip = [[3009.4, 387.5, 7.2], [2992.4, 481, 7.6]];
