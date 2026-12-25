@@ -114,3 +114,14 @@ Checks: `node tools/life/years.mjs` before every push. Pictures: `tools/life/pet
 - **Licence.** €92, three lived days, refused with a record and then half comes back.
 
 Check: `node tools/life/guard.mjs`. Pictures: `tools/life/room.mjs <out> arms arms2 licence`.
+
+## Your own firms (roadmap 24d, 25 Dec 2026)
+
+A garage in Huttenstraße, a taxi firm in Ratiborstraße, a club in Köpenicker Straße. Bookkeeping `src/state/Firms.js` (section `firms`), amounts `FIRMS` in `economy.js`, words and problems `src/data/firms.js`, doors, talks and streets `src/life/Firms.js`, rooms `firmrooms.js`.
+
+- **Money.** The week is settled on Monday with everything else and goes into the till of the firm; you fetch it there. A bad week: till, pocket, slate. All firms together at most €750.
+- **Being there.** Three lived days after a visit it runs by itself, then a fifth less every day.
+- **The small job.** Once a lived day, inside: listen to a car, send the right driver, put a night together.
+- **Problems.** One a week at most. A new one = one entry in `PROBLEMS`: `msg`, `from`, `stops`; a talk gives back `'next'`, a number (over, and how well) or nothing (not yet).
+
+Check: `node tools/life/firms.mjs`. Pictures: `tools/life/room.mjs <out> garage taxi club`.

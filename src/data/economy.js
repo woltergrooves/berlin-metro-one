@@ -107,4 +107,10 @@ export const LEARN = { aid: { cost: 3500, n: 1, min: 120, pass: 3 }, keeper: { c
 /** GUARD (roadmap 24b): what Herr Wuttke asks, the small licence (service.berlin.de 330238; half of it comes back when you are refused), a fine for what you may not carry. */
 export const GUARD = { tierspray: 1290, schlaeger: 2900, stock: 3500, knall: 13900, runden: 690, licence: 9200, back: 4600, days: 3, fine: 9000 };
 /** Money without papers does not count from here on, and never for a flat you buy. */
+/** Your own firms (roadmap 24d; PLAN-economie chapter 7). week = [worst, ordinary, best], net. need: your best name, weeks in business (your Späti counts), rides with Kutsche.
+ *  size: the biggest counts whole, the next for less · cap: all of them together in a week · fresh: so many lived days after a visit it runs by itself, then `fade` a day less · open: with a problem lying there · boss: the manager's share · back: what a buyer pays. */
+export const FIRMS = {
+  garage: { price: 240000, week: [-4000, 20000, 30000], name: 25, weeks: 4 }, taxi: { price: 320000, week: [-6000, 24000, 36000], name: 25, rides: 40 }, club: { price: 600000, week: [-12000, 30000, 45000], name: 55, weeks: 8 },
+  size: [1, 0.8, 0.6, 0.5], cap: 75000, fresh: 3, fade: 0.2, open: 0.75, most: 2, boss: 0.15, back: 0.7,
+};
 export const PAPERS = 200000;
