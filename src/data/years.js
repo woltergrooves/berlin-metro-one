@@ -54,6 +54,7 @@ export const LINES = [
   { k: 'art', if: m => m.art > 0, w: () => 120, was: 'in a museum at night', t: [() => 'Was in a museum at night. Did not buy a postcard.'] },
   { k: 'artsold', if: m => m.artsold > 0, w: () => 99, t: [() => 'Sold something that hangs on a wall somewhere now and is not looked at.'] },
   { k: 'artback', if: m => m.artback > 0, w: () => 118, t: [() => 'Gave something back that four hundred years of people had looked after.'] },
+  { k: 'hood', if: m => m.hood > 1, w: m => 50 + Math.min(30, m.hood * 4), t: [m => `Walked in ${m.hood} neighbourhoods for the first time. In one of them somebody said hello.`] },
   { k: 'home', if: m => m.home > 0, w: () => 92, was: 'handed a key', t: [() => 'Got a new front door. It opens the other way.'] },
   { k: 'car', if: m => m.car > 0, w: () => 78, was: 'talked into a car', t: [() => 'Bought a car. The car had been waiting for somebody like you.'] },
   { k: 'ill', if: m => m.ill > 0, w: () => 64, was: 'ill', t: [m => (m['ill.tooth'] ? 'Had toothache and an opinion about it.' : m['ill.ankle'] ? 'Twisted an ankle on the way to something that was not that important.' : 'Had a cold and told people about it.')] },

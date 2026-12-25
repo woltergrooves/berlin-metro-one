@@ -137,3 +137,13 @@ Check: `node tools/life/firms.mjs`. Pictures: `tools/life/room.mjs <out> garage 
 - **Order.** 24c (the big break-in) is not built yet, so 24e begins without a crew.
 
 Check: `node tools/life/heist.mjs`. Pictures: `tools/life/room.mjs <out> night night2 night3 stamps`.
+
+## Where you have been (app Discover, 25 Dec 2026)
+
+The app Discover is the book of the city. `src/state/Been.js` (section `been`) knows the 97 neighbourhoods with their real borders (`src/data/ortsteile.js`, Geoportal Berlin, dl-de/zero-2-0, made by `tools/city/build_ortsteile.py`), `src/life/Been.js` writes down where you walk, `src/phone/DiscoverPage.js` draws it.
+
+- **Neighbourhoods.** Eight seconds on foot = walked. Faster than 4.4 m/s = only passed. An older save gets what it can know: sights, finds, districts that know your name.
+- **Collections.** One list, `books()`: `{ n, x, z, got, t, img, hide }`. `hide` keeps the name secret until you have it. A new collection is one line there.
+- **Named places** come from `marks` and `sight` of the districts: a new mark with a line counts by itself.
+
+Check: `node tools/life/been.mjs`. Pictures: `tools/life/room.mjs <out> disc disc2 disc3`.
