@@ -318,7 +318,7 @@ export const LOOK = {
   // 19+20 (L) · 2 st · seen 2025: two low storeys, travertine and white, glass above glass, red and white awnings, a lawn of green triangles on the roof
   k19: { body: 'grid', col: '#e6dfcf', bay: 3.6, st: 4.4, base: 'shop', h0: 4.6, line: '#efeae0', cornice: 0.8, belt: 1.1, roof: '#796e5c', slope: '#5d6262', slopeSkin: 'bitumen', dorm: 0, top: 'glass', topCol: '#d8d2c4', yard: '#e6dfcf', skin: 'grid' },
   // ── Joachimsthaler Straße to Breitscheidplatz ──
-  // 227+228 (R) · ? st · up to 1900 · seen 2025: bronze-black fins round the bend, two storeys of shops, a terrace, the top steps back three times
+  // 227+228 (R) · ? st · up to 1900 · seen 2025: bronze-black fins round the bend, a terrace, the top steps back three times
   k227: { body: 'fins', col: '#776c63', st: 3.9, base: 'lobby', h0: 5.2, baseCol: '#4a443f', line: '#6b625a', cornice: 0.5, roof: '#6a5d54', slope: '#7d7a76', slopeSkin: 'seam', dorm: 0, skin: 'fins', top: 'fins', topCol: '#776c63' },
   // 227+228 (R) · 12 st · up to 1900 · seen 2025: the tower of the same house, blank to the east
   k227_2: { body: 'fins', col: '#776c63', st: 3.9, base: 'lobby', h0: 5.2, baseCol: '#4a443f', line: '#6b625a', cornice: 0.5, roof: '#323031', slope: '#7d7a76', slopeSkin: 'seam', dorm: 0, skin: 'fins', blank: 'E', top: 'fins', topCol: '#776c63', yard: '#dadcdc' },
