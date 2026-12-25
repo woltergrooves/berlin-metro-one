@@ -7,6 +7,7 @@ import { PLATES } from './stories.js';
 const STYLES = {
   putz: { bay: 2.7, st: 3.4, w: [1.25, 1.8, 0.85, 2], d: 0.2, look: 'plaster', bar: 0.7, frame: '#e8e6df' }, erd: { bay: 2.7, st: 4.2, w: [1.25, 2, 1.15, 2], d: 0.25, look: 'plaster', bar: 0.7, frame: '#dedbd2' },
   laden: { bay: 3.5, st: 4.4, w: [2.6, 3.1, 0.45, 2], d: 0.35, shop: 1, lit: 0.9, bar: 0.78, frame: '#54473a' }, bogenladen: { bay: 3.3, st: 4.4, w: [2.2, 3.5, 0.2, 2], d: 0.45, shop: 1, arch: 1, lit: 0.9, bar: 0.66, frame: '#38404a' },
+  band: { bay: 1.9, st: 3.4, w: [1.5, 1.9, 0.85, 1], d: 0.18, look: 'panel', frame: '#8b9290', glass: '#34464b', lit: 0.45 }, schau: { bay: 2, st: 4.2, w: [1.55, 3.1, 0.3, 1], d: 0.25, look: 'panel', shop: 1, lit: 0.9, bar: 0.8, frame: '#4a4f50' },
   mansard: { bay: 3, st: 3, w: [1.15, 1.5, 0.75, 1], d: 0.12, look: 'plaster', frame: '#c9cdcd' }, atelier: { bay: 4.4, st: 3.4, w: [3, 2.4, 0.45, 5], d: 0.1, look: 'plaster', frame: '#8d9294', glass: '#4a565c' },
   schule: { bay: 3.1, st: 3.6, w: [2, 2.1, 0.8, 2], d: 0.3, look: 'brick', bar: 0.66, frame: '#ddd8cc' }, ziegel: { bay: 3.6, st: 3.9, w: [2.9, 1.9, 0.95, 3], d: 0.25, look: 'brick', frame: '#d6d3ca' },
   leihamt: { bay: 2.8, st: 3.6, w: [1.15, 1.45, 1.05, 2], d: 0.45, look: 'brick', frame: '#e0dccf' }, rundbogen: { bay: 2.6, st: 4.6, w: [1.5, 2.8, 0.85, 2], d: 0.35, look: 'brick', arch: 1, trim: 1, bar: 0.62, frame: '#e6dfce' },

@@ -179,7 +179,7 @@ export const LOOK = {
   // 125 (L) · 6 storeys, 25/25 m · seen 2025: red all over, rounded corner at Rosenthaler Platz, red tiles along the eaves, blue awnings over the snack bars
   t125: H(6, 4.04, 5.39, { body: 'brickold', col: '#dc8c7e', line: '#c67a6c', base: 'shop', baseCol: '#8e4840', h0: 4.4, sill: 1, cornice: 0.6, roof: '#6f7376', slope: '#c4473c', awn: '#4d8fb0' }),
   // 124 (R) · 5 storeys, 17/22 m · monument 09011331 · seen 2025: modern, white, the front swings back in a curve
-  t124_2: H(5, 3.35, 3.27, { body: 'ribbon', col: '#dcdeda', line: '#e4e5e1', base: 'shop', h0: 4, cornice: 0.2, roof: '#c3c8cb', slope: '#c3c8cb', slopeSkin: 'seam', top: 'glass' }),
+  t124_2: H(5, 3.35, 3.27, { body: 'band', col: '#dcdeda', line: '#e4e5e1', base: 'laden', h0: 4, cornice: 0.2, roof: '#c3c8cb', slope: '#c3c8cb', slopeSkin: 'seam', top: 'glass' }),
   // 122 (R) · 6 storeys, 17/22 m · monument 09011331 · seen 2025: white, five storeys and a dark mansard full of dormers, green shop fronts, red and white awnings
   t122: S(5, 3.10, 3.21, old('#dddbd2', { base: 'shop', baseCol: '#3c4a41', h0: 4.2, slope: '#4a4441', roof: '#8c9088', dorm: 2.7, dormCol: '#6a625d', awn: '#b04a45' })),
   // ── Rosenthaler Platz to Gormannstraße ──
@@ -297,7 +297,7 @@ export const LOOK = {
   // 56 (R) · 4 storeys, 18/21 m · monument 09011331 · seen 2025: brownish beige, red tiles, balconies at one side
   t56: S(4, 4.43, 2.27, plain('#bcab98', { slope: '#c54a3c', balc: [{ every: 6, off: 4, w: 1.6, from: 0, to: 2 }] })),
   // Alte Schönhauser Straße 2 (R) · 7 storeys, 20/27 m · Numa · monument 09011331 · seen 2025: white, bands of windows, the corner a smooth round wall, brown gravel roof
-  tx_8: H(7, 2.60, 6.00, { body: 'ribbon', col: '#e3e4e2', line: '#ebecea', base: 'shop', h0: 4, bay: 1.9, cornice: 0.25, roof: '#8c6f5a', slope: '#8c6f5a' }),
+  tx_8: H(7, 2.60, 6.00, { body: 'band', col: '#e3e4e2', line: '#ebecea', base: 'shop', h0: 4, bay: 1.9, cornice: 0.25, roof: '#8c6f5a', slope: '#8c6f5a' }),
   // Schönhauser Allee 188 (L) · 7 storeys, 21/27 m · seen 2025: pink-beige stone, the corner a cylinder of glass and steel bands, white storeys set back on top
   tx_9: H(6, 3.28, 1.99, { at: ({ x, l }) => (x > 91 && l < 6 ? { body: 'ribbon', col: '#b3b9ba', bay: 1.7 } : null), body: 'office', col: '#cda995', line: '#bb9582', base: 'shop', h0: 4.4, bay: 2, cornice: 0.3, top: 'modern', topCol: '#e6e7e4', roof: '#b0a294' }),
   // ── Schönhauser Tor to Prenzlauer Tor ──
@@ -334,11 +334,11 @@ export const LOOK = {
   // 5+7+7A+7B+7C (L) · 5 storeys, 22/22 m · block: 1901-1910 · monument 09095419 · seen 2025: white plaster on a red brick base, red tiles, loggias
   t5: H(6, 3.58, 4.12, beamte({ levels: [[0.84, 'old'], [1, 'mansard', '#b8503c']], balc: [{ every: 4, off: 2, w: 1.1, from: 0, to: 3, rail: '#d9d6cc', kind: 'solid' }] })),
   // 6 (R) · 6 storeys, 23/26 m · block: 1901-1910 · monument 09011331 · seen 2025: reddish stone in bands, the point swings round in a curve, glass storey and light metal roof on top
-  t6: H(6, 3.74, 2.03, { body: 'ribbon', col: '#a27a70', line: '#b8948a', base: 'lobby', h0: 4.2, bay: 1.7, cornice: 0.45, top: 'glass', topCol: '#a9b0b5', roof: '#a9b1b6' }),
+  t6: H(6, 3.74, 2.03, { body: 'band', col: '#a27a70', line: '#b8948a', base: 'lobby', h0: 4.2, bay: 1.9, cornice: 0.45, top: 'glass', topCol: '#a9b0b5', roof: '#a9b1b6' }),
   // 3 (L) · 5 storeys, 20/24 m · block: 1901-1910 · monument 09095419 · seen 2025: white plaster on a red brick base, red tiles
   t3: H(5, 4.00, 3.03, beamte({ gables: [] })),
   // Weydingerstraße 20, Weydingerstraße 22 (R) · 5 storeys, 21/21 m · block: 1921-1930 · monument 09011331 09080047 · seen 2025: yellow-brown, windows in long rows, flat roof with a wide edge
-  tx_11: H(5, 4.20, 4.01, { body: 'punch', col: '#b3936a', line: '#a3835b', base: 'shop', h0: 4, cornice: 0.75, roof: '#8d9290' }),
+  tx_11: H(5, 4.20, 4.01, { body: 'punch', col: '#b09a7c', line: '#a3835b', base: 'shop', h0: 4, cornice: 0.75, roof: '#8d9290' }),
   // 1 (L) · 7 storeys, 21/38 m · 1927 · Soho House Berlin · monument 09050113 · seen 2025: whitish, narrow piers from the first floor to the eaves, dark stone below, two rounded corner blocks with terraces above, pool and parasols on the roof
   t1: H(5, 2.50, 1.15, { st: 3.95, bay: 2.55, body: 'jonass', col: '#d9d8cf', line: '#dfded6', base: 'shop', baseCol: '#77746c', h0: 5.4, cornice: 0.5, belt: 0.3, pil: [1, 0.5, 0.35], yard: '#d3d1c8', roof: '#a9a89f', slope: '#4a4a55', slopeSkin: 'seam' }),
   // Prenzlauer Allee 1 (R) · 2 storeys, 8/10 m · Verwalterhaus · monument 09050114 · seen 2025: small brick house at the cemetery gate, dark gable roof, ivy
