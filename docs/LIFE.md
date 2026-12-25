@@ -157,3 +157,14 @@ One door in Rudolfstraße (the real address and hours of the lost property offic
 - **The cab** uses the same eighteen tunnel pieces and two platforms again and again. A new run = one line in `RUNS`, with real distances.
 
 Check: `node tools/life/bvg.mjs` (a bot drives every run). Pictures: `tools/life/room.mjs <out> fund cab cab2 cab3`.
+
+## Three photographs and the Wall (roadmap 26, 25 Dec 2026)
+
+`src/life/Then.js` (section `then`), words `src/data/then.js`, the line of the Wall `src/data/wall.js` (Geoportal Berlin, dl-de/zero-2-0, made by `tools/city/build_wall.py`), what stands there `src/life/thenworld.js`.
+
+- **Herr Lindemann** (invented) sits in Bernauer Straße from 9 to 19 and gives you the photos one by one: Bernauer Straße 1984, Zimmerstraße 1978, Bösebrücke on 9 November 1989 (only in the dark). After the third: his file, a nod to Akte.
+- **Then.** `city.life.empty = true` takes away today's people, cars and shop signs; the colours of the print are a CSS filter on the canvas; `world.solid` are lines you cannot cross. More than 105 m away, in a car or with the police behind you it is today again.
+- **Tone.** History is true and short, nobody real is named, no guards, no violence. What we do not know for certain is not there.
+- **A new place:** a middle in `C` of the tool, an entry in `SHOTS`, and a drawing in `print()`.
+
+Pictures: `tools/city/shots.mjs` with `then: 'bernauer' | 'zimmer' | 'boese'`.

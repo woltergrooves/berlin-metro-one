@@ -58,6 +58,8 @@ export const LINES = [
   { k: 'bvg', if: m => m.bvg > 0, w: m => 56 + m.bvg * 3, was: 'under the ground', t: [m => (m.bvg > 2 ? `Went to work under the ground ${m.bvg} times. Up here it rained.` : 'Said “Zurückbleiben, bitte” and meant it.')] },
   { k: 'found', if: m => m.found > 0, w: () => 57, t: [m => `Gave ${m.found} people back what they had already said goodbye to.`] },
   { k: 'brought', if: m => m.brought > 0, w: () => 74, t: [() => 'Carried something right across the city that belonged to somebody else, and was given a story for it.'] },
+  { k: 'then', if: m => m.then > 0, w: () => 90, t: [() => 'Stood in a street and saw a wall that is no longer there. The hand remembers that it was cold.'] },
+  { k: 'file', if: m => m.file > 0, w: () => 116, t: [() => 'Read somebody a file aloud that he had carried about for more than thirty years.'] },
   { k: 'home', if: m => m.home > 0, w: () => 92, was: 'handed a key', t: [() => 'Got a new front door. It opens the other way.'] },
   { k: 'car', if: m => m.car > 0, w: () => 78, was: 'talked into a car', t: [() => 'Bought a car. The car had been waiting for somebody like you.'] },
   { k: 'ill', if: m => m.ill > 0, w: () => 64, was: 'ill', t: [m => (m['ill.tooth'] ? 'Had toothache and an opinion about it.' : m['ill.ankle'] ? 'Twisted an ankle on the way to something that was not that important.' : 'Had a cold and told people about it.')] },

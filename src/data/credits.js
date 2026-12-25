@@ -8,7 +8,7 @@ City sounds: field recordings by Peter Cusack, Peter Stets and Thijs Geritz, Rad
 Radio: live streams and podcasts come straight from the stations and makers themselves: Berlin Companion, History Flakes, Radio Spaetkauf.<br>
 Physics: Rapier by Dimforge, <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a>.<br>
 Timetable: VBB Verkehrsverbund Berlin-Brandenburg, open data (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), changed for the game. Lines, tracks and the network of ways: © OpenStreetMap contributors, ODbL.<br>
-Terrain: DGM1, Geoportal Berlin, dl-de/zero-2-0.<br>
+Terrain: DGM1, Geoportal Berlin, dl-de/zero-2-0. Neighbourhood borders, waters and the line of the Berlin Wall in 1989: Geoportal Berlin, dl-de/zero-2-0.<br>
 Paintings in the museums: photos of the Staatliche Museen zu Berlin, Gemäldegalerie and Nationalgalerie, Public Domain Mark 1.0 (<a href="https://search.smb.museum" target="_blank" rel="noopener">search.smb.museum</a>). The rooms, guards and visitors are our own.<br>
 Old photos of Berlin (c. 1890–1900): Photochrom prints, Library of Congress, Prints and Photographs Division, no known restrictions.<br>
 The city: Geoportal Berlin — 3D building model LoD2, road survey 2014, street lighting, street and park trees, building ages, ALKIS, aerial photo TrueDOP 2026 (<a href="https://www.govdata.de/dl-de/zero-2-0" target="_blank" rel="noopener">dl-de/zero-2-0</a>), simplified for the game.<br>
