@@ -65,7 +65,7 @@ export const LOOK = {
   // 100 (L) · 8 storeys, 28/32 m · seen 2025: cream-white grid in two parts, the northern one lower with 5 axes and steps at the top, the southern one with 7 axes, red awnings
   f100: { body: 'office', col: '#e4dfd2', base: 'shop', h0: 4.6, st: 3.4, bay: 2.95, cornice: 0.2, belt: 0.12, roof: '#8c8a82', slope: ZINC, slopeSkin: 'seam', top: 'office', topCol: '#b7bbb9', line: '#ebe6da', awn: '#b0323a' },
   // 142 (R) · Bahnhof Friedrichstraße, 1882, halls of 1919 to 1925 · monument · seen 2025: two halls side by side, roofs in strips of silver grey and rust brown, low gables to the street, dark brick below · seams and gables: extras.js
-  f142: { body: 'round', col: '#7c5649', base: 'vault', h0: 5.6, baseCol: '#6b4d42', st: 5.4, bay: 4.6, cornice: 0.5, belt: 0.35, line: '#8c675a', slope: '#a9adac', slopeSkin: 'seam', roof: '#a2a5a4', roofSkin: 'seam', yard: '#7c5649' },
+  f142: { body: 'round', col: '#8a6c60', base: 'vault', h0: 5.6, baseCol: '#7c6257', st: 5.4, bay: 4.6, cornice: 0.5, belt: 0.35, line: '#967a6e', slope: '#a9adac', slopeSkin: 'seam', roof: '#a2a5a4', roofSkin: 'seam', yard: '#8a6c60' },
   // kiosks at the viaduct (L) · 3 to 9 m
   fx_2: flat('#a48f80', { base: 'shop', roof: '#8a8c89' }), fx_3: flat('#a48f80', { base: 'shop', roof: '#8a8c89' }),
   // 95 (L) · Internationales Handelszentrum, 1978, 94 m · seen 2025: dark brown grid of windows between two shafts without windows, almost white
@@ -82,7 +82,7 @@ export const LOOK = {
   // 61 (L, corner of Kronenstraße) · 1909/10, Robert Leibnitz · monument, 22/30 m · seen 2025: cream stone piers with narrow shafts in front, 6 axes, dark metal bay in the middle, red tiles with grey dormers, glass dome on the corner
   f61: { body: 'pier', col: '#dccfae', base: 'shop', h0: 4.8, st: 3.5, bay: 4.3, sill: 0, pil: [1, 0.55, 0.38], cornice: 0.55, belt: 0.3, line: '#e4d9bd', slope: '#b14b3d', roof: '#8d8f8c', dorm: 4.7, dormCol: '#9ea3a5' },
   // 191 (R, corner of Leipziger Straße) · 1990s, 22/35 m · seen 2025: dark grey stone in a strict grid, three steps back, brown roof with two courts, a hedge at the edge
-  f191: { body: 'square', col: '#5a5856', base: 'arcade', h0: 5.2, st: 3.45, bay: 2.75, cornice: 0.15, belt: 0.12, roof: '#8a857a', slope: '#83898a', slopeSkin: 'seam', top: 'ribbon', topCol: '#6b6a67', line: '#666462' },
+  f191: { body: 'square', col: '#6f6d69', base: 'arcade', h0: 5.2, st: 3.45, bay: 2.75, cornice: 0.15, belt: 0.12, roof: '#8a857a', slope: '#83898a', slopeSkin: 'seam', top: 'ribbon', topCol: '#6b6a67', line: '#666462' },
   // 60 (L, corner of Leipziger Straße) · Atrium, 1990s, 8 storeys, 22/34 m · seen 2025: taupe stone, wide windows, a slot of glass near the corner, two steps back, a barrel of glass over the court
   f60: { body: 'frame', col: '#ada291', base: 'arcade', h0: 5, st: 3.5, bay: 6, cornice: 0.15, belt: 0.12, roof: '#76797e', slope: '#93a5aa', slopeSkin: 'lattice', top: 'frame', topCol: '#ada291', line: '#b8ad9c', at: ({ dir, l, y0 }) => (dir === 'W' && l < 5 && y0 < 2 ? { body: 'glass', col: '#7f9190' } : null) },
   // Leipziger Straße 26 (R) · 6 storeys, 22/27 m · seen 2025: narrow, grey-white, metal roof, scaffolding

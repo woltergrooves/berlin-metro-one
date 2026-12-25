@@ -30,7 +30,7 @@ export const EXTRA = {
   f101: c => {
     const k = new Build(), t = new Build(); for (const z of [-198.4, -192, -185.6, -179.2, -171.6]) { const x = -1349.55 + (z + 198.4) * 0.077, [X, Z] = c.at(x, z); k.box('#8b8478', 1.7, 5, 1.5, X, 0, Z, -0.08).box('#7d776d', 1.9, 1, 1.9, X, 5, Z, -0.08).cyl('#948d81', 0.82, 0.7, 12.2, X, 6, Z, 14).cyl('#9d968a', 0.74, 1.02, 0.5, X, 18.2, Z, 14).box('#9d968a', 2.1, 0.45, 2.1, X, 18.7, Z, -0.08); }
     const { q, e } = along(c, -1348.9, -189); for (let i = 0; i < 4; i++) for (const y of [8.3, 12.05, 15.75]) for (const s of [-1.9, 0, 1.9]) { const z = -195.2 + i * 6.65 + s, x = -1349.35 + (z + 198.4) * 0.077, [X, Z] = c.at(x, z); t.box('#e4ddcc', 0.75, 0.95, 0.12, X + e.n[0] * 0.05, y, Z + e.n[1] * 0.05, e.yaw).ball('#cfc6b1', 0.2, X + e.n[0] * 0.1, y + 0.48, Z + e.n[1] * 0.1, 6); } void q;
-    c.far.add(k.mesh(M.stone())); c.near.add(t.mesh(M.stone())); c.word('ADMIRALSPALAST', 5.2, 0.75, -1348.7, -188.8, 5.3, { d: 0.5, far: true, color: '#f0dfae', night: 1 }); },
+    c.far.add(k.mesh(M.stone())); c.near.add(t.mesh(M.stone())); c.word('ADMIRALSPALAST', 4.2, 0.62, -1348.7, -188.8, 5.3, { d: 0.5, far: true, color: '#f0dfae', night: 1 }); },
   f142: c => { c.word('BAHNHOF FRIEDRICHSTRASSE', 13, 0.9, -1363, -101, 8.4, { font: SANS, color: '#f1eee4', night: 1, d: 0.2 }); },
   hiz: c => skin(c, l => [l > 30 ? 'tower' : 'wall', l > 30 ? '#6b6360' : '#dfddd4', { st: 3.6 }]),
   f93: c => { skin(c, (l, x, z, y0, yard) => (yard > 1 ? ['wall', '#d6cebf'] : l > 6 && y0 < 2 ? ['punch', '#d6cebf', { st: 3.5 }] : null)); c.word('NH COLLECTION', 6, 0.7, -1333.5, -69, 30.6, { font: SANS, d: 0.15, far: true }); },
