@@ -11,7 +11,7 @@ export const LOOK = {
   // 120 (R) · 5 storeys, 24/28 m · before 1900 · seen 2025: white-cream, loggias on the left, bay with arched windows on the right, black shop foot, dark mansard with dormers
   f120: old('#e9e4d6', { st: 4.7, bay: 2.9, base: 'shop', baseCol: '#4a4846', slope: SLATE, dorm: 3.2, dormCol: '#6a6f74', bays: [{ u: 0.5, w: 3, d: 0.7, from: 1, to: 4, style: 'round' }], balc: [{ every: 3, off: 1, d: 1, from: 1, to: 3 }] }),
   // 114 (L, corner of Linienstraße) · 5 storeys, 21/24 m · before 1900 · seen 2025: cream-yellow, corner cut off, 9 axes, yellow shop frames, brown-red tiles
-  f114: old('#e6dcb6', { st: 4.1, bay: 2.3, base: 'shop', baseCol: '#d7b85c', slope: '#8d5042', line: '#efe7cb' }),
+  f114: old('#e6dcb6', { st: 4.1, bay: 2.3, base: 'shop', baseCol: '#d7b85c', slope: '#886a61', line: '#efe7cb' }),
   // 121 (R) · 29 m · seen 2025: bronze glass front of 6 storeys, blue strip in the middle, orange band over the shop, red mansard above with a round hood
   f121: { body: 'night', col: '#6a594a', base: 'lobby', h0: 5, baseCol: '#5a4c40', cornice: 0.12, belt: 0.1, st: 3.7, levels: [[0.8, 'night', '#6a594a'], [1, 'punch', '#8d4338']], gables: [{ u: 0.5, w: 4.4, h: 2.8, shape: 'round', style: null, col: '#8b989a', roof: '#8b989a', deep: 5 }], roof: BIT, yard: '#d8d4c8', line: '#7a6858' },
   // 122/123 (R) · 5 storeys and one set back, 22/27 m · before 1900 · seen 2025: white, two bays of two axes with a balcony on top, 6 axes between them, long balcony with plants, blue awnings, dark red storey set back, planted roof
@@ -25,13 +25,13 @@ export const LOOK = {
   // 113 (L) · 6 storeys, 23/25 m · before 1900 · Hotel Amo by Amano · seen 2025: plain light grey, 11 axes, shallow strips between them, red band under the eaves, grey-green roof
   f113: { body: 'punch', col: '#b9bcc0', base: 'shop', h0: 4.4, baseCol: '#a9adb2', st: 3.35, bay: 2.9, cornice: 0.25, belt: 0.15, sill: 1, pil: [1, 0.5, 0.12, 20.2], levels: [[0.84, 'punch', '#b9bcc0'], [1, 'punch', '#ab483c']], line: '#c4c7ca', slope: '#7f8a82', slopeSkin: 'seam', roof: '#7f8a82' },
   // 126 (R) · former Friedrichs-Gymnasium, 1848/49, 4 storeys, 19/25 m · monument · seen 2025: pale red brick, 9 axes, round arches in the top storey (the assembly hall), high dark red tile roof
-  f126: { body: 'brickold', col: '#d8a795', base: 'brickold', h0: 4.4, st: 4.1, bay: 2.55, levels: [[0.64, 'punch', '#b57f6d'], [1, 'round', '#b57f6d']], baseCol: '#c79684', cornice: 0.6, line: '#c9998a', slope: '#86463b', roof: '#86463b', yard: '#c08a78' },
+  f126: { body: 'brickold', col: '#d8a795', base: 'brickold', h0: 4.4, st: 4.1, bay: 2.55, levels: [[0.64, 'punch', '#b57f6d'], [1, 'round', '#b57f6d']], baseCol: '#c79684', cornice: 0.6, line: '#c9998a', slope: '#8c6258', roof: '#8c6258', yard: '#c08a78' },
   // 112B (L) · 5 storeys, 23/25 m · before 1900 · seen 2025: behind a green net, two bays at the ends, 4 axes between, brown-red mansard · guess: sand-coloured stucco
-  f112b: old('#d9cfb9', { st: 4.6, bay: 3.2, slope: '#7f4b41', roof: '#4d4f54', bays: [{ u: 0.1, w: 3.1, d: 0.9, from: 1, to: 4 }, { u: 0.9, w: 3.1, d: 0.9, from: 1, to: 4 }] }),
+  f112b: old('#d9cfb9', { st: 4.6, bay: 3.2, slope: '#7a635d', roof: '#4d4f54', bays: [{ u: 0.1, w: 3.1, d: 0.9, from: 1, to: 4 }, { u: 0.9, w: 3.1, d: 0.9, from: 1, to: 4 }] }),
   // 127 (R) · 5 storeys, 22/25 m · before 1900 · seen 2025: pale green-white stucco, 9 axes, two bays, brown-red mansard
-  f127: old('#d3dbcc', { st: 4.4, bay: 2.55, slope: '#8f4a3c', line: '#e2e6da', bays: [{ u: 0.3, w: 2.8, d: 0.8, from: 1, to: 4, balcony: {} }], at: ({ dir, z }) => (dir === 'E' ? { base: z < -715 ? 'shop' : 'stucco' } : null) }),
+  f127: old('#d3dbcc', { st: 4.4, bay: 2.55, slope: '#876860', line: '#e2e6da', bays: [{ u: 0.3, w: 2.8, d: 0.8, from: 1, to: 4, balcony: {} }], at: ({ dir, z }) => (dir === 'E' ? { base: z < -715 ? 'shop' : 'stucco' } : null) }),
   // 112A (L) · „Zum Hufeisen“, about 1900, 5 storeys, 21/25 m · monument · seen 2025: behind a green net, wide bay in the middle, tall Art Nouveau gable, glass first floor, brown-red mansard · colour of the sandstone from the monument office
-  f112a: { body: 'blocks', col: '#d9c9a2', base: 'shop', h0: 4.6, st: 4.05, bay: 2.9, sill: 2, line: '#cdbb90', cornice: 0.6, slope: '#7f4b41', roof: '#4d4f54', levels: [[0.25, 'grid', '#d3c295'], [1, 'blocks', '#d9c9a2']], bays: [{ u: 0.63, w: 5.6, d: 1.1, from: 1, to: 4, style: 'pier' }], gables: [{ u: 0.63, w: 6.4, h: 5.6, shape: 'round', style: null, deep: 3 }] },
+  f112a: { body: 'blocks', col: '#d9c9a2', base: 'shop', h0: 4.6, st: 4.05, bay: 2.9, sill: 2, line: '#cdbb90', cornice: 0.6, slope: '#7a635d', roof: '#4d4f54', levels: [[0.25, 'grid', '#d3c295'], [1, 'blocks', '#d9c9a2']], bays: [{ u: 0.63, w: 5.6, d: 1.1, from: 1, to: 4, style: 'pier' }], gables: [{ u: 0.63, w: 6.4, h: 5.6, shape: 'round', style: null, deep: 3 }] },
   // 128 (R) · 5 storeys, 25/26 m · before 1900 · seen 2025: pale grey, 8 axes, bays in the 2nd and 7th, mansard of lead and blue glass, planted roof
   f128: old('#d5d7da', { st: 4.2, bay: 2.9, base: 'shop', levels: [[0.8, 'stucco', '#d5d7da'], [1, 'glass', '#8fa3b3']], roof: PLANT, bays: [{ u: 0.19, w: 2.9, d: 0.8, from: 1, to: 3.98 }, { u: 0.81, w: 2.9, d: 0.8, from: 1, to: 3.98 }] }),
   // 129 (R, corner of Claire-Waldoff-Straße) · 8 storeys, 27 m · seen 2025: white block with a cut corner, dark strips of bay windows, stone foot with arches, grey roof
@@ -40,13 +40,13 @@ export const LOOK = {
   f108: { body: 'frame', col: '#ddd6c3', base: 'lobby', h0: 5, st: 4.2, bay: 5.4, cornice: 0.3, belt: 0.2, roof: '#7a7570', slope: '#7f9a94', slopeSkin: 'lattice', top: 'frame', topCol: '#ddd6c3', line: '#e4dece' },
   // ── Block of flats and arcades of the 1980s, north of the Friedrichstadt-Palast ──
   // 130A (R, two corners) · 7 to 8 storeys, 27/28 m · seen 2025: precast panels dressed up as a grand hotel: the north corner in dark brown strips with a glass edge, the south part grey-pink with loggias, two storeys of shops, dark red mansard
-  f130a: { body: 'punch', col: '#cfc4bc', base: 'shop', h0: 4.4, baseCol: '#b6a896', st: 3.05, bay: 2.7, cornice: 0.35, belt: 0.25, slope: '#74382f', roof: '#7f807a', dorm: 5, line: '#ddd3c8', yard: '#d9c9bb', at: ({ z, dir }) => (z < -590 ? { body: 'stripes', col: '#7d6a5f', line: '#8f7c70', pil: [1, 0.3, 0.16] } : dir === 'E' || dir === 'S' ? { levels: [[0.16, 'shop', '#b6a896'], [1, 'balcony', '#cfc4bc']], pil: [2, 0.5, 0.2] } : null) },
+  f130a: { body: 'punch', col: '#cfc4bc', base: 'shop', h0: 4.4, baseCol: '#b6a896', st: 3.05, bay: 2.7, cornice: 0.35, belt: 0.25, slope: '#705450', roof: '#7f807a', dorm: 5, line: '#ddd3c8', yard: '#d9c9bb', at: ({ z, dir }) => (z < -590 ? { body: 'stripes', col: '#7d6a5f', line: '#8f7c70', pil: [1, 0.3, 0.16] } : dir === 'E' || dir === 'S' ? { levels: [[0.16, 'shop', '#b6a896'], [1, 'balcony', '#cfc4bc']], pil: [2, 0.5, 0.2] } : null) },
   // 130B (R) · 8 storeys, 25/26 m · seen 2025: the middle of the same block, plain grey-pink, two bays with bow roofs, a flat gable over the centre
-  f130b: { body: 'punch', col: '#cdbfb8', base: 'shop', h0: 4.4, baseCol: '#b6a896', st: 3, bay: 2.7, cornice: 0.3, belt: 0.25, slope: '#74382f', roof: '#7f807a', line: '#ddd3c8', yard: '#d9c9bb', gables: [{ u: 0.5, w: 13, h: 3.4, shape: 'round', deep: 3, style: null }], bays: [{ u: 0.12, w: 3, d: 0.9, from: 1, to: 6 }, { u: 0.88, w: 3, d: 0.9, from: 1, to: 6 }] },
+  f130b: { body: 'punch', col: '#cdbfb8', base: 'shop', h0: 4.4, baseCol: '#b6a896', st: 3, bay: 2.7, cornice: 0.3, belt: 0.25, slope: '#705450', roof: '#7f807a', line: '#ddd3c8', yard: '#d9c9bb', gables: [{ u: 0.5, w: 13, h: 3.4, shape: 'round', deep: 3, style: null }], bays: [{ u: 0.12, w: 3, d: 0.9, from: 1, to: 6 }, { u: 0.88, w: 3, d: 0.9, from: 1, to: 6 }] },
   // 132 (R, corner of Reinhardtstraße) · 7 storeys, 25 m · before 1900 · seen 2025: grey-beige, 4 axes to the street, dark mansard, dark red shop foot, white roof with solar panels
   f132: old('#d2c8b4', { h0: 4.4, st: 3.5, bay: 2.35, base: 'shop', baseCol: '#6e3432', awn: '#7b2b30', levels: [[0.82, 'stucco', '#d2c8b4'], [1, 'punch', '#555a60']], roof: '#d9dad6' }),
   // 133 (R) · 5 storeys, 23/32 m · before 1900 · seen 2025: grey-rose stucco, 7 axes with hoods over the windows, balconies in the middle, two storeys of dark red mansard with deep openings
-  f133: old('#d8c9be', { st: 4.6, bay: 2.7, base: 'shop', top: 'balcony', topCol: '#7a3a34', slope: '#7a3a34', roof: PLANT, line: '#e2d6cc', balc: [{ every: 3, off: 1, d: 1, from: 0, to: 2 }] }),
+  f133: old('#d8c9be', { st: 4.6, bay: 2.7, base: 'shop', top: 'balcony', topCol: '#7a3a34', slope: '#705450', roof: PLANT, line: '#e2d6cc', balc: [{ every: 3, off: 1, d: 1, from: 0, to: 2 }] }),
   // 134 (R) · 7 storeys, 26 m · seen 2025: a frame of blue-grey steel, glass in the middle, metal panels on both sides, planted roof with a glass gable
   f134: { body: 'curtain', col: '#a9b8c2', base: 'lobby', h0: 5, st: 3.5, cornice: 0.12, belt: 0.1, roof: PLANT, line: '#93a6b3', slope: '#8aa0ab', slopeSkin: 'lattice', pil: [3, 0.3, 0.2], at: ({ dir, z }) => (dir === 'E' && z > -477 && z < -465 ? { body: 'glass', col: '#7f9ba0' } : null) },
   // 135 (R) · 6 storeys and two of glass, 23/26 m · seen 2025: white, two glass bays with a white grid at the ends, 7 axes between, sloping blue glass on top, planted roof
@@ -61,7 +61,7 @@ export const LOOK = {
   // 140 (R) · Spreedreieck, 10 storeys, 44/48 m · seen 2025: two leaves of glass in dark bands with a close row of light grey fins, glass foot
   f140: { body: 'fins', col: '#a5a8a4', base: 'lobby', h0: 6, baseCol: '#5e6563', st: 3.9, cornice: 0.35, belt: 0.15, roof: '#8b8c84', line: '#b5b8b3', pil: [2, 0.16, 0.34] },
   // 101/102 (L) · Admiralspalast, 1910/11, Heinrich Schweitzer · monument, 20/29 m · giant Doric half columns of granite, tablets of relief between the windows · seen 2025: tall dark brown roof with 4 wide dormers · columns: extras.js
-  f101: { body: 'great', col: '#cfc6b1', base: 'shop', h0: 5, baseCol: '#8b8478', st: 3.7, bay: 2.7, sill: 0, cornice: 1, belt: 0.35, line: '#d9d1bd', slope: '#584b48', roof: '#584b48', top: 'punch', topCol: '#cfc6b1', levels: [[1, 'stone', '#cfc6b1']] },
+  f101: { body: 'great', col: '#cfc6b1', base: 'shop', h0: 5, baseCol: '#8b8478', st: 3.7, bay: 2.7, sill: 0, cornice: 1, belt: 0.35, line: '#d9d1bd', slope: '#5b5755', roof: '#5b5755', top: 'punch', topCol: '#cfc6b1', levels: [[1, 'stone', '#cfc6b1']] },
   // 100 (L) · 8 storeys, 28/32 m · seen 2025: cream-white grid in two parts, the northern one lower with 5 axes and steps at the top, the southern one with 7 axes, red awnings
   f100: { body: 'office', col: '#e4dfd2', base: 'shop', h0: 4.6, st: 3.4, bay: 2.95, cornice: 0.2, belt: 0.12, roof: '#8c8a82', slope: ZINC, slopeSkin: 'seam', top: 'office', topCol: '#b7bbb9', line: '#ebe6da', awn: '#b0323a' },
   // 142 (R) · Bahnhof Friedrichstraße, 1882, halls of 1919 to 1925 · monument · seen 2025: two halls side by side, roofs in strips of silver grey and rust brown, low gables to the street, dark brick below · seams and gables: extras.js
@@ -69,11 +69,11 @@ export const LOOK = {
   // kiosks at the viaduct (L) · 3 to 9 m
   fx_2: flat('#a48f80', { base: 'shop', roof: '#8a8c89' }), fx_3: flat('#a48f80', { base: 'shop', roof: '#8a8c89' }),
   // 95 (L) · Internationales Handelszentrum, 1978, 94 m · seen 2025: dark brown grid of windows between two shafts without windows, almost white
-  hiz: { body: 'wall', col: '#dfddd4', cornice: 0.2, roof: '#8d8b85', yard: '#dfddd4', line: '#e6e4dc', at: ({ dir, z }) => ((dir === 'E' || dir === 'W') && z > -50 && z < 1 ? { body: 'tower', col: '#594741', line: '#594741' } : null) },
+  hiz: { body: 'wall', col: '#dfddd4', cornice: 0.2, roof: '#8d8b85', yard: '#dfddd4', line: '#e6e4dc', at: ({ dir, z }) => ((dir === 'E' || dir === 'W') && z > -50 && z < 1 ? { body: 'tower', col: '#6b6360', line: '#6b6360' } : null) },
   // 94/96 (L) · the foot of the Handelszentrum, 9 storeys, 33 m · seen 2025: two blocks of cream stone, the northern one (NH Collection) with six axes and a closed edge, the southern one with ribbons of windows and red awnings, between them a passage under glass, planted roofs
   f93: { body: 'ribbon', col: '#ddd4c3', base: 'arcade', h0: 5.2, st: 3.55, cornice: 0.3, belt: 0.2, roof: '#8f8468', line: '#e4dccd', yard: '#cfc8b9', top: 'wall', topCol: '#c9ccca', at: ({ z, y0, dir }) => (y0 > 2 ? null : z < -30 ? { body: 'grid', bay: 4 } : dir === 'W' && z > -30 && z < -14 ? { body: 'glass', col: '#8ea3a2' } : { awn: '#b0323a' }) },
   // 147 to 149 (R, between Georgenstraße and Dorotheenstraße) · 7 storeys, 30/34 m · seen 2025: three houses in one: red-brown stone at the station, two waves of dark green glass in the middle, grey-green stone in the south
-  f147: { body: 'punch', col: '#9a6a58', base: 'arcade', h0: 5, st: 3.5, bay: 2.9, cornice: 0.2, belt: 0.15, roof: GRAVEL, line: '#a87a68', yard: '#cfc7b8', at: ({ z, dir, y0 }) => (y0 > 2 ? { topCol: '#9b9c93' } : z > 17 ? { col: '#8f9388', line: '#9da197', bay: 2.4 } : dir === 'E' && z > -50 ? { body: 'glass', col: '#8fa59e', line: '#93a8a1', baseCol: '#6c7a76' } : null) },
+  f147: { body: 'punch', col: '#9a6a58', base: 'arcade', h0: 5, st: 3.5, bay: 2.9, cornice: 0.2, belt: 0.15, roof: GRAVEL, line: '#a87a68', yard: '#cfc7b8', at: ({ z, dir, y0 }) => (y0 > 2 ? { topCol: '#9b9c93' } : dir === 'W' ? { body: 'office', col: '#cbc3b4' } : z > 17 ? { col: '#8f9388', line: '#9da197', bay: 2.4 } : dir === 'E' && z > -50 ? { body: 'glass', col: '#8fa59e', line: '#93a8a1', baseCol: '#6c7a76' } : null) },
   // 150 to 152 (R) · 8 storeys, 23/32 m · seen 2025: dark grey-brown stone, two halves of 9 axes, a slot of dark glass between them, a steep blue-grey roof of two storeys
   f150: { body: 'punch', col: '#7f766c', base: 'shop', h0: 5, st: 3.5, bay: 2.45, cornice: 0.25, belt: 0.15, roof: GRAVEL, slope: '#4c555e', slopeSkin: 'seam', top: 'glass', topCol: '#5d6a70', line: '#8b8278', at: ({ dir, l }) => (dir === 'E' && l < 11 ? { body: 'night', col: '#4a5254' } : null) },
   // 90/91 (L) · Dussmann das KulturKaufhaus, 8 storeys, 22/32 m · seen 2025: white stone frame with 10 wide axes, red panes on the lower floors, two storeys stepped back, red awnings
@@ -96,7 +96,7 @@ export const LOOK = {
   // 55A (L, corner of Krausenstraße) · 6 storeys, 25/26 m · 1980s · seen 2025: cream stone, a bay, a top storey of green copper and glass, red awnings
   f55a: { body: 'punch', col: '#dccfb0', base: 'shop', h0: 4.6, st: 3.3, bay: 2.6, cornice: 0.3, sill: 1, awn: '#a53339', levels: [[0.82, 'punch', '#dccfb0'], [1, 'glass', '#7fa496']], roof: '#87a396', slope: '#87a396', slopeSkin: 'seam' },
   // 200 (R) · Philip-Johnson-Haus, 1990s, 30/34 m · seen 2025: light grey stone, tall bays of dark green glass standing out in between, a ring of glass set back, planted roof with two courts
-  f200: { body: 'punch', col: '#bfbcb2', base: 'arcade', h0: 5, st: 3.6, bay: 2.4, cornice: 0.3, belt: 0.2, roof: '#8f8157', line: '#cbc8be', top: 'glass', topCol: '#7f918c', at: ({ l, y0, dir }) => (y0 < 2 && l > 6.4 && l < 7.8 && dir !== 'W' ? { body: 'night', col: '#4f6b64', line: '#a9aaa2' } : null) },
+  f200: { body: 'punch', col: '#bfbcb2', base: 'arcade', h0: 5, st: 3.6, bay: 2.4, cornice: 0.3, belt: 0.2, roof: '#8f8157', line: '#cbc8be', top: 'glass', topCol: '#7f918c', at: ({ l, y0, dir }) => (y0 < 2 && l > 6.4 && l < 7.8 && dir !== 'W' ? { body: 'night', col: '#78827f', baseCol: '#8b908c', line: '#a9aaa2' } : null) },
   // 50 to 55 (L, Krausenstraße to Schützenstraße) · 1990s, 22/30 m · seen 2025: white bands and ribbons of green glass, the southern corner curved, two steps back, brown roof
   f55_2: { body: 'green', col: '#e6e3da', base: 'arcade', h0: 5, st: 3.5, cornice: 0.2, belt: 0.15, roof: '#8a857a', slope: ZINC, slopeSkin: 'seam', top: 'green', topCol: '#dedbd2', line: '#eeebe3', yard: '#dcd8cd' },
   // 204 (R, triangle with Mauerstraße) · 7 storeys, 23/29 m · seen 2025: pale grey-lilac granite, ribbons of windows, zinc roof, round lanterns of glass on the corners
@@ -117,7 +117,7 @@ export const LOOK = {
   // Rudi-Dutschke-Straße 27/29 (L) · 8 storeys, 21/27 m · 1980s · seen 2025: grey, a red storey on top
   fx_9: flat('#b3b4b1', { st: 3, bay: 2.9, top: 'punch', topCol: '#a04a3e', slope: '#a04a3e', yard: '#d6d3ca' }),
   // 210 (R, corner of Kochstraße) · 1910/11, J. Colani · monument, 5 storeys, 23/27 m · steel frame dressed in tuff, arches over four storeys, four round bays, a low storey with Doric columns · seen 2025: dark grey-brown, turquoise roofs on the bays, slate with 3 bat-wing dormers
-  f210: { body: 'arch4', col: '#978c7d', base: 'shop', h0: 4.2, baseCol: '#8a7f71', sill: 0, cornice: 0.7, belt: 0.25, line: '#a59a8b', levels: [[0.82, 'arch4', '#978c7d'], [1, 'dense', '#978c7d']], slope: '#4d5259', roof: '#6b6e70', yard: '#dcdad0' },
+  f210: { body: 'arch4', col: '#a59a8a', base: 'shop', h0: 4.2, baseCol: '#8a7f71', sill: 0, cornice: 0.7, belt: 0.25, line: '#a59a8b', levels: [[0.82, 'arch4', '#a59a8a'], [1, 'dense', '#a59a8a']], slope: '#4d5259', roof: '#6b6e70', yard: '#dcdad0' },
   // 41/42 (L, corner of Rudi-Dutschke-Straße) · 9 storeys, 23/29 m · 1980s · seen 2025: tan-pink stone, 4 stacks of black glass bays, a white storey on top, a round tower of dark glass on the corner with a roof like a disc
   f41: { body: 'punch', col: '#cfae9b', base: 'shop', h0: 4.4, st: 2.9, bay: 2.15, cornice: 0.2, belt: 0.2, roof: '#9b9d9a', slope: '#dcdad3', slopeSkin: 'seam', top: 'punch', topCol: '#e8e6e0', line: '#d9bcaa', bays: [0.14, 0.38, 0.62, 0.86].map(u => ({ u, w: 2.7, d: 0.8, from: 0, to: 6, style: 'night', col: '#3a4042', cut: 0.15 })), at: ({ z, y0 }) => (y0 < 2 && z < 1417 ? { body: 'night', col: '#4b5355', line: '#8e9391' } : null) },
   // stairs and pavilions in the yard of 41 (L)
@@ -125,7 +125,7 @@ export const LOOK = {
   // 211/212 (R) · 7 storeys, 21/22 m · 1960s · seen 2025: pale yellow-green panels, loggias, yellow accents, flat brown roof
   f211: { body: 'panel', col: '#dddfc0', base: 'shop', h0: 4, st: 2.85, bay: 3, cornice: 0.1, belt: 0.3, roof: '#857f74', line: '#e8e9d3', yard: '#dcdcc6', balc: [{ every: 2, off: 0, w: 0.95, d: 1.1, kind: 'solid', rail: '#d9bd62' }] },
   // 40 (L) · 8 storeys, 26/28 m · 1980s · seen 2025: narrow, green glass
-  f40: { body: 'glass', col: '#8aa79c', base: 'lobby', h0: 4.4, st: 3.1, cornice: 0.15, belt: 0.1, roof: '#7f8a86', slope: '#8aa79c', slopeSkin: 'seam', yard: '#c9ccc4' },
+  f40: { body: 'glass', col: '#97a6a0', base: 'lobby', h0: 4.4, st: 3.1, cornice: 0.15, belt: 0.1, roof: '#7f8a86', slope: '#97a6a0', slopeSkin: 'seam', yard: '#c9ccc4' },
   // 39 (L) · 6 storeys, 22/26 m · 1980s · seen 2025: white bands, 5 groups of windows, a storey of glass set back, planted roof
   f39_2: { body: 'frame', col: '#e6e3dc', base: 'shop', h0: 4.8, st: 3.6, bay: 6.8, cornice: 0.15, belt: 0.2, roof: PLANT, line: '#eeebe4', levels: [[0.86, 'frame', '#e6e3dc'], [1, 'glass', '#90a19f']] },
   // 39 (L) · the wing behind it and the low halls
@@ -148,15 +148,15 @@ export const LOOK = {
   f30: { body: 'punch', col: '#e8e6e0', base: 'shop', h0: 4.4, baseCol: '#565a5c', st: 2.95, bay: 2.5, cornice: 0.2, belt: 0.15, roof: '#9b9d9a', slope: '#b6babb', slopeSkin: 'seam', line: '#f0eee9', levels: [[0.12, 'glass', '#565a5c'], [1, 'punch', '#e8e6e0']], balc: [{ every: 3, off: 1, d: 1.2, from: 2, kind: 'solid', rail: '#dcdad3' }] },
   // ── Puttkamerstraße to Mehringplatz ──
   // Puttkamerstraße 6/7 (R) · housing block by Werner Düttmann, 1973 to 1976 · monument, 7 storeys, 23 m · seen 2025: ochre-yellow plaster, balconies
-  fx_11: { body: 'gate', col: '#d9b46a', base: 'shop', h0: 4.2, st: 3, bay: 2.9, cornice: 0.1, belt: 0.15, roof: '#8f8a7f', line: '#e0c07c', yard: '#d9bb7c', balc: [{ every: 3, off: 1, w: 0.98, d: 1.3, kind: 'solid', rail: '#93a4b5' }] },
+  fx_11: { body: 'gate', col: '#e6c88a', base: 'shop', h0: 4.2, st: 3, bay: 2.9, cornice: 0.1, belt: 0.15, roof: '#8f8a7f', line: '#e0c07c', yard: '#d9bb7c', balc: [{ every: 3, off: 1, w: 0.98, d: 1.3, kind: 'solid', rail: '#93a4b5' }] },
   // 224 (R) · 5 storeys and a mansard, 24/27 m · seen 2025: grey, 6 axes, three round dormers · an old house between the new ones
   f224: old('#b5b7b6', { h0: 4.8, st: 3.9, bay: 2.85, levels: [[0.8, 'stucco', '#b5b7b6'], [1, 'round', '#6d7378']], roof: '#7f8587', slope: '#6d7378', slopeSkin: 'seam', line: '#c2c4c3' }),
   // 225 (R) · Werner Düttmann, 1973 to 1976 · monument, 8 storeys, 26 m · seen 2025: ochre-yellow, stacks of blue-grey balconies, dark glass at the shops
-  f225: { body: 'gate', col: '#dab163', base: 'shop', h0: 4.2, st: 2.95, bay: 2.9, cornice: 0.1, belt: 0.15, roof: '#8f8a7f', line: '#e0bd78', yard: '#d9bb7c', balc: [{ every: 2, off: 0, w: 1, d: 1.4, kind: 'solid', rail: '#8fa1b3' }] },
+  f225: { body: 'gate', col: '#e6c585', base: 'shop', h0: 4.2, st: 2.95, bay: 2.9, cornice: 0.1, belt: 0.15, roof: '#8f8a7f', line: '#e0bd78', yard: '#d9bb7c', balc: [{ every: 2, off: 0, w: 1, d: 1.4, kind: 'solid', rail: '#8fa1b3' }] },
   // 226 (R, corner of Hedemannstraße) · the same block, 8 storeys, 24/27 m
-  f226: { body: 'gate', col: '#dcb870', base: 'shop', h0: 4.2, st: 2.95, bay: 2.9, cornice: 0.1, belt: 0.15, roof: '#8f8a7f', line: '#e2c384', yard: '#d9bb7c', balc: [{ every: 4, off: 1, w: 1, d: 1.4, kind: 'solid', rail: '#8fa1b3' }] },
+  f226: { body: 'gate', col: '#e8ca8f', base: 'shop', h0: 4.2, st: 2.95, bay: 2.9, cornice: 0.1, belt: 0.15, roof: '#8f8a7f', line: '#e2c384', yard: '#d9bb7c', balc: [{ every: 4, off: 1, w: 1, d: 1.4, kind: 'solid', rail: '#8fa1b3' }] },
   // 21 (L) · taz, the newspaper, 7 storeys, 26/29 m · seen 2025: dark green glass behind a net of blue-grey steel, planted roof · the net: extras.js
-  f21: { body: 'night', col: '#4e6a62', base: 'lobby', h0: 4.8, baseCol: '#4a5753', st: 3.6, bay: 1.8, cornice: 0.15, belt: 0.1, roof: PLANT, line: '#8296a3', yard: '#4e6a62' },
+  f21: { body: 'night', col: '#6c7672', base: 'lobby', h0: 4.8, baseCol: '#5a605e', st: 3.6, bay: 1.8, cornice: 0.15, belt: 0.1, roof: PLANT, line: '#8296a3', yard: '#9aa19e' },
   // Hedemannstraße 14 (R) · 1914/15, Johannes Kraaz · monument, 5 storeys, 21/26 m · a front that curves in towards the street, big arches below, long iron balconies · seen 2025: pale grey-white, dark slate
   fx_12: { body: 'blocks', col: '#d9dad5', base: 'vault', h0: 5, baseCol: '#c6c3b8', st: 4, bay: 3, sill: 1, line: '#e2e3de', cornice: 0.6, slope: '#4a4f57', roof: '#4a4f57', dorm: 4, balc: [{ every: 1, d: 0.9, from: 3, to: 3 }] },
   // 231 (R) · 1990s, 5 storeys, 24/29 m · seen 2025: dark red-brown brick piers, 3 bays, black slate, a white line under the roof
@@ -164,13 +164,13 @@ export const LOOK = {
   // 232 (R) · 7 storeys, 20/23 m · 1990s · seen 2025: pale lilac-white, two fields of loggias with pale green parapets, the top storey set back, green-grey roof
   f232: { body: 'gate', col: '#e2dee2', base: 'gate', h0: 3.4, st: 2.75, bay: 2.65, cornice: 0.12, belt: 0.15, roof: '#8b978c', slope: '#8b978c', slopeSkin: 'seam', line: '#ebe8eb', yard: '#dcd9da', at: ({ dir }) => (dir === 'E' ? { balc: [{ every: 6, off: 2, w: 1.95, d: 1.2, kind: 'solid', rail: '#bdd2bd' }, { every: 6, off: 4, w: 1.95, d: 1.2, from: 9, kind: 'solid' }] } : null) },
   // 17 (L) · 1895/96, Kayser & von Großheim · monument, 4 storeys, 21/27 m · sandstone in the style of the Renaissance, arches as high as the ground floor, bays over two storeys, a balustrade above the cornice · seen 2025: rose-grey stone, hipped slate roof
-  f17: { body: 'blocks', col: '#d2b9ab', base: 'vault', h0: 5.6, baseCol: '#bfa698', st: 4.8, bay: 3.1, sill: 2, line: '#dac5b8', cornice: 0.9, belt: 0.4, slope: '#4f545b', roof: '#4f545b', yard: '#e8e8e4', bays: [{ u: 0.2, w: 4, d: 1.1, from: 0, to: 2, balcony: {} }, { u: 0.8, w: 4, d: 1.1, from: 0, to: 2, balcony: {} }], balc: [{ every: 3, off: 1, w: 2, d: 0.9, from: 0, to: 1 }] },
+  f17: { body: 'blocks', col: '#cfc0b4', base: 'vault', h0: 5.6, baseCol: '#bbaa9e', st: 4.8, bay: 3.1, sill: 2, line: '#d5c9be', cornice: 0.9, belt: 0.4, slope: '#4f545b', roof: '#4f545b', yard: '#e8e8e4', bays: [{ u: 0.2, w: 4, d: 1.1, from: 0, to: 2, balcony: {} }, { u: 0.8, w: 4, d: 1.1, from: 0, to: 2, balcony: {} }], balc: [{ every: 3, off: 1, w: 2, d: 0.9, from: 0, to: 1 }] },
   // 234 (R) · gate house, 7 storeys, 20/22 m · 1990s · seen 2025: cream, three slim towers with small square windows, dark gate
   f234: { body: 'gate', col: '#e8dfc8', base: 'lobby', h0: 5, baseCol: '#55534e', st: 2.7, bay: 2.1, cornice: 0.12, belt: 0.1, roof: '#9b9d9a', slope: '#a3a9ab', slopeSkin: 'seam', line: '#efe8d6', yard: '#e2dac6' },
   // 235 (R) · 6 storeys, 21/24 m · 1990s · seen 2025: white posts, dark bands, 9 windows a storey, grey roof, top storey set back
   f235: { body: 'tall', col: '#e4e2dc', base: 'shop', h0: 4.6, baseCol: '#6c6e6d', st: 4, bay: 1.95, levels: [[1, 'office', '#7f8383']], pil: [1, 0.4, 0.22], cornice: 0.2, belt: 0.15, line: '#eae8e2', roof: '#94979a', slope: '#94979a', slopeSkin: 'seam', yard: '#dcd9d0' },
   // 16 (L) · Ärztekammer, 7 storeys, 25/28 m · seen 2025: ochre plaster with 9 pairs of slits, one wide and one narrow, glass foot, a strip of blue glass at the northern edge
-  f16: { body: 'slits', col: '#d3b176', base: 'lobby', h0: 5.4, baseCol: '#6e7775', st: 4.8, bay: 2.8, cornice: 0.12, belt: 0.12, roof: '#9a958a', slope: '#a3a9ab', slopeSkin: 'seam', top: 'glass', topCol: '#8ea0a8', line: '#dabb84', yard: '#dcd0b6' },
+  f16: { body: 'slits', col: '#dfc391', base: 'lobby', h0: 5.4, baseCol: '#6e7775', st: 4.8, bay: 2.8, cornice: 0.12, belt: 0.12, roof: '#9a958a', slope: '#a3a9ab', slopeSkin: 'seam', top: 'glass', topCol: '#8ea0a8', line: '#dabb84', yard: '#dcd0b6' },
   // 236 (R) · 7 storeys, 24 m · 1990s · seen 2025: like 235, one window more in height
   f236: { body: 'office', col: '#8a8d8b', base: 'shop', h0: 4.6, baseCol: '#6c6e6d', st: 3.8, bay: 2, levels: [[1, 'office', '#8a8d8b']], pil: [1, 0.4, 0.22], cornice: 0.2, belt: 0.15, line: '#e6e4de', roof: '#94979a', yard: '#dcd9d0' },
   // 237 (R, corner of Rahel-Varnhagen-Promenade) · 6 to 7 storeys, 18/24 m · 1990s · seen 2025: white-grey plaster, two bays, red tiles with 3 white dormers, a strip of conservatories to the south
@@ -190,6 +190,7 @@ export const LOOK = {
   // 4 (L, Mehringplatz) · 18 storeys, 11/56 m · 1970s · seen 2025: white slab, two stacks of dark loggias, a foot of two storeys, turquoise awning
   f4: { body: 'panel', col: '#e4e1d8', base: 'shop', h0: 4.4, st: 2.85, bay: 3, cornice: 0.15, belt: 0.15, roof: '#8d8a82', slope: '#a3a9ab', slopeSkin: 'seam', top: 'panel', topCol: '#e4e1d8', line: '#eae7df', yard: '#ddd9ce', at: ({ dir, l, y0 }) => (dir === 'W' && y0 < 2 && l > 20 ? { awn: '#4fa3a0' } : null) },
 };
+for (const o of Object.values(LOOK)) if (!o.slope) { o.slope = o.roof || ZINC; o.slopeSkin = 'seam'; }
 /** Houses that get a name on the map: id: [name, shown within so many metres, one short line]. */
 export const SIGHTS = {
   f126: ['Friedrichs-Gymnasium', 26, 'A grammar school of 1849. The round windows at the top were the assembly hall.'], f112a: ['Zum Hufeisen', 18, 'At the Horseshoe. The name stands in the gable, the horse is long gone.'], f101: ['Admiralspalast', 30, 'Opened in 1911 with baths and a skating rink, a theatre since 1922.'],
