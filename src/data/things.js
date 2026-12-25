@@ -15,6 +15,8 @@ export const THINGS = [
   ["Museum für Naturkunde","columns",-1930,-1219,"Stand under the dinosaur",[[1,12,30,19,36],[1,12,96,20,36]],1],
   ["Hamburger Bahnhof","columns",-2420,-1040,"Art in an old station",[[1,12,22,20,36],[1,12,8,20,40],[1,12,96,22,36]],0],
   ["Topography, documentation centre","columns",-1711,1349,"Read what happened here",[[1,12,127,20,40]],0],
+  ["Gemäldegalerie","columns",-2877,1089,"Real paintings: Bruegel, Vermeer, Rembrandt",[[1,12,126,20,35]],1],
+  ["Alte Nationalgalerie","columns",-651,-144,"Real paintings: Friedrich, Menzel, Monet",[[1,12,126,20,35]],1],
   ["Philharmonie","note",-2702,972,"Look round, or a concert at eight",[[1,12,127,20,36],[1,6,56,38,41],[9,12,56,38,41]],1],
   ["Staatsbibliothek","book",-2651,1292,"The great reading room",[[1,12,63,18,42]],0],
   ["The first traffic light","eye",-2201,1085,"Up to the lever",[[1,12,127,20,34]],0],

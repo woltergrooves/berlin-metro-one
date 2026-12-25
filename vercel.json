@@ -20,6 +20,15 @@
       ]
     },
     {
+      "source": "/assets/art/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
       "source": "/assets/(props|people|tex|stations|trains|city/tex|city/h|city/p|voices)/(.*)",
       "headers": [
         {

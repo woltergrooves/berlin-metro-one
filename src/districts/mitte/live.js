@@ -9,6 +9,7 @@ import { PLACES, AGAIN, WEATHER } from './facts.js';
 import { Rotunda } from './hall.js';
 import { Ghost } from './ghost.js';
 import { MUSEUMS } from './museums.js';
+import { ticket } from '../../museum/index.js';
 import { LINDEN } from './linden.js';
 import { REGIERUNG, STELAE, MAUER, STEEL, INNER } from './regierung.js';
 
@@ -17,7 +18,7 @@ const MARK = Object.fromEntries([...MUSEUMS, ...LINDEN, ...REGIERUNG].map(m => [
 export const at = (n, x, z) => { const m = MARK[n], c = Math.cos(m.yaw || 0), s = Math.sin(m.yaw || 0); return [m.x + x * c + z * s, m.z - x * s + z * c]; };
 const MONTH = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], date = (md, min) => `${md % 100} ${MONTH[md / 100 | 0]}, ${min / 60 | 0}:${String(min % 60 | 0).padStart(2, '0')}`;
 // What is solid although no survey wall stands there: rectangles in the axes of a mark [name, x0, x1, z0, z1]
-const SOLID = [['Altes Museum', -17.8, 17.8, 27, 34.8], ['Alte Nationalgalerie', -14.8, 14.2, 28, 49.8], ['Staatsoper', -13.4, 13.8, 45, 51.8], ['Konzerthaus', -15, 14.6, 28, 40.8], ['Reichstag', -17.6, 17.6, 54, 71], ['Haus der Kulturen der Welt', -24.4, 0.4, 34, 45.8], ['Neue Nationalgalerie', -20.4, 20.4, 33, 37], ['Reiterstandbild Friedrichs des Großen', -4.2, 4.2, -5.7, 5.7], ['Granitschale', -2.6, 2.6, -2.6, 2.6], ['Bundeskanzleramt', 101.2, 101.6, -44, 44], ['St. Hedwigs-Kathedrale', -14, 14, 20, 26], ...['Deutscher Dom', 'Französischer Dom'].flatMap(n => [[n, -13, 13, 19, 22.6], [n, -13, 13, -22.6, -19], [n, 19, 22.6, -13, 13]])];
+const SOLID = [['Altes Museum', -17.8, 17.8, 27, 34.8], ['Alte Nationalgalerie', -14.8, -6.7, 28, 49.8], ['Alte Nationalgalerie', 6.2, 14.2, 28, 49.8], ['Alte Nationalgalerie', -6.7, 6.2, 28, 42.5], ['Staatsoper', -13.4, 13.8, 45, 51.8], ['Konzerthaus', -15, 14.6, 28, 40.8], ['Reichstag', -17.6, 17.6, 54, 71], ['Haus der Kulturen der Welt', -24.4, 0.4, 34, 45.8], ['Neue Nationalgalerie', -20.4, 20.4, 33, 37], ['Reiterstandbild Friedrichs des Großen', -4.2, 4.2, -5.7, 5.7], ['Granitschale', -2.6, 2.6, -2.6, 2.6], ['Bundeskanzleramt', 101.2, 101.6, -44, 44], ['St. Hedwigs-Kathedrale', -14, 14, 20, 26], ...['Deutscher Dom', 'Französischer Dom'].flatMap(n => [[n, -13, 13, 19, 22.6], [n, -13, 13, -22.6, -19], [n, 19, 22.6, -13, 13]])];
 function solids() {   // → [x0, z0, x1, z1]
   const L = [], ring = P => P.forEach((a, i) => L.push([...a, ...P[(i + 1) % P.length]])), line = P => { for (let i = 1; i < P.length; i++) L.push([...P[i - 1], ...P[i]]); }; for (const [n, x0, x1, z0, z1] of SOLID) ring([at(n, x0, z0), at(n, x1, z0), at(n, x1, z1), at(n, x0, z1)]); for (const P of MARK['Center am Potsdamer Platz'].rings) ring(P.map(([x, z]) => [x - 2400, z + 1000]));
   for (const [x, z] of STELAE) for (const q of [-0.2, 0.2]) L.push([x - 1, z + q, x + 1, z + q]); for (const W of [...MAUER, ...STEEL, INNER]) line(W); line([[-1276.9, -1652.6], [-1269.4, -1662.6]]); ring(Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 2 * PI, x = Math.sin(a) * 11.9, z = Math.cos(a) * 9.6; return [-1069.8 + x * 0.814 + z * 0.581, -1850 - x * 0.581 + z * 0.814]; })); return L;
@@ -30,7 +31,7 @@ const SEATS = [
   ['Reichstag', 22, i => [(h(i, 1) - 0.5) * 90, 0, 96 + h(i, 2) * 46, h(i, 3) * 6.28, h(i, 4) > 0.7 ? 'talk' : 'floor'], 9, 21, 1], ['Reichstag', 12, i => [-2.4 + (i % 2) * 1.1 + h(i, 1) * 0.3, 0, 74 + i * 0.75, PI + (h(i, 2) - 0.5) * 0.7, i % 4 === 1 ? 'phone' : 'stand'], 8, 22, 0],
   ['Alte Nationalgalerie', 8, i => [-24 + h(i, 1) * 44, 0, 62 + h(i, 2) * 14, h(i, 3) * 6.28, i % 3 ? 'floor' : 'stand'], 10, 20, 1], ['Center am Potsdamer Platz', 14, i => [-6 + h(i, 1) * 26, 0, -14 + h(i, 2) * 26, h(i, 3) * 6.28, ['stand', 'talk', 'phone'][i % 3]], 10, 24, 0], ['Hauptbahnhof', 16, i => [(h(i, 1) - 0.5) * 36, 0, 92 + h(i, 2) * 26, h(i, 3) * 6.28, ['stand', 'phone', 'talk'][i % 3]], 6, 24, 0], ['Deutscher Dom', 6, i => [24 + h(i, 1) * 12, 0, (h(i, 2) - 0.5) * 26, -PI / 2 + (h(i, 3) - 0.5), i % 2 ? 'phone' : 'stand'], 10, 21, 0], ['Neue Synagoge', 4, i => [(h(i, 1) - 0.5) * 20, 0, 18 + h(i, 2) * 3, PI + (h(i, 3) - 0.5) * 0.6, 'stand'], 10, 20, 0],
 ];
-const TOUR = [-1329, -1428], DOOR = () => at('Altes Museum', 0, 37.4);
+const TOUR = [-1329, -1428], DOOR = () => at('Altes Museum', 0, 37.4), ANG = () => at('Alte Nationalgalerie', -0.25, 44.2);
 /** The button of a person (people.js) can open the station too. */
 export const LIVE = { ghost: null };
 
@@ -61,6 +62,7 @@ export function create(ctx) {
     at(x, z) {
       if (held.on) return { text: held.last ? held.kind === 'book' ? 'Close the diary' : 'Read enough' : 'Turn the page', fn: () => held.next() };
       const [dx, dz] = DOOR(); if (Math.hypot(dx - x, dz - z) < 3.6) return open() ? { text: '🏛️ Up the stairs and in · €10', fn: () => { if (ctx.pay(1000, 'the museum')) ctx.enterRoom(() => new Rotunda(ctx, note), 'Altes Museum', { x: dx, z: dz, yaw: MARK['Altes Museum'].yaw }); } } : { text: ctx.clock.weekday === 0 ? '🏛️ Closed on Mondays' : '🏛️ Open from 10 to 18', fn: () => ctx.say('🏛️ Tuesday to Sunday, 10 to 18. The stairs are always open') };
+      { const [ax, az] = ANG(); if (Math.hypot(ax - x, az - z) < 3.4) return ticket(ctx, 'ang', { x: ax, z: az, yaw: MARK['Alte Nationalgalerie'].yaw }); }
       if (Math.hypot(TOUR[0] - x, TOUR[1] - z) < 2.6) return night() ? { text: '🔦 Down into the closed station', fn: ghost } : { text: '🔦 The night walk begins at 20:00', fn: () => ctx.say('🔦 Every night from 20:00 to 1:00, by this board') };
       for (const o of posts.values()) if (Math.hypot(o.x - x, o.z - z) < 1.9) return { text: `🔎 Read: ${o.p.title}`, fn: () => { held.open('card', [plate(o.p.title, o.p.text, 'Berlin')], { done: () => { hot = Math.max(hot, 8); } }); } };
       return save.diary.length && now && (hot > 0 || still > 4 && now.at && Math.hypot(now.at[0] - x, now.at[1] - z) < 5.5) ? { text: '📖 Read your diary', fn: () => { hot = 0; read(); } } : null;

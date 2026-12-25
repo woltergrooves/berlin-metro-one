@@ -15,8 +15,9 @@ import { Stabi, DOOR as STABI_DOOR, entrance } from './c_stabi.js';
 import { Street } from './c_street.js';
 import { Folk } from './c_folk.js';
 import { CHURCH, T4 } from './forum.js';
+import { ticket } from '../../museum/index.js';
 
-export const PHIL_DOOR = { x: -2702.5, z: 971.8, yaw: -PI / 2 - 0.35 }, FENCE = [-2653.6, 1152];
+export const PHIL_DOOR = { x: -2702.5, z: 971.8, yaw: -PI / 2 - 0.35 }, FENCE = [-2653.6, 1152], GG_DOOR = { x: -2876.6, z: 1089.1, yaw: 1.396 };
 const CH_DOOR = (() => { const [x, z] = place(CHURCH, -7, -CHURCH.D / 2 - 1.8); return { x, z, yaw: CHURCH.yaw + PI }; })(), CH_TOWER = place(CHURCH, 0, -CHURCH.D / 2 - 2.6), BOOKS = [['Dorotheenstädtische Vögel', 'a study of sparrows, 1911', 'Between the pages lies a feather. The author is said to have been a postman.'], ['Kleine Geschichte des Wartens', '212 pages, 1964', 'On page 80 somebody has written in pencil: “Still here.” Below it, in another hand: “Me too.”'], ['Der Aufzug als Raum', 'architecture, 1928', 'Eleven people have borrowed it. Nobody has got further than the third floor. There is a tram ticket in it.'], ['Die Kunst, leise zu blättern', 'a manual, 1978', 'It opens without a sound. You are proud of the book, and a little of yourself.']];
 const FENCE_T = ['Through the gap: concrete, puddles, a ladder against nothing. A man in a helmet eats a yoghurt in the middle of the future.', 'They are carrying a very long beam round a very narrow corner. Nobody is shouting, so it must be going wrong in an expert way.', 'The hall is as high as a church, and it is empty. For now the best exhibit is the light that comes in where the wall is missing.', 'On a board it says when all this will be finished. Somebody has stuck a leaf over the year.'];
 
@@ -56,6 +57,7 @@ export function create(ctx) {
     at(x, z) {
       if (top.on || square.busy || wip || lying || street.busy) return null;
       if (near(x, z, [PHIL_DOOR.x, PHIL_DOOR.z], 4.4)) return phil(); if (near(x, z, [CH_DOOR.x, CH_DOOR.z], 3.2)) return kOpen() ? { text: '⛪ Into St. Matthäus', fn: () => ctx.enterRoom(() => new Kirche(ctx, tower), ctx.hour >= 12.4 && ctx.hour < 13 ? `St. Matthäus · Orgel ${stamp()}` : `St. Matthäus ${stamp()}`, CH_DOOR) } : { text: '⛪ St. Matthäus: closed', fn: shut }; if (near(x, z, CH_TOWER, 3)) return kOpen() ? { text: '🗼 Up the church tower', fn: () => top.start('church') } : { text: '🗼 Church tower: closed', fn: shut };
+      if (near(x, z, [GG_DOOR.x, GG_DOOR.z], 4.2)) return ticket(ctx, 'gg', GG_DOOR);
       { const p = square.at(x, z); if (p) return p; } if (near(x, z, [STABI_DOOR.x, STABI_DOOR.z], 4)) { const b = save.book, o = wd() !== 6 && ctx.hour >= 9 && ctx.hour < 21; return { text: o ? (b?.want && b.want !== day() ? '📚 Staatsbibliothek · your book is here' : '📚 Into the Staatsbibliothek') : '📚 Staatsbibliothek: closed', fn: o ? () => ctx.enterRoom(() => new Stabi(ctx, book), `Staatsbibliothek · Lesesaal ${stamp()}`, STABI_DOOR) : book }; } if (near(x, z, FENCE, 3.4)) return { text: 'Look through the gap in the fence', fn: () => title('berlin modern', FENCE_T[day() % 4], 9000) };
       if (near(x, z, [WIP.x - 1.5, WIP.z + 4.2], 20)) for (let i = 0; i < WIP.n; i++) { const [a, b, y] = seesaw(i), L = WIP.len / 2 + 0.3; if (near(x, z, [a + Math.cos(y) * L, b - Math.sin(y) * L], 1.45)) return { text: `Sit on the seesaw · ${MATE[(day() + i) % 4][1]} waits`, fn: () => rock(i) }; } for (let i = 0; i < 3; i++) if (near(x, z, lieAt[i], 3.6)) return { text: 'Lie down on the slope', fn: () => lie(i) };
       if (near(x, z, [T4.x, T4.z], 24)) for (const [i, [, t, l]] of T4_TEXT.entries()) if (near(x, z, t4At(i), 2.2)) return { text: 'Read', fn: () => title(t, l, 15000) };
