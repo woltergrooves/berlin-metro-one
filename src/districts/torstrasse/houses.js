@@ -64,7 +64,7 @@ export const LOOK = {
   // ── Gartenstraße ──
   // 189 (L) · 7 storeys, 21/24 m · seen 2025: GDR slab at the corner, grey, red storey in the roof
   t189: S(7, 2.98, 3.14, slab('#c4c2bb', 0.86, { h0: 3.4 })),
-  // ? (L) · 1 storeys, 21/24 m · seen 2025: part of the same slab in the yard
+  // ? (L) · 1 storeys, 21/24 m · part of the same slab in the yard · guess: front not visible in the aerial view
   tx_3: H(6, 3.76, 3.00, slab('#c4c2bb', 0.86, { h0: 3.4 })),
   // 187 (L) · 6 storeys, 20/20 m · seen 2025: GDR slab, a stack of balconies, red strip
   t187: H(6, 3.28, 1.20, slab('#cac7bf', 0.84, { h0: 3.4, balc: [{ every: 4, off: 2, w: 1.8, d: 1.3, from: 0, to: 4, kind: 'solid', rail: '#8d8f8e' }] })),
@@ -128,7 +128,7 @@ export const LOOK = {
   // 153 (L) · 5 storeys, 18/24 m · monument 09010061 · seen 2025: pinkish brown stucco, corner of Ackerstraße, old dark red tiles, tables under white parasols
   t153: S(5, 3.52, 2.85, old('#cba993', { slope: '#94483f', cornice: 0.8, baseCol: '#c2a18b' })),
   // ── Ackerstraße to Rosenthaler Platz ──
-  // Ackerstraße 1A (R) · 5 storeys, 19/22 m · monument 09011331 · seen 2025: red tiles; guess: front towards Ackerstraße
+  // Ackerstraße 1A (R) · 5 storeys, 19/22 m · monument 09011331 · red tiles; front towards Ackerstraße · guess: front not visible in the aerial view
   tx_4: S(5, 3.65, 8.37, old('#c9bda6', { slope: '#a5503f' })),
   // 152 (R) · 7 storeys, 22/24 m · monument 09011331 09097899 · seen 2025: GDR slab at the corner, reddish brown panels
   t152: H(7, 3.07, 2.82, slab('#a57a6d', 0.86, { roof: '#b7bcb8' })),
@@ -158,7 +158,7 @@ export const LOOK = {
   t136: H(7, 2.80, 3.12, { body: 'square', col: '#46484b', line: '#3a3c3f', base: 'lobby', baseCol: '#38393b', h0: 4, cornice: 0.15, bay: 3.1, top: 'glass', topCol: '#55585b', roof: '#a4a5a1' }),
   // 133 (L) · 4 storeys, 17/19 m · seen 2025: brownish sand, dark brown tiles, red awning
   t133: S(4, 4.00, 2.53, old('#c5ae8a', { slope: '#6c4a44', sill: 1, awn: '#9c3a48' })),
-  // ? (L) · ? storeys, 2/3 m · seen 2025: way down to the garage (guess)
+  // ? (L) · ? storeys, 2/3 m · way down to the garage · guess: front not visible in the aerial view
   tx_5: H(1, 3.50, 3.00, { body: 'wall', col: '#bfb9ab', cornice: 0 }),
   // 131 (L) · 7 storeys, 22/22 m · seen 2025: dark grey, bands of dark windows, sand-coloured flat roof
   t131: H(7, 3.00, 2.78, { body: 'ribbon', col: '#5b5f61', line: '#484b4d', base: 'shop', baseCol: '#4a4d4f', h0: 4, bay: 2.3, cornice: 0.15, roof: '#c9b48c' }),
@@ -213,7 +213,7 @@ export const LOOK = {
   t104: H(5, 3.75, 2.30, plain('#d9dce0', { slope: '#a93f3c', dorm: 0, sill: 1 })),
   // 103 (L) · 7 storeys, 16/27 m · seen 2025: new house, white frames and greenish glass, storeys set back
   t103: H(7, 2.50, 3.40, { body: 'grid', col: '#dfe3e0', line: '#e6e9e6', base: 'lobby', h0: 4, bay: 3.2, st: 3.3, cornice: 0.2, top: 'glass', topCol: '#c9d5cf', roof: '#a58a74', slope: '#a58a74' }),
-  // ? (L) · ? storeys, 19/19 m · seen 2025: yard wing behind 101 (guess)
+  // ? (L) · ? storeys, 19/19 m · yard wing behind 101 · guess: front not visible in the aerial view
   tx_6: H(6, 3.56, 3.00, old('#dcd8cc', { slope: '#b0503a' })),
   // 102 (R) · 5 storeys, 19/25 m · monument 09011331 · seen 2025: cream, dark red tiles, three rows of balconies
   t102: S(5, 3.75, 2.30, old('#d5c9ad', { slope: '#a2473c', balc: [{ every: 3, off: 1, w: 1.2, from: 0, to: 3 }] })),
@@ -266,7 +266,7 @@ export const LOOK = {
   t76: S(6, 3.48, 2.38, old('#cdd2d5', { slope: '#868b8d', roof: '#868b8d', balc: [{ every: 3, off: 1, w: 1.2, from: 1, to: 4 }] })),
   // 75 (L) · 5 storeys, 20/23 m · monument 09010216 09095571 · seen 2025: red brick with cream stucco round every window, corner at Christinenstraße, dark roof with a red edge
   t75: H(5, 3.80, 2.63, { at: ({ l }) => (l < 2 ? { cornice: 0 } : null), body: 'brickold', col: '#d8a48c', line: '#e6dcc4', base: 'shop', baseCol: '#ddd2ba', h0: 4.4, sill: 2, cornice: 0.8, slope: '#a84a3c', roof: '#6f7477', yard: '#d8d2c2', bays: [{ u: 0.05, w: 2.4, d: 0.5, from: 0, col: '#e6dcc4', style: 'stucco' }] }),
-  // 74 (R) · 2 storeys, 6/8 m · monument 09011331 · low yard building behind trees (guess: front)
+  // 74 (R) · 2 storeys, 6/8 m · monument 09011331 · low yard building behind trees (front) · guess: front not visible in the aerial view
   t74: H(2, 2.90, 3.30, { body: 'wall', col: '#cfcdc6', base: 'lobby', h0: 3.6, cornice: 0.1, roof: '#7d7f7c' }),
   // 72 (R) · 6 storeys, 22/24 m · monument 09011331 · seen 2025: white, two bays, red tiles with skylights
   t72: S(6, 3.52, 2.60, old('#dfe2e3', { slope: '#c74638', roof: '#969a98', bays: [{ u: 0.25, w: 2.8, from: 1, to: 4 }, { u: 0.75, w: 2.8, from: 1, to: 4 }] })),
