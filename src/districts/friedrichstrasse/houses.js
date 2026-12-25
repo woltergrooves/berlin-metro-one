@@ -1,6 +1,6 @@
 // Berlin Life — friedrichstrasse/houses: how every house of Friedrichstraße looks, from Oranienburger Tor to Mehringplatz. The line above a house says what is known for certain (survey, monument office) and what was seen on the official oblique aerial view of 2025 (only looked at). How to describe a house: docs/STREETS.md. Own styles: marks.js.
 const RED = '#a8503f', SLATE = '#4a4f57', ZINC = '#a3a9ab', GRAVEL = '#8c8b80', PLANT = '#79805a', BIT = '#8b8c88';
-const old = (col, o) => ({ body: 'stucco', col, base: 'stucco', h0: 4.6, sill: 2, slope: RED, roof: BIT, ...o }), flat = (col, o) => ({ body: 'punch', col, base: 'shop', h0: 4.2, cornice: 0.15, belt: 0.08, roof: GRAVEL, slope: ZINC, slopeSkin: 'seam', ...o });
+const old = (col, o) => ({ body: 'stucco', col, base: 'shop', h0: 4.6, sill: 2, slope: RED, roof: BIT, ...o }), flat = (col, o) => ({ body: 'punch', col, base: 'shop', h0: 4.2, cornice: 0.15, belt: 0.08, roof: GRAVEL, slope: ZINC, slopeSkin: 'seam', ...o });
 
 export const LOOK = {
   // ── Oranienburger Tor to Johannisstraße ──
@@ -29,9 +29,9 @@ export const LOOK = {
   // 112B (L) · 5 storeys, 23/25 m · before 1900 · seen 2025: behind a green net, two bays at the ends, 4 axes between, brown-red mansard · guess: sand-coloured stucco
   f112b: old('#d9cfb9', { st: 4.6, bay: 3.2, slope: '#7a635d', roof: '#4d4f54', bays: [{ u: 0.1, w: 3.1, d: 0.9, from: 1, to: 4 }, { u: 0.9, w: 3.1, d: 0.9, from: 1, to: 4 }] }),
   // 127 (R) · 5 storeys, 22/25 m · before 1900 · seen 2025: pale green-white stucco, 9 axes, two bays, brown-red mansard
-  f127: old('#d3dbcc', { st: 4.4, bay: 2.55, slope: '#876860', line: '#e2e6da', bays: [{ u: 0.3, w: 2.8, d: 0.8, from: 1, to: 4, balcony: {} }], at: ({ dir, z }) => (dir === 'E' ? { base: z < -715 ? 'shop' : 'stucco' } : null) }),
+  f127: old('#d3dbcc', { st: 4.4, bay: 2.55, slope: '#876860', line: '#e2e6da', bays: [{ u: 0.3, w: 2.8, d: 0.8, from: 1, to: 4, balcony: {} }], at: ({ dir, z }) => (dir === 'E' ? { base: z < -715 ? 'shop' : 'foot' } : null) }),
   // 112A (L) · „Zum Hufeisen“, about 1900, 5 storeys, 21/25 m · monument · seen 2025: behind a green net, wide bay in the middle, tall Art Nouveau gable, glass first floor, brown-red mansard · colour of the sandstone from the monument office
-  f112a: { body: 'blocks', col: '#d9c9a2', base: 'shop', h0: 4.6, st: 4.05, bay: 2.9, sill: 2, line: '#cdbb90', cornice: 0.6, slope: '#7a635d', roof: '#4d4f54', levels: [[0.25, 'grid', '#d3c295'], [1, 'blocks', '#d9c9a2']], bays: [{ u: 0.63, w: 5.6, d: 1.1, from: 1, to: 4, style: 'pier' }], gables: [{ u: 0.63, w: 6.4, h: 5.6, shape: 'round', style: null, deep: 3 }] },
+  f112a: { body: 'blocks', col: '#d9c9a2', base: 'shop', h0: 4.6, st: 4.05, bay: 2.9, sill: 2, line: '#cdbb90', cornice: 0.6, slope: '#7a635d', roof: '#4d4f54', levels: [[0.25, 'grid', '#d3c295'], [1, 'blocks', '#d9c9a2']], bays: [{ u: 0.63, w: 5.6, d: 1.1, from: 1, to: 4, style: 'bow' }], gables: [{ u: 0.63, w: 6.4, h: 5.6, shape: 'round', style: null, deep: 3 }] },
   // 128 (R) · 5 storeys, 25/26 m · before 1900 · seen 2025: pale grey, 8 axes, bays in the 2nd and 7th, mansard of lead and blue glass, planted roof
   f128: old('#d5d7da', { st: 4.2, bay: 2.9, base: 'shop', levels: [[0.8, 'stucco', '#d5d7da'], [1, 'glass', '#8fa3b3']], roof: PLANT, bays: [{ u: 0.19, w: 2.9, d: 0.8, from: 1, to: 3.98 }, { u: 0.81, w: 2.9, d: 0.8, from: 1, to: 3.98 }] }),
   // 129 (R, corner of Claire-Waldoff-Straße) · 8 storeys, 27 m · seen 2025: white block with a cut corner, dark strips of bay windows, stone foot with arches, grey roof
@@ -107,7 +107,7 @@ export const LOOK = {
   // 206 (R, corner of Zimmerstraße) · core of 1732, 4 storeys since 1876 · monument, 22 m · seen 2025: pale yellow stucco, slender bay on the corner over three storeys, garlands under the eaves, grey roof
   f206: old('#e9deb0', { h0: 4.8, st: 4.2, bay: 2.85, base: 'shop', baseCol: '#d9cda2', line: '#f1ead0', cornice: 0.85, roof: '#8e9190', slope: '#8e9190', slopeSkin: 'seam' }),
   // 207/208 (R) · house of the International Building Exhibition 1987, 7 storeys, 25/27 m · seen 2025: white ribbons, a storey of glass, dark red foot, a slanting roof like a wing on ribs · the wing: extras.js
-  f207: { body: 'ribbon', col: '#e6e5e0', base: 'lobby', h0: 5, baseCol: '#7b3a34', st: 3, bay: 2.9, cornice: 0.12, belt: 0.3, roof: '#8d8f8c', slope: '#9ea3a5', slopeSkin: 'seam', line: '#efeeea', levels: [[0.18, 'glass', '#94a3a1'], [1, 'ribbon', '#e6e5e0']], yard: '#d9d7cf' },
+  f207: { body: 'ribbon', col: '#e6e5e0', base: 'lobby', h0: 5, baseCol: '#7b3a34', st: 3, bay: 2.9, cornice: 0.12, belt: 0.3, roof: '#8d8f8c', slope: '#9ea3a5', slopeSkin: 'seam', line: '#efeeea', levels: [[0.18, 'glass', '#a9afad'], [1, 'ribbon', '#e6e5e0']], yard: '#d9d7cf' },
   // 44 (L) · only the parts in the yard (the front belongs to the checkpoint) · seen 2025: pale green glass, white frame
   f44: flat('#dcded8', { base: 'punch', st: 3 }),
   // 209 (R, corner of Kochstraße) · 1906/07, Ludwig Engel · monument, 5 storeys, 22/29 m · stone piers, curved balconies, a mighty round bay over five axes on the corner · seen 2025: brown-grey sandstone, arched windows on the first floor, red tiles, a cone of metal on the corner
@@ -150,7 +150,7 @@ export const LOOK = {
   // Puttkamerstraße 6/7 (R) · housing block by Werner Düttmann, 1973 to 1976 · monument, 7 storeys, 23 m · seen 2025: ochre-yellow plaster, balconies
   fx_11: { body: 'gate', col: '#e6c88a', base: 'shop', h0: 4.2, st: 3, bay: 2.9, cornice: 0.1, belt: 0.15, roof: '#8f8a7f', line: '#e0c07c', yard: '#d9bb7c', balc: [{ every: 3, off: 1, w: 0.98, d: 1.3, kind: 'solid', rail: '#93a4b5' }] },
   // 224 (R) · 5 storeys and a mansard, 24/27 m · seen 2025: grey, 6 axes, three round dormers · an old house between the new ones
-  f224: old('#b5b7b6', { h0: 4.8, st: 3.9, bay: 2.85, levels: [[0.8, 'stucco', '#b5b7b6'], [1, 'round', '#6d7378']], roof: '#7f8587', slope: '#6d7378', slopeSkin: 'seam', line: '#c2c4c3' }),
+  f224: old('#b5b7b6', { h0: 4.8, base: 'foot', st: 3.9, bay: 2.85, levels: [[0.8, 'stucco', '#b5b7b6'], [1, 'round', '#6d7378']], roof: '#7f8587', slope: '#6d7378', slopeSkin: 'seam', line: '#c2c4c3' }),
   // 225 (R) · Werner Düttmann, 1973 to 1976 · monument, 8 storeys, 26 m · seen 2025: ochre-yellow, stacks of blue-grey balconies, dark glass at the shops
   f225: { body: 'gate', col: '#e6c585', base: 'shop', h0: 4.2, st: 2.95, bay: 2.9, cornice: 0.1, belt: 0.15, roof: '#8f8a7f', line: '#e0bd78', yard: '#d9bb7c', balc: [{ every: 2, off: 0, w: 1, d: 1.4, kind: 'solid', rail: '#8fa1b3' }] },
   // 226 (R, corner of Hedemannstraße) · the same block, 8 storeys, 24/27 m

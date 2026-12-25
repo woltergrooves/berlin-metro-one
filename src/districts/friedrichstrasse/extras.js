@@ -17,7 +17,7 @@ export const EXTRA = {
   f113a: c => dome(c, -1390.2, -780.2, 23, 2.9, 1.5, '#e9e6df', '#3c4f66', { mat: 'glass', ribs: 10 }),
   f121: c => { const k = new Build(); box(c, k, '#c9813c', 12.6, 0.7, 0.3, -1424.5, 4.9, -816, PI / 2 - 0.08); box(c, k, '#6f8494', 1.8, 20, 0.5, -1424.6, 5.6, -816, PI / 2 - 0.08); c.near.add(k.mesh(M.stone())); },
   // the name of the house and a horseshoe in the gable
-  f112a: c => { c.word('ZUM HUFEISEN', 4.6, 0.6, -1386.2, -705.4, 22, { d: 1.3 }); const { e } = c.wall(-1386.3, -706.2), g = new THREE.TorusGeometry(0.75, 0.16, 6, 14, PI * 1.45).rotateZ(-PI * 0.225).rotateY(e.yaw), k = new Build(), [x, z] = c.at(-1386.3, -706.2); k.add(g, '#8a7a58', x + e.n[0] * 0.25, 24, z + e.n[1] * 0.25); c.near.add(k.mesh(M.stone())); },
+  f112a: c => { c.word('ZUM HUFEISEN', 4.6, 0.6, -1386.4, -707.1, 22, { d: 0.35 }); const { e } = c.wall(-1386.4, -707.1), g = new THREE.TorusGeometry(0.75, 0.16, 6, 14, PI * 1.45).rotateZ(-PI * 0.225).rotateY(e.yaw), k = new Build(), [x, z] = c.at(-1386.4, -707.1); k.add(g, '#8a7a58', x + e.n[0] * 0.25, 24, z + e.n[1] * 0.25); c.near.add(k.mesh(M.stone())); },
   // office block between no. 112A and Johannisstraße: eight storeys in a thin stone frame, in the middle a gate and an eight-sided court (seen 2025; the survey still has an empty plot here)
   f108: c => {
     skin(c, (l, x, z, y0) => (y0 > 20 ? null : ['yard', '#d5cebd'])); const P = BLOCK.map(p => c.at(...p)), H = 28.6, S = '#d8cdb4'; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; c.f.wall(a, b, 0, 4.8, S, i === 0 || i === 10 ? 'shop' : 'lobby', { st: 4.8 }); c.f.wall(a, b, 4.8, H, S, 'grid', { st: 3.4, bay: 2.9 }); } c.f.flat([P], H, '#8e7f76', 'bitumen');
@@ -28,9 +28,9 @@ export const EXTRA = {
   f140: c => skin(c, () => ['fins', '#8d908c', { st: 3.9 }]),
   // giant half columns of granite, and tablets of pale stone between the windows
   f101: c => {
-    const k = new Build(), t = new Build(); for (const z of [-198.4, -192, -185.6, -179.2, -171.6]) { const x = -1349.55 + (z + 198.4) * 0.077, [X, Z] = c.at(x, z); k.box('#6f6a62', 1.9, 1, 1.9, X, 5, Z, -0.08).cyl('#7d776d', 0.82, 0.7, 12.2, X, 6, Z, 14).cyl('#8a8478', 0.74, 1.02, 0.5, X, 18.2, Z, 14).box('#8a8478', 2.1, 0.45, 2.1, X, 18.7, Z, -0.08); }
+    const k = new Build(), t = new Build(); for (const z of [-198.4, -192, -185.6, -179.2, -171.6]) { const x = -1349.55 + (z + 198.4) * 0.077, [X, Z] = c.at(x, z); k.box('#8b8478', 1.7, 5, 1.5, X, 0, Z, -0.08).box('#7d776d', 1.9, 1, 1.9, X, 5, Z, -0.08).cyl('#948d81', 0.82, 0.7, 12.2, X, 6, Z, 14).cyl('#9d968a', 0.74, 1.02, 0.5, X, 18.2, Z, 14).box('#9d968a', 2.1, 0.45, 2.1, X, 18.7, Z, -0.08); }
     const { q, e } = along(c, -1348.9, -189); for (let i = 0; i < 4; i++) for (const y of [8.3, 12.05, 15.75]) for (const s of [-1.9, 0, 1.9]) { const z = -195.2 + i * 6.65 + s, x = -1349.35 + (z + 198.4) * 0.077, [X, Z] = c.at(x, z); t.box('#e4ddcc', 0.75, 0.95, 0.12, X + e.n[0] * 0.05, y, Z + e.n[1] * 0.05, e.yaw).ball('#cfc6b1', 0.2, X + e.n[0] * 0.1, y + 0.48, Z + e.n[1] * 0.1, 6); } void q;
-    c.far.add(k.mesh(M.stone())); c.near.add(t.mesh(M.stone())); c.word('ADMIRALSPALAST', 9, 0.85, -1348.6, -186, 19.35, { d: 1.05, far: true, color: '#4a4136' }); },
+    c.far.add(k.mesh(M.stone())); c.near.add(t.mesh(M.stone())); c.word('ADMIRALSPALAST', 5.2, 0.75, -1348.7, -188.8, 5.3, { d: 0.5, far: true, color: '#f0dfae', night: 1 }); },
   f142: c => { c.word('BAHNHOF FRIEDRICHSTRASSE', 13, 0.9, -1363, -101, 8.4, { font: SANS, color: '#f1eee4', night: 1, d: 0.2 }); },
   hiz: c => skin(c, l => [l > 30 ? 'tower' : 'wall', l > 30 ? '#6b6360' : '#dfddd4', { st: 3.6 }]),
   f93: c => { skin(c, (l, x, z, y0, yard) => (yard > 1 ? ['wall', '#d6cebf'] : l > 6 && y0 < 2 ? ['punch', '#d6cebf', { st: 3.5 }] : null)); c.word('NH COLLECTION', 6, 0.7, -1333.5, -69, 30.6, { font: SANS, d: 0.15, far: true }); },
