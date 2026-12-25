@@ -4,11 +4,11 @@
 const ZINC = '#a9b4bd', DARK = '#5e6162', BROWN = '#8b7c6c', GREY = '#7f8381';
 const back = w => !w.front && w.dir === (w.side === 'L' ? 'N' : 'S'), and = (f, g) => w => { const a = f(w), b = g && g(w); return b ? { ...a, ...b } : a; };
 /** A palace of tiles. Behind it plain plaster, on the side streets the same tiles without shops. */
-const pal = (col, o = {}) => ({ body: 'tile', roofSkin: 'gravel', slope: o.roof || DARK, slopeSkin: 'gravel', col, line: o.line || '#e4dccb', base: 'shopk', baseCol: '#cbbfa7', h0: 5.2, cornice: 0, belt: 0.32, roof: DARK, zinc: ZINC, crown: 1, close: 210, ...o, at: and(w => (back(w) ? { body: 'rear', col: o.rear || '#ddd6c6', base: 'rear', baseCol: null, h0: 4 } : null), o.at) });
+const pal = (col, o = {}) => ({ body: 'tile', roofSkin: 'gravel', slope: o.roof || DARK, slopeSkin: 'gravel', col, line: o.line || '#e4dccb', base: 'shopk', baseCol: '#cbbfa7', h0: 5.2, cornice: 0, belt: 0.32, roof: DARK, zinc: ZINC, crown: 1, close: 210, ...o, at: and(w => (w.y0 > 15 && (w.dir === 'E' || w.dir === 'W') ? { body: 'blind' } : back(w) ? { body: 'rear', col: o.rear || '#ddd6c6', base: 'rear', baseCol: null, h0: 4 } : null), o.at) });
 /** Block C and the middle of E: the shops stand out as a terrace, the front above lies back. */
 const terr = (col, o = {}) => pal(col, { terr: 1, base: 'terr', h0: 14, roof: BROWN, ...o, at: and(w => (w.y0 < 1 && back(w) ? { body: 'rear', base: 'rear', h0: 4 } : null), o.at) });
 /** A slab of 1960 to 1964 (type QP): big panels with pale small tiles, one window in each, blank gables, grey porches. */
-const qp = (o = {}) => ({ body: 'qp', col: '#d3cfc2', line: '#c4c1b7', cornice: 0.2, roof: GREY, slope: o.roof || GREY, slopeSkin: 'bitumen', ...o, at: and(w => (w.l < 5.3 && w.y0 < 1 ? { body: 'blind', col: '#8b8a83', cornice: 0 } : w.dir === 'E' || w.dir === 'W' ? { body: 'blind' } : back(w) ? { body: 'qpn' } : null), o.at) });
+const qp = (o = {}) => ({ body: 'qp', col: '#d3cfc2', line: '#c4c1b7', cornice: 0.2, roof: GREY, slope: o.roof || GREY, slopeSkin: 'bitumen', ...o, at: and(w => (w.l > (w.dir === 'E' || w.dir === 'W' ? 2.8 : 4.1) && w.l < 5.3 && w.y0 < 1 ? { body: 'blind', col: '#a3a29a', cornice: 0 } : w.dir === 'E' || w.dir === 'W' ? { body: 'blind' } : back(w) ? { body: 'qpn' } : null), o.at) });
 /** Its balconies: parapets of concrete, dark behind them. */
 const bk = (col = '#dfded8') => ({ body: 'loggia', col, cornice: 0, roof: '#a5a7a3', slope: '#a5a7a3', slopeSkin: 'bitumen', close: 90, at: w => (w.l < 2.6 ? { body: 'blind', col: '#c9c8c1' } : null) });
 /** A pavilion: glass to the street, closed and tiled in yellow behind. */
@@ -24,7 +24,7 @@ export const LOOK = {
   k5: qp({ roof: '#4c4f5a' }), k5b: bk(), k19: qp({ col: '#d8d3c5', roof: '#6a6e70' }), k19b: bk('#e2ded3'),
   // 31 · 13 storeys and a stone base, 49 m · town hall of Mitte, 1996-98 in the size of the old hotel · seen 2025: blue-grey bands and pale rows of windows, beige stone below, long canopy
   rathaus: { body: 'rath', col: '#8fabb6', line: '#c9c3b2', base: 'terr', baseCol: '#cdc4af', h0: 8.9, cornice: 0.35, belt: 0.3, roof: '#a19a8c', slope: '#a19a8c', slopeSkin: 'gravel', at: w => (w.l < 15.6 && (w.dir === 'E' || w.dir === 'W') && w.y0 > 2 ? { body: 'blind', col: '#6f93a3' } : w.y0 < 1 && w.z < -188 ? { body: 'blind', col: '#dcdad2', base: null } : null) },
-  // 33 · Kino International, 17 m · 1963, Josef Kaiser · seen 2025: under repair, scaffolding and white cloth; shown here as it is without them: hall of pale stone, glass foyer hanging over the pavement
+  // 33 · Kino International, 17 m · 1963, Josef Kaiser · seen 2025: under repair, scaffolding and white cloth; open again since 2026, so shown without them: hall of pale stone, glass foyer hanging over the pavement
   k33: { body: 'foyer', col: '#d9d2bf', base: 'under', baseCol: '#8f897c', h0: 5.4, line: '#e4decd', cornice: 0.3, belt: 0.3, roof: '#b4bdb9', at: w => (w.dir === 'S' ? null : { body: 'wall', levels: null, ...(w.dir === 'N' ? { base: 'blind' } : { base: 'wall', baseCol: '#a39d8f' }) }) },
   // 35 · 2 storeys · the milk bar "Mokka-Milch-Eisbar", 1960s · seen 2025: glass to the avenue, yellow tiles behind, folded roof of pale sheet metal, letters on the edge
   k35: pav(w => w.dir === 'S' || w.dir === 'W' && w.z > -82, '#cdb06a', { slope: '#a9b6c0', slopeSkin: 'seam', roof: '#a9b6c0' }),
@@ -37,7 +37,7 @@ export const LOOK = {
 
   // ── South side from Alexanderplatz to Strausberger Platz ──
   // 4-10, 14-20, 24-30, 38-44 · 10 storeys, 31 m · seen 2025: grey in the shade, two groups of balconies to the avenue, four porches; on the roof of 38 the thin letters of a Bulgarian advertisement
-  k4: qp({ col: '#d0cdc3', roof: '#8d8f89' }), k4b: bk('#d3d4d0'), k14: qp({ col: '#cdcac0', roof: '#92948c' }), k14b: bk('#d6d5cf'), k24: qp({ col: '#d3d1ca', roof: '#8b8e86' }), k24b: bk('#cfd1cd'), k38: qp({ col: '#cfcbc0', roof: '#83867f' }), k38b: bk('#c5cfd0'),
+  k4: qp({ col: '#d0cdc3', roof: '#8d8f89' }), k4b: bk('#d3d4d0'), k14: qp({ col: '#cdcac0', roof: '#92948c' }), k14b: bk('#d6d5cf'), k24: qp({ col: '#d3d1ca', roof: '#8b8e86', at: w => (w.dir === 'N' && (w.x < 831 || w.x > 899) ? { body: 'qp', col: '#d3d1ca' } : null) }), k24b: bk('#cfd1cd'), k38: qp({ col: '#cfcbc0', roof: '#83867f' }), k38b: bk('#c5cfd0'),
   // 32 · 2 storeys · flower shop "Interflor", today Camp4 · seen 2025: glass, white edge with letters all round, yellow walls to the back, grey roof
   k32: pav(w => w.front || w.dir === 'E', '#d0b255', { roof: '#7d8480' }),
   // 34 · Café Moskau, 1961-64, two storeys round a yard · seen 2025: grey roof with a square court, white edge, letters, a screen of pierced concrete to the west
@@ -60,9 +60,9 @@ export const LOOK = {
 
   // ── Block B, 1952, team Egon Hartmann: rather plain ──
   // 53-57, 59+61, 63-67 and the head in Lebuser Straße · 8 and 9 storeys · seen 2025: grey-cream tiles, stacks of sand-coloured balconies, flat bays with narrow windows, an ochre strip between the windows of the top floor, shops behind square posts, six posts at the way through in the middle
-  k53: pal('#dcd8cd', { base: 'pass', roof: '#5b5e5f', ochre: 1, fs: [...[1463, 1472, 1488, 1496, 1512, 1520].map(x => ['bals', x, 3.4, 1, 5]), ['erk', 1479.5, 4.4, 0, 6], ['erk', 1504, 4.4, 0, 6]] }),
-  k61: pal('#dedace', { base: 'pass', roof: '#5b5e5f', ochre: 1, fs: [...[1538.6, 1571, 1580].map(x => ['bals', x, 3.4, 1, 5]), ['erk', 1559.5, 5, 0, 7, '#cdbb97']] }),
-  k67: pal('#dbd7cb', { base: 'pass', roof: '#5b5e5f', ochre: 1, fs: [...[1597, 1614, 1638].map(x => ['bals', x, 3.4, 1, 5]), ['erk', 1605.5, 4.4, 0, 6], ['erk', 1628.5, 4.4, 0, 6]] }), kx_12: pal('#dbd5c6', { roof: BROWN, base: 'pass', ochre: 1, fs: [['bals', 1655, 5, 2, 5]] }),
+  k53: pal('#d9d3c4', { base: 'pass', roof: '#5b5e5f', ochre: 1, fs: [...[1463, 1472, 1488, 1496, 1512, 1520].map(x => ['bals', x, 3.4, 1, 5]), ['erk', 1479.5, 4.4, 0, 6], ['erk', 1504, 4.4, 0, 6]] }),
+  k61: pal('#dbd5c6', { base: 'pass', roof: '#5b5e5f', ochre: 1, fs: [...[1538.6, 1571, 1580].map(x => ['bals', x, 3.4, 1, 5]), ['erk', 1559.5, 5, 0, 7, '#cdbb97']] }),
+  k67: pal('#d8d2c3', { base: 'pass', roof: '#5b5e5f', ochre: 1, fs: [...[1597, 1614, 1638].map(x => ['bals', x, 3.4, 1, 5]), ['erk', 1605.5, 4.4, 0, 6], ['erk', 1628.5, 4.4, 0, 6]] }), kx_12: pal('#dbd5c6', { roof: BROWN, base: 'pass', ochre: 1, fs: [['bals', 1655, 5, 2, 5]] }),
   // 54-68 and Andreasstraße 46 · 8 storeys, middle 9 · seen 2025: the same in the shade, tall ribbed strips before the stairs, iron balconies in threes, sun sails on the terrace of the middle
   k54: pal('#d8d2c5', { base: 'pass', roof: '#6b6d6b', at: w => (w.y0 > 2 ? { body: 'tile' } : w.l > 55 && w.front ? { base: 'pass', h0: 6 } : null), terr: 1, fs: [...[1457, 1481, 1504, 1530, 1555, 1581, 1603, 1624].map(x => ['strip', x, 3.2, 1, 6]), ...[1450, 1467, 1490, 1497, 1542.5, 1592, 1613, 1642].map(x => ['bal', x, 3.4, 2, 4])] }),
   // Blumenstraße 49 · 5 storeys, corner house of about 1900 · seen 2025: cream stucco, mansard of red sheet metal with white dormers, a red cap on the corner bay
@@ -84,7 +84,7 @@ export const LOOK = {
   // 71-75 · 7 storeys · seen 2025: warm sand tiles, terraces full of plants and parasols, zinc edge, brown gravel roof with small pink roof houses · guess: where the fields of narrow windows are
   k75: terr('#dcd0ba', { roof: '#8f7f6f', fs: [1966, 1982, 1998].map(x => ['trip', x, 3.6, 0, 4, '#c9bca4']) }),
   // 77-85 (added: was missing in the list) · 9 storeys, 34 m · seen 2025: two white lattices of balconies, a raised centre with broad windows, a white row of posts below the roof, red awnings, a porch of double columns with a terrace on it
-  k77: terr('#ddd2bc', { base: 'terr2', roof: '#87786a', awn: null, fs: [...[2019, 2028.5, 2086.5, 2096].map(x => ['trip', x, 3.4, 0, 5, '#cabda5']), ['lat', 2041.5, 5, 0, 4], ['avant', 2057.5, 12.6, 0, 4, '#e3d9c5'], ['lat', 2072.5, 5, 0, 4], ['perg', 2058, 46, 7, 7, '#e6e2d6']] }),
+  k77: terr('#ddd2bc', { base: 'terr2', roof: '#87786a', at: w => (w.y0 > 10 && w.l > 13 && w.l < 14.5 ? { crown: 0 } : null), fs: [...[2019, 2028.5, 2086.5, 2096].map(x => ['trip', x, 3.4, 0, 5, '#cabda5']), ['lat', 2041.5, 5, 0, 4], ['lat', 2072.5, 5, 0, 4], ['perg', 2046.6, 23.4, 7, 7, '#e6e2d6'], ['perg', 2071.4, 20, 7, 7, '#e6e2d6']] }),
   // 87-91B · seen 2025: like 71, dark red awnings of the restaurant on the corner, the wing round the corner has the same terrace
   k91b: terr('#dcd1bb', { roof: '#8f7f6f', fs: [2127, 2141, 2156].map(x => ['trip', x, 3.6, 0, 4, '#c9bca4']) }),
   // small house between C and D · 7 m · guess: a kiosk of plain plaster
