@@ -125,3 +125,15 @@ A garage in Huttenstraße, a taxi firm in Ratiborstraße, a club in Köpenicker 
 - **Problems.** One a week at most. A new one = one entry in `PROBLEMS`: `msg`, `from`, `stops`; a talk gives back `'next'`, a number (over, and how well) or nothing (not yet).
 
 Check: `node tools/life/firms.mjs`. Pictures: `tools/life/room.mjs <out> garage taxi club`.
+
+## A painting that is not yours (roadmap 24e, 25 Dec 2026)
+
+`src/life/Heist.js` (section `heist`), words `src/data/heist.js`, the night and the stamp shop `src/life/nightroom.js`, amounts `HEIST` in `economy.js`. The paintings are real, everything behind them is invented.
+
+- **Beginning.** Herr Zwirner, Stuttgarter Platz: with a greeting from Dr. Brehm (jail) or after 20 works looked at closely.
+- **Preparing.** Choose in the gallery, count steps on three days, Malwina the cleaner on three evenings, a copy (four days). `Gallery.focus` asks `heist.focus()`, `Gallery` hides what is in `heist.missing()`.
+- **The night.** The light on the floor is exactly what they see (`ray()` against `WALLS`). One wrong press, or a full heart, and the bells go: kind `art`, level 4.
+- **Afterwards.** Sell (one buyer can be a policeman; his talk gives him away), give back, or an easel at home with a small risk every Monday.
+- **Order.** 24c (the big break-in) is not built yet, so 24e begins without a crew.
+
+Check: `node tools/life/heist.mjs`. Pictures: `tools/life/room.mjs <out> night night2 night3 stamps`.

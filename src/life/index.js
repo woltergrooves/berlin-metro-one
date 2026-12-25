@@ -9,6 +9,7 @@
 //   deal      Deal.js      the quiet trade, and what it costs                                        casino    Casino.js    the Kugelhaus
 //   bets      Bets.js      football and horses: app, offices, hatches
 //   firms     Firms.js     your own garage, taxi firm, club (roadmap 24d)
+//   heist     Heist.js     a painting that is not yours (roadmap 24e)
 //   guard     Guard.js     defending yourself, two people at night, bag checks, the small licence (roadmap 24b)
 // Each part runs behind `safe`: when one of them fails it is switched off and says so in the console, and the city goes on. A part may have:
 //   update(dt, x, z)   inside(dt, room, eye)   away()   at(x, z, hold) → { text, fn }   wheel(x, z)   onMap()   sleep()   and every room it opens goes through o.enter / o.leave
@@ -29,9 +30,10 @@ import { Years } from './Years.js';
 import { Pets } from './Pets.js';
 import { Firms } from './Firms.js';
 import { Guard } from './Guard.js';
+import { Heist } from './Heist.js';
 import { self } from '../state/Self.js';
 
-const PARTS = [['me', Me], ['first', First], ['cars', Cars], ['homes', Homes], ['years', Years], ['pets', Pets], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino], ['bets', Bets], ['guard', Guard], ['firms', Firms]];
+const PARTS = [['me', Me], ['first', First], ['cars', Cars], ['homes', Homes], ['years', Years], ['pets', Pets], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino], ['bets', Bets], ['guard', Guard], ['firms', Firms], ['heist', Heist]];
 export class Life {
   /** o: { city, game, life2, points, drive, law, play, goInside, goOutside, inside, room, goTo, teleport, mount, busy, say } */
   constructor(o) {
