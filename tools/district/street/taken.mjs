@@ -1,0 +1,5 @@
+// taken.mjs <blocks.json> : for every survey block 1 when a hand-made building of the game already replaces it (same rule as CityWorker), else 0. SELF=<id> leaves the circles of that district out.
+import fs from 'node:fs'; // Where two of our streets meet, the first in this list gets the corner house.
+const ORDER = ['torstrasse', 'friedrichstrasse', 'kudamm', 'kmallee'], me = ORDER.indexOf(process.env.SELF), LATER = ORDER.slice(Math.max(0, me));
+const { META } = await import('../../../src/districts/manifest.js'), S = [[80.5, -156.9, 14], [-2082.1, 301.3, 13], [-3959.7, 454.8, 10], [-8866.2, 1396, 7], [-4.1, 99, 6], ...META.filter(d => !LATER.includes(d.id)).flatMap(d => d.skip)], B = JSON.parse(fs.readFileSync(process.argv[2]));
+console.log(JSON.stringify(B.map(b => b.w.some(w => S.some(([x, z, r]) => r === 0 ? Math.abs(w.l[0][0] * 0.7 + w.l[1][0] * 0.3 - x) < 0.03 && Math.abs(w.l[0][1] * 0.7 + w.l[1][1] * 0.3 - z) < 0.03 : r > 0 && Math.hypot(w.l[0][0] - x, w.l[0][1] - z) < r * 1.7 && w.l.every(p => Math.hypot(p[0] - x, p[1] - z) < r * 1.8))) ? 1 : 0)));

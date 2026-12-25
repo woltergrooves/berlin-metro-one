@@ -69,6 +69,10 @@ const LOAD = {
   friedrichstadt: () => import('./friedrichstadt/index.js'),
   invaliden: () => import('./invaliden/index.js'),
   technikmuseum: () => import('./technikmuseum/index.js'),
+  kmallee: () => import('./kmallee/index.js'),
+  kudamm: () => import('./kudamm/index.js'),
+  friedrichstrasse: () => import('./friedrichstrasse/index.js'),
+  torstrasse: () => import('./torstrasse/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */
