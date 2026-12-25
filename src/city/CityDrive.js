@@ -15,6 +15,7 @@ import { CityPhysics, loadPhysics, physicsReady } from './CityPhysics.js';
 import { SIZE } from '../data/cars.js';
 import { CARS } from '../data/economy.js';
 import { cars } from '../state/Cars.js';
+import { self } from '../state/Self.js';
 import { fresh, hurt, rolled, whole } from '../state/Damage.js';
 import { Wrecks } from './Wrecks.js';
 import { Smoke } from './Dents.js';
