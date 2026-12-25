@@ -3,6 +3,7 @@
 //   first     First.js     the first weeks: arrival, key, house, papers, rent, Friday dinner         kutsche   Kutsche.js   the taxi app: ride along, or drive yourself
 //   call      Call.js      112, 110 and what comes when you ring                                    jail      Jail.js      arrest, court, cell, release
 //   cars      Cars.js      your own cars: standing, buying, filling up, the boot (roadmap 13c)
+//   amt       Amt.js       the 43 real Bürgerämter (state/Offices.js)
 //   homes     Homes.js     flats and houses all over Berlin: boards, viewings, your own rooms, letting (roadmap 13e)
 //   years     Years.js    birthdays, the book, unexpected things, doctor, gym, courses and diplomas (roadmap 13g)
 //   pets      Pets.js     the Tierheim, the dog that walks with you, dog and cat at home (roadmap 13g)
@@ -31,6 +32,7 @@ import { Bets } from './Bets.js';
 import { Me } from './Me.js';
 import { Cars } from './Cars.js';
 import { Homes } from './Homes.js';
+import { Amt } from './Amt.js';
 import { Years } from './Years.js';
 import { Pets } from './Pets.js';
 import { Been } from './Been.js';
@@ -43,7 +45,7 @@ import { Heist } from './Heist.js';
 import { Habits } from './Habits.js';
 import { self } from '../state/Self.js';
 
-const PARTS = [['me', Me], ['first', First], ['cars', Cars], ['homes', Homes], ['years', Years], ['pets', Pets], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino], ['bets', Bets], ['guard', Guard], ['firms', Firms], ['heist', Heist], ['been', Been], ['bvg', Bvg], ['then', Then], ['water', Water], ['habits', Habits]];
+const PARTS = [['me', Me], ['first', First], ['cars', Cars], ['homes', Homes], ['amt', Amt], ['years', Years], ['pets', Pets], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino], ['bets', Bets], ['guard', Guard], ['firms', Firms], ['heist', Heist], ['been', Been], ['bvg', Bvg], ['then', Then], ['water', Water], ['habits', Habits]];
 export class Life {
   /** o: { city, game, life2, points, drive, law, play, goInside, goOutside, inside, room, goTo, teleport, mount, busy, say } */
   constructor(o) {
@@ -69,7 +71,7 @@ export class Life {
   onMap() { return this.parts.flatMap(k => this.safe(k, () => this[k].onMap?.()) || []); }
   sleep() { this.each(p => void p.sleep?.()); }
   goHome(door) { return !!this.first && !!this.safe('first', () => this.first.goHome(door)); }
-  office(door) { return this.first ? this.safe('first', () => this.first.office(door)) : null; }
+  office(door, o) { return this.first ? this.safe('first', () => this.first.office(door, o)) : null; }
   /** You have chosen an answer in a chat app that does something. */
   answered(act, i, m) { this.each(p => void p.answered?.(act, i, m)); }
   /** All messages in Taube are gone. */

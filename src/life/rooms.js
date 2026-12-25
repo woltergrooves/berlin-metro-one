@@ -1,6 +1,6 @@
 // Berlin Life — life/rooms: the rooms of the first weeks (roadmap 9). Only walls, things and who stands where; what is said comes from First.js (`o` = its functions).
 //   Hall      your house: ten bells, letter boxes, the glove box on the first landing, Lea's door and yours
-//   Office    Bürgeramt Lichtenberg: waiting room with a number display, and Room 14 behind the door
+//   Office    a Bürgeramt: waiting room with a number display, and Room 14 behind the door
 //   Stage     the theatre on the square, empty, one lamp
 //   Queue     a staircase in Prenzlauer Berg with forty people on it, and the flat at the top
 //   Dinner    your flat on Friday evening
@@ -37,11 +37,11 @@ export class Hall extends TalkRoom {
   tick(dt) { this.o.tick?.(this, dt); }
 }
 
-// ── Bürgeramt Lichtenberg ──
+// ── Bürgeramt ──
 export class Office extends TalkRoom {
   /** o: { number(): shown on the wall, mine(), room14(room), wait(room) } */
   constructor(o) {
-    super({ name: 'Bürgeramt Lichtenberg', W: 13, D: 13, H: 3.3, wall: '#d9dccf', floor: '#8f978f', ceiling: '#eceee6', door: 3.5, where: 'Bürgeramt' }); this.o = o; const W = 13, D = 13; this.block(-6.5, 6.5, -2.15, -1.85); this.gate = [-0.7, 0.7];
+    super({ name: o.name || 'Bürgeramt Lichtenberg', W: 13, D: 13, H: 3.3, wall: '#d9dccf', floor: '#8f978f', ceiling: '#eceee6', door: 3.5, where: 'Bürgeramt' }); this.o = o; const W = 13, D = 13; this.block(-6.5, 6.5, -2.15, -1.85); this.gate = [-0.7, 0.7];
     this.blocks.length = 0; this.block(-6.5, -0.7, -2.1, -1.9); this.block(0.7, 6.5, -2.1, -1.9); this.block(-1.6, 1.6, -4.6, -3.8); this.lock = [-0.7, 0.7, -2.1, -1.9]; this.blocks.push(this.lock);
     this.build((k, g) => {
       const wall = k.c('#d9dccf', 0.9), grey = k.c('#6d7681', 0.6), blue = k.c('#3f5f86', 0.7); k.box(wall, 5.8, 3.3, 0.16, -3.6, 1.65, -2, g); k.box(wall, 5.8, 3.3, 0.16, 3.6, 1.65, -2, g); k.box(wall, 1.4, 1.1, 0.16, 0, 2.75, -2, g); this.door14 = k.box(k.c('#b98a55', 0.6), 1.3, 2.15, 0.06, 0, 1.08, -1.98, this.group); k.panel(0.5, 0.26, board(k, 0.5, 0.26, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#17191c'; x.textAlign = 'center'; type(x, 'ZIMMER 14', w / 2, 120, 72, 800); type(x, 'Hr. Wuttke', w / 2, 200, 50, 500); }), 1.15, 1.7, -1.9, 0, g);

@@ -51,7 +51,7 @@ export const LOTS = [
   { id: 'salon', name: 'Salon Avus', near: 'Westend', x: -8240, z: 125, a: -0.262, hours: [10, 20], slots: [['family', 'suv'], ['hot', 'cabrio'], ['saloon'], ['coupe', 'suv'], ['sport', 'super']], worn: 1,
     who: { name: 'Frau von Quast', k: 'f_office', seed: 4471 }, sign: ['SALON AVUS', 'Automobile seit 1921'], label: 'Better cars, €2,500 and up',
     hello: ['“Von Quast. You may look. Fingerprints we count at the end.”', '“Welcome back. The red one has been polished since your last visit. No connection.”', '“Would you like water? Still, sparkling or silent?”'],
-    bye: '“The door closes by itself. Everything does here.”', no: '“We register every car on an address. You do not have one yet. Room 14 in Lichtenberg is said to be … an experience.”', poor: '“One could wait together with you until it is enough. But we close at eight.”',
+    bye: '“The door closes by itself. Everything does here.”', no: '“We register every car on an address. You do not have one yet. The Bürgeramt is said to be … an experience.”', poor: '“One could wait together with you until it is enough. But we close at eight.”',
     down: ['“That has not happened since 1974. ', '“I will write it down as a scratch. '], stay: '“We do not do that. We raise an eyebrow.” She raises it.', paid: '“It is yours. Drive it as if somebody were watching. Somebody always is.”' },
 ];
 

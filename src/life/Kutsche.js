@@ -73,7 +73,7 @@ export class Kutsche {
   /** Stars and a tip for the last ride. */
   stars(n, tip) { const r = this.rate; if (!r) return; this.rate = null; if (tip) globalThis.BerlinStreet?.charge(tip, `Tip for ${r.name}`, { where: 'Kutsche', src: 'kutsche' }); if (n === 5 && tip) globalThis.BerlinStreetLife?.rep(1); note(n < 3 ? `${r.name}: “I will read it aloud at home.”` : `${r.name}: “Thank you. Really.”`); }
   // ── You drive ──
-  canDrive() { return !registered() ? 'Kutsche wants to see your registration. Room 14, Lichtenberg' : rating() < 3 ? 'Below three stars the app shows you a film about kerbs. Come back tomorrow' : work.left('kutsche') ? '' : 'That is all for today. The app sends you to bed, politely'; }
+  canDrive() { return !registered() ? 'Kutsche wants to see your registration. Any Bürgeramt will do' : rating() < 3 ? 'Below three stars the app shows you a film about kerbs. Come back tomorrow' : work.left('kutsche') ? '' : 'That is all for today. The app sends you to bed, politely'; }
   wheel() { const D = this.o.drive(); if (D.hired || D.kind !== 'car' || this.online || this.o.play().job || !this.wants || this.canDrive()) return null; if (!fit(D)) { if (this.told0 !== D.mine.c.id) { this.told0 = D.mine.c.id; ping('kutsche', 'Kutsche has looked at your car and wishes you all the best'); } return null; } return { text: '🚖 Go online · Kutsche', fn: () => { this.online = true; ping('kutsche', `Online · ${rating().toFixed(1)} ★${rush() > 1 ? ` · ×${rush()} right now` : ''}`); this.o.play().taxi(); } }; }
   /** Every frame that you do not ride along. */
   shift() {

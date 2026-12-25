@@ -65,6 +65,13 @@ A blow has a place. `CityPhysics.blowAt` works it out from how much speed and ho
 - **Tow truck:** €45 (`MOTOR.tow`), to the nearest garage, with or without the repair. Yellow button in front of a broken car, or app My cars. `cars.book` and `c.fix` keep the job, `cars.ready` hands it over.
 - **Map:** the ten nearest. Check: `node tools/life/cars.mjs`.
 
+### The Bürgerämter (25 Dec 2026)
+- **All 43 real ones:** `src/data/offices.js`, made by `tools/life/offices.mjs` (addresses and hours: service.berlin.de and OpenStreetMap). A door on the façade nearest to the real entrance, or a sign in front of it. The one in Lichtenberg stays made by hand.
+- **`src/state/Offices.js`** is the only source: `nearest`, `closest` (from where you are), `isOpen`, `number` (the display). Doors, signs and map: `src/life/Amt.js`.
+- **You can register at any of them.** The waiting room and Herr Wuttke are the same everywhere: he has been lent to the house you walk into. A number counts only in the house where you pulled it.
+- **Hours** of the lunch break are left out, the display says PAUSE. Estimated from the other houses of the district: Alt-Hohenschönhausen and Rathaus Köpenick.
+- **Checks:** `node tools/life/when.mjs`, `node tools/life/check.mjs`.
+
 ## Your own home (roadmap 13e)
 `src/state/Homes.js` is the only file that writes the section `homes`: `{ list, main, sub, view, yes, seen, no }`, a home is `{ id, how, day, rent, dep, price, loan, loan0, owe, miss, cond, let, since, said, box }`. Places and words: `src/data/homes.js`. Amounts: `LIVE`, `AREAS`, `LOAN`, `LET`, `PAPERS` in `src/data/economy.js`. Sommer's flat and the three in Prenzlauer Berg keep their own code.
 
