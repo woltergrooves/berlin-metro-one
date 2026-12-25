@@ -39,6 +39,8 @@ export const self = {
   /** A year older. Slowly the body gets a little less and the head a little more; it stops long before it hurts. */
   older() { const q = S(); q.age++; if (q.age > 45) q.base.health = Math.max(35, r1(q.base.health - 0.6)); if (q.age <= 70) q.base.smarts = Math.min(80, r1(q.base.smarts + 0.5)); store(); for (const f of listen) f(); return q.age; },
   hurt: { breath: 1, pace: 1 },
+  /** Too little sleep (state/Sleep.js), 1 = rested. */
+  tired: { breath: 1, pace: 1 },
   /** What you have drunk and taken does this to you; only state/High.js and street/HighView.js write it. lean and wheel = radians off the straight line now, tongue = how much you slur, shake = how much your hands tremble. */
   body: { pace: 1, breath: 1, talk: 0, sway: 0, tongue: 0, shake: 0, lean: 0, wheel: 0 },
   /** Something that stays: a diploma makes you a little cleverer for good. */
@@ -58,7 +60,7 @@ export const self = {
   /** What is left of your breath, 0 … 1. */
   get wind() { return wind; },
   breath(dt, run) {
-    const l = self.skill('legs'), T = (7 + l * 8) * (0.55 + S().val.health / 110) * self.hurt.breath * self.body.breath; if (!(run > 3.1)) { wind = Math.min(1, wind + dt / 14); return 0; } wind = Math.max(0, wind - dt / T); const on = Math.min(1, (run - 3.1) / 0.8) * Math.min(1, wind * 6); return on * (0.22 + l * 0.07);
+    const l = self.skill('legs'), T = (7 + l * 8) * (0.55 + S().val.health / 110) * self.hurt.breath * self.tired.breath * self.body.breath; if (!(run > 3.1)) { wind = Math.min(1, wind + dt / 14); return 0; } wind = Math.max(0, wind - dt / T); const on = Math.min(1, (run - 3.1) / 0.8) * Math.min(1, wind * 6); return on * (0.22 + l * 0.07);
   },
   // ── What you are known for ──
   did(role, n = 1, d = memory.place) {

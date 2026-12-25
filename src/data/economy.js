@@ -120,3 +120,5 @@ export const HEIST = { sell: [840000, 1960000], swap: [700000, 1680000], copy: 1
 /** Boats (roadmap 27): an hour or two on the water, one that is yours, its place at the jetty a week, somebody who fetches the boat when you got out elsewhere. */
 export const WATER = { swan: 1500, row: 1200, raft: 4500, own: 85000, week: 1200, fetch: 500, trips: 3 };
 export const PAPERS = 200000;
+/** A night in a hotel (roadmap 13h). Your own flat costs €100 for a whole week, so a home always pays. */
+export const HOTEL = { hostel: 2500, pension: 5500, grand: 18000 };

@@ -11,6 +11,7 @@ import { board, floor, hang, kitchen, shower, shutDoor, stucco, tiles, trim, wal
 import { ADDR } from '../data/homes.js';
 
 const PI = Math.PI, cyl = (k, m, r0, r1, h, x, y, z, g, n = 16) => k.mesh(new THREE.CylinderGeometry(r1, r0, h, n), m, x, y + h / 2, z, g);
+export { cyl };
 /** A pane that you can see, hardly. */
 const glass = (k, g, w, h, x, y, z) => k.box((k.clear ||= k.mat({ color: '#cfe0ea', transparent: true, opacity: 0.1, roughness: 0.04, metalness: 0.2, depthWrite: false })), w, h, 0.012, x, y, z, g);
 /** Steel window with small panes: from x0 to x1, y0 to y1, nx × ny panes. */
@@ -74,10 +75,10 @@ export const PLAN = {
 };
 
 export class HomeRoom extends TalkRoom {
-  /** o: { id, mode, fill(room) } */
+  /** o: { id, mode, fill(room) }, or a and P of your own for a room that is no address (life/hotelrooms.js) */
   constructor(o) {
-    const a = ADDR[o.id], P = PLAN[a.k]; super({ name: a.street, W: P.W, D: P.D, H: P.H, door: P.door, wall: null, floor: null, ceiling: null, where: a.street, src: 'homes' }); Object.assign(this, { id: o.id, a, P, mode: o.mode, spotOf: {} }); this.sight = { x: a.win[0], z: a.win[1], yaw: a.win[2], y: a.y, back: P.back }; if (P.open) this.sight.open = 1;
-    this.build((k, g) => { P.build(this, k, g); this.hull(k, g); if (o.mode === 'home') for (const [id, x, z, q, as] of [[P.bed[3], P.bed[0], P.bed[1], P.bed[2], 'bed'], ...P.stuff]) this.put(k, g, id, x, z, q, as); }); this.fill = o.fill; o.fill?.(this);
+    const a = o.a || ADDR[o.id], P = o.P || PLAN[a.k]; super({ name: a.street, W: P.W, D: P.D, H: P.H, door: P.door, wall: null, floor: null, ceiling: null, where: a.street, src: 'homes' }); Object.assign(this, { id: o.id, a, P, mode: o.mode, spotOf: {} }); this.sight = { x: a.win[0], z: a.win[1], yaw: a.win[2], y: a.y, back: P.back }; if (P.open) this.sight.open = 1;
+    this.build((k, g) => { P.build(this, k, g); this.hull(k, g); if (o.mode === 'home') for (const [id, x, z, q, as] of [...(P.bed ? [[P.bed[3], P.bed[0], P.bed[1], P.bed[2], 'bed']] : []), ...P.stuff]) this.put(k, g, id, x, z, q, as); }); this.fill = o.fill; o.fill?.(this);
   }
   /** What every kind has: side walls, the wall with the front door, the ceiling. */
   hull(k, g) {

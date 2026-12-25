@@ -2,6 +2,7 @@
 // Save (section districts.prenzlauerberg): flat, next (rent day), debt, sub, store [ids], put { flat: [[id, x, z, quarter turns]] }, warm (day), wg (wg.js), move, offer, seen (viewing.js)
 //   Arranging: the red toolbox by the door. Look at a free spot, press: the first thing stands there; press again for the next one; look away and it stays.
 //   Look at a thing that stands and press: you carry it, it goes where you look, press to put it down. It turns its back to the wall by itself.
+import { sleep } from '../../state/Sleep.js';
 import { THREE } from '../kit.js';
 import { Room } from '../Room.js';
 import { StreetMusic } from '../../systems/StreetMusic.js';
@@ -50,7 +51,7 @@ export class Flat extends Room {
     else if (F.use === 'clothes') this.own(X, Z, () => { const q2 = c.game.home?.info?.(); return q2?.items ? `Put ${q2.items} things away` : q2?.stored ? `Take your ${q2.stored} things` : ''; }, () => { const h = c.game.home; if (h?.info()?.items) h.storeItems(); else h?.takeItems(); });
   }
   sleep(id) {
-    const c = this.ctx, cold = this.id === 'gross' && c.season.temp < 9 && this.s.warm !== clock.dayNumber; clock.nextMorning(8); c.game.home?.week?.(); this.day?.(); c.store(); c.say(cold ? '🌅 08:00. You can see your breath. The stove looks at you.' : id === 'bett' ? '🌅 08:00. You slept like somebody with a real bed.' : id ? '🌅 08:00. The mattress and you have come to an agreement.' : '🌅 08:00. The floorboards have left their pattern on you.'); this.refresh();
+    const c = this.ctx, cold = this.id === 'gross' && c.season.temp < 9 && this.s.warm !== clock.dayNumber; sleep.night(id === 'bett' ? 'bed' : id ? 'home' : 'floor', () => clock.nextMorning(8)); c.game.home?.week?.(); this.day?.(); c.store(); c.say(cold ? '🌅 08:00. You can see your breath. The stove looks at you.' : id === 'bett' ? '🌅 08:00. You slept like somebody with a real bed.' : id ? '🌅 08:00. The mattress and you have come to an agreement.' : '🌅 08:00. The floorboards have left their pattern on you.'); this.refresh();
   }
   /** What belongs to the flat: toolbox, letter box, tap, stove, balcony. */
   tools() {

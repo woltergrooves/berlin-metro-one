@@ -92,6 +92,8 @@ export function capture(id, getItem) {
   return data;
 }
 
+/** You begin where you slept last (SpawnPoint.js). Only who has no bed yet, sits in prison or has been set down somewhere by the Zufallstaxi goes on exactly where the save stopped. st = the sections of a save */
+export const goesOn = st => !!(st?.jail?.on || st?.lost?.on || !st?.sleep?.bed && (!((num(st?.clock?.dayNumber) ?? 2) > 1) || st?.story?.on && !st.story.key));
 /** Samenvatting voor het keuzescherm: dag, geld, voltooide koeriersjobs. */
 export function describe(slot) {
   const d = slot?.data || {};
@@ -101,7 +103,7 @@ export function describe(slot) {
   const day = num(st?.clock?.dayNumber) ?? (econ?.home?.day || ((life?.clock?.day ?? 0) + 1) || 1);
   const cents = num(st?.wallet?.cents) ?? num(econ?.balanceCents) ?? num(life?.economy?.balanceCents) ?? 0;
   const done = econ?.jobStats?.done || 0;
-  return { day, cents, done, where: String(st?.location?.name || '').replace(/[<>&]/g, '') };
+  return { day, cents, done, where: String((goesOn(st) ? st?.location?.name : st?.sleep?.bed?.name || 'Home') || '').replace(/[<>&]/g, '') };
 }
 
 /** Exporteerbaar bestand voor één slot. */

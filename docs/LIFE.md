@@ -14,6 +14,7 @@
 | jail | Jail.js, prison.js, Gangs.js | arrest, court, Wing C, status, four gangs, riot, escape |
 | deal | Deal.js | the quiet trade: always a choice, never needed, always to be stopped |
 | casino | Casino.js, hall.js, odds.js | the Kugelhaus, the Friday round |
+| nights | Nights.js, hotelrooms.js, state/Sleep.js, state/Hotels.js | sleep, sixty hotels, sleeping in your own car (below) |
 | bets | Bets.js, betroom.js, phone/BetPage.js | football and horses: the app, three offices (Leopoldplatz, Hermannplatz, Alexanderplatz), a hatch at both stadiums and at the race track, your slip while you stand in the stadium |
 
 ## What comes in on your telephone (24 Dec 2026)
@@ -116,6 +117,20 @@ Two owners: `src/state/Years.js` (section `years`) and `src/state/Pets.js` (sect
 - **Parked by the player:** love, marriage, children, family. Not here, and not as an event either.
 
 Checks: `node tools/life/years.mjs` before every push. Pictures: `tools/life/pets-look.mjs` (breeds), `tools/life/room.mjs` (rooms, phone, walk).
+
+## Sleep, hotels and the car (roadmap 13h, 25 Dec 2026)
+
+How rested you are: `src/state/Sleep.js` (section `sleep`), the only file that writes it. Hotels: `src/state/Hotels.js`, places `src/data/hotels.js`, amounts `HOTEL` in `economy.js`. What happens: `src/life/Nights.js`, rooms `hotelrooms.js`, words `src/data/nights.js`.
+
+- **Sleep** runs on the clock: 4.5 an hour awake, so 100 at eight is 28 at midnight. Eight hours in a good bed bring it all back. `KIND` says how good a bed is and how far it brings you (car 72, estate 88). Coffee, cola and mate give 8, three times between two nights.
+- **Too little of it.** Below 30 slower and sooner out of breath (`self.tired`), below 12 your eyes fall shut for a moment, also behind the wheel. At nought it costs a little health and mood every hour. Never dead, never put to bed.
+- **Every bed goes through `sleep.night(kind, go)`**, never `clock.nextMorning` by itself. `game.home.sleep(8, true, 'pension')` does it for a bed that is not yours.
+- **On the screen** (`src/ui/Vitals.js`): three rings, sleep, health and mood. What gets low says so with a word, a tap opens Me → Health. A new vital = one line in `LIST` and one in `LOOK`. The eyelids (`lids`) and the card in the morning are there too.
+- **Sixty hotels** on real hotel addresses with invented names. One night at a time, the room is yours until 11:00. Grand hotels have breakfast. New one: a line in `tools/life/hotels.mjs`, needs the city tiles.
+- **Your own car:** a button in the bar while it stands still, in the evening or when you are tired. Somebody may knock (place and date decide, not the device). The parking fine is the ordinary one.
+- **Where you begin** (`start()` in SpawnPoint.js): where you slept last. Car: where it stands now. Bed gone: your front door. No bed yet, prison, Zufallstaxi: where the save stopped (`goesOn` in SaveFormat.js).
+
+Check: `node tools/life/nights.mjs`. Pictures: `tools/life/room.mjs <out> lobby1 lobby2 lobby3 bed1 bed2 bed3 vitals morning health2`.
 
 ## Defending yourself (roadmap 24b, 25 Dec 2026)
 

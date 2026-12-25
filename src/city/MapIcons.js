@@ -3,6 +3,7 @@
 //   svg(name, size, colour)    the same picture as text for a button or a list
 // A new icon = one line in GLYPH: 24 × 24, f = filled, s = drawn with a line of 2 (w = another width), d = dots [x, y, r]. A new kind of shop = one line in SHOP.
 const GLYPH = {
+  bed: { s: 'M3.500 6v13M3.500 15.500h17M20.500 19v-5a3 3 0 0 0-3-3h-7v4.500', d: [[7, 11.700, 2]] },
   home: { f: 'M12 4 3.5 11.5H6V20h4.5v-5h3v5H18v-8.5h2.5z' },
   parcel: { s: 'M4.5 8 12 4.5 19.5 8v8.5L12 20l-7.5-3.5zM4.5 8 12 11.5 19.5 8M12 11.5V20' },
   fuel: { f: 'M4.5 20V5.5A1.5 1.5 0 0 1 6 4h6a1.5 1.5 0 0 1 1.5 1.5V20zM6.5 6v4h5V6z', s: 'M13.5 12.5H15a1.5 1.5 0 0 1 1.5 1.5v2.7a1.5 1.5 0 0 0 3 0V9.5L16.5 6.5' },

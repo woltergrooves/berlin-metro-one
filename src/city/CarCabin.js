@@ -121,6 +121,7 @@ export class CarCabin {
     const lat = v * v * steer * 0.012 / (1 + Math.abs(v) * 0.085); this.lean += (clamp(lat, -0.6, 0.6) - this.lean) * Math.min(1, dt * 4); this.nod += (clamp((this.acc || 0) * 0.006, -0.05, 0.03) - this.nod) * Math.min(1, dt * 6);
   }
   /** The camera at the driver's eyes. orbit, pit = where you look; up = the root of the city. */
-  eyes(cam, root, orbit, pit) { const g = this.g, e = this.rear ? [-this.c.eye[0] * 0.95, this.c.eye[1] + 0.02, this.c.eye[2] + 0.98] : this.c.eye, q = V(e[0] - this.lean * 0.05, e[1], e[2] + this.nod * 0.5).applyQuaternion(g.quaternion).add(g.position).add(root), E = new THREE.Euler(-0.11 + pit + this.nod, orbit, -this.lean * 0.05, 'YXZ'); cam.position.copy(q); cam.quaternion.copy(g.quaternion).multiply(new THREE.Quaternion().setFromEuler(E)); }
+  /** lie 0 … 1: the seat goes back and you with it (life/Nights.js). */
+  eyes(cam, root, orbit, pit) { const g = this.g, e = this.rear ? [-this.c.eye[0] * 0.95, this.c.eye[1] + 0.02, this.c.eye[2] + 0.98] : this.c.eye, l = this.lie || 0, q = V(e[0] - this.lean * 0.05, e[1] - 0.2 * l, e[2] + this.nod * 0.5 + 0.42 * l).applyQuaternion(g.quaternion).add(g.position).add(root), E = new THREE.Euler(-0.11 + pit + this.nod + 0.34 * l, orbit, -this.lean * 0.05, 'YXZ'); cam.position.copy(q); cam.quaternion.copy(g.quaternion).multiply(new THREE.Quaternion().setFromEuler(E)); }
 }
 export const CABINS = Object.keys(CAR);

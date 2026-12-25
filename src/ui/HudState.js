@@ -1,4 +1,4 @@
-// Berlin Life — ui/HudState (25 Dec 2026): the second strip top left. Only there when there is something to know: how much is in the tank, what is broken, what parking costs here,
+// Berlin Life — ui/HudState (25 Dec 2026): the second strip top left, next to the three rings of Vitals.js. Only there when there is something to know: how much is in the tank, what is broken, what parking costs here,
 // how much breath you have left, that you are ill, how long the coffee still works, that the police know your coat, what is left in the can.
 //   chips()   → [{ id, icon, text, bar 0 … 1 or undefined, low 0 | 1 | 2, say (for the screen reader) }], at most four, the important ones first. A new state of the player = one line there
 // HudSign.js draws the strip above it. The numbers belong to Cars.js, Damage.js, Self.js, Years.js, Held.js, Memory.js, Guard.js: nothing is decided here.
@@ -15,6 +15,7 @@ import { pets, WALK } from '../state/Pets.js';
 import { self } from '../state/Self.js';
 import { readSection } from '../state/Store.js';
 import { years } from '../state/Years.js';
+import { installVitals } from './Vitals.js';
 
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const ICON = {
@@ -45,16 +46,16 @@ export function chips(D = T()?.o.drive?.()) {
   if (years.ill) put('ill', 'ill', ILLS[years.ill.k].n, { low: 1, say: 'You are ill' });
   if (memory.wanted()) put('coat', 'coat', 'Known coat', { low: 1, say: 'The police have a description of what you are wearing' });
   const b = (held.until - performance.now()) / 1000; if (held.pace > 1 && b > 0) put('cup', 'cup', mmss(b), { say: 'You walk faster' });
-  return L.slice(0, 4);
+  return L.slice(0, globalThis.innerWidth < 500 ? 2 : 4);
 }
-const CSS = `#hudStateV1{display:flex;align-items:center;height:28px;box-sizing:border-box;padding:0 10px;gap:12px;border-radius:5px;background:#14171be6;color:#f6f4ec;box-shadow:0 2px 9px #0006;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}#hudStateV1 span{display:flex;align-items:center;gap:5px}#hudStateV1 svg{width:16px;height:16px;flex:none}#hudStateV1 i{display:block;width:34px;height:7px;border-radius:2px;background:#ffffff2e;overflow:hidden}#hudStateV1 i u{display:block;height:100%;background:#f6f4ec;transition:width .3s}
+const CSS = `#hudStateV1{display:flex;align-items:center;height:34px;box-sizing:border-box;padding:0 10px;gap:12px;border-radius:5px;background:#14171be6;color:#f6f4ec;box-shadow:0 2px 9px #0006;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}#hudStateV1 span{display:flex;align-items:center;gap:5px}#hudStateV1 svg{width:16px;height:16px;flex:none}#hudStateV1 i{display:block;width:34px;height:7px;border-radius:2px;background:#ffffff2e;overflow:hidden}#hudStateV1 i u{display:block;height:100%;background:#f6f4ec;transition:width .3s}
 #hudStateV1 .l1{color:#ffb340}#hudStateV1 .l1 u{background:#ffb340}#hudStateV1 .l2{color:#ff6a55}#hudStateV1 .l2 u{background:#ff6a55}@media (prefers-reduced-motion:reduce){#hudStateV1 i u{transition:none}}
-html.bl-state #cityPlay,html.bl-state #lostPill{top:calc(max(10px,env(safe-area-inset-top)) + 117px)!important}html.bl-state #routeProgress{top:calc(max(10px,env(safe-area-inset-top)) + 113px)!important}
-@media (max-width:760px){html.bl-state #dfiV1{top:calc(max(8px,env(safe-area-inset-top)) + 117px)!important}}@media (orientation:portrait) and (max-width:760px){#hudStateV1{gap:9px;padding:0 8px}#hudStateV1 [data-id=ill] b,#hudStateV1 [data-id=coat] b{display:none}#hudStateV1 i{width:26px}html.bl-state #routeProgress{top:calc(max(8px,env(safe-area-inset-top)) + 219px)!important}html.bl-state #navSign{top:calc(max(8px,env(safe-area-inset-top)) + 251px)!important}}`;
-/** h = the block of HudSign.js: the strip goes right under the first one. */
+html.bl-state #cityPlay,html.bl-state #lostPill{top:calc(max(10px,env(safe-area-inset-top)) + 123px)!important}html.bl-state #routeProgress{top:calc(max(10px,env(safe-area-inset-top)) + 119px)!important}
+@media (max-width:760px){html.bl-state #dfiV1{top:calc(max(8px,env(safe-area-inset-top)) + 123px)!important}}@media (orientation:portrait) and (max-width:760px){#hudStateV1{gap:9px;padding:0 8px}#hudStateV1 [data-id=ill] b,#hudStateV1 [data-id=coat] b{display:none}#hudStateV1 i{width:26px}html.bl-state #routeProgress{top:calc(max(8px,env(safe-area-inset-top)) + 225px)!important}html.bl-state #navSign{top:calc(max(8px,env(safe-area-inset-top)) + 257px)!important}}`;
+/** h = the block of HudSign.js: the strip goes under the first one, in one row with Vitals.js. */
 export function installHudState(h) {
-  const st = document.createElement('style'); st.id = 'hudState'; st.textContent = CSS; document.head.append(st); const el = document.createElement('div'); el.id = 'hudStateV1'; el.hidden = true; h.querySelector('.strip').after(el); let key = '';
-  const draw = () => { let L = []; try { L = chips(); } catch (e) { if (!draw.said) { draw.said = true; console.warn('[HudState]', e); } } const ids = L.map(q => q.id + (q.bar === undefined ? '' : '|')).join(); if (ids !== key) { key = ids; el.hidden = !L.length; document.documentElement.classList.toggle('bl-state', !!L.length); el.innerHTML = L.map(q => `<span data-id="${q.id}" role="img">${ICON[q.icon]}${q.bar === undefined ? '' : '<i><u></u></i>'}<b></b></span>`).join(''); }
+  const st = document.createElement('style'); st.id = 'hudState'; st.textContent = CSS; document.head.append(st); const el = document.createElement('div'); el.id = 'hudStateV1'; el.hidden = true; installVitals(h).append(el); let key = '';
+  const draw = () => { let L = []; try { L = chips(); } catch (e) { if (!draw.said) { draw.said = true; console.warn('[HudState]', e); } } const ids = L.map(q => q.id + (q.bar === undefined ? '' : '|')).join(); if (ids !== key) { key = ids; el.hidden = !L.length; el.innerHTML = L.map(q => `<span data-id="${q.id}" role="img">${ICON[q.icon]}${q.bar === undefined ? '' : '<i><u></u></i>'}<b></b></span>`).join(''); }
     L.forEach((q, i) => { const s = el.children[i], c = q.low ? `l${q.low}` : '', b = s.lastChild; if (s.className !== c) s.className = c; if (b.textContent !== q.text) b.textContent = q.text; b.hidden = !q.text; if (q.say) s.setAttribute('aria-label', `${q.say}${q.text ? `: ${q.text}` : ''}`); const u = s.querySelector('u'); if (u) u.style.width = `${Math.round(q.bar * 100)}%`; }); };
   let t = 0; Tick.frame('HudState', { after() { if (t++ % 12 === 0) draw(); } }); draw();
 }

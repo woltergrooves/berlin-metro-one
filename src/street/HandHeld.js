@@ -19,6 +19,7 @@ import { readSection, writeSection } from '../state/Store.js';
 import { noise } from './noise.js';
 import { self } from '../state/Self.js';
 import { papers } from './Papers.js';
+import { sleep } from '../state/Sleep.js';
 import { high } from '../state/High.js';
 import { view as highView } from './HighView.js';
 import { DRINK, DRUGS, bagId, kindOf } from '../data/drugs.js';
@@ -62,7 +63,7 @@ export class HandHeld {
   }
   consume(id, what) {
     if (this.bite) return; if (what === 'take' && (globalThis.BerlinStreetLife?.talk || W()?.law?.()?.case)) return this.say('Not now. Somebody is looking at your hands'); if (!S()?.take(id)) return this.say('Nothing left of that'); const name = S().nameOf(id)[0]; this.back = held.id && this.id; this.away(); const g = this.model(id, what); g.visible = true; g.scale.setScalar(g.userData.s * 0.78); this.bite = { g, t: 0, what, n: 0 };
-    const empty = BOTTLE[id] ? 1 : 0; if (AWAKE[id]) held.boost(1.18, 180); else if (what === 'eat') held.boost(1.1, 240); const drink = DRINK.pm[id]; if (what === 'take') { high.take(kindOf(id)); return; } if (drink) high.drink(id);
+    const empty = BOTTLE[id] ? 1 : 0; if (AWAKE[id]) { held.boost(1.18, 180); sleep.coffee(); } else if (what === 'eat') held.boost(1.1, 240); const drink = DRINK.pm[id]; if (what === 'take') { high.take(kindOf(id)); return; } if (drink) high.drink(id);
     self.feel('mood', drink ? 3 : 2); self.feel('health', FRESH.test(id) ? 2 : drink ? -2 : what === 'eat' ? 0.5 : 0);
     this.say(AWAKE[id] ? `${name} · wide awake, a quicker step for three minutes` : what === 'eat' ? `${name} · that gives you legs for four minutes` : `Prost · ${name}`); if (empty) setTimeout(() => S()?.addPfand(1), 2600);
   }
