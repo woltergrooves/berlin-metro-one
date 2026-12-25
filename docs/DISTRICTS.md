@@ -42,6 +42,7 @@ The code of a district is fetched when you come within 900 m of its radius, or w
 
 ## Tools (city metres: x to the east, z to the south)
 ```
+node tools/district/exact.mjs <x> <z> <radius>                           the same blocks as points for `skip` with radius 0
 node tools/district/blocks.mjs <x> <z> <radius>                          survey blocks: centre, size, angle, eaves height
 python3 tools/district/osm.py $OSM <x> <z> <radius> [words] [--geo]      OpenStreetMap: tags, sizes, outlines
 $LOOK <your repo folder> <folder for pictures> '<json>'                  pictures (.jpg), prints errors
@@ -53,3 +54,14 @@ The json is a list: `{ "n": "name", "x": …, "z": …, "yaw": 0.6, "pitch": 0.1
 `node tools/district/doors.mjs <repo> <three> <id>` presses every yellow button in June and in December, rides every ride to the end, goes into every room and uses everything in it three times. A few seconds per district. What it names is broken.
 
 Before you finish: `node --check` on every file (copy to .mjs), `npx eslint` as told, `npx vite build`, and commit in your own branch. Do not push, do not deploy.
+
+## Quiet districts (`src/districts/calm.js`, 25 Dec 2026)
+Six districts at the edge of the map (`grunewald`, `frohnau`, `falkenberg`, `seddin`, `eiskeller`, `kirschallee`) share one small helper. Few people, few things, one or two of them worth the journey.
+- `calm(id, o => ({ spots, parts, walls }))` makes `create(ctx)`. `spots`: `{ p: [x, z], r, when(o), text, fn(o) }`, a button at a place. `parts`: objects with `update(dt, eye, x, z)`, `slow(x, z)` about once a second, `at(x, z)`, `sleep()`. `walls`: `[[x, z], () => lines]`, set again whenever the tile comes back.
+- `o` has `say`, `title`, `pay`, `rep`, `time`, `open(from, to)`, `daily(key)`, `first(key)`, `save` + `store()`, `season`, `month`, `hour`, `cityDay`, `later`.
+- `post()` a wooden board, `read()` the pages that belong to it, `glide()` a ride along a line, `Folk` people who stand somewhere, `clearTrees()` takes away the city's own trees where ours stand.
+- **The radius must reach past the furthest place** (`marks`): a district sleeps at r + 250. `doors.mjs` does not notice, it calls the district directly; `things.mjs` does (hours with holes in them).
+- `season.wind` is in km/h: 6 to 28 on a normal day.
+- Low fences of the city (1.25 m) can be jumped. Where a job lies behind one there is a stile (`falkenberg/places.js`).
+- `src/city/PlaceMesh.js`: `BUILT` = monuments that a district made itself (no standard sculpture beside it), `BARE` = graves where no made-up garden may grow.
+- One district in the map list only: `node tools/district/things.mjs <repo> <three> --add <id>`.
