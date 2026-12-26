@@ -9,7 +9,7 @@ const pane = '#2b363d', turn = a => -a * PI / 180, done = (g, k, gl, ...rest) =>
 function walls(k, gl, P, { y0 = 0, n = 3, sh = 3.6, bay = 3.2, w = 2.2, h = 1.9, s = 0.95, frame = '#eceae2', bars = 1, pier, pierD = 0.35, only = () => true, min = 3 }) {
   P.forEach((a, i) => {
     const b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < min || !only(L, i)) return; const m = Math.max(1, Math.floor(L / bay)), B = L / m, yaw = -Math.atan2(dz, dx), nx = dz / L, nz = -dx / L, W = Math.min(w, B - 0.5);
-    for (let j = 0; j < m; j++) { const u = (j + 0.5) * B / L, x = a[0] + dx * u, z = a[1] + dz * u; for (let q = 0; q < n; q++) { const y = y0 + q * sh + s; gl.box(pane, W, h, 0.08, x + nx * 0.02, y, z + nz * 0.02, yaw); k.box(frame, W + 0.16, 0.08, 0.14, x + nx * 0.05, y - 0.08, z + nz * 0.05, yaw).box(frame, W + 0.16, 0.08, 0.14, x + nx * 0.05, y + h, z + nz * 0.05, yaw); for (let v = 1; v <= bars; v++) { const t = (v / (bars + 1) - 0.5) * W / L; k.box(frame, 0.06, h, 0.1, x + dx * t + nx * 0.06, y, z + dz * t + nz * 0.06, yaw); } } if (pier && j) { const t = j * B / L; k.box(pier, 0.5, n * sh, pierD, a[0] + dx * t + nx * pierD / 2, y0, a[1] + dz * t + nz * pierD / 2, yaw); } }
+    for (let j = 0; j < m; j++) { const u = (j + 0.5) * B / L, x = a[0] + dx * u, z = a[1] + dz * u; for (let q = 0; q < n; q++) { const y = y0 + q * sh + s, sheet = (b, c, w, h, u, v, d) => b.add(new THREE.PlaneGeometry(w, h), c, x + dx / L * u + nx * d, v + h / 2, z + dz / L * u + nz * d, yaw + PI); sheet(gl, pane, W, h, 0, y, 0.04); sheet(k, frame, W + 0.16, 0.1, 0, y - 0.1, 0.07); sheet(k, frame, W + 0.16, 0.1, 0, y + h, 0.07); for (let v = 0; v <= bars + 1; v++) sheet(k, frame, 0.07, h, (v / (bars + 1) - 0.5) * W, y, 0.07); } if (pier && j) { const t = j * B / L; k.box(pier, 0.5, n * sh, pierD, a[0] + dx * t + nx * pierD / 2, y0, a[1] + dz * t + nz * pierD / 2, yaw); } }
   });
 }
 const disc = (k, c, r, d, x, y, z) => k.add(new THREE.CylinderGeometry(r, r, d, 20).rotateX(PI / 2), c, x, y, z);
@@ -43,7 +43,7 @@ function school(g) {
 export const POWER = [5795, 3546];
 function power(g) {
   const k = new Build(), gl = new Build(), B = '#64483f', S = '#77584d', T = '#b9a48c'; body(k, FRONT, B, 18.6); walls(k, gl, FRONT, { n: 4, sh: 4.3, y0: 0.8, bay: 3.6, w: 2.1, h: 2.5, s: 0.9, bars: 2, frame: '#d8d2c4', pier: S, pierD: 0.5, min: 8 }); k.slab(T, FRONT.map(p => p), 0.4, 18.72); body(k, TOWER, B, 40); walls(k, gl, TOWER, { n: 11, sh: 3.45, y0: 0.9, bay: 2.9, w: 1.7, h: 1.9, s: 0.8, bars: 1, frame: '#d8d2c4', pier: S, pierD: 0.4, min: 7 }); k.slab(T, TOWER.map(p => p), 0.5, 40.1);
-  const cx = 177.3, cz = 3; k.lathe('#c9c6bd', [[8.4, 0], [6.6, 40], [5.4, 90], [4.7, 146]], cx, 0, cz, 40); for (const [y, r] of [[118, 5.08], [128, 4.96], [138, 4.84]]) k.lathe('#a8382c', [[r, y], [r - 0.12, y + 5]], cx, 0, cz, 40); for (const y of [60, 100, 144]) k.lathe('#7d7c78', [[y > 90 ? 6 : 7.2, y], [y > 90 ? 6 : 7.2, y + 0.3]], cx, 0, cz, 28); done(g, k, gl);
+  const cx = 177.3, cz = 3; k.lathe('#c9c6bd', [[8.4, 0], [6.6, 40], [5.4, 90], [4.7, 146]], cx, 0, cz, 40); for (const [y, r] of [[118, 5.2], [128, 5.08], [138, 4.96]]) k.lathe('#a8382c', [[r, y], [r - 0.12, y + 5]], cx, 0, cz, 40); for (const y of [60, 100, 144]) k.lathe('#7d7c78', [[y > 90 ? 6 : 7.2, y], [y > 90 ? 6 : 7.2, y + 0.3]], cx, 0, cz, 28); done(g, k, gl);
 }
 
 // ── The slab houses: x, z, length, depth, angle, storeys, red or grey, which side the street is on (+1 = local +z) ──
@@ -59,5 +59,5 @@ export const skip = [[4782.178, 2025.49], [4899.863, 2120.12], [5141.707, 2205.2
 export const marks = [
   { n: 'Schrotkugelturm', x: 4783, z: 2029.5, yaw: turn(-6), far: 2200, near: 8, make: shot }, { n: 'Erlöserkirche', x: 4907.3, z: 2107, yaw: 0.087, far: 2400, near: 32, make: church }, { n: 'Max-Taut-Schule', x: SCHOOL[0], z: SCHOOL[1], yaw: 0, far: 1700, near: 120, make: school }, { n: 'Kraftwerk Klingenberg', x: POWER[0], z: POWER[1], yaw: 0, far: 6000, near: 130, make: power },
   ...SLABS.map((q, i) => ({ n: i ? `Splanemann-Siedlung ${i + 1}` : 'Splanemann-Siedlung', x: q[0], z: q[1], yaw: turn(q[4]), far: 1100, near: q[2] / 2, make: slabs(q) })),
-  post('Gedenkort Rummelsburg', 5122, 2976.4, PI, ['Gedenkort Rummelsburg', 'Arbeitshaus 1879–1951', 'Haftanstalt 1951–1990'], { bg: '#3a3f42', w: 1.5, h: 1.1 }), post('Tafel Splanemann-Siedlung', 7607, 2947.6, PI, ['Splanemann-Siedlung', '1926–1930', 'Die ersten Häuser aus Platten'], { bg: '#7a4a3e' }),
+  post('Gedenkort Rummelsburg', 5122, 2976.4, PI, ['Gedenkort Rummelsburg', 'Arbeitshaus 1879–1951 · Haftanstalt 1951–1990'], { bg: '#3a3f42', w: 1.5, h: 1.1 }), post('Tafel Splanemann-Siedlung', 7607, 2947.6, PI, ['Splanemann-Siedlung', '1926–1930 · die ersten Häuser aus Platten'], { bg: '#7a4a3e' }),
 ];
