@@ -346,3 +346,7 @@ See docs/LIFE.md. `city/OwnCar.js` draws it (parts, turning wheels, plate, lamps
 
 ## Where a trip with the BVG begins (25 Dec 2026)
 `PhoneNetz.origin(game)` is the only answer to "from where": in the street your own spot with the stations around it (each with its walk), in a station that station, in a train the next stop. `planHere(dest)` takes the start with the shortest total time, so not always the nearest station. The player never fills in a start. `RouteHud` first walks you to the station, then gives the train; after a detour it plans again from where you are.
+
+## The lists on the map (26 Dec 2026)
+
+`src/city/MapList.js`: a row of signs under the search field of the big map. *List* opens the overview by kind, every other sign its own list, ordered by distance, by district or A to Z, with only what is open if you like. Everything comes from what the map shows anyway (`extra()`, places, sights, stations, marks): a new thing on the map is in the list by itself. A new kind is one line in `KINDS`. Pictures: `tools/city/shots.mjs` with `map: 0.2, list: '' | 'fun' | …, sort, line`.
