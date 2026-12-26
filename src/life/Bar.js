@@ -1,4 +1,4 @@
-// Berlin Life — life/Bar: behind the bar and in front of the night (roadmap 25). One door in Wiener Straße, two trades. Words, drinks, acts: data/bar.js. Rooms: barrooms.js. Pay: work.done('bar') and work.done('promoter').
+// Berlin Life — life/Bar: behind the bar and in front of the night (roadmap 25). One door in Manteuffelstraße, two trades. Words, drinks, acts: data/bar.js. Rooms: barrooms.js. Pay: work.done('bar') and work.done('promoter').
 //   the bar      Irmi lets you behind the counter. A guest says once what it shall be: remember it, pour the beer yourself (open the tap, close it when the foam sits on the line), bring it. Asking again, waiting and wrong glasses cost
 //   promoter     Zora Vielhaber: choose who plays, where and for how much. What she says about them tells you how many come and on which days. Five posters on the columns, then be there on the evening itself, 21 to 2
 //                How well it went = how full the room was, how many queued for nothing, and three things that happen on the evening
@@ -28,7 +28,7 @@ export const worth = (want, cap, price) => { const came = Math.min(cap, want), f
 export class Bar {
   constructor(o) {
     this.o = o; this.t = 1; this.posts = new Map(); this.root = new THREE.Group(); this.root.name = 'LifeColumns'; o.city.root.add(this.root);
-    this.fronts = new Fronts(o, [{ ...DOOR, map: { icon: 'glass', open, label: () => `Bar in Wiener Straße. Work behind the counter, and Zora, who makes evenings · ${opens(WHEN).text}${B.show ? ` · your evening: ${DAY[(B.show.day % 7 + 7 + clock.weekday - clock.dayNumber % 7) % 7]} at 21:00` : ''}` } }]);
+    this.fronts = new Fronts(o, [{ ...DOOR, map: { icon: 'glass', open, label: () => `Bar in Manteuffelstraße. Work behind the counter, and Zora, who makes evenings · ${opens(WHEN).text}${B.show ? ` · your evening: ${DAY[(B.show.day % 7 + 7 + clock.weekday - clock.dayNumber % 7) % 7]} at 21:00` : ''}` } }]);
   }
   /** The evening belongs to the day on which it begins: at one in the morning it is still yesterday. */
   get today() { return clock.dayNumber - (hour() < 6 ? 1 : 0); }

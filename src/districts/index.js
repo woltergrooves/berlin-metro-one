@@ -79,6 +79,7 @@ const LOAD = {
   seddin: () => import('./seddin/index.js'),
   eiskeller: () => import('./eiskeller/index.js'),
   kirschallee: () => import('./kirschallee/index.js'),
+  hansaviertel: () => import('./hansaviertel/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */

@@ -1,4 +1,4 @@
-// Berlin Life — behind the bar and in front of the night (roadmap 25): the bar Nachttarif in Wiener Straße. Words, drinks, guests, acts and halls. What happens: life/Bar.js. Rooms: life/barrooms.js.
+// Berlin Life — behind the bar and in front of the night (roadmap 25): the bar Nachttarif in Manteuffelstraße. Words, drinks, guests, acts and halls. What happens: life/Bar.js. Rooms: life/barrooms.js.
 // The house is real, the bar and everybody in it are invented. A balloon holds at most 420 characters, an answer 64.
 export const DOOR = { id: 'bar', door: [1026.13, 2518.53, 1.06], name: 'NACHTTARIF', sub: 'Bar · unten: Keller', col: '#3a1f22', sign: '#1d1416', ink: '#f0b45a', map: { icon: 'glass' } };
 /** Every evening from 18 to 2, on Friday and Saturday until 4. */

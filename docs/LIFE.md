@@ -190,7 +190,7 @@ Check: `node tools/life/bvg.mjs` (a bot drives every run). Pictures: `tools/life
 
 ## Behind the bar, and in front of the night (roadmap 25, 26 Dec 2026)
 
-One door in Wiener Straße, open every evening from 18 to 2 (Friday and Saturday until 4). `src/life/Bar.js` (section `bar`), words, drinks, acts and halls `src/data/bar.js`, rooms `src/life/barrooms.js`. Pay: jobs `bar` and `promoter` in `WORK`.
+One door in Manteuffelstraße, open every evening from 18 to 2 (Friday and Saturday until 4). `src/life/Bar.js` (section `bar`), words, drinks, acts and halls `src/data/bar.js`, rooms `src/life/barrooms.js`. Pay: jobs `bar` and `promoter` in `WORK`.
 
 - **The bar.** A guest says once what it shall be (`GUESTS`, `words()`). You pour the beer yourself: open the tap, close it when the foam sits on the line. You may carry several orders. Asking again, waiting and short glasses cost. Seven guests at first, twelve at the end; from 3, 10 and 25 evenings on more drinks and more people at once. One thing a night that is not in a glass (`TROUBLE`).
 - **The promoter.** Zora offers three acts, the same two days long. What she says about them holds the number and the good days (`draw`, `on`). You choose day, hall and price, hang five posters on columns by the stations, and are there on the evening from 21 to 2. `drawn()` = how many want in, `worth()` = how good that is for this hall. Three things happen on the evening (`EVENING`). If you stay away it takes place without you, for very little.

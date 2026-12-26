@@ -14,7 +14,7 @@ export const JOBS = {
   extra: { n: 'Extra on television', icon: '🎬', what: 'Costume, waiting, eleven seconds of you.', how: 'Report at Studio K in Adlershof', at: [8988, 10114], open: [[1, 12, 31, 24, 30]] },
   fundbuero: { n: 'Lost property office', icon: '☂️', what: 'People tell you what it meant to them. The label says what it is.', how: 'Talk to Frau Petersen', at: [2990, 1749], open: [[1, 12, 27, 18, 34]] },
   bvg: { n: 'U-Bahn driver', icon: '🚇', what: 'First the platform, then Jolanda beside you, then alone.', how: 'Talk to Jolanda Ruppert in the Fundbüro', at: [2990, 1749], open: [[1, 12, 27, 18, 34]] },
-  bar: { n: 'Behind the bar', icon: '🍺', what: 'They say it once. You remember it, pour it and bring it.', how: 'Talk to Irmi in the Nachttarif, Wiener Straße', at: [1027, 2519], open: [[1, 12, 79, 36, 52], [1, 12, 48, 36, 56]] },
+  bar: { n: 'Behind the bar', icon: '🍺', what: 'They say it once. You remember it, pour it and bring it.', how: 'Talk to Irmi in the Nachttarif, Manteuffelstraße', at: [1027, 2519], open: [[1, 12, 79, 36, 52], [1, 12, 48, 36, 56]] },
   promoter: { n: 'Promoter', icon: '🎟️', what: 'Who plays, where, for how much. Then the posters, then the evening.', how: 'Talk to Zora Vielhaber in the Nachttarif', at: [1027, 2519], open: [[1, 12, 79, 36, 52], [1, 12, 48, 36, 56]] },
   nightbox: { n: 'Night box for Deniz', icon: '🌙', what: 'One box, one address, no questions.', how: 'Talk to Deniz at Kottbusser Tor', at: 'Kottbusser Tor', open: [[1, 12, 127, 40, 60]] },
   desk: { n: 'Addresses at home', icon: '✉️', what: 'You type them, they get post.', how: 'A desk in a home of yours', open: 0 },

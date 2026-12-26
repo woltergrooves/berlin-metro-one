@@ -201,4 +201,8 @@ export const THINGS = [
   ["Naturschutzturm","stairs",-7014.9,-15808.1,"A watchtower that belongs to the trees now",[[1,12,127,20,36]],0],
   ["Plant a tree","tree",-7029.6,-15805.1,"It is still there next year, and higher",0,0],
   ["Hannah Höch’s garden","eye",-11426.6,-10349.9,"Make a collage at the fence",[[1,12,127,18,40]],0],
+  ["Frau Nowack’s eight houses","eye",-4487,128,"A walk with your head back: the city of tomorrow, 1957",[[1,12,127,20,36]],1],
+  ["The lift with two stops","stairs",-4328.2,101.4,"Fifth floor or eighth. The Niemeyer house knows no other",0,0],
+  ["Tea on the seventeenth floor","cup",-4694,409,"The Giraffe, two to seven, over the whole Tiergarten",0,1],
+  ["The open tower","stairs",-4462,361,"Sixty-eight metres, and no walls",0,0],
 ];
