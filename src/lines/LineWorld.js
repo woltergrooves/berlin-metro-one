@@ -7,6 +7,7 @@
 // Gestreamd: alleen het station van de speler ±1 en de stukken ertussen bestaan (max. één bouwstap
 // per frame). Alle statische delen worden per materiaal samengevoegd → weinig draw calls (iPad).
 // Nieuwe groepen krijgen userData.line, zodat oude systemen (removeLegacy e.d.) ze herkennen.
+import { kreuzOf } from './Kreuze.js';
 import { buildLook, lookOf, topOf } from './StationLook.js';
 import * as THREE from 'three';
 import { photo } from '../state/Outdoor.js';
@@ -178,6 +179,9 @@ function tracks(kit, m, cs, x0, x1) {   // 22 Dec 2026: ballast, rail profile an
     for (let i = 0; i < n; i++) { const g = sleeperGeometry().clone(); g.translate(x0 + (i + 0.5) * len / n, y, tz); kit.add(tm.sleeper, g); }
   }
 }
+
+/** What Kreuze.js builds with. */
+const helper = (kit, city, m, st) => ({ kit, city, m, st, std, tex, canvasTex, concreteTex, signTex, slab, tracks: zs => tracks(kit, m, { tracks: zs, noThird: true }, -HALF, HALF) });
 
 // ── Stairs, railings, openings (22 Dec 2026: real steps instead of a black patch) ──────────────────────────────
 const STEPS = 15;
@@ -385,11 +389,11 @@ function villa(kit, m, x, z, seed) {
   for (let i = 0; i < 3; i++) for (const s of [-1, 1]) kit.box(m.dark, 1.1, 1.4, 0.05, x - w / 3 + i * w / 3, CUT_TOP + h * 0.62, z + s * (d / 2 + 0.03));
 }
 function cuttingShell(kit, m, st, cs, x0, x1, isStation, city = kit) {
-  const W = cutW(cs), len = x1 - x0, cx = (x0 + x1) / 2, sl = isStation ? cutTop(st) : SLOPE, T = W + sl;   // T = bovenrand
+  const own = isStation ? kreuzOf(st) : null, W = cutW(cs), len = x1 - x0, cx = (x0 + x1) / 2, sl = isStation ? cutTop(st) : SLOPE, T = W + sl;   // T = bovenrand
   kit.flat(m.ballast, x0, x1, -W, W, RAIL_Y - 0.29, true, 3);
   const wallMat = std('LineCutWall', '#c9bea8', { map: concreteTex(), roughness: 0.9 });
   // Lage keerwand (of, bij de Ladenstraße, een rechte wand tot het maaiveld); daarboven een grastalud; hek bovenaan.
-  for (const s of [-1, 1]) {
+  for (const s of own?.sides || [-1, 1]) {
     kit.wallX(wallMat, x0, x1, RAIL_Y - 0.3, sl ? LOW : CUT_TOP, s * W, -s, 4, 4, 0);
     if (sl) {
       kit.box(m.concrete, len, 0.2, 0.5, cx, LOW + 0.1, s * (W + 0.2));
@@ -423,7 +427,7 @@ function cuttingShell(kit, m, st, cs, x0, x1, isStation, city = kit) {
   if (!isStation) return;
   // Perronkappen (lichte staalconstructie, dak in accentkleur) + lampen.
   const roof = std('Line_Roof_' + st.id, st.accent, { roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide });
-  for (const [z0, z1] of cs.plat) {
+  if (own) own.build(helper(kit, city, m, st)); else for (const [z0, z1] of cs.plat) {
     const zc = (z0 + z1) / 2, wz = z1 - z0 + 0.8;
     const rx0 = x0 + 3, rx1 = EXIT_X - 4.5;     // tot vóór de trap omhoog
     kit.box(roof, rx1 - rx0, 0.14, wz, (rx0 + rx1) / 2, 3.5, zc);
@@ -440,8 +444,7 @@ function cuttingShell(kit, m, st, cs, x0, x1, isStation, city = kit) {
   kit.box(m.asphalt, bw - 0.6, 0.06, 2 * T + 2, bx, CUT_TOP + 0.03, 0);
   for (const s of [-1, 1]) kit.box(wallMat, 0.5, 1.0, 2 * T + 2, bx + s * (bw / 2 - 0.25), CUT_TOP + 0.5, 0, 2);
   for (const s of [-1, 1]) kit.box(wallMat, bw, CUT_TOP - RAIL_Y, 0.8, bx, (CUT_TOP + RAIL_Y) / 2 - 0.5, s * (W + 0.4), 3);   // landhoofden
-  city.flat(m.asphalt, bx - bw / 2, bx + bw / 2, -T - 60, -T - 0.7, CUT_TOP + 0.02, true, 4);
-  city.flat(m.asphalt, bx - bw / 2, bx + bw / 2, T + 0.7, T + 60, CUT_TOP + 0.02, true, 4);
+  for (const s of own?.sides || [-1, 1]) city.flat(m.asphalt, bx - bw / 2, bx + bw / 2, s < 0 ? -T - 60 : T + 0.7, s < 0 ? -T - 0.7 : T + 60, CUT_TOP + 0.02, true, 4);
   const kind = st.profile?.kind;
   if (kind === 'thatch') {
     // Dahlem-Dorf: vakwerkgebouw met rieten dak naast de brug.
@@ -534,7 +537,7 @@ function vault(kit, m, st, W, x0, x1) {
 function viaductShell(kit, m, st, cs, x0, x1, isStation, elev0 = st.elev, elev1 = st.elev, withStreet = true, city = kit) {
   if (st.arches) return archShell(kit, m, st, cs, x0, x1, isStation, elev0, elev1, withStreet, city);   // S-Bahn Stadtbahn
   const len = x1 - x0, cx = (x0 + x1) / 2, deckW = isStation || cs.wide ? cs.wall * 2 : 9.4;   // breed naast een middenperron
-  if (st.embank) embankment(kit, m, x0, x1, deckW, elev0, elev1);   // U5 oost: bovengronds op een (lage) aarden baan
+  if (st.embank && !(isStation && kreuzOf(st))) embankment(kit, m, x0, x1, deckW, elev0, elev1);   // U5 oost: bovengronds op een (lage) aarden baan
   else {
   kit.box(m.steel, len, 0.9, deckW, cx, RAIL_Y - 0.75, 0);                    // dek + hoofdliggers
   for (const s of [-1, 1]) kit.box(m.steel, len, 0.5, 0.3, cx, RAIL_Y - 1.4, s * (deckW / 2 - 0.4));
@@ -547,7 +550,8 @@ function viaductShell(kit, m, st, cs, x0, x1, isStation, elev0 = st.elev, elev1 
   }
   if (!isStation && st.embank) { const rz = deckW / 2 + 0.3; for (const s of [-1, 1]) { kit.box(m.steel, len, 0.05, 0.05, cx, RAIL_Y + 1.1, s * rz); for (let x = x0 + 1.5; x < x1; x += 3) kit.box(m.steel, 0.05, 1.2, 0.05, x, RAIL_Y + 0.5, s * rz); } }
   else if (!isStation) { const rz = deckW / 2 - 0.1; for (const s of [-1, 1]) { kit.box(m.steel, len, 0.06, 0.06, cx, 0.1, s * rz); kit.box(m.steel, len, 0.5, 0.05, cx, -0.15, s * rz); } }
-  if (isStation && st.profile?.hall) stationHall(kit, m, st, cs, x0, x1);
+  if (isStation && kreuzOf(st)) kreuzOf(st).build(helper(kit, city, m, st));
+  else if (isStation && st.profile?.hall) stationHall(kit, m, st, cs, x0, x1);
   else if (isStation) {
     // Perronkappen: staanders + licht hellend dak per perron; buitenleuning met glas.
     const roof = std('Line_Roof_' + st.id, st.accent, { roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide });
@@ -946,6 +950,7 @@ function hallWindowTex() {
   }));
 }
 function archShell(kit, m, st, cs, x0, x1, isStation, elev0, elev1, withStreet, city) {
+  const own = isStation ? kreuzOf(st) : null;
   const len = x1 - x0, cx = (x0 + x1) / 2, top = RAIL_Y - 0.3, [Z0, Z1] = ARCH_Z;
   const gAt = x => -(elev0 + (elev1 - elev0) * (x - x0) / len);
   tracks(kit, m, FERN, x0, x1);
@@ -955,13 +960,13 @@ function archShell(kit, m, st, cs, x0, x1, isStation, elev0, elev1, withStreet, 
     const b0 = Math.max(a, x0), b1 = Math.min(a + BAY, x1); if (b1 - b0 < 0.05) continue;
     const g = Math.min(gAt(b0), gAt(b1)) - 0.3, k = Math.abs(Math.round((st.x + a) / BAY));
     for (const [z, f, o] of [[Z0, -1, 0], [Z1, 1, 1]]) {
-      const v = (k * 7 + o * 3 + st.index) % 5 % 4, mat = std('Line_Arch' + v, '#ffffff', { map: archTex(v), roughness: 0.9 });
+      const v = (k * 7 + o * 3 + st.index) % 5 % 4, mat = own?.wall ? std('Kreuz_Wall', own.wall, { map: concreteTex(), roughness: 0.9 }) : std('Line_Arch' + v, '#ffffff', { map: archTex(v), roughness: 0.9 });
       kit.wallX(mat, b0, b1, g, top, z, f, BAY, top - g, g);
     }
   }
   // Borstwering (baksteen + deksteen) aan beide randen.
   for (const [z, s] of [[Z0, 1], [Z1, -1]]) {
-    kit.box(m.brick, len, 1.35, 0.45, cx, top + 0.67, z + s * 0.22, 2);
+    kit.box(own ? m.concrete : m.brick, len, 1.35, 0.45, cx, top + 0.67, z + s * 0.22, 2);
     kit.box(m.stone, len, 0.12, 0.62, cx, top + 1.4, z + s * 0.22);
   }
   // Bovenleiding Fernbahn: masten aan de +z-rand, rijdraad boven beide sporen (S-Bahn: stroomrail).
@@ -979,13 +984,14 @@ function archShell(kit, m, st, cs, x0, x1, isStation, elev0, elev1, withStreet, 
       for (const ze of [f0 + 0.42, f1 - 0.42]) kit.box(m.edge, len, 0.012, 0.1, cx, 0.006, ze);
       const sign = std('Line_Sign_' + st.id, '#ffffff', { map: signTex(st.name, st.line, '#0b6a3a', true), roughness: 0.6 });
       for (const x of [-18, 18]) { kit.plane(sign, 3.2, 0.55, M4(x, 2.75, fc + 0.03)); kit.plane(sign, 3.2, 0.55, M4(x, 2.75, fc - 0.03, Math.PI)); }
-      if (!hall) {
+      if (!hall && !own) {
         const roof = std('Line_Roof_' + st.id, st.accent, { roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide });
         kit.box(roof, len - 10, 0.12, f1 - f0 + 0.8, cx, 3.5, fc);
         for (let x = x0 + 9; x < x1 - 4; x += 9) kit.box(m.steel, 0.22, 3.4, 0.22, x, 1.7, fc);
       }
     }
-    if (st.profile?.hall) stationHall(kit, m, st, cs, x0, x1);
+    if (own) own.build(helper(kit, city, m, st));
+    else if (st.profile?.hall) stationHall(kit, m, st, cs, x0, x1);
     else {
       // Vlinderdak op het middenperron (zuilen om de 9 m, vrij van uitgang en overstaptrap).
       const roof = std('Line_Roof_' + st.id, st.accent, { roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide });

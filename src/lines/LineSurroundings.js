@@ -11,6 +11,7 @@
 // tunnelmond); rivieren onder bruggen (Oberbaumbrücke) blijven vrij (LineWorld.clearZones).
 //
 // Status: BerlinLines.U1.surroundings() of BerlinLineSurroundings.status().
+import { cutOf } from './Kreuze.js';
 import { buildPack, tintPack, disposePack, osmCredit, lineShows } from '../state/Surroundings.js';
 
 const RANGE = 160;              // m langs de lijn: verder van elk pakketstation → niets tonen
@@ -38,7 +39,7 @@ export class LineSurroundings {
     const built = buildPack(pack, {
       line: this.line.id, steel: this.line.steel || '#3f5a4a', clear: zones, sunkWater: !!st.surroundings.sunk,
       ground: x => this.world.groundAt(st.x + x),
-      cutHole: this.line.ring ? x => (this.world.groundAt(st.x + x) > 2 ? 13.9 : 0) : null,
+      cutHole: this.line.ring ? x => (this.world.groundAt(st.x + x) > 2 ? cutOf(st, x, 13.9) : 0) : null,
     });
     built.group.position.x = st.x; built.group.updateMatrix?.();
     built.group.userData.lineSurroundings = st.id;
