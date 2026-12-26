@@ -120,3 +120,18 @@ Per wijk ook 2 of 3 straatscènes, één vaste bekende met een verhaal in drie d
 **Niet op beeld gezien:** alle straatscènes, vuurvliegjes, padden, kraanvogels in de lucht, zwemmen vanaf het vlot, collage, de zuidpunt zelf. Niet op iPhone of iPad gemeten.  Het uitzicht vanaf de Gosener Berge is alleen vlak bekeken: de heuvels zelf staan niet op de losse plaatjes.
 **Nog zonder wijk (6,0%):** stroken bij Heinersdorf, Lichtenrade, Rudow, Buch-Noord, Hellersdorf-Noord, Staaken-West en Köpenick. Gewone woonstraten en velden uit de stadsgegevens, zonder eigen plekken.
 
+
+
+## 26 december 2026, avond: Hansaviertel en Rummelsburg
+
+| id | Met de hand gebouwd | Te doen |
+|---|---|---|
+| hansaviertel | Niemeyer, Gropius, Aalto, Vago, Schwedenhaus, Giraffe, Eiermann, vijf torens aan de Bartningallee, Kaiser-Friedrich-Gedächtniskirche, klokkentoren St. Ansgar, tegelwand GRIPS, bibliotheek | acht huizen bekijken met de lijst van Frau Nowack, lift die alleen op 5 en 8 stopt, thee op de 17e van de Giraffe, de open toren op |
+| rummelsburg | Schrotkugelturm, Erlöserkirche, Max-Taut-Schule met aula, voorkant, torenhuis en schoorsteen van Klingenberg, zeven blokken van de Splanemann-Siedlung | toren op en een druppel laten vallen, elke avond iets anders in de aula, twee uur vegen in de centrale (€28), voortuin |
+
+Plaats, omtrek, hoogte en verdiepingen: OpenStreetMap, stadsmodel en luchtfoto 2024. Per wijk drie straatscènes, één vaste bekende met een verhaal in drie delen, losse zinnen en bordjes. Acht nieuwe dingen op de kaart.
+
+**Geschat:** kleuren van Aalto, Eiermann, de Giraffe, de vijf torens, de Taut-school en Klingenberg; ramen, deuren en balkons; toren van de Erlöserkirche (62 m); welke hoogte de overgebleven schoorsteen heeft (146 of 169 m, nu 146). Het patroon op de wand van GRIPS is van onszelf.
+**Verzonnen:** Frau Nowack, Herr Pohl, Yasemin, Ruth en alle anderen, het programma van de aula, het vegen.
+**Niet gezien:** straatscènes, ritten naar boven, het geheel op iPhone of iPad.
+**Nog zonder eigen plekken:** Baumschulenweg, Niederschöneweide, Wilhelmstadt, Fennpfuhl, Buckow, Wartenberg, Waidmannslust, Borsigwalde, Stadtrandsiedlung Malchow.

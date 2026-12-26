@@ -205,4 +205,8 @@ export const THINGS = [
   ["The lift with two stops","stairs",-4328.2,101.4,"Fifth floor or eighth. The Niemeyer house knows no other",0,0],
   ["Tea on the seventeenth floor","cup",-4694,409,"The Giraffe, two to seven, over the whole Tiergarten",0,1],
   ["The open tower","stairs",-4462,361,"Sixty-eight metres, and no walls",0,0],
+  ["The shot tower","stairs",4777,2009,"Up with Herr Pohl. Let a drop fall until it is round",0,1],
+  ["Max-Taut-Aula","ticket",5243,2098,"Every evening something else, from seven",0,1],
+  ["The broom at Klingenberg","wrench",5876,3592,"Two hours in a hall as long as a street, for money",0,0],
+  ["The first slab houses","tree",7598,2992,"A front garden from 1926 that wants something from you",0,0],
 ];
