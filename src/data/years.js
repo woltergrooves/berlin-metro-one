@@ -58,6 +58,8 @@ export const LINES = [
   { k: 'artback', if: m => m.artback > 0, w: () => 118, t: [() => 'Gave something back that four hundred years of people had looked after.'] },
   { k: 'hood', if: m => m.hood > 1, w: m => 50 + Math.min(30, m.hood * 4), t: [m => `Walked in ${m.hood} neighbourhoods for the first time. In one of them somebody said hello.`] },
   { k: 'bvg', if: m => m.bvg > 0, w: m => 56 + m.bvg * 3, was: 'under the ground', t: [m => (m.bvg > 2 ? `Went to work under the ground ${m.bvg} times. Up here it rained.` : 'Said “Zurückbleiben, bitte” and meant it.')] },
+  { k: 'bar', if: m => m.bar > 0, w: m => 55 + m.bar * 3, was: 'behind a bar', t: [m => (m.bar > 2 ? `Stood behind a bar on ${m.bar} evenings. Knows now who drinks what, and why.` : 'Poured a beer on the line. One of them, anyway.')] },
+  { k: 'promo', if: m => m.promo > 0, w: () => 96, was: 'at an evening of your own', t: [() => 'Put on an evening in Kreuzberg. Stood at the back and counted heads.'] },
   { k: 'found', if: m => m.found > 0, w: () => 57, t: [m => `Gave ${m.found} people back what they had already said goodbye to.`] },
   { k: 'brought', if: m => m.brought > 0, w: () => 74, t: [() => 'Carried something right across the city that belonged to somebody else, and was given a story for it.'] },
   { k: 'then', if: m => m.then > 0, w: () => 90, t: [() => 'Stood in a street and saw a wall that is no longer there. The hand remembers that it was cold.'] },

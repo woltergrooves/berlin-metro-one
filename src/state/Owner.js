@@ -13,7 +13,7 @@ export const SECTIONS = {
   years: 'me',         // birthdays, the book of your life, health, courses and diplomas (state/Years.js, roadmap 13g)
   sleep: 'me',         // how rested you are, where you slept last, the hotel room you paid for (state/Sleep.js, roadmap 13h)
   pets: 'me',          // the dog and the cat that live with you (state/Pets.js, roadmap 13g)
-  guard: 'me', firms: 'me', heist: 'me', been: 'me', bvg: 'me', then: 'me', water: 'me', high: 'me',         // what you defend yourself with, the small licence (life/Guard.js, roadmap 24b)
+  guard: 'me', firms: 'me', heist: 'me', been: 'me', bvg: 'me', bar: 'me', then: 'me', water: 'me', high: 'me',         // what you defend yourself with, the small licence (life/Guard.js, roadmap 24b)
   city: 'city',
   finds: 'both',       // the crates are the city's
   sprays: 'both',      // the tags on the walls are the city's, what is left in the can is yours

@@ -22,6 +22,8 @@ Rebuilt on 24 December 2026 (roadmap 13f). Before that the U2, the U8 and Alexan
 
 U1, U3 to U7, U9 and the S-Bahn: `src/lines/`, each its own area. The menu for testing: `src/ui/GodMenu.js`.
 
+`src/lines/Kreuze.js` (26 Dec 2026): Ostkreuz, Südkreuz and Gesundbrunnen look like themselves, on the Ring and on the lines that cross it. `KREUZ` = one entry per line and station; it replaces the standard roofs and, in a cutting, the slope on the wide side. Pictures: `tools/life/room.mjs <out> ok1 ok2 ok3 sk1 sk2 sk3 gb1 gb2 gb3 gb4`.
+
 ## With the open city
 
 - `Exits.js` hands you over at the top of the stairs (`game.goOutside`), `Walk3D.platform()` brings you down.

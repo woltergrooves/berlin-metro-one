@@ -22,13 +22,13 @@ export const WORK = {
   tarek: { name: 'Painting for Tarek', when: 'friday', step: '24', steps: [[0, 2500, 0, 480, 1, 3], [4, 3750, 0, 560, 1, 3], [10, 5000, 0, 640, 1, 3], [20, 7500, 0, 780, 1, 3]] },
   bvg: { name: 'U-Bahn driver', when: 'friday', slip: 1, made: 1, steps: [[0, 3200, 0, 480, 1, 5], [3, 4100, 0, 520, 1, 5], [10, 5450, 150, 600, 1, 5], [30, 6900, 250, 600, 1, 5]] },
   fundbuero: { name: 'Lost property office', when: 'friday', slip: 1, made: 1, steps: [[0, 1700, 250, 420, 2, 10], [6, 2700, 500, 450, 1, 5], [15, 4000, 650, 500, 1, 5], [30, 6100, 950, 600, 1, 5]] },
-  bar: { name: 'Bar', when: 'now', step: '25', steps: [[0, 1450, 650, 420, 1, 7], [3, 1900, 1450, 420, 1, 7], [10, 2400, 2400, 420, 1, 7], [25, 3350, 3500, 480, 1, 7]] },
+  bar: { name: 'Bar', when: 'now', made: 1, steps: [[0, 1450, 650, 420, 1, 7], [3, 1900, 1450, 420, 1, 7], [10, 2400, 2400, 420, 1, 7], [25, 3350, 3500, 480, 1, 7]] },
   // these four want a diploma (LEARN, life/Years.js)
   praxis: { name: 'At the desk of the practice', when: 'friday', made: 1, needs: 'medic', steps: [[0, 2600, 0, 300, 1, 5], [6, 3600, 0, 330, 1, 5]] },
   coach: { name: 'Trainer in the gym', when: 'now', made: 1, needs: 'coach', steps: [[0, 2200, 400, 280, 1, 6], [6, 3000, 700, 300, 1, 6]] },
   keeper: { name: 'Looking after the animals', when: 'now', made: 1, needs: 'keeper', steps: [[0, 2000, 200, 280, 1, 6], [6, 2800, 300, 300, 1, 6]] },
   teach: { name: 'Teaching in the evening', when: 'friday', made: 1, needs: 'degree', steps: [[0, 3600, 0, 320, 1, 5], [6, 5000, 0, 360, 1, 5]] },
-  promoter: { name: 'Promoter', when: 'later', step: '25', steps: [[0, 4150, 0, 600, 1, 4], [3, 6700, 0, 700, 1, 3], [10, 12000, 800, 900, 1, 2], [20, 20000, 1600, 1200, 1, 1]] },
+  promoter: { name: 'Promoter', when: 'later', made: 1, steps: [[0, 4150, 0, 600, 1, 4], [3, 6700, 0, 700, 1, 3], [10, 12000, 800, 900, 1, 2], [20, 20000, 1600, 1200, 1, 1]] },
 };
 /** A job you did not do yesterday brings a tenth more; three kinds of work in one week bring this once. The worst and the best day are paid like this. */
 export const FRESH = 0.1, THREE = 1000, QUALITY = [0.6, 1.15];

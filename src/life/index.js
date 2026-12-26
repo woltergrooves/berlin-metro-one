@@ -13,6 +13,7 @@
 //   water     Water.js     boats on the Spree, the Müggelsee, the Havel and the Tegeler See (roadmap 27)
 //   then      Then.js      three old photographs and Berlin with the Wall (roadmap 26)
 //   bvg       Bvg.js       lost property office and driving the U-Bahn (roadmap 25)
+//   bar       Bar.js       behind the bar, and evenings of your own as a promoter (roadmap 25)
 //   been      Been.js      where you have walked: neighbourhoods, places, stations (app Discover)
 //   heist     Heist.js     a painting that is not yours (roadmap 24e)
 //   habits    Habits.js    drunk, high and hooked: the Lotsenstelle, the growers' club, the police with the tube, falling over (state/High.js, docs/HIGH.md)
@@ -37,6 +38,7 @@ import { Amt } from './Amt.js';
 import { Years } from './Years.js';
 import { Pets } from './Pets.js';
 import { Been } from './Been.js';
+import { Bar } from './Bar.js';
 import { Bvg } from './Bvg.js';
 import { Firms } from './Firms.js';
 import { Guard } from './Guard.js';
@@ -47,7 +49,7 @@ import { Habits } from './Habits.js';
 import { Nights } from './Nights.js';
 import { self } from '../state/Self.js';
 
-const PARTS = [['me', Me], ['first', First], ['cars', Cars], ['homes', Homes], ['amt', Amt], ['years', Years], ['pets', Pets], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino], ['bets', Bets], ['guard', Guard], ['firms', Firms], ['heist', Heist], ['been', Been], ['bvg', Bvg], ['then', Then], ['water', Water], ['habits', Habits], ['nights', Nights]];
+const PARTS = [['me', Me], ['first', First], ['cars', Cars], ['homes', Homes], ['amt', Amt], ['years', Years], ['pets', Pets], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino], ['bets', Bets], ['guard', Guard], ['firms', Firms], ['heist', Heist], ['been', Been], ['bvg', Bvg], ['bar', Bar], ['then', Then], ['water', Water], ['habits', Habits], ['nights', Nights]];
 export class Life {
   /** o: { city, game, life2, points, drive, law, play, goInside, goOutside, inside, room, goTo, teleport, mount, busy, say } */
   constructor(o) {
