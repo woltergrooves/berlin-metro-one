@@ -20,7 +20,7 @@ Wish of the player, 25 Dec 2026: using and selling the ten most used drugs of Be
 Others only read: `self.body` (pace, breath, talk, lean, wheel, tongue) and `high.unfit('car' | 'bike' | 'work')`. A new drink = one line in `DRINK.pm`, in `USE` (HandHeld.js) and in a shop.
 
 ## Numbers
-- **Alcohol:** 0.3 per mille for a beer, 0.15 an hour less, asleep or awake. From 0.5 no car, from 1.6 no bike. With a habit you feel less, the tube does not.
+- **Alcohol:** 0.3 per mille for a beer, 0.15 an hour less, asleep or awake. The hours are those of `clock.body`: two real minutes each, plus what you sleep or skip, so a longer day does not make a beer last longer. From 0.5 no car, from 1.6 no bike. With a habit you feel less, the tube does not.
 - **Addictive:** Nutt et al., Lancet 2007, psychological and physical dependence, without the score for pleasure; how fast after Lopez-Quintero 2011. Lived days in a row until "addicted": heroin 6, coke 9, 3-MMC and G 10, speed 13, ketamine 15, alcohol 18, weed 27, ecstasy 33, LSD and mushrooms never. Once a week never gets there. 3-MMC and mushrooms are not in the study and were put in by hand.
 - **Getting out:** the habit only falls on lived days without it, so sleeping a hundred nights cures nothing. The Lotsenstelle makes it twice as fast and half as hard, as long as you come every four days.
 - **Danger:** `load()` adds up what the heart and the breathing have to carry; 3 = hospital. Stopping alcohol or G alone from 70 on can end in a seizure; with help never.

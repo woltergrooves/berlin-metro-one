@@ -16,6 +16,7 @@ import { memory } from '../state/Memory.js';
 import { money } from '../state/Money.js';
 import { self } from '../state/Self.js';
 import { season } from '../state/Season.js';
+import { sleep } from '../state/Sleep.js';
 import { week } from '../state/Week.js';
 import { work, paid } from '../state/Work.js';
 import { Kit } from '../street/RoomKit.js';
@@ -118,7 +119,7 @@ export class Homes {
   live1(r) {
     const { id, a, P } = r, e = homes.get(id), T = this, K = a.k; if (!e) return; const day = () => clock.dayNumber;
     this.o.life?.heist?.home?.(r);
-    r.use('bed', 'Sleep until 08:00', () => { G()?.home?.sleep?.(8); self.feel?.('mood', { wg: 0, platte: 1, altbau: 2, loft: 2, dak: 3, water: 3, villa: 3 }[K]); }, 2.3); r.use('sit', 'Sit down (15 min)', () => { clock.pass(15); self.feel?.('mood', 1); note(DOING.rest[K]); }, 1.8);
+    r.use('bed', 'Sleep until 08:00', () => { G()?.home?.sleep?.(8); self.feel?.('mood', { wg: 0, platte: 1, altbau: 2, loft: 2, dak: 3, water: 3, villa: 3 }[K]); }, 2.3); r.use('sit', () => sleep.sofa, () => { sleep.rest(); self.feel?.('mood', 1); note(DOING.rest[K]); }, 1.8);
     r.use('box', () => 'Open the wardrobe', () => T.wardrobe(e), 2); r.use('music', () => (r.music?.id ? 'Quiet, please' : 'Put some music on'), () => r.play2(StreetMusic, ['waltz', 'blues', 'folk'][(T.tune = ((T.tune ?? -1) + 1) % 3)], 'music')); r.use('piano', 'Play something (20 min)', () => { r.music?.stop?.(); r.play2(StreetMusic, 'waltz', 'piano'); clock.pass(20); self.feel?.('mood', 1); setTimeout(() => r.music?.stop?.(), 14000); note(clock.minute > 1320 || clock.minute < 480 ? 'Somebody knocks on a wall. In three-four time' : 'Outside a window opens. To hear better, you hope'); });
     r.use('desk', () => { if (!work.left('desk')) return 'No new addresses yet. Go out for a while'; const q = work.offer('desk'); return `${['Type addresses', 'Translate something', 'Translate, on your own laptop'][q.step]} for two hours · ${euro(q.pay)} on Friday`; }, () => { if (!work.left('desk')) return; clock.pass(120); const q = work.done('desk', { where: a.street, src: 'homes' }); note(`💻 Two hours of other people’s words · ${paid(q)}`); });
     r.spot(P.look[0], 1.4, Math.max(P.zw - 2.4, -P.D / 2), () => 'Look out for a while (10 min)', () => { clock.pass(10); self.feel?.('mood', 1); const L = DOING.view[K]; note(L[(day() + Math.floor(clock.minute / 90)) % L.length]); }, 2.1); r.spot(P.fire[0], 1, P.fire[1], () => 'Cook something (30 min) · €3', () => { if (!S()?.charge(300, 'noodles, garlic, a lemon', { where: a.street, src: 'homes' })) return; clock.pass(30); self.feel?.('health', 1); note(['🍝 Noodles with garlic. The first dish of every new flat', '🥘 Lentils. They taste of last week in a good way', '🍳 Fried potatoes. The whole staircase knows'][day() % 3]); }, 1.9);

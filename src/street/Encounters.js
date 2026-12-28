@@ -26,7 +26,7 @@ import { OnTheWay } from './OnTheWay.js';
 import { memory, districtOf, standing } from '../state/Memory.js';
 import { regie } from '../systems/Regie.js';
 import { self } from '../state/Self.js';
-import { chance, dice, pick, span } from '../state/Chance.js';
+import { chance, dice, pick, moment } from '../state/Chance.js';
 import { KNOWN } from '../data/self.js';
 export { districtOf };
 
@@ -57,7 +57,7 @@ export class Encounters {
   // ── Where: a kind of place near (x, z), between r0 and r1 metres, rather ahead of you than behind ──
   spot(kinds, x, z, r0, r1) {
     const S = this.city.stream, L = this.city.life, yaw = this.game.player.yaw, ok = (a, b, r = 0.75) => { const n = S.nav(a, b); return (n === 2 || n === 6) && S.free(a, b, r); }, d = (a, b) => Math.hypot(a - x, b - z), far = (a, b) => { const q = d(a, b); return q > r0 && q < r1; }, ahead = (a, b) => (clock.shared ? 0 : 0.7) * -Math.cos(angle(Math.atan2(a - x, b - z) - yaw)), clear = (a, b) => { for (const o of this.live.values()) if (Math.hypot(o.x - a, o.z - b) < 14) return false; for (const e of this.city.stations.live.keys()) if (Math.hypot(e.x - a, e.z - b) < 6.5) return false; for (const q of this.points?.()?.live.values() || []) if (Math.hypot(q.x - a, q.z - b) < 5) return false; for (const q of full) if (Math.hypot(q[0] - a, q[2] - b) < 2.7) return false; return true; };
-    const day = span(180), full = []; for (const [t, l] of L.lists) if (t.d < r1 + 10) for (const k of ['cafe', 'parasol', 'planter', 'cabinet', 'dumpster']) for (const q of l[k] || []) if (far(q[0], q[2])) full.push(q);
+    const day = moment(360), full = []; for (const [t, l] of L.lists) if (t.d < r1 + 10) for (const k of ['cafe', 'parasol', 'planter', 'cabinet', 'dumpster']) for (const q of l[k] || []) if (far(q[0], q[2])) full.push(q);
     const C = [], add = (a, b, w, face) => { if (far(a, b) && ok(a, b) && clear(a, b)) C.push([a, b, w + ahead(a, b) + chance(`${a.toFixed(1)},${b.toFixed(1)}`, 'spot', day) * 0.8, face]); }, wallYaw = (a, b) => { let best = null; for (let k = 0; k < 16; k++) { const q = k * Math.PI / 8; for (let r = 0.8; r < 4; r += 0.4) if (!S.free(a - Math.sin(q) * r, b - Math.cos(q) * r, 0.1)) { if (!best || r < best[0]) best = [r, q]; break; } } return best ? best[1] : Math.atan2(x - a, z - b); };
     for (const kind of kinds) {
       if (kind === 'shop' || /^(cafe|spaeti|bar|food|bakery)$/.test(kind)) { for (const [t] of L.lists) if (t.d < r1) for (const p of t.pois || []) if (kind === 'shop' || p.kind === kind) for (const s of [2.6, -2.6]) add(p.x + Math.sin(p.yaw) * 1.7 + Math.cos(p.yaw) * s, p.z + Math.cos(p.yaw) * 1.7 - Math.sin(p.yaw) * s, 0.6, p.yaw); }
@@ -71,7 +71,7 @@ export class Encounters {
   // ── What: every scene that fits this hour, day and district ──
   fits(s, x, z) { const h = clock.minute / 60, [a, b] = s.hours || [0, 24], day = clock.dayNumber, seen = this.save.seen[s.id]; if (!(h >= a && h < b || h + 24 >= a && h + 24 < b)) return false; if (s.days && !s.days.includes(clock.weekday)) return false; if (s.only && !s.only.includes(districtOf(x, z)[0])) return false; if (!(s.zone || TOWN).includes(this.city.stream.kind(x, z)) && !(s.at?.[0] in SPOT && !s.zone?.includes('Y') && s.zone === undefined)) return false; if (seen && day - seen[1] < (clock.shared ? 1 : s.again ?? 2)) return false; if (this.skip?.id === s.id && performance.now() < this.skip.t) return false; return !s.when || s.when(this.save, this); }
   /** Every scene throws its own number here and now, and the highest comes first (weight w: number ** (1 / w)). So it does not matter that one of two friends cannot get some of them. Alone, what you have seen comes less often. */
-  choice(x, z) { const here = cell(x, z, 150), now = span(180); return SCENES.filter(s => this.fits(s, x, z)).map(s => [s, chance(here, s.id, now) ** ((1 + (clock.shared ? 0 : this.save.seen[s.id]?.[0] || 0) * 0.6) / (s.w || 1))]).sort((p, q) => q[1] - p[1] || (p[0].id < q[0].id ? -1 : 1)).map(q => q[0]); }
+  choice(x, z) { const here = cell(x, z, 150), now = moment(360); return SCENES.filter(s => this.fits(s, x, z)).map(s => [s, chance(here, s.id, now) ** ((1 + (clock.shared ? 0 : this.save.seen[s.id]?.[0] || 0) * 0.6) / (s.w || 1))]).sort((p, q) => q[1] - p[1] || (p[0].id < q[0].id ? -1 : 1)).map(q => q[0]); }
   plan(x, z) {
     const S = this.city.stream, h = clock.minute / 60;
     for (const [k, o] of this.live) { const d = Math.hypot(o.x - x, o.z - z); if (o.talking) continue; if (d > (o.fixed ? 190 : 125) || o.done && (d > 45 || !o.cast.length && !o.stay)) this.drop(k); }
@@ -82,7 +82,7 @@ export class Encounters {
     for (const q of this.save.queue) { const key = 'q:' + q.id; if (this.live.has(key) || lived < q.day) continue; const s = QUEUED[q.s]; if (!s || s.hours && !(h >= s.hours[0] && h < s.hours[1])) continue; let at = null; if (q.x !== undefined) { if (Math.hypot(q.x - x, q.z - z) > 85 || !S.loaded(q.x, q.z, 12)) continue; const f = S.freeNear(q.x, q.z); at = { x: f[0], z: f[1], yaw: q.yaw ?? Math.atan2(x - f[0], z - f[1]) }; } else { if (this.walked < 30 || [...this.live.values()].some(o => !o.fixed && !o.done)) continue; at = this.spot(s.at || ['walk'], x, z, 22, 60); if (at) this.walked = 0; } if (at) this.add(key, s, at, { q, fixed: q.x !== undefined }); }
     // something new, every few streets
     const dens = Math.max(districtOf(x, z)[3] * 0.8, LIVELY[S.kind(x, z)] ?? 0.4); if (this.walked < this.need / dens || [...this.live.values()].filter(o => !o.fixed && !o.done).length >= 1 || this.quiet > performance.now()) return;
-    for (const s of this.choice(x, z).slice(0, 9)) { const at = this.spot(s.at || ['walk'], x, z, 24, 72); if (!at) continue; this.add('s:' + s.id, s, at); this.walked = 0; this.need = 55 + 55 * chance(cell(x, z, 150), 'need', span(180)); return; } this.walked = this.need / dens - 12;
+    for (const s of this.choice(x, z).slice(0, 9)) { const at = this.spot(s.at || ['walk'], x, z, 24, 72); if (!at) continue; this.add('s:' + s.id, s, at); this.walked = 0; this.need = 55 + 55 * chance(cell(x, z, 150), 'need', moment(360)); return; } this.walked = this.need / dens - 12;
   }
   add(key, def, at, more = {}) {
     const g = new THREE.Group(), o = { key, def, reg: def.reg, x: at.x, z: at.z, yaw: at.yaw, g, cast: [], data: more.q?.data || {}, t: 0, ...more }; g.position.set(o.x, 0.1, o.z); g.rotation.y = o.yaw; const c = Math.cos(o.yaw), s = Math.sin(o.yaw); o.world = (dx, dz) => [o.x + dx * c + dz * s, o.z - dx * s + dz * c];

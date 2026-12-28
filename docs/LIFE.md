@@ -123,6 +123,7 @@ Checks: `node tools/life/years.mjs` before every push. Pictures: `tools/life/pet
 How rested you are: `src/state/Sleep.js` (section `sleep`), the only file that writes it. Hotels: `src/state/Hotels.js`, places `src/data/hotels.js`, amounts `HOTEL` in `economy.js`. What happens: `src/life/Nights.js`, rooms `hotelrooms.js`, words `src/data/nights.js`.
 
 - **Sleep** runs on the clock: 4.5 an hour awake, so 100 at eight is 28 at midnight. Eight hours in a good bed bring it all back. `KIND` says how good a bed is and how far it brings you (car 72, estate 88). Coffee, cola and mate give 8, three times between two nights.
+- **Resting** (`sleep.rest()`, `sleep.sofa`): until the next of `UNTIL`, as tired afterwards as before, no new day, no hotel or bed used up.
 - **Too little of it.** Below 30 slower and sooner out of breath (`self.tired`), below 12 your eyes fall shut for a moment, also behind the wheel. At nought it costs a little health and mood every hour. Never dead, never put to bed.
 - **Every bed goes through `sleep.night(kind, go)`**, never `clock.nextMorning` by itself. `game.home.sleep(8, true, 'pension')` does it for a bed that is not yours.
 - **On the screen** (`src/ui/Vitals.js`): three rings, sleep, health and mood. What gets low says so with a word, a tap opens Me → Health. A new vital = one line in `LIST` and one in `LOOK`. The eyelids (`lids`) and the card in the morning are there too.

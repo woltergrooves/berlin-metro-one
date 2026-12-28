@@ -15,7 +15,7 @@ import { clock } from '../state/Clock.js';
 import { Stand, euro, note } from './Talk.js';
 import { ping } from '../phone/ping.js';
 
-const SEE = 200, WHEEL = 15, CLOSE = 46, HOUR = 60, now = () => clock.dayNumber * 1440 + clock.minute, one = (L, n) => L[Math.abs(Math.floor(n)) % L.length], money = () => globalThis.BerlinStreet?.balance() || 0;
+const SEE = 200, WHEEL = 15, CLOSE = 46, MIN = 20, now = () => clock.dayNumber * 1440 + clock.minute, one = (L, n) => L[Math.abs(Math.floor(n)) % L.length], money = () => globalThis.BerlinStreet?.balance() || 0;
 const G = REPAIRS.map(([x, z, yaw, bx, bz, a, street, h], i) => ({ i, x, z, yaw, bx, bz, a, street, name: `Garage, ${street}`, w: OPEN[h] }));
 
 export class CarFix {
@@ -56,7 +56,7 @@ export class CarFix {
   async counter(q, g, c) {
     if (!g) return; const n = this.n++, D = this.o.o.drive(), ask = (t, A) => q.ask(t, A); if (!c) return void await ask(MECH.none, ['I will bring it']); if (c.fix) return void await ask(`“${cars.name(c)}? Ready ${said(c.fix.t)}.”`, ['Then I will wait']);
     const R = cars.repair(c), L = look(cars.marks(c)), o = opens(g.w); if (!R.jobs.length) return void await ask(one(MECH.whole, n), ['Good to know']);
-    const words = L.length > 5 ? `${L.slice(0, 5).join(', ')} and more` : L.join(', '), late = o.open ? 0 : this.ready(g, HOUR), A = [[`Repair all of it · ${euro(R.all)}`, null, R.all]]; if (R.drive && R.drive < R.all) A.push([`Only what one drives with · ${euro(R.drive)}`, R.jobs.filter(j => j.drive).map(j => j.id), R.drive]);
+    const words = L.length > 5 ? `${L.slice(0, 5).join(', ')} and more` : L.join(', '), late = o.open ? 0 : this.ready(g, MIN), A = [[`Repair all of it · ${euro(R.all)}`, null, R.all]]; if (R.drive && R.drive < R.all) A.push([`Only what one drives with · ${euro(R.drive)}`, R.jobs.filter(j => j.drive).map(j => j.id), R.drive]);
     const k = await ask(o.open ? `${one(MECH.see, n)} “${words[0].toUpperCase()}${words.slice(1)}.”` : `Nobody here. ${o.text}. On the yellow box it says: key in, car done. It would be ready ${said(late)}.`, [...A.map(a => a[0]), 'Not today']), a = A[k]; if (!a) return; if (money() < a[2]) return void await ask(MECH.poor, ['I see']);
     if (!o.open) { if (D?.mine?.c === c) return void await ask('The key is still in the ignition, and you are sitting in front of it. Get out first.', ['Of course']); if (cars.book(c, a[1], a[2], g.name, late)) note(`🔑 In the box. ${cars.name(c)} is ready ${said(late)}`); return; }
     if (!cars.mend(c, a[1], a[2], g.name)) return; this.noise(12); await new Promise(ok => setTimeout(ok, 2200)); this.shown(c); note(`🔧 ${a[1] ? 'It drives as it should again' : 'As if nothing had happened'} · −${euro(a[2])}`); await ask(one(MECH.paid, n), ['Thank you']);
@@ -69,7 +69,7 @@ export class CarFix {
 
   // ── The tow truck ──
   /** What it would be: { g, m (metres), tow, all, ready } */
-  offer(c) { const g = this.nearest(c.x, c.z), R = cars.repair(c); return { g, m: Math.hypot(g.x - c.x, g.z - c.z), tow: MOTOR.tow, all: R.jobs.length ? R.all : 0, ready: this.ready(g, HOUR + 30) }; }
+  offer(c) { const g = this.nearest(c.x, c.z), R = cars.repair(c); return { g, m: Math.hypot(g.x - c.x, g.z - c.z), tow: MOTOR.tow, all: R.jobs.length ? R.all : 0, ready: this.ready(g, MIN + 10) }; }
   /** → what is said. repair: have it done there straight away */
   tow(c, repair = false) {
     if (this.o.o.drive()?.mine?.c === c) return 'You are sitting in it.'; if (c.in) return 'It stands in your garage. The driver would have to bring his own door.'; if (c.fix) return `It is being repaired. Ready ${said(c.fix.t)}.`; const f = this.offer(c); if (f.m < CLOSE && !repair) return `It already stands in front of one: ${f.g.name}.`; const cost = f.m < CLOSE ? 0 : f.tow; if (money() < cost + (repair ? f.all : 0)) return `You have ${euro(money())}. That is not enough${repair ? ', but maybe for the tow truck alone' : ' for the tow truck'}.`;

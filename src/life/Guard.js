@@ -10,7 +10,7 @@ import { ARMS, BANNED, CHECK, DOWN, MUG, OFFICE, SHOP, YELL, ZONES } from '../da
 import { GUARD } from '../data/economy.js';
 import { clock } from '../state/Clock.js';
 import { later, opens } from '../state/Hours.js';
-import { chance, dice, pick, span } from '../state/Chance.js';
+import { chance, dice, pick, moment } from '../state/Chance.js';
 import { held } from '../state/Held.js';
 import { memory } from '../state/Memory.js';
 import { self } from '../state/Self.js';
@@ -95,7 +95,7 @@ export class Guard {
   // ── Two people who want something ──
   mug(dt, x, z) {
     const E = this.E, m = this.m; if (!E?.add) return; if (m) { const o = m.o, a = o.cast[0]; if (E.live.get('x:mug') !== o) { this.m = null; return; } if (o.talking || m.begun) { if (m.begun && !o.talking && !m.fight && (m.end = (m.end || 0) + dt) > 14) { E.drop('x:mug'); this.m = null; } return; } m.t += dt; const d = Math.hypot(a.pos.x - x, a.pos.z - z); if (d < 2.3 && !E.talk && !this.o.drive()?.kind) { m.begun = 1; E.begin(o); return; } if (d > 34 || m.t > 24 || this.o.drive()?.kind) { if (d < 60) E.shout(a, MUG.ran.replace(/ somebody calls after you\./, '')); m.begun = 1; for (const w of o.cast) { w.p.still = true; w.pace = 1.3; E.stroll?.(w); } regie.over('small'); return; } if ((m.go = (m.go || 0) - dt) < 0) { m.go = 0.4; o.cast.forEach((w, i) => { w.p.still = true; w.pace = d > 8 ? 2.3 : 1.7; w.to(x + (i ? 1.4 : 0.4), z + (i ? 0.8 : -0.3)); }); } return; }
-    if ((this.mt = (this.mt || 6) - dt) > 0) return; this.mt = 5; const h = hour(); if (h > 5 && h < 22 || clock.livedDay < G.mug + 4 || storyDay() < 6 || this.o.busy() || this.o.law()?.case || (this.o.city.life.stationNear ?? 99) < 45 || chance(`mug:${memory.place}`, 'tonight', span(180)) > 0.3 || [...this.near(x, z, 24)].length > 3 || !regie.may('scene')) return;
+    if ((this.mt = (this.mt || 6) - dt) > 0) return; this.mt = 5; const h = hour(); if (h > 5 && h < 22 || clock.livedDay < G.mug + 4 || storyDay() < 6 || this.o.busy() || this.o.law()?.case || (this.o.city.life.stationNear ?? 99) < 45 || chance(`mug:${memory.place}`, 'tonight', moment(360)) > 0.3 || [...this.near(x, z, 24)].length > 3 || !regie.may('scene')) return;
     const q = E.spot(['walk', 'wall'], x, z, 14, 30); if (!q) return; G.mug = clock.livedDay; G.n++; G.store(); regie.took('danger'); const s = 7000 + G.n * 7; this.m = { t: 0, o: E.add('x:mug', { title: 'In the street', label: 'Talk to them', call: MUG.call, cast: [{ k: 'm_club', seed: s, name: 'The one who talks' }, { k: 'm_hoodie', seed: s + 1, at: [0.9, 0.3], name: 'The calculator' }], talk: c => this.rob(c), left: () => this.fight(false) }, q, { fixed: true, own: true }) };
   }
   /** They no longer want to talk. */
@@ -111,14 +111,14 @@ export class Guard {
   // ── The two with the time ──
   /** The nearest place where they stand now: a ban zone, or the stairs of a station. */
   look(x, z) {
-    let b = null; for (const [n, a, q, r] of ZONES) { const d = Math.hypot(a - x, q - z); if (d < r && this.zone !== n) { this.zone = n; if (this.carried(true).length) note(`🚫 ${n} · no weapons here. You have ${this.carried(true).map(k => ARMS[k].n.toLowerCase()).join(' and ')} with you`); } else if (d > r + 40 && this.zone === n) this.zone = null; if (d < r + 60 && chance(`zone:${n}`, 'check', span(240)) < 0.5) b = { key: n, n, x: a, z: q, zone: 1 }; }
-    if (!b && hour() >= 14) { const e = this.o.city.stations?.nearest?.(x, z); if (e?.d < 80 && chance(`stop:${e.e.place?.n}`, 'check') < 0.09) b = { key: e.e.place.n, n: e.e.place.n, x: e.e.x, z: e.e.z }; } if (this.done?.key === b?.key && this.done?.t === span(240)) b = null; if (b?.key !== this.where?.key) { if (this.where) this.E?.drop?.('x:check'); this.where = b; this.spot = null; }
+    let b = null; for (const [n, a, q, r] of ZONES) { const d = Math.hypot(a - x, q - z); if (d < r && this.zone !== n) { this.zone = n; if (this.carried(true).length) note(`🚫 ${n} · no weapons here. You have ${this.carried(true).map(k => ARMS[k].n.toLowerCase()).join(' and ')} with you`); } else if (d > r + 40 && this.zone === n) this.zone = null; if (d < r + 60 && chance(`zone:${n}`, 'check', moment(480)) < 0.5) b = { key: n, n, x: a, z: q, zone: 1 }; }
+    if (!b && hour() >= 14) { const e = this.o.city.stations?.nearest?.(x, z); if (e?.d < 80 && chance(`stop:${e.e.place?.n}`, 'check') < 0.09) b = { key: e.e.place.n, n: e.e.place.n, x: e.e.x, z: e.e.z }; } if (this.done?.key === b?.key && this.done?.t === moment(480)) b = null; if (b?.key !== this.where?.key) { if (this.where) this.E?.drop?.('x:check'); this.where = b; this.spot = null; }
   }
   post() { const q = this.where; if (!q) return null; if (this.spot) return this.spot; if (!this.o.city.stream.loaded(q.x, q.z, 30)) return [q.x, q.z, 0]; const a = chance(q.key, 'post') * 6.28, r = q.zone ? 14 : 5, [x, z] = this.o.city.stream.freeNear(q.x + Math.sin(a) * r, q.z + Math.cos(a) * r); return (this.spot = [x, z, a]); }
   /** What of your things may not be here. */
   carried(zone) { const has = k => (globalThis.BerlinStreet?.has(k) || 0) > 0; return Object.keys(BANNED).filter(k => has(k) && (zone && BANNED[k].zone || BANNED[k].always && !(BANNED[k].paper && G.kws))); }
   async search(c) {
-    const q = this.where; if (q) { this.done = { key: q.key, t: span(240) }; } const a = await c.ask(CHECK.ask[q?.zone ? 0 : 1], ['Go ahead', 'Do I have to?']); if (a) await c.ask('“Here: yes. Everywhere else in the city we would have to have a reason. I find that practical.”', ['Go ahead then']); this.looked = 1; const L = this.carried(true); let fine = 0;
+    const q = this.where; if (q) { this.done = { key: q.key, t: moment(480) }; } const a = await c.ask(CHECK.ask[q?.zone ? 0 : 1], ['Go ahead', 'Do I have to?']); if (a) await c.ask('“Here: yes. Everywhere else in the city we would have to have a reason. I find that practical.”', ['Go ahead then']); this.looked = 1; const L = this.carried(true); let fine = 0;
     for (const k of L) { while (c.take(k)); if (held.what === k) held.id = held.what = null; await c.ask(k === 'schlaeger' ? CHECK.bat : k === 'knall' && G.kws ? CHECK.licence : CHECK.take[k], ['…']); if (k !== 'schlaeger') fine = GUARD.fine; }
     if (c.has('tierspray')) await c.ask(CHECK.spray, ['All right']); if (!L.length) { await c.ask(CHECK.clean[clock.livedDay % 2], ['Good evening']); this.looked = 0; return; }
     if (fine) { memory.book(['carry']); const now = Math.min(fine, Math.floor(c.money() / 1000) * 500); await c.ask(`“That makes ${euro(fine)}, and the thing stays with us.”`, [now ? `Pay ${euro(now)}` : 'I have not got that on me']); if (now) c.pay(now, 'the fine'); if (now < fine) this.o.law()?.letter?.(fine - now); regie.over('fine'); } this.looked = 0; c.rep(-1);

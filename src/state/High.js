@@ -1,6 +1,6 @@
 // Berlin Life — High: what you have drunk and taken, what it does now, and what it has made of you (25 Dec 2026). The only file that writes the section `high`. Words and numbers: data/drugs.js. Rules: docs/HIGH.md
 //   high.drink('bier')      into the blood: per mille, 0.15 an hour less, asleep or awake. Coffee does nothing about it
-//   high.take('coke')       it begins, lasts and ends on the clock. What is in the bag this week (lot) may be stronger, or something else altogether
+//   high.take('coke')       it begins, lasts and ends on the clock of your body (clock.body: as long as when a day took 48 minutes). What is in the bag this week (lot) may be stronger, or something else altogether
 //   high.pm · drunk · level('coke') · unfit(kind)       per mille · 0 … 1 how drunk you feel · 0 … 1 · may you drive or work like this
 //   habit      0 … 100 per kind. One time never makes an addict; days in a row do, bad moods help, and only lived days without it take it down: sleeping a hundred nights cures nothing
 //   want()     the strongest craving now, or null: { k, sev 0 … 1, body }. From 40 on, when it has been too long
@@ -15,7 +15,7 @@ import { self } from './Self.js';
 import { readSection, writeSection } from './Store.js';
 
 const fresh = () => ({ v: 1, on: [], pm: 0, at: 0, top: 0, hang: 0, hab: {}, day: clock.livedDay, help: null, sub: -9, weak: -9, lots: {}, card: -9, got: [-9, 0], fell: 0, sold: 0, clean: {}, told: {} });
-let s = null; const on = new Set(), now = () => clock.dayNumber * 1440 + clock.minute, S = () => (s ||= { ...fresh(), ...readSection('high') }), store = () => writeSection('high', S()), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), r2 = v => Math.round(v * 100) / 100;
+let s = null; const on = new Set(), now = () => clock.body, S = () => (s ||= { ...fresh(), ...readSection('high') }), store = () => writeSection('high', S()), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), r2 = v => Math.round(v * 100) / 100;
 const tell = (what, x) => { for (const f of on) try { f(what, x); } catch (e) { console.error('[High]', e); } }, of = k => (k === 'alcohol' ? DRINK : DRUGS[k]), INSTEAD = { mmc: 'speed', coke: 'speed', xtc: 'mmc', ket: 'speed' }, WEAKER = { weed: 1, heroin: 1, ghb: 1 };
 /** How strong one of them is now, before your body has got used to it. */
 const raw = e => { const h = (now() - e.at) / 60, L = DRUGS[e.k].last; return h < 0 || h >= L ? 0 : e.s * Math.min(1, h / 0.07, (L - h) / (L * 0.4)); };

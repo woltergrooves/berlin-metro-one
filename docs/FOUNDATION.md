@@ -18,7 +18,9 @@ Roadmap step 8g, done on 24 December 2026: time, owners and luck (block 1), name
 - **An own day** begins when the clock goes over midnight while you are there. Sleeping goes to the next time it is 8:00: in bed at 1:00 is still the same day.
 - **A lived day** is a new own day and eight really played minutes (480 on `clock.played`) since the last one. A hundred nights in a row are one lived day at most. Older saves start with all their days lived.
 - **The date changes at 4:00 on the clock of the game**, so New Year's Eve does not break off. After more than an hour away it changes at once. Never use `new Date()` for a month or a feast.
-- **A day takes 48 real minutes** (`MINUTES_PER_SECOND` in `Clock.js`, since 25 Dec 2026; before that 24). Never write down that a second is a minute: use the constant. What moves on the minutes of the clock itself (football, trotting) calls `clock.live()` every frame while you are near, and then a minute lasts a second. Wages, limits and deliveries run on `clock.played` and did not change.
+- **A day takes 144 real minutes**, 2 hours and 24, as long as in GTA 6 (`MINUTES_PER_SECOND` in `Clock.js`, since 28 Dec 2026; before that 48 and 24). Never write down that a second is a minute: use the constant. What moves on the minutes of the clock itself (football, trotting) calls `clock.live()` every frame while you are near, and then a minute lasts a second. Wages and deliveries run on `clock.played` and did not change.
+- **What does not get slower with the day:** (1) `clock.body` is the clock of your blood: half a minute a second plus every jump. Drink, drugs, hangover and craving use it (High.js). (2) `STRETCH`, 48 played minutes: then work (`limit`), scenes and messages (RegieRules.js) begin again, also on the same day. Weekly limits stay per week. (3) `moment(120)` in Chance.js: a stretch of real seconds, for who walks or drives by and what somebody says. Use it instead of `span` when something should change after so much play, `span` when it belongs to the hour.
+- **Nobody has to wait for the evening:** a sofa or your own bed takes you to 8:00, 12:00, 16:00, 20:00 or 23:00 (`sleep.rest()`), without a new day. Also in a hotel room and in prison.
 - **Not playing is standing still.** Deliveries run on `clock.played` (`game.kurier.left()` = seconds left). Trains wait too when the game is in the background (`Timetable.js`).
 - **Moving the clock:** `ctx.time(20)`, `c.time(20)` or `clock.pass(20)`. Nothing else, except sleeping and the timetable. With friends (`clock.shared`, step 14) `pass` does nothing.
 - **Saving:** while time just passes the whole save is written at most every ten seconds, at every new hour and when the game closes. `SaveSlotBootV1` only copies it when something has changed.
@@ -34,7 +36,7 @@ The only file that writes a name, a bond, a fact or the record.
 
 ## Who may come to you: `src/systems/Regie.js`, rules in `src/state/RegieRules.js`
 - **Never more than one thing at a time.** Whatever comes to you by itself asks: `if (regie.may('scene', { … })) { regie.took('scene', { … }); … regie.over('scene'); }`. Sizes: danger, big, scene, small. Whoever may not just stands there; walking up to somebody is always allowed and never counts. People with a name may always say hello, except during a chase.
-- **Budget:** four notices in ten played minutes, five scenes a lived day, three messages a day, three days and 35 minutes between two big moments. Rest: 90 seconds after danger or a scene, 180 after a fine, 30 after something small. After opening the game 45 seconds, after more than an hour away five minutes (story that lay ready: one).
+- **Budget:** four notices in ten played minutes, five scenes and three messages a lived day (again after 48 played minutes), three days and 35 minutes between two big moments. Rest: 90 seconds after danger or a scene, 180 after a fine, 30 after something small. After opening the game 45 seconds, after more than an hour away five minutes (story that lay ready: one).
 - **Strangers do not use up the places of the story.** Pass `filler: true, ready: n` for anybody in the street. Without this rule the check loses half of the story.
 - **Silent** while you talk, are chased, drive, work or play a match (`regie.watch`). People in your train may speak to you.
 - **Messages and calls:** `regie.ask({ id, channel: 'mail', who, days, data })`; they wait their turn, also when the game is closed.
@@ -55,7 +57,7 @@ Since 25 December 2026 (block 5) nothing in the city is decided by the device an
 
 - `chance(place, name, day)`: a number for a place, the same for everybody in the same city on the same day. `span(60)` as the day: the same for an hour on the clock.
 - `dice(place, name, day)`: a whole row of luck from one throw: `R()`, `R.from(2, 5)`, `R.of(list)`. **A person or a car has dice of their own from their number (`seed`)**, so that everything they do follows from it. In step 14 a friend only has to hear the number and the spot.
-- `pick(list)`: one of the lines somebody can say, the same during an hour on the clock.
+- `pick(list)`: one of the lines somebody can say, the same for two minutes of play.
 - `look()`: only for what may differ on two screens: a sound, a splash, how a child runs about, when the next stranger speaks.
 - Never `Math.random()` in new code.
 

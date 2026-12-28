@@ -8,7 +8,7 @@ import { Walker, FLOOR, SEAT } from './Crowd.js';
 import { People } from './People.js';
 import { HALF, EXIT_X, TRANSFER_X, crossSection } from '../lines/LineWorld.js';
 import { DOOR_OFFSETS } from '../lines/LineTrains.js';
-import { dice, span } from '../state/Chance.js';
+import { dice, moment } from '../state/Chance.js';
 
 const BENCH_X = [-27, -9, 9, 27], SEATS = [-10.1, -5.2, 0, 5.2, 10.1];
 /** How busy it is, 0…1, by the hour. */
@@ -84,14 +84,14 @@ export class LineCrowd {
     if (!active) { if (this.st || this.people.length) this.clear(); return; }
     const st = this.stations[p.__lineStation], e = p.position, o = this.world.root.position; this.eye.set(e.x - o.x, e.y - o.y, e.z - o.z);
     this.busy = rush((minutes / 60) % 24);
-    if (st !== this.st) { for (const q of this.people) q.w.drop(); this.people = []; this.st = st; this.cs = crossSection(st.layout); this.name = `platform ${this.line.id ?? ''} ${st.id}`; this.when = span(15); this.n = 0; const n = Math.round(this.max * this.busy); for (let i = 0; i < n; i++) this.addWaiting(); this.arrive = dice(this.name, 'first', this.when).from(3, 7); }
+    if (st !== this.st) { for (const q of this.people) q.w.drop(); this.people = []; this.st = st; this.cs = crossSection(st.layout); this.name = `platform ${this.line.id ?? ''} ${st.id}`; this.when = moment(30); this.n = 0; const n = Math.round(this.max * this.busy); for (let i = 0; i < n; i++) this.addWaiting(); this.arrive = dice(this.name, 'first', this.when).from(3, 7); }
     for (const t of trains) {
       if (!t.units.length) continue;
       const near = t.group.visible && Math.abs((t.drawX ?? t.x) - e.x) < 120;
       if (near) { if (!this.riders.some(r => r.train === t) && !t.__crowded) { t.__crowded = true; this.ridersFor(t); } if (t.boardableAtStation(st)) this.doors(t); else this.seen.delete(t.id); }
       else { t.__crowded = false; if (this.riders.some(r => r.train === t)) this.riders = this.riders.filter(r => { if (r.train !== t) return true; r.w.drop(); return false; }); }
     }
-    if ((this.arrive -= dt) < 0) { if (this.when !== span(15)) { this.when = span(15); this.n = 0; } this.arrive = dice(this.name, `after ${this.n}`, this.when).from(4, 10) / Math.max(0.3, this.busy); if (this.people.length < this.max * this.busy) this.addWaiting(true); }
+    if ((this.arrive -= dt) < 0) { if (this.when !== moment(30)) { this.when = moment(30); this.n = 0; } this.arrive = dice(this.name, `after ${this.n}`, this.when).from(4, 10) / Math.max(0.3, this.busy); if (this.people.length < this.max * this.busy) this.addWaiting(true); }
     for (let i = this.people.length - 1; i >= 0; i--) {
       const q = this.people[i], w = q.w, R = q.R; let gone = false;
       if (q.state === 'board') {

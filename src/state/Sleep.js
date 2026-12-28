@@ -1,6 +1,7 @@
 // Berlin Life — Sleep: how rested you are, where you lie down, and the room that waits for you (roadmap 13h). The only file that writes the section `sleep`. Rules: docs/LIFE.md, "Sleep".
 //   sleep.val                    0 … 100. An hour awake takes AWAKE, so a day from 8 to midnight takes you from 100 to 28. It runs on the clock, not on your device
 //   sleep.night('home', go)      the only way to sleep: go() moves the clock, the hours that went by count. KIND says how good a bed is and how far it can bring you → { h, was, val, kind }
+//   sleep.rest()                lying on the sofa until the next of UNTIL, without a new day: a day takes long, so nobody should have to wait for the evening. sleep.sofa = what the button says
 //   sleep.coffee()               a little back, three times between two nights
 //   sleep.check()                now and then (ui/Vitals.js): slower and sooner out of breath when you are tired (self.tired), and below nought it costs health and mood. Never dead, never put to bed
 //   sleep.bed                    where you slept last { k: 'home' | 'hotel' | 'car', id, x, z, yaw, name }: there you begin when you open the game again (SpawnPoint.js)
@@ -9,7 +10,7 @@ import { clock } from './Clock.js';
 import { self } from './Self.js';
 import { readSection, writeSection } from './Store.js';
 
-export const AWAKE = 4.5, HOUR = 12.5, TIRED = 30, DROP = 12, OUT = 11 * 60;
+export const AWAKE = 4.5, HOUR = 12.5, UNTIL = [8, 12, 16, 20, 23], TIRED = 30, DROP = 12, OUT = 11 * 60;
 /** [how well you sleep there, the most it gives you] */
 export const KIND = { bed: [1.1, 100], home: [1, 100], floor: [0.7, 80], hostel: [0.85, 94], pension: [1, 100], grand: [1.2, 100], car: [0.6, 72], estate: [0.8, 88], jail: [0.8, 85] };
 export const WORD = [[DROP, 'Falling asleep on your feet'], [TIRED, 'Tired'], [55, 'Could do with a bed'], [80, 'Awake'], [101, 'Rested']];
@@ -31,6 +32,9 @@ export const sleep = {
     const q = S(), [good, most] = KIND[kind] || KIND.home, pre = q.pre || { h: 0 }, before = sleep.val, t0 = now(); go(); const h = Math.max(0, now() - t0) / 60, val = r1(Math.max(before, Math.min(most, before + h * HOUR * good * part)));
     Object.assign(q, { val, at: Math.round(now()), up: Math.round(now()), cups: 0, pre: null, last: { kind, h: r1(Math.min(h + pre.h, 12)), day: clock.dayNumber, was: pre.was ?? Math.round(before), val: Math.round(val) } }); hour = null; store(); sleep.check(); tell('slept', q.last); return q.last;
   },
+  get next() { const m = clock.minute; return clock.shared || m < 300 ? 0 : UNTIL.find(h => h * 60 - m > 20) || 0; }, get sofa() { return sleep.next ? `Rest until ${String(sleep.next).padStart(2, '0')}:00` : 'Sit down (15 min)'; },
+  /** You get up as tired as you sat down. */
+  rest() { const q = S(), h = sleep.next, v = sleep.val; clock.pass(h ? h * 60 - clock.minute : 15); if (h) { q.val = r1(v); q.at = Math.round(now()); store(); } return h; },
   coffee() { const q = S(); if (q.cups >= 3) return 0; const v = sleep.val; q.cups++; q.val = r1(clamp(v + 8)); q.at = Math.round(now()); store(); return 8; },
   check() {
     const v = sleep.val, k = clamp((TIRED - v) / TIRED, 0, 1), t = self.tired; t.pace = 1 - 0.1 * k; t.breath = 1 - 0.45 * k;

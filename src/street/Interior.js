@@ -13,8 +13,11 @@ import { StreetMusic } from '../systems/StreetMusic.js';
 import { Glass } from '../people/Wardrobe.js';
 import { LookSheet } from '../ui/LookSheet.js';
 import { clock } from '../state/Clock.js';
+import { sleep } from '../state/Sleep.js';
 
 const H = 3;
+/** What the day did while you lay on your bed (Sleep.js, UNTIL). */
+const RESTED = { 8: '🛏 08:00. The first tram of the day has woken the pigeons', 12: '🛏 12:00. Somebody in the yard is frying onions', 16: '🛏 16:00. The light has walked once across the floor', 20: '🛏 20:00. Below, the first ones are on their way out', 23: '🛏 23:00. Now the city is awake. You are too' };
 const LOOK = {   // wall, floor, counter, accent, sign colour, people behind and in front of the counter
   super:      { wall: '#e6e8e4', floor: 'tile', top: '#c9ced0', front: '#d23b2c', ink: '#d23b2c', keeper: 'f_stripe', shelf: 'pack' },
   bakery:     { wall: '#f0e2c4', floor: 'tile', top: '#e9dcc0', front: '#9a6236', ink: '#7a3f16', keeper: 'f_sweater', tables: 1, back: 'bread' },
@@ -121,7 +124,7 @@ export class Interior {
     extras(this.kit, g, this.W, this.D); const { kit: k, W, D, home, upgrades: U } = this, wood = this.wood('#8f6236'), white = k.c('#eeeae0'), S = (x, z, label, fn, reach = 2) => this.spots.push({ x, z, reach, label, fn }), info = () => home.info() || {}, eur = c => `€${(c / 100).toFixed(2)}`;
     k.box(k.c('#7d2f2c', 1), 2.3, 0.02, 1.6, 0.3, 0.012, 0.5, g); k.box(k.c('#c9a24b', 1), 2.1, 0.022, 1.4, 0.3, 0.013, 0.5, g); k.box(k.c('#7d2f2c', 1), 1.9, 0.024, 1.2, 0.3, 0.014, 0.5, g);
     // Bed
-    const bx = -W / 2 + 0.75, bz = -D / 2 + 1.15; k.box(wood, 1.4, 0.28, 2.1, bx, 0.14, bz, g); k.box(white, 1.3, 0.18, 2.0, bx, 0.37, bz, g); k.box(k.c('#3f5a78', 1), 1.36, 0.1, 1.35, bx, 0.46, bz + 0.33, g); k.box(k.c('#fbf9f2', 1), 1.0, 0.13, 0.42, bx, 0.52, bz - 0.72, g); this.blocks.push([-W / 2, bx + 0.7, -D / 2, bz + 1.05]); S(bx, bz + 0.2, () => 'Sleep until 08:00', () => home.sleep(), 2.2);
+    const bx = -W / 2 + 0.75, bz = -D / 2 + 1.15; k.box(wood, 1.4, 0.28, 2.1, bx, 0.14, bz, g); k.box(white, 1.3, 0.18, 2.0, bx, 0.37, bz, g); k.box(k.c('#3f5a78', 1), 1.36, 0.1, 1.35, bx, 0.46, bz + 0.33, g); k.box(k.c('#fbf9f2', 1), 1.0, 0.13, 0.42, bx, 0.52, bz - 0.72, g); this.blocks.push([-W / 2, bx + 0.7, -D / 2, bz + 1.05]); S(bx, bz + 0.2, () => 'Sleep until 08:00', () => home.sleep(), 2.2); S(bx + 0.2, bz - 0.75, () => (sleep.next ? sleep.sofa : ''), () => this.say(RESTED[sleep.rest()] || ''), 2);
     // Wardrobe: left door puts away, right door takes back
     const cx = 1.9, cz = -D / 2 + 0.32; k.box(wood, 1.7, 2.1, 0.6, cx, 1.05, cz, g); for (const s of [-1, 1]) { k.box(this.wood('#a5764a'), 0.8, 1.95, 0.03, cx + s * 0.42, 1.05, cz + 0.31, g); k.box(k.c('#c9a24b', 0.3, 0.8), 0.02, 0.16, 0.03, cx + s * 0.07, 1.05, cz + 0.34, g); } this.blocks.push([cx - 0.86, cx + 0.86, -D / 2, cz + 0.32]); S(cx - 0.5, cz + 0.2, () => { const n = info().items; return n ? `Put ${n} things away` : ''; }, () => home.storeItems()); S(cx + 0.5, cz + 0.2, () => { const n = info().stored; return n ? `Take your ${n} things` : ''; }, () => home.takeItems());
     // Pfand crate
