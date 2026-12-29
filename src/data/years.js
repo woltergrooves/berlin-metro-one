@@ -38,6 +38,11 @@ export const JOBS = { praxis: ['At the desk', 'Dr. Behm’s practice', 'Three ho
 // ── The book ── if: does it fit your week · w: how remarkable · was: for “Was …, … and …. Not in that order.” · t: the sentence, one of several
 const n = v => Math.round(v), S = (v, a, b) => (n(v) === 1 ? a : b);
 export const LINES = [
+  { k: 'allnight', if: m => m.allnight > 0, w: m => 80 + m.allnight, was: 'awake until the first U-Bahn', t: [() => 'Went out for one drink and came home with the first U-Bahn.', () => 'Has seen the sun come up from the wrong side. It was the better one.'] },
+  { k: 'outing', if: m => m.outing > 0, w: m => 57 + Math.min(20, m.outing * 4), was: 'somewhere without a plan', t: [m => (m.outing > 1 ? `Ended up in ${n(m.outing)} places that were not on any list.` : 'Stopped for a moment somewhere and stayed for the evening.')] },
+  { k: 'friend', if: m => m.friend > 0, w: () => 74, t: [() => 'Got the number of somebody whom you only know from the night.'] },
+  { k: 'sat', if: m => m.sat > 2, w: m => 38 + m.sat, t: [m => `Sat down ${n(m.sat)} times and listened to the next table. Knows more about strangers now than about the neighbours.`] },
+  { k: 'cooked', if: m => m.cooked > 0, w: () => 41, t: [() => 'Cooked something. With vegetables. There are witnesses.'] },
   { k: 'hotel', if: m => m.hotel > 0, w: m => 34 + 6 * Math.min(5, m.hotel), was: 'a guest in a hotel', t: [m => `Slept ${n(m.hotel) > 1 ? `${n(m.hotel)} nights` : 'a night'} in a bed that somebody else makes.`, () => 'Lived out of a coat for a while, with a view.'] },
   { k: 'carnight', if: m => m.carnight > 0, w: () => 62, was: 'asleep in a car', t: [m => `Spent ${n(m.carnight) > 1 ? `${n(m.carnight)} nights` : 'a night'} in the car. The car has not mentioned it since.`] },
   { k: 'arrest', if: m => m.arrest > 0, w: () => 95, was: 'stopped by the police', t: [m => `Got to know ${n(m.arrest) > 1 ? 'the police again, and again' : 'the police'}. They had a pen, you had an explanation.`, () => 'Had a talk with two officers. They did most of the asking.'] },

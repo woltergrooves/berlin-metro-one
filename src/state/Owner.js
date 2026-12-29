@@ -14,6 +14,7 @@ export const SECTIONS = {
   sleep: 'me',         // how rested you are, where you slept last, the hotel room you paid for (state/Sleep.js, roadmap 13h)
   pets: 'me',          // the dog and the cat that live with you (state/Pets.js, roadmap 13g)
   guard: 'me', firms: 'me', heist: 'me', been: 'me', bvg: 'me', bar: 'me', then: 'me', water: 'me', high: 'me',         // what you defend yourself with, the small licence (life/Guard.js, roadmap 24b)
+  town: 'me',          // what you heard about tonight, how you got from one thing to the next (state/Town.js, roadmap 38)
   books: 'me',         // the books you have, the bookmarks, letters and light (state/Books.js, docs/BOOKS.md)
   city: 'city',
   finds: 'both',       // the crates are the city's

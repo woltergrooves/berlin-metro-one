@@ -18,6 +18,7 @@ import { memory } from '../state/Memory.js';
 import { money } from '../state/Money.js';
 import { pets, WALK } from '../state/Pets.js';
 import { season } from '../state/Season.js';
+import { town } from '../state/Town.js';
 import { special } from '../state/SpecialDay.js';
 import { years } from '../state/Years.js';
 import { registered } from '../life/story.js';
@@ -43,6 +44,8 @@ export function around(all = false) {
   return [...mapThings.list(), ...mine.filter(p => /fun|work|homes/.test(p.k) && p.name !== 'Filling station')].filter(p => (all || !p.shut) && Number.isFinite(p.x)).map(p => ({ ...p, d: Math.hypot(p.x - at[0], p.z - at[1]) })).sort((a, b) => a.d - b.d);
 }
 const thing = p => `<button class="rw${p.shut ? ' no' : ''}" data-do="way" data-x="${p.x}|${p.z}|${esc(p.name)}"><span class="av">${svg(p.icon || 'star', 22)}</span><span><b>${esc(p.name)}</b><small>${esc(p.label || '')}</small></span><span class="rt">${far(p.d)}</span></button>`;
+/** What somebody told you about tonight. It is gone in the morning, and nothing happens when you do not go. */
+const heard = () => { const at = W()?.at?.(), L = town.heard(); return L.length ? `<h4>Word on the street</h4><div>${L.map(e => `<button class="rw" data-do="way" data-x="${e.x}|${e.z}|${esc(e.what)}"><span class="av">🗞</span><span><b>${esc(e.what)}</b><small>${esc(`${e.where}, ${town.time(e)}`)}${e.told ? `<br>${esc(e.mate ? `${e.told} will be there` : `from ${e.told}`)}` : ''}</small></span>${at ? `<span class="rt">${far(Math.hypot(e.x - at[0], e.z - at[1]))}</span>` : ''}</button>`).join('')}</div>` : ''; };
 const sky = () => { const h = clock.minute / 60, up = h < season.rise ? `sun up at ${hm(season.rise)}` : h < season.down ? `dark from ${hm(season.down)}` : `sun up at ${hm(season.rise)}`; return `${season.text} · ${up}`; };
 export function page(el) {
   const a = screens(el, {
@@ -50,6 +53,7 @@ export function page(el) {
       const L = needs(), N = around().slice(0, 4), T = globalThis.BerlinToday?.line, s = special.text(), e = dailyEvent(globalThis.__berlinMetroGame?.metroEconomy || {}); return `<div class="cd"><b style="font-size:20px">${esc(clock.weekdayName)}, day ${clock.dayNumber}</b><p style="margin-top:3px">${esc(sky())}</p>${s ? `<p><b class="am">${esc(s[0])}</b><br>${esc(s[1])}</p>` : ''}<p style="margin:0"><small>${esc(e.title)}. ${esc(e.text)}</small></p></div>
         <h4>${L.length ? 'What needs you' : 'Nothing needs you'}</h4>${L.length ? `<div>${L.map((q, i) => `<button class="rw" data-do="need" data-x="${i}"><span class="av">${q.icon}</span><span><b>${esc(q.n)}</b><small>${esc(q.t)}</small></span></button>`).join('')}</div>` : '<div class="cd">Nobody is waiting, nothing is empty, nothing is due. Enjoy it, it will not last.</div>'}
         ${T ? `<h4>Heute in Berlin</h4><div class="cd"><b>${esc(T.text)}</b>${T.done ? `<p class="ok" style="margin:4px 0 0">Done${T.streak > 1 ? `, ${T.streak} days in a row` : ''}</p>` : `${T.goal > 1 ? `<span class="ba" role="img" aria-label="${esc(T.sub)}"><u style="width:${Math.max(3, Math.round(T.k * 100))}%"></u></span><small>${esc(T.sub)}</small>` : ''}${T.at ? btn('way', `${T.at[0]}|${T.at[1]}|${T.at[2]}`, 'Show the way', 'q') : ''}`}</div>` : ''}
+        ${heard()}
         <h4>Open near you</h4>${N.length ? `<div>${N.map(thing).join('')}</div>${btn('go2', 'near', 'More around here', 'q')}` : '<div class="cd">Down here there is only the timetable. Go up and look again.</div>'}`;
     },
     near: () => `${back('Today')}<h3>Around here</h3><button class="bt q" style="margin:0 0 12px" data-do="all">${a?.all ? 'Only what is open now' : 'Also what is shut now'}</button><div>${around(a?.all).slice(0, 40).map(thing).join('')}</div><p style="margin:12px 4px"><small>All of it stands on the map as well, under Things to do.</small></p>`,

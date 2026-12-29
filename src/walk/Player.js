@@ -12,5 +12,6 @@ export const you = {
   perch: null,   // on something above the street: a platform, a roof, a tower
   auto: null,   // walking a stair or through a gate by yourself
   stairY: 0,   // how far down the stairs
+  sit: null,   // on a chair at a table: { low: how much lower the camera is, at() the button, up() } (life/Seat.js)
   idleSince: 0,   // since when the city is not looked at
 };

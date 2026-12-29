@@ -12,6 +12,7 @@ import { week } from '../../state/Week.js';
 import { FLATS } from './flats.js';
 import { FURN, piece } from './furniture.js';
 import { Talk } from './talk.js';
+import { kitchen } from '../../life/kitchen.js';
 
 const euro = c => `€${(c / 100).toFixed(c % 100 ? 2 : 0)}`, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const putOf = (s, id) => ((s.put ||= {})[id] ||= []);
@@ -63,7 +64,7 @@ export class Flat extends Room {
     this.spot(L[0], 1, L[1], () => (s.debt ? `Pay the rent you owe · ${euro(s.debt)}` : `The post · rent ${euro(f.rent)} on Mondays`), () => this.post(L), 1.5);
     if (this.id === 'gross') { this.spot(1.65, 1, -1.35, () => (s.warm === clock.dayNumber ? 'Sit by the stove (20 min)' : c.season.temp > 16 ? '' : 'Light the stove · coal €4'), () => { if (s.warm === clock.dayNumber) { c.time(20); c.say('The tiles are warm in the back like a big quiet animal.'); return; } if (!c.pay(400, 'a bundle of coal')) return; c.time(25); s.warm = clock.dayNumber; c.store(); c.say('🔥 Paper, wood, coal, patience. It draws.'); }, 1.6); this.spot(-4.1, 1, -6.9, () => (clock.minute < 600 ? 'Coffee on the balcony (15 min)' : 'Stand here a little (15 min)'), () => { c.time(15); const h = clock.minute / 60; c.say(h < 11 ? 'Below somebody pushes a cargo bike with three children and one cello.' : h < 18 ? 'The chestnuts of Kollwitzplatz, a brass band somewhere, glasses.' : 'One window after the other goes on across the street. You wave. One waves back.'); }, 1.5); }
     if (this.id === 'klein') { this.spot(-2.45, 1, 3.3, () => (s.wash === clock.dayNumber ? '' : 'Shower, with a view of the cooker'), () => { s.wash = clock.dayNumber; c.time(12); c.store(); c.say('🚿 While you wash your hair you can stir the soup. That is called an open floor plan.'); }, 1.4); this.spot(0.95, 1, -3.7, () => 'Look at the tower', () => { c.time(5); const h = clock.minute / 60; c.say(h > 18 || h < 7 ? 'In the round kitchens of the water tower the lights are on. Somewhere a round shelf is being measured again.' : 'Dicker Hermann, 1877. Round flats, straight furniture. It has never been easy there either.'); }, 1.5); }
-    if (this.id !== 'wg') this.spot(this.id === 'klein' ? -3.0 : 3.75, 1, this.id === 'klein' ? 2.3 : 4.9, () => 'Cook something (30 min) · €3', () => { if (!c.pay(300, 'noodles, garlic, a lemon')) return; c.time(30); c.say(['🍝 Noodles with garlic. The first dish of every new flat.', '🥘 Lentils. They taste of last week in a good way.', '🍳 Fried potatoes. The whole staircase knows.'][clock.cityDay % 3]); }, 1.7);
+    if (this.id !== 'wg') this.spot(this.id === 'klein' ? -3.0 : 3.75, 1, this.id === 'klein' ? 2.3 : 4.9, () => kitchen.label(), () => kitchen.cook(this, () => { if (!c.pay(300, 'noodles, garlic, a lemon')) return; c.time(30); c.say(['🍝 Noodles with garlic. The first dish of every new flat.', '🥘 Lentils. They taste of last week in a good way.', '🍳 Fried potatoes. The whole staircase knows.'][clock.cityDay % 3]); }), 1.7);
     this.floorbed = this.spot(f.bed[0], 0.3, f.bed[1], () => (this.list.some(p => FURN[p[0]]?.use === 'bed') ? '' : 'Sleep on the floor until 08:00'), () => this.sleep(null), 2);
   }
   post(L) {

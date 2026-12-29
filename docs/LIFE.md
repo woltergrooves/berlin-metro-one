@@ -15,6 +15,7 @@
 | deal | Deal.js | the quiet trade: always a choice, never needed, always to be stopped |
 | casino | Casino.js, hall.js, odds.js | the Kugelhaus, the Friday round |
 | nights | Nights.js, hotelrooms.js, state/Sleep.js, state/Hotels.js | sleep, sixty hotels, sleeping in your own car (below) |
+| town | Town.js, Seat.js, kitchen.js, state/Town.js, data/evenings.js | where an evening takes you (below) |
 | bets | Bets.js, betroom.js, phone/BetPage.js | football and horses: the app, three offices (Leopoldplatz, Hermannplatz, Alexanderplatz), a hatch at both stadiums and at the race track, your slip while you stand in the stadium |
 
 ## What comes in on your telephone (24 Dec 2026)
@@ -227,3 +228,18 @@ Pictures: `tools/city/shots.mjs` with `boat: ['swan', 0, 30, 0.5]`.
 - **Tuning:** `Workshop.elsewhere()` at all 377 workshops while they are open, same prices. Biggi keeps the walk round the car, second-hand parts and the cars to order.
 - **League:** the two Berlin clubs are Hertha BSC and 1. FC Union Berlin (names and colours, no crests, no real players, the chants are our own). The other twelve are invented.
 
+
+## Where an evening takes you (roadmap 38, 30 Dec 2026)
+
+No mission, no arrow, no list to finish. `src/life/Town.js` connects what is there; words and places in `src/data/evenings.js`; `src/state/Town.js` (section `town`) knows what is on, what you heard and how you got from one thing to the next.
+
+- **What is on:** `town.on()` follows from day, hour, weather and place: 28 gatherings (`GATHER`) plus what exists already (Dritte Schicht, Nachttarif, cars under the Funkturm, home matches, fairs, Clärchens, cinema, Philharmonie). An evening belongs to the day on which it begins: at two in the morning it is hour 26.
+- **Hearing of it:** a friend, a regular (`extra`), the waiter, the next table, a message. It stands in the app Today under "Word on the street", is gone in the morning, and nobody reminds you. `town.pick()` chooses near, soon and not known yet.
+- **Sitting down** (`Seat.js`): `you.sit` lowers the camera, holds the button, and walking gets you up at any time. In front of every open café, bakery, bar, restaurant (not in the rain) and at the free table inside. Beats about every half minute; a person only when `regie.may('scene', { filler: true })`.
+- **Company:** once an evening somebody with a bond of 2 or more runs into you or sits down with you. `Mate` walks the way you walked, waits outside, comes along in a train or car, and stays where you were going. `Encounters.out` keeps a regular from standing in two places.
+- **Messages for tonight:** one a lived day at most, through `regie.ask({ channel: 'mail', group: 'town' })`. Not turning up costs nothing.
+- **The eight** (`CIRCLE`): people of the night, now here, now there. After the second talk you have their number.
+- **At home:** `kitchen` makes a dinner out of what is in the bag (`COOK`), and with enough for two you can ring somebody.
+- **The first U-Bahn:** on weekday nights people stand at the stairs from 3:25 when you have been out.
+
+Check: `node tools/life/town38.mjs [evenings]`.
