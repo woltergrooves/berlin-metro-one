@@ -1,4 +1,22 @@
-// Berlin Life — karlmarx/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street.
-export const PLATES = [];
-export const LINES = [];
-export const SCENES = [];
+// Berlin Life — karlmarx/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street. Everybody in it is invented; what stands on a plate is certain (monument office of Berlin).
+const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, Z = 'ABCDEFGIKLMOPRSVWYZ-', COURT = round(1690, 4262, 120), SQUARE = round(1900, 4540, 120);
+/** [house, x, z near which wall, title, text] */
+export const PLATES = [
+  ['k79', 1676, 4221, 'Amtsgericht Neukölln', 'Courthouse and prison, built from 1899 to 1901. The town was still called Rixdorf then. It took the name Neukölln in 1912.'],
+  ['k107', 1910, 4515, 'Sparkasse', 'The town of Neukölln planned this savings bank in 1914 and built it in the middle of the war, from 1915 to 1918.'],
+  ['k2', 1035, 3739, 'Rollkrug', 'The architect Arthur Vogdt built this house for himself in 1902. The name is older: it belonged to an inn on this corner.'],
+  ['k28', 1272, 3924, 'Karl-Marx-Straße 28', 'From about 1868. It has three storeys, its neighbours have five. Most of the old street looked like this before the city grew around it.'],
+  ['k41', 1400, 3984, 'Karl-Marx-Straße 41', 'Flats at the front, a factory in the yard: built in 1891 and 1892 for the manufacturer W. Möbes. Living and working behind one front door was normal here.'],
+  ['k58', 1506, 4106, 'Karl-Marx-Straße 58', 'The carpenter Carl Lange built this house and the factory behind it in 1907 and 1908, for himself.'],
+];
+const T = (t, when) => [t, { only: ['Neukölln'], ...(when ? { when } : {}) }];
+export const LINES = [
+  T('They dug this street up when I was at school. My son is at school now. They are still digging.'), T('Three wedding dress shops in a row. And I am here for a phone case.', [10, 20]), T('Meet me at the town hall. The one with the tower, not the one with the queue.', [8, 18]), T('Half past nine at the court. Wear the shirt without the pineapples.', [7, 10]),
+  T('The library is on top of the shopping centre. You have to walk past all the shoes to get to the books.', [10, 20]), T('My grandmother still says Rixdorf. She was not even born then.'), T('He fixed my phone in four minutes and told me about his divorce for forty.', [10, 21]), T('It was a department store, then it was empty, then it was art. Now there is coffee.', [10, 22]),
+];
+export const SCENES = [
+  { id: 'km-hemd', zone: Z, w: 2.2, hours: [8, 15], again: 5, when: COURT, at: ['walk', 'plaza', 'wall', 'station'], cast: [{ k: 'm_shirt', seed: 53801, at: [0, 0], name: 'Man in a borrowed shirt' }, { k: 'f_old', seed: 53802, at: [0.9, 0.1], face: -0.5, name: 'His neighbour' }], call: ['Do I look like somebody who pays his fines?'], label: 'What is the matter?',
+    async talk(c) { const a = await c.ask('“I have to go in there,” he says and looks at the two red domes. “It is about a parking ticket. For a bicycle.” The neighbour pulls his collar straight. “It was a cargo bike. With a sofa on it.”', ['You look honest', 'Tell them about the sofa', 'Is it a good sofa?']); if (a === 0) { await c.ask('He breathes out. “Honest is good. Honest is what I was going for.” He walks to the door, turns round and waves with the wrong form.'); c.rep(2, 'A kind word at the courthouse'); } else if (a === 1) await c.ask('“I did, in writing. They wrote back and asked for the size.” The neighbour nods. “Two metres ten. That was the mistake.”'); else await c.ask('“It is a very good sofa,” says the neighbour. “It is mine. He was only bringing it back.”'); } },
+  { id: 'km-platz', zone: Z, w: 2, hours: [10, 20], again: 5, when: SQUARE, at: ['walk', 'plaza', 'bench', 'wall'], cast: [{ k: 'm_old', seed: 53805, at: [0, 0], name: 'Man on his folding chair' }], props: [['bags', 0.7, 0.1]], call: ['You are standing in my view.'], label: 'What are you looking at?',
+    async talk(c) { const a = await c.ask('“The square. It used to be named after the town of Hof. Now it has the name of a mayor. I never moved my chair.” He points at the white building. “That one they turned inside out. The windows were bricked up for years.”', ['Sit down for a while (10 min)', 'Which was better?', 'Do you come every day?']); if (a === 0) { c.time(10); await c.ask('You sit on the kerb. A bus, a pram, two men carrying a carpet, a child with a melon. “See?” he says. “And that was only a Tuesday kind of ten minutes.”'); c.rep(3, 'Ten minutes on the square'); } else if (a === 1) await c.ask('“The one with the cheap trousers on the second floor,” he says at once. “A city needs cheap trousers.”'); else await c.ask('“Not when it rains. Then I look at it from the bakery.”'); } },
+];
