@@ -1,0 +1,3 @@
+// double.mjs : survey blocks that two districts replace with a house of their own (it would stand there twice). Prints both; put the id of one of them in "leave" of its <street>.json and run build.py, or run build.py again when the other street comes first in ORDER (taken.mjs).
+import { META } from '../../../src/districts/manifest.js';
+const seen = new Map(); let n = 0; for (const d of META) for (const [x, z, r] of d.skip) { if (r !== 0) continue; const k = x.toFixed(1) + ' ' + z.toFixed(1), o = seen.get(k); if (o && o !== d.id) { n++; console.log(o, '+', d.id, x, z); } else seen.set(k, d.id); } console.log(n, 'blocks twice');
