@@ -14,6 +14,8 @@ function loggias(c) {
 }
 /** A strip of the wall in another colour between the windows. */
 const panels = c => { if (!c.o.panel) return; const { e, b, sh, n } = floors(c), q = Math.round(e.l / c.o.bay), bw = e.l / q; for (let i = 0; i < n; i += 2) for (let k = 1; k < q - 1; k++) c.r.on(e, k * bw - 0.45, k * bw + 0.45, b + i * sh + 0.75, b + i * sh + 2.7, 0.04, c.o.panel, 0, true); };
+/** Small windows in the gables, the middle one higher: without them a gable is a blank shield. */
+const gableWindows = c => { if (!c.o.gables || !c.H.main) return; const { e, y1 } = floors(c); for (const g of c.o.gables) { if (g.h < 3) continue; const u = g.u * e.l, s = g.w > 8 ? 2.1 : 1.25; for (const k of g.w > 5.5 ? [-1, 0, 1] : [0]) { const h = k ? 1.05 : 1.55, y = y1 + 0.55, d = (g.d ?? 0.05) + 0.06; c.r.on(e, u + k * s - 0.5, u + k * s + 0.5, y, y + h + 0.16, d, '#f0ece2', 0, true); c.r.on(e, u + k * s - 0.38, u + k * s + 0.38, y + 0.12, y + h + 0.04, d + 0.03, '#2a3238', 0, true); c.r.on(e, u + k * s - 0.03, u + k * s + 0.03, y + 0.12, y + h + 0.04, d + 0.05, '#f0ece2', 0, true); } } };
 /** A dormer with a round head: arch h high over w, windows in a row, standing on the roof d behind the wall. */
 function roundDormer(c, e, u, y, d, w, h, { wall = '#cfc8ba', roof = '#8c9891', deep = 4, n = 5 } = {}) {
   const pts = [[-w / 2, 0], [w / 2, 0]]; for (let i = 0; i <= 12; i++) { const a = i / 12 * PI; pts.push([Math.cos(a) * w / 2, h * 0.35 + Math.sin(a) * h * 0.65]); } const k = new Build(), [x, z] = P(e, u, -d), big = pts.map(p => [p[0] * 1.08, p[1] * 1.08 + (p[1] > 0 ? 0.05 : 0)]);
@@ -51,7 +53,7 @@ const SPECIAL = {
   // two wide round dormers in the mansard, the white sign of the cinema
   k22: c => { const a = c.wall(962, 3258), b = c.wall(966, 3270); roundDormer(c, a.e, a.e.l * 0.42, 22.4, 1.1, 5.4, 2.7); roundDormer(c, b.e, b.e.l * 0.45, 22.4, 1.1, 5.4, 2.7); c.r.on(a.e, a.e.l - 6.6, a.e.l - 1.2, 3.7, 4.6, 0.9, '#efeee9'); const p = P(a.e, a.e.l - 3.9, 0.94); c.near.add(put(sign('MOVIEMENTO', 5.2, 0.8, { color: '#1c1c1c', font: SANS, night: 0.9 }), p[0], 4.15, p[1], a.e.yaw)); },
   // the name on the roof, letters eight metres long
-  k23: c => { const e = c.H.main, s = sign('BERLIN', 17, 5.6, { color: '#efe9e2', font: SANS, night: 0.02 }), p = P(e, e.l / 2, -7); s.rotation.order = 'YXZ'; put(s, p[0], 23.42, p[1], e.yaw); s.rotation.x = -PI / 2; c.far.add(s); },
+  k23: c => { const e = c.H.main, s = sign('BERLIN', 17, 5.6, { color: '#efe9e2', font: SANS, night: 0.02 }), p = P(e, e.l / 2, -7); s.rotation.order = 'YXZ'; put(s, p[0], 23.65, p[1], e.yaw); s.rotation.x = -PI / 2; c.far.add(s); },
   k25: c => { c.word('WOOLWORTH', 9, 0.95, 986, 3328, 4.45, { color: '#b3202a', font: SANS }); },
   k104: c => { c.word('ANKERKLAUSE', 4.4, 0.6, 777, 2642.5, 3.75, { color: '#f0e9d2', font: SANS }); const k = new Build(), [x, z] = c.at(778, 2640), A = '#d9d2bc'; k.cyl(A, 0.09, 0.09, 1.9, x, 7.4, z, 6).box(A, 1.1, 0.14, 0.14, x, 8.8, z, -0.26); k.add(new THREE.TorusGeometry(0.75, 0.09, 6, 14, PI), A, x, 8.1, z, -0.26); c.near.add(k.mesh(M.metal())); },
   k102: c => { c.word('HOTEL', 3.6, 0.8, 805, 2719, 5.1, { color: '#1f3f63', font: SANS }); },
@@ -79,18 +81,20 @@ const SPECIAL = {
   // canopy round the half cylinder
   k62: c => { const k = new Build(), [x, z] = c.at(1091.6, 3508); k.cyl('#d9d8d2', 7.6, 7.6, 0.35, x, 3.85, z, 32).cyl('#e6e5df', 5.95, 5.95, 0.5, x, 20.8, z, 32); c.far.add(k.mesh(M.stone())); },
 };
-export const EXTRA = new Proxy(SPECIAL, { get: (t, id) => (typeof id === 'string' ? c => { loggias(c); panels(c); t[id]?.(c); } : undefined) });
+export const EXTRA = new Proxy(SPECIAL, { get: (t, id) => (typeof id === 'string' ? c => { loggias(c); panels(c); gableWindows(c); t[id]?.(c); } : undefined) });
 
 /** Houses without a line in data.js: the kiosk on Hohenstaufenplatz and the department store at Hermannplatz (outline and heights from the survey, the look from the oblique photos of 2025). */
 export const own = ST => [
   { n: 'Kiosk Hohenstaufenplatz', x: 939.6, z: 3211.6, yaw: 0, far: 400, near: 0.01, make(g) { const k = new Build(); k.at(0, 0, 0, -0.36); k.box('#cfc9ba', 7.4, 2.9, 4.6, 0, 0, 0).box('#5a5f5c', 8.6, 0.3, 5.8, 0, 2.9, 0).box('#a33227', 7.5, 0.6, 0.1, 0, 2.3, 2.34).box('#2a2f33', 3, 1.2, 0.1, -1.4, 1, 2.33).box('#5b4a3a', 0.95, 2, 0.1, 2.4, 0, 2.33); g.add(k.mesh(M.stone())); } },
   { n: 'Karstadt Hermannplatz', x: 1020, z: 3600, yaw: 0, far: 1600, near: 0.01, make(g) {
-    const f = new ST.Faces(), k = new Build(), O = [1020, 3600], q = (x, z) => [x - O[0], z - O[1]], A = q(1011.8, 3513.1), B = q(1053.1, 3540.7), C = q(988.6, 3661.5), D = q(943.9, 3638.9), S = '#d2cdc0', DK = '#3b4145', R = '#a39a8d', H = 18.7, F1 = 9.6;
+    const f = new ST.Faces(), k = new Build(), O = [1020, 3600], q = (x, z) => [x - O[0], z - O[1]], A = q(1008, 3510.4), B = q(1053.1, 3540.7), C = q(988.6, 3661.5), D = q(943.9, 3638.9), S = '#d2cdc0', DK = '#3b4145', R = '#a39a8d', H = 18.7, F1 = 9.6;
     const h = edge(C, B), n = edge(B, A), s = edge(D, C), w = edge(A, D), ring = (e, a, b, y0, y1, d, col, st, o) => f.wall(P(e, a, d), P(e, b, d), y0, y1, col, st, o);
     // front to the square: shop windows under a dark band, stone with small windows at both ends, glass in the middle, two dark slits beside it
     for (const e of [h, n, s]) { ring(e, 0, e.l, 0, 5.4, 0, '#6d6a64', 'arcade', { st: 5.4 }); f.wall(P(e, -2.4, 2.6), P(e, e.l + 2.4, 2.6), 6, F1, DK, 'blind', {}); f.face([V(e, -2.4, F1, 2.6), V(e, e.l + 2.4, F1, 2.6), V(e, e.l, F1, 0), V(e, 0, F1, 0)], '#8d8a83', 'wall'); f.face([V(e, -2.4, 6, 2.6), V(e, e.l + 2.4, 6, 2.6), V(e, e.l, 6, 0), V(e, 0, 6, 0)], '#4a4d4f', 'wall', (x, y) => y > 0); ring(e, 0, e.l, 5.4, F1, 0, '#6d6a64', 'blind', {}); }
     const E = 34, G = 5.5; ring(h, 0, E, F1, H, 0, S, 'karstadt', { st: 3.03 }); ring(h, h.l - E, h.l, F1, H, 0, S, 'karstadt', { st: 3.03 }); ring(h, E, E + G, F1, H, -0.5, '#26292b', 'blind', {}); ring(h, h.l - E - G, h.l - E, F1, H, -0.5, '#26292b', 'blind', {}); ring(h, E + G, h.l - E - G, F1, H + 0.6, 0.9, '#4d5659', 'haut', { st: 3 }); for (const u of [E + G, h.l - E - G]) { const a = P(h, u, 0.9), b = P(h, u, -0.5); if (u === E + G) f.wall(b, a, F1, H + 0.6, DK, 'blind', {}); else f.wall(a, b, F1, H + 0.6, DK, 'blind', {}); } f.face([V(h, E + G, H + 0.6, 0.9), V(h, h.l - E - G, H + 0.6, 0.9), V(h, h.l - E - G, H + 0.6, -1), V(h, E + G, H + 0.6, -1)], S, 'wall');
     ring(n, 0, n.l, F1, H, 0, S, 'karstadt', { st: 3.03 }); ring(s, 0, s.l, F1, H, 0, S, 'karstadt', { st: 3.03 }); ring(w, 0, w.l, 0, H, 0, '#c9c6bd', 'yard', { st: 4.6 }); f.flat([[A, B, C, D]], H, R, 'gravel');
+    // the wing at the back, up to the older house in Urbanstraße
+    { const L = [q(1008, 3510.4), q(982, 3549), q(986, 3551), q(959, 3601), q(952, 3617), q(975, 3629), q(1013, 3552), q(1023, 3520.5)]; for (let i = 0; i < 8; i++) f.wall(L[i], L[(i + 1) % 8], i < 5 ? 0 : H, 26, '#c9c6bd', i < 5 ? 'yard' : 'blind', { st: 4.3 }); f.flat([L], 26, R, 'gravel'); }
     // the storey set back behind the terrace, the higher part at the back, two square towers with a glass pyramid
     const in1 = (e2, a, b, d0, d1, y0, y1, col, st, roof = R) => { const L = [P(e2, a, d0), P(e2, b, d0), P(e2, b, d1), P(e2, a, d1)]; f.wall(L[0], L[1], y0, y1, col, st, { st: y1 - y0 }); f.wall(L[1], L[2], y0, y1, col, st, { st: y1 - y0 }); f.wall(L[2], L[3], y0, y1, col, st, { st: y1 - y0 }); f.wall(L[3], L[0], y0, y1, col, st, { st: y1 - y0 }); f.flat([L], y1, roof, 'gravel'); };
     in1(h, 4.5, h.l - 5, -5, -22, H, 22.6, '#8f979b', 'glass'); in1(h, 14, h.l - 16, -22, -47, H, 28.2, '#cfccc4', 'punch'); for (const u of [30, h.l - 26]) { in1(h, u - 4.6, u + 4.6, -13.5, -22.6, 22.6, 28.6, '#9aa1a6', 'blind', '#7d8a90'); const [x, z] = P(h, u, -18); k.add(new THREE.ConeGeometry(5.2, 3.6, 4), '#a9c0c6', x, 30.4, z, h.yaw + PI / 4); const t = sign('KARSTADT', 6.6, 0.9, { color: '#f2f1ec', font: SANS, night: 0.8 }), p = P(h, u, -13.4); g.add(put(t, p[0], 27.4, p[1], h.yaw)); }
