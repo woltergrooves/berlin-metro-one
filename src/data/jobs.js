@@ -1,5 +1,6 @@
 // Berlin Life — data/jobs: every kind of work, for the app Work on the phone (phone/WorkPage.js). What it pays, how often and the steps are WORK in economy.js; here only words, places and hours (state/Hours.js).
 //   n name · icon · what you do · how you begin · at [x, z] or the name of a station · open windows (0 = always, left out = nothing to say) · app = the app that does it · story = only in a life that began on the train
+import { CAREERS } from './careers.js';
 export const HOURS = { praxis: [[1, 12, 63, 16, 36]], gym: [[1, 12, 127, 12, 48]], vhs: [[1, 12, 127, 18, 42]], uni: [[1, 12, 127, 16, 40]], shelter: [[1, 12, 127, 20, 36]], lotse: [[1, 12, 31, 20, 40], [1, 12, 32, 24, 36]], daumen: [[1, 12, 22, 30, 42], [1, 12, 32, 24, 36]] };
 const NIGHT = [[1, 12, 120, 44, 62]];
 export const JOBS = {
@@ -22,6 +23,7 @@ export const JOBS = {
   coach: { n: 'Trainer in the gym', icon: '🏋️', what: 'You lift nothing and ache all over.', how: 'Talk to Kalle, Raabestraße', at: [993, -1367], open: HOURS.gym },
   keeper: { n: 'Looking after the animals', icon: '🐾', what: 'Dog, cat, one goose.', how: 'Talk to Frau Wendt in the Tierheim', at: [9509, -5381], open: HOURS.shelter },
   teach: { n: 'Teaching in the evening', icon: '🎓', what: 'The history class has no teacher.', how: 'Ask in the Volkshochschule, Gipsstraße', at: [-462, -800], open: HOURS.vhs },
+  ...Object.fromEntries(Object.entries(CAREERS).map(([id, C]) => [id, { n: C.n.split(',')[0], icon: { club: '🧥', kitchen: '🍳', service: '🍽️', hotel: '🛎️', backstage: '🎭', trade: '🔨', crafts: '🖌️' }[id], what: C.steps[0].what, how: `Go in and talk to ${C.boss.n}`, at: [Math.round(C.door[0] + Math.sin(C.door[2])), Math.round(C.door[1] + Math.cos(C.door[2]))], open: [[1, 12, C.days.reduce((a, d) => a | 1 << d, 0), C.hours[0] * 2 - 1, C.hours[1] * 2 - 3]], career: 1 }])),
   queue: { n: 'Standing in line', icon: '🧍', what: 'Torben wants a flat. You have legs.', how: 'Ask Miro at Alexanderplatz', at: 'Alexanderplatz', story: 1 },
   flyers: { n: 'Flyers for Deniz', icon: '📄', what: 'Nobody reads them. That is how you know it is a good party.', how: 'Ask Deniz at Kottbusser Tor', at: 'Kottbusser Tor', story: 1 },
 };

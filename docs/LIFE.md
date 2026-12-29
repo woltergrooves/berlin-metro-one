@@ -17,6 +17,7 @@
 | nights | Nights.js, hotelrooms.js, state/Sleep.js, state/Hotels.js | sleep, sixty hotels, sleeping in your own car (below) |
 | town | Town.js, Seat.js, kitchen.js, state/Town.js, data/evenings.js | where an evening takes you (below) |
 | kiez | Kiez.js, state/Kiez.js, data/kiez.js | being known in a neighbourhood (below) |
+| career | Career.js, jobroom.js, state/Career.js, data/careers.js | work with a roster, colleagues and a boss (below) |
 | bets | Bets.js, betroom.js, phone/BetPage.js | football and horses: the app, three offices (Leopoldplatz, Hermannplatz, Alexanderplatz), a hatch at both stadiums and at the race track, your slip while you stand in the stadium |
 
 ## What comes in on your telephone (24 Dec 2026)
@@ -256,3 +257,19 @@ Check: `node tools/life/town38.mjs [evenings]`.
 - **Discover** shows more of a neighbourhood the better you know it (`round()` in `DiscoverPage.js`): useful places, tonight, people and doors. Minutes on foot plus the shops that know you; no number, no per cent.
 
 Check: `node tools/life/kiez.mjs`.
+
+## Work with a life of its own (roadmap 40, 30 Dec 2026)
+
+One engine, seven careers of five steps: Club, Kitchen, Service, Hotel and tours, Backstage, Trade, Crafts. Everything that is said and done stands in `src/data/careers.js`; the engine does not know what sort of house it is.
+
+- **`state/Career.js`** (section `careers`): roster from day and place (two of three colleagues, about two thirds of the open days are yours), swaps, the last six results, warning, step. `career.finish(id, q, trial)` is the only way a shift counts.
+- **`life/Career.js`**: the door, the room, the boss, the shift. Six beats out of the step you are on and the one before: `read` somebody and decide, `carry`, do things in the `order` you were told, press at the right `time`. In the middle something between colleagues. Pay through `work.done` (a literal per career in `PAY`, so that the economy check sees it).
+- **The step is given by the boss**, not by counting: enough shifts (3, 8, 15, 25), the last three good, then a trial shift. `work.caps[id]` keeps the pay on that step. From 35 shifts a choice of two ends.
+- **Bad work:** three in a row a warning, three more out for five lived days, then back one step lower. **Staying away never counts.** Walking out in the middle is paid for what is done.
+- **Colleagues** have ordinary bonds (`job:` + id), so they join you after work, write to you and run into you in the city (`life/Town.js`).
+- **Work clothes:** `w_…` in `Wardrobe.js`, on for the shift, your own things are kept in `careers.coat`.
+- **The jobs that were there already** have a boss, two colleagues and a message in small (`SMALL`).
+- **Phone:** app Work shows the next shift and with whom; two rosters may lie on top of each other, you choose.
+- **New career:** an entry in `careers.js`, one in `WORK`, one line in `PAY`. A door: `tools/life/facade.mjs`. Step 41 can put its nights into `club` or add its own.
+
+Check: `node tools/life/career.mjs`.

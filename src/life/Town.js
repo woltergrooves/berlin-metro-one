@@ -9,6 +9,7 @@ import { send } from './mail.js';
 import { you } from '../walk/Player.js';
 import { regie } from '../systems/Regie.js';
 import { Walker } from '../people/Crowd.js';
+import { career } from '../state/Career.js';
 import { chance } from '../state/Chance.js';
 import { clock } from '../state/Clock.js';
 import { high } from '../state/High.js';
@@ -77,7 +78,7 @@ export class Town {
   async first(c) { const m = Math.floor(clock.minute); await c.ask(of(FIRST.hi, 'first', town.night).replace('{time}', `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`), FIRST.a, 0); await c.ask(of(FIRST.done, 'done', town.night), ['Down we go'], 1); self.feel('mood', 5); town.step('the first U-Bahn'); years.mark('allnight'); }
   // ── People you know ──
   /** Figure and name of somebody who knows you: a regular, somebody from the start, or one of the eight. */
-  face(id) { if (!id) return null; const k = String(id).startsWith('night:') && CIRCLE[id.slice(6)], q = k ? { k: k.k, seed: k.seed, name: k.n } : CORE[id] || this.o.life2()?.face?.(id); return q ? { id, ...q } : null; }
+  face(id) { if (!id) return null; const k = String(id).startsWith('night:') && CIRCLE[id.slice(6)], q = k ? { k: k.k, seed: k.seed, name: k.n } : CORE[id] || (String(id).startsWith('job:') ? career.face(id) : null) || this.o.life2()?.face?.(id); return q ? { id, ...q } : null; }
   /** Somebody who likes you and is not standing somewhere else near you now. */
   friend(key = 'who') { const E = this.o.life2(); if (!E?.friends) return null; const L = E.friends().filter(f => f.bond >= 2 && !E.live.has('p:' + f.id) && !E.live.has('x:' + f.id)).map(f => this.face(f.id)).filter(Boolean); return L.length ? of(L, key, town.night) : null; }
   /** They ask you along. w speaks. */
