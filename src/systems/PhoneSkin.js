@@ -18,6 +18,7 @@ import { page as me } from '../phone/MePage.js';
 import { page as discover } from '../phone/DiscoverPage.js';
 import { page as today, needs } from '../phone/TodayPage.js';
 import { page as work } from '../phone/WorkPage.js';
+import { page as reader } from '../phone/BooksPage.js';
 import { clock } from '../state/Clock.js';
 import { money } from '../state/Money.js';
 import { season } from '../state/Season.js';
@@ -40,6 +41,7 @@ const APPS = [
   { tab: 'money', name: 'Bank', icon: '🏦', bg: 'linear-gradient(160deg,#2f6f8f,#0d2f45)', page: el => money.page?.(el), count: () => money.waiting?.() || 0 },
   { tab: 'market', name: 'Depot', icon: '📈', bg: 'linear-gradient(160deg,#3c4454,#10141c)', page: el => globalThis.BerlinMarket?.page?.(el) },
   { tab: 'discover', name: 'Discover', icon: '🔎', bg: 'linear-gradient(160deg,#c58bff,#7a35d6)', page: discover },
+  { tab: 'books', name: 'Books', icon: '📖', bg: 'linear-gradient(160deg,#e3c08a,#8a5a2b)', page: reader },
   { tab: 'bag', name: 'Bag', icon: '🎒', bg: 'linear-gradient(160deg,#9aa4b2,#4c5563)', open: () => globalThis.BerlinStreet?.bag?.() },
 ];
 const DOCK = ['dial', 'schnack', 'web'];   // dock onderin; de rest staat op het beginscherm

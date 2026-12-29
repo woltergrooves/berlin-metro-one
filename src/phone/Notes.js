@@ -1,6 +1,6 @@
 // Berlin Life — phone/Notes: what comes in on your telephone, on a card above the buttons at the bottom right (24 Dec 2026). Everything goes through ping() (phone/ping.js).
 //   At most two cards (one on a telephone that lies on its side), the newest one next to the telephone; the rest waits. Tap = open the app (a message: that chat). Push to the right = away. It never lies over the yellow button: then it stands above it.
-//   It waits while you look at something else: the telephone itself, the map, a mirror, the character creator, the loading card.
+//   It waits while you look at something else: the telephone itself, the map, a mirror, the character creator, a book, the loading card.
 import { Tick } from '../state/Tick.js';
 import { phone } from './ping.js';
 import { NAMES } from '../data/chats.js';
@@ -16,7 +16,7 @@ html.bl-phone #blNotes,html.bl-map #blNotes,html.bl-look #blNotes,html.bl-make #
 @media (prefers-reduced-motion:reduce){#blNotes button,#phoneBtnV2.buzz{animation:none;transition:none}}`;
 let box = null, apps = {}, open = null; const wait = [], cards = [];
 
-const away = () => /\bbl-(phone|map|look|make)\b/.test(document.documentElement.className) || !!$('#boot:not(.hidden)');
+const away = () => /\bbl-(phone|map|look|make|read)\b/.test(document.documentElement.className) || !!$('#boot:not(.hidden)');
 /** Just above the telephone; above the yellow button or the bar when those are in the way. */
 function place() {
   if (!cards.length) return; const b = $('#phoneBtnV2')?.getBoundingClientRect(), H = innerHeight, W = innerWidth, seen = b && b.height > 0, up = ['#blJump', '#blWheelBtn'].map(q => $(q)?.getBoundingClientRect()).filter(r => r?.height), top = seen ? Math.min(b.top, ...up.map(r => r.top)) : H - 126; box.style.right = Math.max(10, seen ? W - b.right : 12) + 'px';
