@@ -1,14 +1,15 @@
 // Berlin Life — data/books: the real books you can read in the game (docs/BOOKS.md). The text is not here: public/assets/books/<id>/<chapter>.json, made by tools/books/build.py.
+//   Everything is in English (wish of the player, 29 Dec 2026: a German book is of no use to him).
 //   from       'phone' = on every telephone from the beginning. Otherwise somebody has to give, lend or sell it: books.get(id, from, due) in state/Books.js
 //   chapters   [title, number of characters], in order; tools/books/check.mjs compares them with the files
 //   rights     looked up for every single book BEFORE it came in: who, dead since when, printed when, taken from where
 export const BOOKS = [
   {
-    id: 'kafka-kleine-frau', title: 'Eine kleine Frau', author: 'Franz Kafka', life: '1883–1924', year: 1924, lang: 'de', from: 'phone', art: 'frau', cover: ['#c9b27a', '#8f7a48', '#2b2417'],
-    where: 'Berlin-Steglitz, winter 1923/24',
-    say: 'He hardly knows her and has never done her any harm, and still everything about him annoys her. Kafka wrote it in his last winter, which he spent in Berlin. The little woman was most likely his landlady in Miquelstraße, who kept putting up the rent.',
-    chapters: [['', 17238]],
-    rights: { free: 'Franz Kafka died in 1924: free in the EU since 1995. First printed in 1924: free in the USA since 2020.', text: 'Ein Hungerkünstler. Vier Geschichten. Verlag Die Schmiede, Berlin 1924, pages 15 to 30', source: 'German Wikisource, proofread twice', url: 'https://de.wikisource.org/wiki/Eine_kleine_Frau' },
+    id: 'twain-german-chicago', title: 'The German Chicago', author: 'Mark Twain', life: '1835–1910', year: 1892, lang: 'en', from: 'phone', art: 'street', cover: ['#8fb0a6', '#3f6560', '#12211f'],
+    where: 'Berlin, winter 1891/92',
+    say: 'Mark Twain spent a winter in Berlin and hardly recognised the place: a city newer than Chicago, streets as straight as a ray of light, house numbers made by a madman, and a police force that wins by politeness.',
+    chapters: [['', 28941]],
+    rights: { free: 'Mark Twain died in 1910: free in the EU since 1981. First printed in 1892: free in the USA.', text: 'From The £1,000,000 Bank-Note and Other New Stories, The Musson Book Company, Toronto. Italics left out', source: 'Project Gutenberg, ebook 61522', url: 'https://www.gutenberg.org/ebooks/61522' },
   },
 ];
 export const book = id => BOOKS.find(b => b.id === id) || null;

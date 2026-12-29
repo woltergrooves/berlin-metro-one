@@ -1,4 +1,4 @@
-// Berlin Life — ui/Reader: a real book, open in front of you (docs/BOOKS.md). Reader.open('kafka-kleine-frau')
+// Berlin Life — ui/Reader: a real book, open in front of you (docs/BOOKS.md). Reader.open('twain-german-chicago')
 //   An ordinary page over the picture, not letters in 3D: sharp, and good for hours. The world goes on (clock, train, weather), but is drawn less often: `game.calm`, that saves the battery.
 //   pages      columns of the browser, moved sideways. On a wide screen two pages next to each other. Tap right or left, swipe, or the arrow keys
 //   place      chapter, paragraph and character at the top of the page. A new size of letters or another way of holding the device looks that place up again and never moves the bookmark
@@ -80,7 +80,7 @@ class Open {
   keep() { const [p, i] = this.place(this.n), s = this.before + this.data.p.slice(0, p).reduce((a, q) => a + q.length, 0) + i; this.at = [this.c, p, i, s / this.total]; books.mark(this.b.id, this.at, true); this.foot(); }
   go(d) {
     if (!this.data || !this.ms.hidden && !this.over || !this.pn.hidden) return; if (this.over) { if (d < 0) { this.over = false; this.ms.hidden = true; } return; } const n = this.n + d; if (n >= 0 && n < this.pages) { this.show(n, still()); return this.keep(); } const c = this.c + d; this.show(this.n, still());
-    if (c >= 0 && this.b.chapters[c]) { this.at = [c, 0, 0, 0]; void this.load(c, d < 0).then(() => { if (d > 0 && this.c === c) this.keep(); }); } else if (d > 0) { this.over = true; books.finish(this.b.id); this.say(`<h2>Ende</h2><p>${esc(this.b.title)}, ${esc(this.b.author)}</p><button data-do="close">Close the book</button><button data-do="first">Read it again</button>`); }
+    if (c >= 0 && this.b.chapters[c]) { this.at = [c, 0, 0, 0]; void this.load(c, d < 0).then(() => { if (d > 0 && this.c === c) this.keep(); }); } else if (d > 0) { this.over = true; books.finish(this.b.id); this.say(`<h2>The end</h2><p>${esc(this.b.title)}, ${esc(this.b.author)}</p><button data-do="close">Close the book</button><button data-do="first">Read it again</button>`); }
   }
   fingers() {
     const pg = this.el.querySelector('.sh'); let d = null; pg.addEventListener('pointerdown', e => { if (d || !this.data || e.button || e.target.closest('button,.pn')) return; d = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0 }; try { pg.setPointerCapture(e.pointerId); } catch { /* gone already */ } });
