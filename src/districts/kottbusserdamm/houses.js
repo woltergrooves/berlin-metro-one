@@ -1,139 +1,136 @@
 // Berlin Life — kottbusserdamm/houses: how every house of Kottbusser Damm looks, from one end to the other. The line above a house says what is known for certain. How to describe a house: docs/STREETS.md.
 export const LOOK = {
-  // 104 (L) · 1 storeys, 6/9 m · block: ? · Ankerklause
-  k104: { body: 'modern', col: '#cfc6b2', base: 'modern' },
-  // 1 (R) · 3 storeys, 11/16 m · block: bis 1900
-  k1: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.40, sill: 2 },
-  // 103+103A (L) · 5 storeys, 21/21 m · block: 1901-1910
-  k103: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.12, sill: 2 },
-  // 102 (L) · 5 storeys, 22/22 m · block: 1901-1910
-  k102: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.32, sill: 2 },
-  // 2+3 (R) · 5 storeys, 11/11 m · block: bis 1900 · monument 09031185
-  k2: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.70, sill: 2 },
-  // 101 (L) · 5 storeys, 23/23 m · block: 1901-1910
-  k101: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 4 (R) · 7 storeys, 20/24 m · block: bis 1900
-  k4: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.70, sill: 2 },
-  // 100 (L) · 5 storeys, 22/22 m · block: 1901-1910
-  k100: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.28, sill: 2 },
-  // 99 (L) · 5 storeys, 16/16 m · block: 1901-1910
-  k99: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.93, sill: 2 },
-  // 5 (R) · 7 storeys, 22/22 m · block: bis 1900
-  k5: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.83, sill: 2 },
-  // 98 (L) · 5 storeys, 17/17 m · block: 1901-1910
-  k98: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.00, sill: 2 },
-  // 6 (R) · 6 storeys, 20/28 m · block: bis 1900
-  k6: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.00, sill: 2 },
-  // 97 (L) · 4 storeys, 16/18 m · block: 1901-1910
-  k97: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.97, sill: 2 },
-  // 96 (L) · 5 storeys, 19/19 m · block: 1901-1910
-  k96: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.50, sill: 2 },
-  // 7 (R) · 6 storeys, 25/29 m · block: bis 1900
-  k7: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.10, sill: 2 },
-  // 8 (R) · 6 storeys, 25/25 m · block: bis 1900
-  k8: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.06, sill: 2 },
-  // 9 (R) · 6 storeys, 26/30 m · block: bis 1900
-  k9: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.24, sill: 2 },
-  // 95 (L) · 5 storeys, 20/25 m · block: 1901-1910
-  k95: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.93, sill: 2 },
-  // 94 (L) · 5 storeys, 24/25 m · block: 1901-1910
-  k94: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 10 (R) · 8 storeys, 4/26 m · block: bis 1900
-  k10: { body: 'stucco', col: '#cfc6b2', base: 'stucco', sill: 2 },
-  // 93 (L) · 8 storeys, 23/30 m · block: 1901-1910
-  k93: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.70, sill: 2 },
-  // 12 (R) · 5 storeys, 17/20 m · block: bis 1900
-  k12: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.00, sill: 2 },
-  // 91+92 (L) · 6 storeys, 20/20 m · block: 1901-1910
-  k91: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.08, sill: 2 },
-  // Böckhstraße 30 (R) · 5 storeys, 17/21 m · block: bis 1900 · monument 09097775
-  kx_1: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.20, sill: 2 },
-  // 90 (L) · 5 storeys, 23/27 m · block: 1901-1910 · monument 09090425
-  k90: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.57, sill: 2 },
-  // 13 (R) · 5 storeys, 17/17 m · block: bis 1900
-  k13: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.13, sill: 2 },
-  // 88 (L) · 5 storeys, 20/26 m · block: 1901-1910
-  k88: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.82, sill: 2 },
-  // 86 (L) · 5 storeys, 21/21 m · block: 1901-1910
-  k86: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.05, sill: 2 },
-  // 14 (R) · 6 storeys, 22/23 m · block: bis 1900
-  k14: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.44, sill: 2 },
-  // 15 (R) · 5 storeys, 22/23 m · block: bis 1900
-  k15: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.22, sill: 2 },
-  // 85 (L) · 7 storeys, 21/24 m · block: 1901-1910
-  k85: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.70, sill: 2 },
-  // 16 (R) · 7 storeys, 22/22 m · block: bis 1900
-  k16: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.82, sill: 2 },
-  // 18 (R) · 6 storeys, 22/23 m · block: bis 1900
-  k18: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.44, sill: 2 },
-  // 81 (L) · 5 storeys, 22/27 m · block: 1901-1910
-  k81: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.38, sill: 2 },
-  // 20 (R) · 7 storeys, 22/24 m · block: bis 1900
-  k20: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.83, sill: 2 },
-  // 80 (L) · 7 storeys, 23/24 m · block: 1901-1910
-  k80: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.00, sill: 2 },
-  // 79 (L) · 5 storeys, 22/22 m · block: 1901-1910
-  k79: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.45, sill: 2 },
-  // 78 (L) · 5 storeys, 23/23 m · block: 1901-1910
-  k78: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.50, sill: 2 },
-  // 77 (L) · 5 storeys, 23/25 m · block: 1901-1910
-  k77: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.55, sill: 2 },
-  // ? (R) · 1 storeys, 21/28 m · block: ?
-  kx_2: { body: 'modern', col: '#cfc6b2', base: 'shop' },
-  // 76 (L) · 6 storeys, 24/25 m · block: 1901-1910
-  k76: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.86, sill: 2 },
-  // 75 (L) · 2 storeys, 9/9 m · block: 1901-1910
-  k75: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.50, sill: 2 },
-  // 22 (R) · 5 storeys, 22/27 m · block: bis 1900
-  k22: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.35, sill: 2 },
-  // 74 (L) · 1 storeys, 4/5 m · block: 1901-1910
-  k74: { body: 'stucco', col: '#cfc6b2', base: 'stucco', sill: 2 },
-  // 23 (R) · 5 storeys, 23/23 m · block: bis 1900
-  k23: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 73 (L) · 6 storeys, 11/24 m · block: 1901-1910
-  k73: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.70, sill: 2 },
-  // 24 (R) · 5 storeys, 20/24 m · block: bis 1900
-  k24: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.80, sill: 2 },
-  // 25+26 (R) · 5 storeys, 22/27 m · 1907
-  k25: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.25, sill: 2 },
-  // 72 (L) · 5 storeys, 19/25 m · block: 1901-1910 · monument 09090510
-  k72: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.55, sill: 2 },
-  // 28 (R) · 5 storeys, 23/24 m · block: bis 1900
-  k28: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.53, sill: 2 },
-  // 70 (L) · 5 storeys, 25/25 m · block: 1901-1910
-  k70: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 29+30 (R) · 5 storeys, 24/24 m · block: bis 1900
-  k29: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 69 (L) · 5 storeys, 19/22 m · block: 1901-1910
-  k69: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.50, sill: 2 },
-  // 31 (R) · 5 storeys, 22/22 m · block: bis 1900
-  k31: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.40, sill: 2 },
-  // 68 (L) · 5 storeys, 22/26 m · block: 1901-1910
-  k68: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.32, sill: 2 },
-  // 32 (R) · 5 storeys, 21/24 m · block: bis 1900
-  k32: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.12, sill: 2 },
-  // 67 (L) · 5 storeys, 22/26 m · block: 1901-1910
-  k67: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.25, sill: 2 },
-  // 33 (R) · 6 storeys, 21/25 m · block: bis 1900
-  k33: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.36, sill: 2 },
-  // 34 (R) · 6 storeys, 21/23 m · block: bis 1900
-  k34: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.26, sill: 2 },
-  // 66 (L) · 6 storeys, 4/23 m · block: 1901-1910
-  k66: { body: 'stucco', col: '#cfc6b2', base: 'stucco', sill: 2 },
-  // 65 (L) · 5 storeys, 22/26 m · block: 1901-1910
-  k65: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.45, sill: 2 },
-  // 35+36 (R) · 6 storeys, 24/24 m · block: bis 1900
-  k35: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.86, sill: 2 },
-  // 63+64 (L) · 5 storeys, 21/31 m · block: 1901-1910
-  k63: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.20, sill: 2 },
-  // 62 (L) · 7 storeys, 18/22 m · block: bis 1900
-  k62: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.70, sill: 2 },
-  // Sonnenallee 3, Sonnenallee 1 (L) · 5 storeys, 23/24 m · block: bis 1900
-  kx_3: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.50, sill: 2 },
-  // ? (R) · 8 storeys, 10/29 m · 1929 · Galeria · Philipp Schäfer · monument 09031163
-  kx_4: { body: 'punch', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 2.70 },
-  // Sonnenallee 6, Hermannplatz 9 (L) · 7 storeys, 23/25 m · block: bis 1900
-  kx_5: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.12, sill: 2 },
+  // 104 (L) · 1 storeys, 6/9 m · block: ? · Ankerklause · seen 2025: low pavilion on the canal wall under trees; colour estimated
+  k104: { body: 'plain', col: '#d3cdbb', line: '#3d6172', base: 'shop', baseCol: '#3d6172', h0: 3.4, st: 2.7, bay: 2.4, slope: '#6b6f70', slopeSkin: 'bitumen', cornice: 0.3, chim: 0, mend: 0 },
+  // 1 (R) · 3 storeys, 11/16 m · block: bis 1900 · seen 2025: department store of the 1960s, flat, closed band, over it one row of windows, round corner to the bridge
+  k1: { body: 'ribbon', col: '#a8a59c', line: '#8d8b84', base: 'shop', baseCol: '#6e6c67', h0: 4.6, st: 3.2, levels: [[0.45, 'blind', '#b6b2a7'], [1, 'ribbon', '#8f8c85']], cornice: 0.35, belt: 0.5, roof: '#5d5f60', awn: '#8f2531', awnIf: k => k % 3 < 2, aus: [[0.3, 'FITNESS', '#20242a', '#f2f0ea'], [0.75, 'EIS', '#e58bb0', '#ffffff']] },
+  // 103+103A (L) · 5 storeys, 21/21 m · block: 1901-1910 · seen 2025: cream stucco with gabled hoods, corner cut off to the canal, vents under the eaves, red awnings of the café
+  k103: { body: 'stucco', col: '#e6dfca', line: '#f0ebda', base: 'stucco', h0: 4.4, st: 4.2, bay: 2.7, sill: 2, cornice: 0.7, roof: '#8d9698', at: ({ x, z }) => (z < 2690 || x < 795 ? { awn: '#b3243c' } : {}), aus: [[0.12, 'CAFÉ', '#b3243c', '#f6efe0'], [0.6, 'EISENWAREN', '#e8c522', '#1a1a1a']] },
+  // 102 (L) · 5 storeys, 22/22 m · block: 1901-1910 · seen 2025: smooth, cream, five axes, five storeys
+  k102: { body: 'plain', col: '#e7e2d3', line: '#efebdf', base: 'stucco', baseCol: '#d2ccbd', h0: 4.4, st: 4.3, bay: 2.62, sill: 1, cornice: 0.4, roof: '#8d9698', ground: 'ssdss', awn: '#2b2c30', awnIf: k => k > 2 },
+  // 2+3 (R) · 5 storeys, 11/11 m · block: bis 1900 · monument 09031185 · seen 2025: two brown storeys, three white ones; from the left loggia, bay, two windows, bay, two loggias, bay, two windows, bay, loggia; striped piers; roof and bays in extras.js
+  k2: { body: 'tautarch', col: '#e5e0d4', line: '#d9d3c5', base: 'shop', baseCol: '#453b35', h0: 4.7, st: 3.42, bay: 4, levels: [[0.24, 'tautmezz', '#4a4039'], [1, 'tautarch']], cornice: 0.25, belt: 0.12, roof: '#6e6a66', age: 'new', at: ({ l }) => (l < 7 ? { levels: [[0.24, 'tautmezz', '#4a4039'], [1, 'loggia']], bay: 4.6 } : l > 9 ? { levels: [[0.24, 'tautmezz', '#4a4039'], [1, 'loggia']], bay: 4.6 } : {}) },
+  // 101 (L) · 5 storeys, 23/23 m · block: 1901-1910 · seen 2025: cream stucco with gabled hoods, eight axes, a long white shop sign
+  k101: { body: 'stucco', col: '#e8e0ca', line: '#f1ecdb', base: 'stucco', h0: 4.6, st: 4.55, bay: 2.24, sill: 2, cornice: 0.75, roof: '#8d9698', ground: 'sssgssss', aus: [[0.3, 'KÖFTE', '#d98a1f', '#ffffff']] },
+  // 4 (R) · 7 storeys, 20/24 m · block: bis 1900 · seen 2025: about 1980, brown red brick, balconies in two rows, seven storeys
+  k4: { body: 'klinker', col: '#94756a', line: '#a8a49c', base: 'shop', baseCol: '#66514a', h0: 3.9, st: 2.72, bay: 3.6, cornice: 0.12, belt: 0.1, roof: '#7a7a76', balc: [{ every: 2, off: 1, w: 0.75, d: 1.1, kind: 'solid', rail: '#84655b' }] },
+  // 100 (L) · 5 storeys, 22/22 m · block: 1901-1910 · seen 2025: smooth, cream, ten axes, a row of vents under the eaves, grey awnings over the fabrics
+  k100: { body: 'plain', col: '#e6dcc0', line: '#efe7d0', base: 'stucco', baseCol: '#cfc5ab', h0: 4.4, st: 4.3, bay: 2.15, sill: 1, cornice: 0.35, roof: '#6d7170', awn: '#4a4f57', ground: 'ssssssssgs', aus: [[0.35, 'STOFFE', '#f2efe4', '#b3202a']] },
+  // 99 (L) · 5 storeys, 16/16 m · block: 1901-1910 · seen 2025: about 1970, light grey, loggias in two rows, a dark strip beside them, black awnings
+  k99: { body: 'quer', col: '#c2c4c7', line: '#d5d6d8', base: 'shop', baseCol: '#8d8f92', h0: 3.8, st: 3.1, bay: 4.4, cornice: 0.12, belt: 0.1, roof: '#55575a', log: [[0.36, 2.3, 0, 9, '#aab0b6'], [0.86, 2.6, 0, 9, '#aab0b6']], awn: '#232426' },
+  // 5 (R) · 7 storeys, 22/22 m · block: bis 1900 · seen 2025: about 1980, grey plaster, glass staircase in a round hollow between two wings, two windows each
+  k5: { body: 'twin', col: '#a9a7a5', line: '#c9c7c2', base: 'shop', baseCol: '#8c8a86', h0: 4.4, st: 2.87, bay: 2.1, cornice: 0.15, belt: 0.12, roof: '#7d6e62', at: ({ l }) => (l < 2.2 && l > 0.9 ? { body: 'strip', col: '#8a8d8f', bay: 1 } : {}) },
+  // 98 (L) · 5 storeys, 17/17 m · block: 1901-1910 · seen 2025: about 1980, white, pointed balconies with brown rails, wine red awning
+  k98: { body: 'putz80', col: '#e6e3dd', line: '#d5d1c9', base: 'shop', baseCol: '#b3aea5', h0: 4, st: 3.12, bay: 2.1, cornice: 0.1, belt: 0.1, roof: '#55575a', at: ({ l }) => (l < 2.7 ? { body: 'strip2', bay: 2, base: 'laden' } : {}), balc: [{ every: 1, w: 1.05, d: 1.2, kind: 'solid', rail: '#6b4a3e' }], awn: '#7c1f3a' },
+  // 6 (R) · 6 storeys, 20/28 m · block: bis 1900 · seen 2025: yellow, a bay at each end with an open terrace on top, brown attic with small windows, green flat roof
+  k6: { body: 'plain', col: '#ead9a8', line: '#eee2b9', base: 'stucco', h0: 4.4, st: 3.8, bay: 2.5, sill: 1, levels: [[0.77, 'plain'], [1, 'attic', '#70443a']], cornice: 0.3, roof: '#8ba386', slope: '#a8483a', bays: [{ u: 0.12, w: 4.2, d: 0.85, cut: 0.8, to: 3, balcony: { kind: 'solid', rail: '#e6d7a6' } }, { u: 0.88, w: 4.2, d: 0.85, cut: 0.8, to: 3, balcony: { kind: 'solid', rail: '#e6d7a6' } }], balc: [{ every: 99, off: 3.5, w: 1.3, from: 0, to: 1, d: 0.9 }], ground: 'sssgssss', aus: [[0.3, 'PASTA', '#2f5d3a', '#f4eed8']] },
+  // 97 (L) · 4 storeys, 16/18 m · block: 1901-1910 · seen 2025: only four storeys, smooth white, six axes, raspberry awning
+  k97: { body: 'plain', col: '#e9e6de', line: '#f0eee7', base: 'stucco', h0: 4.4, st: 4, bay: 2.18, sill: 1, cornice: 0.3, roof: '#8a8f8d', slope: '#8a8f8d', slopeSkin: 'bitumen', awn: '#b0304a', awnIf: k => k > 1 && k < 5, ground: 'ssssds' },
+  // 96 (L) · 5 storeys, 19/19 m · block: 1901-1910 · seen 2025: smooth ochre brown, yellow panels between the windows, bays at the corner, long grey awning, stairs of the underground in front
+  k96: { body: 'plain', col: '#d3a272', line: '#e4c690', base: 'stucco', baseCol: '#a87848', h0: 4.2, st: 3.6, bay: 2.45, sill: 1, cornice: 0.35, roof: '#7a807f', panel: '#e6c88e', bays: [{ u: 0.85, w: 3, d: 0.5, cut: 0.45, col: '#cf9a62' }], awn: '#8d8f90', awnIf: k => k > 1, ground: 'dssssss', doorCol: '#d98a3a' },
+  // 7 (R) · 6 storeys, 25/29 m · block: bis 1900 · seen 2025: stucco gone, pale lilac, bays at both ends four storeys high, red tiles, six storeys
+  k7: { body: 'plain', col: '#d9d5dc', line: '#e8e5e8', base: 'stucco', h0: 4.6, st: 4.04, bay: 2.24, sill: 1, cornice: 0.35, slope: '#b1503c', roof: '#8f8f8c', bays: [{ u: 0.115, w: 4.2, d: 0.8, cut: 0.7, to: 4, roof: '#8b8a90' }, { u: 0.885, w: 4.2, d: 0.8, cut: 0.7, to: 4, roof: '#8b8a90' }], ground: 'sssgsssss' },
+  // 8 (R) · 6 storeys, 25/25 m · block: bis 1900 · seen 2025: full stucco, eight axes, hoods on every storey, flat grey roof
+  k8: { body: 'stucco', col: '#e2e2db', line: '#efeee7', base: 'stucco', h0: 4.6, st: 4.06, bay: 2.5, sill: 2, cornice: 0.8, roof: '#8b9695', ground: 'sssdssss', aus: [[0.65, 'REINIGUNG', '#24557f', '#f4f2ea']] },
+  // 9 (R) · 6 storeys, 26/30 m · block: bis 1900 · seen 2025: grey stucco, dark tiles, iron balconies in three rows
+  k9: { body: 'stucco', col: '#cbc6bc', line: '#dad6cb', base: 'stucco', h0: 4.6, st: 4.2, bay: 2.5, sill: 2, cornice: 0.7, slopeSkin: 'tile', slope: '#655750', balc: [{ every: 2.5, off: 1, w: 1.8, from: 0, to: 3, d: 1.1 }], ground: 'ssgsssss', awn: '#2f4f3e', awnIf: k => k > 5, aus: [[0.8, 'BLUMEN', '#24573f', '#f4eed8']] },
+  // 95 (L) · 5 storeys, 20/25 m · block: 1901-1910 · seen 2025: brick red with cream windows, round corner tower with a terrace and a small cone, pointed gable, black ground floor
+  k95: { body: 'plain', col: '#c06f5e', line: '#ead9bb', base: 'stucco', baseCol: '#36302e', h0: 4.4, st: 3.98, bay: 2.36, sill: 1, cornice: 0.35, slope: '#a84336', roof: '#9a5a4c', dorm: 7, dormCol: '#8b8f92', gables: [{ u: 0.36, w: 4, h: 4.6, style: null, col: '#b04c3b' }], bays: [{ u: 0.36, w: 3.8, d: 0.35, cut: 0.05, col: '#b55442' }, { u: 0.85, w: 3.8, d: 0.35, cut: 0.05, col: '#b55442' }], balc: [{ every: 99, off: 4.4, w: 1.6, from: 1, to: 3, d: 0.9 }], awn: '#b8243c', awnIf: k => k < 2, ground: 'sssdssss', aus: [[0.9, 'SPÄTI', '#1d3f77', '#ffffff']] },
+  // 94 (L) · 5 storeys, 24/25 m · block: 1901-1910 · seen 2025: pale lilac white, long balconies in the middle, red roof with a band of windows, six storeys
+  k94: { body: 'plain', col: '#dfe1e8', line: '#eceef2', base: 'stucco', h0: 4.4, st: 3.86, bay: 2.24, sill: 1, cornice: 0.4, slope: '#a5402f', dorm: 3.4, dormCol: '#b9bdc0', balc: [{ every: 99, off: 2.5, w: 3.8, from: 0, to: 3, d: 1.15 }], bays: [{ u: 0.88, w: 3, d: 0.4, cut: 0.05, to: 4 }], ground: 'ssssgss', aus: [[0.75, 'NUDELN', '#8f1f24', '#ffe9c9']] },
+  // 10 (R) · 8 storeys, 4/26 m · block: bis 1900 · seen 2025: about 1985, pink and grey plaster, glazed bays, seven storeys at the right, five at the left, a tower with aerials between them
+  k10: { body: 'putz80', col: '#c6a296', line: '#b48d82', base: 'shop', baseCol: '#8a6a60', h0: 4.2, st: 2.86, bay: 2.7, cornice: 0.12, belt: 0.1, roof: '#7f827f', top: 'putz80', at: ({ l }) => (l < 2.6 ? { body: 'strip2', top: 'strip2', col: '#b5b9bd', bay: 1.7, base: 'laden' } : {}), awn: '#5a2f3a' },
+  // 93 (L) · 8 storeys, 23/30 m · block: 1901-1910 · seen 2025: about 1985, cream, stepped gable, red pieces of roof with round openings, round glass balconies in the middle, dark red ones beside them
+  k93: { body: 'putz80', col: '#e4decd', line: '#cfc8b6', base: 'shop', baseCol: '#8b7568', h0: 4.4, st: 2.88, bay: 2.2, cornice: 0.1, belt: 0.15, slope: '#a8432f', roof: '#a98f74', top: 'putz80', at: ({ l }) => (l < 2.6 ? { body: 'strip2', bay: 2, top: 'strip2', base: 'laden' } : {}) },
+  // 12 (R) · 5 storeys, 17/20 m · block: bis 1900 · seen 2025: about 1980, dark brown plaster, white window strips, balconies cut into the middle
+  k12: { body: 'quer', col: '#a5917f', line: '#e4e1da', base: 'shop', baseCol: '#5d5049', h0: 4.2, st: 3.1, bay: 3.4, cornice: 0.15, belt: 0.1, roof: '#8f7a6a', log: [[0.38, 3.4, 0, 9, '#7d6a5b']], awn: '#a33227', aus: [[0.8, 'FLEISCHEREI', '#a33227', '#f6efe0']] },
+  // 91+92 (L) · 6 storeys, 20/20 m · block: 1901-1910 · seen 2025: 1960s, cream, small windows, five storeys over the shops, long dark sign of the organic supermarket
+  k91: { body: 'quer2', col: '#e2d8c1', line: '#ebe4d2', base: 'shop', baseCol: '#8d8778', h0: 4.2, st: 3.16, bay: 2.95, cornice: 0.2, belt: 0.9, roof: '#515459', age: 'mid', awn: '#2c3a35', awnIf: k => k > 0 && k < 6, aus: [[0.92, 'COIFFEUR', '#f2efe4', '#1f3f63']] },
+  // Böckhstraße 30 (R) · 5 storeys, 17/21 m · block: bis 1900 · monument 09097775 · seen 2025: 1953, cream, curved wing with wide windows, thin white roof, glass ground floor, quarter circle balconies at the corner
+  kx_1: { body: 'quer', col: '#e3dbbb', line: '#f0ede2', base: 'lobby', baseCol: '#6b6458', h0: 4.4, st: 3.25, bay: 3.8, cornice: 0.75, belt: 1.1, roof: '#6f6d6b', age: 'mid', aus: [[0.5, 'BRUNCH', '#23211f', '#f3e7c6']] },
+  // 90 (L) · 5 storeys, 23/27 m · block: 1901-1910 · monument 09090425 · seen 2025: grey plaster, two bays and a tall niche in orange ceramics, green weathered tiles with red hips, yellow awnings
+  k90: { body: 'plain', col: '#beb2a5', line: '#c9774f', base: 'stucco', baseCol: '#a89c90', h0: 4.4, st: 4.5, bay: 2.25, sill: 1, cornice: 0.45, slope: '#6d7b5c', roof: '#7c7f78', chim: 3, bays: [{ u: 0.3, w: 4.4, d: 0.95, cut: 0.9, to: 3, col: '#c4704b' }, { u: 0.8, w: 4.4, d: 0.95, cut: 0.9, to: 3, col: '#c4704b' }], log: [[0.055, 2.2, 0, 9, '#a89c90']], awn: '#dfae45', awnIf: k => k > 6, ground: 'ssssdssssss', aus: [[0.75, 'EIS', '#e58bb0', '#ffffff']] },
+  // 13 (R) · 5 storeys, 17/17 m · block: bis 1900 · seen 2025: 1950s, five storeys, dusty pink, metal balconies in three rows, flat roof with a thin edge
+  k13: { body: 'quer2', col: '#ccb6aa', line: '#e6e2d9', base: 'shop', baseCol: '#8f7d74', h0: 4.1, st: 3.22, bay: 2.75, cornice: 0.8, belt: 0.5, roof: '#a3a194', age: 'mid', balc: [{ every: 99, off: 1.5, w: 2, d: 1.2, kind: 'solid', rail: '#8a8f98' }, { every: 99, off: 4, w: 2, d: 1.2, kind: 'solid', rail: '#8a8f98' }, { every: 99, off: 7.5, w: 2, d: 1.2, kind: 'solid', rail: '#8a8f98' }], awn: '#3f4246', aus: [[0.4, 'NÜSSE', '#e8c522', '#1a1a1a'], [0.85, 'KIOSK', '#b3202a', '#f6efe0']] },
+  // 88 (L) · 5 storeys, 20/26 m · block: 1901-1910 · seen 2025: white, two pale blue bays joined by long balconies, bright red tiles, dark corner shop, stairs of the underground in front
+  k88: { body: 'plain', col: '#e8e6e1', line: '#f0eee9', base: 'stucco', baseCol: '#5a6068', h0: 4.3, st: 3.85, bay: 2.36, sill: 1, cornice: 0.35, slope: '#bd413a', bays: [{ u: 0.26, w: 4, d: 1, cut: 0.05, to: 3, col: '#cdd2dd', balcony: {} }, { u: 0.82, w: 4, d: 1, cut: 0.05, to: 3, col: '#cdd2dd', balcony: {} }], balc: [{ every: 99, off: 3.8, w: 2.8, from: 0, to: 3, d: 1 }], ground: 'ssssdsss', aus: [[0.5, 'PIZZA', '#1f6a4a', '#ffffff']] },
+  // 86 (L) · 5 storeys, 21/21 m · block: 1901-1910 · seen 2025: ochre, round loggias at both ends, box bay at the right, red tiles, black awning over the clothes
+  k86: { body: 'plain', col: '#cbae87', line: '#dcc3a0', base: 'stucco', baseCol: '#b89d7a', h0: 4.4, st: 4.1, bay: 2.33, sill: 1, cornice: 0.4, slope: '#c4482f', roof: '#767c80', bays: [{ u: 0.75, w: 3.6, d: 0.7, cut: 0.05, to: 3, balcony: {} }], log: [[0.08, 2.9, 0, 9, '#a5623f', 1], [0.93, 2.7, 0, 9, '#a5623f', 1]], awn: '#26272b', awnIf: k => k < 5, ground: 'ssssdssss', aus: [[0.7, 'MODE', '#f2efe4', '#1f1f22']] },
+  // 14 (R) · 6 storeys, 22/23 m · block: bis 1900 · seen 2025: smooth white, eight axes, vents under the eaves, two rows of double balconies
+  k14: { body: 'plain', col: '#e6e3da', line: '#efece4', base: 'stucco', h0: 4.4, st: 4.3, bay: 2.33, sill: 1, cornice: 0.4, slope: '#7e8587', slopeSkin: 'bitumen', roof: '#7e8587', balc: [{ every: 4, off: 1.5, w: 2.1, from: 0, to: 2, d: 1.15 }], ground: 'ssssgsss', awn: '#e4e0d6', awnIf: k => k > 4 },
+  // 15 (R) · 5 storeys, 22/23 m · block: bis 1900 · seen 2025: pale blue stucco with round hoods, double balconies in two rows
+  k15: { body: 'stucco', col: '#d3dade', line: '#e6eaeb', base: 'stucco', h0: 4.4, st: 4.25, bay: 2.33, sill: 2, cornice: 0.8, roof: '#8f9795', slope: '#8f9795', slopeSkin: 'bitumen', balc: [{ every: 4, off: 1.5, w: 2, from: 0, to: 2, d: 1.1 }], ground: 'sgssssss' },
+  // 85 (L) · 7 storeys, 21/24 m · block: 1901-1910 · seen 2025: 1960s, seven storeys, light grey, strips of three windows, an open staircase with small balconies, flat grey roof
+  k85: { body: 'drei', col: '#d8d6cf', line: '#e4e2dc', base: 'shop', baseCol: '#a09d95', h0: 4, st: 2.8, bay: 3.95, cornice: 0.3, belt: 0.3, slope: '#79736d', slopeSkin: 'bitumen', roof: '#7f8386', age: 'mid', log: [[0.86, 2.3, 0, 9, '#8f8a80']] },
+  // 16 (R) · 7 storeys, 22/22 m · block: bis 1900 · seen 2025: about 1990, grey brown, tall narrow windows in groups, the middle set forward, brown gravel roof
+  k16: { body: 'tallwin', col: '#9d948a', line: '#87807a', base: 'shop', baseCol: '#77706a', h0: 4, st: 2.9, bay: 1.45, cornice: 0.12, belt: 0.12, roof: '#a07f68', top: 'tallwin', aus: [[0.5, 'FRISEUR', '#f2efe4', '#1f3f63']] },
+  // 18 (R) · 6 storeys, 22/23 m · block: bis 1900 · seen 2025: about 1985, light grey, bays, terraces behind a parapet with square holes
+  k18: { body: 'putz80', col: '#bab9be', line: '#cfced2', base: 'shop', baseCol: '#8f8e93', h0: 4, st: 2.85, bay: 2.2, cornice: 0.1, belt: 0.12, roof: '#a9a08f' },
+  // 81 (L) · 5 storeys, 22/27 m · block: 1901-1910 · seen 2025: cream with pink bays, orange tiles, rounded loggias in the middle, round corner under a dark tent roof, red letters over the bakery
+  k81: { body: 'plain', col: '#e8dfc4', line: '#f0e9d4', base: 'stucco', baseCol: '#d6ccb2', h0: 4.4, st: 4.4, bay: 2.3, sill: 1, cornice: 0.4, slope: '#cf6d42', roof: '#8d8a84', bays: [{ u: 0.12, w: 3.6, d: 0.6, cut: 0.05, to: 4, col: '#d8b3ac' }, { u: 0.68, w: 3.6, d: 0.6, cut: 0.05, to: 4, col: '#d8b3ac' }], log: [[0.91, 2.7, 0, 9, '#ece6d4', 1]], awn: '#b8283a', awnIf: k => k < 4, aus: [[0.3, 'BAR', '#23211f', '#f3e7c6'], [0.8, 'REISEN', '#24557f', '#f4f2ea']] },
+  // 20 (R) · 7 storeys, 22/24 m · block: bis 1900 · seen 2025: about 1990, brown brick, tall windows in groups of four, round nose to the square
+  k20: { body: 'klinktall', col: '#8d786a', line: '#cdc8bd', base: 'shop', baseCol: '#6f5f55', h0: 3.9, st: 2.78, bay: 1.5, cornice: 0.2, belt: 0.12, roof: '#8f918c', at: ({ l }) => (l < 1.3 ? { body: 'strip', bay: 1 } : {}) },
+  // 80 (L) · 7 storeys, 23/24 m · block: 1901-1910 · seen 2025: about 1980, red brick, four steps one behind the other, planters as balconies, white window strips
+  k80: { body: 'klinkband', col: '#a77b6d', line: '#a5634d', base: 'shop', baseCol: '#5c4a43', h0: 4, st: 2.95, bay: 4.2, cornice: 0.1, belt: 0.1, roof: '#b9aea4', balc: [{ every: 1, w: 0.86, d: 1, kind: 'solid', rail: '#9a6a5b' }], awn: '#a8202c', aus: [[0.4, 'SUPERMARKT', '#e8c522', '#1d3f77']] },
+  // 79 (L) · 5 storeys, 22/22 m · block: 1901-1910 · seen 2025: factory house of about 1905, olive yellow with sandstone piers, wide windows in threes, two round bays, gateway to the yard, red roof with skylights
+  k79: { body: 'fabrik', col: '#d3c6a0', line: '#b49a77', base: 'shop', baseCol: '#a58d6c', h0: 4.6, st: 4.4, bay: 3.2, cornice: 0.45, slope: '#ab4934', roof: '#4c4e50', age: 'old', dorm: 6, dormCol: '#74787a', pil: [2, 0.6, 0.22], bays: [{ u: 0.31, w: 3.1, d: 1, cut: 0.9, to: 4, style: 'plain', col: '#d3c69f', balcony: {} }, { u: 0.66, w: 3.1, d: 1, cut: 0.9, to: 4, style: 'plain', col: '#d3c69f', balcony: {} }], ground: 'sssgsss', pass: 1, awn: '#b0283c', awnIf: k => k > 3, aus: [[0.2, 'SCHLÜSSEL', '#e8c522', '#1a1a1a'], [0.8, 'BÜCHER', '#23211f', '#f3e7c6']] },
+  // 78 (L) · 5 storeys, 23/23 m · block: 1901-1910 · seen 2025: cream, two small zinc helmets at the eaves, loggias with red parapets between them, red tiles, bright green band over the corner shop
+  k78: { body: 'plain', col: '#e9e1cd', line: '#f2ecdc', base: 'stucco', baseCol: '#d8cfb9', h0: 4.4, st: 4.5, bay: 2.4, sill: 1, cornice: 0.4, slope: '#b84a37', roof: '#6d7072', bays: [{ u: 0.31, w: 2.4, d: 0.6, cut: 0.4 }, { u: 0.74, w: 2.4, d: 0.6, cut: 0.4 }], log: [[0.455, 2.7, 0, 9, '#a5483a'], [0.6, 2.7, 0, 9, '#a5483a']], awn: '#b0283c', awnIf: (k, n) => k < 4 && n > 8, ground: 'sssssdsss', aus: [[0.92, 'APOTHEKE', '#c8d43a', '#1a3a1a']] },
+  // 77 (L) · 5 storeys, 23/25 m · block: 1901-1910 · seen 2025: white, corner cut off with balconies, box bay with an oval window, red mansard with terraces, green awning
+  k77: { body: 'plain', col: '#ebe9e3', line: '#f3f1ec', base: 'stucco', h0: 4.5, st: 4.6, bay: 2.45, sill: 1, cornice: 0.4, slope: '#ad4633', roof: '#5f6466', bays: [{ u: 0.72, w: 4, d: 0.9, cut: 0.05, to: 3, balcony: {} }], dorm: 5, dormCol: '#b5b9bb', at: ({ l }) => (l < 4.5 ? { balc: [{ every: 1, w: 0.9, d: 1.3 }], bay: 3 } : {}), awn: '#1f4a3c', awnIf: k => k > 1, aus: [[0.2, 'CAFÉ', '#1f4a3c', '#f4eed8']] },
+  // 76 (L) · 6 storeys, 24/25 m · block: 1901-1910 · seen 2025: about 1985, apricot, set in steps like a saw, long balconies with wooden rails
+  k76: { body: 'putz80', col: '#e0ab8b', line: '#d29a78', base: 'shop', baseCol: '#b78566', h0: 4.2, st: 3.28, bay: 3, cornice: 0.1, belt: 0.15, roof: '#71767a', balc: [{ every: 2, off: 0.2, w: 1.3, d: 1.4, kind: 'solid', rail: '#b07c46' }], awn: '#dcb88a', awnIf: k => k > 1, aus: [[0.5, 'LOKANTA', '#7a1f1a', '#ffe9c9']] },
+  // 75 (L) · 2 storeys, 9/9 m · block: 1901-1910 · seen 2025: two storeys only, white, window strip over the market, green and blue awnings
+  k75: { body: 'ribbon', col: '#e6e6e1', line: '#f2f1ed', base: 'shop', baseCol: '#d9d9d4', h0: 5, st: 4, bay: 3.6, cornice: 0.3, belt: 0.45, roof: '#6d716c', awn: '#1d5fb0', awnIf: k => k > 2 },
+  // 22 (R) · 5 storeys, 22/27 m · block: bis 1900 · seen 2025: salmon plaster, round corner, red mansard with two wide round dormers, long balconies, the white sign of the cinema over the door
+  k22: { body: 'plain', col: '#cfa28b', line: '#dcbda8', base: 'stucco', baseCol: '#b98f7b', h0: 4.6, st: 4.4, bay: 2.45, sill: 1, cornice: 0.5, slope: '#9c4a3a', roof: '#8b918d', balc: [{ every: 4, off: 1.5, w: 2, from: 0, to: 2, d: 1.1 }], awn: '#7a2a30', ground: 'sgsss', aus: [[0.2, 'KINO', '#f2f0ea', '#1a1a1a']] },
+  // 74 (L) · 1 storeys, 4/5 m · block: 1901-1910 · seen 2025: long low hall behind the market, one storey, gate beside it
+  k74: { body: 'shop', col: '#dedcd5', line: '#e9e7e0', h0: 4.1, st: 4.1, cornice: 0.2, roof: '#6d716c', awn: '#1d5fb0' },
+  // 23 (R) · 5 storeys, 23/23 m · block: bis 1900 · seen 2025: yellow, top storey and two bays white, long balconies between them, flat red roof with a name of a city on it
+  k23: { body: 'plain', col: '#e8ddb2', line: '#ecebe6', base: 'stucco', baseCol: '#cdbf8a', h0: 4.4, st: 4.6, bay: 2.37, sill: 1, levels: [[0.75, 'plain'], [1, 'plain', '#e3e5e6']], cornice: 0.45, roof: '#9a6a64', bays: [{ u: 0.26, w: 4.3, d: 0.9, cut: 0.05, to: 3, col: '#e9eaea', balcony: {} }, { u: 0.8, w: 4.3, d: 0.9, cut: 0.05, to: 3, col: '#e9eaea', balcony: {} }], balc: [{ every: 99, off: 5.3, w: 3.6, from: 0, to: 2, d: 1.1 }], ground: 'sssssdsssss', aus: [[0.15, 'LEIHHAUS', '#e8c522', '#1a1a1a']] },
+  // 73 (L) · 6 storeys, 11/24 m · block: 1901-1910 · seen 2025: 1950s store, two storeys, beige stone, a row of small square windows, round corner, canopy; tall part in the side street
+  k73: { body: 'quadrat', col: '#d2c9b4', line: '#ddd6c5', base: 'shop', baseCol: '#8b8577', h0: 5, st: 5.8, bay: 1.7, cornice: 0.25, belt: 1.3, roof: '#2f3034', age: 'mid', chim: 0, at: ({ x, l }) => (x > 1024 && l > 15 ? { st: 3.65, body: 'quadrat2', bay: 1.9 } : l < 2.5 ? { bay: 1.6 } : {}), awn: '#7a2438', awnIf: k => k < 2, aus: [[0.4, 'MODE', '#23211f', '#f3e7c6']] },
+  // 24 (R) · 5 storeys, 20/24 m · block: bis 1900 · seen 2025: about 1905, curved gable with an oval window, red tiles, round balconies under the gable, loggias at the right
+  k24: { body: 'plain', col: '#d2cab9', line: '#e2dccd', base: 'stucco', h0: 4.4, st: 3.85, bay: 2.7, sill: 1, cornice: 0.4, slope: '#a5392f', roof: '#8b918d', gables: [{ u: 0.45, w: 6.4, h: 4.6, shape: 'round', style: null, deep: 0.45, col: '#e2dccd' }], balc: [{ every: 99, off: 2.65, w: 1, from: 0, to: 2, d: 1 }], log: [[0.9, 2.8, 0, 9, '#3a3634']], ground: 'ssgssss', awn: '#6b2f2a', awnIf: k => k < 2, aus: [[0.6, 'HOTEL', '#1f3f63', '#f4f2ea']] },
+  // 25+26 (R) · 5 storeys, 22/27 m · 1907 · seen 2025: department store of 1907, white frame, four wide windows on three storeys, groups of five narrow ones on top, steep slate roof
+  k25: { body: 'kauf', col: '#dddcd6', line: '#e9e8e2', base: 'shop', baseCol: '#c4c2bb', h0: 5, st: 4.15, bay: 6.5, levels: [[0.75, 'kauf'], [1, 'kauftop']], cornice: 0.3, slope: '#43444a', slopeSkin: 'bitumen', roof: '#8b918d', age: 'old', chim: 0, mend: 0, flower: 0, awn: '#7c2a2c', ground: 'ssssssg' },
+  // 72 (L) · 5 storeys, 19/25 m · block: 1901-1910 · monument 09090510 · seen 2025: salmon pink, cream bays with pointed roofs, eight sided corner tower, red tiles with eyelid dormers
+  k72: { body: 'plain', col: '#dc9a8c', line: '#ecd8bf', base: 'stucco', baseCol: '#c98a7d', h0: 4.4, st: 3.6, bay: 2.5, sill: 1, cornice: 0.4, slope: '#cb5139', roof: '#8a8f8e', bays: [{ u: 0.3, w: 3, d: 0.9, cut: 0.85, col: '#e8d6bb' }, { u: 0.68, w: 3, d: 0.9, cut: 0.85, col: '#e8d6bb' }], balc: [{ every: 99, off: 3.9, w: 1.1, from: 0, to: 2, d: 0.9 }], log: [[0.9, 3.2, 0, 9, '#c98a7d']], ground: 'ssssdssss', aus: [[0.5, 'CAFÉ', '#23211f', '#f3e7c6'], [0.85, 'ALLES 1 €', '#d8332c', '#ffffff']] },
+  // 28 (R) · 5 storeys, 23/24 m · block: bis 1900 · seen 2025: yellow, loggias at the left, shallow bay beside them, brown red tiles, eight axes
+  k28: { body: 'plain', col: '#ead9ae', line: '#ecdcb0', base: 'stucco', baseCol: '#bfb08a', h0: 4.4, st: 4.2, bay: 2.37, sill: 1, cornice: 0.4, slopeSkin: 'tile', slope: '#7c3c33', roof: '#8b918d', bays: [{ u: 0.36, w: 4, d: 0.55, cut: 0.5, to: 3, roof: '#5f5a55' }], log: [[0.1, 3, 0, 9, '#3d3a37']], ground: 'ssdsssss' },
+  // 70 (L) · 5 storeys, 25/25 m · block: 1901-1910 · seen 2025: white, wide curved gable with a balcony on every floor under it, two bays, red tiles with eyelid dormers
+  k70: { body: 'plain', col: '#ebe8e2', line: '#f4f2ec', base: 'stucco', h0: 4.4, st: 4.08, bay: 2.45, sill: 1, cornice: 0.35, slope: '#ce5a3f', roof: '#8f6a5d', gables: [{ u: 0.48, w: 11, h: 3.6, shape: 'round', style: null, deep: 0.45, col: '#f4f2ec' }], bays: [{ u: 0.24, w: 4, d: 0.7, cut: 0.05, to: 4, balcony: {} }, { u: 0.76, w: 4, d: 0.7, cut: 0.05, to: 4, balcony: {} }], balc: [{ every: 99, off: 5.3, w: 1.2, from: 0, to: 3, d: 1.1 }], log: [[0.93, 3, 0, 9, '#d9d5cb'], [0.1, 2.6, 0, 2, '#d9d5cb']], awn: '#8d9296', awnIf: k => k > 7 && k < 11, aus: [[0.4, 'HANDY', '#1d3f77', '#ffffff'], [0.7, 'FRISEUR', '#f2efe4', '#b3202a']] },
+  // 29+30 (R) · 5 storeys, 24/24 m · block: bis 1900 · seen 2025: pale lilac grey, wide curved gable, two bays, loggias at both ends, dark roof
+  k29: { body: 'plain', col: '#d9d3d5', line: '#e8e4e4', base: 'stucco', h0: 4.4, st: 4, bay: 2.35, sill: 1, cornice: 0.35, slope: '#46444a', slopeSkin: 'bitumen', roof: '#8d9692', gables: [{ u: 0.5, w: 11.5, h: 3.6, shape: 'round', style: null, deep: 0.45, col: '#e8e4e4' }], bays: [{ u: 0.3, w: 3.6, d: 0.6, cut: 0.05, to: 4, balcony: {} }, { u: 0.7, w: 3.6, d: 0.6, cut: 0.05, to: 4, balcony: {} }], log: [[0.09, 3, 0, 9, '#4a4745'], [0.91, 3, 0, 9, '#4a4745']], ground: 'sssgsssss' },
+  // 69 (L) · 5 storeys, 19/22 m · block: 1901-1910 · seen 2025: stucco gone about 1960, tan, wide box with loggias, closed band under the flat roof, orange and red shops
+  k69: { body: 'plain', col: '#b7a489', line: '#c8b79d', base: 'stucco', baseCol: '#9d8c74', h0: 4.4, st: 4.05, bay: 2.44, sill: 1, levels: [[0.86, 'plain'], [1, 'blind', '#b9a98f']], cornice: 0.3, roof: '#6d7270', bays: [{ u: 0.52, w: 8.6, d: 0.6, cut: 0.05, bay: 2.9, style: 'quer2', to: 3, col: '#b19d81' }], log: [[0.88, 3.4, 0, 2, '#a08e76']], awn: '#b0382a', awnIf: k => k < 2, ground: 'ssssgssss', aus: [[0.15, 'CASINO', '#7a1f6a', '#ffd76a']] },
+  // 31 (R) · 5 storeys, 22/22 m · block: bis 1900 · seen 2025: smooth, dark red brown, white windows, two narrow bays with balconies on top, red awning
+  k31: { body: 'plain', col: '#8f6b60', line: '#a87a6c', base: 'stucco', baseCol: '#69473f', h0: 4.4, st: 4.4, bay: 2.14, sill: 1, cornice: 0.35, roof: '#8d8f8e', bays: [{ u: 0.25, w: 2.4, d: 0.7, cut: 0.05, to: 3, col: '#9b7568', balcony: {} }, { u: 0.75, w: 2.4, d: 0.7, cut: 0.05, to: 3, col: '#9b7568', balcony: {} }], awn: '#a52a30', ground: 'sssgssss' },
+  // 68 (L) · 5 storeys, 22/26 m · block: 1901-1910 · seen 2025: crimson, grey bay with a flat pointed gable, balconies with wooden rails, red tiles, black awning
+  k68: { body: 'plain', col: '#be6065', line: '#c0565a', base: 'stucco', baseCol: '#8d3138', h0: 4.4, st: 4.35, bay: 2.35, sill: 1, cornice: 0.35, slope: '#c14a3c', roof: '#6d7072', bays: [{ u: 0.72, w: 3.8, d: 0.6, cut: 0.05, col: '#b9b6b2', to: 3, balcony: {} }], gables: [{ u: 0.6, w: 7, h: 2.2, style: null, col: '#a9abac' }], balc: [{ every: 2, off: 0.6, w: 0.9, from: 0, to: 2, d: 1, kind: 'solid', rail: '#b98552' }], awn: '#26272a', awnIf: k => k < 3, aus: [[0.2, 'BURGER', '#23211f', '#ffd76a']] },
+  // 32 (R) · 5 storeys, 21/24 m · block: bis 1900 · seen 2025: rich white stucco, two bays, balconies between, bright red tiles with terraces cut into both ends, pale blue awning
+  k32: { body: 'stucco', col: '#e6e6e2', line: '#f1f0ec', base: 'stucco', h0: 4.4, st: 4.15, bay: 2.45, sill: 2, cornice: 0.8, slope: '#c8523f', dorm: 4.5, dormCol: '#8f5a4d', bays: [{ u: 0.3, w: 4, d: 0.85, cut: 0.05, to: 3, balcony: {} }, { u: 0.72, w: 4, d: 0.85, cut: 0.05, to: 3, balcony: {} }], balc: [{ every: 99, off: 4.6, w: 2.2, from: 0, to: 2, d: 1 }], awn: '#9fb9ca', ground: 'sssssgssss', aus: [[0.3, 'BAKLAVA', '#23524c', '#f6e7cf']] },
+  // 67 (L) · 5 storeys, 22/26 m · block: 1901-1910 · seen 2025: white, dark mansard with skylights and terraces, loggias with round fronts at both ends, half round bay
+  k67: { body: 'plain', col: '#ebeae5', line: '#f4f3ee', base: 'stucco', h0: 4.4, st: 4.3, bay: 2.3, sill: 1, cornice: 0.45, slope: '#3a3c44', slopeSkin: 'bitumen', roof: '#7d4a44', dorm: 4.6, dormCol: '#4a4c54', bays: [{ u: 0.7, w: 3.8, d: 1, cut: 0.95, to: 3, balcony: {} }], log: [[0.09, 2.9, 0, 9, '#e2e0d9', 1], [0.92, 2.8, 0, 9, '#e2e0d9', 1]], ground: 'ssssgsss' },
+  // 33 (R) · 6 storeys, 21/25 m · block: bis 1900 · seen 2025: smooth, sand yellow, six axes, dark tiles, six storeys
+  k33: { body: 'plain', col: '#d6bc85', line: '#e3cd9c', base: 'stucco', baseCol: '#bfa676', h0: 4.2, st: 3.4, bay: 2.33, sill: 1, cornice: 0.35, slopeSkin: 'tile', slope: '#5a5049', ground: 'ssdsss', ivy: [[9, 13, 2.8, 7]] },
+  // 34 (R) · 6 storeys, 21/23 m · block: bis 1900 · seen 2025: grey white stucco, six axes, six storeys, dark tiles
+  k34: { body: 'stucco', col: '#d9dcdb', line: '#e9eae8', base: 'stucco', h0: 4.2, st: 3.36, bay: 2.18, sill: 2, cornice: 0.7, slopeSkin: 'tile', slope: '#5f5650', ground: 'ssssgs', aus: [[0.3, 'KEBAP', '#a33227', '#ffe9c9']] },
+  // 66 (L) · 6 storeys, 4/23 m · block: 1901-1910 · seen 2025: about 1980, beige concrete in steps, red brown balconies, supermarket below
+  k66: { body: 'putz80', col: '#cbbfa3', line: '#b9ad92', base: 'shop', baseCol: '#8f8672', h0: 3.9, st: 2.68, bay: 2.3, cornice: 0.1, belt: 0.1, roof: '#3f434c', top: 'putz80', balc: [{ every: 1, w: 0.95, d: 1.1, kind: 'solid', rail: '#a0705f' }], awn: '#b01e28' },
+  // 65 (L) · 5 storeys, 22/26 m · block: 1901-1910 · seen 2025: cream, wide low curved gable with two small windows, box bays, loggias at the right, dark tiles
+  k65: { body: 'plain', col: '#dfd1b4', line: '#ebe0c8', base: 'stucco', baseCol: '#c8ba9e', h0: 4.4, st: 4.45, bay: 2.3, sill: 1, cornice: 0.35, slopeSkin: 'tile', slope: '#5c524e', roof: '#5d5f60', gables: [{ u: 0.62, w: 9, h: 3.2, shape: 'round', style: null, deep: 0.45, col: '#ebe0c8' }], bays: [{ u: 0.45, w: 4, d: 0.7, cut: 0.05, to: 3, balcony: {} }], balc: [{ every: 99, off: 0.7, w: 1.5, from: 0, to: 3, d: 0.9, kind: 'solid', rail: '#cfbf9f' }], awn: '#b02a2a', awnIf: k => k > 2, aus: [[0.6, 'FAHRRAD', '#1f6a4a', '#ffffff']] },
+  // 35+36 (R) · 6 storeys, 24/24 m · block: bis 1900 · seen 2025: long corner house, beige pink, smooth, six storeys, double balconies, the narrow end to Hermannplatz with curved balconies, yellow band over the corner shop
+  k35: { body: 'plain', col: '#d3beb0', line: '#e0cfc2', base: 'stucco', h0: 4.4, st: 3.9, bay: 2.5, sill: 1, cornice: 0.4, roof: '#8a908e', slope: '#8a908e', slopeSkin: 'bitumen', balc: [{ every: 6, off: 2.5, w: 1.9, from: 0, to: 2, d: 1.1 }], at: ({ l, z, x }) => (l < 7 && x > 1036 ? { balc: [{ every: 99, off: 0.5, w: 1.9, d: 1.3, kind: 'solid', rail: '#ddd9cf' }] } : {}), awn: '#c9b83a', awnIf: (k, n) => k < 3 && n > 9, aus: [[0.55, 'BÄCKEREI', '#7a4a22', '#fff1d6']] },
+  // 63+64 (L) · 5 storeys, 21/31 m · block: 1901-1910 · seen 2025: white with pale grey bays, one under a small round gable, one with a garden on it, red tiles, zinc helmet over the corner to Weserstraße, bank below
+  k63: { body: 'plain', col: '#ebe8e1', line: '#f3f1eb', base: 'stucco', baseCol: '#a9aeb3', h0: 4.5, st: 4.25, bay: 2.4, sill: 1, cornice: 0.4, slope: '#cc5038', roof: '#848c90', bays: [{ u: 0.29, w: 4.2, d: 0.8, cut: 0.05, to: 3, col: '#bcc2ca', balcony: {} }, { u: 0.8, w: 4.2, d: 0.8, cut: 0.05, to: 3, col: '#bcc2ca', balcony: {} }], gables: [{ u: 0.29, w: 5, h: 4.4, shape: 'round', style: null, deep: 0.45, col: '#f3f1eb', roof: '#9aa3aa' }], log: [[0.06, 2.8, 0, 9, '#dcd8ce'], [0.46, 2.8, 0, 9, '#dcd8ce'], [0.62, 2.6, 0, 9, '#dcd8ce']], ground: 'ssssgssssss', aus: [[0.2, 'KINDERARZT', '#f2f0ea', '#24557f']] },
+  // 62 (L) · 7 storeys, 18/22 m · block: bis 1900 · seen 2025: 1950s, white, seven storeys, the end to the square a half cylinder with a window strip on every floor, canopy round it, garden on the roof
+  k62: { body: 'quer', col: '#e6e5df', line: '#f0efea', base: 'shop', baseCol: '#8d9092', h0: 4, st: 2.84, bay: 3.2, cornice: 0.2, belt: 0.3, roof: '#57595b', age: 'mid', chim: 0, at: ({ l }) => (l < 1.5 ? { body: 'nase', bay: 0.85, base: 'nase0' } : {}) },
 };
 /** Houses that get a name on the map: id: [name, shown within so many metres, one short line]. */
-export const SIGHTS = {};
+export const SIGHTS = {
+  k2: ['Kottbusser Damm 2 and 3', 45, 'Bruno Taut, 1911. White above, brown below, and there was a cinema in it.'],
+  k22: ['Moviemento', 40, 'Films since 1907, one floor up.'],
+  k104: ['Ankerklause', 35, 'A bar on the wall of the canal.'],
+  k90: ['Kottbusser Damm 90', 40, 'Bruno Taut again, a year earlier.'],
+};
