@@ -51,11 +51,11 @@ const SPECIAL = {
   // bays with quarter circle balconies at the notch of the curve, letters on the glass box below
   kx_1: c => { const k = new Build(), [x, z] = c.at(842.6, 2933.8); for (let i = 0; i < 4; i++) { const y = 4.4 + i * 3.25; k.cyl('#ebe6d6', 1.9, 1.9, 0.18, x, y - 0.1, z, 20).add(new THREE.CylinderGeometry(1.9, 1.9, 0.75, 20, 1, true), '#3f4246', x, y + 0.5, z).cyl('#ebe6d6', 1.94, 1.94, 0.06, x, y + 0.88, z, 20); } c.far.add(k.mesh(M.stone())); },
   // two wide round dormers in the mansard, the white sign of the cinema
-  k22: c => { const a = c.wall(962, 3258), b = c.wall(966, 3270); roundDormer(c, a.e, a.e.l * 0.42, 22.4, 1.1, 5.4, 2.7); roundDormer(c, b.e, b.e.l * 0.45, 22.4, 1.1, 5.4, 2.7); c.r.on(a.e, a.e.l - 6.6, a.e.l - 1.2, 3.7, 4.6, 0.9, '#efeee9'); const p = P(a.e, a.e.l - 3.9, 0.94); c.near.add(put(sign('MOVIEMENTO', 5.2, 0.8, { color: '#1c1c1c', font: SANS, night: 0.9 }), p[0], 4.15, p[1], a.e.yaw)); },
+  k22: c => { const a = c.wall(962, 3258), b = c.wall(966, 3270); roundDormer(c, a.e, a.e.l * 0.42, 22.4, 1.1, 5.4, 2.7); roundDormer(c, b.e, b.e.l * 0.45, 22.4, 1.1, 5.4, 2.7); c.r.on(a.e, a.e.l - 6.6, a.e.l - 1.2, 3.7, 4.6, 0.9, '#efeee9'); },
   // the name on the roof, letters eight metres long
   k23: c => { const e = c.H.main, s = sign('BERLIN', 17, 5.6, { color: '#efe9e2', font: SANS, night: 0.02 }), p = P(e, e.l / 2, -7); s.rotation.order = 'YXZ'; put(s, p[0], 23.65, p[1], e.yaw); s.rotation.x = -PI / 2; c.far.add(s); },
   k25: c => { c.word('WOOLWORTH', 9, 0.95, 986, 3328, 4.45, { color: '#b3202a', font: SANS }); },
-  k104: c => { c.word('ANKERKLAUSE', 4.4, 0.6, 777, 2642.5, 3.75, { color: '#f0e9d2', font: SANS }); const k = new Build(), [x, z] = c.at(778, 2640), A = '#d9d2bc'; k.cyl(A, 0.09, 0.09, 1.9, x, 7.4, z, 6).box(A, 1.1, 0.14, 0.14, x, 8.8, z, -0.26); k.add(new THREE.TorusGeometry(0.75, 0.09, 6, 14, PI), A, x, 8.1, z, -0.26); c.near.add(k.mesh(M.metal())); },
+  k104: c => { const k = new Build(), [x, z] = c.at(778, 2640), A = '#d9d2bc'; k.cyl(A, 0.09, 0.09, 1.9, x, 7.4, z, 6).box(A, 1.1, 0.14, 0.14, x, 8.8, z, -0.26); k.add(new THREE.TorusGeometry(0.75, 0.09, 6, 14, PI), A, x, 8.1, z, -0.26); c.near.add(k.mesh(M.metal())); },
   k102: c => { c.word('HOTEL', 3.6, 0.8, 805, 2719, 5.1, { color: '#1f3f63', font: SANS }); },
   k101: c => { const { e } = floors(c); c.r.on(e, e.l - 9.6, e.l - 0.4, 3.35, 4.5, 0.3, '#efeee9'); c.word('HATAY', 5, 0.85, 811, 2737, 3.95, { color: '#a3283a', d: 0.36 }); },
   // round corner tower: brick red, windows all round, an open terrace and behind it a cone

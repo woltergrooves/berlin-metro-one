@@ -20,6 +20,8 @@ function cap(c, x, z, y, r, { kind = 'dome', col = '#7f878c', wall = '#e6dcc6', 
 function wing(c, a, b, w, y, h, e0 = 0, e1 = 0) {
   const A = c.at(...a), B = c.at(...b), e = edge(A, B), q = (u, d, up) => { const p = P(e, u, d); return [p[0], y + up, p[1]]; }, L = e.l, face = V => c.f.face(V, RED, 'pan');
   face([q(0, w, 0), q(L, w, 0), q(L - e1, 0, h), q(e0, 0, h)]); face([q(0, -w, 0), q(L, -w, 0), q(L - e1, 0, h), q(e0, 0, h)]);
+  // the roof goes on down behind the cornice, so no sky shows under it
+  c.f.wall(P(e, 0, w), P(e, L, w), y - 1, y, '#cbb68c', 'wall'); c.f.wall(P(e, L, -w), P(e, 0, -w), y - 1, y, '#cbb68c', 'wall');
   for (const [u, i] of [[0, e0], [L, -e1]]) c.f.face([q(u, w, 0), q(u, -w, 0), q(u + i, 0, h)], i ? RED : '#e7d8b2', i ? 'pan' : 'wall', i ? undefined : (nx, ny, nz) => (nx * e.t[0] + nz * e.t[1]) * (u ? 1 : -1) < 0);
 }
 /** The outline of a curved gable with shoulders, w wide and h high. */
@@ -31,6 +33,7 @@ export const EXTRA = {
     const S = '#c4b08a', L = '#d8c7a2', y = 17.6; for (const [, R] of c.H.F) c.f.flat(R, y - 0.6, '#8d5a48', 'bitumen');
     wing(c, [1657.4, 4195.8], [1693, 4233], 5.9, y, 6.6); wing(c, [1702, 4233.4], [1751.6, 4192], 5.3, y, 6.4, 0, 4); wing(c, [1705.6, 4197], [1719, 4213], 5, y, 5.4); wing(c, [1680.6, 4208], [1699, 4192], 5, y, 5.4); wing(c, [1697, 4241.2], [1697.6, 4221], 8.2, y, 8.4, 0, 6);
     const k = new Build(), [x, z] = c.at(1696.8, 4241.4), g = 11.6; k.prism(S, curl(g, 9), 0.7, x, y - 0.3, z - 0.2, -0.02).prism(L, curl(g + 0.7, 9.5), 0.4, x, y - 0.3, z - 0.3, -0.02); k.at(x, 0, z + 0.55, -0.02);
+    k.box('#e0d0a8', g, 13, 0.3, 0, 4.5, -0.17);
     for (let f = 0; f < 3; f++) for (let i = -2; i <= 2; i++) { k.box(L, 1.75, 0.22, 0.3, i * 2.2, 5.3 + f * 4.2, 0).box('#2b2f31', 1.25, 2.3, 0.1, i * 2.2, 5.7 + f * 4.2, 0.02).box('#e9dfc6', 0.1, 2.3, 0.14, i * 2.2, 5.7 + f * 4.2, 0.04).box(L, 1.75, 0.24, 0.34, i * 2.2, 8.05 + f * 4.2, 0); }
     for (let i = -1; i <= 1; i++) k.box('#2b2f31', 1.1, 2.1, 0.1, i * 1.9, y + 1.6, 0.02).box(L, 1.5, 0.22, 0.3, i * 1.9, y + 3.75, 0); k.box(L, g, 0.3, 0.5, 0, y - 0.2, 0).cyl('#2b2f31', 0.55, 0.55, 0.1, 0, y + 5.6, 0, 14);
     k.arch(L, 4.4, 5, 2.6, 2.2, 0.7, 0, 0, 0.1).box('#4a3526', 2.5, 3.4, 0.1, 0, 0, 0.05); for (let i = 0; i < 4; i++) k.box('#a59c8c', 5.4 - i * 0.3, 0.15 * (i + 1), 0.4, 0, 0, 1.9 - i * 0.38); k.at();
