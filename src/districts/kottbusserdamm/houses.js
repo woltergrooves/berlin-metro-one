@@ -126,6 +126,10 @@ export const LOOK = {
   k63: { body: 'plain', col: '#ebe8e1', line: '#f3f1eb', base: 'stucco', baseCol: '#a9aeb3', h0: 4.5, st: 4.25, bay: 2.4, sill: 1, cornice: 0.4, slope: '#cc5038', roof: '#848c90', bays: [{ u: 0.29, w: 4.2, d: 0.8, cut: 0.05, to: 3, col: '#bcc2ca', balcony: {} }, { u: 0.8, w: 4.2, d: 0.8, cut: 0.05, to: 3, col: '#bcc2ca', balcony: {} }], gables: [{ u: 0.29, w: 5, h: 4.4, shape: 'round', style: null, deep: 0.45, col: '#f3f1eb', roof: '#9aa3aa' }], log: [[0.06, 2.8, 0, 9, '#dcd8ce'], [0.46, 2.8, 0, 9, '#dcd8ce'], [0.62, 2.6, 0, 9, '#dcd8ce']], ground: 'ssssgssssss', aus: [[0.2, 'KINDERARZT', '#f2f0ea', '#24557f']] },
   // 62 (L) · 7 storeys, 18/22 m · block: bis 1900 · seen 2025: 1950s, white, seven storeys, the end to the square a half cylinder with a window strip on every floor, canopy round it, garden on the roof
   k62: { body: 'quer', col: '#e6e5df', line: '#f0efea', base: 'shop', baseCol: '#8d9092', h0: 4, st: 2.84, bay: 3.2, cornice: 0.2, belt: 0.3, roof: '#57595b', age: 'mid', chim: 0, at: ({ l }) => (l < 1.5 ? { body: 'nase', bay: 0.85, base: 'nase0' } : {}) },
+  // Sonnenallee 1+3 (L) · 5 storeys, 23/24 m · block: bis 1900 · seen 2025: cream, two yellow bays, red tiles
+  kx_3: { body: 'stucco', col: '#e6dcc0', line: '#efe7d0', base: 'stucco', h0: 4.6, st: 4.5, bay: 2.8, sill: 2, cornice: 0.6, slope: '#c4523c', bays: [{ u: 0.25, w: 3, d: 0.8, to: 3, col: '#dcc07c' }, { u: 0.75, w: 3, d: 0.8, to: 3, col: '#dcc07c' }], aus: [[0.4, 'OPTIK', '#2b6a8f', '#ffffff']] },
+  // Hermannplatz 9, Sonnenallee 6 (L) · 7 storeys, 23/25 m · hotel · seen 2025: white panels, green window strips
+  kx_5: { body: 'ribbon', col: '#e6e7e3', line: '#dfe1dc', base: 'shop', baseCol: '#6f7672', h0: 4.2, st: 3.18, bay: 3, levels: [[1, 'ribbon', '#e6e7e3']], cornice: 0.2, belt: 0.3, roof: '#6a6d6d', age: 'new', aus: [[0.5, 'APOTHEKE', '#c4272e', '#ffffff']] },
 };
 /** Houses that get a name on the map: id: [name, shown within so many metres, one short line]. */
 export const SIGHTS = {
