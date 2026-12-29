@@ -6,7 +6,9 @@
   "outputDirectory": "dist",
   "git": {
     "deploymentEnabled": {
-      "fase-1": false
+      "fase-1": false,
+      "zwerm": false,
+      "zwerm-*": false
     }
   },
   "headers": [
