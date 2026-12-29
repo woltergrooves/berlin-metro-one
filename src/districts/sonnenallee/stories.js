@@ -1,4 +1,23 @@
-// Berlin Life — sonnenallee/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street.
-export const PLATES = [];
-export const LINES = [];
-export const SCENES = [];
+// Berlin Life — sonnenallee/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street. Everybody in it is invented; what stands on a plate is certain (monument office of Berlin).
+const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, Z = 'ABCDEFGIKLMOPRSVWYZ-', T = (t, hours, only = ['Neukölln']) => [t, { only, ...(hours ? { hours } : {}) }];
+
+export const SCENES = [
+  { id: 'so-blech', zone: Z, w: 2.4, hours: [9, 20], again: 4, when: round(1300, 3690, 190), at: ['walk', 'plaza', 'wall', 'stop'], cast: [{ k: 'm_old', seed: 53901, at: [-0.4, 0], name: 'Man with a tray of baklava' }, { k: 'f_office', seed: 53902, at: [0.7, 0.1], face: -0.4, name: 'His daughter' }], call: ['Two kilos. For six people. He calls that a tasting.'], label: 'Is there a party?',
+    async talk(c) { const a = await c.ask('“My daughter passed her exam,” he says. “Pharmacy.” She looks at the tray. “I passed the first of four, Dad.” He nods. “So this is the small tray.”', ['Congratulations', 'Take a piece', 'What happens at the fourth?']); if (a === 0) { await c.ask('She goes red. He translates it for a man on the other side of the road, who does not know either of them. The man claps.'); c.rep(2, 'Congratulated a pharmacist, nearly'); } else if (a === 1) { await c.ask('Pistachio, butter, and a silence that is good manners. “Another,” he says. It is not a question. It is not even an offer.'); c.rep(1); } else await c.ask('“At the fourth we close the street,” he says. She laughs. He does not.'); } },
+  { id: 'so-kleid', zone: Z, w: 2, hours: [10, 19], again: 5, when: round(1590, 3860, 220), at: ['walk', 'wall', 'plaza', 'bench'], cast: [{ k: 'f_long', seed: 53905, at: [0, 0], name: 'Woman with a very long garment bag' }, { k: 'f_stripe', seed: 53906, at: [1.5, 0.3], face: -0.5, name: 'Her sister, at the other end' }], call: ['Higher! It must not touch the pavement!'], label: 'Need a hand?',
+    async talk(c) { const a = await c.ask('Between them hangs a wedding dress, three metres of it, in a bag. “The car is in Weichselstraße,” says the first. “The car is in a no-parking zone in Weichselstraße,” says the second.', ['Hold the middle (5 min)', 'Run ahead to the car', 'Who is getting married?']); if (a === 0) { c.time(5); await c.ask('You carry the middle. People step aside, an old man lifts his hat, a bus waits. For a hundred metres you are part of the family.'); c.rep(3, 'Carried a wedding'); } else if (a === 1) { await c.ask('You get there before the man with the notepad. He looks at the dress coming round the corner, all three metres. He puts the notepad away. “Five minutes,” he says. “Because it is white.”'); c.rep(2); } else await c.ask('“She is,” they both say, and nod at each other. Then they both look at the bag. “It is a double wedding. We take turns with the dress.”'); } },
+];
+export const LINES = [
+  T('He says his falafel is the best in the street. They all say it. They are all right.', [11, 24]), T('My aunt buys her coffee here by the kilo. The whole M41 knows when she has been shopping.'), T('I only wanted bread. Now I have bread, olives, a cousin and a phone contract.', [9, 20]), T('Hermannplatz to here, forty minutes. It is six hundred metres. I know too many people.'),
+  T('The M41 does not come late. It comes in threes.'), T('My little brother does his homework in the bakery. He is good at fractions of trays.', [13, 20]), T('Look up once. That house has two domes, and everybody is looking at the grill.'), T('You ask for a small tea and you get a story as well. The tea is one euro. The story is long.', [10, 24]),
+  T('She has tried on eleven dresses. Her mother has cried at nine.', [10, 19]), T('Double parked is not parked. Double parked is saying hello.'),
+];
+/** [house, x, z near which wall, title, text] */
+export const PLATES = [
+  ['s23', 1290, 3643, 'Sonnenallee 21 to 23', 'Flats of the years after the war, designed in 1953 by the architect Helmut Ollk and finished in 1955. No stucco, light rooms, balconies. The house is listed because it shows its time so clearly.'],
+  ['s70', 1724, 3972, 'Sonnenallee 70', 'The master mason Hermann Serno built this house from 1903 to 1905, together with Joseph Serno. It belonged to the family that built it. From 1983 to 1985 it was converted.'],
+  ['s79', 1852, 4035, 'Ernst-Abbe-Schule', 'The town of Rixdorf had this school built in 1901 and 1902, to plans by Hermann Weigand. A few years later Reinhold Kiehl added a preparatory school. Rixdorf has been called Neukölln since 1912.'],
+  ['s107', 2097, 4241, 'Police station', 'Built in 1901 and 1902 for the police of Rixdorf. Paul Kieschke and Oskar Launer, architects of the state, gave it red brick, a stepped gable and a door like that of a castle.'],
+  ['s133', 2306, 4419, 'Beamten-Wohnungsverein', 'A building society of civil servants in Rixdorf put up this block between 1905 and 1908. The architects Patzrek and von Januszkiewicz laid it out around green courtyards, so that light came in from both sides.'],
+  ['s130', 2278, 4440, 'Sonnenallee 130 and 132', 'Fritz Wandrey designed this house for a doctor. Work on it began in 1914 and ended in 1918, all through the First World War.'],
+];
