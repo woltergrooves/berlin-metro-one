@@ -6,6 +6,7 @@
 //   trees   far trees (pictures that turn with you)          far  the skyline
 // All have userData.outdoor: MaterialBase leaves them alone. Uniforms shared by all: U (night, time, eye).
 import * as THREE from 'three';
+import { W as WARE, WARES, prepareWares } from './CityWares.js';
 import '../state/LeanLight.js'; import '../state/Season.js';   // every material below knows bsW: snow lying, wet, leaves, autumn
 
 const NOON = new THREE.Vector3(0.2, 0.8, 0.5);
@@ -14,7 +15,7 @@ export const LOOK3D = { deep: true };
 export const U = { night: { value: 0 }, time: { value: 0 }, eye: { value: new THREE.Vector3() }, treeNear: { value: 45 }, treeBand: { value: 9 }, rain: { value: 0 }, gaps: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, facC: { value: null }, facN: { value: null }, gndC: { value: null }, gndN: { value: null }, treeT: { value: null }, bareT: { value: null }, twigT: { value: null }, sun: { get value() { return globalThis.BerlinRender?.sun || NOON; } } };
 const mats = {};
 function array(d, srgb) { const t = new THREE.DataArrayTexture(d.data, d.size, d.size, d.depth); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 6; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; }
-export function setArrays(a) { U.facC.value = array(a[0], true); U.facN.value = array(a[1], false); U.gndC.value = array(a[2], true); U.gndN.value = array(a[3], false); }
+export function setArrays(a) { U.facC.value = array(a[0], true); U.facN.value = array(a[1], false); U.gndC.value = array(a[2], true); U.gndN.value = array(a[3], false); if (LOOK3D.deep) prepareWares(); }
 const std = (name, extra) => { const m = new THREE.MeshStandardMaterial({ name, roughness: 0.9, metalness: 0, ...extra }); Object.assign(m.defines, { NO_METAL: '', NO_STATION: '' }); m.userData.outdoor = true; return m; };   // nothing here is metal, and no station lamp reaches it: LeanLight.js, StationLight.js
 /** The colour of a roof in the data is the mean of the whole roof on an air photograph: red tiles and grey felt together came out pink. Flat roofs go back to grey felt, slopes that were reddish back to tiles (seen on the oblique photographs of 2025: Berlin is red and grey). */
 const ROOFC = `vec3 roofC(vec3 t, float up) { float l = dot(t, vec3(.3, .59, .11)), w = (t.r - .5 * (t.g + t.b)) / max(l, .02), slope = smoothstep(.978, .9, up), red = smoothstep(.07, .36, w), green = smoothstep(.05, .22, (t.g - max(t.r, t.b)) / max(l, .02));
@@ -22,12 +23,12 @@ const ROOFC = `vec3 roofC(vec3 t, float up) { float l = dot(t, vec3(.3, .59, .11
 const HASH = 'float h1(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }\n';
 
 // Behind a shop window: a room of one bay with shelves, a lit ceiling and things in the window, traced per pixel (no extra triangles).
-const ROOM = `vec2 fuv(vec2 p, float r, float L) { vec2 uv = p / 8.; uv.y = ((r < 1. ? r : 1. + mod(r - 1., 7.)) + p.y - r) / 8.; uv.y = 1. - uv.y; return uv; }
+const ROOM = WARES + `vec2 fuv(vec2 p, float r, float L) { vec2 uv = p / 8.; uv.y = ((r < 1. ? r : 1. + mod(r - 1., 7.)) + p.y - r) / 8.; uv.y = 1. - uv.y; return uv; }
 vec3 ware(float r) { return r < .2 ? vec3(.62, .16, .1) : r < .38 ? vec3(.75, .55, .2) : r < .54 ? vec3(.16, .3, .42) : r < .7 ? vec3(.7, .66, .56) : r < .85 ? vec3(.2, .36, .2) : vec3(.34, .18, .3); }
 vec3 shelf(vec2 q, float s, float k) { float rw = floor(q.y / .42), f = fract(q.y / .42); vec2 c = vec2(floor(q.x / .17), rw); float r = h1(c + s), hh = .45 + .42 * h1(c.yx + s + 4.); vec3 w = vec3(.46, .4, .33); if (q.y > 2.15) return w * 1.15; if (f < .07) return vec3(.3, .2, .12); vec3 it = f < hh && fract(q.x / .17) > .1 && r > .12 ? ware(h1(c + s + 9.)) * (.75 + .5 * f) : w * .5; return mix(mix(w * .55, ware(r), .35), it, k); }
-vec3 shopRoom(vec2 p, vec3 d, float s, float far) {
+vec3 shopRoom(vec2 p, vec3 d, float s, float far, int kind, float mpp) {
   float k = smoothstep(26., 9., far), H = 3.1, W = 3., Z = 3.2 + 2.4 * h1(vec2(s, 2.)); d.xy += vec2(d.x < 0. ? -1e-3 : 1e-3, d.y < 0. ? -1e-3 : 1e-3); vec3 o = vec3(p, 0.), t3 = vec3((d.x > 0. ? W - o.x : -o.x) / d.x, (d.y > 0. ? H - o.y : -o.y) / d.y, Z / d.z); float t = min(t3.x, min(t3.y, t3.z)); vec3 h = o + d * t, c;
-  float kd = h1(vec2(floor(s / 2.) + .5, 8.)); vec3 warm = mix(vec3(1., .82, .6), vec3(.95, .97, 1.), step(.6, h1(vec2(s, 5.))));
+  float kd = kind == 1 || kind == 13 ? .9 : kind == 4 || kind == 9 || kind == 3 ? .7 : kind == 10 || kind == 12 || kind == 14 ? .5 : .1; vec3 warm = mix(vec3(1., .82, .6), vec3(.95, .97, 1.), step(.6, h1(vec2(s, 5.))));
   if (t == t3.y) { if (d.y > 0.) { vec2 g = abs(fract(vec2(h.x / 1.5, h.z / 1.4)) - .5); c = vec3(.5) + warm * 1.7 * step(g.x, .1) * step(g.y, .36); } else { vec2 g = fract(h.xz / .5); c = vec3(.34, .27, .2) * (.8 + .3 * h1(floor(h.xz / .5) + s)) * (.86 + .14 * step(.03, min(g.x, g.y))); } }
   else { vec2 q = t == t3.z ? h.xy : h.zy; float sd = t == t3.z ? s : s + 31.;
     if (kd < .34) c = shelf(q, sd, k);                                                       // a shop with shelves
@@ -36,8 +37,10 @@ vec3 shopRoom(vec2 p, vec3 d, float s, float far) {
     else { c = vec3(.62, .6, .57); if (q.y > .5 && q.y < 1.7) { float r = h1(vec2(floor(q.x / .07), sd)); c = ware(r * .9) * (.6 + .5 * fract(q.x / .07)); } else if (abs(q.y - 1.74) < .02) c = vec3(.1); }   // clothes on a rail
     if (t != t3.z) c *= .8; }
   c *= warm * (.62 + .38 * smoothstep(0., 2.6, h.y)) * mix(1., .62, h.z / Z);
-  // a plinth with things on it, half a metre behind the glass
-  float tp = .55 / d.z; vec3 q = o + d * tp; if (tp < t && q.x > .12 && q.x < W - .12) { float ce = floor(q.x / .34), r = h1(vec2(ce, s)), y0 = .42, hh = .12 + .42 * r * r, w = .05 + .08 * h1(vec2(s, ce + 3.)); float ox = abs(fract(q.x / .34) - .5) * .34; if (q.y < y0) c = vec3(.42, .38, .32) * warm * (.45 + .4 * q.y / y0); else if (r > .22 && q.y < y0 + hh && ox < w * (r > .6 ? 1. : sqrt(max(0., 1. - pow((q.y - y0) / hh, 3.))))) c = ware(h1(vec2(s + 2., ce))) * warm * (.55 + .6 * (1. - ox / w)); }
+  // the display: what this shop sells (CityWares.js), one row half a metre behind the glass, for a café the tables a little further in, and a darker row behind it
+  float t1 = (kind == 9 ? 1.05 : .5) / d.z, t2 = (kind == 9 ? 2.1 : 1.15) / d.z, y0 = WY[kind]; vec3 lamp = warm * .85;
+  if (t2 < t) { vec3 q = o + d * t2; if (q.x > .1 && q.x < W - .1) { vec4 g = goods(q.xy + vec2(.75, kind == 9 || kind == 1 ? 0. : -.16), kind, s + 7., mpp * 1.3); c = mix(c, g.rgb * lamp * .55, g.a); } }
+  if (t1 < t) { vec3 q = o + d * t1; if (q.x > .06 && q.x < W - .06) { if (kind != 9 && kind != 14 && q.y < y0) c = vec3(.42, .38, .32) * warm * (.4 + .35 * q.y / y0); vec4 g = goods(q.xy, kind, s, mpp); c = mix(c, g.rgb * lamp * 1.15, g.a); } }
   return c;
 }
 // Behind the other windows: somebody's room, with a lamp, a picture, a cupboard or books, and curtains 12 cm behind the glass. cl = how much of it is cloth.
@@ -57,14 +60,14 @@ export const NEARBY = 110;
 function wallsMat(holes, deep = LOOK3D.deep) {
   const m = std(holes ? 'City_Rails' : 'City_Walls', { side: holes ? THREE.DoubleSide : THREE.FrontSide, envMapIntensity: 1 });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { night: U.night, time: U.time, facC: U.facC, facN: U.facN, gndC: U.gndC, gndN: U.gndN, sunW: U.sun, eye: U.eye, gaps: U.gaps });
+    Object.assign(s.uniforms, { night: U.night, time: U.time, facC: U.facC, facN: U.facN, gndC: U.gndC, gndN: U.gndN, sunW: U.sun, eye: U.eye, gaps: U.gaps }, holes || !deep ? null : WARE);
     s.vertexShader = 'attribute vec2 aU; attribute vec4 aK; attribute vec3 aT; varying vec2 vU; varying vec3 vT, vWn, vWp; flat varying vec3 vL; varying float vG;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvU = aU / 256.;' + (holes ? '' : ' if (position.y == 0.) { transformed.y -= 24.; vU.y -= .18; }') + ' vL = aK.xyz; vG = aK.w / 255.; vT = pow(mix(vec3(dot(aT, vec3(.3, .55, .15))), aT, aK.x > 13.5 && aK.x < 15.5 ? 1. : .74), vec3(1.9)); vWn = normal; vWp = (modelMatrix * vec4(position, 1.)).xyz;');
-    s.fragmentShader = (!holes && deep ? '#define DEEP\n' : '') + 'precision highp sampler2DArray; uniform sampler2DArray facC, facN, gndC, gndN; uniform float night, time; uniform vec3 sunW, eye; varying vec2 vU; varying vec3 vT, vWn, vWp; flat varying vec3 vL; varying float vG; vec4 fN; float lit; vec3 litC; float shd; vec3 room; float inR; vec3 aptL, tagC; float aptK, tagK;\n' + HASH + ROOFC + (holes ? 'uniform vec4 gaps[12];\n' : ROOM) + s.fragmentShader
+    s.fragmentShader = (!holes && deep ? '#define DEEP\n' : '') + 'precision highp sampler2DArray; uniform sampler2DArray facC, facN, gndC, gndN; uniform float night, time; uniform vec3 sunW, eye; varying vec2 vU; varying vec3 vT, vWn, vWp; flat varying vec3 vL; varying float vG; vec4 fN; float lit; vec3 litC; float shd; vec3 room; float inR; vec3 aptL, tagC; float aptK, tagK;\n' + HASH + ROOFC + (holes ? 'uniform vec4 gaps[12];\n' : deep ? ROOM : '') + s.fragmentShader
       .replace('#include <color_fragment>', holes ? `
         if (vWp.y < 2.2) for (int i = 0; i < 12; i++) { if (gaps[i].z <= 0.) break; if (distance(vWp.xz, gaps[i].xy) < gaps[i].z) discard; }   // run down by a car (CityPhysics.js)
         { vec2 q = vec2(vU.x * 3., vU.y); float w = fwidth(q.x) * 1.2, bar = abs(fract(q.x / .13) - .5) * .13; float a = vL.x > 17.5 ? step(.86, q.y) + step(abs(q.y - .45), .06) + step(abs(fract(q.x / 1.6) - .5) * 1.6, .035) : 1. - smoothstep(.009, .009 + w, bar); a += step(.955, q.y) + step(q.y, .05); a = max(a, smoothstep(.10, .22, w) * .42);
           if (a < .4) discard; diffuseColor.rgb = vT; fN = vec4(.5, .5, .45, 0.); lit = 0.; shd = 1.; inR = 0.; }` : `
-        { float L = vL.x; vec2 uv = vU / 8., dx = dFdx(uv), dy = dFdy(uv); bool near = L > 19.5; if (near) L -= 3.; if (L < 13. && L != 10.) { float r = floor(vU.y); uv.y = ((r < 1. ? r : 1. + mod(r - 1., 7.)) + vU.y - r) / 8.; } bool hedge = !near && L > 18.5; if (hedge) { uv = vU * 1.7 / 8.; L = 16.; }
+        { float L = vL.x; vec2 uv = vU / 8., dx = dFdx(uv), dy = dFdy(uv), fwU = (abs(dx) + abs(dy)) * 8.; bool near = L > 19.5; if (near) L -= 3.; if (L < 13. && L != 10.) { float r = floor(vU.y); uv.y = ((r < 1. ? r : 1. + mod(r - 1., 7.)) + vU.y - r) / 8.; } bool hedge = !near && L > 18.5; if (hedge) { uv = vU * 1.7 / 8.; L = 16.; }
           if (!near && L > 15.5) { vec3 An = abs(vWn); vec3 Wm = mod(vWp, 480.); uv = (An.y > .6 ? Wm.xz : An.x > An.z ? Wm.zy : Wm.xy) / 6.; dx = dFdx(uv); dy = dFdy(uv); if (abs(dx.x) + abs(dy.x) + abs(dx.y) + abs(dy.y) > 2.) dx = dy = vec2(.002); }
           uv.y = 1. - uv.y; vec4 c = textureGrad(facC, vec3(uv, L), dx, dy); bool own = true; vec3 t = vT; shd = 1.; inR = 0.; room = aptL = tagC = vec3(0.); aptK = tagK = 0.;
 #ifdef DEEP
@@ -77,7 +80,7 @@ function wallsMat(holes, deep = LOOK3D.deep) {
                 if (c2.a < .5) { c = c2; fN = textureGrad(facN, vec3(fuv(p, row, L), L), dx, dy); vec3 S3 = vec3(dot(sunW, Tw), sunW.y, dot(sunW, Nw)); if (S3.z > .02) { vec2 q = p + clamp(vec2(S3.x / 3., S3.y / 3.4) / max(S3.z, .1) * dp, -.16, .16); shd = 1. - smoothstep(.35, .65, textureLod(facC, vec3(fuv(q, row, L), L), 0.).a); } }
                 else { float side = textureLod(facC, vec3(fuv(vec2(p.x, vU.y), row, L), L), 0.).a; c = vec4(vec3(side > .5 ? .46 : of.y > 0. ? .3 : .6), .9); fN = vec4(.5, .5, .9, 0.); shd = side > .5 || of.y > 0. ? .25 : .8; }
               } else if (far < 16.) { vec2 g = vec2(vU.x * 3., vU.y * 3.4); float k = smoothstep(16., 6., far), a = texture(gndC, vec3(g * .55, 1.)).g / .49, b = texture(gndC, vec3(g.yx * .17, 1.)).g / .49; c.rgb *= mix(1., a * mix(1., b, .5), .5 * k); fN.xy += (texture(gndN, vec3(g * .55, 1.)).xy - .5) * .45 * k; }
-              if (vU.y < 1. && vL.z > 3.5 && mod(vL.z, 2.) > .5 && fN.w > .3 && fN.z < .2 && far < 55. && (L < .5 || L == 4. || L == 5. || L == 11.)) { room = shopRoom(vec2(fract(p.x) * 3., p.y * 3.4), normalize(vec3(R3.xy, max(R3.z, .05))), floor(p.x) + vL.y * 13., far); inR = smoothstep(55., 38., far); c.rgb = mix(c.rgb, vec3(.012), inR); }
+              if (vU.y < 1. && vL.z > 3.5 && mod(vL.z, 2.) > .5 && fN.w > .3 && fN.z < .2 && far < 55. && (L < .5 || L == 4. || L == 5. || L == 11.)) { room = shopRoom(vec2(fract(p.x) * 3., p.y * 3.4), normalize(vec3(R3.xy, max(R3.z, .05))), floor(p.x) + vL.y * 13., far, shopKind(vWp.xz + Tw.xz * (floor(p.x) + .5 - vU.x) * 3., floor((floor(p.x) + vL.y * 13.) / 2.)), max(fwU.y * 3.4, fwU.x * 1.4)); inR = smoothstep(55., 38., far); c.rgb = mix(c.rgb, vec3(.012), inR); }
               else if (vU.y >= 1. && fN.w > .3 && fN.z < .2 && far < 46. && (L < 4.5 || L == 7. || L == 11.)) { float cl; aptL = flat_(vec2(fract(p.x) * 3., (p.y - row) * 3.4), normalize(vec3(R3.xy, max(R3.z, .05))), floor(p.x) + row * 17. + floor(vL.y * 97.), cl); aptK = smoothstep(46., 24., far); c.rgb = mix(c.rgb, aptL * mix(.06, .32, cl), aptK * .85); }
               else if (vU.y < 1. && c.a > .5 && mod(vL.z, 2.) > .5 && far < 40. && L < 4.5) {   // tags, one every fifteen metres or so
                 vec2 q = vec2(vU.x * 3., vU.y * 3.4); float ce = floor(q.x / 2.3), r = h1(vec2(ce, floor(vL.y * 57.) + 3.)); if (r < .15) { vec2 g = vec2((fract(q.x / 2.3) - .5) * 4.6 / (.7 + .9 * h1(vec2(ce, 6.))), (q.y - 1.05 - .5 * h1(vec2(ce, 5.))) * 3.6); float f = .5 * sin(g.x * 7. + r * 90.) + .3 * sin(g.x * 17. + r * 400.) + .18 * sin(g.x * 29.), ln = smoothstep(.16, .06, abs(g.y - f)) * step(abs(g.x), .95) + smoothstep(.08, .02, abs(g.y + .9 + g.x * .12)) * step(abs(g.x), .8); tagC = r < .06 ? vec3(.02) : r < .09 ? vec3(.5, .52, .54) : r < .12 ? vec3(.04, .09, .4) : vec3(.4, .03, .05); tagK = min(ln, 1.) * .82 * smoothstep(40., 24., far); } }
@@ -95,7 +98,7 @@ function wallsMat(holes, deep = LOOK3D.deep) {
           if (near) { bool sh2 = L < 17.5 && fract(vU.y / 8.) * 8. > 2. && fract(vU.y / 8.) * 8. < 3.; if (sh2) { lit = fN.w * night * (.75 + .35 * r2); litC = vec3(1., .84, .62); } litC *= .16 + 1.5 * dot(c.rgb, vec3(.3, .5, .2)); } if (vL.z > 7.5) { lit = night * 1.5; litC = vec3(1., .9, .72); } } }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(fN.z, .04, 1.);')
       .replace('#include <normal_fragment_maps>', holes ? '' : `{ vec3 N = normalize(vWn), T = abs(N.y) > .985 ? vec3(1., 0., 0.) : normalize(abs(N.y) < .02 ? vec3(N.z, 0., -N.x) : vec3(-N.z, 0., N.x)), B = abs(N.y) < .02 ? vec3(0., 1., 0.) : cross(N, T) * (N.y > .985 ? 1. : 1.); vec2 n = (fN.xy * 2. - 1.) * clamp(1.25 - length(vViewPosition) / 130., 0., 1.) * smoothstep(.12, .3, fN.z); normal = normalize((viewMatrix * vec4(normalize(N + T * n.x + B * n.y), 0.)).xyz); }`)
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += litC * lit * 1.35 + room * inR * mix(.2, 1.1, night);')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += litC * lit * 1.35 + room * inR * mix(.27, 1.1, night);')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= shd; reflectedLight.directSpecular *= shd;
         { float gl = smoothstep(.5, .1, roughnessFactor); if (gl <= 0.) reflectedLight.indirectSpecular *= .35; else { vec3 vD = normalize(vWp - eye), rW = reflect(vD, normalize(vWn)); float az = atan(rW.x, rW.z) * 5. + vL.y, sk = .34 + .2 * h1(vec2(floor(az), 3.)); sk = smoothstep(sk - .04, sk + .04, rW.y + vWp.y * .012);   // low down a pane shows the house across the street, higher up the sky

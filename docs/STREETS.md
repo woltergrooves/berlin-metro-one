@@ -52,6 +52,10 @@ Which house: `age` follows from `body`: `old` (stucco, blocks, brickold, old, ro
 | `pipe`, `chim`, `life`, `awnAuto` | rain pipe (`'l'` = at the left), number of chimneys, things on balconies, awnings by themselves |
 | `ivy` | `[[from u, to u, from y, to y]]` in metres along the main front |
 | `aus` | signs at right angles `[[0..1 along the front, 'BAR', board, letters]]`. The city hangs the names flat on the wall (CityLife), so say WHAT it is here, not the name again. Room for 64 different ones in the whole game |
+| `stripe` | stripes on all awnings of the house: 1, 0 or a colour (without a word: on about half of the houses) |
+
+**Shop windows (`src/city/CityWares.js`, 29 Dec 2026), the whole city, also outside the streets.** What stands behind the glass follows from the shop that is really there: its kind (CityLife, `places`) and words in its name (Blumen, Handy, Friseur, Bäckerei …). A window without a known shop gets a kind by its seed. Fourteen kinds: clothes, books, bakery, bar, spaeti, phones, fruit, plants, cafe, hair, pharmacy, home, shoes, office (nothing but a plant). Another kind for a word in a name: one line in `NAMES`. Drawn on one sheet of 1024 px (5.6 MB, 1.4 MB on phones), no meshes, up to 55 m away. With `base: 'shop'` and `'vault'` always, with `arcade` and `lobby` only where a shop is known.
+City signs move up to 3 m along the wall, or get shorter, so that they never hang across a house door or gate (`DOORS`). Awnings have a case, a front bar and arms. Bays (`bays`) have sills, bands and streaks on all three sides. `plain` has a smooth band round each window and a zinc sill where `sill` is not given.
 
 Also new: `body: 'plain'` (old house that lost its stucco: smooth, painted sashes). With `base: 'stucco'` an awning hangs under the city's signs. Cost: about 330 triangles in at most 2 meshes per house, made when you come within about 65 metres, a few milliseconds a frame at most.
 
