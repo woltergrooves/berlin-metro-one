@@ -10,7 +10,7 @@ export const LOOK = {
   // ? (R) · 1 storeys, 4/4 m · seen 2025: pavilion of the school between trees, one storey, flat roof
   sx_1: { body: 'office', col: '#cfccc0', base: null, st: 3.9, bay: 2.6, cornice: 0.15, roof: '#8f8a7e', age: 'new' },
   // 12 (R) · 5 storeys, 18/22 m · seen 2025: white, a shallow bay, loggias at the right end, red dormers
-  s12: { body: 'plain', col: '#e9e9e4', line: '#f2f1ec', base: 'stucco', h0: 4.2, st: 3.55, bay: 3.07, sill: 1, slope: '#8f3a2d', dorm: 9, dormCol: '#b84a38', bays: [{ u: 0.36, w: 2.8, d: 0.3, cut: 0.01 }], balc: [{ every: 9, off: 5, w: 0.95, d: 0.9, kind: 'solid', rail: '#dcdcd6' }], aus: [[0.25, ...HANDY], [0.7, ...KOND]] },
+  s12: { body: 'plain', col: '#e9e9e4', line: '#f2f1ec', base: 'stucco', h0: 4.2, st: 3.55, bay: 3.07, sill: 1, slope: '#8f3a2d', dorm: 9, dormCol: '#b84a38', top: 'plain', topCol: '#9a4232', bays: [{ u: 0.36, w: 2.8, d: 0.3, cut: 0.01 }], balc: [{ every: 9, off: 5, w: 0.95, d: 0.9, kind: 'solid', rail: '#dcdcd6' }], aus: [[0.25, ...HANDY], [0.7, ...KOND]] },
   // 14 (R) · 5 storeys, 19/22 m · seen 2025: dark grey stucco with hoods, green metal roof, corner to Hobrechtstraße
   s14: { body: 'stucco', col: '#c2b9a9', line: '#d3cbbb', base: 'stucco', h0: 4.2, st: 3.80, bay: 2.60, sill: 2, slope: '#56735f', slopeSkin: 'seam', cornice: 0.7, awn: '#7a1f1a', awnIf: k => k < 4, aus: [[0.4, ...FLEISCH]] },
   // 13 (L) · 5 storeys, 19/22 m · seen 2025: salmon plaster, white sills, red tiles, cut corner, one balcony stack at the right
@@ -140,7 +140,7 @@ export const LOOK = {
   // 85 (L) · 6 storeys, 19/22 m · seen 2025: cream, six low storeys, solid white balconies, a terrace cut into the brick red mansard
   s85: { body: 'plain', age: 'mid', col: '#e8dfcd', line: '#f0e9db', base: 'stucco', h0: 4.2, st: 3.02, bay: 2.59, sill: 1, slope: '#b0533d', cornice: 0.2, chim: 0, balc: [{ every: 9, off: 1, w: 1.8, kind: 'solid', rail: '#efece4' }, { every: 9, off: 5, w: 0.95, kind: 'solid', rail: '#efece4' }], aus: [[0.7, ...LAMPEN]] },
   // 86+88 (R) · 7 storeys, 22/22 m · seen 2025: new building of the 1980s, seven storeys on an eight-sided corner, bays with dark lids
-  s86: { body: 'plain', age: 'mid', col: '#cbc9c3', line: '#b9b7b1', base: 'stucco', h0: 4.2, st: 3.00, bay: 2.63, sill: 1, cornice: 0.25, roof: '#a58a5c', roofSkin: 'gravel', chim: 0, balc: [{ every: 9, off: 1, w: 1, d: 1, kind: 'solid', rail: '#dad9d5' }], aus: [[0.5, ...KIOSK]] },
+  s86: { body: 'plain', age: 'mid', col: '#cbc9c3', line: '#b9b7b1', base: 'stucco', h0: 4.2, st: 3.00, bay: 2.63, sill: 1, cornice: 0.25, roof: '#8f8674', roofSkin: 'gravel', chim: 0, balc: [{ every: 9, off: 1, w: 1, d: 1, kind: 'solid', rail: '#dad9d5' }], aus: [[0.5, ...KIOSK]] },
   // 87 (L) · 5 storeys, 3/23 m · seen 2025: white, long, two bays with balconies on top, balconies on the corner, red tiles, white awnings
   s87: { body: 'plain', col: '#ebe5d8', line: '#f3efe5', base: 'stucco', st: 3.88, bay: 2.71, sill: 1, slope: '#c04a38', cornice: 0.35, h0: 4.1, bays: [{ u: 0.3, w: 3.8, d: 0.6, from: 0, to: 3, balcony: {} }, { u: 0.73, w: 3.6, d: 0.6, from: 0, to: 3, balcony: {} }], balc: [{ every: 9, off: 0, w: 0.95, rail: '#5d5348' }, { every: 9, off: 4, w: 1, from: 1, to: 3, rail: '#5d5348' }], awn: '#e3e0d6', awnIf: k => k > 5, aus: [[0.3, ...LAMPEN], [0.8, ...GRILL]] },
   // 90 (R) · 7 storeys, 19/23 m · seen 2025: the other half of the new corner: grey, dark roof with dormers, supermarket below
@@ -178,7 +178,7 @@ export const LOOK = {
   // Erkstraße 14 (R) · 5 storeys, 19/20 m · seen 2025: grey post-war corner, square windows, flat roof
   sx_2: { body: 'punch', age: 'mid', col: '#c3bdae', line: '#aeb0a6', base: 'stucco', cornice: 0.15, roof: '#85867f', chim: 0, awn: '#3f4a55', awnIf: k => k < 3, aus: [[0.3, ...BAK], [0.75, ...BAR]], h0: 4.2, st: 3.65, bay: 2.44 },
   // 107 (L) · 5 storeys, 24/30 m · 1901 · Polizeiabschnitt 54 · monument 09090532 · monument 09090532 · seen 2025: police station of 1901/02: red brick on a sandstone foot, stepped gable, corner turrets with lead caps, a great arched door
-  s107: { body: 'brickold', base: 'foot', baseCol: '#c9bb9f', col: '#d98a76', line: '#c9bb9f', h0: 4.6, slope: '#4e555d', slopeSkin: 'bitumen', cornice: 0.35, wear: 0.2, awnAuto: 0, flower: 0, st: 3.65, bay: 3.35, at: ({ x, front }) => (front && x < 2100 ? { h0: 4.8 } : null) },
+  s107: { body: 'brickold', base: 'foot', baseCol: '#c9bb9f', col: '#d98a76', line: '#c9bb9f', h0: 4.6, slope: '#4e555d', slopeSkin: 'bitumen', cornice: 0.35, wear: 0.2, awnAuto: 0, flower: 0, st: 3.65, bay: 3.35, at: ({ x, front }) => (front && x < 2100 ? { h0: 4.8, st: 4.67, bay: 2.7 } : null) },
   // 110 (R) · 5 storeys, 23/23 m · seen 2025: white, two columns of bays with half columns and heads, brown red mansard with grey dormers
   s110: { body: 'stucco', col: '#eaeae6', line: '#f7f7f4', base: 'stucco', h0: 4.2, st: 4.62, bay: 2.81, sill: 2, slope: '#7b382e', dorm: 4.5, dormCol: '#a4a7a8', cornice: 0.8, bays: [{ u: 0.3, w: 3.8, d: 0.7, from: 0, to: 3, balcony: {} }, { u: 0.72, w: 3.8, d: 0.7, from: 0, to: 3, balcony: {} }], aus: [[0.5, ...ARZT]] },
   // 112 (R) · 5 storeys, 19/23 m · seen 2025: dusty rose, brown red tiles, small terraces

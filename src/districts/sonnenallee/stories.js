@@ -16,8 +16,8 @@ export const LINES = [
 export const PLATES = [
   ['s23', 1290, 3643, 'Sonnenallee 21 to 23', 'Flats of the years after the war, designed in 1953 by the architect Helmut Ollk and finished in 1955. No stucco, light rooms, balconies. The house is listed because it shows its time so clearly.'],
   ['s70', 1724, 3972, 'Sonnenallee 70', 'The master mason Hermann Serno built this house from 1903 to 1905, together with Joseph Serno. It belonged to the family that built it. From 1983 to 1985 it was converted.'],
-  ['s79', 1852, 4035, 'Ernst-Abbe-Schule', 'The town of Rixdorf had this school built in 1901 and 1902, to plans by Hermann Weigand. A few years later Reinhold Kiehl added a school for the smallest. Rixdorf has been called Neukölln since 1912.'],
+  ['s79', 1852, 4035, 'Ernst-Abbe-Schule', 'The town of Rixdorf had this school built in 1901 and 1902, to plans by Hermann Weigand. A few years later Reinhold Kiehl added a preparatory school. Rixdorf has been called Neukölln since 1912.'],
   ['s107', 2097, 4241, 'Police station', 'Built in 1901 and 1902 for the police of Rixdorf. Paul Kieschke and Oskar Launer, architects of the state, gave it red brick, a stepped gable and a door like that of a castle.'],
   ['s133', 2306, 4419, 'Beamten-Wohnungsverein', 'A building society of civil servants in Rixdorf put up this block between 1905 and 1908. The architects Patzrek and von Januszkiewicz laid it out around green courtyards, so that light came in from both sides.'],
-  ['s130', 2278, 4440, 'Sonnenallee 130 and 132', 'Fritz Wandrey designed this house for a doctor. Work on it began in 1914 and ended in 1918, in the years of the First World War, when hardly anything else was being built.'],
+  ['s130', 2278, 4440, 'Sonnenallee 130 and 132', 'Fritz Wandrey designed this house for a doctor. Work on it began in 1914 and ended in 1918, all through the First World War.'],
 ];
