@@ -37,4 +37,34 @@ Own styles beside the common ones: `street(DATA, { styles: { tiles: { bay: 3, �
 
 `stories.js`: `PLATES` `[house, x, z, title, text]` to read on the wall, `LINES` for passers-by, `SCENES`. `SIGHTS` in houses.js: `{ t1: ['Soho House', 45, 'One short line'] }`.
 
+## What comes by itself (`src/districts/streetdetail.js`, 29 Dec 2026)
+Every old house gets this without a word in houses.js, chosen by its id, so it is the same on every visit and device: a house door or a gate with surround, step, bells, lamp and number, piers between the shops, some awnings, dirt along the foot, streaks under sills and cornice, mended plaster (smooth fronts only), a few open windows and flower boxes, gutter and rain pipe, chimneys, now and then a dish or an aerial, plants, chairs and washing on balconies (`balc`), tags, stickers and posters. Colours shift a little per house. Gables over a neighbour are bare fire walls.
+
+Which house: `age` follows from `body`: `old` (stucco, blocks, brickold, old, round, plain, court), `mid` (twenties, fifties, slab, works: no awnings, chimneys or mended plaster), `new` (all others: nothing). How much is written on the walls follows from the place (`wearAt`: Kreuzberg 1, Neukölln 0.9, the west 0.12). For a whole street: `marks({ …, wear: 0.5 })`.
+
+| field | what (0 = none, unless said otherwise) |
+|---|---|
+| `age`, `fine` | `'old' \| 'mid' \| 'new'`; `fine: 0` = nothing of this (chimneys: `chim: 0`), `fineTo` metres up to where it is drawn (58 + half the front) |
+| `ground` | ground floor from left to right as you face it: `'ssgws'` s shop, w window, d door, g gate. For `base: 'stucco'`; with `shop`, `vault`, `foot`, `plinth` only d and g count |
+| `door`, `doorCol`, `pass` | which door (0 to 3), its tint, gate shut (0) or a grille with a look into the yard (1) |
+| `tone`, `wear`, `dirt`, `mend` | colour shift (1), writing 0 to 1, streaks and dirt, number of mended places |
+| `open`, `flower`, `dish` | share of the windows (0.05, 0.07, 0.02) |
+| `pipe`, `chim`, `life`, `awnAuto` | rain pipe (`'l'` = at the left), number of chimneys, things on balconies, awnings by themselves |
+| `ivy` | `[[from u, to u, from y, to y]]` in metres along the main front |
+| `aus` | signs at right angles `[[0..1 along the front, 'BAR', board, letters]]`. The city hangs the names flat on the wall (CityLife), so say WHAT it is here, not the name again. Room for 64 different ones in the whole game |
+
+Also new: `body: 'plain'` (old house that lost its stucco: smooth, painted sashes). With `base: 'stucco'` an awning hangs under the city's signs. Cost: about 330 triangles in at most 2 meshes per house, made when you come within about 65 metres, a few milliseconds a frame at most.
+
+## The example: Oranienstraße 17 to 30
+1. Count storeys and axes on the oblique photo first: `st`, `bay`, `h0` (4.0 to 4.4). Nothing else matters as much.
+2. Is there still stucco? Then `stucco` with `sill: 2`. Smooth front: `plain` with `sill: 1`. Mixing the two makes the street.
+3. Colours paler than you think: `#dcbd88` is a strong ochre in the sun. `line` a little lighter than `col`.
+4. `slope` as on the photo: red tiles, brown tiles, or grey with `slopeSkin: 'bitumen'`. Neighbours differ.
+5. `ground`: one `d` or `g` a house, the gate where the photo shows the way to the yard.
+6. A part that stands forward: `bays` with `d: 0.25, cut: 0.01`. A real Erker: `d: 0.6` or more.
+7. Awnings (`awn`, `awnIf`) in the colours of the photo, not on every shop.
+8. `aus` for one shop in three, from the facts file.
+9. One thing per house that nobody else has: ivy, a gable, a balcony, a door colour.
+10. Leave the rest to the builder, then look at eye level by day, at 21h in December and in rain.
+
 Known limits of the builder: pieces of a round corner shorter than about a metre have no window (kudamm/extras.js `bend` puts them in), fronts that stand behind a low row of shops count as yard walls in the survey (kmallee/lib.js gives them their front back).
