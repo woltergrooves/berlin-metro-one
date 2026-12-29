@@ -30,8 +30,10 @@ STREETS={'torstrasse':('Torstraße',['Mitte','Pankow'],(-1480,-1300,560,-820),30
  'brunnenstrasse':('Brunnenstraße',['Mitte'],(-1250,-3210,-430,-1170),32),
  'danziger':('Danziger Straße',['Pankow'],(330,-2420,1750,-1200),32),
  'schlossstrasse':('Schloßstraße',['Steglitz-Zehlendorf'],(-6660,5950,-5540,7230),34),
- 'altspandau':('Carl-Schurz-Straße',['Spandau'],(-14400,-2700,-13300,-1500),20),
- 'altkoepenick':('Alt-Köpenick',['Treptow-Köpenick'],(10800,7000,12200,8400),24),
+ 'carlschurz':('Carl-Schurz-Straße',['Spandau'],(-14110,-2570,-13670,-2010),22),
+ 'breitespandau':('Breite Straße',['Spandau'],(-13890,-2490,-13560,-2080),22),
+ 'altkoepenick':('Alt-Köpenick',['Treptow-Köpenick'],(11040,8170,11220,8630),24),
+ 'gruenstrasse':('Grünstraße',['Treptow-Köpenick'],(11090,8470,11310,8570),20),
  'berliner':('Berliner Straße',['Pankow'],(230,-5720,570,-3890),34)}
 FW=Transformer.from_crs(25833,4326,always_xy=True); BK=Transformer.from_crs(4326,25833,always_xy=True)
 def city(g): return warp(lambda x,y,z=None:(np.asarray(x)-392000,5820000-np.asarray(y)),g)
