@@ -68,7 +68,7 @@ def main(id):
         if t=='relation' and (g.get('building') or g.get('building:part')):
             L=[LineString(wid[m['ref']]) for m in e['members'] if m['type']=='way' and m['role']!='inner' and len(wid.get(m['ref'],[]))>1]
             if L: B+= [(g,p) for p in shapely.polygonize(L).geoms] if L else []
-    ax=[LineString(p) for t,p in ways if t.get('name')==street and t.get('highway') and t['highway'] not in('footway','cycleway','path','steps','pedestrian','platform') and len(p)>1]; ax=[l.intersection(box(x0,z0,x1,z1)) for l in ax]; axis=unary_union([l for l in ax if not l.is_empty]); 
+    axl=lambda no:[LineString(p) for t,p in ways if t.get('name')==street and t.get('highway') and t['highway'] not in no and t.get('area')!='yes' and len(p)>1]; ax=axl(('footway','cycleway','path','steps','pedestrian','platform')); ax=ax if sum(l.length for l in ax)>120 else axl(('cycleway','path','steps','platform')); ax=[l.intersection(box(x0,z0,x1,z1)) for l in ax]; axis=unary_union([l for l in ax if not l.is_empty]); 
     POI=[(e['tags'],Point(XY[i])) for (t,i),e in E.items() if t=='node' and e.get('tags') and any(k in e['tags'] for k in('shop','amenity','office','tourism','craft','leisure','memorial','historic','entrance')) and e['tags'].get('name')]
     # main course of the street: middle line through its ways, west to east or north to south
     pts=np.array([l.interpolate(s).coords[0] for g in (axis.geoms if hasattr(axis,'geoms') else [axis]) for l in [g] for s in np.arange(0,max(l.length,1),6)]); hor=np.ptp(pts[:,0])>np.ptp(pts[:,1]); k=0 if hor else 1; line=[]
