@@ -7,7 +7,7 @@
 // In:  { id, base, what: 'way', ax, az, bx, bz, mode: 'foot' | 'bike' | 'car', a (direction of the car, map angle), now: [minute, weekday, minutes a second] }   or   { id, base, what: 'cell', i, j }: streets, water and parks to draw
 // Out: { id, P: [x, z, …], K: [kind of the piece that ends at point n], O: [how far to the right you drive, m], T: [seconds on a free road, 0 at the start], W: [seconds more because of the traffic], M: [turns] }   or null
 import { inRing, jam, crawl } from '../state/Rush.js';
-const S = 2000, Q = 4, TOP = 58, tiles = new Map(); let list = null, net = null;
+const S = 2000, Q = 4, TOP = 90, tiles = new Map(); let list = null, net = null;
 const unzip = async u => (u[0] === 0x1f ? new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : u);
 const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url} ${r.status}`); return unzip(new Uint8Array(await r.arrayBuffer())); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** A list that always gives the smallest first. */

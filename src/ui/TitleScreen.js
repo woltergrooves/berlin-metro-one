@@ -5,6 +5,7 @@
 // The words, the picture and the line stand in index.html and styles.css, so that you see them at once. Settings here are the same keys that the game reads itself.
 import { CREDITS } from '../data/credits.js';
 import { Loading } from './LoadingScreen.js';
+import { device } from '../state/Device.js';
 
 const boot = document.getElementById('boot'), $ = q => boot.querySelector(q), sheet = $('.tl-sheet'), menu = $('.tl-menu'), MENU = 'berlin-to-menu';
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
@@ -42,13 +43,13 @@ const isOn = ([k, , , on]) => (on ? get(k) !== '0' : get(k) === '1');
 const SHEETS = {
   load: () => `<h2>Load game</h2>${saves.map(s => `<button class="row" data-save="${s.id}"><span><b>${name(s)}</b><small>${facts(s)}${s.where ? ', ' + esc(s.where) : ''}${day(s.savedAt)}</small></span><span class="play">Play</span></button>`).join('')}`,
   new: () => { const s = saves.find(q => q.id === 'main'); return `<h2>Start a new game?</h2><p>This replaces your game on day ${s.day} with ${euro(s.cents)}. You cannot get it back.${saves.some(q => q.id === 'test') ? ' Your kept test save stays.' : ''}</p><div class="do"><button data-save="new" class="go">Start new game</button><button data-close>Keep my game</button></div>`; },
-  settings: () => { const q = PICTURE.some(p => p[0] === get('berlinLife.quality')) ? get('berlinLife.quality') : mobile ? 'midden' : 'hoog'; return `<h2>Settings</h2><div class="row wrap"><span><b>Picture</b><small>Lower runs smoother, higher looks better.</small></span><span class="seg">${PICTURE.map(([k, n]) => `<button data-pic="${k}" aria-pressed="${k === q}">${n}</button>`).join('')}</span></div>${SWITCHES.map((s, i) => `<button class="row" role="switch" aria-checked="${isOn(s)}" data-sw="${i}"><span><b>${s[1]}</b><small>${s[2]}</small></span><span class="sw"></span></button>`).join('')}<div class="row"><span><b>Controls</b><small>${mobile ? 'Left thumb walks, right thumb looks around. The yellow button does what it says.' : 'Walk with WASD or the arrows, click to look around with the mouse, Esc lets go. E is the yellow button, space jumps, P is your phone, M is the map.'}</small></span></div>`; },
+  settings: () => { const q = PICTURE.some(p => p[0] === get('berlinLife.quality')) ? get('berlinLife.quality') : mobile ? 'midden' : 'hoog'; return `<h2>Settings</h2><div class="row wrap"><span><b>Picture</b><small>${device.crashed || device.lean > (device.phone ? 1 : 0) ? 'The memory was full last time, so the city is drawn lighter now. Choose a picture to try the full one again.' : 'Lower runs smoother, higher looks better.'}</small></span><span class="seg">${PICTURE.map(([k, n]) => `<button data-pic="${k}" aria-pressed="${k === q}">${n}</button>`).join('')}</span></div>${SWITCHES.map((s, i) => `<button class="row" role="switch" aria-checked="${isOn(s)}" data-sw="${i}"><span><b>${s[1]}</b><small>${s[2]}</small></span><span class="sw"></span></button>`).join('')}<div class="row"><span><b>Controls</b><small>${mobile ? 'Left thumb walks, right thumb looks around. The yellow button does what it says.' : 'Walk with WASD or the arrows, click to look around with the mouse, Esc lets go. E is the yellow button, space jumps, P is your phone, M is the map.'}</small></span></div>`; },
   credits: () => `<h2>Credits</h2><div class="credits">${CREDITS}</div>`,
 };
 sheet.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.save) return pick(b.dataset.save); if ('close' in b.dataset) return close();
-  if (b.dataset.pic) { put('berlinLife.quality', b.dataset.pic); sheet.querySelectorAll('[data-pic]').forEach(q => q.setAttribute('aria-pressed', String(q === b))); }
+  if (b.dataset.pic) { put('berlinLife.quality', b.dataset.pic); device.reset(); sheet.querySelectorAll('[data-pic]').forEach(q => q.setAttribute('aria-pressed', String(q === b))); }
   if (b.dataset.sw) { const s = SWITCHES[+b.dataset.sw], v = !isOn(s); put(s[0], v ? '1' : '0'); b.setAttribute('aria-checked', String(v)); level(); }
 });
 boot.querySelector('.tl-scene').addEventListener('click', () => { if (open) close(); });

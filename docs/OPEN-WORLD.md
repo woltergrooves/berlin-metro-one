@@ -45,7 +45,7 @@ Pictures: `build_facades.py`, `build_ground_trees.py`, `build_sky.py`.
 
 ## Driving, things to do, the way out (22 Dec 2026)
 - `src/city/CityDrive.js`: every parked car and every e-scooter that stands in the street can be used. Scooter: first person, 22 km/h.
-  Car: camera behind it, 58 km/h, pulls out of the bay by itself (`lane`), stops for people, other traffic sees it (`asCar`).
+  Car: camera behind it, 108 km/h (`TOP` in data/cars.js; your own 85 to 200), pulls out of the bay by itself (`lane`), stops for people, other traffic sees it (`asCar`).
   Off: `localStorage 'berlin-engine' = '0'` silences the motor. `BerlinWalk3D.drive()`, `.park()`.
 - `src/city/CityPlay.js` (button 🎯): courier with real shops and doors, taxi, five time trials between stations, 63 sights
   (stars on the map). Save section `sandbox`. `BerlinWalk3D.play()`.
@@ -288,7 +288,7 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 
 ## Navigation (23 Dec 2026)
 - **Nets:** `tools/city/build_nav.py` (scan, car, foot) from OpenStreetMap: `nav/car.bin` (all streets for cars: directions, speed limits, lights, forbidden turns, names, lane offset, water and parks) and `w2/` (feet and bikes, squares of 2 km). Every piece is laid over the ground of the game (picture `nav` in `t2`; version 2 keeps the difference with the row above), so a tunnel or passage that the game has not got is never part of a way. Run it again after new tiles.
-- **Search:** `RouteWorker.js`. By car from piece to piece over the whole city (needed for forbidden turns), cost = seconds: limit (at most 58 km/h, what a car does here), lights 6 s, turns 2 to 7 s, turning round 45 s. Compared with a full search on 60 trips: always the same time. On foot and by bike the shortest way is the fastest.
+- **Search:** `RouteWorker.js`. By car from piece to piece over the whole city (needed for forbidden turns), cost = seconds: limit (at most 90 km/h, `TOP` in RouteWorker.js), lights 6 s, turns 2 to 7 s, turning round 45 s. Compared with a full search on 60 trips: always the same time. On foot and by bike the shortest way is the fastest.
 - **Line:** `CityRoute.js` `line()` puts the way on the right-hand side (`P.q`); before a turn to the left on a one-way street with more lanes it goes to the left lane. `follow()` tells place, rest, seconds and next turn. Off the way by 24 m, or 1.6 s against its direction: a new way from there.
 - **Minutes:** `PACE` in `Walk3D.js` learns how fast you really are (section `waypoint`). The card on the map shows every way there is (`waysTo`); on foot the U-Bahn or S-Bahn is chosen when that is faster (`byRail`, `via`), not at night when nothing runs.
 - **Screens:** `NavScreen.js` = on the dashboard (canvas, 25 times a second), `NavSign.js` = over the picture when you look from outside or hold the phone upright. In the driver's seat the car buttons move up (`html.bl-seat`).
@@ -350,3 +350,9 @@ See docs/LIFE.md. `city/OwnCar.js` draws it (parts, turning wheels, plate, lamps
 ## The lists on the map (26 Dec 2026)
 
 `src/city/MapList.js`: a row of signs under the search field of the big map. *List* opens the overview by kind, every other sign its own list, ordered by distance, by district or A to Z, with only what is open if you like. Everything comes from what the map shows anyway (`extra()`, places, sights, stations, marks): a new thing on the map is in the list by itself. A new kind is one line in `KINDS`. Pictures: `tools/city/shots.mjs` with `map: 0.2, list: '' | 'fun' | …, sort, line`.
+
+## Phones, memory and speed (29 Dec 2026)
+- **`state/Device.js`** is the only place that decides how much a device can carry. `device.lean`: 0 iPad and computer · 1 a phone (façade sheets of 512 and then sharp ones of 1024, station pictures halved, one worker, tiles go at 560 m) · 2 after a crash (no sharp façades, 1.5 points, view 330 m / 1700 m) · 3 after another one (as Low). A page that is gone without `pagehide` while it was visible counts as a crash (`berlin-running`). Choosing a picture in the settings starts again at the beginning.
+- **`CitySharp.js`** fills its array sheet by sheet; never keep all unpacked sheets at once, that was 140 MB extra on every device.
+- **`ui/PhoneHud.js`** holds every size and place for a phone, under `html.bl-small`. A new thing on the screen = a line there too. The iPad does not use it.
+- **Speed:** tops in `DRIVE`, a street car does `TOP`. `CityStream.update` loads up to 170 m further in the direction you drive; `CityDrive.known` holds you at 54 km/h when the street ahead is not there yet. Police (`LEVEL`), night races and time trials were raised with it: change them together. Blows above 9 m/s count for a third.

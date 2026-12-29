@@ -12,10 +12,12 @@ export const SIZE = {
 export const PARTS = {
   banger: ['fr', 'frlk'], city: ['fr', 'frlk'], taxi: ['fr', 'frlk'], stroke: ['', 'frlk'], estate: ['fr', 'frlk'], hatch: ['fr', 'frlk'], van: ['', ''], volt: ['', 'frlk'], family: ['', 'frlk'], cabrio: ['', 'f'], hot: ['fr', 'frlk'], saloon: ['', 'frlk'], suv: ['', 'frlk'], coupe: ['f', 'frlk'], sport: ['fr', 'frlk'], super: ['', 'frlk'], car_van: ['', ''],
 };
-/** Fastest (m/s; a car in the street does 16), how hard it pulls (1 = a car in the street), pitch of the engine; e = electric. */
+/** What a car of the street does at most, m/s (108 km/h). It was 16 until 29 Dec 2026: too slow for a map of forty kilometres. Streets, bends and traffic keep you slower, a long straight road does not. */
+export const TOP = 30;
+/** Fastest (m/s; a car in the street does TOP), how hard it pulls (1 = a car in the street), pitch of the engine; e = electric. */
 export const DRIVE = {
-  banger: { top: 15, pull: 0.8, tone: 0.82 }, city: { top: 15, pull: 0.85, tone: 1.12 }, taxi: { top: 15.5, pull: 0.82, tone: 0.76 }, stroke: { top: 13, pull: 0.62, tone: 1.6 }, estate: { top: 15.5, pull: 0.85, tone: 0.78 }, hatch: { top: 16.5, pull: 1.02, tone: 1.05 }, van: { top: 14, pull: 0.7, tone: 0.7 }, volt: { top: 14, pull: 1.05, e: 1 },
-  family: { top: 17, pull: 1.1, tone: 0.98 }, cabrio: { top: 17, pull: 1.1, tone: 0.74 }, hot: { top: 18.5, pull: 1.45, tone: 1.14 }, saloon: { top: 19, pull: 1.75, e: 1 }, suv: { top: 17.5, pull: 1.15, tone: 0.86 }, coupe: { top: 20, pull: 1.6, tone: 0.9 }, sport: { top: 21.5, pull: 1.9, tone: 1.02 }, super: { top: 23.5, pull: 2.3, tone: 1.08 },
+  banger: { top: 28, pull: 0.8, tone: 0.82 }, city: { top: 27, pull: 0.85, tone: 1.12 }, taxi: { top: 29, pull: 0.82, tone: 0.76 }, stroke: { top: 23.5, pull: 0.62, tone: 1.6 }, estate: { top: 29, pull: 0.85, tone: 0.78 }, hatch: { top: 31.5, pull: 1.02, tone: 1.05 }, van: { top: 27, pull: 0.7, tone: 0.7 }, volt: { top: 24, pull: 1.05, e: 1 },
+  family: { top: 34, pull: 1.1, tone: 0.98 }, cabrio: { top: 33, pull: 1.1, tone: 0.74 }, hot: { top: 38.5, pull: 1.45, tone: 1.14 }, saloon: { top: 43, pull: 1.75, e: 1 }, suv: { top: 35, pull: 1.15, tone: 0.86 }, coupe: { top: 44.5, pull: 1.6, tone: 0.9 }, sport: { top: 50, pull: 1.9, tone: 1.02 }, super: { top: 55.5, pull: 2.3, tone: 1.08 },
 };
 export const PAINTS = {
   banger: ['#8d7f62', '#6d7a72', '#7d3b2e'], city: ['#1f5a63', '#a3262a', '#d9c53a', '#e8e6df'], taxi: ['#e3d5a4'], stroke: ['#a9c3b4', '#d9cfa8', '#9db7cc', '#c58f62'], estate: ['#1d4552', '#5a4a36', '#8f979b'], hatch: ['#e5e7e8', '#b02127', '#2a6fa8', '#3b3f44', '#7fae3f'], van: ['#c8472f', '#4d7ea3', '#d8b13a', '#c9c5b8'], volt: ['#2f86c8', '#e9c43d', '#e7e0cc', '#c33b3b'],

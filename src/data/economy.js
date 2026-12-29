@@ -74,7 +74,7 @@ export const CARS = {
 };
 /** Keeping a car. litre: cents for a litre or a kWh · fill = one step at the pump, tank = so many steps go in · permit = parking near home, a week · ticket = a day somewhere else inside the Ring · fine, odds a day, most a week
  *  sell = part of its worth that you get back, never more than that part of what you paid · haggle = at most off the price · can = five litres brought to you · tow = to your own door · dent = part of its worth each dent takes, up to `dents` */
-export const MOTOR = { litre: { petrol: 184, diesel: 206, power: 55 }, fill: 2000, tank: 3, permit: 250, ticket: 400, fine: 4000, odds: 0.3, most: 2, sell: 0.85, haggle: 0.1, can: 2500, tow: 4500, dent: 0.012, dents: 0.35, owe: 4 };
+export const MOTOR = { litre: { petrol: 184, diesel: 206, power: 55 }, fill: 2000, tank: 3, permit: 250, ticket: 400, fine: 4000, odds: 0.3, most: 2, sell: 0.85, haggle: 0.1, can: 2500, tow: 4500, bring: 1200, dent: 0.012, dents: 0.35, owe: 4 };
 /** What a repair costs (roadmap 13d), times CARS[k].cost: [in the garage, second-hand parts and your own hands]. A whole bill is never more than `most` of the price of the car. */
 export const REPAIR = { scratch: [1200, 800], dent: [2500, 1200], lamp: [1800, 800], window: [2800, 1500], bumper: [4500, 1800], door: [6000, 2500], pull: [5500, 3000], smoke: [8000, 4000], engine: [24000, 13000], most: 0.35 };
 /** What a change costs, times CARS[k].cost. back = part of it that you see again when you sell the car · weeks = how long sports tyres last · engine: stage 1, and stage 2 on top of it */

@@ -1,4 +1,4 @@
-// Berlin Life — life/CarFix: 377 real car workshops (data/repair.js) and the tow truck (25 Dec 2026). A board, tyres and somebody in overalls beside the road; Biggi's hall (Workshop.js) stays the place for paint and tuning.
+// Berlin Life — life/CarFix: 377 real car workshops (data/repair.js) and the tow truck (25 Dec 2026). A board, tyres and somebody in overalls beside the road; paint and tuning as well (Workshop.elsewhere). Biggi's hall (Workshop.js) is where you walk round the car and fit second-hand parts yourself.
 //   In your own car next to the board, or on foot with the car close by: repairs, at once while they are open. Shut: the key goes into the box and the car is ready an hour after they open (cars.book).
 //   Tow truck: phone (My cars) or the front of a broken car. To the nearest workshop, with the repair in one go when you like, or to your door.
 import * as THREE from 'three';
@@ -47,7 +47,7 @@ export class CarFix {
   /** Your car that stands close to this workshop, a broken one first. */
   beside(g) { if (!g) return null; const L = this.o.list.filter(c => !c.in && !c.dead && Math.min(Math.hypot(c.x - g.x, c.z - g.z), Math.hypot(c.x - g.bx, c.z - g.bz)) < CLOSE); return L.find(c => !c.fix && cars.repair(c).jobs.length) || L[0] || null; }
   /** Sitting in it, next to the board. */
-  wheel(D, c) { const g = this.nearest(D.x, D.z); if (Math.min(Math.hypot(D.x - g.x, D.z - g.z), Math.hypot(D.x - g.bx, D.z - g.bz)) > WHEEL) return null; const R = cars.repair(c); return R.jobs.length ? { text: `Garage · repairs ${euro(R.drive || R.all)}`, fn: () => this.talk(g, c) } : null; }
+  wheel(D, c) { const g = this.nearest(D.x, D.z); if (Math.min(Math.hypot(D.x - g.x, D.z - g.z), Math.hypot(D.x - g.bx, D.z - g.bz)) > WHEEL) return null; const R = cars.repair(c); return { text: R.jobs.length ? `Garage · repairs ${euro(R.drive || R.all)}, tuning` : 'Garage · paint and tuning', fn: () => this.talk(g, c) }; }
   /** On foot at the board. */
   near(x, z) { const g = this.g; if (!g || Math.hypot(g.x - x, g.z - z) > 2.4) return null; const c = this.beside(g); return c ? { text: c.fix ? 'Ask about your car' : opens(g.w).open ? 'Garage · about your car' : 'Garage · key in the box', fn: () => this.talk(g, c) } : { text: `Garage · ${opens(g.w).text}`, fn: () => note(`🔧 ${MECH.none}`) }; }
   talk(g, c) { const T = this.o.talker; T.where = g.name; T.play(q => this.counter(q, g, c)); }
@@ -55,9 +55,10 @@ export class CarFix {
   // ── The talk ──
   async counter(q, g, c) {
     if (!g) return; const n = this.n++, D = this.o.o.drive(), ask = (t, A) => q.ask(t, A); if (!c) return void await ask(MECH.none, ['I will bring it']); if (c.fix) return void await ask(`“${cars.name(c)}? Ready ${said(c.fix.t)}.”`, ['Then I will wait']);
-    const R = cars.repair(c), L = look(cars.marks(c)), o = opens(g.w); if (!R.jobs.length) return void await ask(one(MECH.whole, n), ['Good to know']);
+    const R = cars.repair(c), L = look(cars.marks(c)), o = opens(g.w); const I = { c, q: this.o.spot.get(c.id), b: this.o.body.get(c.id) || this.o.bodyOf(c) }, tune = () => this.o.shop.elsewhere(q, I, g.name);
+    if (!R.jobs.length) { if (!o.open) return void await ask(`Nobody here. ${o.text}.`, ['Another time']); if (await ask(one(MECH.whole, n), ['Paint and tuning', 'Good to know']) === 0) await tune(); return; }
     const words = L.length > 5 ? `${L.slice(0, 5).join(', ')} and more` : L.join(', '), late = o.open ? 0 : this.ready(g, MIN), A = [[`Repair all of it · ${euro(R.all)}`, null, R.all]]; if (R.drive && R.drive < R.all) A.push([`Only what one drives with · ${euro(R.drive)}`, R.jobs.filter(j => j.drive).map(j => j.id), R.drive]);
-    const k = await ask(o.open ? `${one(MECH.see, n)} “${words[0].toUpperCase()}${words.slice(1)}.”` : `Nobody here. ${o.text}. On the yellow box it says: key in, car done. It would be ready ${said(late)}.`, [...A.map(a => a[0]), 'Not today']), a = A[k]; if (!a) return; if (money() < a[2]) return void await ask(MECH.poor, ['I see']);
+    const k = await ask(o.open ? `${one(MECH.see, n)} “${words[0].toUpperCase()}${words.slice(1)}.”` : `Nobody here. ${o.text}. On the yellow box it says: key in, car done. It would be ready ${said(late)}.`, [...A.map(a => a[0]), ...(o.open ? ['Paint and tuning'] : []), 'Not today']), a = A[k]; if (o.open && k === A.length) return void await tune(); if (!a) return; if (money() < a[2]) return void await ask(MECH.poor, ['I see']);
     if (!o.open) { if (D?.mine?.c === c) return void await ask('The key is still in the ignition, and you are sitting in front of it. Get out first.', ['Of course']); if (cars.book(c, a[1], a[2], g.name, late)) note(`🔑 In the box. ${cars.name(c)} is ready ${said(late)}`); return; }
     if (!cars.mend(c, a[1], a[2], g.name)) return; this.noise(12); await new Promise(ok => setTimeout(ok, 2200)); this.shown(c); note(`🔧 ${a[1] ? 'It drives as it should again' : 'As if nothing had happened'} · −${euro(a[2])}`); await ask(one(MECH.paid, n), ['Thank you']);
   }
@@ -83,7 +84,7 @@ export class CarFix {
       const k = await q.think(`“Breakdown service. The nearest garage is in ${f.g.street}, ${far(f.m)} from you. Shall I come?”`, A.map(a => a[0])); if (A[k][1]) note(`🛻 ${A[k][1]()}`); });
   }
   /** The nearest ones, for the map. */
-  onMap(x, z) { return G.map(g => [Math.hypot(g.x - x, g.z - z), g]).sort((p, q) => p[0] - q[0]).slice(0, 10).map(([, g]) => { const o = opens(g.w); return { k: 'work', name: g.name, x: g.x, z: g.z, icon: 'wrench', label: `Repairs for your car · ${o.text}`, shut: !o.open }; }); }
+  onMap(x, z) { return G.map(g => [Math.hypot(g.x - x, g.z - z), g]).sort((p, q) => p[0] - q[0]).slice(0, 10).map(([, g]) => { const o = opens(g.w); return { k: 'work', name: g.name, x: g.x, z: g.z, icon: 'wrench', label: `Repairs, paint and tuning · ${o.text}`, shut: !o.open }; }); }
   status() { return { live: this.live.size, here: this.g?.name || null }; }
 }
 export const garages = G;

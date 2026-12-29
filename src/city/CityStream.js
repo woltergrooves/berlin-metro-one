@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { SKIP } from './CityLandmarks.js';
 import { ORIGIN } from './CityHouses.js';
 import { sharpen } from './CitySharp.js';
+import { device } from '../state/Device.js';
 import { H } from './CityHeights.js';
 import { Cuts } from './CityCuts.js';
 import { DATA, halls } from './OpenStations.js';
@@ -20,22 +21,24 @@ function free() { this.array = null; }   // vertex data lives on the GPU only
 const _v = new THREE.Vector3();
 export class CityStream {
   constructor(group, { near = 430, keep = 640, far = 2600, low = false } = {}) {
-    Object.assign(this, { group, near, keep, far, low }); LOOK3D.deep = !low; this.tiles = new Map(); this.kms = new Map(); this.missing = new Set(); this.jobs = new Map(); this.seq = 0; this.queue = []; this.stats = { tiles: 0, loads: 0, errors: 0, ms: 0, far: 0 }; this.listeners = [];
-    const n = Math.min(2, (navigator.hardwareConcurrency || 2)); this.workers = Array.from({ length: n }, () => { const w = new Worker(new URL('./CityWorker.js', import.meta.url), { type: 'module' }); w.busy = 0; w.onmessage = e => this.receive(w, e.data); w.onerror = e => { console.error('[City] worker', e.message); this.stats.errors++; }; return w; });
-    this.ready = new Promise(ok => { this._ok = ok; }); if (!low) this.ready.then(() => setTimeout(() => sharpen(globalThis.__berlinMetroGame?.renderer), 2500)); this.shared = []; this.index = null;
+    Object.assign(this, { group, near, keep, far, low }); LOOK3D.deep = !low; this.tiles = new Map(); this.kms = new Map(); this.missing = new Set(); this.jobs = new Map(); this.seq = 0; this.queue = []; this.vx = this.vz = 0; this.stats = { tiles: 0, loads: 0, errors: 0, ms: 0, far: 0 }; this.listeners = [];
+    const n = device.lean ? 1 : Math.min(2, (navigator.hardwareConcurrency || 2)); this.workers = Array.from({ length: n }, () => { const w = new Worker(new URL('./CityWorker.js', import.meta.url), { type: 'module' }); w.busy = 0; w.onmessage = e => this.receive(w, e.data); w.onerror = e => { console.error('[City] worker', e.message); this.stats.errors++; }; return w; });
+    this.ready = new Promise(ok => { this._ok = ok; }); if (!low && device.lean < 2) this.ready.then(() => setTimeout(() => sharpen(globalThis.__berlinMetroGame?.renderer), 2500)); this.shared = []; this.index = null;
     fetch(base + 'index.json').then(r => (r.ok ? r.json() : null)).then(j => { if (j) this.index = { t: new Set(j.t), f: new Set(j.f) }; }).catch(() => {});
     this.cuts = H.off ? null : base + 'h/cuts.bin'; this.cutsReady = H.off; if (this.cuts) Cuts.load(this.cuts).then(() => { this.cutsReady = true; H.cut = Cuts.at; });
     this.textures();
   }
   textures() {
-    const size = this.low ? 512 : 1024, w = this.workers[0]; const main = () => import('./CityTextures.js').then(m => m.buildArrays(base + 'tex/', size)).then(a => { setArrays(a); this._ok(true); }).catch(e => { console.error('[City] textures', e); this.stats.errors++; });
+    const size = this.low || device.lean ? 512 : 1024, w = this.workers[0]; const main = () => import('./CityTextures.js').then(m => m.buildArrays(base + 'tex/', size)).then(a => { setArrays(a); this._ok(true); }).catch(e => { console.error('[City] textures', e); this.stats.errors++; });
     if (typeof OffscreenCanvas === 'undefined') return main(); this.onTextures = a => (a ? (setArrays(a), this._ok(true)) : main()); w.postMessage({ textures: base + 'tex/', size });
   }
   on(f) { this.listeners.push(f); }
   // ── Which tiles ──
   update(x, z, view) {
-    this.x = x; this.z = z; if (!DATA.list) return; const R = this.near, i0 = Math.floor((x - R) / T), i1 = Math.floor((x + R) / T), j0 = Math.floor((z - R) / T), j1 = Math.floor((z + R) / T), want = [];
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const d = this.dist(i, j, x, z); if (d < R) want.push([d, i, j]); }
+    const px = this.x ?? x, pz = this.z ?? z, now = performance.now(), dt = (now - (this.at || now)) / 1000; this.at = now; if (dt > 0) { const u = (x - px) / dt, w = (z - pz) / dt, k = Math.min(1, dt * 1.5), ok = Math.hypot(u, w) < 90; this.vx += ((ok ? u : 0) - this.vx) * k; this.vz += ((ok ? w : 0) - this.vz) * k; }
+    this.x = x; this.z = z; if (!DATA.list) return; const V = Math.hypot(this.vx, this.vz), q = V > 14 ? Math.min(6, 170 / V) : 0, ax = this.vx * q, az = this.vz * q;   // driving fast: what lies ahead comes first, up to 170 m further
+    const R = this.near, i0 = Math.floor((x - R + Math.min(0, ax)) / T), i1 = Math.floor((x + R + Math.max(0, ax)) / T), j0 = Math.floor((z - R + Math.min(0, az)) / T), j1 = Math.floor((z + R + Math.max(0, az)) / T), want = [];
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const d = this.dist(i, j, x, z), e = q ? this.dist(i, j, x + ax, z + az) : d; if (d < R || e < R && d < this.keep - 30) want.push([Math.min(d, e), i, j]); }
     want.sort((a, b) => a[0] - b[0]); for (const [d, i, j] of want) { const k = key(i, j); if (this.tiles.has(k) || this.missing.has(k)) continue; if (this.index && !this.index.t.has(`${i}_${j}`)) { this.missing.add(k); continue; } this.load(i, j, d); }
     for (const [k, t] of this.tiles) { const d = this.dist(t.i, t.j, x, z); t.d = d; if (d > this.keep) { this.drop(k, t); continue; } if (t.chunks) for (const c of t.chunks) { const dc = Math.max(Math.abs(x - c.x) - 125, Math.abs(z - c.z) - 125, 0); if (c.detail) c.detail.visible = dc < 130; if (c.rail) c.rail.visible = dc < 110; if (c.fence) c.fence.visible = dc < 260; if (c.things) c.things.visible = dc < 210; if (LOOK3D.deep) { if (c.walls) c.walls.material = this.close(c.walls, t, x, z) ? walls() : wallsFar(); if (c.street) c.street.material = this.close(c.street, t, x, z) ? t.matS : t.matSF; } } }
     // skyline

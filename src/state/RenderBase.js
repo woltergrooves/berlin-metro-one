@@ -13,6 +13,7 @@
 //
 // Andere systemen zetten deze dingen niet meer. Omgeving lezen: BerlinRender.status().
 import '../city/CityHeights.js';
+import { device } from './Device.js';
 import { FrameGovernor } from './FrameGovernor.js';
 import { PostFX } from './PostFX.js';
 import { StationLight } from './StationLight.js';
@@ -39,7 +40,7 @@ const isMobile = () => (globalThis.matchMedia?.('(pointer: coarse)').matches) ||
 // Phones and tablets, every setting but Low: 2 = on an iPad every point of the screen its own (nothing is stretched, so nothing is soft). It was 1.5 for one evening
 // (23 Dec 2026, for the speed) and that looked out of focus: the player wants it sharp. At 1.85 an iPad drew 40 to 42 pictures a second on High and Medium in the
 // heaviest street, so this costs speed there; FrameGovernor may give back a little, never so much that you see it. An iPhone (3 points per point) has about half as many to draw as an iPad at 2.
-const sharpness = prof => Math.min(globalThis.devicePixelRatio || 1, prof.env && (isMobile() || /Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 2 : prof.pixelRatio) * FrameGovernor.scale;
+const sharpness = prof => Math.min(globalThis.devicePixelRatio || 1, prof.env && (isMobile() || /Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? (device.lean > 1 ? 1.5 : 2) : prof.pixelRatio) * FrameGovernor.scale;
 
 function storedQuality() {
   try { const q = localStorage.getItem(STORE_KEY); if (q && PROFILES[q]) return q; } catch {}
@@ -81,7 +82,7 @@ const counts = { casters: 0, receivers: 0, scans: 0 };
 
 function applyQuality() {
   const r = game.renderer, prof = PROFILES[quality];
-  r.setPixelRatio(sharpness(prof)); PostFX.set(!!prof.post);
+  r.setPixelRatio(sharpness(prof)); PostFX.set(!!prof.post && device.lean < 2);
   r.setSize(globalThis.innerWidth, globalThis.innerHeight, false);
   const wantShadows = !!prof.shadows, wantEnv = prof.env ? envTex : null;
   let recompile = false;
@@ -96,7 +97,7 @@ function applyQuality() {
   // Materialen moeten opnieuw compileren als schaduw of omgevingslicht aan/uit gaat.
   if (recompile) game.scene.traverse(o => { const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => { x.needsUpdate = true; }); });
   if (wantShadows) {
-    const s = prof.shadowSize || 1024;
+    const s = Math.min(prof.shadowSize || 1024, [4096, 2048, 1024, 1024][device.lean]);
     if (rig.key.shadow.mapSize.x !== s) { rig.key.shadow.mapSize.set(s, s); rig.key.shadow.map?.dispose(); rig.key.shadow.map = null; }
     r.shadowMap.autoUpdate = !prof.still; r.shadowMap.needsUpdate = true;   // 'midden': the sun shadow is a still, renewed when you move
     if (prof.still) { if (casterTask) { Tick.cancel(casterTask); casterTask = null; } return; }
@@ -224,7 +225,7 @@ export const RenderBase = {
   install(g) {
     if (game) return;
     game = g;
-    quality = storedQuality() || autoQuality();
+    quality = device.lean > 2 ? 'laag' : storedQuality() || autoQuality();   // two crashes: the lightest one (Device.js)
     const r = g.renderer;
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.NeutralToneMapping;
@@ -245,6 +246,7 @@ export const RenderBase = {
     if (!PROFILES[q] || !game) return false;
     quality = q;
     try { localStorage.setItem(STORE_KEY, q); } catch {}
+    device.reset();
     applyQuality();
     MaterialBase.rescan?.();   // G3a: laag → midden zet Lambert-materialen direct om
     return true;

@@ -12,7 +12,7 @@ const logLife = label => e => console.error(`[Berlin Life] ${label}`, e);
 
 // ── 1. Titelscherm, GLB-modellen, veilige save-basis ─────────────────────────────
 await import('../ui/TitleScreen.js');   // title and main menu: they work before the rest is there
-const { Loading } = await import('../ui/LoadingScreen.js');
+const { Loading } = await import('../ui/LoadingScreen.js'), { device } = await import('../state/Device.js');
 await import('../state/EnglishSaveMigration.js').catch(logLife('English save migration'));   // EN-1: old Dutch save texts → English, once
 void import('../metro/TrainModels.js').then(m => { void m.TrainModels.load('U2'); void m.TrainModels.load('U8'); }).catch(logLife('Train models'));   // the trains come while you choose a save
 await import('../people/Crowd.js').catch(logLife('People'));   // people: models, movement, crowds (22 Dec 2026)
@@ -34,7 +34,7 @@ let game = null;
 
 function launch() {
   if (game) return;   // starts behind the loading card (LoadingScreen.js); SpawnPoint puts you in your place before you see anything
-  hud.show();
+  hud.show(); device.play();
   game = new Game(document.querySelector('#app'), {
     leftZone: document.querySelector('#leftZone'),
     rightZone: document.querySelector('#rightZone'),
@@ -69,6 +69,7 @@ Loading.set(24, 'Lines');
 import('../systems/HomeBase.js').catch(log('home'));
 import('../systems/DeliveryJobs.js').catch(log('Jobs V2'));
 import('../systems/Ambience.js').then(() => import('../systems/CitySound.js')).then(() => import('../systems/CarRadio.js')).catch(log('Ambience'));   // footsteps, station hum, street, stop announcements (22 Dec 2026)
+import('../ui/PhoneHud.js').catch(log('PhoneHud'));   // the same on a telephone, smaller and tidied up (29 Dec 2026)
 import('../ui/HudSkin.js').catch(log('HUD skin'));   // one look for sign, departure board, hints (22 Dec 2026)
 import('../systems/JobMigration.js').catch(log('Legacy job migration'));
 import('../systems/HomeUpgrades.js').catch(log('Home upgrades V1'));
@@ -99,3 +100,4 @@ await import('../state/GameState.js'); // Game State 2.0 stap 1: alleen lezen, l
 // ── 9. Your place in the city; only then does the Start button work ────────────────────────
 Loading.set(54, 'Berlin');
 await (await import('../systems/SpawnPoint.js')).begin(Loading);
+if (device.crashed) hud.notify('The memory was full last time. The city is drawn a little lighter now');

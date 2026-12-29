@@ -42,7 +42,7 @@ export class CityPlay {
   /** Starts of the time trials: [{ r, x, z, best }]. */
   starts() { return (this.first ||= RACES.map(r => { const p = this.place(r.way[0]), e = p && this.city.stations.entries.filter(q => q.place === p)[0]; return p && { r, x: (e?.x ?? p.x), z: (e?.z ?? p.z) }; }).filter(Boolean)).map(q => ({ ...q, best: this.save.best[q.r.id] ? mmss(this.save.best[q.r.id]) : '' })); }
   /** Own cars race in their class (state/Cars.js, klass): a time of its own, and gold is what is good for that car. m/s over the whole way: bronze, silver, gold */
-  bar(k) { return ({ E: [3.6, 5.2, 6.6], D: [4, 5.8, 7.4], C: [4.4, 6.4, 8.1], B: [4.8, 7, 8.9], A: [5.2, 7.5, 9.6], S: [5.6, 8, 10.3], 'S+': [6, 8.6, 11] })[k] || [2.8, 4, 5]; }
+  bar(k) { return ({ E: [4.4, 6.4, 8.2], D: [4.9, 7.1, 9.2], C: [5.4, 7.9, 10.1], B: [5.9, 8.7, 11.2], A: [6.4, 9.4, 12.2], S: [7, 10.1, 13.2], 'S+': [7.5, 10.9, 14.2] })[k] || [2.8, 4, 5]; }
   place(n) { return this.city.stations.places.find(p => p.n === n); }
   quit(text) { const j = this.job; if (!j) return; j.walker?.drop(); this.job = null; j.end instanceof Function && j.end(); this.light(null); this.stop(); this.pill.classList.remove('on'); if (text) this.notify(text); }
   streetOf(t, x, z) { let b = '', bd = 45; for (const e of t.edges || []) if (e.name && e.cls < 8) for (let i = 1; i < e.p.length; i++) { const [ax, az] = e.p[i - 1], [bx, bz] = e.p[i], dx = bx - ax, dz = bz - az, q = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(x - ax - dx * q, z - az - dz * q); if (d < bd) { bd = d; b = e.name; } } return b; }

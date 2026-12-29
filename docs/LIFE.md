@@ -221,3 +221,9 @@ Pictures: `tools/city/shots.mjs` with `then: 'bernauer' | 'zimmer' | 'boese'`.
 - **Out there:** ten things to fish out (also in Discover), two a day that you do not have yet; drifting, bell, swimming from 20 °C, stepping ashore anywhere.
 
 Pictures: `tools/city/shots.mjs` with `boat: ['swan', 0, 30, 0.5]`.
+
+## Brudi brings, and tuning everywhere (29 Dec 2026)
+- **`life/CarBring.js`:** My cars on the phone, €12 (`MOTOR.bring`). Your car starts 100 to 250 m away in the real traffic, comes over the streets, the driver gets out. No way through, a crash or two and a half minutes: it stands in the nearest bay. Also takes a car out of a garage. Check: `node tools/street/bring.mjs`.
+- **Tuning:** `Workshop.elsewhere()` at all 377 workshops while they are open, same prices. Biggi keeps the walk round the car, second-hand parts and the cars to order.
+- **League:** the two Berlin clubs are Hertha BSC and 1. FC Union Berlin (names and colours, no crests, no real players, the chants are our own). The other twelve are invented.
+

@@ -29,8 +29,8 @@ const SEAT = { banger: 0.08, city: -0.02, taxi: 0.06, stroke: 0.06, estate: 0.06
 for (const [k, [L, W, H]] of Object.entries(SIZE)) { const top = k === 'cabrio' ? 1.36 : H, y = top * (k === 'van' ? 0.8 : 0.815), d = y - 0.33; CAR['my_' + k] = { eye: [-W * 0.215, y, SEAT[k]], dash: d, hood: [d + 0.05, d - (H < 1.25 ? 0.2 : 0.1), 0.08 - L / 2], w: W / 2 - 0.05, top, old: OLD.test(k), open: k === 'cabrio' }; }
 const REACH = 0.47, DROP = 0.31, RIM = 0.186, TILT = 0.42, HOME = [Math.PI - 0.3, 0.3], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = t => t * t * (3 - 2 * t), V = (...a) => new THREE.Vector3(...a);
 /** Gear and revs that belong to a speed (m/s). was = the gear you are in: changing down happens later than changing up. */
-export function gear(v, was = 1) { const UPS = [4.2, 7.6, 11.2, 14.4], s = Math.abs(v); let g = clamp(was, 1, 5); while (g < 5 && s > UPS[g - 1]) g++; while (g > 1 && s < UPS[g - 2] - 1.3) g--; return g; }
-export const revs = (v, g) => clamp(850 + Math.abs(v) * [720, 420, 290, 225, 185][g - 1], 850, 4600);
+export function gear(v, was = 1) { const UPS = [6, 12, 19, 27], s = Math.abs(v); let g = clamp(was, 1, 5); while (g < 5 && s > UPS[g - 1]) g++; while (g > 1 && s < UPS[g - 2] - 1.3) g--; return g; }
+export const revs = (v, g) => clamp(850 + Math.abs(v) * [540, 280, 185, 135, 100][g - 1], 850, 4600);
 
 /** The hand on the knob of the gear lever: palm down, thumb to the inside. */
 const KNOB = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 1, 0), V(-1, 0, 0), V(0, 0, 1)));

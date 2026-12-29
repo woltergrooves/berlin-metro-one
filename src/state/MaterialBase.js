@@ -25,6 +25,7 @@
 import * as THREE from 'three';
 import { surfaceFor } from './Surface.js';
 import { Tick } from './Tick.js';
+import { device } from './Device.js';
 
 const PER_FRAME = 1500, SCAN_MS = 2000;
 
@@ -126,7 +127,8 @@ function canvasTex(w, h, draw, srgb = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const ctx = c.getContext('2d', { willReadFrequently: true });
   draw(ctx, w, h);
-  const t = new THREE.CanvasTexture(c);
+  let out = c; if (device.lean && w >= 512 && h >= 256) { out = document.createElement('canvas'); out.width = w / 2; out.height = h / 2; const o = out.getContext('2d', { willReadFrequently: true }); o.imageSmoothingQuality = 'high'; o.drawImage(c, 0, 0, w / 2, h / 2); c.width = c.height = 1; }   // a phone: a quarter of the memory
+  const t = new THREE.CanvasTexture(out);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = maxAniso;

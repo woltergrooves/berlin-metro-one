@@ -3,6 +3,7 @@
 //   Lots         two places where cars are sold (CarLots.js)          Ad     a private seller next to his car, from the site Kleinkram
 //   Workshop     repairs, paint and everything else you can have done, in Biggi's hall (Workshop.js)     Meet   Friday and Saturday evening, beautiful cars in a row (CarMeet.js)
 //   CarFix       377 real workshops beside the road, and the tow truck to the nearest one (CarFix.js)
+//   CarBring     “Brudi brings”: your car comes to where you are (CarBring.js)
 //   Shed         something under a sheet in a village                  Pumps  226 real filling stations (CarPumps.js)
 // Phone: src/phone/CarsPage.js. Console: BerlinStory.cars.status()
 import { cars } from '../state/Cars.js';
@@ -24,6 +25,7 @@ import { send } from './mail.js';
 import { Lot } from './CarLots.js';
 import { Pumps } from './CarPumps.js';
 import { CarFix } from './CarFix.js';
+import { CarBring } from './CarBring.js';
 import { atTime } from '../state/Hours.js';
 import { Shed } from './CarShed.js';
 import { Workshop } from './Workshop.js';
@@ -37,7 +39,7 @@ export function walls(stream, x, z, a, k) { const [L, W] = SIZE[k], h = L / 2, w
 
 export class Cars {
   constructor(o) {
-    cars.reload(); this.o = o; this.t = 0; this.body = new Map(); this.spot = new Map(); this.lidK = 0; const D = o.drive(); if (D) D.fleet = this; this.lots = LOTS.map(d => new Lot(this, d)); this.pumps = new Pumps(this); this.fix = new CarFix(this); this.shed = new Shed(this); this.shop = new Workshop(this); this.meet = new Meet(this);
+    cars.reload(); this.o = o; this.t = 0; this.body = new Map(); this.spot = new Map(); this.lidK = 0; const D = o.drive(); if (D) D.fleet = this; this.lots = LOTS.map(d => new Lot(this, d)); this.pumps = new Pumps(this); this.fix = new CarFix(this); this.bring = new CarBring(this); this.shed = new Shed(this); this.shop = new Workshop(this); this.meet = new Meet(this);
     this.stands = [new Stand(o.life2, { id: 'carseller', name: 'The seller', k: 'm_shirt', seed: 3300, label: () => `The ${this.ad ? nameOf(this.ad.k) : 'car'}`, call: 'You are here for the car?', talk: c => this.private(c) }, () => this.adSpot && [this.adSpot.sx, this.adSpot.sz, this.adSpot.yaw, 1], () => !!this.adSpot), this.shed.stand, this.fix.stand];
   }
   get city() { return this.o.city; } get list() { return cars.list; } get data() { return cars.data; }
@@ -59,10 +61,10 @@ export class Cars {
   // ── Every frame ──
   update(dt, x, z) {
     this.x = x; this.z = z; const D = this.o.drive(), M = D?.mine; if (M) this.driving(dt, D, M);
-    if ((this.t -= dt) <= 0) { this.t = 0.5; for (const c of this.list) if (c !== M?.c) this.stand(c, x, z); for (const id of [...this.body.keys()]) if (!cars.get(id)) this.forget(id); this.adTick(x, z); }
-    for (const c of this.list) { if (c === M?.c) continue; const b = this.body.get(c.id), q = this.spot.get(c.id); if (!b || !q) { b?.see(false); continue; } b.see((q[0] - x) ** 2 + (q[2] - z) ** 2 < 62500); b.at(q[0], q[1], q[2], -q[3], q.rot || null); b.slips(c.note || 0); if (b === this.lidOf) b.lid(this.lidK = Math.max(0, Math.min(1, this.lidK + (LookSheet.on ? dt * 2.2 : -dt * 2.2)))); else if (b.t) b.lid(0); }
+    if ((this.t -= dt) <= 0) { this.t = 0.5; for (const c of this.list) if (c !== M?.c && !this.bring.has(c)) this.stand(c, x, z); for (const id of [...this.body.keys()]) if (!cars.get(id)) this.forget(id); this.adTick(x, z); }
+    for (const c of this.list) { if (c === M?.c || this.bring.has(c)) continue; const b = this.body.get(c.id), q = this.spot.get(c.id); if (!b || !q) { b?.see(false); continue; } b.see((q[0] - x) ** 2 + (q[2] - z) ** 2 < 62500); b.at(q[0], q[1], q[2], -q[3], q.rot || null); b.slips(c.note || 0); if (b === this.lidOf) b.lid(this.lidK = Math.max(0, Math.min(1, this.lidK + (LookSheet.on ? dt * 2.2 : -dt * 2.2)))); else if (b.t) b.lid(0); }
     if (this.adBody) { const s = this.adSpot, n = !!s && Math.hypot(s.x - x, s.z - z) < 250; this.adBody.see(n); const q = this.adQ; if (n && q) this.adBody.at(q[0], q[1], q[2], -q[3], q.rot || null); }
-    for (const l of this.lots) l.update(dt, x, z); this.pumps.update(dt, x, z); this.fix.update(dt, x, z); this.shed.update(dt, x, z); this.shop.update(dt, x, z); this.meet.update(dt, x, z); OwnCar.litter(dt); for (const s of this.stands) s.update(dt, x, z);
+    for (const l of this.lots) l.update(dt, x, z); this.pumps.update(dt, x, z); this.fix.update(dt, x, z); this.bring.update(dt, x, z); this.shed.update(dt, x, z); this.shop.update(dt, x, z); this.meet.update(dt, x, z); OwnCar.litter(dt); for (const s of this.stands) s.update(dt, x, z);
     const T = this._t; if (T) { if (T.on !== this.was) { this.was = T.on; document.documentElement.classList.toggle('bl-talk', T.on); } T.update(dt, this.eye()); }
   }
   driving(dt, D, { c }) {
@@ -165,7 +167,7 @@ export class Cars {
   onMap() { const L = this.lots.map(l => ({ k: 'homes', name: l.d.name, x: l.d.x, z: l.d.z, icon: 'car', shut: !l.open, label: `${l.d.label} · ${l.open ? `Open until ${l.d.hours[1]}:00` : `Opens at ${l.d.hours[0]}:00`}` })), a = this.ad, p = a && (this.adSpot || this.city.stations.places?.find(q => q.n === a.at)); if (p) L.push({ k: 'homes', name: `${nameOf(a.k)} · ${euro(a.price)}`, x: p.x, z: p.z, icon: 'car', label: `${SELLERS[a.who][0]} waits near ${a.at}, until tomorrow evening` }); return [...L, ...this.shed.onMap(), ...this.meet.onMap(), ...(this.list.length ? [...this.pumps.onMap(this.x ?? 0, this.z ?? 0), ...this.fix.onMap(this.x ?? 0, this.z ?? 0)] : [])]; }
   /** Another save: other cars. */
   fresh() { for (const id of [...this.body.keys()]) this.forget(id); cars.reload(); this.t = 0; }
-  sleep() { this._t?.abort(); this.meet.sleep(); this.t = 0; for (const s of this.stands) s.drop(); }
+  sleep() { this._t?.abort(); this.bring.sleep(); this.meet.sleep(); this.t = 0; for (const s of this.stands) s.drop(); }
   status() { return { ...cars.status(), standing: this.spot.size, bodies: this.body.size, ad: this.ad, ads: this.ads(), lots: this.lots.map(l => l.stock()) }; }
   async poke(rnd, tell) {
     const w = this.lots[rnd(2)], L = w.stock(), i = rnd(L.length); for (const q of L) { tell(nameOf(q.k), 'answer'); tell(SAYS[q.k][0], 'text'); } if (L[i]) w.deal(L[i]); if (rnd(3) === 0) w.sell(); const A = this.ads(); if (A.length && !this.ad) tell(this.agree(A[rnd(A.length)].key, rnd(3)), 'text'); if (this.ad && rnd(3) === 0) { this.adSpot = { x: 0, z: 0, a: 0, sx: 1, sz: 1, yaw: 0 }; this.adQ = []; }

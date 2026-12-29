@@ -6,6 +6,7 @@
 //   police   on some nights somebody calls them (from the date and the hour); a patrol that sees you always does (CityPolice.report 'race')
 // Runs as a job of CityPlay (`play.job`), so it cannot be mixed with a taxi ride. Save section `races` { runs, wins, best: { id: seconds } }. Console: BerlinWalk3D.night().race.status(), .force('kma')
 import { DRIVERS, HOURS, NIGHTS, RACES, RAFIK, STAKES } from '../data/underworld.js';
+import { TOP } from '../data/cars.js';
 import { clock } from '../state/Clock.js';
 import { limit } from '../state/Limit.js';
 import { special } from '../state/SpecialDay.js';
@@ -59,9 +60,9 @@ export class CityNightRace {
   }
   // ── The race ──
   begin(stake) {
-    const own = this.drive().mine, fast = own ? Math.max(0.94, Math.min(1.42, this.drive().gear.top / 16)) : 1;   // in a car of your own the others bring something that belongs to it
+    const own = this.drive().mine, fast = own ? Math.max(0.94, Math.min(1.42, this.drive().gear.top / TOP)) : 1;   // in a car of your own the others bring something that belongs to it
     const { plan, meet } = this, now = performance.now(); this.raced = this.date; limit.use('race'); this.save.runs++; this.store(); const R = (this.R = { stake, plan, cars: meet.cars, t0: now + 4200, gate: 0, i: 1, s: plan.S0, order: [], told: 4, id: plan.r.id, call: h(this.date + Math.floor(clock.minute / 60) * 0.31) < 0.4 ? 30 + h(this.date + 0.7) * 45 : 1e9 });
-    R.cars.forEach((c, i) => { const L = plan.W[i], from = L.at.findIndex(s => s > plan.S0 + 6); c.line = L; c.path = [[c.x, c.z], ...L.slice(from)]; c.from = from - 1; c.k = 1; c.done = c.home = false; c.s = plan.S0 - 9 - i * 7; c.base = (14.6 + h(this.date + i * 0.17) * 1.7) * fast; }); this.play.job = { kind: 'night', tick: (t, me, dt) => this.tick(t, me, dt), text: () => this.text(), end: () => this.finish(0) }; this.aim();
+    R.cars.forEach((c, i) => { const L = plan.W[i], from = L.at.findIndex(s => s > plan.S0 + 6); c.line = L; c.path = [[c.x, c.z], ...L.slice(from)]; c.from = from - 1; c.k = 1; c.done = c.home = false; c.s = plan.S0 - 9 - i * 7; c.base = (19.5 + h(this.date + i * 0.17) * 2.2) * fast; }); this.play.job = { kind: 'night', tick: (t, me, dt) => this.tick(t, me, dt), text: () => this.text(), end: () => this.finish(0) }; this.aim();
   }
   aim() { const R = this.R, g = R.plan.gates[R.gate]; this.play.aim(g.x, g.z, R.gate === R.plan.gates.length - 1 ? 'Finish' : `${R.plan.r.name} · ${R.gate + 1} of ${R.plan.gates.length}`, 9, '#36c275'); }
   /** How far along the way somebody is, from where they were. */
