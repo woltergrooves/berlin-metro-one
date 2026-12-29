@@ -46,5 +46,6 @@ export class Game {
   }
   /** Behind the loading card one picture now and then is enough: the time goes to loading instead. */
   /** stage: something that is shown instead of the city for a while (ui/Creator.js); false = draw the city after all. */
-  draw() { if (this.stage?.(this.renderer, this.drawDirect)) return; if (Loading.busy) { const t = performance.now(); if (t - (this.drawn || 0) < 700) return; this.drawn = t; } this.renderer.render(this.scene, this.camera); }
+  /** calm: while you read a book (ui/Reader.js) one picture in so many milliseconds is enough. Only the picture: the world itself goes on at full speed. */
+  draw() { if (this.stage?.(this.renderer, this.drawDirect)) return; const rest = Loading.busy ? 700 : this.calm || 0; if (rest) { const t = performance.now(); if (t - (this.drawn || 0) < rest) return; this.drawn = t; } this.renderer.render(this.scene, this.camera); }
 }

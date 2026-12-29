@@ -4,13 +4,14 @@
 //   chase      the van is a car of the traffic (CityLife.drive) with a way of its own (CityRoute.js, by car), blue light and siren; the traffic makes room (`life.siren`)
 //   stop       you stand still, on foot or in the car, and two officers get out and come to you
 //   talk       a scene in the street like all the others (Encounters.js): what you say changes the fine. A stolen car stays behind
-//   lost       out of sight for a while, or down into the U-Bahn: they give up. They have a description then, never a name: a report on your coat and hat (src/state/Memory.js), for 14 days
+//   lost       out of sight for a while, or down into the U-Bahn: they give up. They have a description then, never a name: a report on your coat and hat (src/state/Memory.js), for 48 played minutes
 //   known      a patrol that sees that coat on the street stops you for the old thing. Another coat or a cap, put on while nobody looks, helps: against strangers and the police, not against people who know you
+//              Once: after that chase, lost or caught, the old thing is over (settle)
 //   your car   when you got away in your own car they have written that down too (state/Cars.js, known): a patrol close by knows it, until you have it painted (roadmap 13d)
 //   caught     only then it stands on your record with your name, and only then letters come (scene `police-letter`)
 //   a talk     that was going on when the case began they let you finish, 90 seconds at most, and nothing runs on meanwhile. You cannot begin a chat to get rid of them (Encounters.at)
-// Four levels (24 Dec 2026, roadmap 8e, LEVEL): one van · two · three and a road block · four and two road blocks. It goes up when you drive off, ram a van, hurt more people or keep them
-//   behind you for long. Out of sight they search a circle around the place where they saw you last (`radar`, drawn by CityMap): outside it you lose them soonest. Nobody ever shoots.
+// Four levels (24 Dec 2026, roadmap 8e, LEVEL): one van · two · three and a road block · four and two road blocks. It goes up through what you do: driving off is level two, ramming vans, hurting more people
+//   or worse is three and four. Never because time goes by. Out of sight they search a circle around the place where they saw you last (`radar`, drawn by CityMap): outside it you lose them soonest. Nobody ever shoots.
 // A stolen car is reported by its owner after a while (NOTICED), seen or not: from then on every patrol that sees it knows it (`heat`). Once you have lost them it is over for that car (`cold`): the same theft never begins twice.
 // One case at a time; more offences go on the same bill. Everything follows from what people can see, nothing from chance. Time never jumps.
 // Looks: PoliceVan.js and people/PoliceOutfit.js. Now and then a patrol van drives along in the ordinary traffic (CityLife.spawnCar); it sees everything itself.
@@ -72,18 +73,20 @@ export class CityPolice {
   // ── The case ──
   /** → the entry on the bill, or null. by = the witness or the victim · text = what you read instead of the line in LAW. */
   report(kind, x, z, { by = null, old = null, text = '' } = {}) {
-    if (globalThis.BerlinSpeedTest?.on) return null; if (this.case?.phase === 'back') this.close(); const L = LAW[kind], K = (this.case ||= { bill: [], t: 0, wait: 11, lost: 0, gone: 0, hot: 0, level: 1, more: [], blocks: [], next: 0, nextBlock: 0, phase: 'call', at: [x, z], seen: false, coat: memory.look(), talk0: this.E?.talk || null, held: 0 }); if (!K.bill.length) { this.stats.cases++; regie.took('danger'); } const again = K.bill.some(b => b.kind === kind), e = { kind, cents: L[again ? 1 : 0] }; if (kind === 'flee' && K.bill.filter(b => b.kind === 'flee').length > 1) return null; K.bill.push(e); K.at = [x, z]; K.lost = K.gone = 0; { const n = k => K.bill.filter(b => b.kind === k).length; this.raise(K, n('ram') > 2 || n('shot') || n('art') ? 4 : n('fled') || n('armed') ? 3 : n('flee') > 1 || n('ram') > 1 || n('hit') > 3 ? 3 : n('flee') || n('ram') || n('race') || n('hit') > 1 || n('fight') > 1 ? 2 : 1); }
-    if (old) e.fact = old; else if (Math.abs(L[3]) > 3 && !again) { e.fact = memory.report(kind, L[3], { look: K.coat }); this.say(text || `👎 ${L[4]}`); } else this.E?.rep(again ? -1 : L[3], again ? '' : L[4]);
+    if (globalThis.BerlinSpeedTest?.on) return null; if (this.case?.phase === 'back') this.close(); const L = LAW[kind], K = (this.case ||= { bill: [], t: 0, wait: 11, lost: 0, gone: 0, level: 1, more: [], blocks: [], next: 0, nextBlock: 0, phase: 'call', at: [x, z], seen: false, coat: memory.look(), talk0: this.E?.talk || null, held: 0 }); if (!K.bill.length) { this.stats.cases++; regie.took('danger'); } const again = K.bill.some(b => b.kind === kind), e = { kind, cents: L[again ? 1 : 0] }; if (kind === 'flee' && K.bill.filter(b => b.kind === 'flee').length > 1) return null; K.bill.push(e); K.at = [x, z]; K.lost = K.gone = 0; { const n = k => K.bill.filter(b => b.kind === k).length; this.raise(K, n('ram') > 2 || n('shot') || n('art') ? 4 : n('fled') || n('armed') ? 3 : n('ram') > 1 || n('hit') > 3 ? 3 : n('flee') || n('ram') || n('race') || n('hit') > 1 || n('fight') > 1 ? 2 : 1); }
+    if (old) { e.fact = old; e.old = K.old = true; } else if (Math.abs(L[3]) > 3 && !again) { e.fact = memory.report(kind, L[3], { look: K.coat }); this.say(text || `👎 ${L[4]}`); } else this.E?.rep(again ? -1 : L[3], again ? '' : L[4]);
     if (by && 'cop' in by) K.wait = Math.min(K.wait, K.t + 1); else if (by && kind === 'steal') { by.phone = true; by.target = null; by.face = Math.atan2(x - by.pos.x, z - by.pos.z); setTimeout(() => { if (by.fig && this.case === K && !this.E?.talk) { by.bubbleName ||= ''; this.E.shout(by, ['“Hallo, Polizei? Somebody is stealing a car here!”', '“Eins-eins-null … ja, right now, in front of me!”', '“That is not your car! I am calling the police!”'][by.seed % 3]); } }, 900); for (const p of this.city.life.people) if (p.w === by) p.rest = 9; } return e;
   }
   /** More of them. Never down again: a case ends, it does not shrink. */
-  raise(K, n) { if (n <= K.level) return; K.level = n; K.hot = 0; K.next = Math.min(K.next, K.t + 1.5); this.stats.most = Math.max(this.stats.most || 1, n); if (!/back|talk/.test(K.phase)) this.say(UP[n]); }
+  raise(K, n) { if (n <= K.level) return; K.level = n; K.next = Math.min(K.next, K.t + 1.5); this.stats.most = Math.max(this.stats.most || 1, n); if (!/back|talk/.test(K.phase)) this.say(UP[n]); }
   get cents() { const K = this.case, L = LEVEL[K?.level || 1]; const sum = Math.min(MOST, (K?.bill || []).reduce((s, b) => s + b.cents, 0)), own = globalThis.BerlinStreet?.balance?.() || 0; return sum && Math.min(L.most, Math.round((Math.max(L.fine, sum) + Math.max(0, own - FINES.free) * L.part) / 500) * 500); }
   /** The person on the ground says it is all right. */
   forgive(e) { const K = this.case; if (e?.fact) memory.mend(e.fact); this.E?.rep(3, 'You stopped and helped'); if (!K || !e) return; K.bill = K.bill.filter(b => b !== e); if (!K.bill.length && !/stop|talk/.test(K.phase)) this.close('They called it off'); }
   close(text = '') { const K = this.case; if (!K) return; this.case = null; if (K.o) this.E?.drop(K.o.key); if (K.c) this.home(K.c); this.stand(K); this.city.life.siren = this.city.life.sirens = null; if (text) this.say(text); this.chip(); }
   /** They cannot find you any more. */
-  escape(text) { const K = this.case; if (!K) return; this.stats.lost++; { const D = this.drive(), q = D.kind === 'car' ? D : D.left; if (q?.hot) q.cold = true; } { const D = this.drive(), f = D.mine && memory.wanted(K.coat); if (f && K.seen) { cars.known(D.mine.c, f.i); setTimeout(() => this.say('📋 They have written down what your car looks like · another colour would help'), 5000); } } this.onLost?.(); regie.over('danger'); this.close(memory.wanted(K.coat) ? `${text} · but they have a description: ${coat(K.coat)}` : text); }
+  escape(text) { const K = this.case; if (!K) return; this.stats.lost++; this.settle(K); { const D = this.drive(), q = D.kind === 'car' ? D : D.left; if (q?.hot) q.cold = true; } { const D = this.drive(), f = D.mine && memory.wanted(K.coat); if (f && K.seen) { cars.known(D.mine.c, f.i); setTimeout(() => this.say('📋 They have written down what your car looks like · another colour would help'), 5000); } } this.onLost?.(); regie.over('danger'); this.close(memory.wanted(K.coat) ? `${text} · but they have a description: ${coat(K.coat)}` : text); }
+  /** One deed is one chase and at most one more: of everything on the bill only the heaviest new thing stays as a description, and an old one they came back for is closed. */
+  settle(K) { const F = K.bill.map(b => b.fact).filter(Boolean), keep = K.bill.filter(b => b.fact?.r && !b.old && b.kind !== 'flee').map(b => b.fact).sort((a, b) => a.w - b.w)[0] || null; if (keep || K.old) memory.settle(K.coat, F, keep); }
   letter(cents) { this.E?.later({ s: 'police-letter', in: 2, days: 40, data: { cents } }); }
 
   // ── The van ──
@@ -183,7 +186,7 @@ export class CityPolice {
     if (K.sees) { K.at = [x, z]; K.lost = K.gone = 0; K.seen = true; } else if (!K.busy) { K.gone += dt; if (K.seen && K.gone < 1 && !o.riding && !o.up) K.at = [x, z]; const far = Math.hypot(K.at[0] - x, K.at[1] - z), big = K.level > 1; K.lost += dt * (far > this.reach(K) ? 1 : c.done ? (big ? 0.55 : 1) : far > 45 ? (big ? 0.45 : 0.8) : 0.12); }   // they only really lose you when you are not where they last saw you, or when they have been there
     this.noise(c.siren && K.phase === 'chase' ? Math.min(d, ...K.more.map(q => Math.hypot(q.x - x, q.z - z))) : null, dt);
     if (K.phase === 'chase') {
-      const T = L.lose[car ? 0 : 1]; if (K.lost > T) return this.escape(K.seen ? 'You have lost them' : 'The police found nobody'); if (K.sees && D.kind && v > 4 && K.level > 1 && K.level < 4 && (K.hot += dt) > (K.level < 3 ? 40 : 60)) this.raise(K, K.level + 1);
+      const T = L.lose[car ? 0 : 1]; if (K.lost > T) return this.escape(K.seen ? 'You have lost them' : 'The police found nobody');
       const now = performance.now(), end = K.sees && v > 3 && c.path.length - c.k < 4, late = now - (c.asked || 0); if (late > (end ? 700 : 1700)) { const goal = !K.sees && K.level > 1 && c.done ? this.road(...this.hunch(K, 0)) : K.sees && car && d < 140 ? this.soon(x, z, D, v, 1.2) : K.at, moved = c.goal ? Math.hypot(c.goal[0] - goal[0], c.goal[1] - goal[1]) : 99; if (moved > 12 || late > 9000 && c.done && !K.sees) void this.steer(K, c, [...goal]); }
       // standing still, or on foot: they stop and get out
       c.vmax = K.sees && v < 1.3 ? Math.min(L.top, Math.max(2.5, (d - 10) * 0.75)) : this.pace(K, d, v);
@@ -235,7 +238,7 @@ export class CityPolice {
     await globalThis.BerlinStory?.guard?.strip(c, kinds); await high?.strip(c, kinds); if (kinds.has('art')) globalThis.BerlinStory?.heist?.strip(); memory.caught([...kinds], K.coat); regie.over('fine'); if (known > 3) await c.ask('“That is number ' + (known + 1) + ' in four weeks. We have given you a folder of your own. It is green.”', ['Thank you, I think']);
     const hot = this.drive().kind === 'car' ? this.drive().hot : this.drive().left?.hot; if (hot && kinds.has('steal') || this.drive().kind === 'car' && (kinds.has('race') || kinds.has('dui'))) { await c.ask('“The car stays here. You go on by U-Bahn.”', ['All right']); this.out(); } else await c.ask('“Schönen Tag noch. And keep your eyes on the road.”', ['Goodbye']); this.done(K);
   }
-  done(K) { if (this.case !== K) return; K.phase = 'back'; K.back = 8; K.bill = []; K.o.cast.forEach((w, i) => { w.pace = 1.5; w.to(...this.door(K.c, i)); }); K.c.siren = false; this.city.life.siren = null; this.stand(K); }
+  done(K) { if (this.case !== K) return; if (K.bill.length) memory.settle(K.coat, K.bill.map(b => b.fact).filter(Boolean)); K.phase = 'back'; K.back = 8; K.bill = []; K.o.cast.forEach((w, i) => { w.pace = 1.5; w.to(...this.door(K.c, i)); }); K.c.siren = false; this.city.life.siren = null; this.stand(K); }
 
   // ── What you see and hear ──
   /** After the traffic has moved. */

@@ -8,7 +8,7 @@
 //   police  a report is a fact with a look (your coat and hat), never a name: memory.wanted(look). memory.caught(kinds) writes the record: it counts for four settled weeks and stays
 // Days here are lived days (Clock.js): a hundred nights in a row wipe out nothing. Who tells whom comes with step 9 (block 4).
 // Save section `memory`: v, names, gain and hurt { district: [day, sum] / day }, day, bonds { id: [value, best, day] }, facts [{ i, k, w, d, day, seen, l, r, m }], n, rec { kind: [week, …] }
-import { clock } from './Clock.js';
+import { clock, STRETCH } from './Clock.js';
 import { week } from './Week.js';
 import { readSection, writeSection } from './Store.js';
 
@@ -38,6 +38,8 @@ function turn() {
     q.facts = q.facts.filter(f => q.day - f.day <= ttl(f));
   } writeSection('memory', q);
 }
+/** A report the police still look at: for 48 played minutes, however long a day takes. */
+const hunted = f => !!f.r && clock.played - (f.p ?? -1e9) < STRETCH;
 function setBond(id, v) { const b = S().bonds[id]; v = Number(v); if (!b || !Number.isFinite(v)) return; b[0] = v > b[0] ? Math.max(b[0], Math.min(BOND[1], v)) : Math.max(BOND[0], v); b[1] = Math.max(b[1], b[0]); b[2] = clock.livedDay; store(); }
 
 export const memory = {
@@ -60,7 +62,7 @@ export const memory = {
   // ── Facts ──
   /** w: −10 … 10. Below 4 it is only a small thing. seen: true, or a list of people with a name who were there. → the fact, or null */
   deed(k, w, { seen = false, look = '', report = false, d = here } = {}) {
-    if (Math.abs(w) < 4) { if (seen) memory.small(w, d); return null; } const q = S(), f = { i: ++q.n, k, w: clamp(w, -10, 10), d, day: clock.livedDay }; if (seen) f.seen = Array.isArray(seen) ? seen : 1; if (look) f.l = look; if (report) f.r = 1;
+    if (Math.abs(w) < 4) { if (seen) memory.small(w, d); return null; } const q = S(), f = { i: ++q.n, k, w: clamp(w, -10, 10), d, day: clock.livedDay }; if (seen) f.seen = Array.isArray(seen) ? seen : 1; if (look) f.l = look; if (report) { f.r = 1; f.p = Math.round(clock.played); }
     if (Array.isArray(seen)) for (const id of seen) if (q.bonds[id]) setBond(id, q.bonds[id][0] + Math.sign(w) * (Math.abs(w) >= BIG ? 3 : 2)); q.facts.unshift(f); if (q.facts.length > MOST) q.facts.sort((a, b) => b.day - a.day || Math.abs(b.w) - Math.abs(a.w)).length = MOST; writeSection('memory', q); return f;
   },
   facts: k => S().facts.filter(f => !k || f.k === k),
@@ -72,9 +74,13 @@ export const memory = {
   /** Somebody has described you: from now on every patrol that sees this coat looks twice. */
   report(k, w, o = {}) { return memory.deed(k, w, { seen: true, look: memory.look(), report: true, ...o }); },
   /** An open report by its number, or null. */
-  open(i) { return S().facts.find(f => f.i === i && f.r) || null; },
+  open(i) { return S().facts.find(f => f.i === i && hunted(f)) || null; },
   /** The heaviest open report on this look, or null. */
-  wanted(look = memory.look()) { return S().facts.filter(f => f.r && f.l === look).sort((a, b) => a.w - b.w)[0] || null; },
+  wanted(look = memory.look()) { return S().facts.filter(f => hunted(f) && f.l === look).sort((a, b) => a.w - b.w)[0] || null; },
+  /** Real minutes of playing until nobody looks for it any more. */
+  minutesLeft: f => Math.ceil((STRETCH - (clock.played - (f.p ?? -1e9))) / 60),
+  /** It is over for this look and for these facts: no patrol begins again about them. keep = the one that stays. */
+  settle(look, facts = [], keep = null) { const q = S(); for (const f of q.facts) if (f.r && f !== keep && (f.l === look || facts.includes(f))) delete f.r; writeSection('memory', q); },
   /** You were stopped and it went on paper. What they had on this look is dealt with. */
   book(kinds) { const q = S(); for (const k of kinds) { const L = (q.rec[k] ||= []); L.unshift(week.n); L.length = Math.min(L.length, 12); } writeSection('memory', q); },
   caught(kinds, look = memory.look()) { memory.book(kinds); const q = S(); for (const f of q.facts) if (f.r && f.l === look) delete f.r; writeSection('memory', q); },
