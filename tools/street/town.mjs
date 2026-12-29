@@ -14,7 +14,9 @@ export function town(x, z) {
   const law = new CityPolice({ city, game: {}, drive: () => D, life2: () => E, at: () => [D.x, D.z], say: t => says.push(t), out: () => {} }); city.law = law; law.bodies = { near: () => [] }; law.noise = () => {}; law.chip = (t, l) => { law.txt = t && `${l}:${t}`; };
   const sync = async (px, pz) => { await around(px, pz, 330); for (const t of S.tiles.values()) { t.d = S.dist(t.i, t.j, px, pz); if (!life.lists.has(t) && t.d < 400) life.prepare(t); } for (const [t] of life.lists) if (t.d > 640) life.forget(t); };
   const step = async (dt, busy = 0.3) => { T += dt * 1000; clock.advance(dt); life.t += dt; life.eye.set(D.x, 1.7, D.z); if (!(step.n++ % 40)) await sync(D.x, D.z); law.update(dt, D.x, D.z, { riding: false, up: false }); for (const o of live.values()) for (const w of o.cast) if (w.target) { const dx = w.target[0] - w.pos.x, dz = w.target[1] - w.pos.z, l = Math.hypot(dx, dz), m = Math.min(l, (w.pace || 1.4) * dt); if (l < 0.1) w.target = null; else { w.pos.x += dx / l * m; w.pos.z += dz / l * m; } } life.riding = D.kind === 'car'; life.drive(dt, busy, D.kind === 'car' ? [{ x: D.x, z: D.z, a: D.a, v: Math.max(0, D.v), h: { len: 4.4 }, bus: true }] : [], clock.minute); do await new Promise(r => setImmediate(r)); while (globalThis.pend); }; step.n = 0;
-  return { life, city, D, E, law, says, step, sync };
+  /** Seconds that go by without anything moving. */
+  const skip = async s => { T += s * 1000; };
+  return { life, city, D, E, law, says, step, sync, skip };
 }
 /** Drive along a line at a speed. */
 export function follow(D, L, st, v, dt) { D.v += Math.max(-9 * dt, Math.min(5 * dt, v - D.v)); while (st.k < L.length && Math.hypot(L[st.k][0] - D.x, L[st.k][1] - D.z) < 3 + D.v * 0.4) st.k++; const g = L[st.k]; if (!g) { D.v = Math.max(0, D.v - 9 * dt); return false; } const da = Math.atan2(Math.sin(Math.atan2(g[1] - D.z, g[0] - D.x) - D.a), Math.cos(Math.atan2(g[1] - D.z, g[0] - D.x) - D.a)); D.a += Math.max(-1.6 * dt, Math.min(1.6 * dt, da * 3 * dt)); D.v = Math.min(D.v, v / (1 + Math.abs(da) * 2.2) + 1); D.x += Math.cos(D.a) * D.v * dt; D.z += Math.sin(D.a) * D.v * dt; return true; }
