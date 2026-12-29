@@ -1,4 +1,23 @@
-// Berlin Life — oranienstrasse/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street.
-export const PLATES = [];
-export const LINES = [];
-export const SCENES = [];
+// Berlin Life — oranienstrasse/stories: plates to read, what people say in passing, two street scenes. Everybody in it is invented; what stands on a plate is certain (monument office of Berlin). Format: docs/STREETS.md, src/data/encountersBerlin.js.
+const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, Z = 'ABCDEFGIKLMOPRSVWYZ-', HEINRICH = round(965, 2160, 130), MORITZ = round(190, 1790, 170);
+
+export const SCENES = [
+  { id: 'or-platz', zone: Z, w: 2.2, hours: [10, 22], again: 5, when: HEINRICH, at: ['walk', 'plaza', 'wall', 'bench'], cast: [{ k: 'm_parka', seed: 53801, at: [-0.4, 0], name: 'Man with a folding table' }, { k: 'f_stripe', seed: 53802, at: [0.7, 0.1], face: -0.4, name: 'Woman with a thermos' }], call: ['We said at Heinrichplatz. She went to Rio-Reiser-Platz.'], label: 'Did you find each other?',
+    async talk(c) { const a = await c.ask('“Half an hour,” he says. “I stood on this corner, she stood on that one. Same square.” The woman pours tea. “It got its new name in 2022. I was the only one of us who read the sign.”', ['Which name do you use?', 'Have a cup of tea (10 min)', 'What is the table for?']); if (a === 0) await c.ask('“With my mother the old one, with my daughter the new one,” she says. He folds the table out. “And I say: by the round cap on the roof. That one never moved.”'); else if (a === 1) { c.time(10); await c.ask('The tea is far too sweet and exactly right. Three people stop and ask what you are selling. By the end somebody has left a chair.'); c.rep(3, 'Tea on a square with two names'); } else await c.ask('“For the neighbours. Every month we put it out and see who sits down.” He looks at it. “Last month it was mostly pigeons. But they came back.”'); } },
+  { id: 'or-pinsel', zone: Z, w: 2, hours: [10, 20], again: 5, when: MORITZ, at: ['walk', 'plaza', 'wall', 'station'], cast: [{ k: 'f_long', seed: 53805, at: [0, 0], name: 'Student with a very long roll of paper' }], props: [['box', 0.7, 0.1]], call: ['It has to go on the U8. All three metres.'], label: 'Can I help?',
+    async talk(c) { const a = await c.ask('“I only wanted a pencil,” she says. “That was at eleven. Now I own cork, brass, a kilo of plaster and this.” The roll points at a cyclist, who ducks. “It is a model of my flat. It is going to be bigger than my flat.”', ['Carry the other end (10 min)', 'Did you get the pencil?', 'Cut it in half']); if (a === 0) { c.time(10); await c.ask('You take the back, she takes the front. On the stairs you turn like a ship. Everybody makes room and somebody salutes.'); c.rep(3, 'Three metres of paper, no crease'); } else if (a === 1) await c.ask('She goes through her pockets. She goes through them again. “No,” she says very calmly, and turns round.'); else await c.ask('“Half a flat,” she says. “So a normal one, for this area.”'); } },
+];
+const T = (t, when) => [t, { only: ['Kreuzberg'], ...(when ? { when } : {}) }];
+export const LINES = [
+  T('My grandfather repaired shoes here. Then it was videos, then phones, now it is oat milk. Same counter.'), T('The gateway is open, go and look. Behind every house here there is another one.', [9, 20]), T('You can hear the soundcheck from the fourth floor. I know all the first songs and none of the last ones.', [17, 23]),
+  T('Meet me under the awning. No, the other red one.'), T('He has lived here for forty years and he still says he is only trying it out.'), T('Breakfast is until four. After that it is called dinner.', [10, 17]), T('That house has a second face. The one underneath is fifty years older.'), T('The M29 is coming. Three of them. They get lonely.', [6, 23]), T('I only came out for bread. That was yesterday.', [0, 7]),
+];
+/** [house, x, z near which wall, title, text] */
+export const PLATES = [
+  ['o6', 1083, 2202, 'Oranienstraße 6', 'The house was built in 1875. Its face is younger: in 1929 the architect Martin Punitzer took off the old decoration and tied the windows together with bands of red brick on a white wall. The tall windows were allowed to stay.'],
+  ['o161', 330, 1864, 'Haus Stiller', 'Built from 1910 to 1912 by Oskar Kaufmann, who is better known for his theatres. The first tenant sold shoes and gave the house its name. From 1919 the ground floor was a cinema.'],
+  ['o174', 657, 2020, 'Oranienstraße 174', 'Built in 1847 by the master mason Samuel David Rutzer, one of the oldest houses on this part of the street. The two ends stand forward and are half a storey higher. The shops were put in in 1884.'],
+  ['o140', 30, 1721, 'Elsner-Haus', 'Paul Karchow built this house from 1912 to 1914 for the printing and publishing house O. Elsner. Behind the front stood a factory with five yards. The Café Eden, two storeys high, is gone without a trace.'],
+  ['o132', -163, 1629, 'St. Jacobi', 'The church behind this yard was opened in 1845. Friedrich August Stüler designed it after an idea of King Friedrich Wilhelm IV, who had early Christian churches in Italy in mind. Its bell tower stands beside it and is 45 metres high.'],
+  ['o106', -545, 1448, 'Reichsschuldenverwaltung', 'Built from 1919 to 1924 by German Bestelmeyer for the office that looked after the debts of the German state. A tower of ten storeys was planned first. Money and material were short, so the house became long and not high.'],
+];
