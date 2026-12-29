@@ -58,7 +58,7 @@ class Open {
   lay() {
     if (this.gone || !this.data) return; const W = innerWidth, H = innerHeight, big = Math.min(W, H) > 600, two = W > H && W >= 740, sh = this.el.querySelector('.sh'); this.el.classList.toggle('big', big); this.el.classList.toggle('two', two); sh.style.width = big ? Math.min(W - 48, two ? 1160 : 720) + 'px' : ''; sh.style.height = big ? Math.min(H - 40, two ? 860 : 1040) + 'px' : ''; const g = G(); if (g) g.calm = big ? 66 : 1000;   // on a telephone the page covers everything
     const c = getComputedStyle(sh), room = sh.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), side = big ? 44 : 22, gap = two ? GAP : 40; this.cols = two ? 2 : 1; const w = Math.floor((room - 2 * side) / 2) * 2, col = two ? (w - gap) / 2 : w; this.step = w + gap; this.one = col + gap; this.pg.style.width = w + 'px';
-    Object.assign(this.tx.style, { width: w + 'px', fontSize: SIZES[this.size] + 'px', columnWidth: col + 'px', columnGap: gap + 'px' }); this.pages = Math.floor(this.col(this.end) / this.cols) + 1; this.show(this.find(this.at), true);
+    Object.assign(this.tx.style, { width: w + 'px', fontSize: SIZES[this.size] + 'px', columnWidth: col + 'px', columnGap: gap + 'px' }); this.pages = Math.floor(this.char(this.P.at(-1), this.P.at(-1).firstChild.length - 1) / this.cols) + 1; this.show(this.find(this.at), true);
   }
   /** In which column does this begin? */
   col(q) { const r = q.getClientRects()[0]; return r ? Math.max(0, Math.floor((r.left - this.tx.getBoundingClientRect().left + 2) / this.one)) : 0; }
@@ -73,7 +73,7 @@ class Open {
   async load(c, last) {
     const t = ++this.turn; this.ms.hidden = true; let q; try { q = await fetchChapter(this.b.id, c); } catch (e) { if (t !== this.turn || this.gone) return; console.warn('[Reader]', e); return this.say(`<h2>This page did not load</h2><p>Your bookmark is safe. Is there a connection?</p><button data-do="again" data-x="${c}|${last ? 1 : ''}">Try again</button>`); }
     if (t !== this.turn || this.gone) return; const b = this.b; this.data = q; this.c = c; this.before = b.chapters.slice(0, c).reduce((s, k) => s + k[1], 0); const head = q.t || (c ? '' : b.title);
-    this.tx.classList.add('now'); this.tx.innerHTML = `${head ? `<div class="hd"><h2>${esc(head)}</h2>${c ? '' : `<span>${esc(b.author)}</span>`}</div>` : ''}${q.p.map((p, i) => `<p${i ? '' : ' class="a"'}>${esc(p)}</p>`).join('')}<i>\u200b</i>`; this.P = [...this.tx.querySelectorAll('p')]; this.end = this.tx.lastChild; if (this.at[0] !== c) this.at = [c, 0, 0, 0]; this.lay(); if (last) { this.show(this.pages - 1, true); this.keep(); } if (b.chapters[c + 1]) fetchChapter(b.id, c + 1).catch(() => {});
+    this.tx.classList.add('now'); this.tx.innerHTML = `${head ? `<div class="hd"><h2>${esc(head)}</h2>${c ? '' : `<span>${esc(b.author)}</span>`}</div>` : ''}${q.p.map((p, i) => `<p${i ? '' : ' class="a"'}>${esc(p)}</p>`).join('')}`; this.P = [...this.tx.querySelectorAll('p')]; if (this.at[0] !== c) this.at = [c, 0, 0, 0]; this.lay(); if (last) { this.show(this.pages - 1, true); this.keep(); } if (b.chapters[c + 1]) fetchChapter(b.id, c + 1).catch(() => {});
   }
   show(n, now) { this.n = Math.max(0, Math.min(this.pages - 1, n)); this.tx.classList.toggle('now', !!now); if (now) void this.tx.offsetWidth; this.tx.style.transform = `translateX(${-this.n * this.step}px)`; this.foot(); }
   /** Only turning a page moves the bookmark. */
