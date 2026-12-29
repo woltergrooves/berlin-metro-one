@@ -131,67 +131,67 @@ export const LOOK = {
   // 31 (L) · 5 storeys, 18/22 m · block: bis 1900 · monument 09030761
   o31: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.40, sill: 2 },
   // 30 (L) · 5 storeys, 19/22 m · block: bis 1900 · monument 09030761
-  o30: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.50, sill: 2 },
+  o30: { body: 'stucco', col: '#d8a08c', line: '#ead9c8', base: 'stucco', h0: 4.1, st: 3.6, bay: 2.5, sill: 1, slope: '#9d4a37', aus: [[0.3, 'BAR'], [0.75, 'KIOSK', '#e8c522', '#1a1a1a']] },
   // 176 (R) · 4 storeys, 17/20 m · block: bis 1900 · monument 09030761 09030783
-  o176: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.00, sill: 2 },
+  o176: { body: 'stucco', col: '#e2cb95', line: '#efe4c8', base: 'stucco', h0: 4.2, st: 4.1, bay: 2.6, sill: 1, slope: '#a8472f', aus: [[0.7, 'KAFFEE']] },
   // 29 (L) · 5 storeys, 19/21 m · block: bis 1900 · monument 09030761
-  o29: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.70, sill: 2 },
+  o29: { body: 'plain', col: '#a2694a', line: '#c9a27f', base: 'stucco', baseCol: '#c8a27c', h0: 4.2, st: 3.8, bay: 2.75, sill: 1, slope: '#77787a', slopeSkin: 'bitumen', cornice: 0.35, awn: '#5a3a6c', awnIf: k => k < 2, bays: [{ u: 0.88, w: 3.4, d: 0.25, cut: 0.01, col: '#c9a582' }], aus: [[0.35, 'TICKETS', '#f2efe4', '#b3202a'], [0.62, 'BLUMEN', '#24573f', '#f4eed8']] },
   // 177 (R) · 5 storeys, 18/22 m · block: bis 1900 · monument 09030761
-  o177: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.25, sill: 2 },
+  o177: { body: 'stucco', col: '#dd9f74', line: '#ebc9a6', base: 'stucco', baseCol: '#d8ad8a', h0: 4.1, st: 3.4, bay: 2.6, sill: 1, slope: '#a8402f', bays: [{ u: 0.88, w: 3.6, d: 0.22, cut: 0.01 }], awn: '#971f2e', awnIf: k => k < 4, aus: [[0.7, 'OCAKBAŞI', '#7a1f1a', '#ffe9c9']] },
   // 28 (L) · 5 storeys, 19/22 m · block: bis 1900 · monument 09030761
-  o28: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.57, sill: 2 },
+  o28: { body: 'plain', col: '#e9dfc2', line: '#efe8d4', base: 'stucco', h0: 4.1, st: 3.7, bay: 2.75, sill: 1, slope: '#7d7e7f', slopeSkin: 'bitumen', cornice: 0.3, ivy: [[0.6, 4.4, 2.8, 12.5], [9, 13, 3, 11]], aus: [[0.72, 'BÄCKEREI', '#7a4a22', '#fff1d6']] },
   // 178 (R) · 4 storeys, 16/22 m · block: bis 1900
-  o178: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.93, sill: 2 },
+  o178: { body: 'plain', col: '#dcd6cc', line: '#e6e1d6', base: 'stucco', h0: 4.1, st: 4.1, bay: 2.35, sill: 1, slope: '#a33c2e', cornice: 0.35, ground: 'ssssg', aus: [[0.35, 'BAR', '#2b1f33', '#ffd76a']] },
   // 179 (R) · 5 storeys, 19/22 m · block: bis 1900
-  o179: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.60, sill: 2 },
+  o179: { body: 'plain', col: '#e6e3da', line: '#eeebe2', base: 'stucco', h0: 4.1, st: 3.7, bay: 2.35, sill: 1, slope: '#4a4b50', cornice: 0.35, ground: 'ssdsss', aus: [[0.75, 'FRISEUR', '#f2efe4', '#1f3f63']] },
   // 27 (L) · 5 storeys, 19/22 m · block: bis 1900 · monument 09030761
-  o27: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.57, sill: 2 },
+  o27: { body: 'plain', col: '#eae4cf', line: '#f0ead8', base: 'stucco', h0: 4.1, st: 3.7, bay: 3.6, sill: 1, slope: '#808080', slopeSkin: 'bitumen', cornice: 0.3, awn: '#96202f', ground: 'sssg', doorCol: '#9fd0a4', pass: 0 },
   // 180 (R) · 4 storeys, 15/21 m · block: bis 1900
-  o180: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.53, sill: 2 },
+  o180: { body: 'plain', col: '#e6b26a', line: '#efd3a2', base: 'stucco', baseCol: '#dbbb8c', h0: 4.0, st: 3.7, bay: 2.3, sill: 2, slope: '#47484d', cornice: 0.4, dorm: 5, dormCol: '#6b6e72', ground: 'sssssg' },
   // 26 (L) · 4 storeys, 19/23 m · block: bis 1900 · Berliner Blindenanstalt · monument 09030761 09030762
-  o26: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
+  o26: { body: 'blind3', col: '#c79d58', line: '#a98246', base: 'shop', baseCol: '#a98450', h0: 4.6, st: 4.75, bay: 3.9, belt: 0.24, cornice: 0.5, age: 'old', ground: 'wsdssgsw', slope: '#4b4c50', slopeSkin: 'bitumen', bays: [{ u: 0.5, w: 11.4, d: 0.4, cut: 0.01, bay: 2.8, col: '#cda560' }], pil: [2, 0.7, 0.16], mend: 1, flower: 0, open: 0.02 },
   // 181 (R) · 5 storeys, 19/23 m · block: bis 1900
-  o181: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.65, sill: 2 },
+  o181: { body: 'plain', col: '#bfae7c', line: '#cdbf96', base: 'stucco', h0: 4.1, st: 3.75, bay: 2.05, sill: 1, slope: '#3f4145', cornice: 0.35, ground: 'gsss' },
   // 182 (R) · 5 storeys, 21/24 m · block: bis 1900 · monument 09030761
-  o182: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.07, sill: 2 },
+  o182: { body: 'stucco', col: '#dcd9d2', line: '#eae7de', base: 'stucco', h0: 4.3, st: 4.1, bay: 2.5, sill: 2, slope: '#4c4e52', cornice: 0.7, ground: 'gsssss', aus: [[0.6, 'FOTO', '#e8c522', '#1a1a1a']] },
   // 25 (L) · 5 storeys, 19/23 m · block: bis 1900 · monument 09030761 09030777
-  o25: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.57, sill: 2 },
+  o25: { body: 'kontor', col: '#dedcd2', line: '#eceae0', base: 'shop', baseCol: '#cfccc2', h0: 4.4, st: 3.6, belt: 0.24, cornice: 0.7, age: 'old', ground: 'gsss', slope: '#b64a35', slopeSkin: 'pan', bays: [{ u: 0.13, w: 3.8, d: 0.95, cut: 0.9, style: 'erkerglass', from: 0 }], gables: [{ u: 0.62, w: 5, h: 2.1, d: -1.2, shape: 'round', col: '#9fbf9a', style: null, roof: '#86a884' }], mend: 0, flower: 0, open: 0.02, dirt: 1 },
   // 183 (R) · 5 storeys, 20/24 m · block: bis 1900 · monument 09030761 09030763
-  o183: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.95, sill: 2 },
+  o183: { body: 'stucco', col: '#e2b368', line: '#edd3a4', base: 'stucco', h0: 4.2, st: 4.0, bay: 2.45, sill: 1, slope: '#5f342c', cornice: 0.6, bays: [{ u: 0.5, w: 4.6, d: 0.6, from: 0, to: 3, balcony: {} }], balc: [{ every: 5, off: 2, w: 1.8, from: 1, to: 1, d: 1.35 }], ground: 'sgssss', aus: [[0.75, 'BAR', '#23211f', '#f3e7c6']] },
   // 24 (L) · 5 storeys, 19/22 m · block: bis 1900 · monument 09030761
-  o24: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.68, sill: 2 },
+  o24: { body: 'plain', col: '#e8e5da', line: '#efece2', base: 'stucco', h0: 4.2, st: 3.7, bay: 2.4, sill: 1, slope: '#6a7075', slopeSkin: 'bitumen', cornice: 0.35, ground: 'sssgsss', awn: '#2e3032', awnIf: k => k > 4 },
   // 184 (R) · 5 storeys, 19/22 m · block: bis 1900 · monument 09030761
-  o184: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.65, sill: 2 },
+  o184: { body: 'stucco', col: '#e8bf58', line: '#f0dca6', base: 'stucco', h0: 4.1, st: 3.75, bay: 2.15, sill: 2, slope: '#a83a2c', cornice: 0.6, ground: 'dsssss' },
   // 23A (L) · 5 storeys, 18/23 m · block: bis 1900 · monument 09030761
-  o23a: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.48, sill: 2 },
+  o23a: { body: 'stucco', col: '#dba63c', line: '#ecd3a0', base: 'stucco', h0: 4.1, st: 3.55, bay: 2.4, sill: 2, slope: '#7d3b30', ground: 'dssss', awn: '#d8d2c2', awnIf: k => k > 2 },
   // 185 (R) · 5 storeys, 19/24 m · block: bis 1900 · monument 09030761
-  o185: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.55, sill: 2 },
+  o185: { body: 'plain', col: '#dda848', line: '#e7c684', base: 'stucco', baseCol: '#cfa765', h0: 4.2, st: 3.65, bay: 2.45, slope: '#7a3429', cornice: 0.5, pil: [1, 0.22, 0.07], ground: 'sssgssssd', bays: [{ u: 0.12, w: 4.6, d: 0.3, cut: 0.01, bay: 2.3 }], balc: [{ every: 40, off: 0, w: 1.9, from: 1, to: 1, d: 1.35 }], aus: [[0.3, 'BIER', '#24573f', '#f4eed8']] },
   // 23 (L) · 5 storeys, 21/25 m · block: bis 1900 · monument 09030761
-  o23: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.00, sill: 2 },
+  o23: { body: 'stucco', col: '#e3c878', line: '#efe2bd', base: 'stucco', h0: 4.2, st: 4.0, bay: 2.4, sill: 2, slope: '#b0402c', ground: 'gssws', awn: '#c98d87', awnIf: k => k > 2, gables: [{ u: 0.18, w: 3, h: 1.3, d: 0.1, style: null }] },
   // 22 (L) · 5 storeys, 18/25 m · block: bis 1900 · monument 09030761
-  o22: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.23, sill: 2 },
+  o22: { body: 'plain', col: '#c8835a', line: '#d9ab86', base: 'stucco', baseCol: '#c99a78', h0: 4.2, st: 4.4, bay: 2.3, sill: 1, slope: '#a83e2e', cornice: 0.4, ground: 'sssgsss', awn: '#a02438', awnIf: k => k < 3, aus: [[0.8, 'COMICS', '#e7c425', '#1a1a1a']] },
   // 186 (R) · 4 storeys, 16/20 m · block: bis 1900 · monument 09030761
-  o186: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.93, sill: 2 },
+  o186: { body: 'plain', col: '#e2c3a4', line: '#ecd8c0', base: 'stucco', h0: 4.2, st: 4.05, bay: 2.1, sill: 2, slope: '#5d3a30', cornice: 0.5, dorm: 6, dormCol: '#8c8f90', bays: [{ u: 0.115, w: 3.7, d: 0.22, cut: 0.01 }, { u: 0.8, w: 3.7, d: 0.22, cut: 0.01 }], ground: 'sssgssss', aus: [[0.65, 'BAKLAVA', '#23524c', '#f6e7cf']] },
   // 21 (L) · 4 storeys, 17/20 m · block: bis 1900 · monument 09030761
-  o21: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.17, sill: 2 },
+  o21: { body: 'stucco', col: '#dcc68c', line: '#eee2c0', base: 'stucco', h0: 4.3, st: 4.2, bay: 2.4, sill: 2, slope: '#cf5a34', cornice: 0.7, ground: 'ssgsswss', aus: [[0.85, 'BÜCHER', '#23211f', '#f3e7c6']] },
   // 187 (R) · 5 storeys, 17/21 m · block: bis 1900 · monument 09030761
-  o187: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.07, sill: 2 },
+  o187: { body: 'stucco', col: '#e6c684', line: '#f0dfb6', base: 'stucco', h0: 4.0, st: 3.2, bay: 2.15, sill: 1, slope: '#93372b', cornice: 0.55, dorm: 8, dormCol: '#c9c6bc', ground: 'sssdsss', aus: [[0.2, 'ROSES', '#5a1836', '#ffb8d2']] },
   // 20 (L) · 5 storeys, 19/22 m · block: bis 1900 · monument 09030761
-  o20: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.70, sill: 2 },
+  o20: { body: 'stucco', col: '#e9e4d4', line: '#f3efe2', base: 'stucco', h0: 4.1, st: 3.8, bay: 2.1, sill: 2, slope: '#6d747a', slopeSkin: 'bitumen', cornice: 0.65, ivy: [[9, 12.5, 2.8, 6]] },
   // 188 (R) · 5 storeys, 19/22 m · block: bis 1900 · monument 09030761
-  o188: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.70, sill: 2 },
+  o188: { body: 'stucco', col: '#dfe2e4', line: '#eef0f0', base: 'stucco', h0: 4.2, st: 3.8, bay: 2.6, sill: 2, slope: '#3f4146', cornice: 0.7, ground: 'ssgsss' },
   // 19A (L) · 5 storeys, 19/22 m · block: bis 1900 · monument 09030761
-  o19a: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.65, sill: 2 },
+  o19a: { body: 'plain', col: '#c8583c', line: '#d98d70', base: 'stucco', baseCol: '#c97a62', h0: 4.1, st: 3.75, bay: 2.55, sill: 1, slope: '#d25c36', cornice: 0.4, ivy: [[0, 3, 2.6, 9.5], [2.5, 11, 3, 5.4]], awn: '#1f5a45', ground: 'sdsss', aus: [[0.1, 'BAR', '#23211f', '#f0c0a0']] },
   // 189 (R) · 5 storeys, 18/22 m · block: bis 1900 · monument 09030761
-  o189: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.27, sill: 2 },
+  o189: { body: 'plain', col: '#d8ccb8', line: '#e4dac8', base: 'stucco', h0: 4.1, st: 3.4, bay: 2.0, sill: 1, slope: '#94382c', cornice: 0.5, ground: 'sdssss', wear: 1.3 },
   // 19 (L) · 5 storeys, 20/22 m · block: bis 1900 · monument 09030761
-  o19: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.95, sill: 2 },
+  o19: { body: 'stucco', col: '#e5dbb9', line: '#f1ead2', base: 'stucco', h0: 4.2, st: 4.0, bay: 2.2, sill: 2, cornice: 0.7, ground: 'sssgss', awn: '#3f4246', awnIf: k => k < 3 },
   // 190 (R) · 5 storeys, 19/22 m · block: bis 1900 · monument 09030761
-  o190: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.65, sill: 2 },
+  o190: { body: 'stucco', col: '#d9bd88', line: '#eadcb8', base: 'stucco', baseCol: '#8b857a', h0: 4.3, st: 3.75, bay: 2.25, sill: 2, slope: '#8d3a2e', cornice: 0.65, ground: 'ssgsss', pass: 0, doorCol: '#6a6a6a', wear: 1.4, aus: [[0.62, 'SO36', '#111111', '#f4f2ec']] },
   // 18 (L) · 4 storeys, 16/20 m · block: bis 1900 · monument 09030761
-  o18: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.80, sill: 2 },
+  o18: { body: 'stucco', col: '#e39a62', line: '#efc79c', base: 'stucco', baseCol: '#d9a57c', h0: 4.0, st: 3.0, bay: 2.5, sill: 1, slope: '#b8583f', awn: '#12806a', aus: [[0.3, 'CAFÉ', '#12806a', '#f4eed8']] },
   // 17 (L) · 5 storeys, 17/19 m · block: bis 1900 · monument 09030761
-  o17: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.13, sill: 2 },
+  o17: { body: 'plain', col: '#6c7890', line: '#8a94a6', base: 'stucco', baseCol: '#8d93a0', h0: 4.0, st: 3.3, bay: 2.3, sill: 1, slope: '#6a6f72', slopeSkin: 'bitumen', cornice: 0.4, awn: '#a03450', awnIf: k => k < 4 },
   // 192 (R) · 4 storeys, 16/19 m · block: bis 1900 · monument 09030761
   o192: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.73, sill: 2 },
   // 194 (R) · 5 storeys, 19/21 m · block: bis 1900 · monument 09030761
