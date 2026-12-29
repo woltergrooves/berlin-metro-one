@@ -81,6 +81,10 @@ const LOAD = {
   kirschallee: () => import('./kirschallee/index.js'),
   hansaviertel: () => import('./hansaviertel/index.js'),
   rummelsburg: () => import('./rummelsburg/index.js'),
+  oranienstrasse: () => import('./oranienstrasse/index.js'),
+  kottbusserdamm: () => import('./kottbusserdamm/index.js'),
+  sonnenallee: () => import('./sonnenallee/index.js'),
+  karlmarx: () => import('./karlmarx/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */

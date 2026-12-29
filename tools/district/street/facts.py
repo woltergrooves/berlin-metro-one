@@ -11,7 +11,28 @@ HERE=os.path.dirname(os.path.abspath(__file__)); REPO=os.path.abspath(HERE+'/../
 STREETS={'torstrasse':('Torstraße',['Mitte','Pankow'],(-1480,-1300,560,-820),30),
  'friedrichstrasse':('Friedrichstraße',['Mitte','Friedrichshain-Kreuzberg'],(-1500,-960,-1100,2200),30),
  'kudamm':('Kurfürstendamm',['Charlottenburg-Wilmersdorf'],(-8800,1350,-4850,2750),46),
- 'kmallee':('Karl-Marx-Allee',['Mitte','Friedrichshain-Kreuzberg'],(560,-420,3120,480),85)}
+ 'kmallee':('Karl-Marx-Allee',['Mitte','Friedrichshain-Kreuzberg'],(560,-420,3120,480),85),
+ # the swarm (claude/PLAN-zwerm.md): long streets have their best-known piece first
+ 'oranienstrasse':('Oranienstraße',['Friedrichshain-Kreuzberg'],(-700,1350,1190,2260),26),
+ 'kottbusserdamm':('Kottbusser Damm',['Neukölln','Friedrichshain-Kreuzberg'],(740,2620,1110,3530),32),
+ 'sonnenallee':('Sonnenallee',['Neukölln'],(1080,3510,2450,4650),30),
+ 'karlmarx':('Karl-Marx-Straße',['Neukölln'],(1010,3680,1900,5230),28),
+ 'schoenhauser':('Schönhauser Allee',['Pankow'],(90,-3420,560,-1060),42),
+ 'kastanienallee':('Kastanienallee',['Mitte','Pankow'],(-250,-2380,300,-1530),26),
+ 'warschauer':('Warschauer Straße',['Friedrichshain-Kreuzberg'],(2570,540,3120,1850),44),
+ 'frankfurter':('Frankfurter Allee',['Friedrichshain-Kreuzberg'],(3150,400,4530,840),48),
+ 'kantstrasse':('Kantstraße',['Charlottenburg-Wilmersdorf'],(-6900,1160,-5110,1510),30),
+ 'tauentzien':('Tauentzienstraße',['Charlottenburg-Wilmersdorf','Tempelhof-Schöneberg'],(-4960,1560,-4520,1860),44),
+ 'potsdamer':('Potsdamer Straße',['Mitte','Tempelhof-Schöneberg'],(-3390,1560,-2780,3090),32),
+ 'bergmannstrasse':('Bergmannstraße',['Friedrichshain-Kreuzberg'],(-1510,3200,-290,3430),26),
+ 'muellerstrasse':('Müllerstraße',['Mitte'],(-4300,-3950,-2440,-2210),36),
+ 'turmstrasse':('Turmstraße',['Mitte'],(-5370,-1050,-3600,-780),34),
+ 'brunnenstrasse':('Brunnenstraße',['Mitte'],(-1250,-3210,-430,-1170),32),
+ 'danziger':('Danziger Straße',['Pankow'],(330,-2420,1750,-1200),32),
+ 'schlossstrasse':('Schloßstraße',['Steglitz-Zehlendorf'],(-6660,5950,-5540,7230),34),
+ 'altspandau':('Carl-Schurz-Straße',['Spandau'],(-14400,-2700,-13300,-1500),20),
+ 'altkoepenick':('Alt-Köpenick',['Treptow-Köpenick'],(10800,7000,12200,8400),24),
+ 'berliner':('Berliner Straße',['Pankow'],(230,-5720,570,-3890),34)}
 FW=Transformer.from_crs(25833,4326,always_xy=True); BK=Transformer.from_crs(4326,25833,always_xy=True)
 def city(g): return warp(lambda x,y,z=None:(np.asarray(x)-392000,5820000-np.asarray(y)),g)
 def get(url,name,tries=4):
