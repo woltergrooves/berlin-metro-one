@@ -1,0 +1,7 @@
+// views.mjs <street> [n] : the fixed pictures of a street as json for look.mjs: n places (3) along the road, from the pavement, by day and in the evening; plus one in the rain. The inspector looks at these.
+import fs from 'node:fs';
+const id = process.argv[2], n = +(process.argv[3] || 3), s = fs.readFileSync(new URL(`../../../src/districts/${id}/data.js`, import.meta.url), 'utf8'), A = JSON.parse(s.match(/AXIS = (\[\[.*?\]\]);/)[1]), L = [], out = [];
+let sum = 0; for (let i = 0; i + 1 < A.length; i++) { const l = Math.hypot(A[i + 1][0] - A[i][0], A[i + 1][1] - A[i][1]); L.push([sum, l, i]); sum += l; }
+const at = d => { const [a, l, i] = L.findLast(q => q[0] <= d) || L[0], t = (d - a) / l; return [A[i][0] + (A[i + 1][0] - A[i][0]) * t, A[i][1] + (A[i + 1][1] - A[i][1]) * t, (A[i + 1][0] - A[i][0]) / l, (A[i + 1][1] - A[i][1]) / l]; };
+for (let k = 0; k < n; k++) { const f = 0.1 + 0.8 * k / Math.max(1, n - 1), [x, z, tx, tz] = at(sum * f), w = k === n - 1 ? -1 : 1, side = k % 2 ? 1 : -1, px = Math.round(x - tz * 11 * side), pz = Math.round(z + tx * 11 * side), dx = tx * w + tz * 0.45 * side, dz = tz * w - tx * 0.45 * side, yaw = +Math.atan2(-dx, -dz).toFixed(2); for (const [m, h, sea] of [['day', 13, { date: '06-20', weather: 'clear' }], ['eve', 20.5, { date: '12-14', weather: 'grey' }]]) out.push({ n: `${id}_${k + 1}_${m}`, x: px, z: pz, yaw, pitch: 0.12, h, sea, d: {} }); if (k === 1) out.push({ n: `${id}_${k + 1}_rain`, x: px, z: pz, yaw, pitch: 0.12, h: 16, sea: { date: '10-12', weather: 'rain' }, d: {} }); }
+console.log(JSON.stringify(out));
