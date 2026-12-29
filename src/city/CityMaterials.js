@@ -37,7 +37,7 @@ vec3 shopRoom(vec2 p, vec3 d, float s, float far) {
     if (t != t3.z) c *= .8; }
   c *= warm * (.62 + .38 * smoothstep(0., 2.6, h.y)) * mix(1., .62, h.z / Z);
   // a plinth with things on it, half a metre behind the glass
-  float tp = .55 / d.z; vec3 q = o + d * tp; if (tp < t && q.x > .12 && q.x < W - .12) { float ce = floor(q.x / .46), r = h1(vec2(ce, s)), y0 = .42, hh = .22 + .75 * r * r, w = .1 + .1 * h1(vec2(s, ce + 3.)); float ox = abs(fract(q.x / .46) - .5) * .46; if (q.y < y0) c = vec3(.42, .38, .32) * warm * (.45 + .4 * q.y / y0); else if (r > .22 && q.y < y0 + hh && ox < w * (r > .6 ? 1. : sqrt(max(0., 1. - pow((q.y - y0) / hh, 3.))))) c = ware(h1(vec2(s + 2., ce))) * warm * (.55 + .6 * (1. - ox / w)); }
+  float tp = .55 / d.z; vec3 q = o + d * tp; if (tp < t && q.x > .12 && q.x < W - .12) { float ce = floor(q.x / .34), r = h1(vec2(ce, s)), y0 = .42, hh = .12 + .42 * r * r, w = .05 + .08 * h1(vec2(s, ce + 3.)); float ox = abs(fract(q.x / .34) - .5) * .34; if (q.y < y0) c = vec3(.42, .38, .32) * warm * (.45 + .4 * q.y / y0); else if (r > .22 && q.y < y0 + hh && ox < w * (r > .6 ? 1. : sqrt(max(0., 1. - pow((q.y - y0) / hh, 3.))))) c = ware(h1(vec2(s + 2., ce))) * warm * (.55 + .6 * (1. - ox / w)); }
   return c;
 }
 // Behind the other windows: somebody's room, with a lamp, a picture, a cupboard or books, and curtains 12 cm behind the glass. cl = how much of it is cloth.
@@ -85,6 +85,7 @@ function wallsMat(holes, deep = LOOK3D.deep) {
 #endif
           if (own) fN = textureGrad(facN, vec3(uv, L), dx, dy);
 
+          if (L < .5 && vU.y < 1. && c.a < .4 && fN.w < .3) { float cn = floor(mod(vU.x, 8.)), h = h1(vec2(floor(vU.x) * 3. + 1., vL.y + 5.)); if (cn != 2. && cn != 5. && cn != 7.) { vec3 p = h < .2 ? vec3(.03, .06, .045) : h < .4 ? vec3(.028, .028, .03) : h < .55 ? vec3(.11, .018, .02) : h < .7 ? vec3(.13, .075, .04) : h < .85 ? vec3(.3, .28, .23) : vec3(.03, .055, .1); c.rgb = mix(vec3(dot(p, vec3(.3, .59, .11))), p, .72) * clamp(dot(c.rgb, vec3(.3, .59, .11)) / .045, .55, 1.25); } }   // every shop front its own paint
           float roof = step(13.5, L) * step(L, 15.5); if (roof > .5) t = roofC(t, vWn.y); else { float tl = dot(t, vec3(.3, .59, .11)), ts = max(t.r, max(t.g, t.b)) - min(t.r, min(t.g, t.b)); t = mix(t, vec3(tl) * vec3(1.005, 1.005, .99), .62 * (1. - smoothstep(.14, .34, ts / max(tl, .02) * .5)) * smoothstep(.12, .4, tl)) * 1.08; } c.rgb *= mix(vec3(1.), t * mix(1.5, 1.6, roof), roof > .5 ? 1. : c.a); c.rgb = mix(c.rgb, tagC, tagK);
           float st = mod(vL.z, 2.); float sh = mix(st > .5 ? .8 : .6, 1., smoothstep(0., st > .5 ? .34 : .8, vG)); c.rgb *= roof > .5 ? 1. : sh; if (hedge) { vec2 hq = (abs(vWn.y) > .5 ? vWp.xz : vec2(vWp.x + vWp.z, vWp.y)) / 1.3; vec3 lf = texture(gndC, vec3(hq, 7.)).rgb, l2 = texture(gndC, vec3(hq * 2.7 + .3, 7.)).rgb; c.rgb = lf * l2 * 9. * vec3(.62, .8, .5) * mix(.45, 1.1, vG); fN = vec4(texture(gndN, vec3(hq, 7.)).xy, .95, 0.); }
           if (bsW.x > .01) { float up = smoothstep(.3, .62, vWn.y), sn = texture(gndC, vec3(mod(vWp.xz, 480.) * .21, 8.)).g / .36; c.rgb = mix(c.rgb, vec3(.70, .745, .81), up * smoothstep(0., .3, bsW.x * 1.25 - .28 * sn)); fN.z = mix(fN.z, .9, up * bsW.x); }
