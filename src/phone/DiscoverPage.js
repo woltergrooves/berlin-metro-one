@@ -4,6 +4,11 @@
 // It decides nothing: neighbourhoods, places and stations are state/Been.js, sights CityPlay.js, questions and posters Discovery.js, photos, graffiti and courtyards Finds.js, stamps Places.js, paintings the museums.
 import { screens, esc, back, btn, pocket } from './ui.js';
 import { readSection } from '../state/Store.js';
+import { kiez } from '../state/Kiez.js';
+import { town } from '../state/Town.js';
+import { mapThings } from '../city/MapThings.js';
+import { REPAIRS } from '../data/repair.js';
+import { HOOD, LOTS } from '../data/kiez.js';
 import { been, shapes, ring } from '../state/Been.js';
 import { clock } from '../state/Clock.js';
 import { BEZIRKE, WATER } from '../data/ortsteile.js';
@@ -52,6 +57,16 @@ function map(view, { only = -1, dots = [], h = 0 } = {}) {
 const whole = () => { const L = geo(), a = Math.min(...L.map(s => s.box[0])), b = Math.min(...L.map(s => s.box[1])), c = Math.max(...L.map(s => s.box[2])), d = Math.max(...L.map(s => s.box[3])), m = 40; return [a - m, b - m, c - a + 2 * m, d - b + 2 * m]; };
 const row = (p, d) => { const no = !p.got && p.hide, go = Number.isFinite(p.x), T = go ? 'button' : 'div'; return `<${T} class="rw${p.got ? '' : ' no'}" ${go ? `data-do="way" data-x="${esc(`${p.x}|${p.z}|${no ? 'Something to find' : p.n}`)}"` : ''}><span class="av">${p.got ? '✓' : no ? '?' : '·'}</span><span><b>${esc(no ? 'Not found yet' : p.n)}</b><small>${esc(no ? (Number.isFinite(p.x) ? `Somewhere in ${hood(p.x, p.z) || 'Berlin'}` : p.far || 'It is swimming somewhere') : p.t || hood(p.x, p.z))}</small></span>${d === undefined || !Number.isFinite(d) ? '' : `<span class="rt">${far(d)}</span>`}</${T}>`; };
 const near = L => { const a = me(); return L.map(p => ({ p, d: a ? Math.hypot(p.x - a[0], p.z - a[1]) : NaN })).sort((x, y) => (x.d || 0) - (y.d || 0)); };
+/** What you know about a neighbourhood because you are there a lot (state/Kiez.js): no number, no per cent, only more of it. First what is useful, then tonight, then people and doors. */
+const KNOWS = ['', 'They know your face', 'Your usual stands ready', 'You may put it on the slate', 'You have a key'];
+export function round(s) {
+  const l = kiez.level(s.name), here = p => Number.isFinite(p.x) && been.at(p.x, p.z) === s.i, li = (n, t, x, z, i) => `<${Number.isFinite(x) ? `button data-do="way" data-x="${esc(`${x}|${z}|${n}`)}"` : 'div'} class="rw"><span class="av">${i}</span><span><b>${esc(n)}</b><small>${esc(t)}</small></span></${Number.isFinite(x) ? 'button' : 'div'}>`, box = (h, L) => (L.length ? `<h4>${h}</h4><div>${L.join('')}</div>` : '');
+  const mine = kiez.regulars(s.name).slice(0, 6).map(([n, v]) => li(n, KNOWS[Math.min(4, kiez.step(v))] + (v[9] ? `. On the slate: €${(v[9] / 100).toFixed(2)}` : ''), v[5], v[6], '☕')); if (!been.of(s.name) && !mine.length) return ''; let use = [], eve = [], who = [];
+  if (l > 0) { const T = mapThings.list().filter(p => !p.shut && here(p)).slice(0, 4).map(p => li(p.name, p.label || '', p.x, p.z, '🕯')), G = REPAIRS.filter(q => here({ x: q[0], z: q[1] })).slice(0, 2).map(q => li('Somebody who repairs cars', q[6], q[0], q[1], '🔧')); use = [...T, ...G]; }
+  if (l > 1) eve = town.on().filter(e => town.wait(e) >= 0 && here(e)).map(e => li(e.what, `${e.where}, ${town.time(e)}`, e.x, e.z, '🌙'));
+  if (l > 2) { const D = q => (q.st === 'soon' ? `Opens in ${q.left} day${q.left > 1 ? 's' : ''}` : q.st === 'gone' ? 'Has shut. Something new is coming' : q.stays ? 'Is staying. That is partly you' : q.t.sub); who = [...LOTS.filter(o => here({ x: o.door[0], z: o.door[1] })).map(o => { const q = kiez.lot(o.id); return li(q.st === 'gone' ? o.street : q.t.n, D(q), o.door[0], o.door[1], '🚪'); }), ...(globalThis.BerlinStreetLife?.strangers?.() || []).filter(here).slice(0, 4).map(p => li(p.n, 'You should meet', p.x, p.z, '👤'))]; }
+  return `<div class="cd" style="margin-top:12px">${esc(HOOD[l])}</div>${box('Where they know you', mine)}${box('Good to know', use)}${box('Here tonight', eve)}${box('People and doors', who)}`;
+}
 const tile = b => `<button class="tl" data-do="go" data-to="book" data-x="${b.id}"><em>${b.icon}</em><b>${b.name}</b><span>${b.n} / ${b.L.length}</span><div class="br"><i style="width:${b.L.length ? Math.round(b.n / b.L.length * 100) : 0}%"></i></div></button>`;
 const thumbs = new Map(), drawing = id => { if (!thumbs.has(id)) { const c = document.createElement('canvas'); paint(id, c); const q = document.createElement('canvas'); q.width = 320; q.height = Math.round(320 * c.height / c.width); q.getContext('2d').drawImage(c, 0, 0, q.width, q.height); thumbs.set(id, q.toDataURL('image/png')); } return thumbs.get(id); };
 
@@ -67,7 +82,7 @@ export function page(el) {
     hoods: () => `${back('Discover')}<h3>${been.count(2)} of ${been.all} neighbourhoods</h3>${BEZIRKE.map((b, i) => { const L = shapes().filter(s => s.bez === i), n = L.filter(s => been.of(s.name)?.lvl > 1).length; return `<div class="bz" style="--c:${COL[i]}"><i style="background:${COL[i]}"></i>${esc(b)}<span>${n === L.length ? 'complete' : `${n} / ${L.length}`}</span></div><div class="cs" style="--c:${COL[i]}">${L.map(s => `<button class="l${been.of(s.name)?.lvl || 0}" data-do="hood" data-x="${s.i}">${esc(s.name)}</button>`).join('')}</div>`; }).join('')}`,
     hood: (q, x) => {
       const s = geo()[+x], b = been.of(s.name), m = Math.max(12, (s.box[2] - s.box[0]) * 0.08), V = [s.box[0] - m, s.box[1] - m, s.box[2] - s.box[0] + 2 * m, s.box[3] - s.box[1] + 2 * m], B = books(), In = B.filter(k => k.id !== 'art').flatMap(k => k.L.filter(p => Number.isFinite(p.x) && been.at(p.x, p.z) === s.i).map(p => ({ ...p, icon: k.icon }))), got = In.filter(p => p.got), no = near(In.filter(p => !p.got)), line = KIEZ[s.name];
-      return `${back()}<div class="lo"><img alt="" src="${url(`/assets/places/logo/${slug(s.name)}.webp`)}" onerror="this.remove()"><div><h3 style="margin:0 0 3px">${esc(s.name)}</h3><small>${esc(BEZIRKE[s.bez])}<br>${b ? (b.lvl > 1 ? `First walked here ${ago(b.day)}` : 'You only came through') : 'You have not been here'}</small></div></div><div class="mp">${map(V, { only: s.i, dots: In, h: 210 })}</div>${line ? `<p style="margin:11px 4px 0">${esc(line)}</p>` : ''}
+      return `${back()}<div class="lo"><img alt="" src="${url(`/assets/places/logo/${slug(s.name)}.webp`)}" onerror="this.remove()"><div><h3 style="margin:0 0 3px">${esc(s.name)}</h3><small>${esc(BEZIRKE[s.bez])}<br>${b ? (b.lvl > 1 ? `First walked here ${ago(b.day)}` : 'You only came through') : 'You have not been here'}</small></div></div><div class="mp">${map(V, { only: s.i, dots: In, h: 210 })}</div>${line ? `<p style="margin:11px 4px 0">${esc(line)}</p>` : ''}${round(s)}
         ${b?.lvl > 1 ? '' : btn('way', `${s.mid[0] * 10}|${s.mid[1] * 10}|${s.name}`, 'Show me the way')}${got.length ? `<h4>Found here · ${got.length} of ${In.length}</h4><div>${got.map(p => row(p)).join('')}</div>` : ''}${no.length ? `<h4>Still waiting · ${no.length}</h4><div>${no.slice(0, 8).map(r => row(r.p, r.d)).join('')}</div>${no.length > 8 ? `<p style="margin:8px 4px"><small>And ${no.length - 8} more. They are not going anywhere.</small></p>` : ''}` : In.length ? '<div class="cd" style="margin-top:12px">Everything here is found. Come back anyway.</div>' : ''}`;
     },
     book: (q, id) => {

@@ -39,6 +39,9 @@ export const JOBS = { praxis: ['At the desk', 'Dr. Behm’s practice', 'Three ho
 const n = v => Math.round(v), S = (v, a, b) => (n(v) === 1 ? a : b);
 export const LINES = [
   { k: 'allnight', if: m => m.allnight > 0, w: m => 80 + m.allnight, was: 'awake until the first U-Bahn', t: [() => 'Went out for one drink and came home with the first U-Bahn.', () => 'Has seen the sun come up from the wrong side. It was the better one.'] },
+  { k: 'keyed', if: m => m.keyed > 0, w: () => 90, was: 'given a key to somebody else’s door', t: [() => 'Got a key on a cork. It is not to a flat. It is better.'] },
+  { k: 'regular', if: m => m.regular > 0, w: () => 71, was: 'a regular', t: [() => 'Sat down and it was already there. That is called having a usual.'] },
+  { k: 'saved', if: m => m.saved > 0, w: () => 83, t: [() => 'Kept a shop alive by drinking in it. The doctors are divided.'] },
   { k: 'outing', if: m => m.outing > 0, w: m => 57 + Math.min(20, m.outing * 4), was: 'somewhere without a plan', t: [m => (m.outing > 1 ? `Ended up in ${n(m.outing)} places that were not on any list.` : 'Stopped for a moment somewhere and stayed for the evening.')] },
   { k: 'friend', if: m => m.friend > 0, w: () => 74, t: [() => 'Got the number of somebody whom you only know from the night.'] },
   { k: 'sat', if: m => m.sat > 2, w: m => 38 + m.sat, t: [m => `Sat down ${n(m.sat)} times and listened to the next table. Knows more about strangers now than about the neighbours.`] },

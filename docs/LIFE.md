@@ -16,6 +16,7 @@
 | casino | Casino.js, hall.js, odds.js | the Kugelhaus, the Friday round |
 | nights | Nights.js, hotelrooms.js, state/Sleep.js, state/Hotels.js | sleep, sixty hotels, sleeping in your own car (below) |
 | town | Town.js, Seat.js, kitchen.js, state/Town.js, data/evenings.js | where an evening takes you (below) |
+| kiez | Kiez.js, state/Kiez.js, data/kiez.js | being known in a neighbourhood (below) |
 | bets | Bets.js, betroom.js, phone/BetPage.js | football and horses: the app, three offices (Leopoldplatz, Hermannplatz, Alexanderplatz), a hatch at both stadiums and at the race track, your slip while you stand in the stadium |
 
 ## What comes in on your telephone (24 Dec 2026)
@@ -243,3 +244,15 @@ No mission, no arrow, no list to finish. `src/life/Town.js` connects what is the
 - **The first U-Bahn:** on weekday nights people stand at the stairs from 3:25 when you have been out.
 
 Check: `node tools/life/town38.mjs [evenings]`.
+
+## Being known in a neighbourhood (roadmap 39, 30 Dec 2026)
+
+`src/life/Kiez.js` lays itself over the shops that are there. Words in `src/data/kiez.js`, memory in `src/state/Kiez.js` (section `kiez`).
+
+- **Keepers.** Every café, bar, bakery, restaurant, shop and Späti has somebody with a name and one of six characters, both from the name of the shop (`kiez.keeper`). In a Späti the figure differs too.
+- **Steps** (`kiez.step`): 2 visits they know your face, 4 your usual stands ready when you sit down, 6 the slate (at most €30, never chased), 9 a key: outside opening hours you let yourself in, and nobody is there. A visit counts again after 15 minutes of playing or on another day.
+- **What they tell each other:** another shop of the same neighbourhood passes on your name and your usual. Now and then a favour. Passers-by say hello from level 2 (`Passing.line` → `kiez.neighbour`).
+- **Ten doors** (`LOTS`) on real houses where invented shops open and shut: two days "Neueröffnung", about a week open, two days empty, then the next. Five visits and they stay for good. Real shops never shut. New door: `tools/life/facade.mjs`.
+- **Discover** shows more of a neighbourhood the better you know it (`round()` in `DiscoverPage.js`): useful places, tonight, people and doors. Minutes on foot plus the shops that know you; no number, no per cent.
+
+Check: `node tools/life/kiez.mjs`.

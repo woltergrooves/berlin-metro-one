@@ -111,9 +111,12 @@ export class Town {
   /** The free chair in a room (street/Interior.js): x, z of the chair, the middle of the table and whoever sits opposite. */
   sitInside(room, q) { return this.sit({ y: 0, face: Math.PI, kind: room.kind === 'mall' ? 'cafe' : room.kind, name: room.name, inside: true, room, ...q }); }
   sat() { this.S.sat = (this.S.sat || 0) + 1; town.store(); }
-  served() {}
-  usual() { return ''; }
-  async pays(seat, c, q) { return c.pay(q[2], q[1]); }
+  /** The house that knows you: life/Kiez.js. */
+  get kiez() { return this.o.life?.kiez; }
+  served(seat, id) { this.kiez?.served(seat, id); }
+  usual(seat) { return this.kiez?.usual(seat) || ''; }
+  usualText(seat, id) { return this.kiez.usualText(seat, id); }
+  async pays(seat, c, q) { if (c.money() < q[2] && this.kiez?.slate(seat.name, q[2])) { await c.ask('“Leave it,” you hear. “It goes on the slate. You will not run away.”', ['I will not'], null); return true; } return c.pay(q[2], q[1]); }
   stood(seat, f, w, gone) { this.seat = null; if (f) { const p = w && !gone && !seat.inside ? [w.pos.x, w.pos.z] : [null, null]; this.follow(f, this.target, ...p); if (you.inside) this.mate.w.drop(); } }
   // ── The parts of Life ──
   get talking() { return !!this.seat?.talking; }

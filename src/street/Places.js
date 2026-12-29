@@ -114,7 +114,7 @@ function visit(p) { const s = street(), k = stampKey(p); s.visits[k] = (s.visits
 // ── Doing things. p = { name, kind, lat, lon, station? } ──
 function buy(p, id) {
   const it = KINDS[p.kind]?.items?.find(x => x[0] === id); if (!it || !pay(it[2], it[1], { where: p.name, src: `shop:${p.kind}` })) return false;
-  const s = econ(); s.surfaceItems[id] = (s.surfaceItems[id] || 0) + 1; saveEcon(s); status.buys++; visit(p); passTime(2); notify(`${it[3]} ${it[1]} · ${euro(it[2])}`); return true;
+  const s = econ(); s.surfaceItems[id] = (s.surfaceItems[id] || 0) + 1; saveEcon(s); status.buys++; visit(p); globalThis.BerlinStory?.kiez?.bought(p, id); passTime(2); notify(`${it[3]} ${it[1]} · ${euro(it[2])}`); return true;
 }
 function act(p, a) {
   const k = KINDS[p.kind];
@@ -140,7 +140,7 @@ function clubDoor(p) {
 const ROOMS = /^(spati|super|bakery|cafe|imbiss|restaurant|bar|mall|clothes|books|market)$/;
 /** The one thing you can do at the door: { text, fn, room }. room = you can walk in. */
 function outdoors(p) {
-  const k = KINDS[p?.kind]; if (!k) return null; if (!isOpen(p.kind)) return { text: `${p.name} · opens ${opens(p.kind)}`, fn: () => notify(`${p.name} is closed · opens ${opens(p.kind)}`) };
+  const k = KINDS[p?.kind]; if (!k) return null; if (!isOpen(p.kind) && ROOMS.test(p.kind) && globalThis.BerlinStory?.kiez?.hasKey(p)) return { text: `Let yourself in · ${p.name}`, room: true }; if (!isOpen(p.kind)) return { text: `${p.name} · opens ${opens(p.kind)}`, fn: () => notify(`${p.name} is closed · opens ${opens(p.kind)}`) };
   if (ROOMS.test(p.kind)) return { text: `Go in · ${p.name}`, room: true }; if (k.club) return { text: `🎧 Queue at ${p.name} · ${euro(k.club.cost)}`, fn: () => act(p, 'club') }; if (k.ticket) return { text: `🎟️ ${p.name} · ${euro(k.ticket.cost)}`, fn: () => act(p, 'ticket') }; if (k.rest) return { text: `🌳 Take a break · ${k.rest} min`, fn: () => act(p, 'rest') };
   if (k.stamp) { if (!street().stamps[stampKey(p)]) return { text: `📸 ${p.name} · Berlin Stamp`, fn: () => act(p, 'stamp') }; const w = wikiUrl(p); return w ? { last: true, text: `📖 Read about ${p.name}`, fn: () => window.open(w, '_blank', 'noopener') } : null; } return null;
 }

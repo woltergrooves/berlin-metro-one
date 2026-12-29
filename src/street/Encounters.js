@@ -179,6 +179,8 @@ export class Encounters {
   friends() { const now = this.onMap(), L = []; for (const [id, m] of Object.entries(this.save.people)) { const n = FACES.find(r => r.id === id)?.name || m.who; if (!m.met || !n || L.some(q => q.name === n)) continue; const p = now.find(q => q.name === n); L.push({ id, name: n, bond: memory.bond(id), at: p ? [p.x, p.z] : null }); } return L.sort((a, b) => b.bond - a.bond || (b.at ? 1 : 0) - (a.at ? 1 : 0)); }
   /** Figure and name of a regular, for the times when they are somewhere else than usual (life/Town.js, `out`: who is on the way with you). */
   face(id) { const r = FACES.find(q => q.id === id); return r?.k ? { k: r.k, seed: r.seed, name: r.name } : null; }
+  /** Interesting people you have not met yet, where they are at this hour (app Discover, when you know the neighbourhood). */
+  strangers() { const h = clock.minute / 60; return FACES.filter(r => !this.save.people[r.id]?.met && r.stranger && (!r.when || r.when(this.save))).map(r => [r, r.day.find(d => (h >= d[0] && h < d[1]) || (h + 24 >= d[0] && h + 24 < d[1]))]).filter(q => q[1]).map(([r, q]) => ({ n: r.stranger, x: q[2], z: q[3] })); }
   known() { return FACES.filter(r => this.save.people[r.id]?.met).map(r => r.name); }
   status() { return { rep: memory.here, name: `${memory.place}: ${standing(memory.here)}`, live: [...this.live].map(([k, o]) => `${k} ${Math.round(Math.hypot(o.x - this.px, o.z - this.pz))} m`), queue: this.save.queue, seen: this.save.seen, walked: Math.round(this.walked), need: Math.round(this.need) }; }
 }

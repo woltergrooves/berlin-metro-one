@@ -40,9 +40,10 @@ export class Seat {
   sip() { if (this.t - (this.last ?? -9) < 0.8) return; this.last = this.t; this.left--; clock.pass(3); if (this.left === SIPS - 1 && !this.high) { this.high = 1; high.drink(this.what); } this.glass && (this.glass.rotation.z = 0.02 * this.left); this.next = Math.min(this.next, 9); if (this.left) return; if (CUP.test(this.what)) sleep.coffee(); self.feel('mood', 2); if (FOOD.test(this.what)) self.feel('health', 1); if (this.glass) this.glass.visible = false; }
   /** Somebody comes out to you, or it is said across the counter. */
   waiter() {
-    if (this.talking) return; const L = MENU[this.kind], W = this.inside ? this.room.keeper : this.wait ||= this.come(), first = !this.asked; this.asked = true;
+    if (this.talking) return; const L = MENU[this.kind], W = this.inside ? (this.room.dark ? null : this.room.keeper) : this.wait ||= this.come(), first = !this.asked, u = first && W && this.T.usual(this), U = u && L.find(q => q[0] === u); this.asked = true;
     this.talker.play(async c => {
-      if (!this.inside) for (let i = 0; i < 20 && W.target; i++) await c.wait(0.25); const e = town.pick(...this.here, { name: this.name }), hot = !this.inside && season.temp < 9 && first, hi = this.T.usual?.(this) || (first ? this.R.of(WAITER[this.kind]) : '“The same again, or are we growing up?”');
+      if (!this.inside) for (let i = 0; i < 20 && W.target; i++) await c.wait(0.25); const e = town.pick(...this.here, { name: this.name }), hot = !this.inside && season.temp < 9 && first, hi = !W ? '“You know where everything is,” says the note on the machine.' : (first ? this.R.of(WAITER[this.kind]) : '“The same again, or are we growing up?”');
+      if (U && !(await c.ask(this.T.usualText(this, u), ['Thank you', 'Today something else'], W, 'Service')) && await this.T.pays(this, c, U)) { clock.pass(1); this.serve(u); return; }
       for (;;) {
         const i = await c.ask(hot ? `${hi} ${WAITER.cold}` : hi, [...L.map(q => `${q[1]} · ${euro(q[2])}`), ...(e && !this.told ? ['What is going on tonight?'] : [])], W, 'Service'); if (i >= L.length) { this.told = 1; town.hear(e, this.name); this.T.hint(); await c.ask(town.fill(e.say, e), ['Good to know'], W, 'Service'); continue; }
         const q = L[i]; if (!(await this.T.pays(this, c, q))) return void await c.ask('“Then a glass of tap water. It is from Berlin, it has minerals.”', ['Thank you'], W, 'Service'); clock.pass(4); await c.wait(1.2); this.serve(q[0]); await c.ask(COMES[q[0]] || 'Here it is.', ['Thank you'], W, 'Service'); return;
