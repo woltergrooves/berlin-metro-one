@@ -39,6 +39,11 @@ export const JOBS = { praxis: ['At the desk', 'Dr. Behm’s practice', 'Three ho
 const n = v => Math.round(v), S = (v, a, b) => (n(v) === 1 ? a : b);
 export const LINES = [
   { k: 'ownnight', if: m => m.ownnight > 0, w: () => 101, was: 'the reason why a cellar was full', t: [() => 'Put on a night together with people who own lamps, a van and a wardrobe that can sing.'] },
+  { k: 'stall', if: m => m.stall > 0, w: () => 86, was: 'behind a table that wobbles', t: [() => 'Stood behind a table of your own at a flea market and was asked what is wrong with it.'] },
+  { k: 'gave', if: m => m.gave > 0, w: () => 98, was: 'somebody who gave something back', t: [() => 'Gave something back to somebody who had not asked for it.'] },
+  { k: 'hammer', if: m => m.hammer > 0, w: () => 78, t: [() => 'Raised a hand on a Thursday evening and owned something afterwards.'] },
+  { k: 'sold', if: m => m.sold > 0, w: m => 52 + Math.min(16, m.sold), t: [m => (m.sold > 1 ? `Sold ${n(m.sold)} things that had been somebody’s.` : 'Sold a thing that had been somebody’s.')] },
+  { k: 'find', if: m => m.find > 0, w: m => 40 + Math.min(14, m.find), was: 'on your knees in front of a box', t: [() => 'Found something at the bottom of a box. The good things are at the bottom.'] },
   { k: 'club', if: m => m.club > 0, w: () => 96, was: 'number fourteen', t: [() => 'Joined a club. Nobody signed anything, but there is a shirt.'] },
   { k: 'goal', if: m => m.goal > 0, w: m => 80 + Math.min(12, m.goal), was: 'a scorer in the Sunday league', t: [m => (m.goal > 1 ? `Scored ${n(m.goal)} goals in the Sunday league. Somebody has written it down.` : 'Scored a goal in the Sunday league. It went in off the knee, and it counts.')] },
   { k: 'kick', if: m => m.kick > 0, w: () => 64, was: 'on the right wing, where the grass is longest', t: [() => 'Played football on a Sunday morning and felt every stair until Wednesday.'] },

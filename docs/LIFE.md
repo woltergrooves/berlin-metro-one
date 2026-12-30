@@ -300,3 +300,17 @@ Football as something people do together. There is always a Sunday, a table in a
 - **Messages:** at most one a lived day, through the director (`foot:`).
 
 Check: `node tools/life/football.mjs`. Pictures: `tools/life/room.mjs <out> heim kneipe kneipe2 kanal kanal2`.
+
+## Things with a past (roadmap 43, 30 Dec 2026)
+
+Things of which no two are the same: each has a state, sometimes a trace of whoever had it before, and a worth that differs per market. Nothing here is a task; who never opens a box misses no message. Code `src/life/Trade.js`, words and numbers `src/data/collect.js`, memory `src/state/Goods.js` (what you have) and `src/state/Trade.js` (section `trade`).
+
+- **Boxes:** the stalls with lamps, books and odds and ends on every flea market (`CityFairs.js` → `trade.flea`). Three or four things a stall a day, the same ones when you come back; what you took is gone.
+- **Prices per district:** `TASTE` per market. Cameras do well at Mauerpark, signs at the 17. Juni, toys at Boxhagener Platz. Frau Budde tells you, nobody else does.
+- **Your own stall:** Frau Budde stands beside the empty place on every flea market (`PLOTS`). €12, once a day, up to ten things. People stop, ask, name a price; you agree, ask for more once, tell the story or keep it. Walking away packs the table. Now and then somebody recognises what lies there (`KNOWN`).
+- **The auction:** Auktionshaus Zenk in Schöneberg, Thursday 18:30 to 21:00 (`auctionroom.js`). Five things of the house and at most two of yours. While something is sold the yellow button is your hand. 18% on top for the buyer, 20% off for the seller.
+- **Kleinkram:** the page has three things with a past a day, and one of yours can stand on it. The buyer writes and comes to the station; no answer means that it stays yours.
+- **At home:** `Shelf.js` finds its own place in every flat you live in (two overrides in `AT`, where a door was drawn). Up to twelve things, which you can take into your hand. What stands there never goes to the market by itself.
+- **No tap:** the check plays two years with somebody who knows every price: about €160 a market day after looking through sixty boxes, nothing at the auction, nothing online. Buying anything and selling it at once loses money.
+
+Check: `node tools/life/trade.mjs`. Pictures: `tools/life/room.mjs <out> hall43 hall43b dinge sh_wg sh_platte sh_altbau sh_loft sh_dak sh_water sh_villa sh_flat sh_bare`.
