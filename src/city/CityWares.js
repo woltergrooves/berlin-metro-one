@@ -12,7 +12,8 @@ export const W = { wareT: { value: null }, shopT: { value: null }, shopO: { valu
 export const DOORS = new Map();
 /** Names that a house carries already in its own letters: house and text → [text, x, z]. The city hangs no sign with the same name beside it. */
 export const SAID = new Map();
-const bare = t => t.toLowerCase().replace(/ß/g, 'ss').replace(/[^a-z0-9äöüığşç]/g, '');
+/** A name without capitals, spaces and signs, to compare. */
+export const bare = t => t.toLowerCase().replace(/ß/g, 'ss').replace(/[^a-z0-9äöüığşç]/g, '');
 const N = 128, KINDS = ['', 'clothes', 'books', 'bakery', 'bar', 'spaeti', 'phones', 'fruit', 'plants', 'cafe', 'hair', 'pharmacy', 'home', 'shoes', 'office'];
 const NAMES = [['phones', /handy|phone|mobil|telecom|telekom|vodafone|o2 |electronic|elektro|computer|\bpc\b|foto|photo|kamera|hifi/i], ['plants', /blume|florist|flower|pflanz|floral|garten/i], ['hair', /friseur|coiff|hair|haar|barber|salon|nails|nagel|kosmetik|beauty|cut\b|tattoo|\bink\b/i], ['shoes', /schuh|shoe|sneaker|leder|tasche|sport|bags?\b/i], ['books', /buch|büch|book|comic|graphics|antiquar|papier|zeitung|presse|schreib|platten|records|vinyl/i], ['fruit', /obst|gemüse|frucht|markt|market|bio|lebensmittel|kuruyemis|spezialit/i], ['bar', /wein|wine|spirit|whisky|vino|getränk|bier/i], ['bakery', /bäcker|backer|konditor|baklava|brot|kuchen|donut|patisserie|torten/i], ['pharmacy', /apothek|drogerie|optik|brille|hörger|sanität/i], ['clothes', /mode|moda|fashion|boutique|kleid|jeans|textil|schneider|second.?hand|vintage|humana|wolle|faden|stoff/i], ['spaeti', /späti|spaeti|kiosk|tabak|lotto|dampf|shisha/i]];
 /** The kind of a shop, as a number of KINDS. */
