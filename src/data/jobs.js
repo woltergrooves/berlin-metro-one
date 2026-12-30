@@ -17,6 +17,8 @@ export const JOBS = {
   bvg: { n: 'U-Bahn driver', icon: '🚇', what: 'First the platform, then Jolanda beside you, then alone.', how: 'Talk to Jolanda Ruppert in the Fundbüro', at: [2990, 1749], open: [[1, 12, 27, 18, 34]] },
   bar: { n: 'Behind the bar', icon: '🍺', what: 'They say it once. You remember it, pour it and bring it.', how: 'Talk to Irmi in the Nachttarif, Manteuffelstraße', at: [1027, 2519], open: [[1, 12, 79, 36, 52], [1, 12, 48, 36, 56]] },
   promoter: { n: 'Promoter', icon: '🎟️', what: 'Who plays, where, for how much. Then the posters, then the evening.', how: 'Talk to Zora Vielhaber in the Nachttarif', at: [1027, 2519], open: [[1, 12, 79, 36, 52], [1, 12, 48, 36, 56]] },
+  paper: { n: 'A story for the Seitenflügel', icon: '🗞️', what: 'Two people who were there, a picture, and a page that is true.', how: 'Listen to people you know. Then go to the yard near Ackerstraße', at: [-707.5, -1176.1], open: [[1, 12, 31, 20, 38], [1, 12, 32, 22, 30]] },
+  tarek: { n: 'Painting for Tarek', icon: '🎨', what: 'Rebellion by the square metre, for the lobby.', how: 'He sprays in Heidestraße before noon. Get to know him first', at: [-2703.3, -1569.2], open: [[1, 12, 14, 14, 26]] },
   nightbox: { n: 'Night box for Deniz', icon: '🌙', what: 'One box, one address, no questions.', how: 'Talk to Deniz at Kottbusser Tor', at: 'Kottbusser Tor', open: [[1, 12, 127, 40, 60]] },
   desk: { n: 'Addresses at home', icon: '✉️', what: 'You type them, they get post.', how: 'A desk in a home of yours', open: 0 },
   praxis: { n: 'At the desk of the practice', icon: '🩺', what: 'Everybody who came in ill goes out again.', how: 'Talk to them in Dr. Behm’s practice, Torstraße', at: [293, -949], open: HOURS.praxis },

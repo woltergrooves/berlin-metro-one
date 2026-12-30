@@ -16,6 +16,7 @@ import { readSection, writeSection } from '../state/Store.js';
 import { clock } from '../state/Clock.js';
 import { SCENES as MITTE, QUEUED as QUEUED1 } from '../data/encounters.js';
 import { SCENES_BERLIN, QUEUED_BERLIN } from '../data/encountersBerlin.js';
+import { SCENES_STRANGE, QUEUED_STRANGE } from '../data/strange.js';
 import { REGULARS as REGULARS1 } from '../data/regulars.js';
 import { onDistrict, DISTRICT_FACES } from '../districts/index.js';
 import { BUILD } from './EncounterKit.js';
@@ -30,7 +31,7 @@ import { chance, dice, pick, moment } from '../state/Chance.js';
 import { KNOWN } from '../data/self.js';
 export { districtOf };
 
-const SCENES = [...MITTE, ...SCENES_BERLIN], QUEUED = { ...QUEUED1, ...QUEUED_BERLIN, ...QUEUED_RIDES, ...QUEUED_LIFE }, REGULARS = [...REGULARS1], FACES = [...REGULARS1, ...DISTRICT_FACES], TOWN = 'ABCDEFMSPR-', SPOT = { play: /^(swing|slide|seesaw|tower|spring)$/, pitch: /^(goal|hoop)$/, hut: /^hut$/, pier: /^pier$/, market: /^market$/ };
+const SCENES = [...MITTE, ...SCENES_BERLIN, ...SCENES_STRANGE], QUEUED = { ...QUEUED1, ...QUEUED_BERLIN, ...QUEUED_RIDES, ...QUEUED_LIFE, ...QUEUED_STRANGE }, REGULARS = [...REGULARS1], FACES = [...REGULARS1, ...DISTRICT_FACES], TOWN = 'ABCDEFMSPR-', SPOT = { play: /^(swing|slide|seesaw|tower|spring)$/, pitch: /^(goal|hoop)$/, hut: /^hut$/, pier: /^pier$/, market: /^market$/ };
 // how much happens by kind of block: the old quarters are never quiet, the forest nearly always
 const LIVELY = { A: 1, B: 0.95, C: 0.9, M: 0.8, F: 0.65, E: 0.7, D: 0.65, S: 0.6, P: 0.8, O: 0.7, K: 0.8, G: 0.45, V: 0.4, I: 0.45, Z: 0.5, L: 0.35, W: 0.4, Y: 0.6, R: 0.4 };
 /** Luck goes by square of the map (Chance.js): friends who stand near each other get the same scene in the same spot. */

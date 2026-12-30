@@ -24,6 +24,9 @@
 //   night     Night.js    records, parties without an address, a collective of your own (roadmap 41; state/Goods.js, state/Crew.js, data/nightlife.js)
 //   football  Football.js an amateur club, two supporters' pubs, the way to the ground, away days (roadmap 42; state/Club.js, kick.js, data/football.js)
 //   trade     Trade.js     things with a state and a story: boxes, a stall of your own, the auction, your shelf at home (roadmap 43; state/Trade.js, state/Goods.js, data/collect.js, Shelf.js)
+//   paper     Paper.js     the Seitenflügel: true stories of a neighbourhood, two voices, a picture, and you read it back in the street (roadmap 45; data/paper.js, paperroom.js, script.js, docs/BERLIN-STORIES.md)
+//   tales     Tales.js     nine people who were once R. Sommer, his post, the key that is one too many, Miro, Lea and Deniz (roadmap 24; data/sommers.js, data/core.js)
+//   shade     Shade.js     going quietly behind somebody you know (roadmap 24)
 //   guard     Guard.js     defending yourself, two people at night, bag checks, the small licence (roadmap 24b)
 // Each part runs behind `safe`: when one of them fails it is switched off and says so in the console, and the city goes on. A part may have:
 //   update(dt, x, z)   inside(dt, room, eye)   away()   at(x, z, hold) → { text, fn }   wheel(x, z)   onMap()   sleep()   and every room it opens goes through o.enter / o.leave
@@ -59,9 +62,12 @@ import { Town } from './Town.js';
 import { Night } from './Night.js';
 import { Football } from './Football.js';
 import { Trade } from './Trade.js';
+import { Paper } from './Paper.js';
+import { Tales } from './Tales.js';
+import { Shade } from './Shade.js';
 import { self } from '../state/Self.js';
 
-const PARTS = [['me', Me], ['first', First], ['cars', Cars], ['homes', Homes], ['amt', Amt], ['years', Years], ['pets', Pets], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino], ['bets', Bets], ['guard', Guard], ['firms', Firms], ['heist', Heist], ['been', Been], ['bvg', Bvg], ['bar', Bar], ['then', Then], ['water', Water], ['habits', Habits], ['nights', Nights], ['town', Town], ['kiez', Kiez], ['trade', Trade], ['career', Career], ['night', Night], ['football', Football]];
+const PARTS = [['me', Me], ['first', First], ['cars', Cars], ['homes', Homes], ['amt', Amt], ['years', Years], ['pets', Pets], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino], ['bets', Bets], ['guard', Guard], ['firms', Firms], ['heist', Heist], ['been', Been], ['bvg', Bvg], ['bar', Bar], ['then', Then], ['water', Water], ['habits', Habits], ['nights', Nights], ['town', Town], ['kiez', Kiez], ['trade', Trade], ['career', Career], ['night', Night], ['football', Football], ['shade', Shade], ['tales', Tales], ['paper', Paper]];
 export class Life {
   /** o: { city, game, life2, points, drive, law, play, goInside, goOutside, inside, room, goTo, teleport, mount, busy, say } */
   constructor(o) {
@@ -72,7 +78,7 @@ export class Life {
   /** A new save: first the character creator, then the Hauptbahnhof (SpawnPoint.js). */
   begin() { S.ask = 1; S.store(); this.me?.begin(); }
   /** Another save has been chosen. */
-  reload() { reload(); self.reload(); this.cars?.fresh(); this.homes?.fresh(); this.years?.fresh(); this.pets?.fresh(); this.habits?.fresh(); this.nights?.fresh(); this.town?.fresh(); this.kiez?.fresh(); this.career?.fresh(); this.night?.fresh(); this.football?.fresh(); this.trade?.fresh(); }
+  reload() { reload(); self.reload(); this.cars?.fresh(); this.homes?.fresh(); this.years?.fresh(); this.pets?.fresh(); this.habits?.fresh(); this.nights?.fresh(); this.town?.fresh(); this.kiez?.fresh(); this.career?.fresh(); this.night?.fresh(); this.football?.fresh(); this.trade?.fresh(); this.shade?.fresh(); this.tales?.fresh(); this.paper?.fresh(); }
   safe(n, f) { if (this.dead.has(n)) return null; try { return f(); } catch (e) { this.dead.add(n); console.error('[Life] ' + n, e); return null; } }
   each(f) { for (const k of this.parts) { const v = this.safe(k, () => f(this[k])); if (v) return v; } return null; }
   /** Where you stand, as a door you can come back out of. */

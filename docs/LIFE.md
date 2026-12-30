@@ -318,3 +318,26 @@ Things of which no two are the same: each has a state, sometimes a trace of whoe
 - **No tap:** the check plays two years with somebody who knows every price: about €160 a market day after looking through sixty boxes, nothing at the auction, nothing online. Buying anything and selling it at once loses money.
 
 Check: `node tools/life/trade.mjs`. Pictures: `tools/life/room.mjs <out> hall43 hall43b dinge sh_wg sh_platte sh_altbau sh_loft sh_dak sh_water sh_villa sh_flat sh_bare`.
+
+## Berlin Stories: the paper (roadmap 45, 30 Dec 2026)
+
+Der Seitenflügel is a small paper for whoever lives at the back. There is no mission list: somebody you know says something in passing (`extra`, at most one new story a lived day, never more than two at once), and you either go and ask, or you do not. Nothing runs out. Code `src/life/Paper.js`, room `paperroom.js`, words `src/data/paper.js`, section `paper`. The history and its sources: `docs/BERLIN-STORIES.md`.
+
+- **A story:** two people who were there, at their own hours; a picture, if you like; then the office in the yard near Ackerstraße. You choose the title, whose voice comes first, and what happens to the one thing somebody would rather not see printed (leave it out, print it, ask first).
+- **Out the next lived day:** in twelve boxes in the street, on the phone (site Seitenflügel), in the mouths of people who walk past (`heard` in `Passing.js`), and with those it is about. What they think of you follows from what you printed.
+- **From the night:** Henrike also takes how your last evening went (`town.tale()`), without a name.
+- **Pay:** `WORK.paper`, on Friday, two a week at most. There are eight stories, so it can never become a tap.
+- **New story:** one entry in `STORIES` plus a record in `docs/BERLIN-STORIES.md`. Real victims and memorials are never a task.
+
+## People whose story goes on (roadmap 24, first half, 30 Dec 2026)
+
+Talks are lists of words (`src/life/script.js`: balloons, answers, effects, flags), so a new part needs no code. Everybody stands where they are anyway; at most one part a lived day; walking off keeps your place.
+
+- **Nine Sommers** (`src/data/sommers.js`, `src/life/Tales.js`, section `tales`): people who once lived behind the bell R. SOMMER, all over the city. They come on the map once somebody has mentioned them. Tarek has a Friday job (`WORK.tarek`).
+- **Post for R. Sommer** in the box beside your door, one letter every four to six lived days; four of them can be answered.
+- **Miro, Lea and Deniz** (`src/data/core.js`), six talks each, from the second week. While one of them has something to tell, their usual stand makes room (`tales.holds`). Miro can go to the sea for fourteen lived days; his cousin stands in.
+- **Following somebody** (`src/life/Shade.js`): Herr Brandt, the woman in the good coat, Paule. Too close and they say something; too far and they are gone. No punishment, and another evening.
+- **Odd people** (`src/data/strange.js`): a man with a door, a pigeon census, a man who sells silence. Three parts each, in `Encounters.js`.
+- **Not built yet (second half):** the house and Havelkrone, your own part in it, the real Sommer. Flags that wait for it: `act`, `winter`, `begic`, `miro`, `gig`, `shade`.
+
+Check for both: `node tools/life/stories.mjs`. Pictures: `tools/life/room.mjs <out> redaktion redaktion2 kasten seite`.

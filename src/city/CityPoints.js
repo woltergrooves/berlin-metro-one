@@ -23,7 +23,7 @@ export class CityPoints {
     const L = [], { stations } = this.city, G = this.game, J = G.kurier, job = J?.active(), T = globalThis.BerlinTalk, seen = new Set();
     for (const q of stations.entries || []) {
       const n = q.place.n; if (seen.has(n) || Math.hypot(q.x - x, q.z - z) > NEAR) continue; seen.add(n); const e = stations.arrival(q.place, MAIN[n] || q.place.l[0]?.[0]) || q; const at = (id, r, more) => L.push({ id: `${id}@${n}`, e, r, ...more }), who = readSection('story')?.on ? null : T?.people[n];
-      if (who) at(who.id, 5, { person: WHO[who.id], text: () => `Talk to ${who.name}`, fn: () => T.open(n), talks: true });
+      if (who && !globalThis.BerlinStory?.tales?.holds?.(who.id)) at(who.id, 5, { person: WHO[who.id], text: () => `Talk to ${who.name}`, fn: () => T.open(n), talks: true });
       if (n === 'Alexanderplatz' && !job) at('parcel', 6.5, { build: g => Props.scatter(g, 'carton', [[0, 0, 0, 0.2, 1.1], [0.02, 0.36, 0, -0.15, 0.85], [0.55, 0, 0.12, 0.9, 0.9]]), text: () => { const q = J?.offer(); return q ? `📦 Parcel to ${q.to} · ${euro(q.basePay)} + tip` : ''; }, fn: () => J.accept() });
       if (job?.to === n) at('address', 9, { person: ['f_office', 88], beam: true, text: () => '📦 Hand over the parcel', fn: () => J.finish() });
       at('courier', 8, { build: g => this.bike(g), text: () => (this.play.job ? '' : '🥡 Courier work · bring food to a front door'), fn: () => this.play.courier() });

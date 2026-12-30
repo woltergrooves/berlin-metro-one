@@ -39,6 +39,8 @@ export const JOBS = { praxis: ['At the desk', 'Dr. Behm’s practice', 'Three ho
 const n = v => Math.round(v), S = (v, a, b) => (n(v) === 1 ? a : b);
 export const LINES = [
   { k: 'ownnight', if: m => m.ownnight > 0, w: () => 101, was: 'the reason why a cellar was full', t: [() => 'Put on a night together with people who own lamps, a van and a wardrobe that can sing.'] },
+  { k: 'story', if: m => m.story > 0, w: () => 99, was: 'the words on page one of a very small paper', t: [m => (m.story > 1 ? `Wrote ${n(m.story)} stories for a very small paper. All of them were true.` : 'Wrote a story for a very small paper. It was true, and somebody read it out in the U8.')] },
+  { k: 'sommer', if: m => m.sommer > 0, w: () => 88, was: 'the name on your bell', t: [() => 'Met somebody who had once had the same name on the bell.'] },
   { k: 'stall', if: m => m.stall > 0, w: () => 86, was: 'behind a table that wobbles', t: [() => 'Stood behind a table of your own at a flea market and was asked what is wrong with it.'] },
   { k: 'gave', if: m => m.gave > 0, w: () => 98, was: 'somebody who gave something back', t: [() => 'Gave something back to somebody who had not asked for it.'] },
   { k: 'hammer', if: m => m.hammer > 0, w: () => 78, t: [() => 'Raised a hand on a Thursday evening and owned something afterwards.'] },
