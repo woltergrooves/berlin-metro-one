@@ -1,47 +1,38 @@
-// Berlin Life — life/CarBring: “Brudi brings” (29 Dec 2026): your own car comes to you. Phone, My cars. Somebody drives it round the corner over real streets, gets out and hands you the key.
-//   order(c) → '' or why not     cancel happens by itself: when the way is blocked the car stands in the nearest bay
-//   While it is on its way the car is a car of the traffic (life.cars, `own` = we draw it with its own body); Cars.stand() leaves it alone as long as has(c).
-// It is paid when it is ordered and its place in the save is already the place where it will stand: whoever closes the game finds the car there.
+// Berlin Life — life/CarBring: “Brudi brings” (29 Dec 2026, close by since 30 Dec): your own car comes to you. Phone, My cars. It is simply there when you put the phone away: at most ten metres from you, and never where you are looking (wish of the player: no waiting, no searching).
+//   order(c) → '' or why not     place(k, x, z, yaw, half) → [x, z, a, metres] or null
+// The best place is along a kerb; without a street the pavement, a yard or grass will do. Only where a car does not fit within ten metres (a narrow yard, a stair) it may be further, and the message says how far and on which side.
 import { cars } from '../state/Cars.js';
 import { MOTOR } from '../data/economy.js';
 import { SIZE } from '../data/cars.js';
-import { U } from '../city/CityMaterials.js';
-import { route } from '../city/CityRoute.js';
+import { Dips } from '../city/Dips.js';
 import { clock } from '../state/Clock.js';
 import { euro } from './Talk.js';
 import { ping } from '../phone/ping.js';
 
+const REACH = 10, FAR = 45, WAYS = 8, PI = Math.PI, off = (a, b) => Math.abs(((a - b + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI), NAV = { yard: 0, road: 1, walk: 2, green: 5, path: 6 }, FINE = { [NAV.road]: 0, [NAV.walk]: 5, [NAV.yard]: 6, [NAV.path]: 7, [NAV.green]: 9 };   // the ground as CityStream.js numbers it; houses and water are missing on purpose
 const HERE = ['“Key is in, seat is warm. I only changed the radio a little.”', '“There you go. She pulls to the kebab shop, that is not my fault.”', '“Two red lights, both dark orange. You are welcome.”', '“I talked to your car the whole way. It worries about you.”'];
 export class CarBring {
-  constructor(o) { this.o = o; this.c = null; this.car = null; this.n = 0; }
+  constructor(o) { this.o = o; this.n = 0; }
   get city() { return this.o.city; }
-  has(c) { return this.c === c; }
   why(c) {
-    const o = this.o.o, D = o.drive(), L = o.law?.(); if (this.c) return 'Brudi is already on his way.'; if (D?.mine?.c === c) return 'You are sitting in it.'; if (c.dead) return 'It does not start. Brudi can do a lot, but not that.'; if (c.fix) return 'It is still being repaired.'; if (c.held >= clock.dayNumber) return 'It is clamped until tomorrow.'; if ((c.dmg?.p?.eng || 0) > 1) return 'The engine is broken. That is work for the tow truck.';
+    const o = this.o.o, D = o.drive(), L = o.law?.(); if (D?.mine?.c === c) return 'You are sitting in it.'; if (c.dead) return 'It does not start. Brudi can do a lot, but not that.'; if (c.fix) return 'It is still being repaired.'; if (c.held >= clock.dayNumber) return 'It is clamped until tomorrow.'; if ((c.dmg?.p?.eng || 0) > 1) return 'The engine is broken. That is work for the tow truck.';
     if (o.inside?.()) return 'Go outside first.'; if (!globalThis.BerlinWalk3D?.at?.()) return 'Not below ground. Go up to the street first.'; if (D?.kind) return 'Get off first. You have only two hands.'; if (L?.case) return '“With the police in your street? No, thank you.”'; if ((globalThis.BerlinStreet?.balance() || 0) < MOTOR.bring) return `That costs ${euro(MOTOR.bring)}, and you do not have it.`; return '';
   }
-  /** The car drives off about 150 m from you, out of sight, and comes over the streets. */
+  /** Half of what you can see from left to right, with a little to spare. */
+  view() { const q = this.o.o.game?.camera; return Math.atan(Math.tan((q?.fov || 68) * PI / 360) * (q?.aspect || 2.2)) + 0.12; }
+  fits(k, x, z, a) {
+    const S = this.city.stream, l = SIZE[k][0] / 2, w = SIZE[k][1] / 2, c = Math.cos(a), s = Math.sin(a); let cost = 0; for (const u of [-l, -l / 2, 0, l / 2, l]) for (const v of [-w, 0, w]) { const n = FINE[S.nav(x + c * u - s * v, z + s * u + c * v)]; if (n === undefined) return null; cost = Math.max(cost, n); } for (let u = 0.4 - l; u < l; u += 0.7) if (!S.free(x + c * u, z + s * u, w)) return null; if (Dips.inside(x, z)) return null;
+    if (this.city.life.cars.some(q => Math.hypot(q.x - x, q.z - z) < l + 3.5) || this.o.list.some(q => this.o.spot.has(q.id) && Math.hypot(q.x - x, q.z - z) < l + 2)) return null; if (!cost) { const kerb = v => S.nav(x - s * v, z + c * v) !== NAV.road; if (!kerb(w + 0.9) && !kerb(-w - 0.9)) cost = 4; else if (!kerb(w + 0.9)) cost = 1; } return cost;
+  }
+  open(x, z, px, pz) { const S = this.city.stream, d = Math.hypot(px - x, pz - z); for (let t = 0.6; t < d; t += 0.5) if (!S.free(x + (px - x) * t / d, z + (pz - z) * t / d, 0.3)) return false; return true; }
+  place(k, x, z, yaw, half) {
+    const look = Math.atan2(-Math.cos(yaw), -Math.sin(yaw)), l = SIZE[k][0] / 2, w = SIZE[k][1] / 2, hidden = (px, pz, a) => { const c = Math.cos(a), s = Math.sin(a); return [[l, w], [l, -w], [-l, w], [-l, -w]].every(([u, v]) => off(Math.atan2(pz + s * u + c * v - z, px + c * u - s * v - x), look) > half); };
+    for (const [from, to, ways, straight] of [[3.6, REACH, 48, true], [REACH, FAR, 40, true], [3.6, REACH, 48, false], [REACH, 90, 40, false]]) { let best = null; for (let d = from; d <= to; d += from < REACH ? 0.8 : 2.5) { for (let i = 0; i < ways; i++) { const b = i / ways * 2 * PI; if (off(b, look) < half) continue; const px = x + Math.cos(b) * d, pz = z + Math.sin(b) * d, f0 = FINE[this.city.stream.nav(px, pz)]; if (f0 === undefined || best && f0 + d * 0.12 >= best[4]) continue; for (let j = 0; j < WAYS * 2; j++) { const a = j / WAYS * PI; if (!hidden(px, pz, a)) continue; const f = this.fits(k, px, pz, a); if (f === null) continue; const cost = f + d * 0.12; if ((!best || cost < best[4]) && (!straight || this.open(x, z, px, pz))) best = [px, pz, a, d, cost]; } } if (best && from >= REACH) break; } if (best) return best; } return null;
+  }
+  /** Paid, moved and saved at once: whoever closes the game now finds the car there. */
   async order(c) {
-    const why = this.why(c); if (why) return why; const [x, z] = this.o.o.at(), life = this.city.life, law = this.o.o.law(); this.c = c; this.car = null; this.t = 0;
-    let P = null, L = null; try { for (const [, a, b] of law.origin(x, z).slice(0, 48).filter((_, i) => i % 6 === 0)) { const Q = await route(a, b, x, z, 'car').catch(() => null); if (!Q || Q.l.at(-1) > 900 || Q.l.at(-1) < 60) continue; const l = this.lane(Q); if (l.length < 3 || life.cars.some(o => Math.hypot(o.x - l[0][0], o.z - l[0][1]) < 9)) continue; P = Q; L = l; break; } } catch (e) { console.error('[Brudi]', e); }
-    const end = L?.at(-1) || this.city.stream.freeNear(x, z, false); if (this.c !== c) return ''; if (!globalThis.BerlinStreet?.charge(MOTOR.bring, 'Car brought to you', { where: 'Brudi', src: 'car' })) { this.c = null; return 'Not enough money.'; }
-    const q = this.o.spot.get(c.id); if (q) this.o.lift(q); this.o.spot.delete(c.id); delete c.in; delete c.low; delete c.at; delete c.bay; c.held = 0; c.look = null; c.x = Math.round(end[0] * 100) / 100; c.z = Math.round(end[1] * 100) / 100; if (!L) c.bay = 1; cars.store();
-    if (!L) { this.wait = 14; ping('cars', `Brudi has your ${cars.name(c)} · he parks it round the corner`); return ''; }
-    const a = Math.atan2(L[1][1] - L[0][1], L[1][0] - L[0][0]); this.end = end; this.car = { n: 'car_sedan', col: c.col, seed: 9000 + c.id, own: true, edge: null, path: L, k: 1, v: 6, vmax: 15, cls: 5, stuck: 0, h: { len: SIZE[c.k][0] }, x: L[0][0], z: L[0][1], a, mine: true }; life.cars.push(this.car); this.o.bodyOf(c); ping('cars', `Brudi is on his way with your ${cars.name(c)} · ${Math.round(P.l.at(-1) / 10) * 10} m`); return '';
+    const why = this.why(c); if (why) return why; const [x, z] = this.o.o.at(), yaw = this.o.o.game?.player?.yaw || 0, P = this.place(c.k, x, z, yaw, this.view()); if (!P) return '“I have driven round the block twice. There is no room for a car near you.”'; if (!globalThis.BerlinStreet?.charge(MOTOR.bring, 'Car brought to you', { where: 'Brudi', src: 'car' })) return 'Not enough money.';
+    const q = this.o.spot.get(c.id), r = v => Math.round(v * 100) / 100; if (q) this.o.lift(q); this.o.spot.delete(c.id); for (const k of ['in', 'low', 'at', 'bay']) delete c[k]; c.held = 0; c.look = null; c.x = r(P[0]); c.z = r(P[1]); c.a = r(P[2]); cars.store(); this.o.stand(c, x, z, true); this.city.life.driverOut({ x: c.x, z: c.z, a: c.a });
+    const b = Math.atan2(c.z - z, c.x - x), look = Math.atan2(-Math.cos(yaw), -Math.sin(yaw)), side = off(b, look) > 2.4 ? 'right behind you' : Math.sin(b - look) > 0 ? 'on your right' : 'on your left'; ping('cars', `Your ${cars.name(c)} stands ${side}, ${Math.round(P[3])} m · ${HERE[this.n++ % HERE.length]}`); return '';
   }
-  lane(P) { const S = this.city.stream, L = P.q.map(([a, b]) => [a, b]); while (L.length > 2) { const n = S.nav(...L.at(-1)); if (n === 1 || n < 0) break; L.pop(); } return L; }
-  update(dt, x, z) {
-    const c = this.c; if (!c) return; const q = this.car, life = this.city.life; if (!q) { if (this.wait > 0 && (this.wait -= dt) <= 0) this.stop(false); return; } this.t += dt;
-    if (!life.cars.includes(q) || q.crash || q.tip || this.t > 150) return this.stop(false); if (q.dead) { q.dead = false; q.v = 0; }
-    const b = this.o.bodyOf(c), d = Math.hypot(q.x - x, q.z - z), e = Math.hypot(q.x - this.end[0], q.z - this.end[1]); b.see(d < 250); b.at(q.x, q.y || 0, q.z, q.a); b.move(dt, { v: q.v, steer: 0, night: U.night.value, on: true, brake: !!q.halt });
-    if (e < 8 || d < 9 || q.k >= q.path.length - 1 || (d < 60 || e < 60) && q.stuck > 2.5) { q.halt = true; if (Math.abs(q.v) < 0.4) this.stop(true); }
-  }
-  /** He is here (or as near as he could get): the car stands, he walks off. */
-  stop(here) {
-    const c = this.c, q = this.car, life = this.city.life; this.c = this.car = null; const i = q ? life.cars.indexOf(q) : -1; if (i >= 0) life.cars.splice(i, 1);
-    if (here) { c.x = Math.round(q.x * 100) / 100; c.z = Math.round(q.z * 100) / 100; c.a = Math.round(q.a * 1000) / 1000; life.driverOut(q); } else { c.x = this.end && q ? this.end[0] : c.x; c.z = this.end && q ? this.end[1] : c.z; c.bay = 1; } this.end = null; cars.store(); this.o.body.get(c.id)?.move(0.1, { on: false }); this.o.stand(c, this.o.x, this.o.z); this.o.t = 0; const far = Math.round(Math.hypot(c.x - this.o.x, c.z - this.o.z) / 10) * 10; ping('cars', here ? (far > 30 ? `Brudi: “I cannot get any closer.” · ${far} m from you, it is on your map` : `Brudi: ${HERE[this.n++ % HERE.length]}`) : `Your ${cars.name(c)} stands round the corner · it is on your map`);
-  }
-  /** Down to the trains or away with a teleport: he parks it where you asked for it. */
-  sleep() { if (this.c) this.stop(false); }
-  status() { return { on: this.c?.id || null, car: this.car ? [Math.round(this.car.x), Math.round(this.car.z), +this.car.v.toFixed(1)] : null }; }
 }

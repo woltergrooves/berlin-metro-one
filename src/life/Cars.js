@@ -63,21 +63,21 @@ export class Cars {
   // ── Every frame ──
   update(dt, x, z) {
     this.x = x; this.z = z; const D = this.o.drive(), M = D?.mine; if (M) this.driving(dt, D, M);
-    if ((this.t -= dt) <= 0) { this.t = 0.5; for (const c of this.list) if (c !== M?.c && !this.bring.has(c)) this.stand(c, x, z); for (const id of [...this.body.keys()]) if (!cars.get(id)) this.forget(id); this.adTick(x, z); }
-    for (const c of this.list) { if (c === M?.c || this.bring.has(c) || c.at) continue; const b = this.body.get(c.id), q = this.spot.get(c.id); if (!b || !q) { b?.see(false); continue; } b.see((q[0] - x) ** 2 + (q[2] - z) ** 2 < 62500); b.at(q[0], q[1], q[2], -q[3], q.rot || null); b.slips(c.note || 0); if (b === this.lidOf) b.lid(this.lidK = Math.max(0, Math.min(1, this.lidK + (LookSheet.on ? dt * 2.2 : -dt * 2.2)))); else if (b.t) b.lid(0); }
+    if ((this.t -= dt) <= 0) { this.t = 0.5; for (const c of this.list) if (c !== M?.c) this.stand(c, x, z); for (const id of [...this.body.keys()]) if (!cars.get(id)) this.forget(id); this.adTick(x, z); }
+    for (const c of this.list) { if (c === M?.c || c.at) continue; const b = this.body.get(c.id), q = this.spot.get(c.id); if (!b || !q) { b?.see(false); continue; } b.see((q[0] - x) ** 2 + (q[2] - z) ** 2 < 62500); b.at(q[0], q[1], q[2], -q[3], q.rot || null); b.slips(c.note || 0); if (b === this.lidOf) b.lid(this.lidK = Math.max(0, Math.min(1, this.lidK + (LookSheet.on ? dt * 2.2 : -dt * 2.2)))); else if (b.t) b.lid(0); }
     if (this.adBody) { const s = this.adSpot, n = !!s && Math.hypot(s.x - x, s.z - z) < 250; this.adBody.see(n); const q = this.adQ; if (n && q) this.adBody.at(q[0], q[1], q[2], -q[3], q.rot || null); }
-    for (const l of this.lots) l.update(dt, x, z); this.pumps.update(dt, x, z); this.fix.update(dt, x, z); this.bring.update(dt, x, z); this.shed.update(dt, x, z); this.shop.update(dt, x, z); this.meet.update(dt, x, z); OwnCar.litter(dt); for (const s of this.stands) s.update(dt, x, z);
+    for (const l of this.lots) l.update(dt, x, z); this.pumps.update(dt, x, z); this.fix.update(dt, x, z); this.shed.update(dt, x, z); this.shop.update(dt, x, z); this.meet.update(dt, x, z); OwnCar.litter(dt); for (const s of this.stands) s.update(dt, x, z);
     const T = this._t; if (T) { if (T.on !== this.was) { this.was = T.on; document.documentElement.classList.toggle('bl-talk', T.on); } T.update(dt, this.eye()); }
   }
   driving(dt, D, { c }) {
     this.burn(c, D); if ((this.st = (this.st || 0) - dt) <= 0) { this.st = 9; this.keep(c, D); cars.store(); } const r = cars.range(c); if (!this.warned && r < 15) { this.warned = true; note(`⛽ ${CARS[c.k].burns === 'power' ? 'Battery' : 'Fuel'} for ${Math.max(1, Math.round(r))} km more · the pumps are on your map`); } if (r > 20) this.warned = false; if (cars.empty(c) && !this.dry) { this.dry = true; note('⛽ Empty. It rolls on at walking pace, out of politeness'); } if (r > 1) this.dry = false;
   }
   /** Puts a car back in its place when the street around it is there. */
-  stand(c, x, z) {
+  stand(c, x, z, fits = false) {
     const { stream, life } = this.city, t = stream.tileAt(c.x, c.z); let q = this.spot.get(c.id) || null; if (c.in) { if (q) { this.lift(q); this.spot.delete(c.id); } return; } if (!t || !life.lists.has(t) || !t.parked) { if (q) this.spot.delete(c.id); return; }
     if (q && !t.parked.includes(q)) { const u = stream.tileAt(q[0], q[2]); if (!u?.parked?.includes(q) && ![...life.lists.keys()].some(k => k.parked?.includes(q))) { this.spot.delete(c.id); q = null; } }
     if (!q && c.bay) { let b = null, bd = 90; for (const [k] of life.lists) for (const p of k.parked || []) { const d = Math.hypot(p[0] - c.x, p[2] - c.z); if (!p.own && !p.mine && !p.want && d < bd) { bd = d; b = p; } } delete c.bay; if (b) { c.x = b[0]; c.z = b[2]; c.a = -b[3]; } cars.store(); if (!stream.tileAt(c.x, c.z)?.parked) return; }   // brought by the tow truck: the nearest bay
-    if (!q) { const n = stream.nav(c.x, c.z); if (n === 3 || n === 4) [c.x, c.z] = stream.freeNear(c.x, c.z, false); this.clear(c.x, c.z, SIZE[c.k][0] / 2 + 1.2); q = [c.x, stream.nav(c.x, c.z) === 1 ? 0 : 0.1, c.z, -c.a, 1, c.col, 'my_' + c.k]; Object.assign(q, { own: c.id, mine: true, dent: c.dent, seg: walls(stream, c.x, c.z, c.a, c.k) }); if (c.low && Dips.inside(c.x, c.z)) { q.low = true; q[1] = Dips.y(true, c.x, c.z); for (const s of q.seg) s[5] = 1; } t.parked.push(q); this.spot.set(c.id, q); life.pk = null; this.bodyOf(c); }
+    if (!q) { const n = stream.nav(c.x, c.z); if (n === 3 || n === 4) [c.x, c.z] = stream.freeNear(c.x, c.z, false); if (!fits) this.clear(c.x, c.z, SIZE[c.k][0] / 2 + 1.2); q = [c.x, stream.nav(c.x, c.z) === 1 ? 0 : 0.1, c.z, -c.a, 1, c.col, 'my_' + c.k]; Object.assign(q, { own: c.id, mine: true, dent: c.dent, seg: walls(stream, c.x, c.z, c.a, c.k) }); if (c.low && Dips.inside(c.x, c.z)) { q.low = true; q[1] = Dips.y(true, c.x, c.z); for (const s of q.seg) s[5] = 1; } t.parked.push(q); this.spot.set(c.id, q); life.pk = null; this.bodyOf(c); }
     else if (Math.abs(q[0] - c.x) + Math.abs(q[2] - c.z) > 0.08) { c.x = Math.round(q[0] * 100) / 100; c.z = Math.round(q[2] * 100) / 100; c.a = -q[3]; cars.store(); }   // somebody pushed it
     if (q.locked && !q.clamp) { c.held = clock.dayNumber; cars.store(); } q.locked = q.clamp = c.held >= clock.dayNumber || !!c.dead || !!c.fix; if (cars.rest(c, this.zone(c)) && Math.hypot(c.x - x, c.z - z) < 60) note('🧾 Somebody has put something under your wiper');
   }
@@ -169,7 +169,7 @@ export class Cars {
   onMap() { const L = this.lots.map(l => ({ k: 'homes', name: l.d.name, x: l.d.x, z: l.d.z, icon: 'car', shut: !l.open, label: `${l.d.label} · ${l.open ? `Open until ${l.d.hours[1]}:00` : `Opens at ${l.d.hours[0]}:00`}` })), a = this.ad, p = a && (this.adSpot || this.city.stations.places?.find(q => q.n === a.at)); if (p) L.push({ k: 'homes', name: `${nameOf(a.k)} · ${euro(a.price)}`, x: p.x, z: p.z, icon: 'car', label: `${SELLERS[a.who][0]} waits near ${a.at}, until tomorrow evening` }); return [...L, ...this.shed.onMap(), ...this.meet.onMap(), ...(this.list.length ? [...this.pumps.onMap(this.x ?? 0, this.z ?? 0), ...this.fix.onMap(this.x ?? 0, this.z ?? 0)] : [])]; }
   /** Another save: other cars. */
   fresh() { for (const id of [...this.body.keys()]) this.forget(id); cars.reload(); this.t = 0; }
-  sleep() { this._t?.abort(); this.bring.sleep(); this.meet.sleep(); this.t = 0; for (const s of this.stands) s.drop(); }
+  sleep() { this._t?.abort(); this.meet.sleep(); this.t = 0; for (const s of this.stands) s.drop(); }
   status() { return { ...cars.status(), standing: this.spot.size, bodies: this.body.size, ad: this.ad, ads: this.ads(), lots: this.lots.map(l => l.stock()) }; }
   async poke(rnd, tell) {
     const w = this.lots[rnd(2)], L = w.stock(), i = rnd(L.length); for (const q of L) { tell(nameOf(q.k), 'answer'); tell(SAYS[q.k][0], 'text'); } if (L[i]) w.deal(L[i]); if (rnd(3) === 0) w.sell(); const A = this.ads(); if (A.length && !this.ad) tell(this.agree(A[rnd(A.length)].key, rnd(3)), 'text'); if (this.ad && rnd(3) === 0) { this.adSpot = { x: 0, z: 0, a: 0, sx: 1, sz: 1, yaw: 0 }; this.adQ = []; }
