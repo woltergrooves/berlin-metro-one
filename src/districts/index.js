@@ -101,6 +101,10 @@ const LOAD = {
   ber: () => import('./ber/index.js'),
   schiphol: () => import('./schiphol/index.js'),
   amsterdam: () => import('./amsterdam/index.js'),
+  kantstrasse: () => import('./kantstrasse/index.js'),
+  tauentzien: () => import('./tauentzien/index.js'),
+  potsdamer: () => import('./potsdamer/index.js'),
+  bergmannstrasse: () => import('./bergmannstrasse/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */
