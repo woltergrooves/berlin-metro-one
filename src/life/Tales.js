@@ -3,7 +3,7 @@
 //   post      what still comes for him, in the box beside your door: one letter every few lived days, some of them can be answered
 //   the key   the one Miro has too many, and three doors
 //   core      Miro, Lea and Deniz, six talks each (data/core.js). While one of them has something to tell, their usual stand makes room (First.js, city/CityPoints.js ask `holds`)
-// Section `tales` { n: parts heard, d: last lived day, f: what was said and done, at: broken off in, post, keys, q: messages to come, away: Miro is at the sea until, sh: followed (Shade.js) }. The house and the real Sommer come later (roadmap 24, second half).
+// Section `tales` { n: parts heard, d: last lived day, f: what was said and done, at: broken off in, post, keys, q: messages to come, away: Miro is at the sea until, sh: followed (Shade.js) }. The house, the real Sommer and your own life: House.js (its flags stand here too, in f).
 import { Stand, Talker, bond, note } from './Talk.js';
 import { section } from './save.js';
 import { S as story, day as since } from './story.js';
@@ -40,7 +40,7 @@ export class Tales {
   near(a) { return this.o.life?.first?.near?.(...a) || null; }
   // ── Nine Sommers ──
   async sommer(c, s) {
-    const n = T.n[s.id] || 0; if (n >= s.parts.length || T.d[s.id] === today()) { if (s.work && has('tarekjob') && clock.minute < 720 && work.left(s.work)) { const i = await c.ask(TAREK.ask, TAREK.a); if (!i) return this.paint(c); if (i === 2) return; } return void await c.ask(s.again[today() % s.again.length], ['See you']); }
+    if (await this.o.life?.house?.sommer(s.id, c)) return; const n = T.n[s.id] || 0; if (n >= s.parts.length || T.d[s.id] === today()) { if (s.work && has('tarekjob') && clock.minute < 720 && work.left(s.work)) { const i = await c.ask(TAREK.ask, TAREK.a); if (!i) return this.paint(c); if (i === 2) return; } return void await c.ask(s.again[today() % s.again.length], ['See you']); }
     await tell(c, s.parts[n], tools(cid(s.id), { who: i => i })); T.n[s.id] = n + 1; T.d[s.id] = today(); T.store(); bond(cid(s.id), 1); if (!n) years.mark('sommer'); clock.pass(8); self.train('talk', 3);
   }
   /** Rebellion, by the square metre. How well: whether it is what the lady with the tablet has ordered. */
@@ -67,7 +67,7 @@ export class Tales {
   /** Is their usual stand there now, the one of the first weeks or the one by the station? */
   usual(id) { if (this.o.life2()?.live.has('x:' + id)) return true; for (const k of this.o.points?.()?.live?.keys?.() || []) if (k.startsWith(id + '@')) return true; return false; }
   /** Then the usual stand makes room: Miro is away, or there is something to tell. Never in front of your eyes. */
-  holds(id) { if (id === 'miro' && this.gone || this.core[id]?.o) return true; if (!this.next(id)) return false; if (!this.usual(id)) return true; const p = this.near(WHO[id].at); return !p || Math.hypot(p[0] - this.x, p[1] - this.z) > 30; }
+  holds(id) { if (id === 'miro' && this.gone || this.core[id]?.o || this.o.life?.house?.stands.some(s => s.s?.who === id && s.o)) return true; if (!this.next(id) && !this.o.life?.house?.wants(id)) return false; if (!this.usual(id)) return true; const p = this.near(WHO[id].at); return !p || Math.hypot(p[0] - this.x, p[1] - this.z) > 30; }
   def(id, ch) {
     const w = WHO[id], more = (ch.cast || []).map((q, i) => ({ ...q, at: PLACE[i].slice(0, 2), face: PLACE[i][2] })); return { id: 'tale:' + id, name: w.n, title: '', reach: 3.2, stayNear: 7, call: ch.solo ? 'You see nobody.' : w.call, label: ch.label || `Talk to ${w.n}`, music: ch.music && 'blues', cast: ch.solo ? [{ ...ch.solo }] : [{ k: w.k, seed: w.seed, name: w.n }, ...more], props: ch.props || (THINGS[ch.id === 'four' && !ch.solo ? '' : ch.id] || []), talk: c => this.chapter(c, id, ch) };
   }

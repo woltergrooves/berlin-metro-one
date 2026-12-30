@@ -338,6 +338,19 @@ Talks are lists of words (`src/life/script.js`: balloons, answers, effects, flag
 - **Miro, Lea and Deniz** (`src/data/core.js`), six talks each, from the second week. While one of them has something to tell, their usual stand makes room (`tales.holds`). Miro can go to the sea for fourteen lived days; his cousin stands in.
 - **Following somebody** (`src/life/Shade.js`): Herr Brandt, the woman in the good coat, Paule. Too close and they say something; too far and they are gone. No punishment, and another evening.
 - **Odd people** (`src/data/strange.js`): a man with a door, a pigeon census, a man who sells silence. Three parts each, in `Encounters.js`.
-- **Not built yet (second half):** the house and Havelkrone, your own part in it, the real Sommer. Flags that wait for it: `act`, `winter`, `begic`, `miro`, `gig`, `shade`.
-
 Check for both: `node tools/life/stories.mjs`. Pictures: `tools/life/room.mjs <out> redaktion redaktion2 kasten seite`.
+
+## The house, the real Sommer, your own life (roadmap 24, second half, 30 Dec 2026)
+
+One scene engine for all of it: `src/life/House.js` (section `house`), words in `src/data/house.js`, `reinhold.js`, `living.js`. A scene is one entry: where (`hall` `flat` `cellar` `ilse` `street`), from which day, after what, at what hours, who, and a list of words. At most one of each kind (`house`, `rein`, `life`) a lived day. `need: ['~night']` asks how you live.
+
+- **The house.** It is for sale from the second week (Havelkrone, €142,500). Notes on the board, a vote in the cellar with clothes pegs, a box with €25,000 on your table, a signature you learn at Ilse's table (`src/ui/SignSheet.js`: you write it with your finger), Paule's hut, the roof on New Year's Eve. Around day 60 it ends in one of eight ways (`ENDS`), each with a morning after.
+- **Rolf's strip.** Forty centimetres by nineteen metres: €8,000 without papers, from day 21. The house needs more of your own money after that.
+- **The real R. Sommer.** Reinhold, 67, from Rudow: he can move in, or write. If wood wins the vote there are five papers, a public notice and a funeral in Kapelle Vier near U Leinestraße (`src/life/Funeral.js`): one afternoon, 12:00 to 18:00. He reads on whether you listen or not, and whoever does not come was absent.
+- **Your own life** (`src/life/Living.js`, section `living`): twelve ways to live, each on three of the last five lived days. A nickname under your bell after five in a row. Messages from home and from Edda, who has the wrong number. One hour that comes twice, under Alexanderplatz: one real minute.
+- **The key.** Whoever has another bed can give the start flat away. Without another bed it comes back.
+- **Older saves** begin on the eighth day of the house; scenes in the flat then happen at your door.
+- **Money** (`HOUSE` in `src/data/economy.js`): every sum comes once in a life. After breaking the strip on the box you pay a market rent, after eight settled weeks.
+- **Not built:** love with Lea, the break with Deniz, being caught.
+
+Check: `node tools/life/house.mjs`. Pictures: `tools/life/room.mjs <out> keller kueche laube dach kapelle kapelle2 gleis flur3 klingel kasse zettel`.

@@ -23,6 +23,8 @@ export const SECTIONS = {
   trade: 'me',         // your stall, the auction, what is online, what stands on your shelf at home (state/Trade.js, roadmap 43)
   paper: 'me',         // your stories for the Seitenflügel: who you spoke to, the picture, what you printed (life/Paper.js, roadmap 45)
   tales: 'me',         // how far you are with nine Sommers, Miro, Lea and Deniz, the post for R. Sommer, whom you followed (life/Tales.js, roadmap 24)
+  house: 'me',         // the house at Rosa-Luxemburg-Platz: which scenes there have been, your signature, the box, how it ended, who has the key (life/House.js, roadmap 24)
+  living: 'me',        // how you lived on the last five days, what they call you, the messages from home and of Edda (life/Living.js, roadmap 24)
   books: 'me',         // the books you have, the bookmarks, letters and light (state/Books.js, docs/BOOKS.md)
   city: 'city',
   finds: 'both',       // the crates are the city's

@@ -6,6 +6,7 @@
 //   Dinner    your flat on Friday evening
 import { THREE, TalkRoom } from './Talk.js';
 import { clock } from '../state/Clock.js';
+import { bells, notes } from './board.js';
 
 const PI = Math.PI, wood = '#6a4428', board = (k, w, h, f, W = 512) => k.tex(W, Math.round(W * h / w), f), type = (x, t, px, y, s, w, font = 'Arial') => { x.font = `${w || 600} ${s}px ${font}`; x.fillText(t, px, y); };
 export const chair = (k, g, x, z, yaw = 0, col = '#7a5232') => { const b = new THREE.Group(), m = k.c(col, 0.6); k.box(m, 0.42, 0.04, 0.42, 0, 0.45, 0, b); k.box(m, 0.42, 0.46, 0.035, 0, 0.7, -0.2, b); for (const a of [-1, 1]) for (const q of [-1, 1]) k.box(m, 0.035, 0.45, 0.035, a * 0.18, 0.225, q * 0.18, b); k.bake(b); b.position.set(x, 0, z); b.rotation.y = yaw; g.add(b); return b; };
@@ -14,9 +15,8 @@ export const lamp = (k, g, x, y, z, w = 1.2, col = '#fff4dc') => { k.box(k.c('#2
 export function egon(k, parent, x, z, dry = false) { const g = new THREE.Group(); k.mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.32, 18), k.c('#b5653a'), 0, 0.16, 0, g); k.mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 18), k.c('#3a2a1e', 1), 0, 0.31, 0, g); const s = k.mesh(new THREE.CylinderGeometry(0.014, 0.02, 1.25, 8), k.c('#5a4a30'), -0.13, 0.92, 0, g); s.rotation.z = 0.2; for (let i = 0; i < 13; i++) { const t = i / 12, o = k.mesh(new THREE.SphereGeometry(1, 10, 7), k.c(dry && i % 4 === 0 ? '#a08a3a' : ['#2f5a34', '#3b6b3a', '#284d2f'][i % 3], 0.35), -0.02 - t * 0.24 + Math.cos(i * 2.4) * 0.17, 0.45 + t * 1.1, Math.sin(i * 2.4) * 0.17, g); o.scale.set(0.075, 0.012, 0.16); o.rotation.set(0.35 + (dry ? 0.5 : 0), -i * 2.4 + PI / 2, 0); } k.panel(0.1, 0.06, k.tex(160, 96, (q, w, h) => { q.fillStyle = '#fbf8ee'; q.fillRect(0, 0, w, h); q.fillStyle = '#2b3a6a'; q.textAlign = 'center'; type(q, 'Thursdays.', w / 2, 58, 26, 500, 'Georgia'); }), 0.1, 0.36, 0.12, 0.3, g); k.bake(g); g.position.set(x, 0, z); parent.add(g); return g; }
 
 // ── The house, Rosa-Luxemburg-Platz ──
-const BELLS = ['KOWALSKI', 'BRANDT · Hausmeister', 'R. SOMMER', 'L. (please knock)', 'Dr. Ahrens', 'WG Vogel/Said/Kim', 'NGUYEN', 'Familie Öz', '3. OG frei', 'Z.'];
 export class Hall extends TalkRoom {
-  /** o: { spots(room): adds what can be done, lea: is she on the landing, box: what lies in the glove box, dark } */
+  /** o: { spots(room): adds what can be done, lea: is she on the landing, box: what lies in the glove box, dark, house: { names, tape, glue, krone, notes } what hangs there now (life/House.js) } */
   constructor(o) {
     super({ name: 'Rosa-Luxemburg-Platz', W: 7, D: 9, H: 3.5, wall: '#c9c0a6', floor: '#6f665a', ceiling: '#e3dcc8', door: 2.2, where: 'The house' }); this.o = o; const W = 7, D = 9;
     this.build((k, g) => {
@@ -26,7 +26,7 @@ export class Hall extends TalkRoom {
       for (let i = 0; i < 8; i++) k.box(k.c('#2c2a28'), 0.03, 0.9, 0.03, -1.36, 0.5 + Math.min(i, 5) * 0.17 + 0.3, 1.2 - i * 0.4, g); const rail = k.box(k.c(wood, 0.4), 0.06, 0.06, 3.1, -1.36, 1.55, -0.2, g); rail.rotation.x = 0.36;
       // letter boxes and the board with ten bells
       k.box(k.c('#8d9296', 0.4, 0.5), 0.14, 0.9, 1.7, W / 2 - 0.08, 1.35, 1.2, g); for (let i = 0; i < 10; i++) { k.box(k.c('#a4a9ac', 0.35, 0.5), 0.02, 0.14, 0.76, W / 2 - 0.16, 1.05 + (i % 5) * 0.16, 0.8 + (i > 4 ? 0.82 : 0), g); k.box(k.c('#33373a'), 0.02, 0.012, 0.3, W / 2 - 0.172, 1.08 + (i % 5) * 0.16, 0.8 + (i > 4 ? 0.82 : 0), g); }
-      k.panel(0.62, 0.9, board(k, 0.62, 0.9, (x, w, h) => { x.fillStyle = '#c9a24b'; x.fillRect(0, 0, w, h); x.strokeStyle = '#7a5f22'; x.lineWidth = 8; x.strokeRect(6, 6, w - 12, h - 12); BELLS.forEach((n, i) => { const y = 52 + i * 68; x.fillStyle = i === 2 ? '#efe6c6' : '#fbf8ee'; x.fillRect(28, y - 24, 370, 46); x.fillStyle = '#1b1d20'; type(x, n, 40, y + 9, i === 2 ? 30 : 24, 600, i === 2 ? 'Georgia' : 'Arial'); x.beginPath(); x.arc(452, y, 18, 0, 7); x.fillStyle = '#3a3226'; x.fill(); }); }), 0.55, 1.55, D / 2 - 0.02, PI, g);
+      k.panel(0.62, 0.9, board(k, 0.62, 0.9, (x, w, h) => bells(x, w, h, o.house)), 0.55, 1.55, D / 2 - 0.02, PI, g); if (o.house?.notes?.length) k.panel(1.7, 1.02, board(k, 1.7, 1.02, (x, w, h) => notes(x, w, h, o.house.notes), 1024), W / 2 - 0.07, 1.68, -1.5, -PI / 2, g);
       // two doors on the landing side: SOMMER and Lea
       for (const [x, n, col] of [[0.6, 'SOMMER', '#7a4a2c'], [2.5, 'please knock\nbell is decoration', '#5f7a70']]) { k.box(k.c('#d8cfb8', 0.6), 1.2, 2.35, 0.1, x, 1.17, -D / 2 + 0.05, g); k.box(k.c(col, 0.45), 0.98, 2.15, 0.08, x, 1.08, -D / 2 + 0.1, g); for (const y of [0.6, 1.55]) k.box(k.c(col, 0.6), 0.7, 0.72, 0.03, x, y, -D / 2 + 0.15, g); k.box(k.c('#c9a24b', 0.3, 0.9), 0.05, 0.05, 0.08, x + 0.38, 1.05, -D / 2 + 0.18, g); k.panel(0.36, 0.13, board(k, 0.36, 0.13, (q, w, h) => { q.fillStyle = '#f4ecd2'; q.fillRect(0, 0, w, h); q.fillStyle = '#24221c'; q.textAlign = 'center'; const L = n.split('\n'); L.forEach((t, i) => type(q, t, w / 2, h / 2 + 16 + (i - (L.length - 1) / 2) * 58, L.length > 1 ? 50 : 84, 700, 'Georgia')); }), x, 1.86, -D / 2 + 0.17, 0, g); }
       // the window sill with the box for gloves

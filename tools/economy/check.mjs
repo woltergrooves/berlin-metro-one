@@ -91,7 +91,7 @@ const Eco = await import(src + '/data/economy.js'), { work } = await import(src 
   n = 0; for (let i = 0; i < 100; i++) { clock.nextMorning(8); week.check(); } if (n > 1) no('week', `100 nights cost ${n} weeks of rent`); for (let i = 0; i < 7; i++) { day(); week.check(); } n = 0; week.check(); if (n) no('week', 'twice on the same Monday');
   for (const f of files(src)) { const q = f.slice(src.length + 1), t = fs.readFileSync(f, 'utf8'); if (q !== 'life/First.js' && /nextRentDay\s*\+=|\.next\s*\+=\s*7/.test(t)) no('week', `${q} takes rent past Week.js`); }
   // the one exception: in the story of the first weeks the rent for Rosa-Luxemburg-Platz goes into a glove box. Then Week.js must not ask for it as well, and never while somebody else lives there
-  { const H = fs.readFileSync(path.join(src, 'systems/HomeBase.js'), 'utf8'), F = fs.readFileSync(path.join(src, 'life/First.js'), 'utf8'); if (!/bill\('rosa'[^\n]*\|\| story\(\) \? 0/.test(H)) no('week', 'in the story the rent is taken twice'); if (!/sublet\?\.\(\)/.test(F) || !/HOMES\.rosa\.rent/.test(F) || !/HOMES\.rosa\.cap/.test(F)) no('week', 'the glove box has rules of its own'); }
+  { const H = fs.readFileSync(path.join(src, 'systems/HomeBase.js'), 'utf8'), F = fs.readFileSync(path.join(src, 'life/First.js'), 'utf8'); if (!/bill\('rosa'[^\n]*\|\| story\(\) \? 0/.test(H)) no('week', 'in the story the rent is taken twice'); if (!/sublet\?\.\(\)/.test(F) || !/RENT = \(\) => rosaRent\(\)/.test(F) || !/HOMES\.rosa\.cap/.test(F)) no('week', 'the glove box has rules of its own'); }
 }
 // ── shop ──
 {

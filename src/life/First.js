@@ -5,6 +5,7 @@ import { clock } from '../state/Clock.js';
 import { limit } from '../state/Limit.js';
 import { work, paid } from '../state/Work.js';
 import { HOMES } from '../data/economy.js';
+import { rosaRent } from '../state/House.js';
 import { Stand, note, hands, bond, euro } from './Talk.js';
 import { S, day, flag, is, start, ask3, tell, post, mail } from './story.js';
 import { Hall, Office, Stage, Queue, Flat38, Dinner } from './rooms.js';
@@ -14,9 +15,10 @@ import { LEA } from '../data/deal.js';
 import { PAST } from '../data/self.js';
 import { self } from '../state/Self.js';
 import { wrong } from './wrong.js';
+import { BELLTEXT } from '../data/house.js';
 import { isOpen, lunch, nearest, number, office as amt } from '../state/Offices.js';
 
-const HBF = [-2536, -556], HOUSE = 'Rosa-Luxemburg-Platz', LEAK = { kind: 'f_sweater', seed: 412, name: 'Lea' }, hour = () => clock.minute / 60, later = f => setTimeout(f, 430), RENT = HOMES.rosa.rent, WD = () => clock.weekday;
+const HBF = [-2536, -556], HOUSE = 'Rosa-Luxemburg-Platz', LEAK = { kind: 'f_sweater', seed: 412, name: 'Lea' }, hour = () => clock.minute / 60, later = f => setTimeout(f, 430), RENT = () => rosaRent(), WD = () => clock.weekday;
 
 export class First {
   constructor(o) {
@@ -51,8 +53,8 @@ export class First {
   // ── Every second: what the days bring ──
   daily() {
     const d = day(), n = clock.dayNumber; if (d >= 3 && !S.key) send('unknown', 'The plant is not angry. He is only dry.', { key: 'dry', name: 'Unknown number' });
-    if (d >= 8 && S.key && !S.rent.next) { S.rent.next = d; S.store(); } while (S.rent.next && d >= S.rent.next) { S.rent.next += 7; if (this.o.game.home?.sublet?.()) { S.store(); continue; } S.rent.open = 1; S.rent.n = (S.rent.n || 0) + 1; this.owe(RENT); note('✉️ An envelope lies on your mat'); S.store(); }
-    if (S.rent.paid && n > S.rent.paid[0]) { const [, c, how] = S.rent.paid; delete S.rent.paid; post(`receipt${n}`, how === 'out' ? 'Received, briefly.\nR. Sommer.' : c >= RENT ? `Received from R. Sommer, for the flat: €${(c / 100).toFixed(2)}. With thanks,\nR. Sommer.` : c ? `Received: €${(c / 100).toFixed(2)}. The rest when it is there.\nR. Sommer.` : 'Not received. Is the plant well?\nR. Sommer.', 'A receipt'); if (S.rent.n >= 3) post(`pencil${n}`, 'On the receipt, in red pencil: From Sommer, to Sommer. Please number.', 'The receipt, corrected'); }
+    if (d >= 8 && S.key && !S.rent.next) { S.rent.next = d; S.store(); } while (S.rent.next && d >= S.rent.next) { S.rent.next += 7; if (this.o.game.home?.sublet?.()) { S.store(); continue; } if (!RENT()) { S.store(); continue; } S.rent.open = 1; S.rent.n = (S.rent.n || 0) + 1; this.owe(RENT()); note('✉️ An envelope lies on your mat'); S.store(); }
+    if (S.rent.paid && n > S.rent.paid[0]) { const [, c, how] = S.rent.paid; delete S.rent.paid; post(`receipt${n}`, how === 'out' ? 'Received, briefly.\nR. Sommer.' : c >= RENT() ? `Received from R. Sommer, for the flat: €${(c / 100).toFixed(2)}. With thanks,\nR. Sommer.` : c ? `Received: €${(c / 100).toFixed(2)}. The rest when it is there.\nR. Sommer.` : 'Not received. Is the plant well?\nR. Sommer.', 'A receipt'); if (S.rent.n >= 3) post(`pencil${n}`, 'On the receipt, in red pencil: From Sommer, to Sommer. Please number.', 'The receipt, corrected'); }
     if (WD() === 4 && S.key && S.water !== undefined && n - S.water > 7) flag('dry', n); if (is('form') && n > is('form') && !is('form.in')) { flag('form.in'); post('form', 'Wohnungsgeberbestätigung. The form is filled in. Under signature: R. Sommer. The ink is still wet, and the R has a little roof.', 'Stuck in your door'); note('📄 Something is stuck in your door'); }
     if (is('flyers') === 2 && n >= is('flyers.day') + 2 && !is('flyers.paid')) flag('flyers.due'); if (is('train') === 3 && !is('lamp')) { flag('lamp'); post('lamp', '€15. The small one. Pay when you want. L.', 'A small lamp in front of your door'); }
     if (S.key && [2, 3].includes(WD()) && d >= 3 && !is('dinner') && bond('lea') + 1 > 0 && is('lea')) flag('invite', 1); if (is('dinner') === 1 && (n > is('dinner.day') || n === is('dinner.day') && hour() >= 23.5)) { flag('dinner', 2); if (!is('dinner.done')) post('plate', 'A plate with foil on it. There was too much. L.', 'On your mat'); }
@@ -128,27 +130,28 @@ export class First {
   }
   async flyers(c) { await c.ask('“Put them there. Nobody reads them. That is how you know it is a good party.”', ['Done']); flag('flyers', 2); flag('flyers.day', clock.dayNumber); work.done('flyers', { label: 'Flyers for Deniz', where: 'Deniz', src: 'story:flyers', ...(work.times('flyers') ? { q: 0.8 } : { pay: 2000 }) }); bond('deniz', 1); c.note('📄 Flyers delivered. Eighteen euros, tomorrow, for sure'); }
   // ── The house ──
-  goHome(door) { if (!S.on) return false; this.hall(door); return true; }
-  hall(door = this.house()) { if (!door) return; this.door = door; this.o.enter(() => new Hall({ dark: hour() >= 22.1 && S.rent.open !== undefined, spots: r => this.inHall(r), tick: () => {} }), 'The house', door); }
-  up() { const d = this.door || this.house(); this.o.leave(); later(() => this.o.enter(() => new Bare({ first: this, spots: r => this.inFlat(r) }), 'Your flat', d)); }
+  goHome(door) { if (!S.on && !this.o.life.house?.on) return false; this.hall(door); return true; }
+  hall(door = this.house()) { if (!door) return; this.door = door; this.o.enter(() => new Hall({ house: this.o.life.house?.hang(), dark: hour() >= 22.1 && S.rent.open !== undefined, spots: r => this.inHall(r), tick: () => {} }), 'The house', door); }
+  /** A save without the first weeks has the big flat of before (street/Interior.js). */
+  up() { const d = this.door || this.house(); this.o.leave(); if (!S.on) return void later(() => this.o.goInside({ kind: 'flat', name: 'Home' }, d)); later(() => this.o.enter(() => new Bare({ first: this, spots: r => this.inFlat(r) }), 'Your flat', d)); }
   down() { const d = this.door || this.house(); this.o.leave(); later(() => this.hall(d)); }
   /** Is Lea on the landing, and what for? */
   leaNow() { const h = hour(), d = day(); if (!S.key) return ''; if (!is('lea')) return h >= 14 && h < 22 ? 'drill' : ''; if (d >= 2 && !is('stage') && !is('stage.no') && (h >= 22.5 || h < 1)) return 'stage'; if (is('invite') && !is('dinner') && h >= 15 && h < 22) return 'invite'; if (is('voice') && !is('voice.told') && h >= 8) return 'voice'; return h >= 16 && h < 20 ? 'chat' : ''; }
   inHall(r) {
-    const why = this.leaNow(), door = this.door; r.spot(0.55, 1.5, 4.45, 'Read the bells', () => r.play(async c => { const a = await c.think('Ten bells. KOWALSKI. BRANDT. A shared flat with three names. One says: please knock, bell is decoration. And next to yours, in old letters: R. SOMMER.', ['Leave it', 'Press SOMMER']); if (a) await this.ring(c); }), 2.4);
+    const why = this.leaNow(), door = this.door; r.spot(0.55, 1.5, 4.45, 'Read the bells', () => r.play(async c => { const Q = this.o.life.house, a = await c.think(BELLTEXT.replace('{bell}', Q?.bell() || 'R. SOMMER'), ['Leave it', `Press ${Q?.gone ? 'SOMMER' : 'your own bell'}`]); if (a) await (Q?.gone ? Q.ring(c) : this.ring(c)); }), 2.4);
     r.spot(3.3, 1.35, 1.2, () => (mail().length ? `✉️ Your letter box · ${mail().length}` : 'Your letter box · empty'), () => { if (mail().length) r.play(async c => { for (const p of mail()) { const L = mail().length > 1; p[3] = 1; S.store(); await c.think(`${p[1] ? p[1] + ': ' : ''}${p[2]}`, [L ? 'Next' : 'Put it back']); } }); }, 2.2);
     r.spot(-1.5, 1.5, -1.6, () => (S.rent.open ? '🧤 The glove box · rent day' : '🧤 The glove box'), () => r.play(c => this.gloves(c)), 2.4);
-    r.spot(0.6, 1.1, -4.4, () => (S.key ? (this.dining() ? 'Go in · they are early' : 'Go in: SOMMER') : 'SOMMER · locked'), () => { if (!S.key) return note('Locked. Miro has the key, at Alexanderplatz'); this.dining() ? this.toDinner() : this.up(); }, 2.2);
+    r.spot(0.6, 1.1, -4.4, () => (this.o.life.house?.gone ? '🔔 Ring. Somebody lives there' : S.key || !S.on ? (this.dining() ? 'Go in · they are early' : 'Go in: SOMMER') : 'SOMMER · locked'), () => { if (this.o.life.house?.gone) return void r.play(c => this.o.life.house.ring(c)); if (!S.key && S.on) return note('Locked. Miro has the key, at Alexanderplatz'); this.dining() ? this.toDinner() : this.up(); }, 2.2);
     if (why) { const w = r.person({ x: 2.1, z: -3.4, yaw: 0, ...LEAK }); r.say(w, 'Talk to Lea', c => this.lea(c, w, why, r)); if (why !== 'chat') setTimeout(() => { if (r.group.parent && !r.talker.on && r.group.visible) r.play(c => this.lea(c, w, why, r), w); }, 1400); } else r.spot(2.5, 1.1, -4.4, 'Knock at Lea’s door', () => note('Nobody. Somewhere behind it a lamp hums'), 2);
-    void door;
+    void door; this.o.life.safe?.('house', () => this.o.life.house?.inHall(r));
   }
   async ring(c) {
-    const d = day(), h = hour(); if (d >= 9 && !is('voice') && h >= 19 && h < 22) { const a = await c.think('You press. It crackles. You hear a room, your room, and paper being put down. “Ja?”', ['Who is this?', 'It’s me', 'Say nothing']); await c.think(a === 2 ? '“You have to press and then speak.” Click.' : 'A silence, as if somebody were looking for the right answer. Click.', ['Run upstairs']); flag('voice', 'heard'); flag('pencil'); return; }
+    const d = S.on ? day() : 5, h = hour(); if (d >= 9 && !is('voice') && h >= 19 && h < 22) { const a = await c.think('You press. It crackles. You hear a room, your room, and paper being put down. “Ja?”', ['Who is this?', 'It’s me', 'Say nothing']); await c.think(a === 2 ? '“You have to press and then speak.” Click.' : 'A silence, as if somebody were looking for the right answer. Click.', ['Run upstairs']); flag('voice', 'heard'); flag('pencil'); return; }
     await c.think(d < 9 ? ['You hear it ring upstairs. Nobody is in. You are here.', 'It rings. A man with a ladder goes past. “He’s never in. I’ve been ringing since 1990.”'][clock.livedDay % 2] : 'It rings for a long time. Then it stops by itself, as if somebody had put a hand on it.', ['Okay']);
   }
   async gloves(c) {
     if (!S.rent.open && !this.owed()) return void await c.think('A flat box on the window sill. CENTRUM Warenhaus am Alexanderplatz. Ladies’ gloves, leather, six and a half. It is empty, and it smells of coffee.', ['Close it']);
-    const owe = this.owed(), have = c.money(), full = Math.min(owe, RENT), a = await c.think(S.rent.open ? 'The envelope from your mat, soft from use. In pencil, crossed out again and again: 50 DM, 80 DM, 110 DM, €70, €85. Then: €100. Sommer. Cash. In the glove box, first landing, today.' : `You still owe ${euro(owe)}. The box is open and says nothing.`, [`Put ${euro(full)} in`, 'Put in what you have', 'Leave it empty']);
+    const owe = this.owed(), have = c.money(), full = Math.min(owe, RENT() || owe), a = await c.think(S.rent.open ? 'The envelope from your mat, soft from use. In pencil, crossed out again and again: 50 DM, 80 DM, 110 DM, €70, €85. Then: €100. Sommer. Cash. In the glove box, first landing, today.' : `You still owe ${euro(owe)}. The box is open and says nothing.`, [`Put ${euro(full)} in`, 'Put in what you have', 'Leave it empty']);
     let paid = 0; if (a === 0 && have >= full) paid = full; else if (a === 0) c.note('You do not have that much'); if (a === 1) paid = Math.min(have, owe); if (paid && c.pay(paid, 'Rent, in the glove box', { kind: 'rent' })) this.owe(-paid); else paid = 0; S.rent.paid = [clock.dayNumber, paid, '']; S.rent.open = 0; S.store(); if (paid) c.note(`🧤 ${euro(paid)} in the box${this.owed() ? ` · you still owe ${euro(this.owed())}` : ''}`);
   }
   async lea(c, w, why, r) {
@@ -177,6 +180,7 @@ export class First {
     r.egonSpot(() => (WD() === 3 && S.water !== clock.dayNumber ? '💧 Thursday · water for Egon' : clock.dayNumber - (S.water ?? 0) > 7 ? '💧 Egon is dry' : 'Look at the plant'), () => r.play(async c => { const n = clock.dayNumber; if (WD() === 3 && S.water !== n || n - (S.water ?? 0) > 7) { const late = n - (S.water ?? n) > 7; S.water = n; S.store(); return void await c.think(late ? 'He drinks as if he had been rude and wanted to make up for it. One leaf lies on the floor.' : 'You pour. Something in the pot sighs. He leans to the left, but contentedly.', ['Until Thursday']); } await c.think(is('pencil') ? 'He stands a quarter turn different from yesterday. On the card, Thursdays, somebody has written in red pencil: every Thursday? Please specify.' : is('egon') ? 'Egon. Tall, quiet, by the mattress. The card in the earth says: Thursdays.' : 'A rubber plant. It leans to the left. There is a card in the earth: Thursdays.', ['Hm']); }));
     r.tableSpot(() => { const n = S.post.filter(p => p[0].startsWith('receipt')).length; return n ? `Your receipts · ${n}` : 'The table'; }, () => r.play(async c => { const L = S.post.filter(p => p[0].startsWith('receipt')); if (!L.length) return void await c.think('A table with one drawer. In the drawer: a spare key to nothing, and a pencil. Red.', ['Close it']); await c.think(L.at(-1)[2], ['Put it back']); }));
     r.doorSpot(() => (this.leaNow() === 'stage' ? '🚪 Somebody is knocking' : 'Go out'), () => this.down()); if (this.leaNow() === 'stage') setTimeout(() => note('🚪 Somebody knocks'), 1500); if (is('voice') === 'heard' && !is('voice.seen')) { flag('voice.seen'); setTimeout(() => { if (r.group.visible) r.play(async c => { await c.think('Nobody here. The door was locked. The mattress is as you left it. The plant is not.', ['Look at the plant']); }); }, 1200); }
+    this.o.life.safe?.('house', () => this.o.life.house?.inFlat(r));
   }
   // ── Friday, eight o’clock ──
   guests() { const L = [], B = id => bond(id), push = (id, name, kind, seed, k) => k && L.length < 5 && L.push({ id, name, kind, seed }); push('lea', 'Lea', 'f_sweater', 412, is('lea')); push('ilse', 'Ilse', 'f_old', 1952, B('ilse') >= 1); push('miro', 'Miro', 'm_hoodie', 61, B('miro') >= 1); push('brandt', 'Brandt', 'm_staff', 1957, B('brandt') >= 1); push('deniz', 'Deniz', 'm_parka', 733, is('lea')); return L; }

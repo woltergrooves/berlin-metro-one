@@ -79,7 +79,8 @@ export class Paper {
   // ── What stands in it ──
   front(q) { const s = P.s[q.id], h = s.how; return { id: q.id, head: q.heads[h.h], open: q.open['abc'[h.o]], day: s.out || h.day }; }
   parts(q) { const h = P.s[q.id].how; return [q.open['abc'[h.o]], ...q.facts, `${q[h.o === 1 ? 'a' : 'b'].n} remembers it, too. ${q.tail[h.d]}`]; }
-  small() { const w = Math.floor(clock.livedDay / 3), n = Math.floor(chance('paper small', w) * SMALL.length); return [0, 1, 2].map(i => SMALL[(n + i * 5) % SMALL.length]); }
+  /** Three small things, and one of them may be about you, without a name (life/House.js, NEWS). */
+  small() { const w = Math.floor(clock.livedDay / 3), n = Math.floor(chance('paper small', w) * SMALL.length), L = [0, 1, 2].map(i => SMALL[(n + i * 5) % SMALL.length]), you = this.o.life?.house?.news() || []; if (you.length) L[0] = you[w % you.length]; return L; }
   async article(c, q) { const f = this.front(q), L = this.parts(q); await c.think(`${f.head.toUpperCase()}. ${L[0]}`, ['Read on']); for (const t of L.slice(1)) await c.think(t, ['Read on']); await c.think(`Letters. ${q.letters.join(' / ')}`, ['Fold it up']); }
   /** Standing at a box in the street. */
   async read(c) {

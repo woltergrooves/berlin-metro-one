@@ -38,6 +38,15 @@ export const JOBS = { praxis: ['At the desk', 'Dr. Behm’s practice', 'Three ho
 // ── The book ── if: does it fit your week · w: how remarkable · was: for “Was …, … and …. Not in that order.” · t: the sentence, one of several
 const n = v => Math.round(v), S = (v, a, b) => (n(v) === 1 ? a : b);
 export const LINES = [
+  { k: 'funeral', if: m => m.funeral > 0, w: () => 112, was: 'at the funeral of somebody who never was', t: [() => 'Was at the funeral of a man who never lived. There was not enough cake.'] },
+  { k: 'landlord', if: m => m.landlord > 0, w: () => 111, was: 'the owner of ten letter boxes', t: [() => 'Bought a house. One wall of it is wet, and that wall is loved.'] },
+  { k: 'betrayed', if: m => m.betrayed > 0, w: () => 110, t: [() => 'Sold a shoebox.'] },
+  { k: 'key', if: m => m.key > 0, w: () => 109, was: 'on a platform with a warm key', t: [() => 'Gave a key to somebody with a suitcase.'] },
+  { k: 'flatmate', if: m => m.flatmate > 0, w: () => 107, was: 'no longer alone in the bathroom', t: [() => 'Has a flatmate now. He has a timetable.'] },
+  { k: 'roof', if: m => m.roof > 0, w: () => 106, was: 'on a roof at midnight', t: [() => 'Melted a lump of lead and was told what it is by eleven people.'] },
+  { k: 'window', if: m => m.window > 0, w: () => 105, t: [() => 'Opened a box with a little window in it.'] },
+  { k: 'signed', if: m => m.signed > 0, w: () => 103, was: 'a man called Sommer', t: [() => 'Learnt to write somebody else’s name, with the eyes closed.'] },
+  { k: 'hut', if: m => m.hut > 0, w: () => 102, t: [() => 'Carried a crate into a hut and saw a room that was already known.'] },
   { k: 'ownnight', if: m => m.ownnight > 0, w: () => 101, was: 'the reason why a cellar was full', t: [() => 'Put on a night together with people who own lamps, a van and a wardrobe that can sing.'] },
   { k: 'story', if: m => m.story > 0, w: () => 99, was: 'the words on page one of a very small paper', t: [m => (m.story > 1 ? `Wrote ${n(m.story)} stories for a very small paper. All of them were true.` : 'Wrote a story for a very small paper. It was true, and somebody read it out in the U8.')] },
   { k: 'sommer', if: m => m.sommer > 0, w: () => 88, was: 'the name on your bell', t: [() => 'Met somebody who had once had the same name on the bell.'] },

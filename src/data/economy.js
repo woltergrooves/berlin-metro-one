@@ -61,6 +61,11 @@ export const FINES = { free: 50000, once: 0.5, level: [null, [0, 0, 30000], [160
 /** The week: settled on a Monday, after so many played minutes and own days since the last one. After a visit to friends (step 14) `late` days are enough. */
 export const WEEK = { played: 2880, days: 6, late: 9, friday: 4 };
 
+/** HOUSE: the story of the house (roadmap 24; life/House.js). Every sum comes once in a life.
+ *  dear = rent a week eight weeks after the strip of paper · box, more = what lies in the little box, and with the second one · shoebox = for Herr Brandt's fuses · strip = Rolf's forty centimetres (without papers)
+ *  pension = first payment, the rest after the letter about the ears · down = your own part of the whole house (142,500 with a loan): when the strip has been sold, normally, when it is in a bad state or in the newspaper · week = what ten rents leave you after bank and roof */
+export const HOUSE = { dear: 29000, box: 2500000, more: 600000, shoebox: 1500000, strip: 800000, pension: [100000, 831600], down: [3200000, 2400000, 1800000], week: 10000 };
+
 /** CARS you can own (roadmap 13c; houses and cars cost a tenth of the real price, what they burn costs what it costs).
  *  price · week = tax, insurance, wear · use = litres (or kWh) for 100 km · burns: petrol, diesel, power · loss = % of its worth a week · kutsche = times the pay of a ride, 0 = they will not have it
  *  boot = how many things of the bag it holds, in tens · klass = for races (13d) · cost = times the price of a repair or a respray (13d) */
