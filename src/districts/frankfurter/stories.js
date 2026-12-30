@@ -1,4 +1,23 @@
-// Berlin Life — frankfurter/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street.
-export const PLATES = [];
-export const LINES = [];
-export const SCENES = [];
+// Berlin Life — frankfurter/stories: plates to read, what people say in passing, street scenes. Everybody in it is invented; what stands on a plate is certain (monument office of Berlin). Same format as src/data/encountersBerlin.js.
+const Z = 'ABCDEFGIKLMOPRSVWYZ-', near = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r;
+
+export const SCENES = [
+  { id: 'fa-ampel', zone: Z, w: 2.2, hours: [8, 20], again: 5, when: near(3805, 590, 130), at: ['walk', 'plaza', 'station', 'wall'], cast: [{ k: 'f_old', seed: 53801, at: [0, 0], name: 'Frau Pohl' }], props: [['bags', 0.7, 0.1]], call: ['Six lanes. One green light.'], label: 'Is something wrong with the light?',
+    async talk(c) { const a = await c.ask('“It lets me as far as the middle. Always. I have eaten my lunch on that strip of grass.” She looks across like a captain. “My hairdresser is over there. I have been on my way since ten.”', ['Walk across with her (3 min)', 'Take the underground through', 'What is on the middle strip?']); if (a === 0) { c.time(3); await c.ask('You set a pace, she sets another one, and hers wins. On the far side the light turns red behind you. “Record,” she says. “Now I need somebody for the way back.”'); c.rep(3, 'Six lanes, both of you'); } else if (a === 1) await c.ask('“Down the stairs, along, and up the stairs. That is the same distance, only with music.”'); else await c.ask('“Dandelions, one shoe and a good view of both sides. In summer I know people there.”'); } },
+  { id: 'fa-vier', zone: Z, w: 2, hours: [10, 20], again: 5, when: near(4450, 715, 140), at: ['walk', 'plaza', 'station', 'wall'], cast: [{ k: 'm_parka', seed: 53805, at: [-0.4, 0], name: 'Man with an empty bag' }, { k: 'f_stripe', seed: 53806, at: [0.6, 0.1], face: -0.4, name: 'His sister' }], call: ['Socks. We came for socks.'], label: 'Did you find any?',
+    async talk(c) { const a = await c.ask('“Two hours,” he says. “I know now where you get a phone, a pan, a tattoo and a bubble tea.” His sister nods. “We walked past the socks. He said: on the way back.”', ['Was there a way back?', 'I would go in again', 'Do without socks']); if (a === 0) await c.ask('“There was an escalator,” says the sister. “It had other plans.”'); else if (a === 1) { await c.ask('They look at the doors for a long time. “You go in,” he says. “We will tell your family that you were brave.” Then they go in together, holding on to each other’s sleeves.'); c.rep(2, 'Courage at the revolving door'); } else await c.ask('“That was the plan in November,” he says. It is only now that you look at his shoes.'); } },
+];
+const T = (t, when) => [t, { only: ['Friedrichshain'], ...(when ? { when } : {}) }];
+export const LINES = [
+  T('Quiet side or loud side? There is a loud side and a louder one.'), T('Wait for me on the middle strip. I can only do one half today.'), T('Up there it is still Stalin, from here on it is stucco, and then come the slabs. You can read it like a book.'), T('Three bakeries, four phone shops, and nowhere a button for my coat.', [9, 19]), T('I live to the back. I hear birds. My neighbour at the front hears second gear.'),
+  T('Our balcony faces the road. We use it for storage. Dust, mostly.'), T('It was called Frankfurter Allee, then Stalinallee, then Frankfurter Allee. My grandmother just said “at the front”.'), T('Shut the window, I am on the phone. No, the other window. No, the street.', [8, 22]), T('The U5 is right below us. The glasses in the cupboard know the timetable.'),
+];
+/** [house, x, z near which wall, title, text] */
+export const PLATES = [
+  ['f22', 3405, 554, 'Stalinallee, Block G', 'Designed in 1952 by a team under Hanns Hopp and finished by 1956. Outside, the grand style of the avenue goes on. Behind the tiles it had to become cheaper: parts of the house were cast in concrete and delivered.'],
+  ['f40', 3657, 594, 'Frankfurter Allee 40', 'Oskar Garbe, a master mason, built this house for himself in 1906 and 1907 with the architect Hans Liepe. His own flat had nine rooms. In the yard stands a factory of five floors, faced with pale glazed bricks and patterns in blue.'],
+  ['f82', 4105, 679, 'Frankfurter Allee 82', 'A block of flats finished in 1890 for Limprecht, who owned a market garden. Until then this was the edge of Friedrichsberg, a small settlement outside Berlin.'],
+  ['f84', 4123, 681, 'Friedrichsberger Bank', 'Paul Jatzow designed this corner house for the bank. It was finished in 1905. Curved gables, bays and heavy stone at the foot were meant to look like money that stays where it is. Inside there is a hall with Gothic tracery.'],
+  ['f96', 4334, 721, 'Frankfurter Allee 96', 'Built between 1885 and 1890 for a pharmacist called Wechsler. At the end of the Second World War most of this side of the street was destroyed. This is one of the very few old fronts that are left.'],
+  ['fx_6', 4509, 711, 'Shops at the station', 'Low cubes in brown terracotta with bands of brick, built around 1930, when the new underground line had turned the S-Bahn station into a busy place to change. The first owners were a florist, a butcher, a confectioner and a man who sold lottery tickets.'],
+];
