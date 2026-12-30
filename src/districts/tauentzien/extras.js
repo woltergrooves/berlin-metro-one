@@ -33,7 +33,7 @@ function europa(c) {
 
 // ── No. 19: posts of concrete, beams, the leaning top, and glass that hangs in folds between them ──
 function folds(c) {
-  const k = new Build(), g = new Build(), C = '#c9c4b8', run = [[[-4723.2, 1736.4], [-4671.2, 1770.2], 10], [[-4751.6, 1776], [-4725, 1737], 8]];
+  const k = new Build(), g = new Build(), C = '#c9c4b8', run = [[[-4672.6, 1767.5], [-4718.7, 1736.1], 9], [[-4726.6, 1737.3], [-4751.8, 1773.3], 7]];
   for (const [a, b, n] of run) {
     const e = edge(c.at(...a), c.at(...b)), w = e.l / n, yaw = e.yaw, bar = (u, y0, d0, y1, d1, t = 0.6) => { const p = P(e, u, d0), q = P(e, u, d1); k.bar(C, [p[0], y0, p[1]], [q[0], y1, q[1]], t); };
     for (let i = 0; i <= n; i++) { const u = i * w; bar(u, 0, 0.75, 21.6, 0.75, 0.75); bar(u, 21.3, 0.75, 28.9, -1.7, 0.6); const p = P(e, u, -2.4); k.at(p[0], 28.4, p[1], yaw).box(C, 0.45, 0.5, 3, 0, 0, 0).at(); }
@@ -50,16 +50,16 @@ export const EXTRA = {
   t9: europa, t19: folds,
   t13a: c => { const { e } = c.wall(-4898, 1613); if (e.l > 12) for (const i of [0, 1, 2]) c.r.balcony(e, e.l / 2 - 1.6, e.l / 2 + 1.6, c.o.h0 + (i + 1) * 3.7, 0.9, '#d6d0c2', { kind: 'iron' }); },
   // light panels between the pairs of windows, one white gutter over the whole width
-  t14: c => { panels(c, 2.5, (j, i, n, m) => (m > 1 && (i + j) % 2 ? [0.72, 1.08, 0.2, 0.82, '#e3e2dc', 0.12] : null), { up: 4.37, min: 3.2 }); const a = edge(c.at(-4895.5, 1614.5), c.at(-4873.5, 1629)); c.r.on(a, 0, a.l, 23.6, 24.5, 0.9, '#eceae4', -0.4); },
+  t14: c => { panels(c, 2.5, (j, i, n, m) => (m > 1 && (i + j) % 2 ? [0.72, 1.08, 0.2, 0.82, '#e3e2dc', 0.12] : null), { up: 4.37, min: 3.2 }); const a = edge(c.at(-4873.5, 1629), c.at(-4895.5, 1614.5)); c.r.on(a, 0, a.l, 23.6, 24.5, 0.9, '#eceae4', -0.4); },
   // the upper shop floor stands forward and keeps the rain off (Erkergeschoss), bands of travertine above and below, a frame of steel over the corner
-  t16: c => { fronts(c, e => { const d = 0.8; c.f.wall(P(e, 0, d), P(e, e.l, d), 4.7, 8.5, '#d0c3a3', e.l < 1.4 ? 'wall' : 'upstairs', { st: 3.8, bay: Math.min(4, Math.max(1.2, e.l)) }); c.r.on(e, 0, e.l, 4.35, 4.75, d + 0.12, '#d9caa6'); c.r.on(e, 0, e.l, 8.45, 8.95, d + 0.12, '#d9caa6'); }, 0.3); },
+  t16: c => { fronts(c, e => { const d = 1.1; c.f.wall(P(e, 0, d), P(e, e.l, d), 4.7, 8.5, '#d0c3a3', e.l < 1.4 ? 'wall' : 'upstairs', { st: 3.8, bay: Math.min(4, Math.max(1.2, e.l)) }); c.r.on(e, 0, e.l, 4.35, 4.75, d + 0.12, '#d9caa6'); c.r.on(e, 0, e.l, 8.45, 8.95, d + 0.12, '#d9caa6'); }, 0.3); },
   t17: c => { for (const u of [0.13, 0.85]) { const w = c.wall(-4788, 1688), [x, z] = P(w.e, w.e.l * u, -0.5), k = new Build(); k.at(x, 23.3, z, w.yaw).box('#cfd3cc', 1.9, 1.9, 1.6, 0, 0, 0).box('#2c363a', 1.3, 1.3, 0.05, 0, 0.35, 0.81).box('#7fb09c', 2.3, 0.18, 2.1, 0, 1.9, 0).at(); c.far.add(k.mesh(M.stone())); } },
   // the dark attic with its row of skylights, the square frame on the corner
   t15: c => { const [x, z] = c.at(-4848.5, 1652.5), k = new Build(), yaw = 0.59; k.at(x, 0, z, yaw); for (const s of [-1, 1]) k.box('#e8e4da', 5, 0.5, 0.6, 0, 26.3, s * 2.2).box('#e8e4da', 0.6, 0.5, 5, s * 2.2, 26.3, 0); k.box('#544b45', 4.8, 26.3, 4.8, 0, 0, 0).at(); c.far.add(k.mesh(M.stone())); posts(c, 4.4, 0.75, 0.28, '#655b53', 0.1); },
   t18a: c => { fronts(c, e => { c.r.on(e, 0.2, e.l - 0.2, 4.4, 4.95, 1.6, '#6c7072'); }); },
   // a red screen round the corner, white lattice behind it
   t20: c => { const k = new Build(), O = c.at(-4660.5, 1783), R = 11.2, at = (a, r, y) => [O[0] + Math.cos(a) * r, y, O[1] + Math.sin(a) * r]; for (let i = 0; i < 9; i++) { const a = -0.95 + i * 0.16, b = a + 0.16; k.bar('#eef0ee', at(a, R - 0.6, 12.6), at(b, R - 0.6, 15), 0.12).bar('#eef0ee', at(b, R - 0.6, 12.6), at(a, R - 0.6, 15), 0.12).bar('#eef0ee', at(a, R - 0.6, 15), at(b, R - 0.6, 15), 0.14).bar('#eef0ee', at(a, R - 0.6, 15), at(a, R - 3.4, 12.8), 0.1); } c.far.add(k.mesh(M.stone()));
-    for (const [y0, y1, yard, L] of c.H.W) if (!yard && y0 < 2) for (let i = 0; i + 1 < L.length; i++) { const e = edge(L[i], L[i + 1]), x = (e.a[0] + e.b[0]) / 2 + c.m[0], z = (e.a[1] + e.b[1]) / 2 + c.m[1]; if (x > -4657 && z < 1794 && e.l < 6) c.r.on(e, -0.05, e.l + 0.05, 8.9, y1 + 0.5, 0.3, '#b23a40'); } },
+    for (const [y0, y1, yard, L] of c.H.W) if (!yard && y0 < 2) for (let i = 0; i + 1 < L.length; i++) { const e = edge(L[i], L[i + 1]), x = (e.a[0] + e.b[0]) / 2 + c.m[0], z = (e.a[1] + e.b[1]) / 2 + c.m[1]; if (x > -4657 && z < 1794 && e.l < 6) c.r.on(e, -0.05, e.l + 0.05, 8.9, y1 + 0.5, 0.45, '#b23a40'); } },
   // the golden panels swing: every second one stands further out
   t8: c => { panels(c, 2.7, (j, i, n) => [0, 1, -0.02, 0.27, ['#b67c40', '#c18a4a', '#a97036'][(i + j) % 3], 0.1 + 0.22 * (0.5 + 0.5 * Math.sin(i * 1.25 + j * 1.9 + n))], { min: 6 }); },
   // white frames of the boxes that hang in front
@@ -68,9 +68,9 @@ export const EXTRA = {
   t7: c => { panels(c, 2.8, (j, i) => ((i + j) % 2 ? [0.5, 0.9, 0.27, 0.74, '#9c5f3e', 0.05] : [0.1, 0.5, 0.27, 0.74, '#8c5437', 0.05])); fronts(c, (e, y1) => { const h = (y1 - 5) / 5; for (let j = 0; j <= 5; j++) c.r.on(e, 0, e.l, 5 + j * h - (j === 5 ? 0.6 : 0.05), 5 + j * h + (j === 5 ? 0.1 : 1), 0.22, '#eee7d8'); }); },
   t6: c => { posts(c, 1.35, 0.07, 0.3, '#b8ac84'); posts(c, 2.7, 0.12, 0.42, '#c9bd94'); fronts(c, (e, y1) => { for (const [a, b] of [[0, 0.35], [e.l - 0.35, e.l]]) c.r.on(e, a, b, 0, y1, 0.5, '#e2e3de'); }); },
   t5: c => { panels(c, 2.1, (j, i) => ((i * 2 + j * 3) % 5 < 2 ? [0.08, 0.98, 0.13, 0.83, ['#76695f', '#82756a'][i % 2], 0.06] : null)); fronts(c, (e, y1) => { const h = (y1 - 5) / 5; for (let j = 1; j <= 5; j++) c.r.on(e, 0, e.l, 5 + j * h - 0.35, 5 + j * h + 0.12, 0.35, '#f6f6f3'); }, 1); },
-  t4: c => { const w = c.wall(-4608, 1751), k = new Build(); for (const u of [0.12, 0.37, 0.63, 0.88]) { const [x, z] = P(w.e, w.e.l * u, -0.02); k.at(x, 20.6, z, w.yaw); k.box('#394a55', 1.7, 1.8, 0.35, 0, 0, 0).box('#e8e4dc', 1.9, 0.1, 0.4, 0, -0.1, 0).box('#e8e4dc', 1.9, 0.1, 0.4, 0, 1.8, 0).box('#e8e4dc', 0.09, 1.8, 0.4, 0, 0, 0); } k.at(); c.far.add(k.mesh(M.stone())); },
+  t4: c => { const w = c.wall(-4601, 1756), k = new Build(); for (const u of [0.12, 0.37, 0.63, 0.88]) { const [x, z] = P(w.e, w.e.l * u, -0.02); k.at(x, 20.6, z, w.yaw); k.box('#394a55', 1.7, 1.8, 0.35, 0, 0, 0).box('#e8e4dc', 1.9, 0.1, 0.4, 0, -0.1, 0).box('#e8e4dc', 1.9, 0.1, 0.4, 0, 1.8, 0).box('#e8e4dc', 0.09, 1.8, 0.4, 0, 0, 0); } k.at(); c.far.add(k.mesh(M.stone())); },
   // dark ribs, the terrace and the wing over it
-  t2: c => { posts(c, 1.95, 0.14, 0.35, '#6d7376', 0); const a = c.at(-4606.5, 1752.5), b = c.at(-4572.5, 1775.5), e = edge(a, b), k = new Build(), g = new Build(), n = 12, d = i => -1.2 - 5.2 * Math.sin(Math.PI * (i + 0.5) / n) * 0.55; for (let i = 0; i < n; i++) { const u = (i + 0.5) * e.l / n, [x, z] = P(e, u, d(i)); k.at(x, 0, z, e.yaw).box('#e4e8e9', e.l / n + 0.12, 0.45, 2.4, 0, 27.5, 0).box('#c9cfd1', e.l / n + 0.12, 0.25, 1.6, 0, 27.2, 0.7); g.at(x, 0, z, e.yaw).box('#40545c', e.l / n, 2.9, 0.2, 0, 24.3, -0.6); } k.at(); g.at(); c.far.add(k.mesh(M.stone()), g.mesh(M.glass())); },
+  t2: c => { posts(c, 1.95, 0.14, 0.35, '#6d7376', 0); const a = c.at(-4597, 1759), b = c.at(-4565.6, 1781), e = edge(a, b), k = new Build(), n = 14, d = i => 0.1 - 1.1 * Math.sin(Math.PI * (i + 0.5) / n); for (let i = 0; i < n; i++) { const u = (i + 0.5) * e.l / n, [x, z] = P(e, u, d(i)); k.at(x, 0, z, e.yaw).box('#e4e8e9', e.l / n + 0.12, 0.45, 2.4, 0, 27.5, 0).box('#c9cfd1', e.l / n + 0.12, 0.25, 1.6, 0, 27.2, 0.7).box('#dfe4e5', 0.14, 4.1, 0.3, 0, 23.2, 0.05 - d(i)); } k.at(); c.far.add(k.mesh(M.stone())); },
   // letters of our own over the corner, in the plain hand of 1952
   t1: c => { c.word('PHILIPS-HAUS', 6.4, 0.75, -4530, 1799, 4.75, { font: SANS, color: '#5b4a2c', d: 0.62 }); },
 };

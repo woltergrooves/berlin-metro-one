@@ -1,4 +1,21 @@
-// Berlin Life — tauentzien/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street.
-export const PLATES = [];
-export const LINES = [];
-export const SCENES = [];
+// Berlin Life — tauentzien/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street. Everybody in it is invented; what stands on a plate is certain (monument office of Berlin).
+// No scene begins within 45 m of no. 7, where brass stones in the pavement remember a family that was taken from here.
+const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && Math.hypot(a + 4652, b - 1715) > 45; }, Z = 'ABCDEFGIKLMOPRSVWYZ-';
+const MIDDLE = round(-4800, 1665, 75), SQUARE = round(-4545, 1800, 55);
+export const PLATES = [
+  ['t1', -4545, 1793, 'Philips-Haus', 'Built in 1951 and 1952 by Werner Weber, one of the first new houses in the west of the city after the war. The front follows the bend of the street. Bands of windows, smooth parapets, a floor of glass underneath: a memory of what Berlin had built in the twenties.'],
+  ['t6', -4640, 1730, 'Tauentzienstraße 6', 'Werner Weber again, 1957 to 1958, for an insurance company from Cologne. The curtain is thin brass, the fields under the windows are grey-green marble. Behind the door a half round stairway swings up through all floors.'],
+  ['t16', -4813, 1669, 'Tauentzienstraße 16', 'In 1950 Richard Ermisch and Ernst Runge put two floors of shops on the cellar walls of the house that had stood here. The steel was already strong enough for more. The four floors of offices followed in 1954 and 1955.'],
+  ['t18a', -4763, 1705, 'Tauentzienstraße 18A', 'The shop came first, in 1950, on the cellar of a ruin. The offices above it followed in 1953 and 1954, by Ernst Runge. Every field of the front has the same size. The roof hangs over it like the brim of a hat.'],
+];
+const T = (t, when, only = ['Charlottenburg', 'Schöneberg']) => [t, { only, ...(when ? { when } : {}) }];
+export const LINES = [
+  T('I only came for socks. That was at eleven.', [12, 20]), T('Meet me under the clock. Which one? Exactly.', null), T('My mother says Tauentzien. My daughter says the tube stop with the shops.', null), T('Three floors down, three floors up, and the toilet is in another house.', [10, 20]),
+  T('The pavement is wider than my flat.', null), T('Nobody lives here. Except the pigeons, and they pay nothing.', null), T('In December it takes twenty minutes to cross. In January you hear your own shoes.', null), T('I have carried this bag past four shops that sell the same bag.', [10, 20]),
+];
+export const SCENES = [
+  { id: 'ta-tueten', zone: Z, w: 2, hours: [11, 20], again: 5, when: MIDDLE, at: ['walk', 'plaza', 'wall', 'bench', 'green'], cast: [{ k: 'm_old', seed: 61101, at: [0, 0], name: 'Man with eleven bags' }], props: [['bags', 0.7, 0.1]], call: ['Not one of these is mine.'], label: 'Whose bags are these?',
+    async talk(c) { const a = await c.ask('“My wife’s, my daughter’s, and this one belongs to a lady who asked me to hold it for a second. That was in autumn.” He sits very straight. “I am a cloakroom with a pension.”', ['Hold them for a while (5 min)', 'Which one is the heaviest?', 'Go in and look for them']); if (a === 0) { c.time(5); await c.ask('He stands up, stretches, walks to the kerb and back. “Beautiful,” he says. “Both hands.” Then he takes them again, one after the other, in the right order.'); c.rep(3, 'Eleven bags, five minutes'); } else if (a === 1) await c.ask('“The small one. That is the one with the receipt.”'); else await c.ask('“I did that once. Then they had to look for me. We were here until they closed.”'); } },
+  { id: 'ta-wende', zone: Z, w: 1.9, hours: [9, 21], again: 5, when: SQUARE, at: ['walk', 'plaza', 'wall', 'station', 'bench'], cast: [{ k: 'f_old', seed: 61105, at: [-0.4, 0], name: 'Frau Ziemann' }, { k: 'f_long', seed: 61106, at: [0.6, 0.1], face: -0.4, name: 'Her niece' }], call: ['That house bends. I told you it bends.'], label: 'Which house?',
+    async talk(c) { const a = await c.ask('“The cream one on the corner. When I was small I thought the tram had pushed it.” Her niece looks up from her phone. “There is no tram here.” “Not any more,” says Frau Ziemann. “It must have been quite a push.”', ['It follows the street', 'Look at the windows', 'What was inside?']); if (a === 0) { await c.ask('She walks ten steps with her hand along the air. “So it does. Seventy years, and nobody told me.” The niece takes a picture of the house. Then one of her aunt.'); c.rep(2, 'You explained a bend'); } else if (a === 1) await c.ask('“Rows and rows. My father said, whoever cleans those never gets to the end, he just turns the corner and starts again.”'); else await c.ask('“Wireless sets, it said on the roof. We stood outside and could not hear a thing. It was still the best afternoon of the week.”'); } },
+];
