@@ -7,9 +7,12 @@ import * as THREE from 'three';
 import { device } from '../state/Device.js';
 
 /** The uniforms, shared by every wall: sheet, map, and where the city lies in the scene (it moves with you). */
-export const W = { wareT: { value: null }, shopT: { value: null }, shopO: { value: new THREE.Vector2() } };
+export const W = { wareT: { value: null }, shopT: { value: null }, shopO: { value: new THREE.Vector2() }, /** What falls out of the shop windows on the pavement: r shops, g bars and cafés. */ glowT: { value: null } };
 /** group of a street → [[x, z, half width] …] in city metres. */
 export const DOORS = new Map();
+/** Names that a house carries already in its own letters: house and text → [text, x, z]. The city hangs no sign with the same name beside it. */
+export const SAID = new Map();
+const bare = t => t.toLowerCase().replace(/ß/g, 'ss').replace(/[^a-z0-9äöüığşç]/g, '');
 const N = 128, KINDS = ['', 'clothes', 'books', 'bakery', 'bar', 'spaeti', 'phones', 'fruit', 'plants', 'cafe', 'hair', 'pharmacy', 'home', 'shoes', 'office'];
 const NAMES = [['phones', /handy|phone|mobil|telecom|telekom|vodafone|o2 |electronic|elektro|computer|\bpc\b|foto|photo|kamera|hifi/i], ['plants', /blume|florist|flower|pflanz|floral|garten/i], ['hair', /friseur|coiff|hair|haar|barber|salon|nails|nagel|kosmetik|beauty|cut\b|tattoo|\bink\b/i], ['shoes', /schuh|shoe|sneaker|leder|tasche|sport|bags?\b/i], ['books', /buch|büch|book|comic|graphics|antiquar|papier|zeitung|presse|schreib|platten|records|vinyl/i], ['fruit', /obst|gemüse|frucht|markt|market|bio|lebensmittel|kuruyemis|spezialit/i], ['bar', /wein|wine|spirit|whisky|vino|getränk|bier/i], ['bakery', /bäcker|backer|konditor|baklava|brot|kuchen|donut|patisserie|torten/i], ['pharmacy', /apothek|drogerie|optik|brille|hörger|sanität/i], ['clothes', /mode|moda|fashion|boutique|kleid|jeans|textil|schneider|second.?hand|vintage|humana|wolle|faden|stoff/i], ['spaeti', /späti|spaeti|kiosk|tabak|lotto|dampf|shisha/i]];
 /** The kind of a shop, as a number of KINDS. */
@@ -19,15 +22,17 @@ export function wareOf(p) {
 }
 /** A shop sign moves along the wall, or gets shorter, until no house door is under it: writes p.sx, p.sz (its middle) and p.sw (its width). */
 export function clearOfDoors(p, w) {
-  if (p.doorsOf === DOORS.size) return; p.doorsOf = DOORS.size; const nx = Math.sin(p.yaw), nz = Math.cos(p.yaw), D = []; let u = 0; for (const L of DOORS.values()) for (const [x, z, h] of L) { const dx = x - p.x, dz = z - p.z; if (Math.abs(dx) < 7 && Math.abs(dz) < 7 && Math.abs(dx * nx + dz * nz) < 2) D.push([dx * nz - dz * nx, h + 0.12]); }
+  if (p.doorsOf === DOORS.size + SAID.size) return; p.doorsOf = DOORS.size + SAID.size; const me = bare(p.name || ''); p.said = me.length > 2 && [...SAID.values()].some(([t, x, z]) => Math.hypot(x - p.x, z - p.z) < 16 && (t = bare(t), t === me || t.length > 3 && me.length > 3 && (t.includes(me) || me.includes(t)))); const nx = Math.sin(p.yaw), nz = Math.cos(p.yaw), D = []; let u = 0; for (const L of DOORS.values()) for (const [x, z, h] of L) { const dx = x - p.x, dz = z - p.z; if (Math.abs(dx) < 7 && Math.abs(dz) < 7 && Math.abs(dx * nx + dz * nz) < 2) D.push([dx * nz - dz * nx, h + 0.12]); }
   const ok = (a, v) => D.every(([b, h]) => Math.abs(a - b) > h + v / 2); if (D.length) find: for (const v of [w, Math.max(1.5, w * 0.78), 1.5]) for (let a = 0; a < 3; a += 0.2) for (const q of [a, -a]) if (ok(q, v)) { u = q; w = v; break find; } p.sw = w; p.sx = p.x + nz * u; p.sz = p.z - nx * u;
 }
-let data = null, near = null;
+let data = null, near = null, glow = null;
 /** Writes the shops round (x, z) into the map. */
 export function stamp(L, x, z) {
-  if (!data) { data = new Uint8Array(N * N); near = new Float32Array(N * N); const t = W.shopT.value = new THREE.DataTexture(data, N, N, THREE.RedFormat); t.unpackAlignment = 1; t.magFilter = t.minFilter = THREE.NearestFilter; } data.fill(0); near.fill(9);
-  for (const p of L) { if (Math.abs(p.x - x) > 60 || Math.abs(p.z - z) > 60) continue; const k = wareOf(p), nx = Math.sin(p.yaw), nz = Math.cos(p.yaw), h = Math.max(1.4, Math.min(3, p.w / 2)); for (let a = -h; a <= h; a += 0.5) for (let b = -1.4; b < 1.5; b += 0.5) { const i = ((Math.floor(p.x + nz * a + nx * b) % N) + N) % N, j = ((Math.floor(p.z - nx * a + nz * b) % N) + N) % N, d = Math.abs(a) + Math.abs(b) * 0.1; if (d < near[j * N + i]) { near[j * N + i] = d; data[j * N + i] = k; } } }
-  W.shopT.value.needsUpdate = true;
+  if (!data) { data = new Uint8Array(N * N); near = new Float32Array(N * N); const t = W.shopT.value = new THREE.DataTexture(data, N, N, THREE.RedFormat); t.unpackAlignment = 1; t.magFilter = t.minFilter = THREE.NearestFilter; glow = new Uint8Array(N * N * 2); const q = W.glowT.value = new THREE.DataTexture(glow, N, N, THREE.RGFormat); q.magFilter = q.minFilter = THREE.LinearFilter; q.wrapS = q.wrapT = THREE.RepeatWrapping; } data.fill(0); glow.fill(0); near.fill(9);
+  for (const p of L) { if (Math.abs(p.x - x) > 60 || Math.abs(p.z - z) > 60) continue; const k = wareOf(p), nx = Math.sin(p.yaw), nz = Math.cos(p.yaw), h = Math.max(1.4, Math.min(3, p.w / 2)); for (let a = -h; a <= h; a += 0.5) for (let b = -1.4; b < 1.5; b += 0.5) { const i = ((Math.floor(p.x + nz * a + nx * b) % N) + N) % N, j = ((Math.floor(p.z - nx * a + nz * b) % N) + N) % N, d = Math.abs(a) + Math.abs(b) * 0.1; if (d < near[j * N + i]) { near[j * N + i] = d; data[j * N + i] = k; } }
+    // the pool of light in front of it, strongest at the wall and gone after four metres
+    if (k !== 14) for (let a = -h - 1.5; a <= h + 1.5; a++) for (let b = 0; b < 5; b++) { const X = Math.floor(p.x + nz * a + nx * b), Z = Math.floor(p.z - nx * a + nz * b), u = (X + 0.5 - p.x) * nz - (Z + 0.5 - p.z) * nx, w = (X + 0.5 - p.x) * nx + (Z + 0.5 - p.z) * nz, i = (((Z % N) + N) % N * N + ((X % N) + N) % N) * 2 + (k === 4 || k === 5 || k === 9 ? 1 : 0), v = 255 * Math.max(0, 1 - w / 4.6) * Math.min(1, Math.max(0, h + 1.2 - Math.abs(u))) * (w < -0.8 ? 0 : 1); if (v > glow[i]) glow[i] = v; } }
+  W.glowT.value.needsUpdate = true; W.shopT.value.needsUpdate = true;
 }
 
 // ── The sheet ──

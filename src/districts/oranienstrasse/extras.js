@@ -1,7 +1,7 @@
 // Berlin Life — oranienstrasse/extras: what makes single houses themselves: the black front of SO36, corner bays under zinc, bands of brick, glass strips, gateways, lanterns, a roof terrace. c: docs/STREETS.md.
 //   Everything along a wall: P(e, u, d) = u metres along it (left to right as you face it), d in front of it.
 import { Build, M, put, sign } from '../kit.js';
-import { SANS } from '../street.js';
+import { SANS, edge } from '../street.js';
 
 const PI = Math.PI, P = (e, u, d = 0) => [e.a[0] + e.t[0] * u + e.n[0] * d, e.a[1] + e.t[1] * u + e.n[1] * d];
 /** Another front on a part of a wall. */
@@ -32,7 +32,7 @@ export const EXTRA = {
     const w = c.wall(901, 2136), e = w.e, r = c.r, u0 = e.l * 0.68, u1 = e.l - 0.35, k = new Build(); r.on(e, u0, u1, 0, 3.95, 0.09, '#1b1b1c'); r.on(e, u0 - 0.1, u1 + 0.1, 3.6, 4.15, 0.2, '#111112'); const [X, Z] = P(e, (u0 + u1) / 2 - 0.2, 0.1); k.at(X, 0, Z, w.yaw);
     for (const s of [-1, 1]) { k.box('#74777a', 0.92, 2.35, 0.06, s * 0.47, 0.08, 0).box('#8d9093', 0.05, 0.9, 0.05, s * 0.1, 0.8, 0.06); for (const y of [0.35, 1.3]) k.box('#66696c', 0.7, 0.8, 0.03, s * 0.47, y, 0.04); } k.box('#2c2d2f', 2.1, 0.12, 0.3, 0, 2.5, 0.1).box('#5a5a58', 2.4, 0.08, 0.5, 0, 0, 0.2);
     const paper = ['#d8432f', '#f2efe4', '#e8c522', '#3f7fae', '#e58fb0', '#f2efe4', '#4a9a68', '#d9772c']; for (let i = 0; i < 8; i++) { const s = i < 4 ? -1 : 1, x = s * (1.28 + (i % 2) * 0.5), y = 0.75 + (i % 4 > 1 ? 0.78 : 0); k.box(paper[i], 0.44, 0.66, 0.02, x, y, 0.01).box('#1b1b1c', 0.3, 0.09, 0.02, x, y + 0.42, 0.02).box('#1b1b1c', 0.24, 0.04, 0.02, x, y + 0.2, 0.02); } k.at(); c.near.add(k.mesh(M.stone()));
-    const [sx, sz] = P(e, (u0 + u1) / 2, 0.3); c.far.add(put(sign('SO36', 3.7, 1.1, { color: '#f4f2ec', bg: '#111112', font: SANS, night: 0.9 }), sx, 4.25, sz, w.yaw));
+    const [sx, sz] = P(e, (u0 + u1) / 2, 0.3); c.said('SO36', sx + c.m[0], sz + c.m[1]); c.far.add(put(sign('SO36', 3.7, 1.1, { color: '#f4f2ec', bg: '#111112', font: SANS, night: 0.9 }), sx, 4.25, sz, w.yaw));
   },
   // corner of Heinrichplatz: bay and round cap of dark zinc
   o18: c => corner(c, 925.3, 2124.6, 2.6, 4.3, 17, -1.1, 1.05, 3, '#5a5f62', { bay: 1.8 }),
@@ -52,5 +52,9 @@ export const EXTRA = {
   o174: c => gate(c, 651, 2017, 2.6, 1.9, 3.8), o199: c => gate(c, 1008, 2187, 14.6 * 0.58, 2.3, 3.7, { door: '#3a2f28' }), o46: c => gate(c, 341, 1849, 3.7, 1.5, 3, { door: '#5a3b2a' }), o166: c => gate(c, 547, 1967, 1.5, 1.7, 3.5, { col: '#b9b6ae', door: '#3a2c24' }),
   // Haus Stiller: the piers once carried lanterns on rams' heads (monument office). Here the lanterns hang again
   o161: c => { const w = c.wall(335, 1866), k = new Build(), l = new Build(); for (let i = 0; i <= 3; i++) { const [X, Z] = P(w.e, Math.min(w.e.l - 0.5, Math.max(0.5, i * w.e.l / 3)), 0.5); k.at(X, 0, Z, w.yaw).box('#b5ac99', 0.7, 0.75, 0.5, 0, 4.7, 0).box('#b5ac99', 0.42, 0.5, 0.45, 0, 4.55, 0.3).bar('#2a2826', [0, 4.6, 0.5], [0, 4.2, 0.62], 0.05).box('#2a2826', 0.36, 0.06, 0.36, 0, 4.16, 0.62); l.at(X, 0, Z, w.yaw).box('#ffe2a8', 0.28, 0.5, 0.28, 0, 3.66, 0.62); } k.at(); l.at(); c.near.add(k.mesh(M.stone())); c.near.add(l.mesh(M.glow())); },
-  o140: c => c.word('ELSNERHAUS', 7, 0.6, 15, 1714, 5.95, { font: SANS, color: '#4a453b' }), ox_5: c => c.word('AUFBAU HAUS', 8.5, 0.8, 60, 1735, 4.55, { font: SANS, color: '#23262a', d: 0.5 }), o106: c => c.word('REICHSSCHULDENVERWALTUNG', 11, 0.55, -540, 1448, 4.7, { color: '#cdbfae' }),
+  o140: c => c.word('ELSNERHAUS', 7, 0.6, 15, 1714, 5.95, { font: SANS, color: '#4a453b' }), ox_5: c => {
+    c.word('AUFBAU HAUS', 8.5, 0.8, 60, 1735, 4.55, { font: SANS, color: '#23262a', d: 0.62 });
+    // the concrete frame stands on the pavement: every pillar goes down to the ground
+    for (const [y0, y1, yard, L] of c.H.W) if (!yard && y0 > 4 && y0 < 6) for (let i = 0; i + 1 < L.length; i++) { const e = edge(L[i], L[i + 1]); if (e.l < 20) continue; const n = Math.round(e.l / 6.7); for (let k = 0; k <= n; k++) { const u = Math.min(e.l - 0.3, Math.max(0.3, k * e.l / n)); c.r.on(e, u - 0.3, u + 0.3, 0, y1 - 0.3, 0.5, '#bdbeb9', -0.2); } }
+  }, o106: c => c.word('REICHSSCHULDENVERWALTUNG', 11, 0.55, -540, 1448, 4.7, { color: '#cdbfae' }),
 };
