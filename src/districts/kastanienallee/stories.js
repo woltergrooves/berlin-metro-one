@@ -1,4 +1,22 @@
-// Berlin Life — kastanienallee/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street.
-export const PLATES = [];
-export const LINES = [];
-export const SCENES = [];
+// Berlin Life — kastanienallee/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street. Everybody in it is invented; what stands on a plate is certain (monument office of Berlin). Format: docs/STREETS.md.
+const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, Z = 'ABCDEFGIKLMOPRSVWYZ-', ODERBERGER = round(140, -2130, 130), SCHWEDTER = round(-60, -1840, 130);
+
+export const SCENES = [
+  { id: 'ka-stuhl', zone: Z, w: 2.2, hours: [9, 20], again: 5, when: ODERBERGER, at: ['walk', 'plaza', 'wall', 'bench'], cast: [{ k: 'f_stripe', seed: 54101, at: [-0.4, 0], name: 'Woman with one chair' }, { k: 'm_parka', seed: 54102, at: [0.7, 0.1], face: -0.4, name: 'Man with the other chair' }], call: ['Left a bit. No, the sun is there now.'], label: 'What are you two doing?',
+    async talk(c) { const a = await c.ask('“Following the sun,” she says. “At nine it is on that side, at four on this one. The café does not mind, as long as the chairs come back.” He lifts his. “We cross with the tram. It is safer.”', ['Carry a chair across (10 min)', 'And in winter?', 'You could just stay in the shade']); if (a === 0) { c.time(10); await c.ask('You cross in a row, like ducks. A cyclist rings, then sees the chairs and brakes and lets you pass. On the other side it is two degrees warmer.'); c.rep(3, 'A chair carried after the sun'); } else if (a === 1) await c.ask('“In winter we stand,” he says. “Ten minutes, with a cup. Then we have earned the inside.”'); else await c.ask('They look at each other. “They are new here,” she says kindly.'); } },
+  { id: 'ka-kastanie', zone: Z, w: 2, hours: [8, 19], again: 5, when: SCHWEDTER, at: ['walk', 'plaza', 'wall', 'station'], cast: [{ k: 'm_parka', seed: 54105, at: [0, 0], name: 'Man looking up into a tree' }], call: ['That one is a chestnut. I am nearly sure.'], label: 'Is something up there?',
+    async talk(c) { const a = await c.ask('“I count them,” he says. “The street is called chestnut avenue, so I want to know if it is still true.” He has a notebook. The page has two columns, and one of them says OTHER.', ['Count one side for him (10 min)', 'Which column is winning?', 'It is only a name']); if (a === 0) { c.time(10); await c.ask('You come back with a number. He writes it down and adds his. “Good,” he says. “We can keep the name for another year.”'); c.rep(3, 'Trees counted, the name may stay'); } else if (a === 1) await c.ask('He closes the notebook a little. “It depends on what you call a tree.”'); else await c.ask('“So is yours,” he says, not unfriendly. “And you would want it to be right.”'); } },
+];
+const T = (t, when) => [t, { only: ['Prenzlauer Berg'], ...(when ? { when } : {}) }];
+export const LINES = [
+  T('My parents pushed prams here. Now I do. Same pavement, better coffee.'), T('Sit outside, it is dry. The blankets are on the chairs.', [9, 22]), T('That house is not dirty. It is the only one that still looks its age.'), T('Mind the tram rails. They eat front wheels.'),
+  T('I bought this coat in a shop that sold lamps last year and juice the year before.'), T('Meet me at the corner with the little red hat on it. No, the other corner with a little red hat.'), T('You can hear the beer garden from my kitchen. In May I open the window on purpose.', [16, 23]), T('Go through the gateway. There is a second yard, and behind it somebody is dancing.', [10, 21]), T('One chestnut on the head in October and you belong here.'),
+];
+/** [house, x, z near which wall, title, text] */
+export const PLATES = [
+  ['k7', 217, -2262, 'Berliner Prater', 'A beer garden, a ballroom, a theatre and a cinema, all in one yard. The oldest parts date from 1856. It was altered in 1905 and 1906 and again in 1959. Carl Koeppen was one of its architects, the Pfefferberg brewery one of its builders.'],
+  ['k77', 4, -1900, 'Kastanienallee 77', 'Built in 1852 and 1853 and altered forty years later. Its first owners were a carpenter and the owner of a steam sawmill. The houses beside it are taller and younger.'],
+  ['k71', -36, -1833, 'Kastanienallee 71', 'Offices and a factory, built in 1881 and 1882 for the manufacturer Hans Bösche. The architect was Hugo Röthing. In 1925 the house was altered for the Salvation Army.'],
+  ['k22', 78, -2057, 'Kastanienallee 22', 'The front house dates from 1872 and 1873. In 1901 and 1902 a small chapel was added on the plot, the Messiah Chapel. From the street nobody would guess it.'],
+  ['k10', 188, -2221, 'Kastanienallee 10', 'Built in 1886 and 1887 for Franz Rachfall, with more work in 1891. Carl Sievert designed and built it. It was altered in 1909. Beside it the garden of the Prater begins.'],
+];
