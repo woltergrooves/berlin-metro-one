@@ -1,6 +1,6 @@
 // Berlin Life — schoenhauser/marks: the houses as buildings of the game, made by the common builder (../street.js). STYLES: fronts that only this street has.
 import { street } from '../street.js';
-import * as DATA from './data.js';
+import { cut } from './lib.js';
 import { LOOK, SIGHTS } from './houses.js';
 import { EXTRA } from './extras.js';
 import { PLATES } from './stories.js';
@@ -16,5 +16,5 @@ const STYLES = {
   // the church in the row, the school, the concrete business houses of 1912
   kirche: { bay: 4, st: 4.6, w: [1.05, 2.3, 1.1, 1], d: 0.4, look: 'brick', arch: 1, trim: 1, frame: '#4a3a32', glass: '#2b2f38', lit: 0.12 }, schule: { bay: 3.5, st: 4.6, w: [2.1, 2.3, 1.1, 3], d: 0.25, look: 'plaster', trim: 1, bar: 0.68, frame: '#efece2', glass: '#2b3233', lit: 0.3 }, kontorbau: { bay: 5.6, st: 4.2, w: [4.3, 2.5, 0.85, 4], d: 0.38, look: 'plaster', bar: 0.68, frame: '#efece2', glass: '#2a2f30', lit: 0.42, shine: 0.18 },
 };
-export const ST = street(DATA, { styles: STYLES });
+export const ST = street(cut(), { styles: STYLES });
 export const { groups, named, plates, sight } = ST.marks({ name: 'Schönhauser Allee', LOOK, EXTRA, SIGHTS, PLATES, wear: 0.42 });

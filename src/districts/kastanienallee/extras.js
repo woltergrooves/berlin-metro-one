@@ -30,7 +30,7 @@ export const EXTRA = {
     const [sx, sz] = at(0.27); void L; c.near.add(put(sign('BIERGARTEN', 4.6, 0.7, { color: '#f3e7c6', bg: '#2f4a34', font: SANS, night: 0.8 }), sx, 3, sz, yaw + PI)); c.near.add(put(sign('BIERGARTEN', 4.6, 0.7, { color: '#f3e7c6', bg: '#2f4a34', font: SANS, night: 0.8 }), sx, 3, sz, yaw));
   },
   // the two corners of Oderberger Straße: eight sided, low red caps
-  k15: c => tower(c, 143, -2154.6, 2.5, 4.2, 21.6, -1.96, 1.96, 5, '#a8513a', [[2.75, 0], [2.6, 0.25], [1.4, 0.85], [0.01, 1.15]], { bay: 1.8 }),
+  k15: c => tower(c, 143, -2154.6, 2.5, 4.2, 21.6, -1.96, 1.96, 5, '#a8513a', [[2.75, 0], [2.6, 0.25], [1.4, 0.85], [0.01, 1.15]], { bay: 1.8, col: '#eee8da' }),
   k93: c => tower(c, 167.4, -2139.4, 2.6, 4.2, 23, -2.75, 1.18, 5, '#9a5a48', [[3.1, 0], [2.7, 0.5], [1.5, 1.5], [0.01, 2.3]], { bay: 1.9 }),
   k85: c => bands(c, 84, -2019, '#e6dcc6'),
   k91: c => { bands(c, 137, -2099, '#e8e0cc'); tower(c, 145.8, -2106.6, 1.9, 4.3, 19, 2.0, 4.6, 4, '#c4573a', [[2.05, 0], [1.6, 0.7], [0.01, 1.2]], { col: '#e0d8c3', bay: 1.4 }); },
@@ -39,7 +39,7 @@ export const EXTRA = {
   k60: c => tower(c, -157.2, -1634, 2.7, 0.02, 20.6, -2.95, -0.2, 4, '#4d5256', [[3.05, 0], [2.6, 0.5], [1.2, 1.7], [0.01, 2.3]], { bay: 1.9, st: 3.1 }),
   k59: c => tower(c, -171, -1610.4, 2.9, 4.1, 24.4, 1.9, 4.7, 3, '#66686a', [[3.05, 0], [2.7, 0.2], [0.01, 0.35]], { bay: 2.1 }),
   // sky blue corner with a round balcony on every floor
-  k55: c => { const [X, Z] = c.at(-214.4, -1539), b = '#8fb6dc', k = new Build(); tower(c, -214.4, -1539, 2.8, 4.1, 24.2, -2.9, -0.25, 6, '#9aa1a6', [[2.9, 0], [0.01, 0.1]], { col: b, style: 'punch', bay: 1.5 }); for (let i = 0; i < 6; i++) { const y = 4.1 + i * 3.35; if (y > 22) break; k.cyl('#d5dade', 3.7, 3.7, 0.16, X, y - 0.08, Z, 20).cyl('#7d8a96', 3.72, 3.72, 0.08, X, y + 0.96, Z, 20).cyl('#93a5b5', 3.68, 3.68, 0.5, X, y + 0.3, Z, 20); } c.far.add(k.mesh(M.stone())); },
+  k55: c => { const [X, Z] = c.at(-214.4, -1539), b = '#9fb0bd', k = new Build(); tower(c, -214.4, -1539, 2.8, 4.1, 24.2, -2.9, -0.25, 6, '#9aa1a6', [[2.9, 0], [0.01, 0.1]], { col: b, style: 'punch', bay: 1.5 }); for (let i = 0; i < 6; i++) { const y = 4.1 + i * 3.35; if (y > 22) break; k.cyl('#d8dad8', 3.7, 3.7, 0.16, X, y - 0.08, Z, 20).cyl('#7d8a96', 3.72, 3.72, 0.08, X, y + 0.96, Z, 20).cyl('#9aa7b0', 3.68, 3.68, 0.5, X, y + 0.3, Z, 20); } c.far.add(k.mesh(M.stone())); },
   // right half of 63 and 64: a frame of stone with loggias as deep as a room
   k63: c => { const w = c.wall(-125, -1692), e = w.e, m = e.l * 0.53; patch(c, e, m, e.l, 4, 21, '#d3cbb9', 'rahmen', { st: 3.4 }, 0.12); patch(c, e, m, e.l, 0, 4, '#b9b09d', 'shop', { st: 4 }, 0.12); c.r.on(e, m - 0.25, m + 0.25, 0, 21.4, 0.3, '#c9c0ad'); c.r.on(e, m, e.l, 20.7, 21.2, 0.4, '#c9c0ad'); },
   // two houses that were occupied and stayed: the words are ours, no banner of the real houses is copied

@@ -278,7 +278,7 @@ export const LOOK = {
   // ? (L) · 1 storeys in the register, 5/8 m · block: gemischte Baualtersklasse · monument 09095421 ·· seen 2025: low shops with a jagged front below the terraces of the old Königstadt brewery (seen only from the side)
   sx_19: { body: 'shop', col: '#b9b2a4', line: '#c9c2b4', roof: '#7d8a5a', cornice: 0.3, age: 'new', aus: [[0.4, 'PIZZA', '#b3202a', '#fff1d6']] },
   // 178 (R) · 7 storeys in the register, 17/23 m · block: bis 1900 ·· seen 2025: new: a front of blue glass and thin balconies, moss on the roof
-  s178: { body: 'glass', col: '#a3abae', line: '#8d9598', roof: '#8a5444', cornice: 0.25, belt: 0.25, age: 'new', balc: [{ every: 2, w: 1.6, d: 0.9, kind: 'glass', rail: '#8fb0c4' }], base: 'shop', h0: 4, st: 2.56, bay: 2.87 },
+  s178: { yard: '#a2a8a8', over: 1, top: 'glass', body: 'glass', col: '#aeb1ae', line: '#8d9598', roof: '#8a5444', cornice: 0.25, belt: 0.25, age: 'new', balc: [{ every: 2, w: 1.6, d: 0.9, kind: 'glass', rail: '#a7b3b8' }], base: 'shop', h0: 4, st: 2.56, bay: 2.87 },
   // 179 (R) · 7 storeys in the register, 21/22 m · block: bis 1900 ·· seen 2025: new: dark glass, bands of slate grey, moss on the roof
   s179: { body: 'night', col: '#5c5b58', line: '#6f6e6a', roof: '#8a5444', cornice: 0.25, belt: 0.3, age: 'new', aus: [[0.3, 'GETRÄNKE', '#27407c', '#f4eed8']], base: 'shop', h0: 4, st: 3.40 },
   // 180 (R) · 7 storeys in the register, 21/28 m · block: bis 1900 ·· seen 2025: the round corner of the 1990s: white bands and bands of windows bent round Fehrbelliner Straße like a ship, a storey set back, a white tent for the machines

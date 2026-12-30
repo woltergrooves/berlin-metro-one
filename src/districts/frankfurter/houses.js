@@ -5,7 +5,7 @@ const P = (col, o) => ({ body: 'wbs', col, line: '#c9c4b6', base: 'shop', baseCo
 export const LOOK = {
   // ── Block G of the Stalinallee, 1952 to 1956, team Hanns Hopp, listed ──
   // 2+4+6+8+10+12+14 (R) · 8 storeys · seen 2025: cream tiles, three parts that stand forward and higher, a terrace over the shops, low rows of small windows on the roof
-  f2: G('#ded2b8', { h0: 9.2, at: w => (w.y0 < 1 && w.l < 14 && w.dir === 'N' ? { baseCol: '#c6b999' } : null) }),
+  f2: G('#ded2b8', { h0: 9.2, yard: '#b8ab90', at: w => (w.y0 < 1 && w.l < 14 && w.dir === 'N' ? { baseCol: '#c6b999' } : null) }),
   // 16 (R) · the head · seen 2025: grey roof terrace, windows two by two
   f16: G('#e0d6bf', { roof: '#6f7270' }),
   // 18 (R) · seen 2025: the front lies back behind the row of shops
