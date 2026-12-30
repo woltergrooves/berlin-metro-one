@@ -36,7 +36,7 @@ export class CityStream {
   // ── Which tiles ──
   update(x, z, view) {
     const px = this.x ?? x, pz = this.z ?? z, now = performance.now(), dt = (now - (this.at || now)) / 1000; this.at = now; if (dt > 0) { const u = (x - px) / dt, w = (z - pz) / dt, k = Math.min(1, dt * 1.5), ok = Math.hypot(u, w) < 90; this.vx += ((ok ? u : 0) - this.vx) * k; this.vz += ((ok ? w : 0) - this.vz) * k; }
-    this.x = x; this.z = z; if (!DATA.list) return; const V = Math.hypot(this.vx, this.vz), q = V > 14 ? Math.min(6, 170 / V) : 0, ax = this.vx * q, az = this.vz * q;   // driving fast: what lies ahead comes first, up to 170 m further
+    this.x = x; this.z = z; if (!DATA.list || this.stairs === null) return; const V = Math.hypot(this.vx, this.vz), q = V > 14 ? Math.min(6, 170 / V) : 0, ax = this.vx * q, az = this.vz * q;   // driving fast: what lies ahead comes first, up to 170 m further
     const R = this.near, i0 = Math.floor((x - R + Math.min(0, ax)) / T), i1 = Math.floor((x + R + Math.max(0, ax)) / T), j0 = Math.floor((z - R + Math.min(0, az)) / T), j1 = Math.floor((z + R + Math.max(0, az)) / T), want = [];
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const d = this.dist(i, j, x, z), e = q ? this.dist(i, j, x + ax, z + az) : d; if (d < R || e < R && d < this.keep - 30) want.push([Math.min(d, e), i, j]); }
     want.sort((a, b) => a[0] - b[0]); for (const [d, i, j] of want) { const k = key(i, j); if (this.tiles.has(k) || this.missing.has(k)) continue; if (this.index && !this.index.t.has(`${i}_${j}`)) { this.missing.add(k); continue; } this.load(i, j, d); }
@@ -54,7 +54,9 @@ export class CityStream {
   /** Does a piece of a tile come within the distance where the fine things on walls and streets show? */
   close(m, t, x, z) { const b = m.userData.box; return !b || Math.hypot(Math.max(b[0] + t.cx - x, x - b[3] - t.cx, 0), Math.max(b[2] + t.cz - z, z - b[5] - t.cz, 0)) < NEARBY; }
   dist(i, j, x, z) { return Math.max(i * T - x, x - i * T - T, j * T - z, z - j * T - T, 0); }
-  load(i, j, d) { const t = { i, j, cx: (i + 0.5) * T, cz: (j + 0.5) * T, d, chunks: null, done: false }; this.tiles.set(key(i, j), t); this.stats.tiles = this.tiles.size; this.post({ url: `${base}t2/${i}_${j}`, detail: !this.low, bitmap: true, skip: SKIP, cuts: this.cuts, halls: halls((i + 0.5) * T, (j + 0.5) * T), places: `${base}p/${i}_${j}.json` }, r => this.addTile(t, r), d); }
+  load(i, j, d) { const t = { i, j, cx: (i + 0.5) * T, cz: (j + 0.5) * T, d, chunks: null, done: false }; this.tiles.set(key(i, j), t); this.stats.tiles = this.tiles.size; this.post({ url: `${base}t2/${i}_${j}`, detail: !this.low, bitmap: true, skip: SKIP, cuts: this.cuts, halls: halls((i + 0.5) * T, (j + 0.5) * T), stairs: this.stairsIn((i + 0.5) * T, (j + 0.5) * T), places: `${base}p/${i}_${j}.json` }, r => this.addTile(t, r), d); }
+  /** The stairs of stations in and around a tile, for KeepClear.js. `stairs` = the entrances (CityStations.js); null = still to come. */
+  stairsIn(cx, cz) { const L = (this.stairs || []).filter(e => !e.up && Math.abs(e.x - cx) < 262 && Math.abs(e.z - cz) < 262).map(e => [e.x - cx, e.z - cz, e.dir, e.w]); return L.length ? L : null; }
   // ── Workers: nearest job first ──
   post(msg, done, prio) { msg.id = ++this.seq; this.jobs.set(msg.id, { msg, done, prio, sent: false }); this.pump(); }
   pump() { for (const w of this.workers) while (w.busy < 1) { let best = null; for (const j of this.jobs.values()) if (!j.sent && (!best || j.prio < best.prio)) best = j; if (!best) return; best.sent = true; w.busy++; w.postMessage(best.msg); } }

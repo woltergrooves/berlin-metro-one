@@ -356,3 +356,8 @@ See docs/LIFE.md. `city/OwnCar.js` draws it (parts, turning wheels, plate, lamps
 - **`CitySharp.js`** fills its array sheet by sheet; never keep all unpacked sheets at once, that was 140 MB extra on every device.
 - **`ui/PhoneHud.js`** holds every size and place for a phone, under `html.bl-small`. A new thing on the screen = a line there too. The iPad does not use it.
 - **Speed:** tops in `DRIVE`, a street car does `TOP`. `CityStream.update` loads up to 170 m further in the direction you drive; `CityDrive.known` holds you at 54 km/h when the street ahead is not there yet. Police (`LEVEL`), night races and time trials were raised with it: change them together. Blows above 9 m/s count for a third.
+
+## What stays free (30 Dec 2026)
+`src/city/KeepClear.js` (in the worker): of every fence, wall, hedge and building site only the pieces beside the carriageway and beside the stairs of a station are built; specks of
+pavement of up to 8 m² in the middle of a road are road. `CityLife.crossing`: nothing is put on a crossing. The entrances reach the worker through `CityStream.stairs` (set by CityStations).
+Check after a change to fences, tiles or entrances: `node tools/street/entry.mjs`.
