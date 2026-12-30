@@ -1,0 +1,42 @@
+// Berlin Life — life/clubrooms: the canteen of BSV Kanal 08 and the two supporters' pubs from inside (roadmap 42). What is said: life/Football.js.
+//   new Local({ kind: 'club' | 'pub', name, wall, col, col2, host, people: [{ k, seed, n }], rows (table in chalk), banner, title, spots(room) })      room.host, room.folk
+import { THREE, TalkRoom } from './Talk.js';
+import { chair, lamp } from './rooms.js';
+import { drawBanner } from './banner.js';
+
+const PI = Math.PI, cyl = (k, m, r1, r0, h, x, y, z, g, n = 20) => k.mesh(new THREE.CylinderGeometry(r1, r0, h, n), m, x, y, z, g);
+/** Five chairs round the long table: x, z, yaw. */
+export const SEATS = [[-2.7, -0.55, 0], [-1.7, -0.55, 0], [-3.2, 1.25, PI], [-2.2, 1.25, PI], [-1.2, 1.25, PI]];
+export class Local extends TalkRoom {
+  constructor(o) {
+    const W = 10.4, D = 9.2, H = 3.1, club = o.kind === 'club'; super({ name: o.name, W, D, H, wall: o.wall, floor: club ? '#7c7a72' : '#5a4028', ceiling: club ? '#e8e6de' : '#d9c8a4', door: 3.2, where: o.name, src: 'football', reach: 7 });
+    this.build((k, g) => {
+      const wood = k.c(club ? '#b08a58' : '#5a3420', 0.6), dark = k.c('#1d1f22', 0.6), steel = k.c('#aab1b5', 0.3, 0.8), a = k.c(o.col, 0.8), b = k.c(o.col2, 0.85), gold = k.c('#d8b04a', 0.28, 0.85), S = -D / 2;
+      for (const s of [-1, 1]) { k.box(club ? a : wood, 0.04, 1.05, D, s * (W / 2 - 0.02), 0.53, 0, g); k.box(b, 0.05, 0.07, D, s * (W / 2 - 0.02), 1.09, 0, g); } k.box(club ? a : wood, W, 1.05, 0.04, 0, 0.53, S + 0.02, g);
+      k.box(wood, 4.6, 1.02, 0.62, 2.2, 0.51, -2.55, g); k.box(k.c(club ? '#dcd6c4' : '#8a5a30', 0.35), 4.8, 0.06, 0.8, 2.2, 1.05, -2.5, g); k.box(wood, 4.6, 0.06, 0.32, 2.2, 1.55, S + 0.18, g); k.box(wood, 4.6, 0.06, 0.32, 2.2, 2.1, S + 0.18, g); for (let i = 0; i < 22; i++) { const c = ['#5a3a16', '#2f5c33', '#8fb3bf', '#e9e2cf', '#8a2a20'][i * 3 % 5], X = 0.15 + (i % 11) * 0.41, Y = (i > 10 ? 2.13 : 1.58) + 0.12; cyl(k, k.c(c, 0.2), 0.035, 0.037, 0.24, X, Y, S + 0.18, g, 10); }
+      cyl(k, steel, 0.04, 0.055, 0.42, 1.3, 1.29, -2.65, g); k.box(steel, 0.34, 0.06, 0.08, 1.3, 1.5, -2.62, g); for (const s of [-1, 1]) cyl(k, dark, 0.018, 0.014, 0.16, 1.3 + s * 0.11, 1.6, -2.58, g, 10); for (let i = 0; i < 8; i++) cyl(k, k.mat({ color: '#e6eef2', transparent: true, opacity: 0.4, roughness: 0.1 }), 0.036, 0.03, 0.13, 2.3 + (i % 4) * 0.1, 1.145, -2.7 + (i >> 2) * 0.1, g, 12); k.box(steel, 0.8, 0.9, 0.6, 4.35, 0.45, S + 0.35, g);
+      k.box(wood, 3.4, 0.06, 0.95, -2.2, 0.74, 0.35, g); for (const X of [-3.6, -0.8]) k.box(dark, 0.06, 0.72, 0.8, X, 0.36, 0.35, g); for (const [X, Z, y] of SEATS) chair(k, g, X, Z, y, club ? '#8a6a48' : '#4a2c1a'); chair(k, g, -0.35, 0.35, -PI / 2, club ? '#8a6a48' : '#4a2c1a'); for (let i = 0; i < 6; i++) { cyl(k, k.c(i % 2 ? '#e2a53a' : '#f0d9a0', 0.25), 0.036, 0.03, 0.11, -3.3 + i * 0.42, 0.825, 0.2 + (i % 3) * 0.16, g, 12); cyl(k, k.c('#f0ead8', 0.9), 0.05, 0.05, 0.004, -3.3 + i * 0.42, 0.773, 0.2 + (i % 3) * 0.16, g, 14); }
+      for (const [X, Z] of [[-2.2, 0.35], [2.2, -1.9], [2.6, 2.6]]) lamp(k, g, X, H - 0.12, Z, 1.3, club ? '#f4f6ea' : '#ffd79a');
+      const say = (w, h, X, Y, Z, y, f, glow = false) => k.panel(w, h, k.tex(Math.round(w * 420), Math.round(h * 420), f), X, Y, Z, y, g, glow);
+      if (club) {
+        // the shelf with cups, forty photographs, the table in chalk, a shirt in a frame, a ball that has been signed by everybody and then rained on
+        k.box(wood, 3.4, 0.05, 0.28, -W / 2 + 0.17, 1.9, -2.2, g).rotation.y = PI / 2; for (let i = 0; i < 9; i++) { const Z = -3.7 + i * 0.37, h = 0.14 + (i * 5 % 4) * 0.06; cyl(k, dark, 0.05, 0.06, 0.05, -W / 2 + 0.18, 1.95, Z, g, 12); cyl(k, gold, 0.065, 0.02, h, -W / 2 + 0.18, 1.98 + h / 2, Z, g, 16); }
+        say(2.6, 1.75, -W / 2 + 0.05, 2.03, 1.7, PI / 2, (c, w, h) => { c.fillStyle = '#23352c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#8a6a48'; c.lineWidth = 16; c.strokeRect(0, 0, w, h); c.fillStyle = '#f2efe2'; c.font = '700 50px "Comic Sans MS", "Chalkboard SE", cursive'; c.textAlign = 'left'; c.fillText('SONNTAGSLIGA', 40, 70); (o.rows || []).forEach((r, i) => { const y = 142 + i * 74; c.fillStyle = r.own ? '#ffe28a' : '#f2efe2'; c.font = '600 42px "Comic Sans MS", "Chalkboard SE", cursive'; c.textAlign = 'left'; c.fillText(`${i + 1}. ${r.n}`, 40, y, w - 330); c.textAlign = 'right'; c.fillText(`${r.p}   ${r.d > 0 ? '+' : ''}${r.d}   ${r.pts}`, w - 40, y); }); });
+        for (let i = 0; i < 14; i++) say(0.42, 0.3, -4.7 + (i % 7) * 0.5, 1.6 + (i >> 1 > 3 ? 0 : 0) + (i > 6 ? 0.42 : 0), S + 0.03, 0, (c, w, h) => { c.fillStyle = ['#6f7a5a', '#8a8268', '#7b8a94', '#9aa07a'][i % 4]; c.fillRect(0, 0, w, h); c.fillStyle = '#4b5a3a'; c.fillRect(0, h * 0.7, w, h); for (let j = 0; j < 9; j++) { c.fillStyle = i < 7 ? '#d9d3c0' : o.col; c.fillRect(14 + j * 17, h * 0.42 + (j % 2) * 6, 12, 32); c.fillStyle = '#c99a78'; c.beginPath(); c.arc(20 + j * 17, h * 0.36 + (j % 2) * 6, 6, 0, 7); c.fill(); } c.strokeStyle = '#2a2018'; c.lineWidth = 8; c.strokeRect(0, 0, w, h); });
+        say(0.95, 1.05, W / 2 - 0.04, 1.85, -0.2, -PI / 2, (c, w, h) => { c.fillStyle = '#efe9d6'; c.fillRect(0, 0, w, h); c.fillStyle = o.col; c.beginPath(); for (const [i, [X, Y]] of [[0.3, 0.12], [0.7, 0.12], [0.95, 0.3], [0.82, 0.44], [0.74, 0.38], [0.74, 0.9], [0.26, 0.9], [0.26, 0.38], [0.18, 0.44], [0.05, 0.3]].entries()) c[i ? 'lineTo' : 'moveTo'](X * w, Y * h); c.fill(); c.fillStyle = o.col2; c.textAlign = 'center'; c.font = `900 ${h * 0.34}px Arial`; c.fillText('8', w / 2, h * 0.68); c.strokeStyle = '#2a2018'; c.lineWidth = 14; c.strokeRect(0, 0, w, h); });
+        k.box(wood, 0.24, 0.05, 0.3, W / 2 - 0.13, 1.5, 1.2, g); k.mesh(new THREE.IcosahedronGeometry(0.115, 2), k.c('#cfc8b4', 0.9), W / 2 - 0.14, 1.64, 1.2, g);
+        for (let i = 0; i < 5; i++) { const c = k.box(a, 0.42, 0.5, 0.02, -4.4 + i * 0.6, 2.62, D / 2 - 0.5, g); c.rotation.x = 0.06; } k.box(dark, 3.4, 0.015, 0.015, -3.1, 2.88, D / 2 - 0.5, g);
+      } else {
+        // scarves under the ceiling, team pictures without a face that one could know, the television that is only on for the football, the banner
+        for (let i = 0; i < 13; i++) { const X = -W / 2 + 0.7 + i * 0.75, m = i % 3 === 1 ? b : a; k.box(m, 0.2, 0.62, 0.03, X, H - 0.36, 1.95, g); for (let j = 0; j < 3; j++) k.box(i % 3 === 1 ? a : b, 0.205, 0.05, 0.034, X, H - 0.2 - j * 0.17, 1.95, g); } k.box(dark, W, 0.03, 0.03, 0, H - 0.06, 1.95, g);
+        for (let i = 0; i < 8; i++) say(0.6, 0.42, -W / 2 + 0.03, 1.55 + (i % 2) * 0.55, -3.6 + (i >> 1) * 0.85, PI / 2, (c, w, h) => { c.fillStyle = ['#7c8a74', '#8f8a7a', '#6a7682', '#a08c6a'][i % 4]; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(20,20,20,.35)'; for (let j = 0; j < 60; j++) c.fillRect((j * 37 + i * 11) % w, h * 0.3 + (j * 13) % (h * 0.4), 5, 6); c.fillStyle = o.col; c.fillRect(w * 0.1, h * 0.16, w * 0.5, h * 0.12); c.strokeStyle = '#c9a24b'; c.lineWidth = 9; c.strokeRect(0, 0, w, h); });
+        k.box(dark, 1.5, 0.9, 0.07, W / 2 - 0.1, 2.15, 1.0, g).rotation.y = PI / 2; say(1.4, 0.78, W / 2 - 0.15, 2.15, 1.0, -PI / 2, (c, w, h) => { c.fillStyle = '#3c7a3c'; c.fillRect(0, 0, w, h); c.fillStyle = '#458a45'; for (let i = 0; i < 6; i += 2) c.fillRect(i * w / 6, 0, w / 6, h); c.strokeStyle = '#e8f0e4'; c.lineWidth = 4; c.strokeRect(20, 20, w - 40, h - 40); c.beginPath(); c.moveTo(w / 2, 20); c.lineTo(w / 2, h - 20); c.stroke(); c.beginPath(); c.arc(w / 2, h / 2, 44, 0, 7); c.stroke(); c.fillStyle = '#111820'; c.fillRect(24, 24, 170, 40); c.fillStyle = '#fff'; c.font = '800 26px Arial'; c.fillText(o.title || '', 34, 54, 150); }, true);
+        if (o.banner) say(4.2, 0.92, -2.3, 2.3, S + 0.05, 0, (c, w, h) => drawBanner(c, w, h, o.banner)); else k.box(k.c('#d8d2c0', 0.95), 3.8, 0.02, 0.85, -2.5, 0.02, -3.2, g);
+      }
+      cyl(k, k.c('#6a4a30', 0.8), 0.22, 0.2, 0.42, -4.6, 0.21, 4.0, g); k.mesh(new THREE.SphereGeometry(0.42, 12, 10), k.c('#3f6a3a', 0.95), -4.6, 0.85, 4.0, g);
+    });
+    this.block(-0.15, 4.6, -2.95, -2.05); this.block(-3.95, -0.1, -0.8, 1.5); this.block(-4.95, -4.25, 3.6, 4.4); this.block(3.9, 4.8, S0(D), S0(D) + 0.7);
+    this.host = this.person({ x: 2.4, z: -3.45, yaw: 0, kind: o.host.k, seed: o.host.seed, name: o.host.n }); this.folk = (o.people || []).slice(0, 5).map((p, i) => { const [x, z, yaw] = SEATS[i]; const w = this.person({ x, z, yaw, kind: p.k, seed: p.seed, name: p.n, sit: true, seat: 0.45, watch: false }); w.pose = undefined; w.who = p; return w; }); o.spots(this);
+  }
+}
+const S0 = D => -D / 2;

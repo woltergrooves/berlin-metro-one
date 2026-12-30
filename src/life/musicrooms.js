@@ -1,0 +1,25 @@
+// Berlin Life — life/musicrooms: the record shop Rille & Sohn from inside (roadmap 41). What is said and bought: life/Night.js.
+//   new Rille({ spots(room), swap: { k, seed, name } or null })      sheets: [x, z] of the two crates
+import { THREE, TalkRoom } from './Talk.js';
+import { chair, lamp } from './rooms.js';
+import { RECORDS } from '../data/records.js';
+
+const PI = Math.PI, cyl = (k, m, r, h, x, y, z, g, n = 24) => k.mesh(new THREE.CylinderGeometry(r, r, h, n), m, x, y, z, g);
+/** A crate full of sleeves, standing at an angle. */
+export function crate(k, g, x, y, z, n = 26, seed = 0) { const b = new THREE.Group(), w = k.c('#a87a48', 0.85); k.box(w, 0.72, 0.04, 0.62, 0, 0.02, 0, b); for (const s of [-1, 1]) { k.box(w, 0.04, 0.26, 0.62, s * 0.34, 0.15, 0, b); k.box(w, 0.72, 0.26, 0.03, 0, 0.15, s * 0.3, b); } for (let i = 0; i < n; i++) { const q = RECORDS[(i * 7 + seed * 5) % RECORDS.length], o = k.box(k.c(q[6], 0.75), 0.32, 0.32, 0.011, (i % 2 ? 0.165 : -0.165), 0.21, -0.26 + (i >> 1) * 0.52 / (n / 2), b); o.rotation.x = -0.16; } b.position.set(x, y, z); g.add(b); return b; }
+export const sleeve = (k, g, q, x, y, z, yaw = 0, s = 0.32) => k.panel(s, s, k.tex(256, 256, (c, w) => { c.fillStyle = q.bg; c.fillRect(0, 0, w, w); c.fillStyle = c.strokeStyle = q.ink; c.lineWidth = 7; const h = q.id.length; for (let i = 0; i < 4 + h % 3; i++) { c.beginPath(); if (h % 3 === 0) c.arc(w / 2, w * 0.58, 14 + i * 17, i, i + 4.2); else if (h % 3 === 1) { c.moveTo(20, 100 + i * 24); c.quadraticCurveTo(w / 2, 70 + i * 36, w - 20, 100 + i * 24); } else c.rect(30 + i * 15, 92 + i * 13, w - 60 - i * 30, w - 118 - i * 20); c.stroke(); } c.textAlign = 'center'; let p = 34; do { c.font = `900 ${p}px Arial`; p -= 2; } while (c.measureText(q.n).width > w - 24 && p > 12); c.fillText(q.n, w / 2, 40); c.font = '600 18px Arial'; c.fillText(q.by, w / 2, 66, w - 24); }), x, y, z, yaw, g);
+export class Rille extends TalkRoom {
+  constructor(o) {
+    const W = 8.4, D = 9.6, H = 3.3; super({ name: 'Rille & Sohn', W, D, H, wall: '#d6c49a', floor: '#6d4a30', ceiling: '#e6decb', door: 0, where: 'Rille & Sohn', src: 'records', reach: 6 });
+    this.build((k, g) => {
+      const wood = k.c('#7d5636', 0.7), dark = k.c('#1c1e22', 0.6), steel = k.c('#b4babd', 0.3, 0.8), red = k.c('#a03a22', 0.8); for (const s of [-1, 1]) k.box(red, 0.04, 1.0, D, s * (W / 2 - 0.02), 0.5, 0, g);
+      for (const [s, z0] of [[-1, 0], [1, 9]]) { k.box(wood, 0.9, 0.06, 5, s * (W / 2 - 0.55), 0.74, -0.6, g); for (const z of [-3, -0.6, 1.8]) k.box(wood, 0.8, 0.72, 0.06, s * (W / 2 - 0.55), 0.36, z, g); for (let i = 0; i < 5; i++) crate(k, g, s * (W / 2 - 0.55), 0.77, -2.7 + i * 1.02, 22, i + z0).rotation.y = -s * PI / 2; }
+      k.box(wood, 2.6, 1.0, 0.65, 0.2, 0.5, -3.3, g); k.box(k.c('#c9a877', 0.4), 2.7, 0.05, 0.75, 0.2, 1.02, -3.3, g); k.box(dark, 0.46, 0.09, 0.38, 0.85, 1.09, -3.3, g); cyl(k, k.c('#0f1012', 0.25), 0.15, 0.012, 0.82, 1.145, -3.3, g, 32); cyl(k, k.c('#e8432f', 0.5), 0.05, 0.014, 0.82, 1.146, -3.3, g); k.box(steel, 0.012, 0.012, 0.2, 1.0, 1.17, -3.24, g).rotation.y = 0.4; k.box(dark, 0.3, 0.16, 0.26, -0.7, 1.12, -3.3, g);
+      for (const x of [-1.6, 2.1]) { k.box(dark, 0.42, 0.7, 0.36, x, 2.2, -4.55, g); cyl(k, k.c('#3a3d42', 0.6), 0.13, 0.03, x, 2.08, -4.36, g).rotation.x = PI / 2; cyl(k, k.c('#3a3d42', 0.6), 0.05, 0.03, x, 2.36, -4.36, g).rotation.x = PI / 2; }
+      for (let i = 0; i < 5; i++) sleeve(k, g, { id: RECORDS[i * 7][0], n: RECORDS[i * 7][1], by: RECORDS[i * 7][2], bg: RECORDS[i * 7][6], ink: RECORDS[i * 7][7] }, -1.1 + i * 0.52, 2.25, -D / 2 + 0.03, 0, 0.44); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const q = RECORDS[(i * 5 + (s > 0 ? 3 : 17)) % RECORDS.length]; sleeve(k, g, { id: q[0], n: q[1], by: q[2], bg: q[6], ink: q[7] }, s * (W / 2 - 0.03), 1.85 + (i % 2) * 0.5, -2.8 + i * 0.8, -s * PI / 2, 0.44); }
+      const say = (t, x, z, yaw, w = 1.3) => k.panel(w, 0.24, k.tex(640, 118, (c, a, b) => { c.fillStyle = '#efe6cc'; c.fillRect(0, 0, a, b); c.fillStyle = '#2a1c14'; c.font = '800 58px Georgia, serif'; c.textAlign = 'center'; c.fillText(t, a / 2, 78, a - 30); }), x, 2.85, z, yaw, g); say('SORTIERT', -W / 2 + 0.04, -0.6, PI / 2); say('EHRLICH', W / 2 - 0.04, -0.6, -PI / 2);
+      k.box(wood, 1.1, 0.05, 0.7, -0.9, 0.74, 2.2, g); for (const a of [-1, 1]) k.box(dark, 0.05, 0.72, 0.5, -0.9 + a * 0.42, 0.36, 2.2, g); chair(k, g, -0.9, 1.45, 0, '#5a3620'); chair(k, g, -0.9, 2.95, PI, '#5a3620'); lamp(k, g, 0, H - 0.1, -1.4, 1.5, '#ffe9bf'); lamp(k, g, -0.9, H - 0.1, 2.2, 0.9, '#ffdf9e');
+    });
+    this.block(-W / 2, -W / 2 + 1.05, -3.2, 2); this.block(W / 2 - 1.05, W / 2, -3.2, 2); this.block(-1.15, 1.55, -3.7, -2.95); this.block(-1.5, -0.3, 1.2, 3.2); this.keeper = this.person({ x: 0.1, z: -4.05, yaw: 0, kind: 'm_old', seed: 9481, name: 'Hartmut' }); if (o.swap) this.guest = this.person({ x: -0.9, z: 1.5, yaw: 0, kind: o.swap.k, seed: o.swap.seed, sit: true, seat: 0.45, name: o.swap.n, watch: false }); o.spots(this);
+  }
+}

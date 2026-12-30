@@ -17,6 +17,7 @@
 | nights | Nights.js, hotelrooms.js, state/Sleep.js, state/Hotels.js | sleep, sixty hotels, sleeping in your own car (below) |
 | town | Town.js, Seat.js, kitchen.js, state/Town.js, data/evenings.js | where an evening takes you (below) |
 | kiez | Kiez.js, state/Kiez.js, data/kiez.js | being known in a neighbourhood (below) |
+| career | Career.js, jobroom.js, state/Career.js, data/careers.js | work with a roster, colleagues and a boss (below) |
 | bets | Bets.js, betroom.js, phone/BetPage.js | football and horses: the app, three offices (Leopoldplatz, Hermannplatz, Alexanderplatz), a hatch at both stadiums and at the race track, your slip while you stand in the stadium |
 
 ## What comes in on your telephone (24 Dec 2026)
@@ -256,3 +257,60 @@ Check: `node tools/life/town38.mjs [evenings]`.
 - **Discover** shows more of a neighbourhood the better you know it (`round()` in `DiscoverPage.js`): useful places, tonight, people and doors. Minutes on foot plus the shops that know you; no number, no per cent.
 
 Check: `node tools/life/kiez.mjs`.
+
+## Work with a life of its own (roadmap 40, 30 Dec 2026)
+
+One engine, eight careers of five steps (`music` since step 41): Club, Kitchen, Service, Hotel and tours, Backstage, Trade, Crafts. Everything that is said and done stands in `src/data/careers.js`; the engine does not know what sort of house it is.
+
+- **`state/Career.js`** (section `careers`): roster from day and place (two of three colleagues, about two thirds of the open days are yours), swaps, the last six results, warning, step. `career.finish(id, q, trial)` is the only way a shift counts.
+- **`life/Career.js`**: the door, the room, the boss, the shift. Six beats out of the step you are on and the one before: `read` somebody and decide, `carry`, do things in the `order` you were told, press at the right `time`. In the middle something between colleagues. Pay through `work.done` (a literal per career in `PAY`, so that the economy check sees it).
+- **The step is given by the boss**, not by counting: enough shifts (3, 8, 15, 25), the last three good, then a trial shift. `work.caps[id]` keeps the pay on that step. From 35 shifts a choice of two ends.
+- **Bad work:** three in a row a warning, three more out for five lived days, then back one step lower. **Staying away never counts.** Walking out in the middle is paid for what is done.
+- **Colleagues** have ordinary bonds (`job:` + id), so they join you after work, write to you and run into you in the city (`life/Town.js`).
+- **Work clothes:** `w_…` in `Wardrobe.js`, on for the shift, your own things are kept in `careers.coat`.
+- **The jobs that were there already** have a boss, two colleagues and a message in small (`SMALL`).
+- **Phone:** app Work shows the next shift and with whom; two rosters may lie on top of each other, you choose.
+- **New career:** an entry in `careers.js`, one in `WORK`, one line in `PAY`. A door: `tools/life/facade.mjs`. Step 41 can put its nights into `club` or add its own.
+
+Check: `node tools/life/career.mjs`.
+
+## Nightlife and music (roadmap 41, 30 Dec 2026)
+
+Records, parties without an address, a dj career and a collective of your own. Nothing sends you there and nothing is counted for you. Code `src/life/Night.js`, words `src/data/nightlife.js` and `src/data/records.js`.
+
+- **Dj career:** `music` in `data/careers.js` (Tonkeller, Wrangelstraße, Wednesday to Sunday from 20). The engine of step 40 did not change. `own: ['record', …]` on a career: something of yours that you brought along helps a little. Three sets in the Dritte Schicht count as a beginning.
+- **Things of which no two are the same:** `src/state/Goods.js` (section `goods`): type, state 0 to 4, what somebody left on it, where you got it. 38 invented records. Crates follow from place and day (`goods.crate`), what you take is gone. Any record bought in a bookshop or at a flea market is a copy of its own now. Nothing is ever offered for less than 60 % of its worth. They stand in the bag.
+- **Rille & Sohn** (Neukölln, Tuesday to Saturday 12 to 20), on Saturday one for one. `Night.swap` is used wherever somebody swaps: once a lived day per person, never against money.
+- **Parties:** eight houses with a grey door (`PARTIES`), at most two a night, 23:00 to 6:30. They are in `town.on()` with `secret: 1`, so `town.pick()` never tells the place. `town.clue(who)` gives one of three pieces, a different one from every person; they stand in the app Today. At the door: a name, or the honest answer that you followed the bass.
+- **The collective:** six people (`CREW`) who are at the parties. When two of them have a bond of 3, one says it aloud: name, poster (`life/poster.js`), and you meet between 17:30 and 22:00 under the viaduct at Schlesisches Tor. `src/state/Crew.js` (section `crew`). Nights use the machinery of Zora's evenings (`Bar.book({ act: 'own', … })`): cellar, coach house, laundry, and the boiler house only for you. Posters on the columns help and are not needed. If you do not come they play without you and it still counts.
+- **Money:** a night pays as `promoter` at 0.8 (your share), with the same limits a week.
+
+Check: `node tools/life/music.mjs`. New checks can import `tools/life/stub.mjs` (a game without a page). Pictures: `tools/life/room.mjs <out> rille rille2 raum raum2 plakat`.
+
+## Football and community (roadmap 42, 30 Dec 2026)
+
+Football as something people do together. There is always a Sunday, a table in a pub and a train; they manage without you as well, and nothing is lost when you do not come. Code `src/life/Football.js`, words `src/data/football.js`, memory `src/state/Club.js` (section `club`).
+
+- **BSV Kanal 08:** a real pitch in Kreuzberg (`CLUB.pitch`, next to Skalitzer Straße). Training Tuesday and Thursday 18:30 to 20:30, a match on Sunday from 10:00 to 12:30: it begins when you say so. Training makes your five better (`club.skill`, 0.85 to 1.05), never worse again. The canteen shows the table: eight clubs, seven weeks, `club.table(week)`; weeks without you follow from the number of the week.
+- **The match** is `src/life/kick.js`: six against six on half of the pitch, twice 90 seconds, no picture in it, so the check can play hundreds. You run as always, the yellow button passes, shoots or calls for the ball, by where you look. Too fast with the ball for more than a second and it runs away from you. `Pitch.js` draws it. Walking away: they finish with five.
+- **Two pubs** on real houses, one near Charlottenburg (Hertha), one near Ostkreuz (Union). From the second evening they ask whose you are (`club.join`). In the 175 minutes before a home match everybody gets up: `Town.follow` with a group (`Mate.more`), by foot and train to the ground. During the match and on away days their table is empty.
+- **The banner:** eight texts, four pictures, three colours each (`banner.js`). In the pub, and in front of your place in the ground (`matchday.js`).
+- **Away:** only as far as the station (Hauptbahnhof, Ostbahnhof). They leave about four hours before kick-off and come back four and a half to seven hours after it, with the real result of the league.
+- **The rival:** Samira in your own team is for the other club. Derby = coffee. Two boys who look for trouble in the pub are sent home; there is no fight in this step, and nobody is admired for wanting one.
+- **Messages:** at most one a lived day, through the director (`foot:`).
+
+Check: `node tools/life/football.mjs`. Pictures: `tools/life/room.mjs <out> heim kneipe kneipe2 kanal kanal2`.
+
+## Things with a past (roadmap 43, 30 Dec 2026)
+
+Things of which no two are the same: each has a state, sometimes a trace of whoever had it before, and a worth that differs per market. Nothing here is a task; who never opens a box misses no message. Code `src/life/Trade.js`, words and numbers `src/data/collect.js`, memory `src/state/Goods.js` (what you have) and `src/state/Trade.js` (section `trade`).
+
+- **Boxes:** the stalls with lamps, books and odds and ends on every flea market (`CityFairs.js` → `trade.flea`). Three or four things a stall a day, the same ones when you come back; what you took is gone.
+- **Prices per district:** `TASTE` per market. Toys do well at Mauerpark, porcelain on Straße des 17. Juni, radios at Boxhagener Platz, cameras in Neukölln. Frau Budde tells you, nobody else does.
+- **Your own stall:** Frau Budde stands beside the empty place on every flea market (`PLOTS`). €12, once a day, up to ten things. People stop, ask, name a price; you agree, ask for more once, tell the story or keep it. Walking away packs the table. Now and then somebody recognises what lies there (`KNOWN`).
+- **The auction:** Auktionshaus Zenk in Schöneberg, Thursday 18:30 to 21:00 (`auctionroom.js`). Five things of the house and at most two of yours. While something is sold the yellow button is your hand. 18% on top for the buyer, 20% off for the seller.
+- **Kleinkram:** the page has three things with a past a day, and one of yours can stand on it. The buyer writes and comes to the station; no answer means that it stays yours.
+- **At home:** `Shelf.js` finds its own place in every flat you live in (two overrides in `AT`, where a door was drawn). Up to twelve things, which you can take into your hand. What stands there never goes to the market by itself.
+- **No tap:** the check plays two years with somebody who knows every price: about €160 a market day after looking through sixty boxes, nothing at the auction, nothing online. Buying anything and selling it at once loses money.
+
+Check: `node tools/life/trade.mjs`. Pictures: `tools/life/room.mjs <out> hall43 hall43b dinge sh_wg sh_platte sh_altbau sh_loft sh_dak sh_water sh_villa sh_flat sh_bare`.

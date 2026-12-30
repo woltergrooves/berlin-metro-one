@@ -68,8 +68,10 @@ function sheet(size) {
 /** Drawn once, in a quiet moment after the city's own pictures are there. */
 export function prepareWares(done) { if (!W.wareT.value && typeof document !== 'undefined') setTimeout(() => { if (!W.wareT.value) { W.wareT.value = sheet(device.lean ? 512 : 1024); done?.(); } }, 900); }
 
-/** Shader: shopKind = which kind of shop is at a place of the wall; goods = the display of that kind at a point behind the glass (x along the window, y above the pavement), a = 0 where nothing stands. */
-export const WARES = `uniform sampler2D wareT, shopT; uniform vec2 shopO;
+/** SHOPEYE = metres in front of the glass from where every shop window is drawn, whoever looks: what is inside stays still when you walk past.
+ * Shader: shopKind = which kind of shop is at a place of the wall; goods = the display of that kind at a point behind the glass (x along the window, y above the pavement), a = 0 where nothing stands. */
+export const WARES = `#define SHOPEYE 3.5
+uniform sampler2D wareT, shopT; uniform vec2 shopO;
 float wh(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 const float WA[15] = float[15](0., 0., 2., 3., 5., 6., 7., 8., 9., 10., 12., 13., 14., 15., 9.), WB[15] = float[15](0., 1., 2., 4., 11., 6., 7., 8., 9., 11., 12., 13., 14., 15., 9.), WY[15] = float[15](0., .34, .5, .5, .42, .42, .6, .3, .36, .02, .3, .42, .4, .4, .3);
 int shopKind(vec2 at, float s) { ivec2 c = ivec2(mod(floor(at - shopO), 128.)); int k = int(texelFetch(shopT, c, 0).r * 255. + .5); if (k > 0 || s < 0.) return k; float h = wh(vec2(s, 41.)) * 16.; return h < 3. ? 9 : h < 5. ? 1 : h < 7. ? 12 : h < 8. ? 2 : h < 9. ? 3 : h < 10. ? 5 : h < 11. ? 10 : h < 12. ? 8 : h < 13. ? 13 : h < 14. ? 4 : 14; }

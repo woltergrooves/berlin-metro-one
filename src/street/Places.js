@@ -14,6 +14,8 @@ import { BAG } from '../data/drugs.js';
 import { self } from '../state/Self.js';
 import { Discovery } from '../city/Discovery.js';
 import { clock } from '../state/Clock.js';
+import { goods } from '../state/Goods.js';
+import { KINDS as SORTS } from '../data/collect.js';
 
 const ECON_KEY = 'metro-economy-v2';
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '');
@@ -114,7 +116,7 @@ function visit(p) { const s = street(), k = stampKey(p); s.visits[k] = (s.visits
 // ── Doing things. p = { name, kind, lat, lon, station? } ──
 function buy(p, id) {
   const it = KINDS[p.kind]?.items?.find(x => x[0] === id); if (!it || !pay(it[2], it[1], { where: p.name, src: `shop:${p.kind}` })) return false;
-  const s = econ(); s.surfaceItems[id] = (s.surfaceItems[id] || 0) + 1; saveEcon(s); status.buys++; visit(p); globalThis.BerlinStory?.kiez?.bought(p, id); passTime(2); notify(`${it[3]} ${it[1]} · ${euro(it[2])}`); return true;
+  const s = econ(); if (!(id === 'platte' && globalThis.BerlinStory?.night?.bought(p, it[2]))) s.surfaceItems[id] = (s.surfaceItems[id] || 0) + 1; saveEcon(s); status.buys++; visit(p); globalThis.BerlinStory?.kiez?.bought(p, id); passTime(2); notify(`${it[3]} ${it[1]} · ${euro(it[2])}`); return true;
 }
 function act(p, a) {
   const k = KINDS[p.kind];
@@ -167,10 +169,13 @@ function story(id, view) {
 }
 /** Your name in the Kiez, who you know there and what you found (Encounters.js, Finds.js). */
 function found() { const L = globalThis.BerlinStreetLife, F = globalThis.BerlinFinds; if (!L || !F) return ''; const w = L.known(); return `<h4>In the Kiez</h4><div class="r"><i>🤝</i><span>${esc(L.status().name)}<div class="muted">${w.length ? `You know ${esc(w.join(', '))}` : 'Nobody knows your name yet.'}</div></span></div>${[['photo', '📷', 'Old photos'], ['graffiti', '🎨', 'Graffiti'], ['yard', '🚪', 'Courtyards']].map(([k, e, n]) => `<div class="r"><i>${e}</i><span>${n}</span><b>${F.count(k)} / ${F.total(k)}</b></div>`).join('')}`; }
+/** Everything of which no two are the same (state/Goods.js): records, and by kind what came after them (roadmap 43). */
+function old() { return Object.entries(SORTS).filter(([k]) => k !== 'record').map(([k, [n, e]]) => { const L = goods.of(k); return L.length ? `<h4>${n} · ${L.length}</h4>${L.slice().reverse().map(g => `<div class="r"><i>${e}</i><span>${esc(goods.name(g))}<div class="muted">${esc(goods.how(g))}${g.from ? ` From ${esc(g.from)}.` : ''}</div></span></div>`).join('')}` : ''; }).join(''); }
+function owned() { const L = goods.of('record'); return L.length ? `<h4>Records · ${L.length}</h4>${L.slice(-60).reverse().map(g => `<div class="r"><i>💿</i><span>${esc(goods.name(g))}<div class="muted">${esc(goods.how(g))}${g.from ? ` From ${esc(g.from)}.` : ''}</div></span></div>`).join('')}` : ''; }
 function bag() {
   const s = econ(), items = Object.entries(s?.surfaceItems || {}).filter(([, n]) => n > 0), stamps = Object.values(street().stamps);
   const w = globalThis.BerlinWheel, sw = id => (w?.can(id) ? `<button class="w${w.has(id) ? ' on' : ''}" data-w="${esc(id)}" aria-pressed="${w.has(id)}">${w.has(id) ? 'In the wheel' : 'Not in the wheel'}</button>` : '');
-  sheet('Bag', `<div class="muted">${euro(s?.balanceCents)} · ${s?.pfand || 0} empties for Pfand</div>${(w?.own() || []).map(([id, name, e]) => `<div class="r"><i>${e}</i><span>${name}</span>${sw(id)}</div>`).join('')}${items.map(([id, n]) => { const [name, e] = nameOf(id); return `<div class="r"><i>${e}</i><span>${esc(name)}</span>${sw(id)}<b>${n}</b></div>`; }).join('') || '<p class="muted">Nothing in it yet.</p>'}${found()}<h4>Berlin Stamps · ${stamps.length}</h4>${stamps.slice(-40).reverse().map(x => `<div class="r"><i>📸</i><span>${esc(x.name)}<div class="muted">${esc(x.station || '')} · day ${x.day}</div></span></div>`).join('') || '<p class="muted">Collect them at the sights.</p>'}`);
+  sheet('Bag', `<div class="muted">${euro(s?.balanceCents)} · ${s?.pfand || 0} empties for Pfand</div>${(w?.own() || []).map(([id, name, e]) => `<div class="r"><i>${e}</i><span>${name}</span>${sw(id)}</div>`).join('')}${items.map(([id, n]) => { const [name, e] = nameOf(id); return `<div class="r"><i>${e}</i><span>${esc(name)}</span>${sw(id)}<b>${n}</b></div>`; }).join('') || '<p class="muted">Nothing in it yet.</p>'}${owned()}${old()}${found()}<h4>Berlin Stamps · ${stamps.length}</h4>${stamps.slice(-40).reverse().map(x => `<div class="r"><i>📸</i><span>${esc(x.name)}<div class="muted">${esc(x.station || '')} · day ${x.day}</div></span></div>`).join('') || '<p class="muted">Collect them at the sights.</p>'}`);
   ui.body.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => { if (!w.toggle(b.dataset.w)) return; const y = ui.body.scrollTop; bag(); ui.body.scrollTop = y; }; });
 }
 const nameOf = id => ITEM_NAMES[id] || [id.replaceAll('_', ' '), '📦'];

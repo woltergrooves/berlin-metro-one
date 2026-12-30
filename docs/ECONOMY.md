@@ -53,3 +53,6 @@ App Bank replaces the app Money. Owner `src/state/Bank.js` (section `bank`), wor
 - **Bills:** what comes and when, with a button to pay where that is possible. `week.before(fn)` runs just before the Monday bill: a bill that the account cannot pay is taken from savings.
 - **Borrow:** from friends, not from the bank: one debt per friend, only when they like you. Pay it back with Send; after two weeks it begins to hurt the bond.
 - **Check:** `node tools/life/bank.mjs` (random days: no cent appears or disappears). Run it before every push.
+
+## Things with a past (roadmap 43, 30 Dec 2026)
+Numbers in `src/data/collect.js` and at the top of `src/state/Trade.js`: stall €12, nobody pays more than 104% of what a thing is worth on that market, 18% on top and 20% off at the auction. Selling is booked with papers (`src: 'trade'`). Check: `node tools/life/trade.mjs`; it fails when a perfect trader earns more than €180 a market day, or anything steady at the auction or online.

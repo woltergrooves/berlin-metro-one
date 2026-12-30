@@ -20,6 +20,8 @@ export const WEAR = {
   track:   { n: 'Tracksuit top, 1987', p: 2200, bag: 'jacket', top: '#b3262e', legs: '#b3262e', x: ['stripes'], smart: 0, warm: 1, where: 'second' },
   loden:   { n: 'Green loden coat', p: 4500, bag: 'jacket', top: '#3f5238', legs: '#4a4036', x: ['coat'], smart: 1, warm: 3, where: 'second' },
   suit:    { n: 'Suit, made for you', p: 32000, bag: 'jacket', top: '#262b36', legs: '#262b36', x: ['lapel', 'shirt', 'tie', 'tails'], smart: 3, warm: 1, where: 'tailor' },
+  // work clothes (life/Career.js): you put them on for a shift, nobody sells them
+  w_crew:   { n: 'Black, with CREW on the back', p: 0, top: '#17181a', legs: '#1c1d20', x: [], smart: 0, warm: 0 }, w_chef: { n: 'White jacket, not for long', p: 0, top: '#ece9e0', legs: '#2a2d31', x: ['collar'], smart: 0, warm: 0 }, w_waist: { n: 'White shirt, dark waistcoat', p: 0, top: '#23262c', legs: '#1c1d21', x: ['collar'], smart: 2, warm: 0 }, w_porter: { n: 'Red jacket with one button', p: 0, top: '#8a1f24', legs: '#1c1d21', x: ['lapel'], smart: 2, warm: 1 }, w_black: { n: 'Black, so that nobody sees you', p: 0, top: '#101113', legs: '#101113', x: [], smart: 0, warm: 1 }, w_grey: { n: 'Grey dust coat', p: 0, top: '#8a8d8c', legs: '#4a4d50', x: ['coat'], smart: 0, warm: 1 }, w_blue: { n: 'Blue overalls', p: 0, top: '#2f4f7a', legs: '#2f4f7a', x: [], smart: 0, warm: 1 },
   jacket:  { n: 'Your jacket', p: 4500, bag: 'jacket', top: '#2d3540', legs: null, x: ['lapel'], smart: 0, warm: 2, loose: 1 },
   shirt:   { n: 'Your shirt', p: 1800, bag: 'shirt', top: '#b8472f', legs: null, x: ['collar'], smart: 0, warm: 0, loose: 1 },
 };

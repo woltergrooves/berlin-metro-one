@@ -28,6 +28,15 @@ export const WORK = {
   coach: { name: 'Trainer in the gym', when: 'now', made: 1, needs: 'coach', steps: [[0, 2200, 400, 280, 1, 6], [6, 3000, 700, 300, 1, 6]] },
   keeper: { name: 'Looking after the animals', when: 'now', made: 1, needs: 'keeper', steps: [[0, 2000, 200, 280, 1, 6], [6, 2800, 300, 300, 1, 6]] },
   teach: { name: 'Teaching in the evening', when: 'friday', made: 1, needs: 'degree', steps: [[0, 3600, 0, 320, 1, 5], [6, 5000, 0, 360, 1, 5]] },
+  // careers with a roster (data/careers.js); the step is given by the boss
+  club: { name: 'Dritte Schicht', when: 'now', made: 1, steps: [[0, 2000, 250, 330, 1, 5], [3, 2900, 300, 330, 1, 5], [8, 3600, 600, 330, 1, 5], [15, 4300, 700, 330, 1, 5], [25, 4950, 800, 330, 1, 5]] },
+  kitchen: { name: 'Nurhan’s grill', when: 'now', made: 1, steps: [[0, 1500, 150, 330, 1, 5], [3, 2100, 300, 330, 1, 5], [8, 2800, 400, 330, 1, 5], [15, 3500, 500, 330, 1, 5], [25, 4200, 500, 330, 1, 5]] },
+  service: { name: 'Restaurant Ottokar', when: 'now', made: 1, steps: [[0, 1150, 500, 330, 1, 5], [3, 1600, 900, 330, 1, 5], [8, 2100, 1200, 330, 1, 5], [15, 2600, 1500, 330, 1, 5], [25, 3250, 1500, 330, 1, 5]] },
+  hotel: { name: 'Hotel Hinnerk', when: 'friday', made: 1, steps: [[0, 1260, 300, 330, 1, 5], [3, 1800, 300, 330, 1, 5], [8, 2300, 500, 330, 1, 5], [15, 2800, 600, 330, 1, 5], [25, 3130, 900, 330, 1, 5]] },
+  backstage: { name: 'Theater im Hof', when: 'later', made: 1, steps: [[0, 2200, 0, 330, 1, 5], [3, 2900, 0, 330, 1, 5], [8, 3600, 0, 330, 1, 5], [15, 4200, 0, 330, 1, 5], [25, 4760, 0, 330, 1, 5]] },
+  trade: { name: 'Auction house Zenk', when: 'friday', made: 1, steps: [[0, 1560, 0, 330, 1, 5], [3, 2300, 0, 330, 1, 5], [8, 3000, 0, 330, 1, 5], [15, 3700, 0, 330, 1, 5], [25, 4400, 0, 330, 1, 5]] },
+  crafts: { name: 'Radek’s workshop', when: 'friday', made: 1, steps: [[0, 1560, 0, 330, 1, 5], [3, 2300, 0, 330, 1, 5], [8, 3000, 0, 330, 1, 5], [15, 3700, 0, 330, 1, 5], [25, 4400, 0, 330, 1, 5]] },
+  music: { name: 'Tonkeller', when: 'now', made: 1, steps: [[0, 1700, 250, 330, 1, 5], [3, 2500, 400, 330, 1, 5], [8, 3300, 600, 330, 1, 5], [15, 4100, 800, 330, 1, 5], [25, 4900, 900, 330, 1, 5]] },
   promoter: { name: 'Promoter', when: 'later', made: 1, steps: [[0, 4150, 0, 600, 1, 4], [3, 6700, 0, 700, 1, 3], [10, 12000, 800, 900, 1, 2], [20, 20000, 1600, 1200, 1, 1]] },
 };
 /** A job you did not do yesterday brings a tenth more; three kinds of work in one week bring this once. The worst and the best day are paid like this. */

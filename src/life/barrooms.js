@@ -55,7 +55,7 @@ export class Bar extends TalkRoom {
 /** The evening itself: hall = { n, cap, W, D, H, wall } */
 export class Cellar extends TalkRoom {
   constructor(o) {
-    const { W, D, H, wall } = o.hall; super({ name: o.hall.n, W, D, H, wall, floor: '#3c3833', ceiling: '#2c2826', door: W / 2 - 1.4, where: 'Your evening', src: 'work:promoter', reach: 60 }); this.o = o; const S = -D / 2;
+    const { W, D, H, wall } = o.hall; super({ name: o.hall.n, W, D, H, wall, floor: '#3c3833', ceiling: '#2c2826', door: W / 2 - 1.4, where: o.where || 'Your evening', src: o.src || 'work:promoter', reach: 60 }); this.o = o; const S = -D / 2;
     this.build((k, g) => {
       const dark = k.c('#17181a', 0.8), board = k.c('#5a4430', 0.8), steel = k.c('#7f878c', 0.4, 0.6), n = Math.round(W / 2.6); k.box(board, W - 2, 0.5, 3.4, 0, 0.25, S + 1.75, g); k.box(dark, W - 2, 0.5, 0.04, 0, 0.25, S + 3.47, g); k.box(k.c('#6a1f2a', 0.95), W - 1.4, H - 0.4, 0.08, 0, H / 2, S + 0.12, g);
       for (let i = 0; i < n; i++) { const x = -W / 2 + (i + 0.5) * W / n; if (i === 0 || i === n - 1) k.box(k.c(wall, 0.95), 0.4, H, 0.4, Math.sign(x) * (W / 2 - 0.25), H / 2, D * 0.12, g); k.box(k.c('#3a332e', 0.9), 0.3, 0.3, D, x, H - 0.15, 0, g); }
@@ -65,7 +65,7 @@ export class Cellar extends TalkRoom {
       k.box(board, 2.2, 1.05, 0.6, -W / 2 + 1.5, 0.52, D / 2 - 1.2, g); lamp(k, g, -W / 2 + 1.5, H - 0.5, D / 2 - 1.2, 1.4, '#ffcf86'); lamp(k, g, W / 2 - 1.4, H - 0.4, D / 2 - 1.5, 0.8, '#ffcf86');
       k.panel(Math.min(W - 4, 5.5), 0.8, k.tex(1024, 150, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#ffe9c0'; c.font = '900 104px Impact, Arial'; c.textAlign = 'center'; c.fillText(o.act.n.toUpperCase(), w / 2, 112, w - 30); }), 0, H - 1.05, S + 0.18, 0, g, true);
     });
-    this.block(-W / 2 + 1, W / 2 - 1, S, S + 3.5); this.block(-W / 2 + 0.4, -W / 2 + 2.6, D / 2 - 1.5, D / 2 - 0.9); const r = dice('hall', o.act.n), K = ['m_club', 'f_club', 'm_hoodie', 'f_long']; for (let i = 0; i < Math.min(4, 2 + o.act.n.length % 3); i++) { const w = this.person({ x: (i - 1.2) * 1.15, y: 0.5, z: S + 2 + (i % 2) * 0.35, yaw: 0, kind: K[(i + o.act.n.length) % 4], seed: 9760 + i, name: o.act.n, watch: false }); w.pose = 'talk'; }
+    this.block(-W / 2 + 1, W / 2 - 1, S, S + 3.5); this.block(-W / 2 + 0.4, -W / 2 + 2.6, D / 2 - 1.5, D / 2 - 0.9); const r = dice('hall', o.act.n), K = ['m_club', 'f_club', 'm_hoodie', 'f_long']; if (o.act.band) o.act.band.slice(0, 4).forEach((m, i) => { this.person({ x: (i - 1.2) * 1.15, y: 0.5, z: S + 2 + (i % 2) * 0.35, yaw: 0, kind: m.k, seed: m.seed, name: m.n, watch: false }).pose = 'talk'; }); else for (let i = 0; i < Math.min(4, 2 + o.act.n.length % 3); i++) { const w = this.person({ x: (i - 1.2) * 1.15, y: 0.5, z: S + 2 + (i % 2) * 0.35, yaw: 0, kind: K[(i + o.act.n.length) % 4], seed: 9760 + i, name: o.act.n, watch: false }); w.pose = 'talk'; }
     this.velten = this.person({ x: -W / 2 + 1.5, z: D / 2 - 0.6, yaw: 0, kind: 'm_shirt', seed: 9771, name: 'The door', watch: false }); const L = [], y0 = S + 4.1, y1 = D / 2 - 2.2; for (let i = 0; L.length < Math.min(150, o.came) && i < 2600; i++) { const x = (r() - 0.5) * (W - 1.4), z = y0 + r() ** 1.35 * (y1 - y0); if (Math.abs(x - (W / 2 - 1.4)) < 0.9 && z > 0 || L.some(q => Math.hypot(q[0] - x, q[2] - z) < 0.52)) continue; L.push([x, 0, z, PI + (r() - 0.5) * 0.9, o.act.what.includes('read') ? 'stand' : r() < 0.72 ? 'dance' : 'stand', i * 13]); } this.base = L; this.crowd(L); this.beat = 0; o.spots(this);
   }
   entry() { return [this.door, this.D / 2 - 1.1, 0.35]; }

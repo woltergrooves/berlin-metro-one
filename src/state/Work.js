@@ -13,12 +13,14 @@ import { limit } from './Limit.js';
 import { money } from './Money.js';
 import { readSection, writeSection } from './Store.js';
 
-const S = () => { const s = readSection('work') || {}; s.jobs ||= {}; s.week ||= [0, []]; s.owed ||= []; return s; }, store = s => writeSection('work', s), monday = () => clock.dayNumber - clock.weekday, ten = c => Math.round(c / 10) * 10, key = id => `work:${id}`;
-const job = (s, id) => { const j = (s.jobs[id] ||= [0, -9, 0, 0, 0]); if (j[3] !== monday()) { j[3] = monday(); j[4] = 0; } return j; }, stepOf = (id, n) => { const L = WORK[id].steps; let k = 0; while (k + 1 < L.length && n >= L[k + 1][0]) k++; return k; };
+const caps = {}, S = () => { const s = readSection('work') || {}; s.jobs ||= {}; s.week ||= [0, []]; s.owed ||= []; return s; }, store = s => writeSection('work', s), monday = () => clock.dayNumber - clock.weekday, ten = c => Math.round(c / 10) * 10, key = id => `work:${id}`;
+const job = (s, id) => { const j = (s.jobs[id] ||= [0, -9, 0, 0, 0]); if (j[3] !== monday()) { j[3] = monday(); j[4] = 0; } return j; }, stepOf = (id, n) => { const L = WORK[id].steps; let k = 0; while (k + 1 < L.length && n >= L[k + 1][0]) k++; return Math.min(k, caps[id]?.() ?? 9); };
 /** The next Friday, never today. */
 export const friday = (from = clock.dayNumber) => { const d = from + ((4 - ((clock.weekday + from - clock.dayNumber) % 7 + 7) % 7) + 7) % 7; return d > from ? d : d + 7; };
 
 export const work = {
+  /** A career decides itself how far you are (state/Career.js): id → () => step. */
+  caps,
   /** Times done. was = what an older save counted itself: it never becomes less. */
   times(id, was = 0) { const s = S(), j = job(s, id); if (was > j[0]) { j[0] = was; store(s); } return j[0]; },
   offer(id, part = 1) { const n = work.times(id), step = stepOf(id, n), [, pay, tip] = WORK[id].steps[step]; return { pay: ten(pay * part), tip: ten(tip * part), n, step }; },

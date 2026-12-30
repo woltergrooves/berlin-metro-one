@@ -5,9 +5,11 @@
 //   town.hear(e, from, with)  you have heard of it (it stands in the app Today, nobody reminds you)      town.heard()
 //   town.step(text)           one more stop of this night. town.trail() → the way you came, for the morning and the book of your life
 // An evening belongs to the day on which it begins: until six in the morning it is still yesterday (town.night).
-// Save section `town`: heard [[id, night, who told, who comes along]], trail { n: night, L: [[minute, text]] }, old [the last seven trails], been { id: times }, inv night of the last invitation, miss, sat
+// Save section `town`: heard [[id, night, who told, who comes along]], clue { n: night, L: { party: [pieces, [who]] } }, trail { n: night, L: [[minute, text]] }, old [the last seven trails], been { id: times }, inv night of the last invitation, miss, sat
 import { GATHER } from '../data/evenings.js';
 import { FAIRS } from '../data/fairs.js';
+import { CLUB, SIDES } from '../data/football.js';
+import { PARTIES, TELL } from '../data/nightlife.js';
 import { THINGS } from '../data/things.js';
 import { fixture } from '../districts/outer/match.js';
 import { chance } from './Chance.js';
@@ -42,7 +44,11 @@ export const town = {
     if (wd > 2) L.push({ id: 'schicht', what: 'Dritte Schicht', where: 'at the old power station by Ostbahnhof', area: 'Friedrichshain', x: 2341.9, z: 987.3, from: 22, to: 31, say: '“Dritte Schicht. The red door at the old power station. {when}. Stand in the line, say who you are, and do not say that you read about it.”' });
     L.push({ id: 'nachttarif', what: 'A beer at Nachttarif', where: 'in Manteuffelstraße', area: 'Kreuzberg', x: 1026, z: 2518, from: 18, to: wd === 4 || wd === 5 ? 28 : 26, say: '“If you want somewhere without a photographer: Nachttarif in Manteuffelstraße. {when}. Irmi pours, and nobody asks you anything.”' });
     if (wd === 4 || wd === 5) L.push({ id: 'funkturm', what: 'The cars under the Funkturm', where: 'on the car park at the Funkturm', area: 'Westend', x: -8533, z: 1419, from: 19, to: 24, say: '“At the Funkturm they line up the good cars tonight. {when}. Do not touch. Leaning is expensive.”' });
-    try { const f = fixture(day, wd); if (f?.ground) { const [x, z, where, area] = f.ground === 'oly' ? [-10890, 480, 'at the Olympiastadion', 'Westend'] : [10650, 6900, 'at the Alte Försterei', 'Köpenick']; L.push({ id: 'match', what: 'The match', where, area, x, z, from: f.kick / 60 - 1, to: f.kick / 60 + 2, say: '“There is football tonight, {where}. {when}. You need not understand it. You only have to stand up when everybody stands up.”' }); } } catch { /* no fixture list yet */ }
+    // parties without an address (roadmap 41): at most two a night. `secret`: nobody tells you the place, only a piece of it (town.clue)
+    for (const p of PARTIES.filter(q => q.days.includes(wd) && chance(`raum:${q.id}`, 'tonight', day) < q.p).sort((a, b) => chance(a.id, 'first', day) - chance(b.id, 'first', day)).slice(0, 2)) L.push({ id: `raum:${p.id}`, what: p.n, where: p.where, area: p.area, x: p.door[0] + Math.sin(p.door[2]) * 1.6, z: p.door[1] + Math.cos(p.door[2]) * 1.6, from: 23, to: 30.5, secret: 1, say: '“A grey door, {where}. {when}. You have not got it from me.”' });
+    if (wd === 3) L.push({ id: 'zenk', what: 'The auction at Zenk', where: 'in Schöneberg, at the auction house Zenk', area: 'Schöneberg', x: -3574.8, z: 2674.3, from: 18.5, to: 21, say: '“On Thursdays old Zenk’s granddaughter lets the hammer fall, {where}. {when}. Sit on your hands, or you will come home with a clock.”' });
+    if (wd === 6) L.push({ id: 'kanal', what: 'Sunday football', where: 'on the pitch by Görlitzer Park', area: 'Kreuzberg', x: CLUB.pitch[0], z: CLUB.pitch[1], from: 10, to: 12.5, say: '“On Sunday mornings they play football by Görlitzer Park, six against six. {when}. They are always one short. You have legs.”' });
+    try { const f = fixture(day, wd), S = SIDES[f?.home.id]; if (S) L.push({ id: 'pub:' + f.home.id, what: `${S.group}, before the match`, where: `in the pub ${S.n}`, area: S.area, x: S.door[0] + Math.sin(S.door[2]) * 1.6, z: S.door[1] + Math.cos(S.door[2]) * 1.6, from: f.kick / 60 - 2.9, to: f.kick / 60 - 0.75, say: `“Before the match they sit {where}, all of them, and then they go to the ground together, by train. {when}. Whoever stands there is taken along.”` }); if (f?.ground) { const [x, z, where, area] = f.ground === 'oly' ? [-10890, 480, 'at the Olympiastadion', 'Westend'] : [10650, 6900, 'at the Alte Försterei', 'Köpenick']; L.push({ id: 'match', what: 'The match', where, area, x, z, from: f.kick / 60 - 1, to: f.kick / 60 + 2, say: '“There is football tonight, {where}. {when}. You need not understand it. You only have to stand up when everybody stands up.”' }); } } catch { /* no fixture list yet */ }
     for (const f of FAIRS) { let on = false; try { on = !!f.on(season, wd); } catch { on = false; } if (on) L.push({ id: `fair:${f.id}`, what: f.name, where: 'where it is every year', area: '', x: f.line ? (f.line[0] + f.line[2]) / 2 : f.x, z: f.line ? (f.line[1] + f.line[3]) / 2 : f.z, from: f.hours[0], to: f.hours[1], fair: 1, say: `“${f.name}. {when}. I always say I am only going to look, and then I come home with something made of felt.”` }); }
     for (const [name, what, where, say] of HOUSES) { const t = THINGS.find(q => q[0] === name); if (!t) continue; const w = t[5] && t[5].find(q => season.month >= q[0] && season.month <= q[1] && q[2] >> wd & 1); if (w && w[4] > 38 && hours(t[5], season.month, wd, 41).open) L.push({ id: `house:${name}`, what, where, area: 'Mitte', x: t[2], z: t[3], from: Math.max(19, w[3] / 2), to: w[4] / 2, say }); }
     return L;
@@ -57,12 +63,22 @@ export const town = {
   /** o: soon = begins within so many hours · far = metres that still count as round here · not = ids · name = the same place and hour choose the same */
   pick(x, z, { soon = 5, far = 5200, not = [], name = '' } = {}) {
     const n = town.night, known = new Set(S().heard.filter(q => q[1] === n).map(q => q[0])); let b = null, bw = -1; for (const e of town.on()) {
-      const w = town.wait(e), d = Math.hypot(e.x - x, e.z - z); if (w < 0 || w > soon || d < 90 || not.includes(e.id) || e.to - Math.max(town.hour, e.from) < 0.7) continue; const v = (e.fair ? 0.35 : e.g ? 1 : 0.6) * (known.has(e.id) ? 0.12 : 1) * (d < far ? 1.25 - d / far * 0.7 : 0.18) * (w ? 1 - w / soon * 0.45 : 1) * (S().been[e.id] ? 0.7 : 1) * (0.35 + chance(e.id, `told ${name}`, n)); if (v > bw) { bw = v; b = e; } } return b;
+      const w = town.wait(e), d = Math.hypot(e.x - x, e.z - z); if (e.secret || w < 0 || w > soon || d < 90 || not.includes(e.id) || e.to - Math.max(town.hour, e.from) < 0.7) continue; const v = (e.fair ? 0.35 : e.g ? 1 : 0.6) * (known.has(e.id) ? 0.12 : 1) * (d < far ? 1.25 - d / far * 0.7 : 0.18) * (w ? 1 - w / soon * 0.45 : 1) * (S().been[e.id] ? 0.7 : 1) * (0.35 + chance(e.id, `told ${name}`, n)); if (v > bw) { bw = v; b = e; } } return b;
   },
   /** Somebody told you. The same thing twice only changes who comes along. */
   hear(e, from = '', mate = '') { const q = S(), n = town.night, h = q.heard.find(o => o[0] === e.id && o[1] === n); if (h) { if (mate) h[3] = mate; } else q.heard.push([e.id, n, from, mate]); q.heard = q.heard.filter(o => o[1] >= n - 1).slice(-12); town.store(); },
   /** What you have heard for this evening and is not over: [{ …event, from who, mate }] */
   heard() { const n = town.night; return S().heard.filter(q => q[1] === n).map(([id, , told, mate]) => { const e = town.by(id); return e && town.wait(e) >= 0 ? { ...e, told, mate } : null; }).filter(Boolean).sort((a, b) => a.from - b.from); },
+  // ── What has no address ──
+  /** Somebody tells you a piece of it → what they say, or null when they know nothing or you have heard it from them already. */
+  clue(who) {
+    const n = town.night, q = S(); if (q.clue?.n !== n) q.clue = { n, L: {} }; if (town.hour < 16 || town.hour > 29) return null; const P = town.on().filter(e => e.secret && town.wait(e) >= 0).map(e => [PARTIES.find(p => `raum:${p.id}` === e.id), q.clue.L[e.id.slice(5)] || [0, []]]).filter(([, k]) => k[0] < 3 && !k[1].includes(who)).sort((a, b) => b[1][0] - a[1][0] || chance(a[0].id, who, n) - chance(b[0].id, who, n)); if (!P.length) return null;
+    const [p, k] = P[0], t = p.clue[k[0]]; q.clue.L[p.id] = [k[0] + 1, [...k[1], who]]; town.store(); return TELL[Math.floor(chance(who, 'tell', n) * TELL.length) % TELL.length].replace('{c}', t);
+  },
+  /** What you have of a party tonight: [how many pieces, from whom], or null. */
+  clues: id => (S().clue?.n === town.night && S().clue.L[id]) || null,
+  /** All pieces for this evening, for the telephone: [[piece, …], …] */
+  pieces: () => (S().clue?.n === town.night ? Object.entries(S().clue.L).filter(([id]) => { const e = town.by('raum:' + id); return e && town.wait(e) >= 0 && !town.told('raum:' + id); }).map(([id, k]) => PARTIES.find(p => p.id === id).clue.slice(0, k[0])) : []),
   told: id => S().heard.find(q => q[0] === id && q[1] === town.night) || null,
   // ── The way through the night ──
   step(t) { const q = S(), n = town.night; if (q.trail.n !== n) { if (q.trail.L.length > 1) q.old = [q.trail, ...q.old].slice(0, 7); q.trail = { n, L: [] }; } if (q.trail.L.at(-1)?.[1] === t || q.trail.L.length > 11) return; q.trail.L.push([Math.floor(clock.minute), t]); town.store(); },
