@@ -5,6 +5,7 @@
 // One balloon is at most 35 words. Never c.time() in here: on a ride the clock belongs to the timetable.
 import { pick, chance, span } from '../state/Chance.js';
 import { clock } from '../state/Clock.js';
+import { RIDE } from './coup.js';
 const euro = c => `€${(c / 100).toFixed(2)}`, game = () => globalThis.__berlinMetroGame, finds = () => globalThis.BerlinFinds;
 const once = (c, m, part) => { m.k.part = part; m.bond++; };
 /** A rumour is always true: it leads to something you have not found yet. */
@@ -64,6 +65,8 @@ export const RIDES = [
   rumour('ride-rumour-yard', 'yard', [{ k: 'f_office', seed: 2221, name: 'Woman with a laptop', face: 0.6 }, { k: 'm_shirt', seed: 2222, name: 'Her colleague' }], 'Behind a gate? In that street?', '“You go through the gate as if you lived there, and then it is suddenly quiet. I have worked opposite for six years and I never knew.”', n => `“You heard that? … ${n}. But walk in as if it were nothing. If you look surprised, somebody asks who you are.”`),
   rumour('ride-rumour-wall', 'graffiti', [{ k: 'm_hoodie', seed: 2223, name: 'Paint on his sleeves' }, { k: 'f_club', seed: 2224, name: 'Paint on hers' }], 'It\'s still there. Nobody has painted over it.', '“Three metres high, in one night, and not one photo of it online. That is the good thing about it.”', n => `They look at each other. “${n}. You did not get that from us. We were never on this train.”`),
   rumour('ride-rumour-photo', 'photo', [{ k: 'f_old', seed: 2225, name: 'Lady with a hat' }, { k: 'm_old', seed: 2226, name: 'Her husband' }], 'You dropped it, Manfred. Not me.', '“An old photo, from my grandmother\'s album. It must have slipped out of his coat when we were walking. He says the wind. There was no wind.”', n => `“${n}, that is what it shows. If you find it, keep it. In our house it would only go back into a drawer.”`),
+  { id: 'ride-clink', w: 6, on: 'ultb', again: 9, when: () => !!globalThis.BerlinStory?.coup?.clinks, cast: [{ k: 'f_old', seed: 9805, name: 'Lady with a dog' }], call: RIDE.call, label: 'Me?',
+    async talk(c) { await c.ask(RIDE.r[await c.ask(...RIDE.t)]); c.rep(1); } },
   { id: 'ride-stau', w: 1.6, on: 'ultb', again: 3, when: (s, E, o) => o.jam > 0.55, cast: [{ k: 'm_suit', seed: 2227, name: 'Man with a car key' }], call: 'Fifty minutes! For six kilometres!', label: 'By car?',
     async talk(c) { const a = await c.ask('“Yesterday I was overtaken by a man with a pram. Twice. The big streets inside the Ring are a car park until ten, and again from four.”', ['So now you take the train', 'Where is the car?']); await c.ask(a ? '“Where I left it. On the bridge. I am joking. Half.”' : '“Since this morning. I have already read half a book. I did not know I still could.”'); } },
   { id: 'ride-inspectors', w: 0.7, on: 'ulb', hours: [7, 22], again: 4, cast: [{ k: 'f_club', seed: 2228, phone: true, name: 'Woman with headphones' }], call: 'Two of them. Last carriage. Bum bag.', label: 'Inspectors?',

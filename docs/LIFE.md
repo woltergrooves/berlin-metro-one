@@ -13,6 +13,7 @@
 | call | Call.js | dialling, 110, 112, 115, friends |
 | jail | Jail.js, prison.js, Gangs.js | arrest, court, Wing C, status, four gangs, riot, escape |
 | deal | Deal.js | the quiet trade: always a choice, never needed, always to be stopped |
+| coup | Coup.js, couproom.js, data/coup.js | the big job: a crew of people you know, three ways in, off by train (below) |
 | casino | Casino.js, hall.js, odds.js | the Kugelhaus, the Friday round |
 | nights | Nights.js, hotelrooms.js, state/Sleep.js, state/Hotels.js | sleep, sixty hotels, sleeping in your own car (below) |
 | town | Town.js, Seat.js, kitchen.js, state/Town.js, data/evenings.js | where an evening takes you (below) |
@@ -172,9 +173,24 @@ Check: `node tools/life/firms.mjs`. Pictures: `tools/life/room.mjs <out> garage 
 - **Preparing.** Choose in the gallery, count steps on three days, Malwina the cleaner on three evenings, a copy (four days). `Gallery.focus` asks `heist.focus()`, `Gallery` hides what is in `heist.missing()`.
 - **The night.** The light on the floor is exactly what they see (`ray()` against `WALLS`). One wrong press, or a full heart, and the bells go: kind `art`, level 4.
 - **Afterwards.** Sell (one buyer can be a policeman; his talk gives him away), give back, or an easel at home with a small risk every Monday.
-- **Order.** 24c (the big break-in) is not built yet, so 24e begins without a crew.
+- **Order.** Built before 24c (below), so 24e has no crew.
 
 Check: `node tools/life/heist.mjs`. Pictures: `tools/life/room.mjs <out> night night2 night3 stamps`.
+
+## The big job (roadmap 24c, 30 Dec 2026)
+
+`src/life/Coup.js` (section `coup`), words and people `src/data/coup.js`, the house `src/life/couproom.js`, amounts `COUP` in `economy.js`. The Zählhaus Groschke in Hussitenstraße, its rooms, its alarm and the way it is done are invented. Never needed for anything, nothing is listed: people tell you what is missing.
+
+- **Beginning.** Rosi Pawelke cleans the toilets at a station near you, 17:00 to 22:30, from lived day 9 when you have a past (police, trade, a bad deed), else from day 14. Afterwards she is at Voltastraße.
+- **Looking** (`know`): the office by day (`hall`: slower cameras, more time with the talk), the letter slot from 22:00 (`rounds`: the guards never wait or turn), the baker in the yard at six (`yard`: one screw less, longer green). One of them is enough to go in.
+- **The crew.** At most three, only people whose bond with you is high enough (`CREW.need`). You ask them where they always stand (`Life.extra`); Lea and Deniz write. `eyes` warns, `hands` opens, `talk` is believed, `arms` carries more, `way` (Gerda) = a nearer meeting point and a head start. A new one = a line in `CREW`.
+- **Three ways in.** `quiet` 1:00 to 4:00 through the yard, needs hands. `trick` 10:00 to 16:00 while they are open, needs talk: five questions of an office, then you have as long as Herr Groschke is on the telephone. `fire` 17:00 to 22:00, needs arms: 44 seconds. The light on the floor is exactly what they see (`HIDE`: walls and the four machines).
+- **Carrying.** Sacks weigh: slower, and they hear you sooner. Hand them out at the door you came in by. What you have when you leave counts.
+- **Off.** Police kind `coup`, level 4 (trick 3), only when the bells rang. The crew waits at a station; you must have been on a train, tram or bus since, whoever comes by car is sent on. Stopped by the police before that = everything gone (`strip`). On the train somebody hears you clink (`ride-clink`).
+- **Sharing.** The number of people does not change your part, 11 points are the most. Equal, a quarter of yours for Rosi, or a small lie (`self.lie`). Kind `black`. Then 14 lived days of quiet (7 after a failure), and the next time a third guard.
+- **With friends later (step 15):** what lies there, the questions and the meeting point follow from the number of the job, never from the device. The job itself then becomes `group` in Owner.js.
+
+Check: `node tools/life/coup.mjs [runs]` (a bot does all three jobs in the real rooms; without having looked at the rounds it should mostly fail at night). Pictures: `tools/life/room.mjs <out> coup … coup7`, the doors: `tools/city/shots.mjs` with `sign: [['coup', 'FRONT']]`.
 
 ## Where you have been (app Discover, 25 Dec 2026)
 

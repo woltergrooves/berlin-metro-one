@@ -100,6 +100,8 @@ export const LINES = [
   { k: 'ran', if: m => m.ran >= 3, w: m => 40 + m.ran, t: [m => `Was the boss on ${m.ran} days. On the others they noticed that you were missing, or said so.`] },
   { k: 'art', if: m => m.art > 0, w: () => 120, was: 'in a museum at night', t: [() => 'Was in a museum at night. Did not buy a postcard.'] },
   { k: 'artsold', if: m => m.artsold > 0, w: () => 99, t: [() => 'Sold something that hangs on a wall somewhere now and is not looked at.'] },
+  { k: 'coup', if: m => m.coup > 0, w: () => 121, was: 'in a counting house without being counted', t: [() => 'Carried more change than a bus driver. Slept badly, and very well.'] },
+  { k: 'swan', if: m => m.swan > 0, w: () => 117, t: [() => 'Brought back a saucer. It has a swan on it, and now a crack as well.'] },
   { k: 'artback', if: m => m.artback > 0, w: () => 118, t: [() => 'Gave something back that four hundred years of people had looked after.'] },
   { k: 'hood', if: m => m.hood > 1, w: m => 50 + Math.min(30, m.hood * 4), t: [m => `Walked in ${m.hood} neighbourhoods for the first time. In one of them somebody said hello.`] },
   { k: 'bvg', if: m => m.bvg > 0, w: m => 56 + m.bvg * 3, was: 'under the ground', t: [m => (m.bvg > 2 ? `Went to work under the ground ${m.bvg} times. Up here it rained.` : 'Said “Zurückbleiben, bitte” and meant it.')] },
