@@ -31,6 +31,7 @@
 //   house     House.js     the house at Rosa-Luxemburg-Platz, the real R. Sommer, what the city says to the way you live (roadmap 24; data/house.js, data/reinhold.js, data/living.js, houserooms.js, board.js, state/House.js)
 //   funeral   Funeral.js   Kapelle Vier, one afternoon
 //   living    Living.js    how you lived on the last five days, nicknames, messages from home and of Edda, the hour that comes twice
+//   lives     Lives.js     the end of a life, who gets the key, and the one before you (roadmap 24f; state/Lives.js, data/lives.js, ui/LifeCard.js)
 //   guard     Guard.js     defending yourself, two people at night, bag checks, the small licence (roadmap 24b)
 //   base      Base.js      your own kiez: a friend round the corner of your door, the staff bus to work (30 Dec 2026; state/Near.js)
 //   road      Road.js      on the way: a call, a thumb at the kerb, a challenge at the lights (30 Dec 2026; data/road.js, ui/Caption.js)
@@ -75,12 +76,13 @@ import { Shade } from './Shade.js';
 import { House } from './House.js';
 import { Funeral } from './Funeral.js';
 import { Living } from './Living.js';
+import { Lives } from './Lives.js';
 import { Base } from './Base.js';
 import { Road } from './Road.js';
 import { near } from '../state/Near.js';
 import { self } from '../state/Self.js';
 
-const PARTS = [['me', Me], ['first', First], ['cars', Cars], ['homes', Homes], ['amt', Amt], ['years', Years], ['pets', Pets], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino], ['bets', Bets], ['guard', Guard], ['firms', Firms], ['heist', Heist], ['coup', Coup], ['been', Been], ['bvg', Bvg], ['bar', Bar], ['then', Then], ['water', Water], ['habits', Habits], ['nights', Nights], ['town', Town], ['kiez', Kiez], ['trade', Trade], ['career', Career], ['night', Night], ['football', Football], ['shade', Shade], ['tales', Tales], ['house', House], ['funeral', Funeral], ['living', Living], ['paper', Paper], ['base', Base], ['road', Road]];
+const PARTS = [['me', Me], ['first', First], ['cars', Cars], ['homes', Homes], ['amt', Amt], ['years', Years], ['pets', Pets], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino], ['bets', Bets], ['guard', Guard], ['firms', Firms], ['heist', Heist], ['coup', Coup], ['been', Been], ['bvg', Bvg], ['bar', Bar], ['then', Then], ['water', Water], ['habits', Habits], ['nights', Nights], ['town', Town], ['kiez', Kiez], ['trade', Trade], ['career', Career], ['night', Night], ['football', Football], ['shade', Shade], ['tales', Tales], ['house', House], ['funeral', Funeral], ['living', Living], ['paper', Paper], ['lives', Lives], ['base', Base], ['road', Road]];
 export class Life {
   /** o: { city, game, life2, points, drive, law, play, goInside, goOutside, inside, room, goTo, teleport, mount, busy, say } */
   constructor(o) {
@@ -91,7 +93,7 @@ export class Life {
   /** A new save: first the character creator, then the Hauptbahnhof (SpawnPoint.js). */
   begin() { S.ask = 1; S.store(); this.me?.begin(); }
   /** Another save has been chosen. */
-  reload() { reload(); near.reload(); self.reload(); this.base?.fresh(); this.road?.fresh(); this.cars?.fresh(); this.homes?.fresh(); this.years?.fresh(); this.pets?.fresh(); this.habits?.fresh(); this.nights?.fresh(); this.town?.fresh(); this.kiez?.fresh(); this.career?.fresh(); this.night?.fresh(); this.football?.fresh(); this.trade?.fresh(); this.shade?.fresh(); this.tales?.fresh(); this.house?.fresh(); this.funeral?.fresh(); this.living?.fresh(); this.paper?.fresh(); this.coup?.fresh(); }
+  reload() { reload(); near.reload(); self.reload(); this.base?.fresh(); this.road?.fresh(); this.cars?.fresh(); this.homes?.fresh(); this.years?.fresh(); this.pets?.fresh(); this.habits?.fresh(); this.nights?.fresh(); this.town?.fresh(); this.kiez?.fresh(); this.career?.fresh(); this.night?.fresh(); this.football?.fresh(); this.trade?.fresh(); this.shade?.fresh(); this.tales?.fresh(); this.house?.fresh(); this.funeral?.fresh(); this.living?.fresh(); this.paper?.fresh(); this.coup?.fresh(); this.lives?.fresh(); }
   safe(n, f) { if (this.dead.has(n)) return null; try { return f(); } catch (e) { this.dead.add(n); console.error('[Life] ' + n, e); return null; } }
   each(f) { for (const k of this.parts) { const v = this.safe(k, () => f(this[k])); if (v) return v; } return null; }
   /** Where you stand, as a door you can come back out of. */

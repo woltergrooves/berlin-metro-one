@@ -103,7 +103,17 @@ export function describe(slot) {
   const day = num(st?.clock?.dayNumber) ?? (econ?.home?.day || ((life?.clock?.day ?? 0) + 1) || 1);
   const cents = num(st?.wallet?.cents) ?? num(econ?.balanceCents) ?? num(life?.economy?.balanceCents) ?? 0;
   const done = econ?.jobStats?.done || 0;
-  return { day, cents, done, where: String((goesOn(st) ? st?.location?.name : st?.sleep?.bed?.name || 'Home') || '').replace(/[<>&]/g, '') };
+  return { day, cents, done, next: !!st?.lives?.next, where: String((goesOn(st) ? st?.location?.name : st?.sleep?.bed?.name || 'Home') || '').replace(/[<>&]/g, '') };
+}
+
+/**
+ * A life is over (state/Lives.js has written `lives.next`): → the data of the same save for whoever comes next, or null when nobody has left.
+ * The new one begins like in a new game, on a Monday at 8:15 in a city with another seed. What stays: who lived here before, your tags on the walls, and the shops that are there for good because of you.
+ */
+export function nextLife(data, now = Date.now()) {
+  const st = safeParse(data?.[STATE_KEY]), next = st?.lives?.next; if (!next?.life || !next.left) return null;
+  const s = { schema: 2, updatedAt: now, lives: { v: 1, list: [next.life, ...(st.lives.list || [])].slice(0, 12), left: next.left, next: null } }, tags = st.sprays?.list, stay = Object.entries(st.kiez?.l || {}).filter(([, e]) => Array.isArray(e) && e[3]);
+  if (Array.isArray(tags) && tags.length) s.sprays = { list: tags }; if (stay.length) s.kiez = { l: Object.fromEntries(stay.map(([id, e]) => [id, [e[0], -30, 0, 1]])) }; return { [STATE_KEY]: JSON.stringify(s) };
 }
 
 /** Exporteerbaar bestand voor één slot. */

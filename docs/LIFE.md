@@ -371,6 +371,20 @@ One scene engine for all of it: `src/life/House.js` (section `house`), words in 
 
 Check: `node tools/life/house.mjs`. Pictures: `tools/life/room.mjs <out> keller kueche laube dach kapelle kapelle2 gleis flur3 klingel kasse zettel`.
 
+## The end of a life, and the next one (roadmap 24f, 30 Dec 2026)
+
+`src/life/Lives.js` (people and talks), `src/state/Lives.js` (section `lives`, the only writer), words `src/data/lives.js`, the sheet at the end `src/ui/LifeCard.js`. Nobody asks you to leave and nothing reminds you of it; it stands on one page of the app Me.
+
+- **Leaving.** Frau Zielke at the Hauptbahnhof, 6:00 to 22:00, from the third lived day, not from prison, not with the police behind you. Where to, who gets the key (a stranger, or somebody sent by a friend with a bond of 5), one thing, one sentence. Only the button on the last sheet ends the life.
+- **What goes along.** A quarter of pocket, savings and shares, less rent and money you owe (`lives.estate()`); a quarter of the money without papers stays without papers. One car, animal or thing. An inherited car has `gift` and nobody buys it, otherwise a car would carry the other three quarters. A debt that is bigger than everything waits in the glove box, at most three weeks of rent.
+- **Turning the page.** `lives.end()` only writes `lives.next`. The game starts again, and `SaveSlots.js` calls `nextLife()` (SaveFormat.js) before anything else is loaded, so nothing can write into the old life. If the save does not reach the storage, you stay who you are. One copy of the old save stays under `berlin-save-before-life@<slot>`, when there is room.
+- **What stays in the city.** Who lived here before (twelve at most), your tags, the shops that are open for good because of you. Everything else begins again as in a new game: Monday 8:15, a city with another seed (otherwise you would know the results and the shares), the house story from its first day. A new section that belongs to the city needs a line in `nextLife()`.
+- **The one before you** stands on the platform on your first two lived days with an envelope; whoever walks past gets it from Miro. Afterwards: the title on a strip under your bell, pencil lines in the flat, a reference in room 14, one remark each from six people (kind, cool or neither, by how it was between them), two messages, the number of your fuse.
+- **Titles** (`TITLES`): the strongest one that fits and that nobody in the house has had yet. A new one is one line, with a fact from `lives.facts()`.
+- **Not built:** handing the key to a child, because love and family are parked. A friend sends somebody instead of becoming the player, because that friend goes on standing in the street.
+
+Check: `node tools/life/lives.mjs [lives]`. Pictures: `tools/life/room.mjs <out> ende rahmen leave klingel`.
+
 ## The city comes to you (30 Dec 2026)
 
 The map is as large as the real Berlin, so what is not tied to a place picks one near you.

@@ -78,10 +78,10 @@ export class Lot {
     }, w);
   }
   /** A car of yours that stands close enough to sell. */
-  trade() { const D = this.d; return this.o.list.find(c => !c.dead && !(c.held >= clock.dayNumber) && Math.hypot(c.x - D.x, c.z - D.z) < 55) || null; }
+  trade() { const D = this.d; return this.o.list.find(c => !c.dead && !c.gift && !(c.held >= clock.dayNumber) && Math.hypot(c.x - D.x, c.z - D.z) < 55) || null; }
   async swap(c, m, w) {
     const p = cars.offer(m); if (await c.ask(`He walks round it once. He knocks on the roof. “${euro(p)}. It was worth ${euro(cars.worth(m))}, but that was before I had it.”`.replace('He walks', this.d.hut ? 'He walks' : 'She walks').replace('He knocks', this.d.hut ? 'He knocks' : 'She knocks'), [`Sell it · ${euro(p)}`, 'No, I will keep it'], w)) return false; const r = cars.sell(m.id, this.d.name); this.o.forget(m.id); if (!r) return false; const s = globalThis.__berlinMetroGame?.metroEconomy, n = Object.keys(r.boot); if (s && n.length) { s.surfaceItems ??= {}; for (const id of n) s.surfaceItems[id] = (s.surfaceItems[id] || 0) + r.boot[id]; globalThis.BerlinStreet?.earn(0); }
     note(`🔑 Sold · +${euro(r.cents)}${n.length ? ' · what was in the boot is in your bag' : ''}`); await c.ask('You put the key on the table. It is lighter than you thought, and so are you.', ['Goodbye, car'], w); return true;
   }
-  sell() { const w = this.man, d = this.d; this.o.talker.where = d.name; this.o.talker.play(async c => { if (!this.greeted()) await c.ask(this.hello(), ['Good day'], w); const m = this.trade(); if (!m) return void await c.ask(d.hut ? '“If you want to sell something, bring it. On its own wheels, if possible.”' : '“We also buy. It would have to stand here in front of the door. And not leak.”', ['I see'], w); await this.swap(c, m, w); }, w); }
+  sell() { const w = this.man, d = this.d; this.o.talker.where = d.name; this.o.talker.play(async c => { if (!this.greeted()) await c.ask(this.hello(), ['Good day'], w); const m = this.trade(); if (!m && this.o.list.some(q => q.gift && Math.hypot(q.x - d.x, q.z - d.z) < 55)) return void await c.ask('“That one belonged to somebody,” you hear, after one look. “A car with a story I do not buy. The story always comes back and wants to drive it.”', ['I see'], w); if (!m) return void await c.ask(d.hut ? '“If you want to sell something, bring it. On its own wheels, if possible.”' : '“We also buy. It would have to stand here in front of the door. And not leak.”', ['I see'], w); await this.swap(c, m, w); }, w); }
 }

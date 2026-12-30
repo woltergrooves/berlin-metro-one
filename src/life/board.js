@@ -2,12 +2,13 @@
 import { BELLS } from '../data/house.js';
 
 const fits = (x, t, w, s, font = 'Arial', min = 14) => { do { x.font = `700 ${s}px ${font}`; s -= 2; } while (x.measureText(t).width > w && s > min); };
-/** The board with the bells: names: what stands on them now, tape: a strip under yours, glue: where one has been. */
-export function bells(x, w, h, { names = BELLS, tape = '', glue = false, krone = false } = {}) {
+/** The board with the bells: names: what stands on them now, tape: a strip under yours, glue: where one has been, before: the title of the life before yours. */
+export function bells(x, w, h, { names = BELLS, tape = '', glue = false, krone = false, before = '' } = {}) {
   x.fillStyle = '#c9a24b'; x.fillRect(0, 0, w, h); x.strokeStyle = '#7a5f22'; x.lineWidth = 8; x.strokeRect(6, 6, w - 12, h - 12); x.textAlign = 'left'; x.textBaseline = 'alphabetic';
   names.forEach((n, i) => { const y = 52 + i * 65, mine = i === names.length - 1; x.fillStyle = !n ? '#dcc489' : mine ? '#efe6c6' : '#fbf8ee'; x.fillRect(28, y - 24, 370, 46); x.fillStyle = '#1b1d20'; if (n) { fits(x, n, 346, mine ? 32 : 26, mine ? 'Georgia' : 'Arial'); x.fillText(n, 40, y + 9); } x.beginPath(); x.arc(452, y, 18, 0, 7); x.fillStyle = '#3a3226'; x.fill(); });
   if (krone) { x.fillStyle = '#f7f9fa'; x.beginPath(); x.roundRect?.(300, 26, 176, 54, 14); x.fill(); x.fillStyle = '#5a6a72'; x.font = '700 22px Arial'; x.fillText('KroneHome', 318, 60); x.fillStyle = '#3ac46a'; x.beginPath(); x.arc(460, 53, 6, 0, 7); x.fill(); }
   const y = 52 + names.length * 65 - 32; if (glue || tape) { x.fillStyle = 'rgba(120,96,40,.45)'; x.fillRect(60, y + 6, 270, 26); } if (tape) { x.fillStyle = '#efe9d2'; x.save(); x.translate(195, y + 18); x.rotate(-0.012); x.fillRect(-140, -14, 280, 28); x.fillStyle = '#23262a'; x.textAlign = 'center'; fits(x, tape, 262, 21, '"Comic Sans MS", Arial'); x.fillText(tape, 0, 7); x.restore(); }
+  if (before) { x.fillStyle = '#26364f'; x.fillRect(40, y + 38, 356, 24); x.fillStyle = '#f4efe2'; x.textAlign = 'center'; fits(x, before.toUpperCase(), 338, 18, 'Arial', 10); x.fillText(before.toUpperCase(), 218, y + 56); }   // who had this bell before you
 }
 /** The board in the staircase with what people have written: the last ones, on paper of their own. */
 export function notes(x, w, h, L) {

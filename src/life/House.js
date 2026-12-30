@@ -25,6 +25,7 @@ import { office } from '../state/Offices.js';
 import { season } from '../state/Season.js';
 import { self } from '../state/Self.js';
 import { week } from '../state/Week.js';
+import { lives } from '../state/Lives.js';
 import { years } from '../state/Years.js';
 import { moneybox } from './board.js';
 import { SignSheet } from '../ui/SignSheet.js';
@@ -99,7 +100,7 @@ export class House {
   /** What hangs there now: for the pictures in rooms.js. */
   hang() {
     const L = this.o.life?.living?.data || {}, sold = H.end === 'sold', gone = sold ? Math.min(9, Math.floor((today() - H.endDay) / 2)) : 0, names = [...BELLS.slice(0, 9).map((n, i) => (i < gone ? '' : n)), H.end === 'alone' ? '' : this.bell()];
-    return { names, tape: H.gone ? '' : L.nick || '', glue: !!L.glue, krone: this.krone, notes: this.on ? this.written() : [] };
+    return { names, tape: H.gone ? '' : L.nick || '', glue: !!L.glue, before: lives.before?.title || '', krone: this.krone, notes: this.on ? this.written() : [] };
   }
   get krone() { return this.on && this.day() >= 15 && !T.f.noapp; }
   written() { const d = this.day(), L = NOTES.filter(n => n[0] <= d && (!n[2] || this.has(n[2]))).map(n => n[1]); if (H.pen && today() > H.pen[0]) L.push(`“${PENS.a[H.pen[1]][0]}” ${PENS.a[H.pen[1]][1]}`); if (this.has('notice')) L.push(NOTICE); if (H.end && today() > H.endDay) L.push(ENDS[H.end].n); if (H.end === 'sold') return [ENDS.sold.n]; return L; }
@@ -116,7 +117,7 @@ export class House {
   /** Down to the wash house: always open. There is nearly always nobody. */
   down() {
     const s = this.first('cellar')[0], me = this; this.go(M => new M.Cellar({ krone: this.krone, box: H.end !== 'sold', pegs: H.done.wash !== undefined ? (this.vote() === 'wood' ? [5, 4] : [4, 5]) : [4, 4], spots(r) {
-      if (s) { const W = M.stand(r, s.cast.map(k => PEOPLE[k])); let used = false; const f = async c => { await me.play(c, s, W); used = true; }; for (const w of s.cast.length > 2 ? W : [W[0]]) r.say(w, () => (used ? '' : s.label), f); if (s.big) setTimeout(() => { if (r.group.parent && !r.talker.on && !used) r.play(f, W[0]); }, 1600); } r.spot(3.6, 1.6, -2, () => (H.end === 'sold' ? 'An empty place on the shelf' : 'The shoebox'), () => r.play(c => c.think(H.end === 'sold' ? 'There is a clean rectangle in the dust, as big as a shoebox.' : T.f.fuses ? 'Fifteen fuses in cotton wool. On the last one there is a date, and some room.' : 'A shoebox. You hear Herr Brandt on the stairs, and leave it shut.', ['Leave it there'])), 2); r.spot(-0.9, 0.6, -3.7, 'The washing machine', () => note(r.talker.on ? 'It is spinning' : 'Sixty degrees, for towels'), 1.8);
+      if (s) { const W = M.stand(r, s.cast.map(k => PEOPLE[k])); let used = false; const f = async c => { await me.play(c, s, W); used = true; }; for (const w of s.cast.length > 2 ? W : [W[0]]) r.say(w, () => (used ? '' : s.label), f); if (s.big) setTimeout(() => { if (r.group.parent && !r.talker.on && !used) r.play(f, W[0]); }, 1600); } r.spot(3.6, 1.6, -2, () => (H.end === 'sold' ? 'An empty place on the shelf' : 'The shoebox'), () => r.play(c => c.think(H.end === 'sold' ? 'There is a clean rectangle in the dust, as big as a shoebox.' : T.f.fuses ? lives.word() + ' fuses in cotton wool. On the last one there is a date, and some room.' : 'A shoebox. You hear Herr Brandt on the stairs, and leave it shut.', ['Leave it there'])), 2); r.spot(-0.9, 0.6, -3.7, 'The washing machine', () => note(r.talker.on ? 'It is spinning' : 'Sixty degrees, for towels'), 1.8);
     } }), 'The cellar');
   }
   up() { const s = this.first('ilse')[0]; if (!s) return; this.go(M => new M.Kitchen({ spots: r => { const W = M.stand(r, [WHO.ilse]); let used = false; r.say(W[0], () => (used ? '' : s.label), async c => { await this.play(c, s, W); used = H.done[s.id] !== undefined; }); } }), 'Kowalski, first floor'); }
@@ -174,7 +175,7 @@ export class House {
   async key(c) { const a = await c.think(KEY.ask, KEY.a); if (a === 2) return; if (a) { await c.think(KEY.box, ['Go down the stairs']); return this.give('box'); } await c.think(KEY.ad, KEY.adA); H.key = 'ad'; H.keyDay = today(); H.store(); await c.think(KEY.wait, ['Tomorrow, then']); }
   async meet(c) { await tell(c, KEY.meet, this.tools('stranger', { who: i => i })); const f = T.f; if (f.keygiven) return this.give('stranger'); if (f.keylater) { delete f.keylater; H.keyDay = today() + 6; } else { delete f.keykept; H.key = ''; } T.store(); H.store(); }
   give(how) { const h = this.o.game.home; h?.takeItems?.(); h?.takePfand?.(); H.gone = 1; H.key = how; H.said = 0; H.store(); years.mark('key'); }
-  async said(c, w) { const K = KEY.said, a = await c.ask(K.ask, K.a, w); await c.ask(a === 2 ? K.none : K.yes, ['Goodbye, Herr Brandt'], w); H.said = 1 + a; H.store(); }
+  async said(c, w) { const K = KEY.said, a = await c.ask(K.ask.replace('Fifteen', lives.word()), K.a, w); await c.ask(a === 2 ? K.none : K.yes, ['Goodbye, Herr Brandt'], w); H.said = 1 + a; H.store(); }
   /** At the front door of what is no longer your flat. */
   async ring(c) { await tell(c, [KEY.ring], this.tools('stranger', { who: () => null })); }
   // ── New Year's Eve ── the real one, from eleven in the evening on the clock of the game

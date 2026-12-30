@@ -29,6 +29,7 @@ export const SECTIONS = {
   house: 'me',         // the house at Rosa-Luxemburg-Platz: which scenes there have been, your signature, the box, how it ended, who has the key (life/House.js, roadmap 24)
   living: 'me',        // how you lived on the last five days, what they call you, the messages from home and of Edda (life/Living.js, roadmap 24)
   coup: 'me',          // the big job: what you have seen, who is in, what lies in the sacks (life/Coup.js, roadmap 24c). With friends later the job itself becomes 'group', your part stays 'me'
+  lives: 'me',         // who you were before, and what the last one left for you (state/Lives.js, roadmap 24f)
   books: 'me',         // the books you have, the bookmarks, letters and light (state/Books.js, docs/BOOKS.md)
   city: 'city',
   finds: 'both',       // the crates are the city's
@@ -39,6 +40,6 @@ export const SECTIONS = {
 export const KEYS = {
   'metro-economy-v2': 'both',   // collectedU8, the bottles that are gone, is the city's
   berlinLifeCoreV1: 'me', 'metro-highlight-visits-v2': 'me', 'berlin-economy-v4@': 'me', 'berlin-discovery-v4@': 'me',
-  'berlin-state-v2': 'safe', 'berlin-save-slots-v1': 'safe', 'berlin-save-before-money@': 'safe',
+  'berlin-state-v2': 'safe', 'berlin-save-slots-v1': 'safe', 'berlin-save-before-money@': 'safe', 'berlin-save-before-life@': 'safe',
 };
 export const owner = name => (Object.hasOwn(SECTIONS, name) ? SECTIONS[name] : null);

@@ -3,7 +3,7 @@ import { Tick } from '../state/Tick.js';
 // in één formaat (zie src/state/SaveFormat.js). Kiezen doe je in het hoofdmenu (ui/TitleScreen.js).
 import {
   REGISTRY_KEY, BACKUP_KEY, FORMAT, LEGACY_CANONICAL_KEYS, CANONICAL_KEYS, slotKeys,
-  safeParse, emptyRegistry, migrateRegistry, migrateSlot, capture, describe, exportSlot,
+  safeParse, emptyRegistry, migrateRegistry, migrateSlot, capture, describe, exportSlot, nextLife,
 } from '../state/SaveFormat.js';
 import { reloadStore } from '../state/Store.js';
 import { clock } from '../state/Clock.js';
@@ -73,7 +73,12 @@ if (id === 'new') {
   for (const k of slotKeys('main')) removeItem(k);
   registry.slots.main = { id: 'main', label: 'Normal save', format: FORMAT, createdAt: Date.now(), updatedAt: Date.now(), savedAt: Date.now(), data: {} };
   writeRegistry(registry);
-} else restore(id, registry.slots[id].data);
+} else {
+  // Somebody got on the train (life/Lives.js): the same save goes on with the next one. One copy of the old life stays, when there is room for it.
+  const slot = registry.slots[id], old = slot.data, next = nextLife(old);
+  if (next) { for (const k of slotKeys(id)) removeItem(k); slot.data = next; slot.updatedAt = slot.savedAt = Date.now(); if (writeRegistry(registry)) { const k = `berlin-save-before-life@${id}`; removeItem(k); setItem(k, JSON.stringify({ at: Date.now(), slot: id, data: old })); if (setItem('berlin-room', 'x'.repeat(3e5))) removeItem('berlin-room'); else removeItem(k); } }
+  restore(id, slot.data);
+}
 registry.active = id === 'new' ? 'main' : id; writeRegistry(registry);
 reloadStore(); clock.reload(); city.reload(); clock.hold = true;
 api.active = registry.active; window.BerlinSaveSlots = api;
