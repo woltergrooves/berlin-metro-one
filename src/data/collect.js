@@ -22,7 +22,7 @@ export const THINGS = [
   ['gruben', 'lamp', 'Miner’s lamp, brass', 'Friemann, Zwickau', 1911, 9200, 'It has been where nobody else wanted to go, and it has come back up every time', '#c9a24b', '#5a4a2a', 'globe'],
   ['theater', 'lamp', 'Spotlight from a small theatre', 'Volksbühne, side stage', 1966, 12800, 'It was on when somebody forgot the most famous sentence in German', '#1b1d20', '#d8b04a', 'lamp'],
   ['blech', 'toy', 'Tin tram, line 68', 'Blechwaren Adler', 1936, 13600, 'You wind it up and it goes as far as the table leg, and then it waits', '#e2b52a', '#7a2f22', 'tram'],
-  ['baer', 'toy', 'Bear with one ear', 'home-made', 1948, 4200, 'He has been sewn together from an army coat. He looks as if he knew', '#7a5a3a', '#4a5a42', 'bear'],
+  ['baer', 'toy', 'Bear with one ear', 'Home-made', 1948, 4200, 'He has been sewn together from an army coat. He looks as if he knew', '#7a5a3a', '#4a5a42', 'bear'],
   ['sandmann', 'toy', 'Little night-watchman with a sledge', 'Spielzeugland Sonneberg', 1971, 3800, 'He lifts his hand when you press his hat. Then you get tired, really', '#b8322a', '#e8e2d2', 'figure'],
   ['rakete', 'toy', 'Rocket with two cosmonauts', 'Plaste Zschopau', 1965, 7900, 'One of the cosmonauts is missing. The other one does not talk about it', '#c9ccd0', '#c8281c', 'rocket'],
   ['kasper', 'toy', 'Crocodile from a puppet theatre', 'Hohnstein, carved', 1951, 6600, 'It has been hit on the head a thousand times and still smiles', '#4c7a3a', '#c8281c', 'bear'],
