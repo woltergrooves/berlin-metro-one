@@ -19,6 +19,7 @@ export const SECTIONS = {
   careers: 'me',       // roster, step, colleagues and boss of your careers (state/Career.js, roadmap 40)
   goods: 'me',         // things of which no two are the same: records, and later what you collect and sell (state/Goods.js, roadmap 41)
   crew: 'me',          // your collective: name, poster, who is in it, how much people talk about it (state/Crew.js, roadmap 41)
+  club: 'me',          // your amateur club, the pub where you belong, the banner, trips of the others (state/Club.js, roadmap 42)
   books: 'me',         // the books you have, the bookmarks, letters and light (state/Books.js, docs/BOOKS.md)
   city: 'city',
   finds: 'both',       // the crates are the city's

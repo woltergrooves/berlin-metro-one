@@ -69,7 +69,7 @@ function install(game) {
   if (game.__contacts) return;
   game.__contacts = true;
   if (!ensure(read(game))) return;
-  regie.on('mail', r => { if (globalThis.BerlinStory?.town?.letter(r) || globalThis.BerlinStory?.career?.letter(r) || globalThis.BerlinStory?.night?.letter(r)) return; if (globalThis.BerlinStory?.chats?.letter(r.who)) return; if (!IDS.includes(r.who)) return; const q = ensure(read(game)); if (q && addMessage(q, r.who, r.text || dailyText(r.who, q, clock.dayNumber), clock.dayNumber)) save(q); });
+  regie.on('mail', r => { if (globalThis.BerlinStory?.town?.letter(r) || globalThis.BerlinStory?.career?.letter(r) || globalThis.BerlinStory?.night?.letter(r) || globalThis.BerlinStory?.football?.letter(r)) return; if (globalThis.BerlinStory?.chats?.letter(r.who)) return; if (!IDS.includes(r.who)) return; const q = ensure(read(game)); if (q && addMessage(q, r.who, r.text || dailyText(r.who, q, clock.dayNumber), clock.dayNumber)) save(q); });
   daily(game);
   clock.subscribe(() => daily(game));
   game.contactsVersion = 'merged';

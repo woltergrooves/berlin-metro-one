@@ -25,7 +25,7 @@ const cid = k => 'night:' + k, evening = () => { const h = town.hour; return h >
 export const whoOf = (id, night = town.night) => { const g = GATHER.find(q => q.id === id); return g ? of(g.who, id, 'who', night) : null; };
 /** Whoever walks with you: along the way you went, never through a wall. */
 class Mate {
-  constructor(T, who, target, x, z) { Object.assign(this, { T, who, target, t: 0, next: 9, path: [], step: 0, i: Math.floor(chance(who.id, 'way') * FRIEND.way.length) }); this.w = new Walker(T.o.city.root, { x, y: 0.1, z, kind: who.k, seed: who.seed, speed: 1.5 }); this.w.bubbleName = who.name; }
+  constructor(T, who, target, x, z, more = []) { this.more = more.map((q, i) => { const w = new Walker(T.o.city.root, { x: x + 0.8 + i * 0.7, y: 0.1, z: z + 0.6, kind: q.k, seed: q.seed, speed: 1.5 }); w.bubbleName = q.name; return w; }); this.lines = who.way || FRIEND.way; Object.assign(this, { T, who, target, t: 0, next: 9, path: [], step: 0, i: Math.floor(chance(who.id, 'way') * FRIEND.way.length) }); this.w = new Walker(T.o.city.root, { x, y: 0.1, z, kind: who.k, seed: who.seed, speed: 1.5 }); this.w.bubbleName = who.name; }
   update(dt, x, z, eye) {
     this.t += dt; const w = this.w, d = Math.hypot(w.pos.x - x, w.pos.z - z), P = this.path, l = P.at(-1); if (d > 22) { const [a, b] = this.T.o.city.stream.freeNear(x + Math.sin(this.T.o.game.player.yaw) * 1.8, z + Math.cos(this.T.o.game.player.yaw) * 1.8); w.pos.set(a, 0.1, b); w.target = null; P.length = 0; }
     if (!this.there) { if (!l || Math.hypot(l[0] - x, l[1] - z) > 0.7) { P.push([x, z]); if (P.length > 60) P.shift(); } while (P.length && Math.hypot(P[0][0] - w.pos.x, P[0][1] - w.pos.z) < 0.5) P.shift(); if (d > 1.7 && P.length) { w.pace = Math.min(4.2, 1.2 + d * 0.45); w.to(...P[0]); } else { w.target = null; w.face = Math.atan2(x - w.pos.x, z - w.pos.z); } }
@@ -33,11 +33,13 @@ class Mate {
     if (this.there) { if (this.t > this.there + 16 && !this.said) { this.said = 1; E?.shout(w, FRIEND.bye[0]); } if (this.said && d > 30 || this.t > this.there + 150) this.T.leave(); return; }
     if (this.target && Math.hypot(this.target.x - x, this.target.z - z) < 13) { this.there = this.t; w.target = null; bond(this.who.id, 1); town.step(`${this.who.name} beside you`); E?.shout(w, of(FRIEND.there, this.who.id, town.night)); return; }
     if (this.t > (this.target ? 900 : 300)) { E?.shout(w, FRIEND.bye[1]); bond(this.who.id, 1); this.T.leave(); return; }
-    if (this.t > this.next && d < 7) { this.next = this.t + 34 + (this.i % 5) * 6; E?.shout(w, FRIEND.way[this.i++ % FRIEND.way.length]); }
+    if (this.t > this.next && d < 7) { this.next = this.t + 34 + (this.i % 5) * 6; E?.shout(this.more.length ? [w, ...this.more][this.i % (this.more.length + 1)] : w, this.lines[this.i++ % this.lines.length]); }
   }
+  /** The others of a group walk behind the first one. */
+  rest(dt, x, z, eye) { const l = this.w; this.more.forEach((w, i) => { const a = l.yaw + Math.PI + (i ? -0.5 : 0.5), X = l.pos.x + Math.sin(a) * (1.3 + i * 0.3), Z = l.pos.z + Math.cos(a) * (1.3 + i * 0.3), d = Math.hypot(w.pos.x - X, w.pos.z - Z); if (d > 24) { w.pos.set(X, 0.1, Z); w.target = null; } else if (d > 0.9) { w.pace = Math.min(4.4, 1.2 + d * 0.5); w.to(X, Z); } w.update(dt, eye, 60); }); }
   /** You were in a train, a car or a house: there they are again. */
-  back(x, z) { const y = this.T.o.game.player.yaw, [a, b] = this.T.o.city.stream.freeNear(x + Math.cos(y) * 1.2, z - Math.sin(y) * 1.2); this.w.pos.set(a, 0.1, b); this.w.target = null; this.path.length = 0; }
-  hide() { this.w.drop(); }
+  back(x, z) { const y = this.T.o.game.player.yaw, [a, b] = this.T.o.city.stream.freeNear(x + Math.cos(y) * 1.2, z - Math.sin(y) * 1.2); this.w.pos.set(a, 0.1, b); this.w.target = null; this.path.length = 0; for (const w of this.more) { w.pos.set(a, 0.1, b); w.target = null; } }
+  hide() { this.w.drop(); for (const w of this.more) w.drop(); }
 }
 export class Town {
   constructor(o) {
@@ -79,7 +81,7 @@ export class Town {
   async first(c) { const m = Math.floor(clock.minute); await c.ask(of(FIRST.hi, 'first', town.night).replace('{time}', `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`), FIRST.a, 0); await c.ask(of(FIRST.done, 'done', town.night), ['Down we go'], 1); self.feel('mood', 5); town.step('the first U-Bahn'); years.mark('allnight'); }
   // ── People you know ──
   /** Figure and name of somebody who knows you: a regular, somebody from the start, or one of the eight. */
-  face(id) { if (!id) return null; const k = String(id).startsWith('night:') && CIRCLE[id.slice(6)], q = k ? { k: k.k, seed: k.seed, name: k.n } : CORE[id] || (String(id).startsWith('job:') ? career.face(id) : String(id).startsWith('crew:') ? this.o.life?.night?.face(id) : null) || this.o.life2()?.face?.(id); return q ? { id, ...q } : null; }
+  face(id) { if (!id) return null; const k = String(id).startsWith('night:') && CIRCLE[id.slice(6)], q = k ? { k: k.k, seed: k.seed, name: k.n } : CORE[id] || (String(id).startsWith('job:') ? career.face(id) : String(id).startsWith('crew:') ? this.o.life?.night?.face(id) : String(id).startsWith('foot:') ? this.o.life?.football?.face(id) : null) || this.o.life2()?.face?.(id); return q ? { id, ...q } : null; }
   /** Somebody who likes you and is not standing somewhere else near you now. */
   friend(key = 'who') { const E = this.o.life2(); if (!E?.friends) return null; const L = E.friends().filter(f => f.bond >= 2 && !E.live.has('p:' + f.id) && !E.live.has('x:' + f.id)).map(f => this.face(f.id)).filter(Boolean); return L.length ? of(L, key, town.night) : null; }
   /** They ask you along. w speaks. */
@@ -87,8 +89,8 @@ export class Town {
     const e = evening() ? town.pick(...at, { soon: 4, name: f.id }) : null, P = town.fill(of(e ? FRIEND.ask : FRIEND.none, f.id, clock.livedDay), e || { what: '', where: '', from: 0, to: 0 }), i = await c.ask(P, e ? ['I am coming', 'Another time'] : ['Let us walk', 'Another time'], w, f.name); if (i) { await c.ask(of(FRIEND.no, f.id, clock.livedDay), ['See you soon'], w, f.name); return false; }
     if (e) { town.hear(e, f.name, f.id); this.hint(); } this.target = e; await c.ask(of(FRIEND.yes, f.id, clock.livedDay), [table ? 'Finish your drink first' : 'Go'], w, f.name); return true;
   }
-  follow(f, e = null, x = null, z = null) { this.leave(false); const [a, b] = x === null ? this.here : [x, z], q = x === null ? this.o.city.stream.freeNear(a + 1.4, b) : [a, b]; const E = this.o.life2(); (E.out ||= new Set()).add(f.id); this.mate = new Mate(this, f, e, ...q); if (e) this.o.goTo?.(e.x, e.z, e.what); }
-  leave(walk = true) { const m = this.mate; if (!m) return; this.mate = null; const E = this.o.life2(); if (walk && E?.stroll) { m.w.pace = 1.4; E.stroll(m.w); this.gone = [m.w, 14, m.who.id]; } else { m.hide(); E?.out?.delete(m.who.id); } }
+  follow(f, e = null, x = null, z = null, more = []) { this.leave(false); const [a, b] = x === null ? this.here : [x, z], q = x === null ? this.o.city.stream.freeNear(a + 1.4, b) : [a, b]; const E = this.o.life2(); (E.out ||= new Set()).add(f.id); this.mate = new Mate(this, f, e, ...q, more); if (e) this.o.goTo?.(e.x, e.z, e.what); }
+  leave(walk = true) { const m = this.mate; if (!m) return; this.mate = null; const E = this.o.life2(); if (walk && E?.stroll) { m.w.pace = 1.4; for (const w of [m.w, ...m.more]) { w.pace = 1.4; E.stroll(w); } this.goneMore = m.more; this.gone = [m.w, 14, m.who.id]; } else { m.hide(); E?.out?.delete(m.who.id); } }
   /** Out on foot somebody knows your walk. Once an evening, and only when nothing else is going on. */
   run(x, z) {
     const E = this.o.life2(), q = this.S; if (this.mate || this.seat || !E?.spot || q.fr === town.night || this.walked < this.need || !evening() && clock.minute < 690 || E.talk || this.o.busy() || E.live.has('x:town-friend')) return; this.walked = this.need - 60; if (!regie.may('scene', { filler: true })) return; const f = this.friend(); if (!f) return; const at = E.spot(['walk', 'wall'], x, z, 14, 42); if (!at) return;
@@ -124,7 +126,7 @@ export class Town {
   get talking() { return !!this.seat?.talking; }
   update(dt, x, z) {
     this.here = [x, z]; if (this.px !== undefined) { const m = Math.hypot(x - this.px, z - this.pz); if (m < 15) this.walked += m; } this.px = x; this.pz = z; const g = this.o.game, e = g.camera.getWorldPosition(this.eye ||= new THREE.Vector3()); e.sub(this.o.city.root.position); for (const s of this.stands) s.update(dt, x, z);
-    if (this.seat) this.seat.update(dt, e); if (this.off && this.mate) this.mate.back(x, z); this.off = 0; if (this.mate) { this.target = this.mate.target; if (this.o.drive()?.kind) this.mate.hide(), this.off = 1; else this.mate.update(dt, x, z, e); } if (this.gone) { const q = this.gone; q[0].update(dt, e, 50); if ((q[1] -= dt) < 0) { q[0].drop(); this.o.life2()?.out?.delete(q[2]); this.gone = null; } }
+    if (this.seat) this.seat.update(dt, e); if (this.off && this.mate) this.mate.back(x, z); this.off = 0; if (this.mate) { this.target = this.mate.target; if (this.o.drive()?.kind) this.mate.hide(), this.off = 1; else { this.mate.update(dt, x, z, e); this.mate?.rest(dt, x, z, e); } } if (this.gone) { const q = this.gone; q[0].update(dt, e, 50); if ((q[1] -= dt) < 0) { q[0].drop(); for (const w of this.goneMore || []) w.drop(); this.o.life2()?.out?.delete(q[2]); this.gone = null; } else for (const w of this.goneMore || []) w.update(dt, e, 50); }
     if ((this.t -= dt) > 0) return; this.t = 1; const n = this.early() && this.o.city.stations.nearest?.(x, z); this.gate = n && n.d < 60 ? this.gate || [n.e.x + 2.6, n.e.z + 1.2, 0] : null; if (this.S.dayN !== clock.livedDay) { this.S.dayN = clock.livedDay; this.missed(); this.need = 200 + 260 * chance('friend', 'walk'); this.walked = 0; } for (const e of town.heard()) if (!e.g && town.open(e) && Math.hypot(e.x - x, e.z - z) < 38) town.step(e.what.replace(/^(A|The) /, t => t.toLowerCase())); this.invite(); this.run(x, z);
   }
   inside(dt, room, eye) { this.here ||= this.o.at(); if (this.mate && !this.off) { this.mate.hide(); this.off = 1; } if (this.seat) this.seat.update(dt, eye); }

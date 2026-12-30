@@ -38,7 +38,7 @@ export class CityUsers {
       if (t.d > 60) continue; for (const s of t.places?.spots || []) {
         const x = s[1] + t.cx, z = s[2] + t.cz, d = Math.hypot(x - e.x, z - e.z); if (d > 46) continue; const n = s[0], r = hash(x, z), key = `${n}${x.toFixed(1)},${z.toFixed(1)}`;
         if (/^(swing|slide|seesaw|nest|spring|round|tower)$/.test(n)) { if (dry && h > (off ? 9.5 : 14) && h < Math.min(20, season.down + 0.4) && season.temp > 3 && !play.some(q => Math.hypot(q[0] - x, q[1] - z) < 24)) { play.push([x, z]); add(d, 'play' + key, () => this.playground(x, z), 2); } }
-        else if (n === 'goal' && dry && h > (off ? 10 : 15) && h < 22 && r < 0.75 && !L.some(q => q[1].startsWith('match') && q[4] && Math.hypot(q[4][0] - x, q[4][1] - z) < 30)) { const q = [d - 24, 'match' + key, () => this.match(x, z, s[4]), 0, [x, z]]; L.push(q); }
+        else if (n === 'goal' && !(this.life.pitch && Math.hypot(this.life.pitch[0] - x, this.life.pitch[1] - z) < 70) && dry && h > (off ? 10 : 15) && h < 22 && r < 0.75 && !L.some(q => q[1].startsWith('match') && q[4] && Math.hypot(q[4][0] - x, q[4][1] - z) < 30)) { const q = [d - 24, 'match' + key, () => this.match(x, z, s[4]), 0, [x, z]]; L.push(q); }
         else if (n === 'hoop' && dry && h > 14 && h < 22 && r < 0.5) add(d, key, () => this.match(x, z, s[4], true), 1.6);
         else if (n === 'tt' && dry && season.temp > 8 && h > 11 && h < 21 && r < 0.6) add(d, key, () => this.pingpong(x, z, s[4] || 0), 1.5);
         else if (n === 'hut' && season.month > 3 && season.month < 11 && dry && h > 9 && h < 19.5 && r < (off ? 0.7 : 0.4)) add(d, key, () => this.gardener(x, z, s[4] || 0), 1);

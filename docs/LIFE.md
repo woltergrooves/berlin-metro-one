@@ -286,3 +286,17 @@ Records, parties without an address, a dj career and a collective of your own. N
 - **Money:** a night pays as `promoter` at 0.8 (your share), with the same limits a week.
 
 Check: `node tools/life/music.mjs`. New checks can import `tools/life/stub.mjs` (a game without a page). Pictures: `tools/life/room.mjs <out> rille rille2 raum raum2 plakat`.
+
+## Football and community (roadmap 42, 30 Dec 2026)
+
+Football as something people do together. There is always a Sunday, a table in a pub and a train; they manage without you as well, and nothing is lost when you do not come. Code `src/life/Football.js`, words `src/data/football.js`, memory `src/state/Club.js` (section `club`).
+
+- **BSV Kanal 08:** a real pitch in Kreuzberg (`CLUB.pitch`, next to Skalitzer Straße). Training Tuesday and Thursday 18:30 to 20:30, a match on Sunday from 10:00 to 12:30: it begins when you say so. Training makes your five better (`club.skill`, 0.85 to 1.05), never worse again. The canteen shows the table: eight clubs, seven weeks, `club.table(week)`; weeks without you follow from the number of the week.
+- **The match** is `src/life/kick.js`: six against six on half of the pitch, twice 90 seconds, no picture in it, so the check can play hundreds. You run as always, the yellow button passes, shoots or calls for the ball, by where you look. Too fast with the ball for more than a second and it runs away from you. `Pitch.js` draws it. Walking away: they finish with five.
+- **Two pubs** on real houses, one near Charlottenburg (Hertha), one near Ostkreuz (Union). From the second evening they ask whose you are (`club.join`). In the 175 minutes before a home match everybody gets up: `Town.follow` with a group (`Mate.more`), by foot and train to the ground. During the match and on away days their table is empty.
+- **The banner:** eight texts, four pictures, three colours each (`banner.js`). In the pub, and in front of your place in the ground (`matchday.js`).
+- **Away:** only as far as the station (Hauptbahnhof, Ostbahnhof). They leave about four hours before kick-off and come back four and a half to seven hours after it, with the real result of the league.
+- **The rival:** Samira in your own team is for the other club. Derby = coffee. Two boys who look for trouble in the pub are sent home; there is no fight in this step, and nobody is admired for wanting one.
+- **Messages:** at most one a lived day, through the director (`foot:`).
+
+Check: `node tools/life/football.mjs`. Pictures: `tools/life/room.mjs <out> heim kneipe kneipe2 kanal kanal2`.

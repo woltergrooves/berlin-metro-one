@@ -11,6 +11,8 @@ import { CUPNAME } from './league.js';
 import { CX, CZ, YAW, BAYS, ring, open, seat, ground, LOW, UP } from './bowl.js';
 import { AF, SIDES, place } from './koepenick.js';
 import { dice, look } from '../../state/Chance.js';
+import { club } from '../../state/Club.js';
+import { drawBanner } from '../../life/banner.js';
 
 const PHONE = () => !!globalThis.matchMedia?.('(pointer: coarse)').matches, BPS = 1.6, COATS = ['#2b3138', '#4a5560', '#6b5a48', '#8a3a33', '#3f5a48', '#c9c2b0', '#35507a', '#7a6a8a', '#1d1f22', '#a07c4a'];
 // The two grounds: where the group stands, where you stand in it, where the gate is, where the stalls and the fans are (city metres)
@@ -37,6 +39,7 @@ export class MatchDay {
     // who stands around you: the rows next to your place
     const [mx, my, mz, ma] = G.mine, L = []; if (f.ground === 'oly') { for (let r = 8; r < 19; r++) for (let i = 6.6; i < 12.4; i += 0.115) { const p = seat(false, r, i + rnd(r, i) * 0.03); const d = Math.hypot(p[0] - mx, p[2] - mz); if (d > 0.75 && d < 8.5 && rnd(r, i, 3) < 0.94 && !(r === 14 && d < 1.9 && Math.abs(Math.atan2(p[2] - mz, p[0] - mx)) < 9)) L.push([...p.slice(0, 3), p[3], Math.floor(rnd(i, r, 7) * 9973), d]); } } else for (let r = 5; r < 18; r++) for (let u = 0; u < 19; u += 0.64) { const p = place(0, r, u + rnd(r, u) * 0.15), d = Math.hypot(p[0] - mx, p[2] - mz); if (d > 0.75 && d < 8.5 && rnd(r, u, 3) < 0.94) L.push([...p.slice(0, 3), p[3], Math.floor(rnd(u, r, 7) * 9973), d]); }
     L.sort((a, b) => a[5] - b[5]); this.mates = L.slice(0, this.half ? 60 : 110); this.near = new StillCrowd(g, { max: 110, shadow: !this.half }); void ma; void my;
+    if (club.side === f.home.id && club.banner) { const [x, y, z, a] = G.mine, b = { ...club.banner, side: club.side }, t = texture(canvas(1024, 220, c => drawBanner(c, 1024, 220, b))), m = new THREE.MeshStandardMaterial({ name: 'Outer_Banner', map: t, roughness: 0.95 }), q = new THREE.PlaneGeometry(4.2, 0.9); m.userData.outdoor = true; for (const s of [0, 1]) this.g.add(put(new THREE.Mesh(q, m), x + Math.sin(a) * (3.3 + s * 0.03), y + (f.ground === 'oly' ? 1.95 : 0.62), z + Math.cos(a) * (3.3 + s * 0.03), a + (s ? 0 : Math.PI))); }   // your own banner, painted on both sides (roadmap 42)
     const cloth = canvas(512, 64, x => { x.fillStyle = f.home.col; x.fillRect(0, 0, 512, 64); x.fillStyle = f.home.col2; x.fillRect(0, 0, 512, 8); x.fillRect(0, 56, 512, 8); x.fillRect(0, 0, 14, 64); x.fillRect(498, 0, 14, 64); x.font = '900 44px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(f.home.short, 256, 34, 460); }), tex = texture(cloth); this.cloth = new THREE.MeshStandardMaterial({ name: 'Outer_Cloth', map: tex, side: THREE.DoubleSide, roughness: 0.95 }); this.cloth.userData.outdoor = true;
     this.up = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.25, 0.17), this.cloth, 40); this.up.frustumCulled = false; this.up.count = 0; g.add(this.up); this.necks = new THREE.InstancedMesh(this.neck(), mat('neck', { vertexColors: false, side: THREE.DoubleSide }), 220); this.necks.frustumCulled = false; this.necks.count = 0; this.scarves(this.mates, this.necks, f.home); g.add(this.necks); this.fansOut = null; this.pose = null; this.walkers = [];
   }

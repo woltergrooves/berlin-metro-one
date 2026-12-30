@@ -39,6 +39,14 @@ export const JOBS = { praxis: ['At the desk', 'Dr. Behm’s practice', 'Three ho
 const n = v => Math.round(v), S = (v, a, b) => (n(v) === 1 ? a : b);
 export const LINES = [
   { k: 'ownnight', if: m => m.ownnight > 0, w: () => 101, was: 'the reason why a cellar was full', t: [() => 'Put on a night together with people who own lamps, a van and a wardrobe that can sing.'] },
+  { k: 'club', if: m => m.club > 0, w: () => 96, was: 'number fourteen', t: [() => 'Joined a club. Nobody signed anything, but there is a shirt.'] },
+  { k: 'goal', if: m => m.goal > 0, w: m => 80 + Math.min(12, m.goal), was: 'a scorer in the Sunday league', t: [m => (m.goal > 1 ? `Scored ${n(m.goal)} goals in the Sunday league. Somebody has written it down.` : 'Scored a goal in the Sunday league. It went in off the knee, and it counts.')] },
+  { k: 'kick', if: m => m.kick > 0, w: () => 64, was: 'on the right wing, where the grass is longest', t: [() => 'Played football on a Sunday morning and felt every stair until Wednesday.'] },
+  { k: 'side', if: m => m.side > 0, w: () => 90, was: 'one of them', t: [() => 'Was asked in a pub whose side you are on, and had an answer.'] },
+  { k: 'banner', if: m => m.banner > 0, w: () => 88, was: 'a painter of banners', t: [() => 'Painted four metres of cloth on your knees. One letter has a drip.'] },
+  { k: 'train', if: m => m.train > 0, w: () => 70, was: 'in the train with a drum', t: [() => 'Went to the ground by train with people who sing before Westkreuz.'] },
+  { k: 'away', if: m => m.away > 0, w: () => 72, t: [() => 'Waited at the station late at night to hear how an away game had been. It had been long.'] },
+  { k: 'derby', if: m => m.derby > 0, w: () => 76, t: [() => 'Lived through a derby. Everybody went home on the same train.'] },
   { k: 'crew', if: m => m.crew > 0, w: () => 104, was: 'part of a collective', t: [() => 'Founded something with a name, a poster and no money. That is the right order.'] },
   { k: 'raum', if: m => m.raum > 0, w: m => 66 + Math.min(12, m.raum * 3), was: 'behind a grey door', t: [m => (m.raum > 1 ? `Found ${n(m.raum)} doors that have no address.` : 'Found a party that has no address, by asking, and by the bass.')] },
   { k: 'needle', if: m => m.needle > 0, w: () => 69, t: [() => 'Put on a record of their own in a room full of strangers. Nobody left.'] },
