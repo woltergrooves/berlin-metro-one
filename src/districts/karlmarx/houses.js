@@ -19,7 +19,7 @@ export const LOOK = {
   // 11 (L) · 5 storeys, 23/23 m · block: bis 1900 · seen 2025: peach plaster, balconies at one end, orange roof, yellow awning
   k11: { body: 'plain', col: '#eccdab', line: '#f3dfc6', base: 'stucco', h0: 4.2, st: 3.8, bay: 2.58, sill: 1, cornice: 0.4, levels: [[0.83, 'plain', '#eccdab'], [1, 'pan', '#d9603a']], balc: [{ every: 8, off: 0, w: 2, from: 0, to: 3, d: 1.2 }], awn: '#d8b13e', awnIf: k => k > 4, open: 0, flower: 0 },
   // ? (R) · 2 storeys, 11/14 m · block: bis 1900 · Kapelle Alter Friedhof St. Jacobi · monument 09046184 · seen 2025: cemetery chapel with an apse, round arches, red roof
-  kx_2: { body: 'round', col: '#e3d3b2', line: '#cdb993', st: 8.6, bay: 3.4, cornice: 0.5, slope: '#c8503a', wear: 0, fine: 0 },
+  kx_2: { body: 'round', over: 2, col: '#e3d3b2', line: '#cdb993', st: 8.6, bay: 3.4, cornice: 0.5, slope: '#c8503a', wear: 0, fine: 0 },
   // 13 (L) · 5 storeys, 20/21 m · 1891 · monument 09090353 09090355 · seen 2025: corner of 1891, rich stucco in grey white, dark roof full of skylights
   k13: { body: 'stucco', col: '#dcdcd6', line: '#edece6', base: 'stucco', h0: 4.3, st: 3.88, bay: 2.38, sill: 2, slope: '#5a3f38', cornice: 0.8, balc: [{ every: 9, off: 8, w: 1.8, from: 0, to: 2, d: 1.1 }] },
   // 12+12A (R) · 5 storeys, 24/28 m · block: bis 1900 · monument 09090362 · seen 2025: great white grey house, bays and balconies, dark roof, a green copper point at the corner
