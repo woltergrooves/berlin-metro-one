@@ -6,9 +6,11 @@ const blob = url => fetch(url).then(r => { if (!r.ok) throw new Error('texture '
 async function image(b) { return createImageBitmap(await b); }
 function pixels(img, n, sx = 0, sy = 0, sw = img.width, sh = img.height) { const c = pixels[n] ||= make(n), g = pixels['g' + n] ||= c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, sx, sy, sw, sh, 0, 0, n, n); return g.getImageData(0, 0, n, n).data; }
 /** → [façade colour (A = where the house colour goes), façade normal xy + roughness + glass, ground colour (A = height), ground normal] */
-export async function buildArrays(base, size = 1024) {
-  const half = size / 2, fc = new Uint8Array(size * size * 4 * FACADES), fn = new Uint8Array(half * half * 4 * FACADES), G = 512, gc = new Uint8Array(G * G * 4 * GROUNDS), gn = new Uint8Array(G * G * 4 * GROUNDS);
-  const all = [...Array.from({ length: FACADES }, (_, k) => ['c', 'n', 'm'].map(t => blob(`${base}f${k}_${t}.webp`))), [blob(base + 'g_c.webp'), blob(base + 'g_n.webp')]]; await Promise.all(all.flat());   // all at once; unpacked one by one, that is what takes memory
+/** The sheets that are other ones in Amsterdam (tex_ams/, build_facades_ams.py). */
+export const OWN = [0, 1, 2, 4, 7, 8, 12, 13];
+export async function buildArrays(base, size = 1024, ams = false) {
+  const half = size / 2, from = k => (ams && (k === 'g' || OWN.includes(k)) ? base.replace('tex/', 'tex_ams/') : base), fc = new Uint8Array(size * size * 4 * FACADES), fn = new Uint8Array(half * half * 4 * FACADES), G = 512, gc = new Uint8Array(G * G * 4 * GROUNDS), gn = new Uint8Array(G * G * 4 * GROUNDS);
+  const all = [...Array.from({ length: FACADES }, (_, k) => ['c', 'n', 'm'].map(t => blob(`${from(k)}f${k}_${t}.webp`))), [blob(from('g') + 'g_c.webp'), blob(from('g') + 'g_n.webp')]]; await Promise.all(all.flat());   // all at once; unpacked one by one, that is what takes memory
   for (let k = 0; k < FACADES; k++) {
     const [c, n, m] = await Promise.all(all[k].map(image)), o = k * size * size * 4, q = k * half * half * 4;
     const a = pixels(c, size); fc.set(a, o); const mm = pixels(m, size); for (let i = 0; i < size * size * 4; i += 4) fc[o + i + 3] = mm[i];

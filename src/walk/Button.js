@@ -9,9 +9,12 @@ import { goInside } from './Rooms.js';
 import { action, showBar } from './Screen.js';
 import { inRing } from '../state/Rush.js';
 import { at as regioAt } from './Regio.js';
+import { inAms } from '../city/Amsterdam.js';
+import { at as amsAt, pay } from './Ams.js';
 
 export function offer(x, z) {
   if (you.perch) { const a = you.perch.at(x, z); return action(a?.text || '', a?.fn); }
+  if (inAms(x)) return offerAms(x, z);
   const lh = !fly?.on && mine2.at(x, z, true); if (lh) return action(lh.text, lh.fn);
   if (ground2?.act) { const a = ground2.at(x, z); return action(a.text, a.fn); }
   const en = life2.at(x, z); if (en?.hold) return action(en.text, en.fn); if (!drive.kind) { const f = finds.at(x, z), b = en || f; if (b) return action(b.text, b.fn); }
@@ -29,4 +32,12 @@ export function offer(x, z) {
   const td = today.at(x, z);
   const s = L.shopAt(x, z), q = s ? null : looseSpot(x, z), S = globalThis.BerlinStreet, k = s?.spot || q, p = k ? S?.at(k.station, k.spot) : s && signPlace(s), o2 = p && S?.outdoors(p);
   if (o2 && !(at && o2.last)) return action(o2.text, o2.room ? () => goInside(p, s || { x: q.x, z: q.z, yaw: Math.atan2(x - q.x, z - q.z) }) : o2.fn); if (at) return action(at.text, at.fn); if (td) return action(td.text, td.fn); action('', null);
+}
+/** Amsterdam: the districts, the trains, the trams, the shops. No police and no jobs there, so no cars to take either. */
+function offerAms(x, z) {
+  if (drive.kind) return action(drive.speed < 1.1 ? 'Park here' : drive.kind === 'bike' ? '🔔 Ring the bell' : '', drive.speed < 1.1 ? park : () => drive.ring?.()); if (fly?.on) return action('', null);
+  const a = quarters.at(x, z) || amsAt(x, z); if (a) return action(a.text, a.fn);
+  const v = city.rail.board(x, z, game.player.position.y - EYE); if (v) return action(`Get on · Tram ${v.l.ref} → ${v.l.to}`, () => { pay(v.l); city.rail.start(v); you.riding = { yaw: null }; status.rides++; showBar(true); });
+  const L = city.life, o = drive.find(x, z, L.shopAt(x, z) ? null : game.player.yaw); if (o?.kind === 'bike') return action('Ride this bike', () => take(o));
+  const s = L.shopAt(x, z), p = s && signPlace(s), S = globalThis.BerlinStreet, o2 = p && S?.outdoors(p); if (o2) return action(o2.text, o2.room ? () => goInside(p, s) : o2.fn); action('', null);
 }

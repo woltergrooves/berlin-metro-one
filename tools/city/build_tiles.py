@@ -11,6 +11,7 @@ from shapely import Polygon, MultiPolygon, box, STRtree
 cv2.setNumThreads(1); np.seterr(all='ignore')
 DATA, OUT = sys.argv[1:3]; T = 500.0; Q = 40.0; PX = 4; M = 100      # 2.5 cm · 0.25 m raster · margin
 GROUND = {k: ([(shapely.from_wkb(g), n) for g, n in v] if k in ('roads', 'pave') else v) for k, v in pickle.load(open(f'{DATA}/ground.pkl', 'rb')).items() if k not in ('land', 'lights')} if os.path.exists(f'{DATA}/ground.pkl') else None   # build_ber.py: land without a city street map
+AMS = {k: v for k, v in np.load(f'{DATA}/years.npz').items()} if os.path.exists(f'{DATA}/years.npz') else None                            # Amsterdam (build_ams.py): storeys and year of every building, from the register
 STATIONS = json.load(open(f'{DATA}/stations.json')) if os.path.exists(f'{DATA}/stations.json') else []
 class Layer:
     def __init__(s, t):
@@ -73,6 +74,20 @@ def style(fn, st, typ, dec, h, area, brick):
     if typ in (12, 43, 44, 46, 41): return 8 if h < 26 else 5
     if fn == 1010: return 7 if h < 9 else 2
     return 5 if h > 9 else 2
+def style_ams(y, h, area, st, tag, w):
+    """The same numbers for Amsterdam, by year of building. The sheets behind 0, 1, 2, 4, 7, 8, 12 and 13 are other ones there (tex_ams): 0 canal house · 8 the nineteenth century · 1 Amsterdam School · 2 after the war · 4 since 1980 · 7 terraced house."""
+    if tag in ('church', 'cathedral', 'chapel'): return 10
+    if h < 3.6 and area < 120 or tag in ('garage', 'garages', 'shed', 'roof'): return 9
+    if tag in ('industrial', 'warehouse', 'hangar', 'train_station', 'greenhouse') and y > 1900: return 6
+    home = tag in ('apartments', 'house', 'residential', 'terrace', 'houseboat')
+    if area > 1100 and h < 15 and y > 1945 and not home: return 6
+    if y < 1855: return 0
+    if y < 1915: return 11 if area > 1400 and not home else 8
+    if y < 1946: return 1
+    if not home and area > 700 and h > 14 or tag in ('office', 'commercial', 'hotel', 'hospital', 'university'): return 5
+    if h < 9.2 and area < 170: return 7
+    if y < 1980: return 3 if h > 21 else 2
+    return 5 if h > 45 and not home else 4
 def ear(n): return n
 def d2(a):
     """int16 values, delta coded per column, low bytes then high bytes."""
@@ -187,7 +202,7 @@ def km_job(km):
                 if hi[0] < bx[0] or lo[0] > bx[2] or hi[2] < bx[1] or lo[2] > bx[3]: continue
                 if GROUND and any(np.hypot(*((lo + hi)[[0, 2]] / 2 - q)) < 2.5 for q in GROUND['drop']): continue
                 base = float(np.median(g0[:, 1])); k = np.searchsorted(ids, bid.rstrip(b'\0')); hit = k < len(ids) and ids[k] == bid.rstrip(b'\0')
-                B.append(dict(id=bid, fn=int(gfk[k]) if hit and gfk[k] else fn, st=int(aog[k]) if hit else 0, nam=nam[k].decode('utf8', 'ignore') if hit else '', G=G, base=base, S=S, c=(lo + hi)[[0, 2]] / 2))
+                B.append(dict(id=bid, fn=int(gfk[k]) if hit and gfk[k] else fn, st=int(aog[k]) if hit else 0, nam=nam[k].decode('utf8', 'ignore') if hit else '', year=0, tag='', G=G, base=base, S=S, c=(lo + hi)[[0, 2]] / 2))
     # Names of the buildings from OSM with a part that hangs in the air are not needed: a street that runs underneath tells it (below).
     RD = [q for g, _ in road for q in flat_polys(g)]; tr = STRtree(RD) if RD else None
     for k, b in enumerate(B, 1):
@@ -208,6 +223,16 @@ def km_job(km):
         elif b['over'] is not None:
             for q in flat_polys(shapely.unary_union(P).difference(b['over'])): fill(idr, [np.asarray(q.exterior.coords)] + [np.asarray(h.coords) for h in q.interiors], k)
     eaves = np.array([0] + [b['eave'] for b in B], 'f4')
+    if AMS is not None:
+        for b in B:
+            k = np.searchsorted(AMS['i'], b['id'].rstrip(b'\0'))
+            if k < len(AMS['i']) and AMS['i'][k] == b['id'].rstrip(b'\0'): b['year'], b['st'] = int(AMS['y'][k]), int(AMS['a'][k])
+        for g, tg in osm['builds']:
+            for o, hs in g[:1]:
+                q = Polygon(o, hs); q = q if q.is_valid else shapely.make_valid(q)
+                if q.is_empty: continue
+                p = q.representative_point(); k = look(idr, np.array([[p.x, p.y]]))[0]
+                if k: B[k - 1]['tag'] = tg.get('building', '') or B[k - 1]['tag']
     dop = {}
     def ortho(p):
         """Median colour of the aerial photo at points."""
@@ -219,11 +244,11 @@ def km_job(km):
             if d is not None: out.append(d[min(999, int(z % 1000)), min(999, int(x % 1000))])
         return np.median(out, 0) if out else np.array([112, 104, 98])
     TL = {(i, j): Tile(i, j) for i in (int(X0 // T), int(X0 // T) + 1) for j in (int(Z0 // T), int(Z0 // T) + 1)}
-    BD = {k: dict(st=[], tint=[], roof=[], top=[], fl=[], ch=[], cb=[], cy=[], cv=[], ef=[], pn=[], pf=[], pb=[], pv=[]) for k in TL}; far = []; tall = []; wallseg = []
+    BD = {k: dict(st=[], tint=[], roof=[], top=[], fl=[], ch=[], cb=[], cy=[], cv=[], ef=[], pn=[], pf=[], pb=[], pv=[]) for k in TL}; far = []; tall = []; wallseg = []; adoor = []
     for k, b in enumerate(B, 1):
         cx, cz = b['c']; tk = (int(cx // T), int(cz // T))
         if tk not in TL or b['top'] < 2 or not b['P']: continue
-        t = TL[tk]; D = BD[tk]; typ, dec = bt[look_bl(bl, b['c'], org)]; seed = int(b['id'][-6:].hex(), 16) if b['id'][-6:].strip(b'\0') else k; sty = style(b['fn'], b['st'], typ, dec, b['eave'], b['area'], 0)
+        t = TL[tk]; D = BD[tk]; typ, dec = bt[look_bl(bl, b['c'], org)]; seed = int(b['id'][-6:].hex(), 16) if b['id'][-6:].strip(b'\0') else k; sty = style(b['fn'], b['st'], typ, dec, b['eave'], b['area'], 0) if AMS is None else style_ams(b['year'], b['eave'], b['area'], b['st'], b['tag'], 0)
         roofs = [r for ty, r in b['S'] if ty == 1]; bi = len(D['st'])
         big = max(roofs, key=lambda r: len(r[0]) and np.ptp(r[0][:, 0]) * np.ptp(r[0][:, 2]))[0][:, [0, 2]]; m = big.mean(0); rc = ortho([m] + [m * .55 + v * .45 for v in big[:8]]).astype(float); lum = rc.mean()
         if lum < 62: rc = rc * (62 / max(lum, 8)); rc = rc * .5 + np.array([92, 86, 82]) * .5
@@ -255,7 +280,7 @@ def km_job(km):
             y0 = float(y.min()); lo_ = lambda s: [yy for ss, yy in zip(s_, y) if abs(ss - s) < .05]; yt = min(max(lo_(s0), default=y0), max(lo_(s1), default=y0)); p0, p1 = h[0] + u * s0, h[0] + u * s1
             if y0 > .8: y0b = y0
             else: y0b = 0.0
-            W4.append([p0, p1, y0b, yt])
+            v_ = np.roll(a, -1, 0); W4.append([p0, p1, y0b, yt] + ([] if AMS is None else [(float(((a[:, 1] - v_[:, 1]) * (a[:, 2] + v_[:, 2])).sum()), float(((a[:, 0] - v_[:, 0]) * (a[:, 1] + v_[:, 1])).sum()))]))   # Amsterdam: which way the wall itself looks (Newell)
             if y.max() > yt + .15:                                          # gable part
                 ab = []; Y = yt
                 for i in range(len(y)):
@@ -267,14 +292,14 @@ def km_job(km):
             for q in flat_polys(b['over']):
                 v = np.asarray(q.exterior.coords)[:-1]; v = v[::-1] if q.exterior.is_ccw else v; add_poly(np.c_[v[:, 0], np.full(len(v), 4.3), v[:, 1]], 2)
             nw = []
-            for p0, p1, y0, y1 in W4:
-                if y0 > 4.3 or y1 < 4.4: nw.append([p0, p1, y0, y1]); continue
+            for p0, p1, y0, y1, *n_ in W4:
+                if y0 > 4.3 or y1 < 4.4: nw.append([p0, p1, y0, y1, *n_]); continue
                 ls = shapely.LineString([p0, p1]); I = shapely.intersection(ls, b['over'].buffer(.05)); 
-                if I.length < .4: nw.append([p0, p1, y0, y1]); continue
+                if I.length < .4: nw.append([p0, p1, y0, y1, *n_]); continue
                 u = (p1 - p0) / np.hypot(*(p1 - p0))
                 for part, y in ((I, 4.3), (ls.difference(b['over'].buffer(.05)), y0)):
                     for z in getattr(part, 'geoms', [part]):
-                        if z.length > .15: c = np.asarray(z.coords); s = (c - p0) @ u; nw.append([p0 + u * s.min(), p0 + u * s.max(), y, y1])
+                        if z.length > .15: c = np.asarray(z.coords); s = (c - p0) @ u; nw.append([p0 + u * s.min(), p0 + u * s.max(), y, y1, *n_])
             for q in flat_polys(b['over']):                                 # side walls of the passage
                 c = np.asarray(q.exterior.coords); edge = shapely.unary_union(b['P']).boundary.buffer(.2)
                 for p0, p1 in zip(c[:-1], c[1:]):
@@ -282,7 +307,10 @@ def km_job(km):
             W4 = nw
         if not W4: continue
         P0, P1, Y0, Y1 = (np.array([w[i] for w in W4], float) for i in range(4)); d = P1 - P0; ln = np.hypot(*d.T); nrm = np.c_[-d[:, 1], d[:, 0]] / ln[:, None]; mid = (P0 + P1) / 2
-        own = shapely.unary_union(b['P']); ins = shapely.contains_xy(own, *(mid + nrm * .12).T); nrm[ins] *= -1; sw = ~ins                               # outward normal; order the ends so that outside is on the right hand of p0→p1
+        own = shapely.unary_union(b['P']); ins = shapely.contains_xy(own, *(mid + nrm * .12).T); nrm[ins] *= -1
+        if AMS is not None:                                                 # walls between a high and a low part of the same house have the house on both sides: they look where the survey says. Its sign comes from the outer walls
+            N3 = np.array([w[4] if len(w) > 4 else (0., 0.) for w in W4]); dot = (N3 * nrm).sum(1); both = ins & shapely.contains_xy(own, *(mid + nrm * .12).T); sg = 1. if (np.sign(dot[~both]) * ln[~both]).sum() >= 0 else -1.; fl_ = both & (dot * sg < 0); nrm[fl_] *= -1; ins = ins ^ fl_
+        sw = ~ins                               # outward normal; order the ends so that outside is on the right hand of p0→p1
         P0[sw], P1[sw] = P1[sw].copy(), P0[sw].copy()
         near = look(idr, mid + nrm * .55); ey = eaves[np.clip(near, 0, len(eaves) - 1)]; ey = np.where((near > 0) & (near != k), ey, 0); q1, q2 = P0 * .85 + P1 * .15 + nrm * .55, P0 * .15 + P1 * .85 + nrm * .55
         for q in (q1, q2): nq = look(idr, q); ey = np.minimum(ey, np.where((nq > 0) & (nq != k), eaves[np.clip(nq, 0, len(eaves) - 1)], 0))
@@ -314,6 +342,9 @@ def km_job(km):
                     if cr < .012 and u @ v > 0: pts[-1] = A1[q]; continue
                 pts.append(A1[q]); fl.append(flag[q])
             D['ch'].append(len(fl)); D['cb'].append(bi); D['cy'].append((max(0, y0i[w]), y1i[w])); D['cv'].append(np.array(pts)); D['ef'] += fl
+        if AMS is not None and sty not in (9, 6):                            # a front door per house, on its longest wall along the street
+            w = max((w for w in o if flag[w] == 0 and Y0[w] < .5 and ln[w] > 2.5), key=lambda w: ln[w], default=None)
+            if w is not None: adoor.append(P0[w] + (P1[w] - P0[w]) * min(.5, 1.1 / ln[w]) + nrm[w] * .05)
         for w in o:
             if Y0[w] < 2.2: wallseg.append((P0[w], P1[w]))
         if b['top'] > 3.5 and b['area'] > 30:
@@ -464,7 +495,7 @@ def km_job(km):
         O = np.array(OBJ, float).reshape(-1, 4); O = O[inside(t, O[:, 1:3])] if len(O) else O; O = O[np.lexsort((O[:, 2], O[:, 1], O[:, 0]))] if len(O) else O
         t.u8('ok', O[:, 0]); t.d2('ov', t.q(O[:, 1:3]), 2); t.u8('oy', np.round(O[:, 3] / (2 * math.pi) * 256).astype(int) & 255)
         # House doors (surveyed) with the direction of the wall
-        p, _ = pts('ao_gebaeudeeingang'); t.d2('dv', t.q(p[inside(t, p)]), 2)
+        p, _ = pts('ao_gebaeudeeingang'); p = p if AMS is None else np.array(adoor, float).reshape(-1, 2); t.d2('dv', t.q(p[inside(t, p)]), 2)
         # Trees: street trees, park trees, and what OpenStreetMap knows in the yards; woods are filled up.
         TR = []
         GEN = dict(Tilia=0, Acer=1, Quercus=2, Platanus=3, Aesculus=4, Betula=5, Pinus=6, Picea=6, Abies=6, Taxus=6, Larix=6, Pseudotsuga=6, Thuja=6, Chamaecyparis=6, Populus=7, Prunus=8, Robinia=1, Fraxinus=1, Ulmus=0, Fagus=2, Carpinus=0)

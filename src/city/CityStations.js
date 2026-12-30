@@ -1,6 +1,7 @@
 // Berlin Life — CityStations (Dec 2026): the stations of the game at their real place in the open city.
 // Data: public/assets/city/stations.json (tools/city/build_rails.py): place → lines + street entrances from OpenStreetMap and the
 // survey of the city. Stairs that lead down are really there: a tiled pit with steps, railings and the blue U or green S.
+import { inAms } from './Amsterdam.js';
 import * as THREE from 'three';
 import { U } from './CityMaterials.js';
 import { photo } from '../state/Outdoor.js';
@@ -19,7 +20,8 @@ export class CityStations {
   find(line, idx, name) { const n = s => (s || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''); return this.places.find(p => p.l.some(l => l[0] === line && l[1] === idx)) || this.places.find(p => n(p.n) === n(name)) || null; }
   /** Entrance to arrive at: the one closest to the platform of that line (or to a given street point). */
   arrival(place, line, at) { const l = place.l.find(q => q[0] === line) || place.l[0], c = at || [l[2], l[3]]; return this.entries.filter(e => e.place === place).sort((a, b) => Math.hypot(a.x - c[0], a.z - c[1]) - Math.hypot(b.x - c[0], b.z - c[1]))[0]; }
-  nearest(x, z) { let b = null, bd = 1e9; for (const e of this.entries || []) { const d = Math.hypot(e.x - x, e.z - z); if (d < bd) { bd = d; b = e; } } return b && { e: b, d: bd }; }
+  /** `ams` = the ways in to the stations of Amsterdam (walk/Ams.js). */
+  nearest(x, z) { let b = null, bd = 1e9; for (const e of (inAms(x) ? this.ams : this.entries) || []) { const d = Math.hypot(e.x - x, e.z - z); if (d < bd) { bd = d; b = e; } } return b && { e: b, d: bd }; }
   // ── Platforms above the street: slab, posts and a long roof on the real outline ──
   platforms(t) {
     if (!DATA.list) { DATA.ready.then(() => t.root && this.platforms(t)); return; } const own = (x, z) => DATA.list.some(s => Math.abs(s.x - x) < 200 && Math.abs(s.z - z) < 200 && s.p.some(p => p.s.some(a => { const m = (a[5] + a[6]) / 2; return Math.hypot(a[0] + a[3] * m - x, a[1] + a[4] * m - z) < 8; })));

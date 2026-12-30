@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Berlin Life — last step: make the tiles as small as they can be.   python3 pack_tiles.py <tiles from build_tiles.py> <final folder>
-The ground raster is stored as the difference with the row above, libdeflate (pip install deflate) packs better than gzip, and the cover picture goes to 1 m outside the Ring."""
+The ground raster is stored as the difference with the row above, libdeflate (pip install deflate) packs better than gzip, and the cover picture goes to 1 m outside the Ring (and outside the centre of Amsterdam)."""
 import sys, os, struct, json, gzip, numpy as np, cv2
 from multiprocessing import Pool
 A, B = sys.argv[1:3]
@@ -14,7 +14,7 @@ def job(f):
     w = f'{B}/{n}.webp'
     if not os.path.exists(w):
         i, j = map(int, n.split('_')); im = cv2.imread(f'{A}/{n}.webp', cv2.IMREAD_COLOR)
-        if not (-18 <= i <= 9 and -8 <= j <= 9): im = cv2.resize(im, (500, 500), interpolation=cv2.INTER_AREA).astype(int) // 32 * 32; im[im > 210] = 255; im = im.astype('u1')
+        if not (-18 <= i <= 9 and -8 <= j <= 9 or -128 <= i <= -114 and -3 <= j <= 9): im = cv2.resize(im, (500, 500), interpolation=cv2.INTER_AREA).astype(int) // 32 * 32; im[im > 210] = 255; im = im.astype('u1')
         cv2.imwrite(w, im, [cv2.IMWRITE_WEBP_QUALITY, 101])
     return os.path.getsize(o), os.path.getsize(w)
 if __name__ == '__main__':

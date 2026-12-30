@@ -168,3 +168,8 @@ Code: `src/districts/ber/` en `src/walk/Airport.js`. Bouwwijze: `docs/OPEN-WORLD
 - **Kleiner of anders:** de hal binnen is 150 × 88 m (echt 213 × 125), aankomst en vertrek liggen op één niveau, het bezoekersterras staat op het dak van de pier. Het kunstwerk onder het dak is niet nagemaakt: er hangen 200 papieren vliegtuigjes.
 - **Verzonnen:** maatschappijen, vluchtnummers, alle mensen en gesprekken, prijzen, het bord met namen, Herr Sobek.
 - **Los op beeld bekeken:** terminal dag en nacht, platform, hal, station, terras, stationshuisjes, Schönefeld, Selchow. **Niet gezien:** het lopende spel, iPhone en iPad, de rit met de FEX en de overgang van trein naar perron.
+
+## Amsterdam and Schiphol (30 Dec 2026)
+- **By eye or invented:** everything inside Schiphol, the shops there, the boat and its skipper, prices of boat and herring, colours of the houses, which house gets which gable. Tickets: €3.40 for an hour of GVB, train €3.70 or €6.20 (prices of 2026).
+- **Went wrong first:** in the 3D BAG a high and a low part of one house have walls between them; half of them looked inwards and roofs seemed to float. `build_tiles.py` now takes the direction of the wall itself.
+- **Went wrong first:** a comment put before code on the same line, again (Timetable.js). Found by the code check.

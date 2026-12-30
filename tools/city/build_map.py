@@ -81,11 +81,11 @@ if __name__ == '__main__':
     class H(osmium.SimpleHandler):
         def node(s, n):
             if n.tags.get('place') in ('suburb', 'borough', 'quarter', 'neighbourhood', 'town') and 'name' in n.tags: P.append((n.location.lon, n.location.lat, n.tags['place'], n.tags['name']))
-    H().apply_file(f'{D}/berlin.osm.pbf')
+    AMS = os.path.exists(f'{D}/years.npz'); H().apply_file(f'{D}/' + ('Amsterdam.osm.pbf' if AMS else 'berlin.osm.pbf'))   # Amsterdam: build_ams.py
     from pyproj import Transformer
-    tr = Transformer.from_crs(4326, 25833, always_xy=True); hood = []
+    tr = Transformer.from_crs(4326, 28992 if AMS else 25833, always_xy=True); hood = []
     for lon, lat, k, n in P:
-        x, y = tr.transform(lon, lat); x -= 392000; z = 5820000 - y
+        x, y = tr.transform(lon, lat); x -= 182000 if AMS else 392000; z = (488000 if AMS else 5820000) - y
         if (int(x // 1000), int(z // 1000)) in set(KM): hood.append([round(x), round(z), dict(borough=0, town=0, suburb=0, quarter=1, neighbourhood=2)[k], n])
     json.dump(dict(names=names, s=[[r, x, z, a, ix[n]] for r, x, z, a, n in rows]), open(f'{O}/map_names.json', 'w'), separators=(',', ':'), ensure_ascii=False)
     json.dump(dict(o=[i0 * 4000, j0 * 4000], w=A.shape[1], h=A.shape[0], a=[f'{i}_{j}' for i, j in KM], b=sorted(f'{i}_{j}' for i, j in B), d=sorted(hood, key=lambda q: q[2]),

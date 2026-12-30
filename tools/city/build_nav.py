@@ -41,13 +41,14 @@ def scan(pbf, out):
                 except osmium.InvalidLocationError: pass
     H().apply_file(pbf, locations=True, idx='flex_mem'); pickle.dump((roads, nodes, rest, areas), open(out, 'wb'), -1); print(len(roads), 'ways', len(rest), 'restrictions', len(areas), 'areas')
 
+AMS = os.environ.get('CITY') == 'ams'   # Amsterdam (build_ams.md): only `foot`; afterwards join w2/index.json with the one of Berlin
 def metres(roads):
     from pyproj import Transformer
-    T = Transformer.from_crs(4326, 25833, always_xy=True); ids, lon, lat = {}, [], []
+    T = Transformer.from_crs(4326, 28992 if AMS else 25833, always_xy=True); ids, lon, lat = {}, [], []
     for w in roads:
         for n, a, b in w[3]:
             if n not in ids: ids[n] = len(lon); lon.append(a); lat.append(b)
-    e, n = T.transform(np.array(lon), np.array(lat)); return ids, np.round((e - 392000) * Q).astype(np.int64), np.round((5820000 - n) * Q).astype(np.int64)
+    e, n = T.transform(np.array(lon), np.array(lat)); return ids, np.round((e - (182000 if AMS else 392000)) * Q).astype(np.int64), np.round(((488000 if AMS else 5820000) - n) * Q).astype(np.int64)
 
 class Ground:
     """What stands where in the game: 1 road 2 pavement 3 house 4 water 5 green 6 path 0 yard, 255 no tile."""

@@ -387,3 +387,20 @@ The FEX (30 Dec 2026, roadmap 30) runs every 15 minutes from Hauptbahnhof over P
 - **The station is a room** (`districts/ber/station.js`): six tracks under the terminal. `goOn()` in `Rooms.js` leads from one room straight into the next and can name another door to the street.
 - A room of 150 m needs more view than a shop: `player.__wideRoom = [metres, now]`, every frame (`RenderBase.js`).
 - Offices there never get the stone front of 1900 (`CityWorker.js`, by tile number).
+
+## Amsterdam (30 Dec 2026, roadmap 32)
+139 km² at true scale: the city from Noord to the Zuidas and Schiphol with the railway in between. Made by the same tools and drawn by the same engine as Berlin.
+- **Where:** in the same city metres, 60 km to the west: `x = X_rd − 182000`, `z = 488000 − Y_rd` (EPSG:28992). Centraal ≈ −60100, 50 · Schiphol ≈ −69650, 7670. For the tools it is written as if it were UTM:
+  km square (X, Y) of the Dutch grid = (X + 210, Y + 5332). Flat: no `h/` files, the last known height goes on.
+- **What asks where you are:** `src/city/Amsterdam.js`: `inAms(x)` (metres), `AMS(i)` (number of a tile). Never compare with −40000 yourself in new code.
+- **Other there:** façade sheets and paving (`tex_ams/`, `ktx_ams/`; `CityStream.city()` swaps the whole set, the two cities never show at once), house colours `PALA`, gables and hoisting beams (`gableFront`), openings
+  (`OPENA` in CityMaterials.js), deeper canals, shops only where one is, `NAMED` for the look of known buildings, bicycles along the water, no police cars (CityLife.js).
+- **Off there** (`abroad()` in walk/Ams.js, `out` in walk/Frame.js): police, jobs, encounters, finds, special days, your own cars, fairs, roofs. They sleep and wake up in Berlin.
+- **Trains, metro, tram:** real timetable of GVB and NS (`ams_lines.json`, `ams_timetable.json`, lines with `ams`; `Timetable.of(x)` = the lines of this city). Trains leave on the minute but run as fast as the RE of Berlin.
+  Trams you get on in the street. Metro and trains: signs at the ways in, `src/walk/Ams.js`. In a tunnel the question where to get off. Railways lie at 5 m on bridges and banks everywhere, tunnels go down with 3 %.
+- **Schiphol:** `src/districts/schiphol/` (arrivals hall, platforms). **The centre:** `src/districts/amsterdam/` (boat, ferry, magnet, herring, fourteen places to look at).
+- **There and back** until the flight exists (roadmap 31): GOD menu, or the desk “Flights to Berlin” in the hall. The flight should end with `below('plane')` of walk/Ams.js.
+- **Tools:** `tools/city/ams/`: `fetch.py` (3D BAG, BGT, photo, trees), `osm_extract.py`, `bag2bin.py`, `prep.py` → `build_tiles.py <data> <out> <km ids>` (15 to 40 s per km²) → `pack_tiles.py`, `build_far.py`, `build_map.py` →
+  `mapA.webp`, `map_ams.json`, `map_ams_names.json` → `build_ams_air.py`, `ams_index.py`, `CITY=ams build_nav.py foot` (join `w2/index.json` afterwards) → `ams/timetable_days.py`, `build_ams_lines.py` → commit on `city-tiles`.
+  Paths in `tools/city/ams/` are those of the work folder: change them first. `build_facades_ams.py` draws the sheets, `build_sharp.py … ktx_ams ams` the sharp ones. `ams/departures.mjs` prints what the stations would show.
+- **More of the city:** add km squares to `squares.py` and run the same line. **Honest limits:** windows, doors and gables follow rules by year of building, they are not measured; bridges are flat; no inside of Centraal; no cars to drive; bus lines are left out.

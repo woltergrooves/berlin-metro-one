@@ -21,15 +21,20 @@ function regio(L, n) {
 export const Timetable = {
   lines: null, places: null, ready: null, anchor: null, free: false,
   load() {
-    return (this.ready ||= Promise.all([buf('lines.json'), buf('timetable.json'), buf('stations.json'), buf('regio.json').catch(() => [])]).then(([L, T, P, R]) => {
-      this.places = P; const lines = L.map((l, i) => {
-        let p = [], x = 0, z = 0; for (let k = 0; k < l.x.length; k++) { x += l.x[k]; z += l.z[k]; p.push([x / 10, z / 10, l.h ? l.h[k] / 10 : 0]); } p = liftLine(l.r, p); const s = [0]; for (let k = 1; k < p.length; k++) s.push(s[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
-        const t = T.L[i], o = { i, k: l.k, ref: l.r, colour: l.c, to: l.to, p, s, L: s.at(-1), stops: l.s, box: p.reduce((b, q) => [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])], [1e9, 1e9, -1e9, -1e9]) };
-        o.P = t.p.map(([f, a, w]) => { const n = a.length, idx = Array.isArray(f) ? f : a.map((_, k) => f + k), A = [], D = []; let c = 0; for (let k = 0; k < n; k++) { c += a[k] * T.unit; const d = k ? Math.abs(l.s[idx[k]][0] - l.s[idx[k - 1]][0]) : 0, arr = k ? Math.max(c, D[k - 1] + d / V[l.k] + 8) : 0; A.push(arr); D.push(Math.max(c + (w ? w[k] * T.unit : 0), arr)); } return { idx, A, D, total: D[n - 1] + DWELL[l.k] }; });
+    return (this.ready ||= Promise.all([buf('lines.json'), buf('timetable.json'), buf('stations.json'), buf('regio.json').catch(() => []), buf('ams_lines.json').catch(() => []), buf('ams_timetable.json').catch(() => ({ L: [] }))]).then(([L, T, P, R, AL, AT]) => {
+      // The NS leaves on the minute but runs as fast as the RE of Berlin: Schiphol to Centraal in about seven minutes instead of seventeen
+      this.places = P; const real = (L, T, i0, lift) => L.map((l, i) => {
+        let p = [], x = 0, z = 0; for (let k = 0; k < l.x.length; k++) { x += l.x[k]; z += l.z[k]; p.push([x / 10, z / 10, l.h ? l.h[k] / 10 : 0]); } if (lift) p = liftLine(l.r, p); const s = [0]; for (let k = 1; k < p.length; k++) s.push(s[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
+        const t = T.L[i], o = { i: i + i0, k: l.k, ref: l.r, colour: l.c, to: l.to, p, s, L: s.at(-1), stops: l.s, box: p.reduce((b, q) => [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])], [1e9, 1e9, -1e9, -1e9]) };
+        o.P = t.p.map(([f, a, w]) => { const n = a.length, idx = Array.isArray(f) ? f : a.map((_, k) => f + k), A = [], D = []; let c = 0; for (let k = 0; k < n; k++) { c += a[k] * T.unit; const d = k ? Math.abs(l.s[idx[k]][0] - l.s[idx[k - 1]][0]) : 0, arr = k ? (l.k === 'r' ? D[k - 1] + Math.round(d / V.r + 15) : Math.max(c, D[k - 1] + d / V[l.k] + 8)) : 0; A.push(arr); D.push(l.k === 'r' ? arr + (k ? DWELL.r : 0) : Math.max(c + (w ? w[k] * T.unit : 0), arr)); } return { idx, A, D, total: D[n - 1] + DWELL[l.k] }; });
         o.D = Object.fromEntries('wfao'.split('').map(k => [k, (t[k] === 0 ? t.w : t[k]).map(([pi, ...d]) => { let c = 0; return { pi, t: d.map(v => (c += v) * T.unit) }; })])); o.boards = {}; return o;
-      }); lines.push(...regio(R, lines.length)); this.lines = lines; return lines;
+      }); const lines = real(L, T, 0, true); lines.push(...regio(R, lines.length));
+      // Amsterdam (tools/city/build_ams_lines.py): t = trams, l = metro, r = trains of the NS, all with `ams`. They come last, so the numbers of the lines of Berlin stay what they were
+      for (const l of AT.L.length === AL.length ? real(AL, AT, lines.length, false) : []) lines.push(Object.assign(l, { ams: true })); this.lines = lines; return lines;
     }).catch(e => { this.ready = null; console.error('[Berlin Life] timetable', e); throw e; }));
   },
+  /** The lines of the city where x lies: Berlin, or Amsterdam 60 km to the west. */
+  of(x) { const a = x < -40000; this._of ||= {}; return this.lines ? (this._of[a] ||= this.lines.filter(l => !!l.ams === a)) : []; },
   // ── Time ──
   /** Seconds since midnight, for everything that runs. */
   get S() { return this.free && this.anchor ? this.anchor.s + (performance.now() - this.anchor.at) / 1000 : clock.minute * 60; },

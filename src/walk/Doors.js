@@ -18,4 +18,4 @@ export function signPlace(s) { if (s.place === undefined) { const kind = globalT
 // The station you are close to: jobs, home, missions and stories listen to this (event metro-walk-place).
 export let placeNow = null, told = undefined;
 export function leavePlace() { placeNow = null; if (told) document.dispatchEvent(new CustomEvent('metro-walk-place', { detail: { ctx: null } })); told = undefined; }
-export function tellPlace(x, z) { if (globalThis.BerlinSpeedTest?.on) return; const n = you.riding ? null : city.stations.nearest(x, z); placeNow = n && n.d < 220 ? n.e.place : null; const k = placeNow?.n || null; if (k === told) return; told = k; document.dispatchEvent(new CustomEvent('metro-walk-place', { detail: { ctx: k ? { name: k } : null } })); }
+export function tellPlace(x, z) { if (globalThis.BerlinSpeedTest?.on) return; const n = you.riding || x < -40000 ? null : city.stations.nearest(x, z); placeNow = n && n.d < 220 ? n.e.place : null; const k = placeNow?.n || null; if (k === told) return; told = k; document.dispatchEvent(new CustomEvent('metro-walk-place', { detail: { ctx: k ? { name: k } : null } })); }

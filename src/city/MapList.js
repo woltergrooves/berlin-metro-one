@@ -52,7 +52,7 @@ export class MapList {
     const M = this.map, [, icon] = KINDS[k];
     if (k === 'sights') return (M.sights?.() || []).map(p => ({ name: p.name, x: p.x, z: p.z, icon: 'star', sub: p.done ? 'You have been here' : 'Not seen yet', done: p.done })).concat(M.places().filter(p => SHOP[p.kind]?.[0] === k).map(p => ({ name: p.name, x: p.x, z: p.z, icon: SHOP[p.kind][1], sub: p.label })));
     if (k === 'food' || k === 'night' || k === 'shops') return M.places().filter(p => SHOP[p.kind]?.[0] === k).map(p => ({ name: p.name, x: p.x, z: p.z, icon: SHOP[p.kind][1], sub: p.label, shut: !M.openNow(p) }));
-    if (k === 'stations') return M.stations.places.map(p => { const [x, z] = M.hub(p); return { name: p.n, x, z, icon: p.l.some(l => l[0][0] === 'U') ? 'U' : 'S', st: p, sub: '', s: 0.6 }; });
+    if (k === 'stations') return M.stops.map(p => { const [x, z] = M.hub(p); return { name: p.n, x, z, icon: p.on ? 'train' : p.l.some(l => l[0][0] === 'U') ? 'U' : 'S', st: p, sub: '', s: 0.6 }; });
     if (k === 'stops') return M.halts().map(p => ({ name: p.name, x: p.x, z: p.z, icon: 'H', sub: p.label, s: 0.9 }));
     if (k === 'hoods') return (M.m?.d || []).filter(q => q[2] <= 1).map(([x, z, r, n]) => ({ name: n, x, z, icon, sub: r ? 'Neighbourhood' : 'District', s: 0.14 }));
     if (k === 'yours') return M.marks().map(p => ({ name: p.name, x: p.x, z: p.z, icon: p.icon, sub: p.label || '' }));

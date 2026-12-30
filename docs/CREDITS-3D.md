@@ -105,6 +105,11 @@ Geoportal Berlin, 3D-Gebäudemodelle LoD2 (as of March 2026) and TrueDOP 2026 (r
 
 | What | Source | Licence |
 |---|---|---|
+| Amsterdam: buildings, roofs, year of building (Dec 2026) | 3D BAG v2025.09.03, TU Delft 3D geoinformation and 3DGI | CC BY 4.0 |
+| Amsterdam: carriageways, pavements, water, green, fences, lamps, bins | BGT, Kadaster via PDOK | open data |
+| Amsterdam: roof colour, grass and soil, view from the air | Beeldmateriaal Nederland via PDOK | CC BY 4.0 |
+| Amsterdam: trees | Gemeente Amsterdam, api.data.amsterdam.nl | open data |
+| Amsterdam: timetable of GVB and NS | OVapi, gtfs-nl of 30 Dec 2026 | open data |
 | Buildings, roofs, heights | Geoportal Berlin, 3D building model LoD2 | dl-de/zero-2-0 |
 | South of the city (BER, Schönefeld, 60 km²): buildings LoD2, terrain DGM1, aerial photo DOP20c | © GeoBasis-DE/LGB, daten.geobasis-bb.de (Daten geändert) | dl-de/by-2-0 |
 | South of the city: carriageways, runways, aprons, taxiway lines, lamps, stands | © OpenStreetMap contributors | ODbL |

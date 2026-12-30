@@ -2,6 +2,7 @@
 // Stick = fly where you look, faster the higher you are. The yellow button lands you on the ground below. While you fly, the map picture of the
 // whole of Berlin lies under the houses, so that there is ground everywhere, also where no tiles are loaded: the city's own aerial photo of 2024
 // (public/assets/city/air0.webp, air/<i>_<j>.webp, tools/city/build_air.py). glide(): the flight by itself, to a point on the map.
+import { inAms } from './Amsterdam.js';
 import * as THREE from 'three';
 import { H, heightUniforms } from './CityHeights.js';
 const base = new URL('/assets/city/', location.href).href, MAX = 1500;
@@ -9,7 +10,7 @@ export class CityFly {
   constructor(city) { this.city = city; this.on = false; this.h = 0; this.v = 0; this.tiles = new Map(); this.group = new THREE.Group(); this.group.name = 'City_FlyGround'; this.group.visible = false; city.root.add(this.group); this.index = null; }
   start(h = 40) { this.on = true; this.auto = null; this.h = 0; this.lift = h; this.v = 0; this.group.visible = true; this.load(); }
   stop() { this.on = false; this.auto = null; this.h = 0; this.group.visible = false; for (const t of this.tiles.values()) { t.removeFromParent(); t.material.uniforms.map.value?.dispose(); t.material.dispose(); } this.tiles.clear(); this.city.stream.far = this.far0 ?? this.city.stream.far; }
-  async load() { this.far0 ??= this.city.stream.far; if (!this.index) { const j = await fetch(base + 'map.json').then(r => r.json()).catch(() => null); if (!j) return; this.index = { o: j.o, w: j.w, h: j.h, b: new Set(j.b) }; } if (this.on && !this.tiles.has('all')) { const m = this.index; this.plane('all', 'air0', m.o[0], m.o[1], m.w * 16, m.h * 16, -1.2, -20); } }
+  async load() { this.far0 ??= this.city.stream.far; const west = !!this.city.stream.region; if (west !== this.west) { this.west = west; this.index = null; } if (!this.index) { const j = await fetch(base + (west ? 'map_ams.json' : 'map.json')).then(r => r.json()).catch(() => null); if (!j) return; this.index = { o: j.o, w: j.w, h: j.h, b: new Set(j.b) }; } if (this.on && !this.tiles.has('all')) { const m = this.index; this.plane('all', west ? 'airA' : 'air0', m.o[0], m.o[1], m.w * 16, m.h * 16, -1.2, -20); } }
   plane(key, file, x, z, w, h, y, order) {
     const m = new THREE.ShaderMaterial({ name: 'City_FlyGround', depthWrite: false, uniforms: { ...heightUniforms, map: { value: null }, day: { value: 1 }, fogC: { value: new THREE.Color() }, fogR: { value: new THREE.Vector2(1, 2) } },
       vertexShader: '#include <common>\nvarying vec2 u; varying float d; void main(){ u = uv; vec4 p = modelViewMatrix * vec4(position, 1.); ' + (H.off ? '' : 'if (chO.z > .5) p.xyz += viewMatrix[1].xyz * cityHeight((modelMatrix * vec4(position, 1.)).xz); ') + 'd = -p.z; gl_Position = projectionMatrix * p; }',
@@ -33,7 +34,7 @@ export class CityFly {
     if (this.auto) { if (Math.hypot(p.input.moveX, p.input.moveY) > 0.5) this.auto = null; else return this.steer(p, dt); }   // the stick takes over
     if (this.lift > 0) { const k = Math.min(this.lift, dt * 45); this.lift -= k; this.h += k; }
     const f = p.input.moveY, s = p.input.moveX, len = Math.min(1, Math.hypot(f, s)), goal = len * (14 + Math.min(330, this.h * 0.75)); this.v += (goal - this.v) * (1 - Math.exp(-dt * (len ? 1.6 : 5))); if (this.v < 0.05) return [x, z]; if (len > 0.02) this.dir = [f / Math.hypot(f, s), s / Math.hypot(f, s)]; const [a, b] = this.dir || [1, 0], k = this.v * dt, c = Math.cos(p.pitch);
-    this.h = Math.max(1.5, Math.min(MAX, this.h + Math.sin(p.pitch) * a * k)); return [Math.max(-23000, Math.min(24000, x + (b * Math.cos(p.yaw) - a * Math.sin(p.yaw) * c) * k)), Math.max(-19500, Math.min(20500, z + (-b * Math.sin(p.yaw) - a * Math.cos(p.yaw) * c) * k))];
+    this.h = Math.max(1.5, Math.min(MAX, this.h + Math.sin(p.pitch) * a * k)); const E = inAms(x) ? [-72400, -56000, -2300, 9000] : [-23000, 24000, -19500, 20500]; return [Math.max(E[0], Math.min(E[1], x + (b * Math.cos(p.yaw) - a * Math.sin(p.yaw) * c) * k)), Math.max(E[2], Math.min(E[3], z + (-b * Math.sin(p.yaw) - a * Math.cos(p.yaw) * c) * k))];
   }
   update(x, z) {
     const st = this.city.stream, want = this.h > 90 ? Math.min(4300, 2600 + this.h * 4) : this.far0; if (Math.abs(want - st.far) > 250) st.far = want;

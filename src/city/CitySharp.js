@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { U } from './CityMaterials.js';
+import { OWN } from './CityTextures.js';
 import { device } from '../state/Device.js';
 
 const N = 21, status = { state: 'waiting', ms: 0, mb: 0, error: null };
@@ -17,18 +18,20 @@ class Stack {
   }
   texture() { const { mips } = this, t = new THREE.CompressedArrayTexture(mips, mips[0].width, mips[0].height, N, this.format, THREE.UnsignedByteType); t.colorSpace = this.srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; t.onUpdate = () => { t.mipmaps = mips.map(m => ({ width: m.width, height: m.height, data: null })); this.mips = null; t.onUpdate = null; }; return t; }
 }
-export async function sharpen(renderer) {
-  if (status.state !== 'waiting' || !renderer || localStorage.getItem('berlin-sharp') === '0') return; status.state = 'loading'; const t0 = performance.now();
+/** Another city (CityStream.textures): start again. */
+export function blunt() { status.run = (status.run || 0) + 1; status.state = 'waiting'; status.mb = 0; }
+export async function sharpen(renderer, ams = false) {
+  if (status.state !== 'waiting' || !renderer || localStorage.getItem('berlin-sharp') === '0') return; status.state = 'loading'; const run = status.run, own = ams ? OWN : [], t0 = performance.now();
   const loader = new KTX2Loader().setTranscoderPath(new URL('/assets/basis/', location.href).href).setWorkerLimit(device.lean ? 1 : 2).detectSupport(renderer);
   try {
     if (!loader.workerConfig?.astcSupported && !loader.workerConfig?.bptcSupported) throw new Error('no ASTC or BC7 on this device');
     const base = new URL('/assets/city/ktx/', location.href).href;
     for (const [k, key, srgb] of [['c', 'facC', true], ['n', 'facN', false]]) {
-      const S = new Stack(srgb, device.lean ? 1 : 0), many = device.lean ? [0] : [0, 1, 2]; let i = 0; await Promise.all(many.map(async () => { while (i < N) { const j = i++; S.put(j, await loader.loadAsync(`${base}${k}${String(j).padStart(2, '0')}.ktx2`)); } }));
-      const t = S.texture(); renderer.initTexture(t); const old = U[key].value; U[key].value = t; setTimeout(() => old?.dispose(), 500);
+      const S = new Stack(srgb, device.lean ? 1 : 0), many = device.lean ? [0] : [0, 1, 2]; let i = 0; await Promise.all(many.map(async () => { while (i < N) { const j = i++; S.put(j, await loader.loadAsync(`${own.includes(j) ? base.replace('ktx/', 'ktx_ams/') : base}${k}${String(j).padStart(2, '0')}.ktx2`)); } }));
+      if (run !== status.run) return; const t = S.texture(); renderer.initTexture(t); const old = U[key].value; U[key].value = t; setTimeout(() => old?.dispose(), 500);
     }
     status.state = 'done';
-  } catch (e) { status.state = 'off'; status.error = String(e.message || e); console.info('[City] sharp façades stay off:', status.error); } finally { loader.dispose(); status.ms = Math.round(performance.now() - t0); }
+  } catch (e) { if (run !== status.run) return; status.state = 'off'; status.error = String(e.message || e); console.info('[City] sharp façades stay off:', status.error); } finally { loader.dispose(); status.ms = Math.round(performance.now() - t0); }
 }
 export const Sharp = { status: () => ({ ...status }) };
 (globalThis.BerlinDev ??= {}).Sharp = Sharp;

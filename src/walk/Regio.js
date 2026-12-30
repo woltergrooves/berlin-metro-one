@@ -14,7 +14,7 @@ import { BER, DOOR, below, depart } from './Airport.js';
 
 /** Stations of the game that carry another name. */
 const SAME = { Spandau: 'Rathaus Spandau' }, NEAR = 160, RED = '#c4121f'; let L = null, root = null, kit = null, t0 = 0; const tex = new Map();
-const lines = () => (TT.lines || []).filter(l => l.k === 'r');
+const lines = () => (TT.lines || []).filter(l => l.k === 'r' && !l.ams);
 /** The stops: { n, x, z (the board), found, on: [[line, stop]] } */
 export function stops() {
   if (L || !lines().length || !city?.stations.places?.length) return L || []; const M = new Map(); for (const l of lines()) l.stops.forEach(([s, n], k) => { let q = M.get(n); if (!q) { const p = n === BER ? [DOOR.x + 3.4, DOOR.z + 1.2] : TT.at(l, s), st = city.stations.places.find(v => v.n === (SAME[n] || n)), e = st && (city.stations.arrival(st, null, [p[0], p[1]]) || st); M.set(n, q = { n, x: e?.x ?? p[0], z: e?.z ?? p[1], dir: e?.dir ?? 0, w: e?.w ?? 3, st: !!st, on: [] }); } q.on.push([l, k]); }); return (L = [...M.values()]);
