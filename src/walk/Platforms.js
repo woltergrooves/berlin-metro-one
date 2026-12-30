@@ -7,7 +7,7 @@ import { arrive, hide } from './Arrive.js';
 import { goUnder, platformBelow } from './Stairs.js';
 import { resetCam } from './Wheels.js';
 import { stopRide } from './Ride.js';
-import { roofs, drive, life2 } from './World.js';
+import { roofs, decks, drive, life2 } from './World.js';
 import { action, showBar, fade } from './Screen.js';
 
 /** No longer on a platform (you do not move). */
@@ -16,7 +16,7 @@ export function standOff() { if (you.perch?.platform) you.perch = null; if (city
 export async function onto(line, idx, k = 0, spot = null) {
   if (onto.busy) return true; onto.busy = true; const p0 = game.player; try {
     fade(true, ''); const c = build(); await Promise.all([c.stations.ready, c.plats.ready]); const p = c.plats.find(line, idx, k); if (!p) throw new Error(`no platform ${line} ${idx}`); if (!p0.__walk3d) you.ctx = { name: p.n, line, returnKind: 'u8', index: 18 };
-    const t = c.plats.top(p), [x, , z] = c.plats.spot(p, t.u, t.v); if (!p0.__walk3d || !c.stream.loaded(x, z, 60)) await arrive(x, z, true); else { roofs?.leave(); standOff(); if (drive?.kind) { drive.drop(); resetCam(); } you.riding = null; c.rail.ride = null; you.auto = null; you.stairY = 0; } await c.plats.ensure(p);
+    const t = c.plats.top(p), [x, , z] = c.plats.spot(p, t.u, t.v); if (!p0.__walk3d || !c.stream.loaded(x, z, 60)) await arrive(x, z, true); else { roofs?.leave(); decks?.leave(); standOff(); if (drive?.kind) { drive.drop(); resetCam(); } you.riding = null; c.rail.ride = null; you.auto = null; you.stairY = 0; } await c.plats.ensure(p);
     stand(p, spot?.u ?? t.u, spot?.v ?? t.v, spot ? null : t.yaw); status.platforms = (status.platforms || 0) + 1; game.ui?.notify?.(`${line} · ${p.n}`); return true;
   } catch (e) { status.error = String(e); console.error('[City] platform', e); if (p0.__walk3d) hide(); onto.failed = performance.now(); platformBelow(line, idx); return false; } finally { onto.busy = false; setTimeout(() => fade(false), 80); }
 }
