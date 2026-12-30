@@ -1,5 +1,5 @@
 // Berlin Life — CityNightRace (24 Dec 2026, roadmap 8e): on Wednesdays and Saturdays, from ten at night, there is a race somewhere in Berlin. It is not allowed.
-//   where    one street a night, from the date and the weekday of the clock, so for everybody the same (RACES in data/underworld.js); the way itself comes from CityRoute, by car
+//   where    one street a night, one of the three starts nearest to where you are when you look at it first that day (state/Near.js, RACES in data/underworld.js); the way itself comes from CityRoute, by car
 //   start    Rafik stands on the pavement with two friends, three cars stand at the kerb. You drive up, he comes to your window, you put money in (Encounters.js)
 //   race     the others are cars of the traffic with a way of their own (`c.racer` in CityLife.drive): no red lights, round whatever is in the way, a little slower far ahead of you and a little
 //            faster far behind. Lights in the street show where to go; nobody checks which way you take in between
@@ -8,6 +8,7 @@
 import { DRIVERS, HOURS, NIGHTS, RACES, RAFIK, STAKES } from '../data/underworld.js';
 import { TOP } from '../data/cars.js';
 import { clock } from '../state/Clock.js';
+import { near } from '../state/Near.js';
 import { limit } from '../state/Limit.js';
 import { special } from '../state/SpecialDay.js';
 import { readSection, writeSection } from '../state/Store.js';
@@ -24,7 +25,10 @@ export class CityNightRace {
   get night() { const m = clock.minute / 60; return (m >= HOURS[0] || m < HOURS[1]) && (!!this.forced || NIGHTS.includes(this.day) && limit.left('race') > 0); }
   /** The night belongs to the day on which it began. */
   get date() { return special.day.n * 7 + this.day; }
-  get tonight() { return this.forced || RACES[Math.floor(h(this.date) * RACES.length)]; }
+  get tonight() {
+    if (this.forced) return this.forced; if (this.tn?.[0] === this.date) return this.tn[1]; const a = near.here(), id = a && this.city.stations.places?.length ? near.pin(`race:${this.date}`, () => { const L = RACES.filter(r => r.id !== this.bad).map(r => { const p = this.spot(r.from); return p && [Math.hypot(p[0] - a[0], p[1] - a[1]), r.id]; }).filter(Boolean).sort((p, q) => p[0] - q[0]).filter((q, _, A) => q[0] < A[0][0] * 1.5 + 1200).slice(0, 3); return L.length ? L[Math.floor(h(this.date) * L.length)][1] : null; }, 2) : null, r = RACES.find(q => q.id === id);
+    if (r) this.tn = [this.date, r]; return r || RACES[Math.floor(h(this.date) * 5)];
+  }
   spot(p) { if (Array.isArray(p)) return p; const q = this.city.stations.places?.find(k => k.n === p); return q ? [q.x, q.z] : null; }
   // ── The meeting ──
   /** The way of tonight, and where everybody stands. */

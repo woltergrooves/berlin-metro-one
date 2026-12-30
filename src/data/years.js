@@ -38,6 +38,8 @@ export const JOBS = { praxis: ['At the desk', 'Dr. Behm’s practice', 'Three ho
 // ── The book ── if: does it fit your week · w: how remarkable · was: for “Was …, … and …. Not in that order.” · t: the sentence, one of several
 const n = v => Math.round(v), S = (v, a, b) => (n(v) === 1 ? a : b);
 export const LINES = [
+  { k: 'lift', if: m => m.lift > 0, w: m => 40 + m.lift * 4, t: [m => `Took ${m.lift === 1 ? 'a stranger' : `${m.lift} strangers`} along by car. None of them was going far.`] },
+  { k: 'lights', if: m => m.lights > 0, w: () => 42, t: [() => 'Won a race that began at a red light and was about ten euros.'] },
   { k: 'funeral', if: m => m.funeral > 0, w: () => 112, was: 'at the funeral of somebody who never was', t: [() => 'Was at the funeral of a man who never lived. There was not enough cake.'] },
   { k: 'landlord', if: m => m.landlord > 0, w: () => 111, was: 'the owner of ten letter boxes', t: [() => 'Bought a house. One wall of it is wet, and that wall is loved.'] },
   { k: 'betrayed', if: m => m.betrayed > 0, w: () => 110, t: [() => 'Sold a shoebox.'] },

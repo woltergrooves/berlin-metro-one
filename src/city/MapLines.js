@@ -31,8 +31,8 @@ export class MapTrip {
 export class MapLines {
   constructor(lines) {
     const pick = new Map(); for (const l of lines) if (l.k !== 'b') { const id = l.k + l.ref, o = pick.get(id); if (!o || l.L > o.L) pick.set(id, l); }
-    this.all = [...pick.values()].sort((a, b) => (a.k === b.k ? sortRef(a.ref, b.ref) : a.k === 'u' ? -1 : b.k === 'u' ? 1 : a.k === 'l' ? -1 : 1)).map(l => { const x = [], z = [], n = Math.max(2, Math.round(l.L / STEP) + 1); let i = 0; for (let k = 0; k < n; k++) { const s = Math.min(l.L, k * l.L / (n - 1)); while (i < l.s.length - 2 && l.s[i + 1] < s) i++; const f = Math.min(1, Math.max(0, (s - l.s[i]) / (l.s[i + 1] - l.s[i] || 1))), a = l.p[i], b = l.p[i + 1]; x.push(a[0] + (b[0] - a[0]) * f); z.push(a[1] + (b[1] - a[1]) * f); } return { k: l.k, ref: l.ref, to: l.to, col: l.k === 't' ? '#c8102e' : COL[l.ref] || l.colour || '#17803f', x, z, n, box: l.box }; });
-    for (const kind of ['u', 'l', 't']) this.bundle(this.all.filter(l => l.k === kind));
+    this.all = [...pick.values()].sort((a, b) => (a.k === b.k ? sortRef(a.ref, b.ref) : a.k === 'u' ? -1 : b.k === 'u' ? 1 : a.k === 'l' ? -1 : b.k === 'l' ? 1 : a.k === 'r' ? -1 : 1)).map(l => { const x = [], z = [], n = Math.max(2, Math.round(l.L / STEP) + 1); let i = 0; for (let k = 0; k < n; k++) { const s = Math.min(l.L, k * l.L / (n - 1)); while (i < l.s.length - 2 && l.s[i + 1] < s) i++; const f = Math.min(1, Math.max(0, (s - l.s[i]) / (l.s[i + 1] - l.s[i] || 1))), a = l.p[i], b = l.p[i + 1]; x.push(a[0] + (b[0] - a[0]) * f); z.push(a[1] + (b[1] - a[1]) * f); } return { k: l.k, ref: l.ref, to: l.to, col: l.k === 't' ? '#c8102e' : COL[l.ref] || l.colour || '#17803f', x, z, n, box: l.box }; });
+    for (const kind of ['u', 'l', 't']) this.bundle(this.all.filter(l => l.k === kind || kind === 'l' && l.k === 'r'));
   }
   /** Bus lines only when you ask for them: there are a hundred. */
   buses(lines) { if (this.b) return; this.b = true; const t = new MapLines(lines.map(l => (l.k === 'b' ? { ...l, k: 't' } : null)).filter(Boolean)); for (const l of t.all) { l.k = 'b'; l.col = '#8a4a86'; this.all.push(l); } }
@@ -53,7 +53,7 @@ export class MapLines {
   near(ref, x, z, d = 170) { const l = this.all.find(q => q.ref === ref); if (!l) return false; for (let k = 0; k < l.n; k += 2) if (Math.abs(l.x[k] - x) < d && Math.abs(l.z[k] - z) < d) return true; return false; }
   seen(l, box) { return !(l.box[0] > box[2] || l.box[2] < box[0] || l.box[1] > box[3] || l.box[3] < box[1]); }
   /** g has the map transform (metres). px = pixels per metre, w = width of a line in pixels, only = the one line to show clearly, dim = all of them pale (a MapTrip comes on top). */
-  draw(g, box, px, w, { kinds = k => k === 'u' || k === 'l', only = null, dim = false } = {}) {
+  draw(g, box, px, w, { kinds = k => k === 'u' || k === 'l' || k === 'r', only = null, dim = false } = {}) {
     const m = 60 / px + 80, B = [box[0] - m, box[1] - m, box[2] + m, box[3] + m], jump = Math.max(1, Math.min(8, Math.floor(5 / (px * STEP)))), L = this.all.filter(l => kinds(l.k) && this.seen(l, B)); g.lineJoin = g.lineCap = 'round';
     const path = (l, gap) => { g.beginPath(); let on = false; for (let k = 0; k < l.n; k += k + jump < l.n || k === l.n - 1 ? jump : l.n - 1 - k) { const x = l.x[k] + l.ox[k] * gap, z = l.z[k] + l.oz[k] * gap; if (x < B[0] || x > B[2] || z < B[1] || z > B[3]) { on = false; continue; } on ? g.lineTo(x, z) : g.moveTo(x, z); on = true; } };
     const T = l => l.k === 't' || l.k === 'b', wide = l => (l.k === 'b' ? w * 0.34 : T(l) ? w * 0.45 : w) * (l.ref === only ? 1.5 : 1), gap = l => (T(l) ? 0 : w * 1.12) / px, faint = l => dim || only && l.ref !== only; const order = [...L].sort((a, b) => T(b) - T(a) || (a.ref === only) - (b.ref === only));
@@ -66,7 +66,7 @@ export class MapLines {
   /** The numbers along the lines. at(x, z) → screen point; free(x, y, halfW, halfH) → is there room. every = how many pixels apart they should be at least. */
   badges(g, box, px, w, at, free, o = {}) { this.stamp(g, this.choose(g, box, px, w, at, free, o), o.size || 11, o.font); }
   /** Which numbers there is room for: [line, text, x, y, half width, x and z on the ground]. */
-  choose(g, box, px, w, at, free, { kinds = k => k === 'u' || k === 'l', only = null, every = 250, size = 11, font = 'Arial' } = {}) {
+  choose(g, box, px, w, at, free, { kinds = k => k === 'u' || k === 'l' || k === 'r', only = null, every = 250, size = 11, font = 'Arial' } = {}) {
     const gap = w * 1.12 / px, W = [], C = [], pad = size * 0.42, m = 40 / px; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${size}px ${font}`;
     this.all.forEach((l, i) => { if (!kinds(l.k) || only && l.ref !== only || !this.seen(l, box)) return; for (const { k, d } of this.spots(l, i)) { if (d * px < every * (l.k === 't' || l.k === 'b' ? 1.6 : 1) && d < (l.n - 1) * STEP) break; const x = l.x[k], z = l.z[k]; if (x < box[0] - m || x > box[2] + m || z < box[1] - m || z > box[3] + m) continue; const T = l.k === 't' || l.k === 'b', t = T && l.with[k]; if (t && t[0] !== l.ref) continue; C.push([d, i, l, x + (T ? 0 : l.ox[k] * gap), z + (T ? 0 : l.oz[k] * gap), t ? (t.length > 3 ? t.slice(0, 3).join(' ') + ' …' : t.join(' ')) : l.ref]); } });
     C.sort((a, b) => b[0] - a[0] || a[1] - b[1]); for (const [, , l, x, z, text] of C) { const [a, b] = at(x, z), hw = g.measureText(text).width / 2 + pad; if (free(a, b, hw + 2, size * 0.75 + 2)) W.push([l, text, a, b, hw, x, z]); } return W;

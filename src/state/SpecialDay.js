@@ -16,7 +16,7 @@ let now = null, rev = -1;
 export const special = {
   get day() { if (rev !== season.rev) { rev = season.rev; now = make(); } return now; }, get id() { return special.day.id; }, get district() { return special.day.district || null; },
   /** Does this kind of line run? k as in CityRail: u, l (S-Bahn), t tram, b bus. */
-  runs: k => !(special.id === 'strike' && special.on && k !== 'l' || special.id === 'snow' && k === 'b'),
+  runs: k => !(special.id === 'strike' && special.on && k !== 'l' && k !== 'r' || special.id === 'snow' && k === 'b'),
   /** No light here? Which old district (x, z) belongs to follows from the nearest middle. */
   dark(x, z) { if (special.id !== 'blackout') return false; let b = '', bd = 1e9; for (const k in OLD) { const d = Math.hypot(OLD[k][0] - x, OLD[k][1] - z); if (d < bd) { bd = d; b = k; } } return b === special.district; },
   /** The strike ends at 14:00, so you never lose a whole day. */

@@ -27,6 +27,7 @@ import { send } from './mail.js';
 import { Lot } from './CarLots.js';
 import { Pumps } from './CarPumps.js';
 import { CarFix } from './CarFix.js';
+import { near } from '../state/Near.js';
 import { CarBring } from './CarBring.js';
 import { atTime } from '../state/Hours.js';
 import { Shed } from './CarShed.js';
@@ -137,7 +138,7 @@ export class Cars {
 
   // ── Kleinkram ──
   /** Two private cars a week: [{ key, k, col, dent, price, who, at, flaw }] */
-  ads() { const w = weekNo(), used = {}; return [0, 1].map(i => { const h = n => chance(`carad:${i}`, n, w); let k = PRIVATE.kinds[Math.floor(h('kind') * PRIVATE.kinds.length)]; if (used[k]) k = k === 'city' ? 'hatch' : 'city'; used[k] = 1; const dent = Math.floor(h('dent') * 9), who = (Math.floor(h('who') * SELLERS.length) + i) % SELLERS.length; return { key: `ad:${w}:${i}`, k, col: PAINTS[k][Math.floor(h('col') * PAINTS[k].length)], dent, price: Math.max(12000, Math.round(CARS[k].price * (0.84 + 0.16 * h('price')) * (1 - dent * MOTOR.dent) / 1000) * 1000), who, at: PRIVATE.at[Math.floor(h('at') * PRIVATE.at.length)], flaw: Math.floor(h('flaw') * PRIVATE.flaw.length) }; }).filter(a => !cars.data.seen[a.key]); }
+  ads() { const w = weekNo(), used = {}; return [0, 1].map(i => { const h = n => chance(`carad:${i}`, n, w); let k = PRIVATE.kinds[Math.floor(h('kind') * PRIVATE.kinds.length)]; if (used[k]) k = k === 'city' ? 'hatch' : 'city'; used[k] = 1; const dent = Math.floor(h('dent') * 9), who = (Math.floor(h('who') * SELLERS.length) + i) % SELLERS.length; return { key: `ad:${w}:${i}`, k, col: PAINTS[k][Math.floor(h('col') * PAINTS[k].length)], dent, price: Math.max(12000, Math.round(CARS[k].price * (0.84 + 0.16 * h('price')) * (1 - dent * MOTOR.dent) / 1000) * 1000), who, at: near.station(`car:${w}:${i}`, { from: 700, to: 3600, days: 9 }) || PRIVATE.at[Math.floor(h('at') * PRIVATE.at.length)], flaw: Math.floor(h('flaw') * PRIVATE.flaw.length) }; }).filter(a => !cars.data.seen[a.key]); }
   /** You have agreed on the site: he waits next to it, today and tomorrow. */
   agree(key, i) { const a = this.ads().find(q => q.key === key), [, part, odds, yes, no] = CARHAGGLE[i]; if (!a) return 'It has just gone.'; if (cars.data.ad) return 'First look at the other one.'; if (chance('caradsay:' + key, String(i)) > odds) { cars.data.no[key] = clock.dayNumber; cars.store(); return no; } cars.data.ad = { ...a, price: Math.round(a.price * part / 1000) * 1000, day: clock.dayNumber }; cars.store(); return yes; }
   get ad() { return cars.data.ad; }

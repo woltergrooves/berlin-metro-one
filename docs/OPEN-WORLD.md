@@ -371,3 +371,7 @@ See docs/LIFE.md. `city/OwnCar.js` draws it (parts, turning wheels, plate, lamps
 `src/city/KeepClear.js` (in the worker): of every fence, wall, hedge and building site only the pieces beside the carriageway and beside the stairs of a station are built; specks of
 pavement of up to 8 m² in the middle of a road are road. `CityLife.crossing`: nothing is put on a crossing. The entrances reach the worker through `CityStream.stairs` (set by CityStations).
 Check after a change to fences, tiles or entrances: `node tools/street/entry.mjs`.
+
+## Regional trains (30 Dec 2026)
+
+RE1 (Wannsee to Koepenick) and RE2 (Spandau to Ostkreuz) run on the real long-distance tracks from OpenStreetMap: `tools/city/build_regio.py` makes `public/assets/city/regio.json`, `Timetable.js` adds them as kind `r`. Every ten minutes from 4:30 to 1:00, more often and faster than the real ones. A red board stands at each stop (`src/walk/Regio.js`): choose a train there and you sit upstairs in it. The long wait is skipped. The map draws the lines red and names the train when it is the quickest way. The planner of the BVG app does not know them. In reality the RE1 only calls at Koepenick from December 2027.

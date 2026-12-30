@@ -8,18 +8,26 @@
 import { clock } from './Clock.js';
 import { liftLine } from '../city/CityLift.js';
 
-const base = new URL('/assets/city/', location.href).href, DAY = 86400, WD = ['w', 'w', 'w', 'w', 'f', 'a', 'o'], V = { u: 20, l: 28, t: 14, b: 14 }, DWELL = { u: 24, l: 32, t: 20, b: 14 };
+const base = new URL('/assets/city/', location.href).href, DAY = 86400, WD = ['w', 'w', 'w', 'w', 'f', 'a', 'o'], V = { u: 20, l: 28, t: 14, b: 14, r: 60 }, DWELL = { u: 24, l: 32, t: 20, b: 14, r: 22 };   // r = regional trains
 const buf = async f => (await fetch(base + f)).json();
+/** RE1 and RE2 (public/assets/city/regio.json, tools/city/build_regio.py): real tracks and stops, a timetable of our own. Every ten minutes from half past four until one, and quicker than the real ones: they are the short cut across a big map. */
+function regio(L, n) {
+  return L.map((l, q) => {
+    const p = []; let x = 0, z = 0; for (let k = 0; k < l.x.length; k++) { x += l.x[k]; z += l.z[k]; p.push([x / 10, z / 10, l.h[k] / 10]); } const s = [0]; for (let k = 1; k < p.length; k++) s.push(s[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
+    const idx = l.s.map((_, k) => k), A = [0], D = [DWELL.r]; for (let k = 1; k < idx.length; k++) { A.push(D[k - 1] + Math.round((l.s[k][0] - l.s[k - 1][0]) / V.r + 15)); D.push(A[k] + DWELL.r); } const t = []; for (let v = 16200 + q * 150; v < 90000; v += 600) t.push(v); const d = [{ pi: 0, t }];
+    return { i: n + q, k: 'r', ref: l.r, colour: l.c, to: l.to, p, s, L: s.at(-1), stops: l.s, box: p.reduce((b, v) => [Math.min(b[0], v[0]), Math.min(b[1], v[1]), Math.max(b[2], v[0]), Math.max(b[3], v[1])], [1e9, 1e9, -1e9, -1e9]), P: [{ idx, A, D, total: D.at(-1) + DWELL.r }], D: { w: d, f: d, a: d, o: d }, boards: {} };
+  });
+}
 export const Timetable = {
   lines: null, places: null, ready: null, anchor: null, free: false,
   load() {
-    return (this.ready ||= Promise.all([buf('lines.json'), buf('timetable.json'), buf('stations.json')]).then(([L, T, P]) => {
+    return (this.ready ||= Promise.all([buf('lines.json'), buf('timetable.json'), buf('stations.json'), buf('regio.json').catch(() => [])]).then(([L, T, P, R]) => {
       this.places = P; const lines = L.map((l, i) => {
         let p = [], x = 0, z = 0; for (let k = 0; k < l.x.length; k++) { x += l.x[k]; z += l.z[k]; p.push([x / 10, z / 10, l.h ? l.h[k] / 10 : 0]); } p = liftLine(l.r, p); const s = [0]; for (let k = 1; k < p.length; k++) s.push(s[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
         const t = T.L[i], o = { i, k: l.k, ref: l.r, colour: l.c, to: l.to, p, s, L: s.at(-1), stops: l.s, box: p.reduce((b, q) => [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])], [1e9, 1e9, -1e9, -1e9]) };
         o.P = t.p.map(([f, a, w]) => { const n = a.length, idx = Array.isArray(f) ? f : a.map((_, k) => f + k), A = [], D = []; let c = 0; for (let k = 0; k < n; k++) { c += a[k] * T.unit; const d = k ? Math.abs(l.s[idx[k]][0] - l.s[idx[k - 1]][0]) : 0, arr = k ? Math.max(c, D[k - 1] + d / V[l.k] + 8) : 0; A.push(arr); D.push(Math.max(c + (w ? w[k] * T.unit : 0), arr)); } return { idx, A, D, total: D[n - 1] + DWELL[l.k] }; });
         o.D = Object.fromEntries('wfao'.split('').map(k => [k, (t[k] === 0 ? t.w : t[k]).map(([pi, ...d]) => { let c = 0; return { pi, t: d.map(v => (c += v) * T.unit) }; })])); o.boards = {}; return o;
-      }); this.lines = lines; return lines;
+      }); lines.push(...regio(R, lines.length)); this.lines = lines; return lines;
     }).catch(e => { this.ready = null; console.error('[Berlin Life] timetable', e); throw e; }));
   },
   // ── Time ──
@@ -42,7 +50,7 @@ export const Timetable = {
   where(l, P, t) {
     const { idx, A, D } = P, n = idx.length, dw = DWELL[l.k], s = k => l.stops[idx[k]][0]; if (t <= D[0]) return [s(0), 0, 0, 1]; let i = 1, j = n - 1; while (i < j) { const m = (i + j) >> 1; if (D[m] < t) i = m + 1; else j = m; }
     const run = A[i] - D[i - 1], stand = D[i] - A[i] >= dw ? 0 : Math.min(dw - (D[i] - A[i]), run * 0.35), arr = i === n - 1 ? A[i] : A[i] - stand; if (t >= arr) return [s(i), 0, i, Math.min(n - 1, i + 1)];
-    const T = arr - D[i - 1], f = (t - D[i - 1]) / T, d = s(i) - s(i - 1), r = Math.min(0.4, 60 / Math.max(80, d)), e = f < r ? f * f / (2 * r) : f > 1 - r ? 1 - r - (1 - f) * (1 - f) / (2 * r) : f - r / 2; return [s(i - 1) + d * Math.min(1, e / (1 - r)), d / T, -1, i];
+    const T = arr - D[i - 1], f = (t - D[i - 1]) / T, d = s(i) - s(i - 1), r = Math.min(0.4, (l.k === 'r' ? 900 : 60) / Math.max(80, d)), e = f < r ? f * f / (2 * r) : f > 1 - r ? 1 - r - (1 - f) * (1 - f) / (2 * r) : f - r / 2; return [s(i - 1) + d * Math.min(1, e / (1 - r)), d / T, -1, i];
   },
   /** How far the doors are open, 0 … 1: a moment after the train stands still until just before it leaves. */
   door(l, P, t) {

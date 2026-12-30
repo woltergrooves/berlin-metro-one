@@ -18,6 +18,18 @@ const RACES = [
   { id: 'kudamm', name: "Ku'damm sprint", way: ['Wittenbergplatz', 'Kurfürstendamm', 'Uhlandstraße'] },
   { id: 'pberg', name: 'Prenzlauer Berg climb', way: ['Rosa-Luxemburg-Platz', 'Senefelderplatz', 'Eberswalder Straße', 'Schönhauser Allee'] },
   { id: 'neukoelln', name: 'Neukölln run', way: ['Hermannplatz', 'Boddinstraße', 'Leinestraße', 'Hermannstraße'] },
+  { id: 'wedding', name: 'Wedding straight', way: ['Leopoldplatz', 'Seestraße', 'Rehberge', 'Afrikanische Straße'] },
+  { id: 'moabit', name: 'Moabit bend', way: ['Hansaplatz', 'Turmstraße', 'Birkenstraße', 'Westhafen'] },
+  { id: 'schoeneberg', name: 'Schöneberg slalom', way: ['Nollendorfplatz', 'Eisenacher Straße', 'Bayerischer Platz', 'Rathaus Schöneberg'] },
+  { id: 'tempelhof', name: 'Along the airfield', way: ['Platz der Luftbrücke', 'Paradestraße', 'Tempelhof', 'Alt-Tempelhof'] },
+  { id: 'fhain', name: 'The long avenue', way: ['Strausberger Platz', 'Weberwiese', 'Frankfurter Tor', 'Samariterstraße'] },
+  { id: 'reinickendorf', name: 'Up in the north', way: ['Franz-Neumann-Platz', 'Residenzstraße', 'Paracelsus-Bad', 'Lindauer Allee'] },
+  { id: 'spandau', name: 'Spandau rush', way: ['Rathaus Spandau', 'Altstadt Spandau', 'Zitadelle', 'Haselhorst'] },
+  { id: 'steglitz', name: 'Steglitz sprint', way: ['Friedrich-Wilhelm-Platz', 'Walther-Schreiber-Platz', 'Schloßstraße', 'Rathaus Steglitz'] },
+  { id: 'dahlem', name: 'Villas and speed bumps', way: ['Podbielskiallee', 'Dahlem-Dorf', 'Freie Universität (Thielplatz)', 'Oskar-Helene-Heim'] },
+  { id: 'gropius', name: 'Between the towers', way: ['Britz-Süd', 'Johannisthaler Chaussee', 'Lipschitzallee', 'Wutzkyallee'] },
+  { id: 'hellersdorf', name: 'Hellersdorf blocks', way: ['Kienberg (Gärten der Welt)', 'Cottbusser Platz', 'Hellersdorf', 'Louis-Lewin-Straße'] },
+  { id: 'lichtenberg', name: 'Lichtenberg line', way: ['Magdalenenstraße', 'Lichtenberg', 'Friedrichsfelde', 'Tierpark'] },
 ];
 const RANK = [[0, 'Newcomer'], [15, 'Kiez regular'], [45, 'Local'], [100, 'Berliner'], [200, 'Original Berliner Schnauze']], euro = c => `€${(c / 100).toFixed(2)}`, mmss = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
 const CSS = `#cityPlay{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 84px);z-index:28;display:none;align-items:center;gap:9px;max-width:min(330px,calc(100vw - 150px));box-sizing:border-box;background:#14171cee;color:#fff;border-radius:6px;padding:8px 6px 8px 11px;font:700 13px/1.3 system-ui,-apple-system,Arial;box-shadow:0 3px 12px #0006}html.bl-walk3d #cityPlay.on{display:flex}html.bl-map #cityPlay,html.bl-sheet #cityPlay{display:none!important}

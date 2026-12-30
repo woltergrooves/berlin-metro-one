@@ -31,6 +31,8 @@
 //   funeral   Funeral.js   Kapelle Vier, one afternoon
 //   living    Living.js    how you lived on the last five days, nicknames, messages from home and of Edda, the hour that comes twice
 //   guard     Guard.js     defending yourself, two people at night, bag checks, the small licence (roadmap 24b)
+//   base      Base.js      your own kiez: a friend round the corner of your door, the staff bus to work (30 Dec 2026; state/Near.js)
+//   road      Road.js      on the way: a call, a thumb at the kerb, a challenge at the lights (30 Dec 2026; data/road.js, ui/Caption.js)
 // Each part runs behind `safe`: when one of them fails it is switched off and says so in the console, and the city goes on. A part may have:
 //   update(dt, x, z)   inside(dt, room, eye)   away()   at(x, z, hold) → { text, fn }   wheel(x, z)   onMap()   sleep()   and every room it opens goes through o.enter / o.leave
 import { reload } from './save.js';
@@ -71,9 +73,12 @@ import { Shade } from './Shade.js';
 import { House } from './House.js';
 import { Funeral } from './Funeral.js';
 import { Living } from './Living.js';
+import { Base } from './Base.js';
+import { Road } from './Road.js';
+import { near } from '../state/Near.js';
 import { self } from '../state/Self.js';
 
-const PARTS = [['me', Me], ['first', First], ['cars', Cars], ['homes', Homes], ['amt', Amt], ['years', Years], ['pets', Pets], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino], ['bets', Bets], ['guard', Guard], ['firms', Firms], ['heist', Heist], ['been', Been], ['bvg', Bvg], ['bar', Bar], ['then', Then], ['water', Water], ['habits', Habits], ['nights', Nights], ['town', Town], ['kiez', Kiez], ['trade', Trade], ['career', Career], ['night', Night], ['football', Football], ['shade', Shade], ['tales', Tales], ['house', House], ['funeral', Funeral], ['living', Living], ['paper', Paper]];
+const PARTS = [['me', Me], ['first', First], ['cars', Cars], ['homes', Homes], ['amt', Amt], ['years', Years], ['pets', Pets], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino], ['bets', Bets], ['guard', Guard], ['firms', Firms], ['heist', Heist], ['been', Been], ['bvg', Bvg], ['bar', Bar], ['then', Then], ['water', Water], ['habits', Habits], ['nights', Nights], ['town', Town], ['kiez', Kiez], ['trade', Trade], ['career', Career], ['night', Night], ['football', Football], ['shade', Shade], ['tales', Tales], ['house', House], ['funeral', Funeral], ['living', Living], ['paper', Paper], ['base', Base], ['road', Road]];
 export class Life {
   /** o: { city, game, life2, points, drive, law, play, goInside, goOutside, inside, room, goTo, teleport, mount, busy, say } */
   constructor(o) {
@@ -84,7 +89,7 @@ export class Life {
   /** A new save: first the character creator, then the Hauptbahnhof (SpawnPoint.js). */
   begin() { S.ask = 1; S.store(); this.me?.begin(); }
   /** Another save has been chosen. */
-  reload() { reload(); self.reload(); this.cars?.fresh(); this.homes?.fresh(); this.years?.fresh(); this.pets?.fresh(); this.habits?.fresh(); this.nights?.fresh(); this.town?.fresh(); this.kiez?.fresh(); this.career?.fresh(); this.night?.fresh(); this.football?.fresh(); this.trade?.fresh(); this.shade?.fresh(); this.tales?.fresh(); this.house?.fresh(); this.funeral?.fresh(); this.living?.fresh(); this.paper?.fresh(); }
+  reload() { reload(); near.reload(); self.reload(); this.base?.fresh(); this.road?.fresh(); this.cars?.fresh(); this.homes?.fresh(); this.years?.fresh(); this.pets?.fresh(); this.habits?.fresh(); this.nights?.fresh(); this.town?.fresh(); this.kiez?.fresh(); this.career?.fresh(); this.night?.fresh(); this.football?.fresh(); this.trade?.fresh(); this.shade?.fresh(); this.tales?.fresh(); this.house?.fresh(); this.funeral?.fresh(); this.living?.fresh(); this.paper?.fresh(); }
   safe(n, f) { if (this.dead.has(n)) return null; try { return f(); } catch (e) { this.dead.add(n); console.error('[Life] ' + n, e); return null; } }
   each(f) { for (const k of this.parts) { const v = this.safe(k, () => f(this[k])); if (v) return v; } return null; }
   /** Where you stand, as a door you can come back out of. */

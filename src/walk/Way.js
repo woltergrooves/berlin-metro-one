@@ -1,4 +1,5 @@
 // Berlin Life — walk/Way: the way to a place, along the real streets (CityRoute.js), on foot, on wheels and by train.
+import { best as regioBest } from './Regio.js';
 import * as THREE from 'three';
 import { clock } from '../state/Clock.js';
 import { NAV } from '../city/CityStream.js';
@@ -45,7 +46,7 @@ const open2 = (line, name) => { if (line === 'U8') return false; if (line === 'U
 /** For the card on the map: every way to get there with its time, the fastest one you can take now first. */
 export async function waysTo(tx, tz) {
   if (!game.player.__walk3d || !city) return []; const [x, z] = local(), how = mode(), L = [], add = (k, icon, text, sec, m, can) => L.push({ k, icon, text, sec, m, can }), one = async (k, icon, text, can) => { const P = await route(x, z, tx, tz, k, k === 'car' && drive.kind === 'car' ? drive.a : null).catch(() => null); if (P) add(k, icon, text + (P.w?.at(-1) > 45 ? ` · ${long(P.w.at(-1))} in traffic` : ''), P.t.at(-1) / (PACE[k] || 1) + (P.w?.at(-1) || 0) + (k === 'car' ? space : 0), P.l.at(-1), can); }, space = inRing(tx, tz) ? 25 + 35 * jam(clock.minute, clock.weekday) : 0;   // a car has to find a space inside the Ring; a bike never
-  await Promise.all([one('foot', 'walk', 'On foot', how === 'foot'), one('car', 'car', `${how === 'car' ? 'By car' : 'With a car'}${space ? ' · and a parking space' : ''}`, how === 'car'), how === 'bike' ? one('bike', drive.kind === 'scooter' ? 'scooter' : 'bike', drive.kind === 'scooter' ? 'E-scooter' : 'By bike', true) : how === 'foot' && one('bike', 'bike', 'With a bike', false)]); const r = byRail(x, z, tx, tz); if (r) add('rail', 'train', r.via.text, r.sec, 0, how === 'foot'); return L.sort((a, b) => b.can - a.can || a.sec - b.sec);
+  await Promise.all([one('foot', 'walk', 'On foot', how === 'foot'), one('car', 'car', `${how === 'car' ? 'By car' : 'With a car'}${space ? ' · and a parking space' : ''}`, how === 'car'), how === 'bike' ? one('bike', drive.kind === 'scooter' ? 'scooter' : 'bike', drive.kind === 'scooter' ? 'E-scooter' : 'By bike', true) : how === 'foot' && one('bike', 'bike', 'With a bike', false)]); const r = byRail(x, z, tx, tz); if (r) add('rail', 'train', r.via.text, r.sec, 0, how === 'foot'); const q = how === 'foot' && regioBest(x, z, tx, tz, 5); if (q) add('regio', 'train', `${q.ref} from ${q.from.n} to ${q.to.n}`, q.sec, 0, false); return L.sort((a, b) => b.can - a.can || a.sec - b.sec);
 }
 /** Nothing in between: no house, no fence. */
 function open3(ax, az, bx, bz) { const S = city.stream, n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 3)); for (let i = 0; i < n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; if (i && S.nav(x, z) === NAV.house || S.crosses(x, z, ax + (bx - ax) * (i + 1) / n, az + (bz - az) * (i + 1) / n)) return false; } return true; }

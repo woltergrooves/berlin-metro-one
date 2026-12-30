@@ -5,6 +5,7 @@
 //   online      Kleinkram: one thing of yours at a time, and three of others every day (phone/WebPage.js, Call.js)
 //   the shelf   at home, in every kind of flat: what you kept (Shelf.js)
 // Words and people: data/collect.js · prices: state/Trade.js · models: things3d.js
+import { near } from '../state/Near.js';
 import { THREE, Stand, Talker, bond, euro, note } from './Talk.js';
 import { send } from './mail.js';
 import { Shelf } from './Shelf.js';
@@ -91,7 +92,7 @@ export class Trade {
   due() { const n = trade.net; return n && clock.dayNumber === n.day + 1 && clock.minute > 600 && clock.minute < 1200 ? n : null; }
   async hand(c) { const n = this.due(), g = n && goods.get(n.i); if (!g) { trade.gone(); return; } const o = { thing: goods.short(g), p: euro(n.p) }, i = await c.ask(fill(NET.meet[0], o), NET.meet[1].map(t => fill(t, o))); trade.gone(); if (i) return void await c.ask(NET.kept, ['Sorry']); trade.sell(n.i, n.p); c.earn(n.p, `Kleinkram: ${o.thing}`); years.mark('sold'); await c.ask(NET.took, ['Goodbye']); }
   /** For the browser: put thing i online → what it says. */
-  put(i) { const at = of(['Alexanderplatz', 'Rosenthaler Platz', 'Kottbusser Tor', 'Senefelderplatz', 'Hermannplatz', 'Warschauer Straße', 'Zoologischer Garten'], 'net', i, clock.dayNumber), n = trade.put(i, at); return n ? fill(NET.on, { thing: goods.short(goods.get(i)) }) : ''; }
+  put(i) { const at = near.station(`net:${i}:${clock.dayNumber}`, { from: 300, to: 1900, days: 9 }) || of(['Alexanderplatz', 'Rosenthaler Platz', 'Kottbusser Tor', 'Senefelderplatz', 'Hermannplatz', 'Warschauer Straße', 'Zoologischer Garten'], 'net', i, clock.dayNumber), n = trade.put(i, at); return n ? fill(NET.on, { thing: goods.short(goods.get(i)) }) : ''; }
   /** What private people are getting rid of today: [{ …crate thing, who, text }] */
   net() { return goods.crate('kleinkram', 3, { kind: 'old', dear: 1.05 }).map((g, i) => ({ ...g, who: NET.who[(i * 2 + clock.dayNumber) % 6], text: NET.text[(i + clock.dayNumber) % 6] })); }
   async pickup(c, d) { const q = goods.type(d.g.t), i = await c.ask(`“${q.n}. ${euro(d.price)}, as written.” It is wrapped in a towel with a palm tree. ${goods.how(d.g)}`, [`Pay ${euro(d.price)}`, 'I have changed my mind']); if (i) { await c.ask('The towel goes back round it. “I had already said goodbye,” says the seller.', ['Sorry']); return true; } if (!c.pay(d.price, q.n)) return false; goods.add(d.g.t, { c: d.g.c, sc: d.g.s, from: 'Kleinkram', paid: d.price }); goods.taken('kleinkram', d.g.k, d.day); years.mark('find'); await c.ask(`“${q.line}.” The seller stands there for a moment longer than necessary. “You can keep the towel.”`, ['Thank you']); return true; }

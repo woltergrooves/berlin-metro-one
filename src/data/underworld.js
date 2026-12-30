@@ -32,6 +32,21 @@ export const RACES = [
   { id: 'siemens', name: 'Siemensdamm', from: 'Jakob-Kaiser-Platz', to: 'Paulsternstraße' },
   { id: 'tempel', name: 'Tempelhofer Damm', from: 'Ullsteinstraße', to: 'Platz der Luftbrücke' },
   { id: 'heer', name: 'Heerstraße', from: 'Theodor-Heuss-Platz', to: [-12700, 760] },
+  { id: 'danziger', name: 'Danziger Straße', from: 'Eberswalder Straße', to: 'Frankfurter Tor' },
+  { id: 'sonnen', name: 'Sonnenallee', from: 'Hermannplatz', to: 'Sonnenallee' },
+  { id: 'gneisenau', name: 'Gneisenaustraße', from: 'Südstern', to: 'Bülowstraße' },
+  { id: 'mueller', name: 'Müllerstraße', from: 'Reinickendorfer Straße', to: 'Kurt-Schumacher-Platz' },
+  { id: 'residenz', name: 'Residenzstraße', from: 'Osloer Straße', to: 'Paracelsus-Bad' },
+  { id: 'bundes', name: 'Bundesallee', from: 'Spichernstraße', to: 'Walther-Schreiber-Platz' },
+  { id: 'hohenzollern', name: 'Hohenzollerndamm', from: 'Fehrbelliner Platz', to: [-8500, 4700] },
+  { id: 'rudow', name: 'Neuköllner Straße', from: 'Britz-Süd', to: 'Rudow' },
+  { id: 'hellersdorf', name: 'Hellersdorfer Straße', from: 'Kaulsdorf-Nord', to: 'Hönow' },
+  { id: 'tierpark', name: 'Am Tierpark', from: 'Friedrichsfelde', to: [7900, 3900] },
+  { id: 'spandau', name: 'Am Juliusturm', from: 'Haselhorst', to: 'Siemensdamm' },
+  { id: 'gatow', name: 'Gatower Straße', from: 'Rathaus Spandau', to: [-15200, 1500] },
+  { id: 'dahlem', name: 'Clayallee', from: 'Oskar-Helene-Heim', to: 'Fehrbelliner Platz' },
+  { id: 'prenzlauer', name: 'Prenzlauer Allee', from: 'Rosa-Luxemburg-Platz', to: [2300, -4200] },
+  { id: 'koepenick', name: 'Bahnhofstraße', from: [11450, 7150], to: [9100, 9000] },
 ];
 export const HOURS = [22, 3.5], NIGHTS = [2, 5], STAKES = [2000, 5000, 10000];   // Wednesdays and Saturdays
 export const DRIVERS = [['Kuba', 'car_old', '#7a1f22'], ['Sina', 'car_hatch', '#e9e9e6'], ['Big Ferdi', 'car_suv', '#17191d'], ['Lou', 'car_sedan', '#1f3050'], ['Akif', 'car_wagon', '#27443a'], ['Nele', 'car_hatch', '#b9b4a6']];

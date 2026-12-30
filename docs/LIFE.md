@@ -354,3 +354,15 @@ One scene engine for all of it: `src/life/House.js` (section `house`), words in 
 - **Not built:** love with Lea, the break with Deniz, being caught.
 
 Check: `node tools/life/house.mjs`. Pictures: `tools/life/room.mjs <out> keller kueche laube dach kapelle kapelle2 gleis flur3 klingel kasse zettel`.
+
+## The city comes to you (30 Dec 2026)
+
+The map is as large as the real Berlin, so what is not tied to a place picks one near you.
+
+- **Near** (`src/state/Near.js`, section `near`) is the only owner of "close to the player" and "close to home". Something new that can happen anywhere: ask `near`, never type a fixed place.
+- **What moves:** two evenings, the night races (20 streets in `src/data/underworld.js`), 17 time trials, sellers and buyers on Kleinkram. A choice stays where it is once it is made, it does not run after you. What stays: the house story, the people around Rosa-Luxemburg-Platz, Deniz and his night parcels, everything with a real door.
+- **Your own kiez** (`src/life/Base.js`, section `base`): if you live more than 1200 m from Rosa-Luxemburg-Platz, a friend stands round the corner of your door, and a staff bus takes you to work and back to your door. It moves when you move. Shops and garages were already everywhere.
+- **On the way** (`src/life/Road.js`, section `road`, words in `src/data/road.js`): every 1.2 to 2.4 km driven at most one thing: a friend calls, somebody puts a thumb up, or the car beside you at the lights wants to race (your EUR 10, at most three times a day). Answers go through the yellow button, the words are in `src/ui/Caption.js`. Nothing is lost by driving on.
+- **Not built, the player did not want it:** choosing where you wake up.
+
+Check: `node tools/street/near.mjs` (needs the city tiles). Remote Gatow is allowed a longer way to the second evening.

@@ -8,6 +8,7 @@ import { ground2, fairs, quarters, roofs, today, lost, days, drive, points, life
 import { goInside } from './Rooms.js';
 import { action, showBar } from './Screen.js';
 import { inRing } from '../state/Rush.js';
+import { at as regioAt } from './Regio.js';
 
 export function offer(x, z) {
   if (you.perch) { const a = you.perch.at(x, z); return action(a?.text || '', a?.fn); }
@@ -20,6 +21,7 @@ export function offer(x, z) {
   const qa = !fly?.on && quarters.at(x, z); if (qa) return action(qa.text, qa.fn);
   const L = city.life, b = L.bottleAt(x, z); if (b) return action('♻ Pick up the bottle', () => { const n = L.take(b); finds.bottles(n); today.count('pfand', n); globalThis.BerlinStreet?.addPfand?.(n); });
   if (!fly?.on) { const a = lost.at(x, z) || roofs.at(x, z) || days.at(x, z); if (a) return action(a.text, a.fn); }
+  const re = !fly?.on && regioAt(x, z); if (re) return action(re.text, re.fn);
   const at = points.at(x, z); if (at && !at.bare) return action(at.text, at.fn);
   const v = city.rail.board(x, z, game.player.position.y - EYE); if (v) return action(`Get on · ${v.l.k === 'b' ? 'Bus ' : v.l.k === 't' ? 'Tram ' : ''}${v.l.ref}${v.l.to ? ' → ' + v.l.to.replace(/^(S\+U|S|U) /, '') : ''}`, () => { city.rail.start(v); you.riding = { yaw: null }; status.rides++; showBar(true); });
   const o = drive.find(x, z, L.shopAt(x, z) ? null : game.player.yaw); if (o) return action(o.kind === 'car' && !o.q?.mine ? `Take this car · ${law.witness(x, z) ? '👁 somebody is watching' : 'nobody is looking'}` : o.kind === 'bike' ? 'Ride this bike' : o.q?.own ? 'Drive your car' : o.kind === 'car' ? 'Drive this car' : inRing(x, z) ? 'Ride e-scooter · €0.25/min' : 'Ride e-scooter · €1 + €0.25/min', () => (o.c ? drive.seize(o.c) : take(o)));

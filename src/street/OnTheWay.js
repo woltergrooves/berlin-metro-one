@@ -29,7 +29,7 @@ export class OnTheWay {
   }
   board(R, next) {
     if (this.want) { const q = this.want; this.want = null; return this.spawn(R, q, { line: R.l.ref, kind: R.l.k, next }, next); }
-    const E = this.E, key = `${R.id}|${this.seg}|${clock.dayNumber}`, k = R.l.k; if (!this.checked && hash(key + 'k') < 0.1 && regie.may('danger') || E.forceCheck) { E.forceCheck = false; this.checked = true; regie.took('danger'); return this.spawn(R, E.queued('inspection'), { line: R.l.ref, kind: k }, next); }
+    const E = this.E, key = `${R.id}|${this.seg}|${clock.dayNumber}`, k = R.l.k === 'r' ? 'l' : R.l.k; if (!this.checked && hash(key + 'k') < 0.1 && regie.may('danger') || E.forceCheck) { E.forceCheck = false; this.checked = true; regie.took('danger'); return this.spawn(R, E.queued('inspection'), { line: R.l.ref, kind: k }, next); }
     if (hash(key) > 0.4 || !regie.may('scene', { ride: true, filler: true, ready: E.ready })) return; const L = RIDES.filter(q => this.fits(q, k, next)); if (!L.length) return; let w = hash(key + 'w') * L.reduce((s, q) => s + (q.w || 1), 0); const def = L.find(q => (w -= q.w || 1) < 0) || L[0]; this.spawn(R, def, { line: R.l.ref, kind: k, next }, next);
   }
   spawn(R, q, data, next) {

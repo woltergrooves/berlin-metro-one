@@ -32,7 +32,8 @@ export class Career {
     if (hold || this.o.busy()) return null; const p = this.fronts.at(x, z); if (!p) return null; const id = p.id, C = CAREERS[id], can = career.can(id), c = career.of(id); if (!/shut|early/.test(can)) return { text: `${c?.met ? 'Go to work' : 'Go in'} · ${C.n.split(',')[0]}`, fn: () => this.enter(id) };
     const r = c?.met ? career.next(id) : career.week(id, 8).find(q => q.day > clock.dayNumber || can === 'early'); return { text: `${C.n.split(',')[0]} · ${can === 'early' ? `from ${hh(C.hours[0] - 0.5)}` : 'nobody there now'}`, fn: () => note(BOSS.shut.replace('{when}', r ? career.when(r) : 'when they are back')) };
   }
-  enter(id) { if (!JobRoom) { load(); return void note('Somebody is coming to open the door'); } const r = career.now(id), C = CAREERS[id]; this.id = id; this.shift = null; this.o.enter(() => new JobRoom({ C, mates: r.mates.map(m => career.mate(id, m)), spots: q => this.fill(q), tick: (dt, q) => this.tick(dt, q) }), `${C.n} ${clock.dayNumber}`, this.fronts.door(id)); }
+  /** back: where you come out again, when it is not the front door (life/Base.js). */
+  enter(id, back = null) { if (!JobRoom) { load(); return void note('Somebody is coming to open the door'); } const r = career.now(id), C = CAREERS[id]; this.id = id; this.shift = null; this.o.enter(() => new JobRoom({ C, mates: r.mates.map(m => career.mate(id, m)), spots: q => this.fill(q), tick: (dt, q) => this.tick(dt, q) }), `${C.n} ${clock.dayNumber}`, back || this.fronts.door(id)); }
   // ── The room ──
   fill(r) {
     const { id } = this, C = CAREERS[id]; this.room = r; r.say(r.boss, () => (this.shift ? '' : `Talk to ${C.boss.n}`), c => this.boss(c, r)); for (const w of r.mates) r.say(w, () => (this.shift ? '' : `Talk to ${w.m.n}`), c => this.mate(c, r, w)); for (const s of Object.keys(C.room.at)) r.spot(r.at0[s][0], 1.35, r.at0[s][1], () => this.label(r, s), () => this.press(r, s), 2.5);

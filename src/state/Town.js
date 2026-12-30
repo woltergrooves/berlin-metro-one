@@ -16,6 +16,7 @@ import { chance } from './Chance.js';
 import { cityClock } from './City.js';
 import { clock } from './Clock.js';
 import { hours, hhmm } from './Hours.js';
+import { near } from './Near.js';
 import { season } from './Season.js';
 import { readSection, writeSection } from './Store.js';
 
@@ -30,13 +31,19 @@ const HOUSES = [
 const wdOf = night => (((clock.weekday + night - clock.dayNumber) % 7) + 7) % 7;
 /** Where a thing with several places is this evening. */
 const spotOf = (g, day) => (g.spots ? g.spots[Math.floor(chance(g.id, 'where', day) * g.spots.length) % g.spots.length] : [g.at[0], g.at[1], g.area, g.where]);
+/** Evenings that can be anywhere: if hardly anything is on round you, two of them come to a corner near you. It is fixed for the night the first time somebody asks after three o'clock. */
+const ROAM = { spaeti: ['The bench in front of the Späti', 'a bench in front of a Späti, with an awning', () => true], feuer: ['A fire in a basket', 'a fire in an iron basket', s => s.rain < 0.5 && s.temp < 16], tt: ['Table tennis in the dark', 'table tennis with lamps on their heads', s => s.rain < 0.3 && s.snowing < 0.5], kueche: ['The table in the street', 'a long table in the street with a pot on it', s => s.rain < 0.6], doener: ['The queue for one with everything', 'a queue for the best döner of the night', () => true] };
+function roam(L, night, day) {
+  if (night !== town.night) return; const got = near.pin(`eve:${night}`, () => { if (town.hour < 15) return null; const at = near.here(); if (!at || !near.places().length) return null; if (L.filter(e => !e.secret && Math.hypot(e.x - at[0], e.z - at[1]) < 2200).length > 2) return []; const P = near.round(at, 250, 1500), S0 = P.length > 1 ? P : near.stops(at, 200, 2600).slice(0, 6), Q = S0.length ? S0 : near.round(at, 0, 1e9).slice(0, 2); return Object.keys(ROAM).filter(id => { const g = GATHER.find(q => q.id === id), e = L.find(q => q.id === id); return g && ROAM[id][2](season) && (!e || Math.hypot(e.x - at[0], e.z - at[1]) > 3000); }).sort((a, b) => (a === 'doener') - (b === 'doener') || chance(a, 'roam', day) - chance(b, 'roam', day)).slice(0, 2).map((id, i) => { const p = Q[Math.floor((chance(id, 'corner', day) * 0.5 + i * 0.5) * Q.length)][1], a = chance(id, 'side', day) * 6.28; return [id, Math.round(p.x + Math.cos(a) * 34), Math.round(p.z + Math.sin(a) * 34), p.n]; }); }, 1);
+  for (const [id, x, z, n] of got || []) { const g = GATHER.find(q => q.id === id), i = L.findIndex(e => e.id === id), [a, b] = g.hours, late = a < EARLY ? 24 : 0, e = { id, what: ROAM[id][0], where: `near ${n}`, area: '', x, z, from: a + late, to: b + (b < EARLY || late ? 24 : 0), say: `“There is ${ROAM[id][1]}, near ${n}. {when}. That is only round the corner from here.”`, g, roam: 1 }; if (i >= 0) L[i] = e; else L.push(e); }
+}
 let key = '', L = [];
 export const town = {
   get data() { return S(); }, store: () => writeSection('town', S()), reload() { s = null; key = ''; },
   /** The number of this evening, and the hour in it: at two in the morning it is hour 26 of yesterday. */
   get night() { return clock.dayNumber - (clock.minute < EARLY * 60 ? 1 : 0); }, get hour() { return clock.minute / 60 + (clock.minute < EARLY * 60 ? 24 : 0); },
   on(night = town.night) {
-    const day = cityClock.day + night - clock.dayNumber, wd = wdOf(night), k = `${day}|${wd}|${season.md}|${season.rev}|${Math.round(season.temp / 3)}|${season.rain > 0.15}`; if (k === key) return L; key = k; L = [];
+    const day = cityClock.day + night - clock.dayNumber, wd = wdOf(night), k = `${day}|${wd}|${season.md}|${season.rev}|${Math.round(season.temp / 3)}|${season.rain > 0.15}|${night === town.night && town.hour >= 15 ? near.places().length > 0 : ''}`; if (k === key) return L; key = k; L = [];
     for (const g of GATHER) {
       if (g.days && !g.days.includes(wd) || !g.ok(season) || chance(g.id, 'tonight', day) > g.p) continue; const [x, z, area, where] = spotOf(g, day), [a, b] = g.sun ? [season.rise - 0.9, season.rise + 0.6] : g.hours, late = a < EARLY ? 24 : 0;
       L.push({ id: g.id, what: g.n, where, area, x, z, from: a + late, to: b + (b < EARLY || late ? 24 : 0), say: g.say, g });
@@ -48,6 +55,7 @@ export const town = {
     for (const p of PARTIES.filter(q => q.days.includes(wd) && chance(`raum:${q.id}`, 'tonight', day) < q.p).sort((a, b) => chance(a.id, 'first', day) - chance(b.id, 'first', day)).slice(0, 2)) L.push({ id: `raum:${p.id}`, what: p.n, where: p.where, area: p.area, x: p.door[0] + Math.sin(p.door[2]) * 1.6, z: p.door[1] + Math.cos(p.door[2]) * 1.6, from: 23, to: 30.5, secret: 1, say: '“A grey door, {where}. {when}. You have not got it from me.”' });
     if (wd === 3) L.push({ id: 'zenk', what: 'The auction at Zenk', where: 'in Schöneberg, at the auction house Zenk', area: 'Schöneberg', x: -3574.8, z: 2674.3, from: 18.5, to: 21, say: '“On Thursdays old Zenk’s granddaughter lets the hammer fall, {where}. {when}. Sit on your hands, or you will come home with a clock.”' });
     if (wd === 6) L.push({ id: 'kanal', what: 'Sunday football', where: 'on the pitch by Görlitzer Park', area: 'Kreuzberg', x: CLUB.pitch[0], z: CLUB.pitch[1], from: 10, to: 12.5, say: '“On Sunday mornings they play football by Görlitzer Park, six against six. {when}. They are always one short. You have legs.”' });
+    roam(L, night, day);
     try { const f = fixture(day, wd), S = SIDES[f?.home.id]; if (S) L.push({ id: 'pub:' + f.home.id, what: `${S.group}, before the match`, where: `in the pub ${S.n}`, area: S.area, x: S.door[0] + Math.sin(S.door[2]) * 1.6, z: S.door[1] + Math.cos(S.door[2]) * 1.6, from: f.kick / 60 - 2.9, to: f.kick / 60 - 0.75, say: `“Before the match they sit {where}, all of them, and then they go to the ground together, by train. {when}. Whoever stands there is taken along.”` }); if (f?.ground) { const [x, z, where, area] = f.ground === 'oly' ? [-10890, 480, 'at the Olympiastadion', 'Westend'] : [10650, 6900, 'at the Alte Försterei', 'Köpenick']; L.push({ id: 'match', what: 'The match', where, area, x, z, from: f.kick / 60 - 1, to: f.kick / 60 + 2, say: '“There is football tonight, {where}. {when}. You need not understand it. You only have to stand up when everybody stands up.”' }); } } catch { /* no fixture list yet */ }
     for (const f of FAIRS) { let on = false; try { on = !!f.on(season, wd); } catch { on = false; } if (on) L.push({ id: `fair:${f.id}`, what: f.name, where: 'where it is every year', area: '', x: f.line ? (f.line[0] + f.line[2]) / 2 : f.x, z: f.line ? (f.line[1] + f.line[3]) / 2 : f.z, from: f.hours[0], to: f.hours[1], fair: 1, say: `“${f.name}. {when}. I always say I am only going to look, and then I come home with something made of felt.”` }); }
     for (const [name, what, where, say] of HOUSES) { const t = THINGS.find(q => q[0] === name); if (!t) continue; const w = t[5] && t[5].find(q => season.month >= q[0] && season.month <= q[1] && q[2] >> wd & 1); if (w && w[4] > 38 && hours(t[5], season.month, wd, 41).open) L.push({ id: `house:${name}`, what, where, area: 'Mitte', x: t[2], z: t[3], from: Math.max(19, w[3] / 2), to: w[4] / 2, say }); }
