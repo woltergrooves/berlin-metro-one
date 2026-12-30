@@ -106,6 +106,8 @@ Geoportal Berlin, 3D-Gebäudemodelle LoD2 (as of March 2026) and TrueDOP 2026 (r
 | What | Source | Licence |
 |---|---|---|
 | Buildings, roofs, heights | Geoportal Berlin, 3D building model LoD2 | dl-de/zero-2-0 |
+| South of the city (BER, Schönefeld, 60 km²): buildings LoD2, terrain DGM1, aerial photo DOP20c | © GeoBasis-DE/LGB, daten.geobasis-bb.de (Daten geändert) | dl-de/by-2-0 |
+| South of the city: carriageways, runways, aprons, taxiway lines, lamps, stands | © OpenStreetMap contributors | ODbL |
 | Carriageways, pavements, kerbs, markings, street furniture | Geoportal Berlin, Straßenbefahrung 2014 | dl-de/zero-2-0 |
 | Lamps, trees, building ages, building use and storeys | Geoportal Berlin: Öffentliche Beleuchtung, Baumbestand, Gebäudealter, ALKIS | dl-de/zero-2-0 |
 | Roof colour, grass and soil | Geoportal Berlin, TrueDOP 2026 | dl-de/zero-2-0 |

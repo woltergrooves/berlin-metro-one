@@ -10,6 +10,7 @@ import numpy as np, cv2, shapely
 from shapely import Polygon, MultiPolygon, box, STRtree
 cv2.setNumThreads(1); np.seterr(all='ignore')
 DATA, OUT = sys.argv[1:3]; T = 500.0; Q = 40.0; PX = 4; M = 100      # 2.5 cm · 0.25 m raster · margin
+GROUND = {k: ([(shapely.from_wkb(g), n) for g, n in v] if k in ('roads', 'pave') else v) for k, v in pickle.load(open(f'{DATA}/ground.pkl', 'rb')).items() if k not in ('land', 'lights')} if os.path.exists(f'{DATA}/ground.pkl') else None   # build_ber.py: land without a city street map
 STATIONS = json.load(open(f'{DATA}/stations.json')) if os.path.exists(f'{DATA}/stations.json') else []
 class Layer:
     def __init__(s, t):
@@ -46,6 +47,8 @@ def parts(km):
         yield i, fn, rt, S
 def style(fn, st, typ, dec, h, area, brick):
     """Façade class: 0 Gründerzeit · 1 between the wars · 2 fifties/sixties · 3 slab estate · 4 new housing · 5 office/glass · 6 hall/industry · 7 house with garden · 8 old public (brick) · 9 shed/garage · 10 church · 11 grand public (stone)."""
+    if GROUND and (fn in (2461, 2462, 2465, 3071, 2513) or fn == 2430 and h < 9): return 6
+    if GROUND and fn in (1000, 1010, 2000) and not dec: return 7 if h < 9 and area < 400 else 4 if fn != 2000 else 5 if h > 9 else 2   # no list of building periods outside Berlin
     if h < 3.6 and area < 120 or fn in (2463, 2723, 2465) and h < 5: return 9
     if fn in (3041, 3042, 3043, 3044, 3045): return 10
     if fn in (3034, 3030, 3031, 3032, 3033, 3010, 3011, 3012, 3013, 3014, 3015, 3016) and h > 11 and (dec < 1950 or typ in (45, 29, 43)): return 11
@@ -140,6 +143,8 @@ def km_job(km):
         return out
     road = layer_polys('cm_fahrbahn', ROAD); park = layer_polys('ck_parkflaeche', {**ROAD, '14': 14, '17': 14}); bike = layer_polys('ch_radweg', 16); walk = layer_polys('cl_gehweg', WALK) + layer_polys('by_gehwegueberfahrt', WALK)
     walk += layer_polys('cj_fussgaengerzone', WALK) + layer_polys('ci_oeffentlicher_platz', WALK); strip = layer_polys('cf_trennstreifen', 17) + layer_polys('ce_gruenflaeche', 18); tramb = layer_polys('bz_gleiskoerper_strab', 19)
+    near = lambda L_: [(g, k) for g, k in L_ if g.bounds and g.bounds[2] > bx[0] and g.bounds[0] < bx[2] and g.bounds[3] > bx[1] and g.bounds[1] < bx[3]]
+    if GROUND: walk += [(q, k) for g, k in near(GROUND['pave']) for q in flat_polys(shapely.clip_by_rect(g, *bx))]
     street = np.zeros((W, W), np.uint8)                                 # 1 road · 2 pavement · 4 other street land
     def ras(L_, bit):
         m = np.zeros((W, W), np.uint8)
@@ -158,6 +163,7 @@ def km_job(km):
         try: w = float(t.get('width', '').replace('m', '').replace(',', '.')) if t.get('width') else max(w, 3.2 * float(t.get('lanes', 0) or 0))
         except ValueError: pass
         g = shapely.LineString(p).buffer(min(w, 16) / 2, cap_style='flat', join_style='round', quad_segs=2); extra.append((g, 2 if 'sett' in t.get('surface', '') or 'cobble' in t.get('surface', '') else 0))
+    if GROUND: extra += near(GROUND['roads'])
     if extra:
         cov = shapely.union_all([g for g, _ in road + walk + strip + tramb if g.area > 0], grid_size=.02) if road or walk else None
         ex2 = []
@@ -179,6 +185,7 @@ def km_job(km):
                 if not G: continue
                 g0 = max((r[0] for r in G), key=len); lo, hi = g0.min(0), g0.max(0)
                 if hi[0] < bx[0] or lo[0] > bx[2] or hi[2] < bx[1] or lo[2] > bx[3]: continue
+                if GROUND and any(np.hypot(*((lo + hi)[[0, 2]] / 2 - q)) < 2.5 for q in GROUND['drop']): continue
                 base = float(np.median(g0[:, 1])); k = np.searchsorted(ids, bid.rstrip(b'\0')); hit = k < len(ids) and ids[k] == bid.rstrip(b'\0')
                 B.append(dict(id=bid, fn=int(gfk[k]) if hit and gfk[k] else fn, st=int(aog[k]) if hit else 0, nam=nam[k].decode('utf8', 'ignore') if hit else '', G=G, base=base, S=S, c=(lo + hi)[[0, 2]] / 2))
     # Names of the buildings from OSM with a part that hangs in the air are not needed: a street that runs underneath tells it (below).
@@ -356,6 +363,7 @@ def km_job(km):
     # ── What you stand on (1 m): 0 yard · 1 road · 2 pavement · 3 building · 4 water · 5 green · 6 path ──
     s1 = street[M * PX + 2:-M * PX:4, M * PX + 2:-M * PX:4]; b1 = idr[M * PX + 2:-M * PX:4, M * PX + 2:-M * PX:4]; g1 = gc[::2, ::2]; nav = np.zeros((1000, 1000), np.uint8)
     nav[g1[..., 0] > 127] = 5; nav[g1[..., 1] > 127] = 6; nav[g1[..., 3] > 127] = 4; nav[(s1 & 4) > 0] = 5; nav[(s1 & 1) > 0] = 1; nav[(s1 & 2) > 0] = 2; nav[b1 > 0] = 3
+    if GROUND: cv2.fillPoly(nav, [np.round(np.array(q) - [X0, Z0]).astype(np.int32) for q in GROUND['solid']], 3)
     # ── Per tile ──
     ptl = lambda t: (t.cx - 250, t.cz - 250, t.cx + 250, t.cz + 250)
     inside = lambda t, p: (p[:, 0] >= t.cx - 250) & (p[:, 0] < t.cx + 250) & (p[:, 1] >= t.cz - 250) & (p[:, 1] < t.cz + 250)
@@ -452,6 +460,7 @@ def km_job(km):
         for c, u, w, h, a in rects('bu_recycling_container'): OBJ.append((17, *c, facing(c, u)))
         for p_, t_ in osm['stops']:
             if inside(t, p_[None])[0] and t_.get('highway') == 'bus_stop': OBJ.append((20, *p_, toroad(p_)))
+        if GROUND: OBJ += [(k, x, z, toroad(np.array([x, z]))) for k, x, z in GROUND['objs'] if abs(x - t.cx) <= 250 and abs(z - t.cz) <= 250]
         O = np.array(OBJ, float).reshape(-1, 4); O = O[inside(t, O[:, 1:3])] if len(O) else O; O = O[np.lexsort((O[:, 2], O[:, 1], O[:, 0]))] if len(O) else O
         t.u8('ok', O[:, 0]); t.d2('ov', t.q(O[:, 1:3]), 2); t.u8('oy', np.round(O[:, 3] / (2 * math.pi) * 256).astype(int) & 255)
         # House doors (surveyed) with the direction of the wall
@@ -495,6 +504,7 @@ def km_job(km):
                     while s < le[i2] - step / 2:
                         c = q[i2] + u * s + nn * dp; s += step
                         if g.buffer(.25).contains(shapely.Point(*c)): v = nn if perp else u * (1 if (street_side(c, u, look, street)) else -1); CP.append((*c, math.atan2(v[1], v[0])))
+        if GROUND: CP += [c for c in GROUND['cars'] if abs(c[0] - t.cx) <= 250 and abs(c[1] - t.cz) <= 250]
         C_ = np.array(CP, float).reshape(-1, 3); C_ = C_[inside(t, C_[:, :2])] if len(C_) else C_
         t.d2('cv', t.q(C_[:, :2]), 2); t.u8('ca', np.round(C_[:, 2] / (2 * math.pi) * 256).astype(int) & 255)
         # Walls and fences
@@ -505,7 +515,9 @@ def km_job(km):
             g = shapely.clip_by_rect(shapely.LineString(q), *r)
             for z in getattr(g, 'geoms', [g]):
                 if z.geom_type == 'LineString' and z.length > .4: c = np.asarray(shapely.simplify(z, .1).coords)[:250]; BK.append(kind); BN.append(len(c)); BV.append(t.q(c))
-        for p, k, h in osm['barriers']: bar({'fence': 0, 'wall': 1, 'city_wall': 1, 'retaining_wall': 1, 'hedge': 2, 'guard_rail': 3}[k], p)
+        for p, k, h in osm['barriers']:
+            if GROUND and np.hypot(*(np.asarray(p, float).mean(0) - (6545, 17380))) < 230: continue   # the ramps of the terminal: one level here
+            bar({'fence': 0, 'wall': 1, 'city_wall': 1, 'retaining_wall': 1, 'hedge': 2, 'guard_rail': 3}[k], p)
         for nm_, kd in (('bf_gelaender', 3), ('bb_verkehrsschutzgitter', 3), ('bh_mauer', 1)):
             l = L(nm_)
             for k in l.hit(*r):

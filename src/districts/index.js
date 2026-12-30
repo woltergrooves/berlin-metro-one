@@ -98,6 +98,7 @@ const LOAD = {
   waidmannslust: () => import('./waidmannslust/index.js'),
   borsigwalde: () => import('./borsigwalde/index.js'),
   malchow: () => import('./malchow/index.js'),
+  ber: () => import('./ber/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */

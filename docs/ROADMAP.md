@@ -40,7 +40,7 @@
 24 storylines ✅ (30 Dec 2026) · 24f the end of a life and the next one ✅ (30 Dec 2026) · 25 jobs at the BVG · 26 time window · 27 on the water · 28 real VBB times ✅ (23 Dec 2026) · 29 finishing the network
 
 ## Part 7 — Travel, and Part 8 — a lived-in city
-30 BER · 31 the flight · 32 Amsterdam · 33 next city · 34–37 many players
+30 BER ✅ (30 Dec 2026) · 31 the flight · 32 Amsterdam · 33 next city · 34–37 many players
 
 ## Rules
 - iPhone and iPad first. Every step goes straight to the main link; it can be rolled back.

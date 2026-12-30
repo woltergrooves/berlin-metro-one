@@ -161,3 +161,10 @@ Baumschulenweg, Niederschöneweide, Wilhelmstadt, Fennpfuhl, Buckow, Wartenberg,
 - **Geschat:** precieze plek van stalletjes, steigers, hoogzit en hekken (vrije grond in de buurt); de kartbaan ligt buiten naast de hal, in het echt is hij binnen; plek van buffels, ooievaarsnest en plankenpad.
 - **Verzonnen:** alle namen, prijzen, tijden en gesprekken, circus Kunterkante, eierkastje, chocoladeloket, verhuur van kano en roeiboot, boulesbaan.
 - **Alleen lezen:** het graf van Chris Gueffroy, de barakken in de Britzer Straße, de kerk van Wartenberg, kamp nr. 40 in Malchow, het graf van V. D. Nabokov. Alle vijf nagezocht op 30 december, net als Cité Foch en Waidmannslust. Andere jaartallen (Buckow, Fennpfuhl, Wilhelmstadt, Baumschulenweg) komen uit eigen kennis; van kamp nr. 40 staat er alleen wat op de kaart staat plus algemene cijfers.
+
+## 30 december 2026: vliegveld BER (roadmap 30)
+Code: `src/districts/ber/` en `src/walk/Airport.js`. Bouwwijze: `docs/OPEN-WORLD.md`, The airport.
+- **Echt:** plek, omtrek en hoogte van terminal, pieren, parkeergarages en toren (LoD2, OpenStreetMap), beide banen, 6.250 lampen, gele lijnen en opstelplaatsen; opening op 31 oktober 2020; FEX, S9 en S85; geen vluchten tussen 0 en 5 uur.
+- **Kleiner of anders:** de hal binnen is 150 × 88 m (echt 213 × 125), aankomst en vertrek liggen op één niveau, het bezoekersterras staat op het dak van de pier. Het kunstwerk onder het dak is niet nagemaakt: er hangen 200 papieren vliegtuigjes.
+- **Verzonnen:** maatschappijen, vluchtnummers, alle mensen en gesprekken, prijzen, het bord met namen, Herr Sobek.
+- **Los op beeld bekeken:** terminal dag en nacht, platform, hal, station, terras, stationshuisjes, Schönefeld, Selchow. **Niet gezien:** het lopende spel, iPhone en iPad, de rit met de FEX en de overgang van trein naar perron.

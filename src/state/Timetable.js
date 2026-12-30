@@ -10,11 +10,11 @@ import { liftLine } from '../city/CityLift.js';
 
 const base = new URL('/assets/city/', location.href).href, DAY = 86400, WD = ['w', 'w', 'w', 'w', 'f', 'a', 'o'], V = { u: 20, l: 28, t: 14, b: 14, r: 60 }, DWELL = { u: 24, l: 32, t: 20, b: 14, r: 22 };   // r = regional trains
 const buf = async f => (await fetch(base + f)).json();
-/** RE1 and RE2 (public/assets/city/regio.json, tools/city/build_regio.py): real tracks and stops, a timetable of our own. Every ten minutes from half past four until one, and quicker than the real ones: they are the short cut across a big map. */
+/** RE1, RE2 and the airport express FEX (public/assets/city/regio.json, tools/city/build_regio.py): real tracks and stops, a timetable of our own. Every ten minutes from half past four until one, and quicker than the real ones: they are the short cut across a big map. */
 function regio(L, n) {
   return L.map((l, q) => {
     const p = []; let x = 0, z = 0; for (let k = 0; k < l.x.length; k++) { x += l.x[k]; z += l.z[k]; p.push([x / 10, z / 10, l.h[k] / 10]); } const s = [0]; for (let k = 1; k < p.length; k++) s.push(s[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
-    const idx = l.s.map((_, k) => k), A = [0], D = [DWELL.r]; for (let k = 1; k < idx.length; k++) { A.push(D[k - 1] + Math.round((l.s[k][0] - l.s[k - 1][0]) / V.r + 15)); D.push(A[k] + DWELL.r); } const t = []; for (let v = 16200 + q * 150; v < 90000; v += 600) t.push(v); const d = [{ pi: 0, t }];
+    const idx = l.s.map((_, k) => k), A = [0], D = [DWELL.r]; for (let k = 1; k < idx.length; k++) { A.push(D[k - 1] + Math.round((l.s[k][0] - l.s[k - 1][0]) / V.r + 15)); D.push(A[k] + DWELL.r); } const t = []; for (let v = 16200 + q * 150; v < 90000; v += l.gap || 600) t.push(v); const d = [{ pi: 0, t }];
     return { i: n + q, k: 'r', ref: l.r, colour: l.c, to: l.to, p, s, L: s.at(-1), stops: l.s, box: p.reduce((b, v) => [Math.min(b[0], v[0]), Math.min(b[1], v[1]), Math.max(b[2], v[0]), Math.max(b[3], v[1])], [1e9, 1e9, -1e9, -1e9]), P: [{ idx, A, D, total: D.at(-1) + DWELL.r }], D: { w: d, f: d, a: d, o: d }, boards: {} };
   });
 }

@@ -204,7 +204,7 @@ function applyEnvironment() {
     if (scene.background?.isColor) scene.background.setHex(e.fog);   // onder de grond geen hemel door tunnelgaten: achtergrond = mistkleur
     rig.hemi.color.setHex(e.hemiSky); rig.hemi.groundColor.setHex(e.hemiGround); rig.key.color.setHex(e.keyColor);
   }
-  if (fog) { fog.near = e.near; fog.far = e.far; }
+  if (fog) { fog.near = e.near; fog.far = e.far; const w = p.__wideRoom; if (w && performance.now() - w[1] < 400) { fog.near = w[0] * 0.5; fog.far = w[0]; } }   // a hall of 150 m (districts/ber/hall.js) asks for more every frame
   rig.hemi.intensity = e.hemi; rig.amb.intensity = e.amb; rig.key.intensity = e.key;
   weatherOn(!!p?.__walk3d && (!p.__walkInside || !!p.__sight)); const wantEnv = prof.env ? (st?.env || (kind === 'openair' && rig.skyEnv ? rig.skyEnv.texture : (kind === 'winkel' ? rooms.cafe : rooms.metro) || envTex)) : null; if (prof.env) roomLight(kind === 'winkel' ? 'cafe' : 'metro'); if (scene.environment !== wantEnv && scene.environment && wantEnv) scene.environment = wantEnv;
   scene.environmentIntensity = e.env * prof.envIntensity;

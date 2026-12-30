@@ -375,3 +375,15 @@ Check after a change to fences, tiles or entrances: `node tools/street/entry.mjs
 ## Regional trains (30 Dec 2026)
 
 RE1 (Wannsee to Koepenick) and RE2 (Spandau to Ostkreuz) run on the real long-distance tracks from OpenStreetMap: `tools/city/build_regio.py` makes `public/assets/city/regio.json`, `Timetable.js` adds them as kind `r`. Every ten minutes from 4:30 to 1:00, more often and faster than the real ones. A red board stands at each stop (`src/walk/Regio.js`): choose a train there and you sit upstairs in it. The long wait is skipped. The map draws the lines red and names the train when it is the quickest way. The planner of the BVG app does not know them. In reality the RE1 only calls at Koepenick from December 2027.
+
+The FEX (30 Dec 2026, roadmap 30) runs every 15 minutes from Hauptbahnhof over Potsdamer Platz and Südkreuz to the airport. Its tunnels carry height −1 in `regio.json`: `Ride.js` calls `dive()` in `src/walk/Airport.js` there, and you choose where you get off.
+
+## The airport (roadmap 30, 30 Dec 2026)
+
+60 km² south of the city, 240 tiles: BER, Schönefeld, Waßmannsdorf, Selchow, Großziethen, Waltersdorf. Berlin's street survey ends at the border, so the carriageways, pavements, lamps and parked cars come from OpenStreetMap: `tools/city/build_ber.py` writes them to `ground.pkl`, and `build_tiles.py` uses that file when it is there. Without it the tiles of the city come out as before.
+- **Order:** `osm_extract.py` and `osm_shard.py` · `build_ber.py prepare` · `build_tiles.py`, `build_far.py`, `pack_tiles.py` for the squares · `build_ber.py heights`, `index`, `places`, `pictures` · `build_ber.py air` alone for the ground from the air · `nav_more.py` ties the new streets to the network of ways · `tools/district/ber_field.py` makes runway lamps and yellow lines. Buildings, terrain and aerial photos (LoD2, DGM1, DOP20c) come from data.geobasis-bb.de.
+- **Never** let `places` or `build_roads_more.mjs` loose on the old squares: they write them again in a slightly different way. `ber_old.json` holds the list of what was there before.
+- **By hand:** `src/districts/ber`: the terminal on its axes (`to(X, Z)`), six garages, tower, both runways. The survey block of the terminal is left out of the tiles (`drop`), the ground stays closed (`solid`). Around the terminal the land is level at 43.2 m, and both drives lie on one level.
+- **The station is a room** (`districts/ber/station.js`): six tracks under the terminal. `goOn()` in `Rooms.js` leads from one room straight into the next and can name another door to the street.
+- A room of 150 m needs more view than a shop: `player.__wideRoom = [metres, now]`, every frame (`RenderBase.js`).
+- Offices there never get the stone front of 1900 (`CityWorker.js`, by tile number).
