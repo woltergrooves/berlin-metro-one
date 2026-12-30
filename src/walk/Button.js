@@ -7,6 +7,7 @@ import { take, park } from './Wheels.js';
 import { ground2, fairs, quarters, roofs, today, lost, days, drive, points, life2, finds, law, bodies, night2, mine2 } from './World.js';
 import { goInside } from './Rooms.js';
 import { action, showBar } from './Screen.js';
+import { inRing } from '../state/Rush.js';
 
 export function offer(x, z) {
   if (you.perch) { const a = you.perch.at(x, z); return action(a?.text || '', a?.fn); }
@@ -21,7 +22,7 @@ export function offer(x, z) {
   if (!fly?.on) { const a = lost.at(x, z) || roofs.at(x, z) || days.at(x, z); if (a) return action(a.text, a.fn); }
   const at = points.at(x, z); if (at && !at.bare) return action(at.text, at.fn);
   const v = city.rail.board(x, z, game.player.position.y - EYE); if (v) return action(`Get on · ${v.l.k === 'b' ? 'Bus ' : v.l.k === 't' ? 'Tram ' : ''}${v.l.ref}${v.l.to ? ' → ' + v.l.to.replace(/^(S\+U|S|U) /, '') : ''}`, () => { city.rail.start(v); you.riding = { yaw: null }; status.rides++; showBar(true); });
-  const o = drive.find(x, z, L.shopAt(x, z) ? null : game.player.yaw); if (o) return action(o.kind === 'car' && !o.q?.mine ? `Take this car · ${law.witness(x, z) ? '👁 somebody is watching' : 'nobody is looking'}` : o.kind === 'bike' ? 'Ride this bike' : o.q?.own ? 'Drive your car' : o.kind === 'car' ? 'Drive this car' : 'Ride e-scooter · €1 + €0.25/min', () => (o.c ? drive.seize(o.c) : take(o)));
+  const o = drive.find(x, z, L.shopAt(x, z) ? null : game.player.yaw); if (o) return action(o.kind === 'car' && !o.q?.mine ? `Take this car · ${law.witness(x, z) ? '👁 somebody is watching' : 'nobody is looking'}` : o.kind === 'bike' ? 'Ride this bike' : o.q?.own ? 'Drive your car' : o.kind === 'car' ? 'Drive this car' : inRing(x, z) ? 'Ride e-scooter · €0.25/min' : 'Ride e-scooter · €1 + €0.25/min', () => (o.c ? drive.seize(o.c) : take(o)));
   const fa = !fly?.on && fairs.at(x, z); if (fa) return action(fa.text, fa.fn); const pl = !L.shopAt(x, z) && ground2.at(x, z); if (pl) return action(pl.text, pl.fn);
   const td = today.at(x, z);
   const s = L.shopAt(x, z), q = s ? null : looseSpot(x, z), S = globalThis.BerlinStreet, k = s?.spot || q, p = k ? S?.at(k.station, k.spot) : s && signPlace(s), o2 = p && S?.outdoors(p);

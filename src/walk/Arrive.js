@@ -14,7 +14,7 @@ import { titles } from './Frame.js';
 import { resetCam } from './Wheels.js';
 import { cameUp, offTheWay, wayBelow } from './Way.js';
 import { map } from './OnMap.js';
-import { ground2, fairs, quarters, roofs, lost, days, drive, play, points, life2, finds, law, bodies, night2, mine2 } from './World.js';
+import { ground2, fairs, quarters, roofs, lost, days, decks, drive, play, points, life2, finds, law, bodies, night2, mine2 } from './World.js';
 import { room, sight } from './Rooms.js';
 import { showBar, fade, credit } from './Screen.js';
 
@@ -34,12 +34,12 @@ export async function enter(next) {
 }
 /** Load the surroundings of a spot and stand there. */
 export async function arrive(x, z, hold = false) {
-  you.auto = null; roofs?.leave(); standOff(); if (drive?.kind) { drive.drop(); resetCam(); }
+  you.auto = null; roofs?.leave(); decks?.leave(); standOff(); if (drive?.kind) { drive.drop(); resetCam(); }
   const p = game.player, c = city; underground(p); p.__walk3d = true; Tick.away = c.root; document.documentElement.classList.add('bl-walk3d'); c.root.visible = true; sight?.stop(); you.inside = p.__walkInside = false; you.stairY = 0; you.idleSince = 0; camera(true); setPos(x, z, AREA.y + EYE); showBar(true);
   await c.stream.ready; const t0 = performance.now(); while (!c.stream.loaded(x, z, 90) || !H.ready(x, z) && performance.now() - t0 < 9000) { c.stream.update(x, z); H.update(x, z); c.stream.finish(3); if (performance.now() - t0 > 40000) { if (c.stream.nav(x, z) >= 0) break; throw new Error('tiles did not load'); } await new Promise(r => setTimeout(r, 30)); } if (!hold) setTimeout(() => fade(false), 60); spots(x, z);
 }
 export function hide() {
-  const p = game.player; if (fly?.on) endFly(); standOff(); p.__walk3d = false; Tick.away = null; document.documentElement.classList.remove('bl-walk3d', 'bl-inside'); titles?.hide(); night2?.sleep(); mine2?.sleep(); law?.sleep(); bodies?.sleep(); offTheWay(); map?.close(); you.auto = null; if (drive?.kind) { drive.drop(); resetCam(); } p.__speed = 0; play?.sleep(); points?.sleep(); life2?.sleep(); finds?.sleep(); ground2?.sleep(); fairs?.sleep(); quarters?.sleep(); roofs?.sleep(); lost?.sleep(); days?.sleep(); leavePlace(); if (city) { city.root.visible = false; city.life.sleep(); city.rail.sleep(); city.plats.sleep(); city.rail.ride = null; } you.riding = null; sight?.stop(); you.inside = p.__walkInside = false; if (room) { room.group.visible = false; room.music?.stop?.(); } globalThis.BerlinStreet?.closeSheet?.(); showBar(false); camera(false); wayBelow(); you.idleSince = performance.now(); credit(false);
+  const p = game.player; if (fly?.on) endFly(); standOff(); p.__walk3d = false; Tick.away = null; document.documentElement.classList.remove('bl-walk3d', 'bl-inside'); titles?.hide(); night2?.sleep(); mine2?.sleep(); law?.sleep(); bodies?.sleep(); offTheWay(); map?.close(); you.auto = null; if (drive?.kind) { drive.drop(); resetCam(); } p.__speed = 0; play?.sleep(); points?.sleep(); life2?.sleep(); finds?.sleep(); ground2?.sleep(); fairs?.sleep(); quarters?.sleep(); roofs?.sleep(); decks?.sleep(); lost?.sleep(); days?.sleep(); leavePlace(); if (city) { city.root.visible = false; city.life.sleep(); city.rail.sleep(); city.plats.sleep(); city.rail.ride = null; } you.riding = null; sight?.stop(); you.inside = p.__walkInside = false; if (room) { room.group.visible = false; room.music?.stop?.(); } globalThis.BerlinStreet?.closeSheet?.(); showBar(false); camera(false); wayBelow(); you.idleSince = performance.now(); credit(false);
 }
 /** Begin in the street (SpawnPoint.js): no stairs, no flight, no black picture. */
 export async function spawn(x, z, yaw = 0) { build(); await city.stations.ready; if (!game.player.__walk3d) you.ctx = { name: 'Berlin', line: 'U8', returnKind: 'u8', index: 18 }; await arrive(x, z, true); setPos(...city.stream.freeNear(x, z)); game.player.yaw = yaw; game.player.pitch = 0; }

@@ -14,6 +14,7 @@ import { CARHAGGLE, CLERK, LOTS, NOTES, PAINTS, PRIVATE, SAYS, SELLERS, SIZE } f
 import { nameOf, yearOf } from '../data/carNames.js';
 import { OwnCar } from '../city/OwnCar.js';
 import { Dips } from '../city/Dips.js';
+import { deckName } from './Decks.js';
 import { clock } from '../state/Clock.js';
 import { chance } from '../state/Chance.js';
 import { limit } from '../state/Limit.js';
@@ -63,7 +64,7 @@ export class Cars {
   update(dt, x, z) {
     this.x = x; this.z = z; const D = this.o.drive(), M = D?.mine; if (M) this.driving(dt, D, M);
     if ((this.t -= dt) <= 0) { this.t = 0.5; for (const c of this.list) if (c !== M?.c && !this.bring.has(c)) this.stand(c, x, z); for (const id of [...this.body.keys()]) if (!cars.get(id)) this.forget(id); this.adTick(x, z); }
-    for (const c of this.list) { if (c === M?.c || this.bring.has(c)) continue; const b = this.body.get(c.id), q = this.spot.get(c.id); if (!b || !q) { b?.see(false); continue; } b.see((q[0] - x) ** 2 + (q[2] - z) ** 2 < 62500); b.at(q[0], q[1], q[2], -q[3], q.rot || null); b.slips(c.note || 0); if (b === this.lidOf) b.lid(this.lidK = Math.max(0, Math.min(1, this.lidK + (LookSheet.on ? dt * 2.2 : -dt * 2.2)))); else if (b.t) b.lid(0); }
+    for (const c of this.list) { if (c === M?.c || this.bring.has(c) || c.at) continue; const b = this.body.get(c.id), q = this.spot.get(c.id); if (!b || !q) { b?.see(false); continue; } b.see((q[0] - x) ** 2 + (q[2] - z) ** 2 < 62500); b.at(q[0], q[1], q[2], -q[3], q.rot || null); b.slips(c.note || 0); if (b === this.lidOf) b.lid(this.lidK = Math.max(0, Math.min(1, this.lidK + (LookSheet.on ? dt * 2.2 : -dt * 2.2)))); else if (b.t) b.lid(0); }
     if (this.adBody) { const s = this.adSpot, n = !!s && Math.hypot(s.x - x, s.z - z) < 250; this.adBody.see(n); const q = this.adQ; if (n && q) this.adBody.at(q[0], q[1], q[2], -q[3], q.rot || null); }
     for (const l of this.lots) l.update(dt, x, z); this.pumps.update(dt, x, z); this.fix.update(dt, x, z); this.bring.update(dt, x, z); this.shed.update(dt, x, z); this.shop.update(dt, x, z); this.meet.update(dt, x, z); OwnCar.litter(dt); for (const s of this.stands) s.update(dt, x, z);
     const T = this._t; if (T) { if (T.on !== this.was) { this.was = T.on; document.documentElement.classList.toggle('bl-talk', T.on); } T.update(dt, this.eye()); }
@@ -92,7 +93,7 @@ export class Cars {
   home() { return this.o.life?.homes?.home() || this.o.points()?.homeDoor?.() || this.city.stations.places?.find(p => p.n === 'Rosa-Luxemburg-Platz') || { x: 0, z: 0 }; }
   /** Does it cost something here? Inside the Ring, but not near your own door: there you have a permit. */
   zone(c) { const h = this.o.points()?.homeDoor?.() || ROSA(this.city) || this.home(); return inRing(c.x, c.z) && Math.hypot(c.x - h.x, c.z - h.z) > HOME && !homes.near(c.x, c.z, HOME); }
-  parked(c) { if (c.in) return `In the garage, ${homes.name(c.in)}`; const z = this.zone(c); return !z ? '' : cars.covered(c) ? 'Paid for today' : `Costs ${euro(MOTOR.ticket)} a day here, or ${euro(MOTOR.fine)} if you are unlucky`; }
+  parked(c) { if (c.in) return deckName(c.in) ? `In ${deckName(c.in)}` : `In the garage, ${homes.name(c.in)}`; const z = this.zone(c); return !z ? '' : cars.covered(c) ? 'Paid for today' : `Costs ${euro(MOTOR.ticket)} a day here, or ${euro(MOTOR.fine)} if you are unlucky`; }
 
   // ── The yellow button ──
   at(x, z, hold) {
@@ -161,7 +162,7 @@ export class Cars {
 
   // ── Services from the phone ──
   can(c) { return cars.can(c) ? 'Somebody on a yellow moped stood there before you had hung up. Five litres are in.' : 'Not enough money. They do not come for a smile, we have asked.'; }
-  tow(c) { if (this.o.drive()?.mine?.c === c) return 'You are sitting in it.'; if (c.in) return 'It stands in your garage. The driver would have to bring his own door.'; if (c.fix) return `It is being repaired. Ready ${atTime(c.fix.t)}.`; if (!S()?.charge(MOTOR.tow, 'Towed to your door', { where: 'Breakdown service', src: 'car' })) return 'Not enough money for the tow truck.'; const h = this.home(), q = this.spot.get(c.id); if (q) this.lift(q); this.spot.delete(c.id); delete c.low; c.x = h.x; c.z = h.z; c.held = 0; c.bay = 1; cars.store(); this.t = 0; return 'It stands near your door. The driver has adjusted your seat. Nobody knows why.'; }
+  tow(c) { if (this.o.drive()?.mine?.c === c) return 'You are sitting in it.'; if (c.in) return 'It stands in your garage. The driver would have to bring his own door.'; if (c.fix) return `It is being repaired. Ready ${atTime(c.fix.t)}.`; if (!S()?.charge(MOTOR.tow, 'Towed to your door', { where: 'Breakdown service', src: 'car' })) return 'Not enough money for the tow truck.'; const h = this.home(), q = this.spot.get(c.id); if (q) this.lift(q); this.spot.delete(c.id); delete c.low; delete c.at; c.x = h.x; c.z = h.z; c.held = 0; c.bay = 1; cars.store(); this.t = 0; return 'It stands near your door. The driver has adjusted your seat. Nobody knows why.'; }
 
   // ── Map ──
   marks() { const M = this.o.drive()?.mine?.c; return this.list.filter(c => c !== M).map(c => ({ name: cars.name(c), x: c.x, z: c.z, icon: 'car', label: `${c.plate}${c.fix ? ` · in repair, ready ${atTime(c.fix.t)}` : c.held >= clock.dayNumber ? ' · clamped until tomorrow' : ''}${c.note ? ' · something is under the wiper' : ''}`, far: 1e9 })); }

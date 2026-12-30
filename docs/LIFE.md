@@ -60,6 +60,10 @@ A blow has a place. `CityPhysics.blowAt` works it out from how much speed and ho
 - **Your own hands:** parts cost about half; a light at every place, three steps each (`STEPS`).
 - **Police:** if you get away in your own car they write it down; a patrol closer than 30 m knows it, until you have it painted.
 - **Races:** time trials keep a best time per class (`cars.klass`, `CityPlay.bar`); in the night race the others are as fast as your car asks for.
+- **Eleven multi-storey car parks (roadmap 44):** `life/Decks.js` (who and what), `city/ParkDeck.js` (floors, ramps, walls, picture), `data/decks.js` (where). Always open, no money, no messages. `Decks` is made in `walk/World.js`, not in
+  `life/index.js`, because the rest of life/ rests while you stand on a floor (`you.perch`). In the save a car in there has `c.in` = 'p:' + id and `c.at` = [x, z, direction, height]. Driving inside: `CityDrive.floors`
+  (`drive.deck`, `drive.deckY`), without Rapier. New place: open ground of 50 × 30 m, 10 m from every track, a free way to the road. Check: `node tools/street/decks.mjs`; picture: `tools/city/shots.mjs` with `deck`.
+- **Inside the Ring** a shared scooter costs nothing to start, and the card on the map counts the search for a parking space when it says how long a car takes (`waysTo`).
 - **Car park at the Funkturm:** `life/CarMeet.js`, Friday and Saturday from 19:00. Seven cars that follow from the week, a gap for yours, one verdict an evening. No money.
 - **Checks:** `node tools/life/cars.mjs` (rules, bills, every talk), `node tools/street/own.mjs` (crashes with the real physics). Pictures: `node tools/props/look_cars.mjs <png> <kinds> 35 4 0 '[{"dmg":…,"tune":…}]'` (`FOV=17` = closer).
 
