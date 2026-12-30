@@ -55,6 +55,6 @@ export const EXTRA = {
   o140: c => c.word('ELSNERHAUS', 7, 0.6, 15, 1714, 5.95, { font: SANS, color: '#4a453b' }), ox_5: c => {
     c.word('AUFBAU HAUS', 8.5, 0.8, 60, 1735, 4.55, { font: SANS, color: '#23262a', d: 0.62 });
     // the concrete frame stands on the pavement: every pillar goes down to the ground
-    for (const [y0, y1, yard, L] of c.H.W) if (!yard && y0 > 4 && y0 < 6) for (let i = 0; i + 1 < L.length; i++) { const e = edge(L[i], L[i + 1]); if (e.l < 20) continue; const n = Math.round(e.l / 6.7); for (let k = 0; k <= n; k++) { const u = Math.min(e.l - 0.3, Math.max(0.3, k * e.l / n)); c.r.on(e, u - 0.3, u + 0.3, 0, y1 - 0.3, 0.5, '#bdbeb9', -0.2); } }
+    for (const [y0, y1, yard, L] of c.H.W) if (!yard && y0 > 4 && y0 < 6) for (let i = 0; i + 1 < L.length; i++) { const e = edge(L[i], L[i + 1]); if (e.l < 20) continue; const n = Math.round(e.l / 6.7); for (let k = 0; k <= n; k++) { const u = Math.min(e.l - 0.3, Math.max(0.3, k * e.l / n)); c.r.on(e, u - 0.3, u + 0.3, 0, y1 - 0.3, 0.95, '#bdbeb9', -0.2); } }
   }, o106: c => c.word('REICHSSCHULDENVERWALTUNG', 11, 0.55, -540, 1448, 4.7, { color: '#cdbfae' }),
 };

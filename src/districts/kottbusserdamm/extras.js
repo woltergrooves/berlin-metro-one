@@ -9,7 +9,7 @@ const floors = c => { const e = c.H.main, o = c.o, w = c.H.fronts.find(f => f.ma
 /** Loggias: a hole with a room behind it, thin jambs, a parapet. */
 function loggias(c) {
   if (!c.o.log || !c.H.main) return; const { e, b, sh, n } = floors(c), line = c.o.line || c.o.col;
-  for (const [u, w, from, to, col, soft] of c.o.log) { const m = Math.min(e.l - w / 2 - 0.05, Math.max(w / 2 + 0.05, u * e.l)), a = m - w / 2, z = m + w / 2, k1 = Math.min(n, to + 1), y0 = b + from * sh, y1 = b + k1 * sh; c.f.wall(P(e, a, 0.19), P(e, z, 0.19), y0, y1, c.o.col, 'loggia', { st: sh, bay: w }); for (const q of [a, z]) c.r.on(e, q - 0.09, q + 0.09, y0, y1, 0.24, line); c.r.on(e, a - 0.09, z + 0.09, y1 - 0.12, y1 + 0.02, 0.24, line);
+  for (const [u, w, from, to, col, soft] of c.o.log) { const m = Math.min(e.l - w / 2 - 0.05, Math.max(w / 2 + 0.05, u * e.l)), a = m - w / 2, z = m + w / 2, k1 = Math.min(n, to + 1), y0 = b + from * sh, y1 = b + k1 * sh; c.f.wall(P(e, a, 0.19), P(e, z, 0.19), y0, y1, c.o.col, w < c.f.k.S.loggia.w[0] + 0.35 ? 'niche' : 'loggia', { st: sh, bay: w }); for (const q of [a, z]) c.r.on(e, q - 0.09, q + 0.09, y0, y1, 0.24, line); c.r.on(e, a - 0.09, z + 0.09, y1 - 0.12, y1 + 0.02, 0.24, line);
     for (let i = from; i < k1; i++) { const y = b + i * sh; if (soft) { const d = 0.75; c.r.on(e, a + 0.35, z - 0.35, y - 0.14, y + 0.95, d, col); c.r.on(e, a + 0.12, z - 0.12, y - 0.14, y + 0.95, d * 0.72, col); } else c.r.on(e, a + 0.09, z - 0.09, y - 0.12, y + 0.95, 0.34, col, 0.2); } }
 }
 /** A strip of the wall in another colour between the windows. */
