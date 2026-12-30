@@ -396,3 +396,11 @@ The map is as large as the real Berlin, so what is not tied to a place picks one
 - **Not built, the player did not want it:** choosing where you wake up.
 
 Check: `node tools/street/near.mjs` (needs the city tiles). Remote Gatow is allowed a longer way to the second evening.
+
+## Things to do inside the Ring (30 Dec 2026)
+`src/life/Acts.js` plays, `src/data/acts.js` holds everything else: 28 acts of claude/PLAN-activiteiten.md, from the doner shift when the clubs empty to a night locked in on Tempelhofer Feld. The other two of the thirty were there already: your own stall on Boxhagener Platz (`Trade.js`) and the cloakroom (first step of the career Club).
+- An act is a list of beats: `say`, `read`, `carry`, `order`, `time`, `go`. Outside it uses `Stand`, inside a door of its own (`Fronts`, `JobRoom`). You may walk away at any moment and lose nothing. Once a lived day each.
+- Nobody sends you: you come past, the map shows them, or somebody mentions one in the evening (`Town.js`). Save section `acts`.
+- Pay goes through `WORK.gig` in `economy.js`, about 30 euros an evening.
+
+Public bookcases and the case at home: `src/life/Library.js`, see `docs/BOOKS.md`. **Before every push:** `node tools/life/acts.mjs`.

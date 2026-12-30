@@ -21,6 +21,7 @@ export const JOBS = {
   tarek: { n: 'Painting for Tarek', icon: '🎨', what: 'Rebellion by the square metre, for the lobby.', how: 'He sprays in Heidestraße before noon. Get to know him first', at: [-2703.3, -1569.2], open: [[1, 12, 14, 14, 26]] },
   nightbox: { n: 'Night box for Deniz', icon: '🌙', what: 'One box, one address, no questions.', how: 'Talk to Deniz at Kottbusser Tor', at: 'Kottbusser Tor', open: [[1, 12, 127, 40, 60]] },
   desk: { n: 'Addresses at home', icon: '✉️', what: 'You type them, they get post.', how: 'A desk in a home of yours', open: 0 },
+  gig: { n: 'A hand for an evening', icon: '🤲', what: 'Döner at four in the morning, sausages on Alex, a night behind a hotel desk. Whoever comes past is needed.', how: 'Nobody advertises it. Look for people who have too few hands', open: 0 },
   praxis: { n: 'At the desk of the practice', icon: '🩺', what: 'Everybody who came in ill goes out again.', how: 'Talk to them in Dr. Behm’s practice, Torstraße', at: [293, -949], open: HOURS.praxis },
   coach: { n: 'Trainer in the gym', icon: '🏋️', what: 'You lift nothing and ache all over.', how: 'Talk to Kalle, Raabestraße', at: [993, -1367], open: HOURS.gym },
   keeper: { n: 'Looking after the animals', icon: '🐾', what: 'Dog, cat, one goose.', how: 'Talk to Frau Wendt in the Tierheim', at: [9509, -5381], open: HOURS.shelter },

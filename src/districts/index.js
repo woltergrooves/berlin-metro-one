@@ -89,6 +89,15 @@ const LOAD = {
   kastanienallee: () => import('./kastanienallee/index.js'),
   warschauer: () => import('./warschauer/index.js'),
   frankfurter: () => import('./frankfurter/index.js'),
+  baumschulenweg: () => import('./baumschulenweg/index.js'),
+  niederschoeneweide: () => import('./niederschoeneweide/index.js'),
+  wilhelmstadt: () => import('./wilhelmstadt/index.js'),
+  fennpfuhl: () => import('./fennpfuhl/index.js'),
+  buckow: () => import('./buckow/index.js'),
+  wartenberg: () => import('./wartenberg/index.js'),
+  waidmannslust: () => import('./waidmannslust/index.js'),
+  borsigwalde: () => import('./borsigwalde/index.js'),
+  malchow: () => import('./malchow/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */

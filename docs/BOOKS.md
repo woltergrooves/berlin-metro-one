@@ -1,13 +1,16 @@
 # Books and the e-reader
 
-Real books, whole, to read in the game. Plan: `claude/PLAN-boeken.md` in the project. Done: step 1 (29 Dec 2026), the reader, one book, the app Books. Still to come: library and street boxes, your own shelf, the other books, your own EPUBs.
+Real books, whole, to read in the game. Plan: `claude/PLAN-boeken.md` in the project. Done: steps 1 to 4 (30 Dec 2026): the reader, twenty books, the library, street bookcases and a case at home. Still to come: your own EPUBs.
 
 | What | Where |
 |---|---|
 | List of books, rights, words on the back | `src/data/books.js` |
 | What you have, bookmark, letters and light (section `books`) | `src/state/Books.js`, the only one that writes it |
 | The open book | `src/ui/Reader.js`, `Reader.open(id)`, `Reader.close()` |
-| App Books on the telephone | `src/phone/BooksPage.js`, covers in `ART` |
+| App Books on the telephone | `src/phone/BooksPage.js`, the same covers as in the library: `src/ui/covers.js` |
+| The library: shelf ENGLISCH, card, lending, return flap at night | `src/districts/gesundbrunnen/english.js`, amounts `LIBRARY` in `economy.js` |
+| 28 public bookcases that really stand there (© OpenStreetMap contributors) | `src/data/boxes.js`, `src/life/Library.js` |
+| Your case at home, in every kind of home | `Bookcase` in `src/life/Library.js` |
 | Text, one file per chapter | `public/assets/books/<id>/<n>.json`, made by `tools/books/build.py` |
 
 - **An ordinary page over the picture**, never letters in 3D. The world goes on at full speed; only the picture is drawn less often (`game.calm`: 15 a second on a tablet, where you still see it at the edges, one a second on a telephone, where the page covers it).
@@ -24,4 +27,12 @@ Real books, whole, to read in the game. Plan: `claude/PLAN-boeken.md` in the pro
 3. Text from an old edition that somebody proofread. Take the words only: no notes, pictures, licence or name of the project; the source stands in `rights`.
 4. Write it down in `rights`; it is shown in the app.
 
-**After a change:** `node tools/books/check.mjs` (files, rights, saves, stops), before every push. After a change to the reader also `node tools/books/look.mjs <out>`: it reads every book to the end on five screens and compares the bookmark.
+## The twenty (30 Dec 2026)
+- `from` says where a book turns up: `phone` from the start, `small` in the street cases and the library, `lib` in the library, now and then in a case.
+- Fontane's *Trials and Tribulations* was left out: when its translator died could not be proved. Fouqué's *Undine* took its place.
+- Of Grimm two tales are left out because they are antisemitic (*The Good Bargain*, *The Jew Among Thorns*); `rights` says so.
+- A borrowed book has to be back after 28 days of your own, four at a time. Late costs a little a day with a ceiling. You can keep it longer.
+- What lies in a street case follows from place and week, so a friend finds the same.
+- Texts are made again with `python3 -I tools/books/build.py <folder with the source files>`.
+
+**After a change:** `node tools/books/check.mjs` (files, rights, saves, stops), before every push. After a change to the reader also `node tools/books/look.mjs <out>`: it reads the books of one chapter to the end, opens the others, and compares the bookmark: all on the iPhone, five on the other screens.

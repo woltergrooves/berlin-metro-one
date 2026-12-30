@@ -8,6 +8,8 @@ import { svg } from '../city/MapIcons.js';
 import { mapThings } from '../city/MapThings.js';
 import { ILLS, COURSES } from '../data/years.js';
 import { MOTOR } from '../data/economy.js';
+import { book } from '../data/books.js';
+import { books } from '../state/Books.js';
 import { cars } from '../state/Cars.js';
 import { clock } from '../state/Clock.js';
 import { high } from '../state/High.js';
@@ -36,6 +38,7 @@ export function needs() {
   if (homes.data.view) put('🔑', 'You have a viewing', 'It stands on your map', 'app', 'homes');
   if (years.learn && years.lesson) put('🎓', COURSES[years.learn.k].n, 'Today’s lesson is still to come', 'app', 'me');
   const m = money.due().filter(q => q.day !== null && q.day - now < 3); if (m.length) put('💳', m.length > 1 ? `${m.length} things to pay` : m[0].label, `${euro(m.reduce((a, q) => a + q.cents, 0))} by Monday`, 'app', 'money');
+  const B = books.out[0]; if (B && B.due - now < 3) put('📚', B.late ? 'A library book is late' : 'A library book has to go back', book(B.id).title, 'way', -1884, -3853, 'Bibliothek am Luisenbad');
   if (!registered()) put('🗂️', 'You are not registered yet', 'Without the Anmeldung no contract, no plate, no Kutsche', 'app', 'web'); return L;
 }
 /** Everything that you can do somewhere now, the nearest first. */

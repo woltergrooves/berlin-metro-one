@@ -65,3 +65,10 @@ Six districts at the edge of the map (`grunewald`, `frohnau`, `falkenberg`, `sed
 - Low fences of the city (1.25 m) can be jumped. Where a job lies behind one there is a stile (`falkenberg/places.js`).
 - `src/city/PlaceMesh.js`: `BUILT` = monuments that a district made itself (no standard sculpture beside it), `BARE` = graves where no made-up garden may grow.
 - One district in the map list only: `node tools/district/things.mjs <repo> <three> --add <id>`.
+
+## Nine quarters (`src/districts/quarter.js`, 30 Dec 2026)
+`baumschulenweg`, `niederschoeneweide`, `wilhelmstadt`, `fennpfuhl`, `buckow`, `wartenberg`, `waidmannslust`, `borsigwalde` and `malchow` (Stadtrandsiedlung) are small districts on top of `calm.js`. `quarter.js` hands on everything of `calm.js` and adds:
+- `Herd` animals that graze (goat, sheep, pony, buffalo, deer, goose, stork). They follow the city clock, so a friend sees the same.
+- `Catch` one thing at the right moment: press once and it begins, the button then says what you see, press again when it is right. Walking away stops it.
+- `chore` a small job with a few presses, paid once a lived day. `lore` a few lines that differ every time. `thing`, `jetty`, `stall`, `hide`, `beds`, `hut` small things made by hand.
+Before you put something down, ask `S.nav(x, z)`: 3 is a house and 4 is water, also under a carried route.

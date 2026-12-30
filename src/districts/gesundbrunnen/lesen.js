@@ -1,11 +1,13 @@
 // Berlin Life — gesundbrunnen/lesen: the reading room of the Bibliothek am Luisenbad, half round, half under the ground, with the old house behind the glass.
 //   Frau Aksoy has a trolley with books that came back in the wrong mood: three a day, read the blurb, put each on the right one of five shelves.
+//   The case with the real books that you can borrow: english.js.
 //   Reading chair (three books, invented here) · the glass with the water of the spring that is not there any more · the old vestibule through the window.
 // save.lib = { day, left: [book numbers of today], n sorted in all, wrong, read }
 import { Room } from '../Room.js';
 import { Build, M, THREE, sign, put } from '../kit.js';
 import { rnd, PI } from './lib.js';
 import { Snd } from './snd.js';
+import { English } from './english.js';
 
 const W = 18, D = 14, H = 4.8, R = 8.6, CZ = 5.6;
 const SHELF = ['REISE', 'GARTEN', 'MUSIK', 'KRIMI', 'KINDER'];
@@ -20,7 +22,7 @@ const READ = [['Panke, abwärts', 'A small book about a small river. It says tha
 export class Lesen extends Room {
   constructor(ctx) {
     super({ name: 'Bibliothek am Luisenbad', W, D, H, wall: '#e9e4d6', floor: '#7f6b52', ceiling: '#eeeae0', light: '#fff8ea', dim: 1 }); this.ctx = ctx; const S = (this.S = ctx.save.lib ||= { n: 0 }), n = ctx.clock.dayNumber, cityDay = ctx.clock.cityDay; if (S.day !== n) { S.day = n; S.left = [0, 1, 2].map(i => (cityDay * 3 + i * (cityDay % 2 ? 1 : 3)) % BOOKS.length).filter((b, i, a) => a.indexOf(b) === i); } this.hand = null;
-    this.build((k, g) => this.make(k, g)); this.person({ x: 5.7, z: 4.1, yaw: -2.2, kind: 'f_office', seed: 9341 }); this.crowd([[-2.75, 0, 1.3, PI, 'sit', 6], [-1.45, 0, 1.3, PI, 'sit', 22], [-2.75, 0, -0.5, 0, 'sit', 13], [2.75, 0, -0.5, 0, 'sit', 33], [-5.6, 0, 3.6, 2.2, 'stand', 41]]); this.places();
+    this.build((k, g) => this.make(k, g)); this.person({ x: 5.7, z: 4.1, yaw: -2.2, kind: 'f_office', seed: 9341 }); this.crowd([[-2.75, 0, 1.3, PI, 'sit', 6], [-1.45, 0, 1.3, PI, 'sit', 22], [-2.75, 0, -0.5, 0, 'sit', 13], [2.75, 0, -0.5, 0, 'sit', 33], [-6.2, 0, 5.9, -1.3, 'stand', 41]]); this.places(); this.english = new English(this);
   }
   tell(t, l, ms = 8500) { this.ctx.title().show(t, l, ms); }
   make(k, g) {

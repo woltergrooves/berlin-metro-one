@@ -23,6 +23,7 @@ export const WORK = {
   tarek: { name: 'Painting for Tarek', when: 'friday', made: 1, steps: [[0, 2500, 0, 480, 1, 3], [4, 3750, 0, 560, 1, 3], [10, 5000, 0, 640, 1, 3], [20, 7500, 0, 780, 1, 3]] },
   bvg: { name: 'U-Bahn driver', when: 'friday', slip: 1, made: 1, steps: [[0, 3200, 0, 480, 1, 5], [3, 4100, 0, 520, 1, 5], [10, 5450, 150, 600, 1, 5], [30, 6900, 250, 600, 1, 5]] },
   fundbuero: { name: 'Lost property office', when: 'friday', slip: 1, made: 1, steps: [[0, 1700, 250, 420, 2, 10], [6, 2700, 500, 450, 1, 5], [15, 4000, 650, 500, 1, 5], [30, 6100, 950, 600, 1, 5]] },
+  gig: { name: 'A hand for an evening', when: 'now', made: 1, steps: [[0, 1900, 250, 330, 3, 6], [6, 2300, 350, 330, 3, 6], [18, 2700, 450, 330, 3, 6]] },
   bar: { name: 'Bar', when: 'now', made: 1, steps: [[0, 1450, 650, 420, 1, 7], [3, 1900, 1450, 420, 1, 7], [10, 2400, 2400, 420, 1, 7], [25, 3350, 3500, 480, 1, 7]] },
   // these four want a diploma (LEARN, life/Years.js)
   praxis: { name: 'At the desk of the practice', when: 'friday', made: 1, needs: 'medic', steps: [[0, 2600, 0, 300, 1, 5], [6, 3600, 0, 330, 1, 5]] },
@@ -40,6 +41,8 @@ export const WORK = {
   music: { name: 'Tonkeller', when: 'now', made: 1, steps: [[0, 1700, 250, 330, 1, 5], [3, 2500, 400, 330, 1, 5], [8, 3300, 600, 330, 1, 5], [15, 4100, 800, 330, 1, 5], [25, 4900, 900, 330, 1, 5]] },
   promoter: { name: 'Promoter', when: 'later', made: 1, steps: [[0, 4150, 0, 600, 1, 4], [3, 6700, 0, 700, 1, 3], [10, 12000, 800, 900, 1, 2], [20, 20000, 1600, 1200, 1, 1]] },
 };
+/** LIBRARY at the Luisenbad: days = how long you may keep a book, most = how many at once, card = the reader's card, late = for a book and day too late, cap = never more than this for one book. */
+export const LIBRARY = { days: 28, most: 4, card: 1000, late: 30, cap: 600 };
 /** A job you did not do yesterday brings a tenth more; three kinds of work in one week bring this once. The worst and the best day are paid like this. */
 export const FRESH = 0.1, THREE = 1000, QUALITY = [0.6, 1.15];
 /** Small work in the districts pays what stands in its scene, but never more than this. */

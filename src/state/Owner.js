@@ -24,6 +24,7 @@ export const SECTIONS = {
   crew: 'me',          // your collective: name, poster, who is in it, how much people talk about it (state/Crew.js, roadmap 41)
   club: 'me',          // your amateur club, the pub where you belong, the banner, trips of the others (state/Club.js, roadmap 42)
   trade: 'me',         // your stall, the auction, what is online, what stands on your shelf at home (state/Trade.js, roadmap 43)
+  acts: 'me',          // what you did in the thirty small things inside the Ring, and your posters (life/Acts.js)
   paper: 'me',         // your stories for the Seitenflügel: who you spoke to, the picture, what you printed (life/Paper.js, roadmap 45)
   tales: 'me',         // how far you are with nine Sommers, Miro, Lea and Deniz, the post for R. Sommer, whom you followed (life/Tales.js, roadmap 24)
   house: 'me',         // the house at Rosa-Luxemburg-Platz: which scenes there have been, your signature, the box, how it ended, who has the key (life/House.js, roadmap 24)

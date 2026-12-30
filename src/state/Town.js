@@ -6,6 +6,7 @@
 //   town.step(text)           one more stop of this night. town.trail() → the way you came, for the morning and the book of your life
 // An evening belongs to the day on which it begins: until six in the morning it is still yesterday (town.night).
 // Save section `town`: heard [[id, night, who told, who comes along]], clue { n: night, L: { party: [pieces, [who]] } }, trail { n: night, L: [[minute, text]] }, old [the last seven trails], been { id: times }, inv night of the last invitation, miss, sat
+import { ACTS } from '../data/acts.js';
 import { GATHER } from '../data/evenings.js';
 import { FAIRS } from '../data/fairs.js';
 import { CLUB, SIDES } from '../data/football.js';
@@ -48,6 +49,8 @@ export const town = {
       if (g.days && !g.days.includes(wd) || !g.ok(season) || chance(g.id, 'tonight', day) > g.p) continue; const [x, z, area, where] = spotOf(g, day), [a, b] = g.sun ? [season.rise - 0.9, season.rise + 0.6] : g.hours, late = a < EARLY ? 24 : 0;
       L.push({ id: g.id, what: g.n, where, area, x, z, from: a + late, to: b + (b < EARLY || late ? 24 : 0), say: g.say, g });
     }
+    // things to do inside the Ring that somebody may mention in the evening (life/Acts.js)
+    for (const a of ACTS) if (a.say && (!a.ok || a.ok(season))) for (const q of a.w) if (season.month >= q[0] && season.month <= q[1] && q[2] >> wd & 1) L.push({ id: `act:${a.id}`, what: a.n, where: `in ${a.area}`, area: a.area, x: a.at[0], z: a.at[1], from: q[3] / 2, to: q[4] / 2, say: a.say });
     if (wd > 2) L.push({ id: 'schicht', what: 'Dritte Schicht', where: 'at the old power station by Ostbahnhof', area: 'Friedrichshain', x: 2341.9, z: 987.3, from: 22, to: 31, say: '“Dritte Schicht. The red door at the old power station. {when}. Stand in the line, say who you are, and do not say that you read about it.”' });
     L.push({ id: 'nachttarif', what: 'A beer at Nachttarif', where: 'in Manteuffelstraße', area: 'Kreuzberg', x: 1026, z: 2518, from: 18, to: wd === 4 || wd === 5 ? 28 : 26, say: '“If you want somewhere without a photographer: Nachttarif in Manteuffelstraße. {when}. Irmi pours, and nobody asks you anything.”' });
     if (wd === 4 || wd === 5) L.push({ id: 'funkturm', what: 'The cars under the Funkturm', where: 'on the car park at the Funkturm', area: 'Westend', x: -8533, z: 1419, from: 19, to: 24, say: '“At the Funkturm they line up the good cars tonight. {when}. Do not touch. Leaning is expensive.”' });
