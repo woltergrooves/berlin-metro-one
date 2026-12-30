@@ -1,4 +1,4 @@
-// Berlin Life — frankfurter/lib: the fronts that only this street has, and the houses as the common builder sees them. The survey calls a front that stands behind its own row of shops a yard wall: OPEN gives those walls their front back.
+// Berlin Life — frankfurter/lib: the fronts that only this street has, and the houses as the common builder sees them. The survey calls a front that stands behind its own row of shops a yard wall: OPEN gives those walls their front back. A crooked piece before number 98 goes.
 import { street } from '../street.js';
 import * as DATA from './data.js';
 
@@ -22,7 +22,7 @@ function open() {
   for (const id of Object.keys(DATA.AT)) { const H = raw.unpack(id), W = []; let X = 0, Z = 0, Y = 0; AT[id] = [DATA.AT[id][0], out.length]; const pt = (x, z) => { w(D(x) - X); w(D(z) - Z); X = D(x); Z = D(z); }, poly = L => { w(L.length); for (const V of L) { w(V.length); for (const [x, y, z] of V) { pt(x, z); w(D(y) - Y); Y = D(y); } } };
     for (const [y0, y1, f, L] of H.W) if (!f || !OPEN[id]) W.push([y0, y1, f, L]); else for (let i = 0; i + 1 < L.length; i++) { const [a, b] = [L[i], L[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; W.push([y0, y1, OPEN[id](y0, y1, [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], l) ? 0 : f, [a, b]]); }
     w(W.length); for (const [y0, y1, f, L] of W) { w(D(y0)); w(D(y1)); w(f); w(L.length); for (const [x, z] of L) pt(x, z); }
-    w(H.F.length); for (const [h, R] of H.F) { w(D(h)); w(R.length); for (const r of R) { w(r.length); for (const [x, z] of r) pt(x, z); } } poly(H.S); poly(H.G); }
+    w(H.F.length); for (const [h, R] of H.F) { w(D(h)); w(R.length); for (const r of R) { w(r.length); for (const [x, z] of r) pt(x, z); } } const keep = V => id !== 'f98' || V.some(q => q[1] > 9); poly(H.S.filter(keep)); poly(H.G.filter(keep)); }
   let o = ''; for (let i = 0; i < out.length; i += 3) { const v = out[i] << 16 | (out[i + 1] || 0) << 8 | (out[i + 2] || 0); o += B[v >> 18] + B[v >> 12 & 63] + B[v >> 6 & 63] + B[v & 63]; } return { ...DATA, AT, PACK: o };
 }
 export const ST = street(open(), { styles: STYLES });

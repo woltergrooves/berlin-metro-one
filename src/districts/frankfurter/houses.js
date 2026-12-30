@@ -35,7 +35,7 @@ export const LOOK = {
   // 37+35+31A, Silvio-Meier-Straße 15 (L) · offices of the 1990s, citizens' office, adult education, shops · seen 2025: grey stone, four bays of blue glass, a hall of glass where the way leads in, two dark storeys set back, solar panels
   f37: { body: 'plaza', col: '#a9a59c', line: '#8f8b84', base: 'shop', baseCol: '#6f6d6a', h0: 4.6, st: 3.5, cornice: 0.2, belt: 0.15, roof: '#8d8272', roofSkin: 'gravel', slope: '#8d8272', slopeSkin: 'gravel', top: 'erker', topCol: '#5a6470', bays: [{ u: 0.18, w: 3.7, d: 0.9, cut: 0.05, from: 0, to: 4, style: 'erker', col: '#5f6d7c' }, { u: 0.5, w: 3.7, d: 0.9, cut: 0.05, from: 0, to: 4, style: 'erker', col: '#5f6d7c' }, { u: 0.82, w: 3.7, d: 0.9, cut: 0.05, from: 0, to: 4, style: 'erker', col: '#5f6d7c' }], at: w => (w.l > 4 && w.y1 < 6 && w.dir === 'S' ? { body: 'glass', base: 'lobby', col: '#79848a' } : null) },
   // 36A+36B+36C (R) · 7 storeys · 1980s slab · seen 2025: cream, dark blue and ochre loggias, pink joints at the west end, black roof
-  f36a: P('#ddd4bd', { h0: 4, st: 3.05, zug: '.LL..y.LL.y..', rail: '#8a9db5', aus: [[0.4, 'SPÄTKAUF', '#23211f', '#ffd76a']] }),
+  f36a: P('#ddd4bd', { h0: 4, st: 3.05, zug: '.LL..y.LL.y..', rail: '#a4b0c0', aus: [[0.4, 'SPÄTKAUF', '#23211f', '#ffd76a']] }),
   // 39 (L) · 5 storeys · before 1900 · seen 2025: white and smooth, eight axes, blue grey sheet metal for a roof, a long red awning
   f39: { body: 'eng', col: '#e6e5de', line: '#f0efe8', base: 'stucco', baseCol: '#d2d0c6', h0: 4.3, st: 3.55, bay: 2.5, sill: 1, slope: '#9aa3a9', slopeSkin: 'seam', cornice: 0.5, age: 'old', ground: 'ssssgsss', awn: '#c4262e', awnIf: k => k > 3, aus: [[0.3, 'FAHRRAD', '#2f6f9a', '#f4eed8']] },
   // 40 (R) · 1906/07, Hans Liepe for the master mason Oskar Garbe, listed: rendered front, an Erker in the middle that ends in a balcony, a gable with a double curve, a great hipped roof · seen 2025: rose and sand, bright red tiles
@@ -119,7 +119,7 @@ export const LOOK = {
   // 90+92 (R) · 8 storeys · 1980s slab · seen 2025: brown beige, brown tiled storey on top, loggias round the corner
   f90: P('#c6b7a6', { h0: 4, st: 3.08, levels: [[0.86, 'wbs', '#c6b7a6'], [1, 'dach', '#7a5548']], zug: 'L..pp.LL..', rail: '#d6cdc0', high: 0.86, roof: '#7d807b', slope: '#7d807b', at: w => (w.l > 2.6 && w.l < 4.8 ? { body: 'wbsl' } : null) }),
   // 89, Waldeyerstraße 1 (L) · 8 storeys · 1980s slab · seen 2025: cream with yellow and rose panels, light blue loggias in two columns, a bright green strip over the supermarket
-  f89: P('#e3dcc6', { h0: 4.2, st: 3, zug: '.yyLL.p.LLy', rail: '#a9c3d8', belt: 0.3, line: '#6aa544', roof: '#7b807a', slope: '#7b807a', aus: [[0.5, 'ASIA MARKT', '#b3202a', '#ffe9a0']] }),
+  f89: P('#e3dcc6', { h0: 4.2, st: 3, zug: '.yyLL.p.LLy', rail: '#a9c3d8', belt: 0.3, line: '#6aa544', edge: '#d5d2c6', roof: '#7b807a', slope: '#7b807a', aus: [[0.5, 'ASIA MARKT', '#b3202a', '#ffe9a0']] }),
   // 91 (L) · 5 storeys · old house · seen 2025: pale blue grey, two flat parts forward with balconies, orange tiles, seven axes and more
   f91: { body: 'stucco', col: '#c9d0d8', line: '#e3e6e8', base: 'stucco', baseCol: '#a2a9ae', h0: 4.2, st: 4.45, bay: 2.45, sill: 1, slope: '#d4502f', cornice: 0.5, ground: 'ssssgssssss', bays: [{ u: 0.24, w: 5, d: 0.3, cut: 0.01 }, { u: 0.76, w: 5, d: 0.3, cut: 0.01 }], balc: [{ every: 6, off: 2, w: 1.7, d: 1, rail: '#5e666c' }], aus: [[0.3, 'FAHRRAD', '#24573f', '#f4eed8'], [0.75, 'FAHRSCHULE', '#e8c522', '#1a1a1a']] },
   // 94+94A (R) · 8 storeys · 1980s slab · seen 2025: like 92, long rows of small windows, loggias in the middle, a pub on the corner of the row
@@ -139,7 +139,7 @@ export const LOOK = {
   // 111 (L) · Ring-Center 1, shopping centre of the 1990s · seen 2025: wrapped in scaffolding from end to end, a crane in the open court, gravel roof. The front here is an estimate: pale stone, broad panes, a glazed storey set back
   f111: { body: 'center', col: '#d5cfc0', line: '#bdb7a9', base: 'lobby', baseCol: '#8f9593', h0: 5.4, st: 4.33, cornice: 0.3, belt: 0.5, roof: '#a3927c', roofSkin: 'gravel', slope: '#a3927c', slopeSkin: 'gravel', top: 'center', topCol: '#c9c6bc', yard: '#c9c6bc' },
   // 104+106+106A (R) · 8 storeys · 1980s slab · seen 2025: cream, three groups of light blue loggias in twos, a blue white band under the black roof, rose joints at both ends
-  f104: P('#e2d8bf', { h0: 4, st: 3, zug: 'p..LL...LL...LL..p', rail: '#7fa3c6', cornice: 0.3, line: '#c3d0da', roof: '#3f3d3d', slope: '#3f3d3d', aus: [[0.4, 'POST', '#e8c522', '#1a1a1a'], [0.7, 'ASIA', '#b3202a', '#ffe9a0']] }),
+  f104: P('#e2d8bf', { h0: 4, st: 3, zug: 'p..LL...LL...LL..p', rail: '#a3bace', cornice: 0.3, line: '#c3d0da', roof: '#3f3d3d', slope: '#3f3d3d', aus: [[0.4, 'POST', '#e8c522', '#1a1a1a'], [0.7, 'ASIA', '#b3202a', '#ffe9a0']] }),
   // the row of shops at the station (L) · about 1930, listed with the station: low cubes in steps, brown terracotta with bands of brick
   fx_6: { body: 'laden', col: '#8a5638', line: '#5f3a28', base: 'laden', baseCol: '#8a5638', h0: 4.1, st: 4.1, cornice: 0.2, belt: 0.1, roof: '#6d6c68', slope: '#6d6c68', age: 'new' },
   // 108 (R) · 5 storeys · before 1900 · the last house before the railway · seen 2025: pale yellow, smooth, white balconies at the left, bare wall to the tracks

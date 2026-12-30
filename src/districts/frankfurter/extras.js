@@ -19,7 +19,7 @@ function zug(c) {
     if (y0 > 1 || e.l < 9 || (c.id === 'fx_4' ? e.n[0] > -0.6 : e.n[1] * dir < 0.8)) continue; const n = Math.max(1, Math.round(e.l / 2.95)), w = e.l / n, k = Math.max(1, Math.round((y1 - o.h0) / o.st)), h = (y1 - o.h0) / k, top = o.h0 + h * Math.round(k * (o.high || 1) - (o.high ? 0.01 : 0)), S = { st: h, from: o.h0 };
     for (let i = 0, j; i < n; i = j) { const t = z[i % z.length]; j = i + 1; while (j < n && z[j % z.length] === t) j++; const u0 = i * w, u1 = j * w;
       if (t === 'y' || t === 'p') patch(c, e, u0, u1, o.h0 + 0.1, top, t === 'y' ? '#dcc083' : '#d8aa9c', 'wbs', { ...S, bay: w }, 0.03);
-      if (t === 'L') { box(c, e, u0 + 0.15, u1 - 0.15, 1.05, o.h0 + 0.2, top, o.rail, 'wbsl', { ...S, bay: w }, o.line); for (let q = 0; q <= Math.round((top - o.h0) / h); q++) c.r.on(e, u0 + 0.1, u1 - 0.1, o.h0 + q * h - 0.08, o.h0 + q * h + 0.1, 1.15, o.line, 1.0); } }
+      if (t === 'L') { box(c, e, u0 + 0.15, u1 - 0.15, 1.05, o.h0 + 0.2, top, o.rail, 'wbsl', { ...S, bay: w }, o.edge || o.line); for (let q = 0; q <= Math.round((top - o.h0) / h); q++) c.r.on(e, u0 + 0.1, u1 - 0.1, o.h0 + q * h - 0.08, o.h0 + q * h + 0.1, 1.15, o.edge || o.line, 1.0); } }
   }
 }
 /** A round bay on a corner under a cap of zinc. a, b: from and to (0 = south, + = east). */
