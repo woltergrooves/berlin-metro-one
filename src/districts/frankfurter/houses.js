@@ -109,7 +109,7 @@ export const LOOK = {
   // Finowstraße 39 (R) · 8 storeys · 1980s slab, one piece with 86
   fx_4: P('#c9bfae', { h0: 4, st: 2.88, levels: [[0.86, 'wbs', '#c9bfae'], [1, 'dach', '#7d5a4c']], zug: '..LL..L..', rail: '#bdb4a6', roof: '#81847e', slope: '#81847e' }),
   // 87+85+83+81+79, Waldeyerstraße 13 (L) · 8 storeys, 133 m · 1980s slab · seen 2025: cream and apricot panels by turns, white glazed loggias, a brown storey under the grey roof, open passage at the corner
-  f87: P('#e2d9c2', { h0: 4, st: 3.02, levels: [[0.86, 'wbs', '#e2d9c2'], [1, 'dach', '#8a6a5b']], zug: 'yy.LL.yy..L.', rail: '#e9e9e4', high: 0.86, roof: '#8d938f', slope: '#8d938f', aus: [[0.3, 'MIETER', '#b3202a', '#fff1d6'], [0.7, 'SPIELE', '#e8c522', '#1a1a1a']] }),
+  f87: P('#e2d9c2', { h0: 4, st: 3.02, levels: [[0.86, 'wbs', '#e2d9c2'], [1, 'dach', '#8a6a5b']], zug: 'yy.LL.yy..L.', rail: '#e9e9e4', high: 0.86, top: 'wbsl', topCol: '#e9e9e4', roof: '#8d938f', slope: '#8d938f', aus: [[0.3, 'MIETER', '#b3202a', '#fff1d6'], [0.7, 'SPIELE', '#e8c522', '#1a1a1a']] }),
   // 86+86A+86B+86C (R) · 8 storeys · 1980s slab · seen 2025: grey beige stone, loggias with dark rails at both corners, a brown tiled storey on top, grey roof
   f86: P('#bfb5a6', { h0: 4, st: 3.06, levels: [[0.86, 'wbs', '#bfb5a6'], [1, 'dach', '#7d5a4c']], zug: 'L...LL...', rail: '#a89d90', high: 0.86, roof: '#81847e', slope: '#81847e', at: w => (w.l > 2.6 && w.l < 4.8 ? { body: 'wbsl' } : null), aus: [[0.5, 'BETTEN', '#e8c522', '#1a1a1a']] }),
   // Waldeyerstraße 12 (L) · 5 storeys · seen 2025: pale grey, black balconies and a black roof storey
@@ -137,7 +137,7 @@ export const LOOK = {
   // 102, Jessnerstraße 1 (R) · 5 storeys · before 1900 · seen 2025: white stucco with round heads and hoods, bright red tiles, iron balconies, corner cut off
   f102: { body: 'stucco', col: '#e6e3da', line: '#f7f5ef', base: 'stucco', baseCol: '#9b9489', h0: 4.2, st: 4.05, bay: 2.4, sill: 2, slope: '#d5382f', cornice: 0.75, belt: 0.3, ground: 'sdsss', balc: [{ every: 3, off: 1, w: 1, d: 0.85, from: 0, to: 3 }], aus: [[0.5, 'THAI', '#3f7a4a', '#ffe9a0']] },
   // 111 (L) · Ring-Center 1, shopping centre of the 1990s · seen 2025: wrapped in scaffolding from end to end, a crane in the open court, gravel roof. The front here is an estimate: pale stone, broad panes, a glazed storey set back
-  f111: { body: 'center', col: '#d5cfc0', line: '#bdb7a9', base: 'lobby', baseCol: '#8f9593', h0: 5.4, st: 4.33, cornice: 0.3, belt: 0.5, roof: '#a3927c', roofSkin: 'gravel', slope: '#a3927c', slopeSkin: 'gravel', top: 'erker', topCol: '#a8b4b6', yard: '#c9c6bc' },
+  f111: { body: 'center', col: '#d5cfc0', line: '#bdb7a9', base: 'lobby', baseCol: '#8f9593', h0: 5.4, st: 4.33, cornice: 0.3, belt: 0.5, roof: '#a3927c', roofSkin: 'gravel', slope: '#a3927c', slopeSkin: 'gravel', top: 'center', topCol: '#c9c6bc', yard: '#c9c6bc' },
   // 104+106+106A (R) · 8 storeys · 1980s slab · seen 2025: cream, three groups of light blue loggias in twos, a blue white band under the black roof, rose joints at both ends
   f104: P('#e2d8bf', { h0: 4, st: 3, zug: 'p..LL...LL...LL..p', rail: '#7fa3c6', cornice: 0.3, line: '#c3d0da', roof: '#3f3d3d', slope: '#3f3d3d', aus: [[0.4, 'POST', '#e8c522', '#1a1a1a'], [0.7, 'ASIA', '#b3202a', '#ffe9a0']] }),
   // the row of shops at the station (L) · about 1930, listed with the station: low cubes in steps, brown terracotta with bands of brick
