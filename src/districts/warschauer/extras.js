@@ -21,8 +21,8 @@ export const EXTRA = {
   // Industriepalast: the bay at the left end grows out of the front, ends in a lantern of glass and a tent of zinc
   w43: c => {
     const a = c.wall(2627, 1768), e = a.e, m = 5.2, R = 3.1, [X, Z] = P(e, m, -1.1), k = new Build(), g = new Build(), q = Array.from({ length: 5 }, (_, i) => { const t = a.yaw + (i / 4 - 0.5) * PI * 0.86; return [X + Math.sin(t) * R, Z + Math.cos(t) * R]; });
-    for (let i = 0; i < 4; i++) c.f.wall(q[i], q[i + 1], 5.2, 24.6, c.o.col, 'etage', { st: 4.1, bay: 2, from: 5.2 }); for (const p of q) k.box('#77483d', 0.42, 21.6, 0.42, p[0], 5.2, p[1], a.yaw);
-    k.cyl('#8f877a', R - 1.2, R + 0.15, 1.1, X, 4.2, Z, 16).cyl('#6f7678', R + 0.35, R + 0.35, 0.35, X, 24.5, Z, 8); g.cyl('#37464d', R - 0.35, R - 0.35, 2.3, X, 24.8, Z, 8); for (let i = 0; i < 8; i++) { const t = (i + 0.5) / 8 * PI * 2; k.box('#8d5548', 0.24, 2.3, 0.24, X + Math.sin(t) * (R - 0.2), 24.8, Z + Math.cos(t) * (R - 0.2), t); } k.cyl('#7e8688', R + 0.45, R + 0.45, 0.22, X, 27.05, Z, 8).spire('#868d90', R + 0.4, 2.2, X, 27.2, Z, 8);
+    for (let i = 0; i < 4; i++) c.f.wall(q[i], q[i + 1], 5.2, 24.6, c.o.col, 'etage', { st: 4.1, bay: 2, from: 5.2 }); for (const p of q) k.box('#6b534c', 0.42, 21.6, 0.42, p[0], 5.2, p[1], a.yaw);
+    k.cyl('#8f877a', R - 1.2, R + 0.15, 1.1, X, 4.2, Z, 16).cyl('#6f7678', R + 0.35, R + 0.35, 0.35, X, 24.5, Z, 8); g.cyl('#37464d', R - 0.35, R - 0.35, 2.3, X, 24.8, Z, 8); for (let i = 0; i < 8; i++) { const t = (i + 0.5) / 8 * PI * 2; k.box('#7d6158', 0.24, 2.3, 0.24, X + Math.sin(t) * (R - 0.2), 24.8, Z + Math.cos(t) * (R - 0.2), t); } k.cyl('#7e8688', R + 0.45, R + 0.45, 0.22, X, 27.05, Z, 8).spire('#868d90', R + 0.4, 2.2, X, 27.2, Z, 8);
     c.far.add(k.mesh(M.stone())); c.far.add(g.mesh(M.glass(), false)); c.word('INDUSTRIEPALAST', 9, 0.62, 2629, 1764, 4.95, { font: SANS, color: '#2b2622', d: 0.42 });
   },
   // the tower at the head of the bridge: upright ribs, a plain block on top
@@ -31,11 +31,11 @@ export const EXTRA = {
     c.r.on(e, -0.3, e.l + 0.3, a.y1 - 0.2, a.y1 + 0.5, 0.6, '#d9d7cf'); const [X, Z] = P(e, e.l / 2, -5.5); k.at(X, 0, Z, a.yaw); for (const [x, z] of [[-3, -2], [0, -3], [3, -1.5]]) k.box('#b9bbb8', 1.6, 1.4, 1.4, x, 41.7, z); k.bar('#8d9296', [2, 41.7, 2], [2, 46, 2], 0.12).at(); c.far.add(k.mesh(M.stone()));
   },
   // 41 and 42: small windows on the left part, a gate for lorries among the arches
-  w41: c => { const a = c.wall(2643, 1736); patch(c, a.e, 0.5, 9.5, 5.4, a.y1 - 0.3, '#7d4d44', 'punch', { st: 3.8, bay: 1.85 }, 0.32); },
+  w41: c => { const a = c.wall(2643, 1736); patch(c, a.e, 0.5, 9.5, 5.4, a.y1 - 0.3, '#705851', 'punch', { st: 3.8, bay: 1.85 }, 0.32); },
   // barrel roof of 38 between the two narrow bays
   wx_5: c => { const a = c.wall(2671, 1681), [X, Z] = P(a.e, a.e.l / 2, 0.1), k = new Build(), w = 8.2; k.at(X, a.y1, Z, a.yaw).prism('#c4c4be', arc(w, 2.5), 7, 0, 0, -7).prism('#dcdad3', arc(w, 2.5), 0.14, 0, 0, 0).at(); c.far.add(k.mesh(M.stone())); },
   // the red house: a light panel with ornaments, a round dormer in black
-  w69: c => { const x = 2984, z = 941, a = c.wall(x, z), e = a.e, m = e.l / 2; for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const y = 5.6 + i * 3.8, u = m + s * 1.35; c.r.on(e, u - 0.24, u + 0.24, y, y + 2.3, 0.14, '#efe2c6'); c.r.on(e, u - 0.4, u + 0.4, y + 2.3, y + 2.62, 0.24, '#efe2c6'); } dormer(c, x, z, 0.5, 8.6, 2.6, 20.2, '#4c5056', { wall: '#e9d2b0', bars: 7, d: 0.35, deep: 3 }); },
+  w69: c => { const x = 2984, z = 941, a = c.wall(x, z), e = a.e, m = e.l / 2; for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const y = 5.6 + i * 3.8, u = m + s * 1.35; c.r.on(e, u - 0.24, u + 0.24, y, y + 2.3, 0.14, '#efe2c6'); c.r.on(e, u - 0.4, u + 0.4, y + 2.3, y + 2.62, 0.24, '#efe2c6'); } dormer(c, x, z, 0.5, 8.6, 2.6, 20.2, '#4e4f53', { wall: '#e9d2b0', bars: 7, d: 0.35, deep: 3 }); },
   w68: c => dormer(c, 2977, 961, 0.5, 6.6, 2.7, 20.9, '#9fb2b8', { wall: '#dfe6e8', pane: '#4f6a74', bars: 6, d: 0.35 }),
   w56: c => { for (const u of [0.18, 0.5, 0.82]) dormer(c, 2900, 1221, u, u === 0.5 ? 3 : 2.3, u === 0.5 ? 1.5 : 1.15, 19.5, '#6d7174', { wall: '#efe9d2', bars: 2, d: 0.3, foot: 1.1, deep: 2.5 }); },
   w17: c => dormer(c, 2953, 873, 0.5, 7.4, 2.4, 20.3, '#8f979b', { wall: '#e7d9ae', bars: 6, deep: 4 }), w9: c => dormer(c, 3005, 698, 0.5, 8, 2.5, 19.6, '#8b9194', { wall: '#eadcda', bars: 7, d: 0.35 }),
@@ -52,7 +52,7 @@ export const EXTRA = {
   w30: c => plates(c, 2857.6, 1187.4, 2.7, [8.2, 12, 15.8], '#ddd5c4', 0.3), w33: c => plates(c, 2807.6, 1359.8, 2.9, [8.3, 12, 15.7], '#e4e7e9', 0.85),
   // slabs of the years after the war
   w18: c => loggias(c, 2944, 903, [[1, 8.7], [20.3, 28], [34, 40.6]], 3.15, 3.1), w21: c => loggias(c, 2931, 947, [[4.2, 12.2]], 3.1, 3.1, '#5f5c50', '#b9ac72'), w14: c => { loggias(c, 2976, 790, [[27.4, 30.6]], 3.05, 3.2); const a = c.wall(2970, 804); c.r.on(a.e, 0.1, 2.2, 0, a.y1 - 0.2, 0.08, '#d98a4c'); },
-  w55: c => loggias(c, 2897, 1236, [[0.3, 3.2]], 2.8, 3.8, '#4b5057', '#7b818a'),
+  w55: c => loggias(c, 2897, 1236, [[0.3, 3.2]], 2.8, 3.8, '#4d4f52', '#808285'),
   // 58: somebody has been on the roof with a bucket of white paint. The word is ours
   w58: c => { const a = c.wall(2913, 1179), [X, Z] = P(a.e, a.e.l * 0.36, -1.75), s = sign('BLEIBT!', 9.4, 2.6, { color: '#eceae2', font: '900 {s}px Arial, sans-serif', day: 0.1, night: 0.12 }), g = new THREE.Group(); g.position.set(X, 21.7, Z); g.rotation.y = a.yaw; s.rotation.x = -0.72; s.position.set(0, 0, 0.35); g.add(s); c.far.add(g); },
 };
