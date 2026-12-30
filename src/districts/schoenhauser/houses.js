@@ -230,15 +230,15 @@ export const LOOK = {
   // 22D (L) · 6 storeys in the register, 18/21 m · block: ? ·· seen 2025: about 2010: white bands and panels of dark red between long windows, the last storey set back behind a terrace, moss on the roof
   s22d: { body: 'rotfeld', col: '#e3e3df', line: '#8f4a4c', pil: [1, 1.15, 0.05], roof: '#8b5a48', slope: '#8b5a48', cornice: 0, belt: 0.05, age: 'new', wear: 0, base: 'rotfeld', h0: 3, st: 2.92, bay: 3.41 },
   // 167A (R) · 7 storeys in the register, 17/24 m · block: bis 1900 ·· seen 2025: new corner, grey, balconies round the bend, wood between the windows
-  s167a: { body: 'putzneu', col: '#a9afb1', line: '#babfc0', roof: '#8a5b50', cornice: 0.3, belt: 0.25, age: 'new', balc: [{ every: 1, w: 0.95, d: 1, kind: 'glass', rail: '#6d7a80' }], base: 'lobby', h0: 3.6, st: 2.72, bay: 4.50 },
+  s167a: { body: 'putzneu', col: '#b3b2ad', line: '#c2c1bc', roof: '#8a5b50', cornice: 0.3, belt: 0.25, age: 'new', balc: [{ every: 1, w: 0.95, d: 1, kind: 'glass', rail: '#6d7a80' }], base: 'lobby', h0: 3.6, st: 2.72, bay: 4.50 },
   // 167C (R) · 4 storeys in the register, 17/20 m · block: bis 1900 ·· seen 2025: sky grey, 4 storeys, 7 axes, new front in the old measure, dark roof
-  s167c: { body: 'plain', col: '#b7c4d3', line: '#c9d3de', sill: 1, slope: '#4a4c52', slopeSkin: 'tile', cornice: 0.3, belt: 0.2, age: 'new', baseCol: '#8f9cab', base: 'lobby', h0: 4, st: 4.30, bay: 2.31 },
+  s167c: { body: 'plain', col: '#c5cbd0', line: '#d4d9dc', sill: 1, slope: '#4a4c52', slopeSkin: 'tile', cornice: 0.3, belt: 0.2, age: 'new', baseCol: '#8f9cab', base: 'lobby', h0: 4, st: 4.30, bay: 2.31 },
   // 168+169 (R) · 7 storeys in the register, 19/22 m · block: bis 1900 ·· seen 2025: two new houses: dark red brick and grey stone frames, a storey of glass above, solar panels on moss
-  s168: { body: 'rahmen', col: '#8f9396', line: '#a2a6a8', roof: '#8a5b48', slope: '#8a5b48', cornice: 0.3, belt: 0.3, age: 'new', at: w => (w.z > -1583 ? { col: '#8a615a', line: '#9a726a' } : {}), base: 'lobby', h0: 3.6, st: 3.10, bay: 3.33 },
+  s168: { body: 'rahmen', col: '#a5a39d', line: '#b3b1ab', roof: '#8a5b48', slope: '#8a5b48', cornice: 0.3, belt: 0.3, age: 'new', at: w => (w.z > -1583 ? { col: '#8a615a', line: '#9a726a' } : {}), base: 'lobby', h0: 3.6, st: 3.10, bay: 3.33 },
   // 22+22A+22B+22C (L) · 4 storeys in the register, 19/21 m · block: ? · monument 09070262 ·· seen 2025: home for old people of the Jewish community, 1882/83 by Carl Schwatlo, listed: yellow brick with red bands, a middle with an arched gable, corner pieces a little forward, new terraces on the roof
   s22: { body: 'altenheim', col: '#d4b88e', line: '#dfc7a2', baseCol: '#c9ab80', roof: '#a99c8c', slope: '#5e666e', slopeSkin: 'seam', cornice: 0.6, belt: 0.25, age: 'old', fine: 0, mend: 0, wear: 0, chim: 0, base: 'altenheim', h0: 4.2, st: 5.00 },
   // 170 (R) · 6 storeys in the register, 19/20 m · block: bis 1900 ·· seen 2025: new: dark grey frames, white upright strips, all glass between, garden in front
-  s170: { body: 'rahmen', col: '#6f7579', line: '#878c8f', roof: '#7d4c3e', cornice: 0.3, belt: 0.3, age: 'new', pil: [1, 0.5, 0.12], base: 'lobby', h0: 3.6, st: 3.16, bay: 3.60 },
+  s170: { body: 'rahmen', col: '#7f7e7a', line: '#96948f', roof: '#7d4c3e', cornice: 0.3, belt: 0.3, age: 'new', pil: [1, 0.5, 0.12], base: 'lobby', h0: 3.6, st: 3.16, bay: 3.60 },
   // 21 (L) · 6 storeys in the register, 22/26 m · block: ? ·· seen 2025: corner by the cemetery: cream yellow, small balcony windows, red roof, red awning over the snack
   s21: { body: 'stucco', col: '#e2d4a4', line: '#f0e6c4', sill: 1, slope: '#bd3f35', cornice: 0.5, ground: 'ss', awn: '#b3202a', awnIf: () => 1, wear: 0.2, aus: [[0.4, 'IMBISS', '#b3202a', '#fff1d6']], base: 'stucco', h0: 4.2, st: 3.58, bay: 3.25 },
   // 171 (R) · 5 storeys in the register, 19/19 m · block: bis 1900 ·· seen 2025: yellow, 6 axes, a red mansard with four dormers, the old small measure
@@ -260,7 +260,7 @@ export const LOOK = {
   // 175 (R) · 5 storeys in the register, 21/25 m · block: bis 1900 · monument 09095423 ·· seen 2025: white, open loggias at the south edge, balconies round the middle, red strip, high blind wall over Pfefferberg
   s175: { body: 'stucco', col: '#dfdfda', line: '#eeeeea', sill: 2, slope: '#b03c36', cornice: 0.65, balc: [{ every: 7, w: 1, d: 0.6, kind: 'solid', rail: '#e9e9e5' }, { every: 7, off: 3, w: 1.6, d: 1, from: 0, to: 3 }, { every: 7, off: 5, w: 1.4, d: 1, from: 0, to: 3 }], ground: 'sssgsss', aus: [[0.3, 'BLUMEN', '#3f7a4c', '#f4eed8']], base: 'stucco', h0: 4.2, st: 4.20, bay: 3.23 },
   // ? (R) · 2 storeys in the register, 8/14 m · block: bis 1900 · monument 09095422 09095423 ·· seen 2025: Pfefferberg, the hall north of the terrace: pale plaster, arches, grey roof
-  sx_15: { body: 'round', col: '#d6cfbd', line: '#e4deCe', baseCol: '#c9c1ad', slope: '#6d7376', slopeSkin: 'seam', roof: '#9aa09e', cornice: 0.5, belt: 0.2, age: 'old', fine: 0, mend: 0, base: 'vault', h0: 4.6, st: 3.80, bay: 4.20 },
+  sx_15: { body: 'round', col: '#d6cfbd', line: '#e4dece', baseCol: '#c9c1ad', slope: '#6d7376', slopeSkin: 'seam', roof: '#9aa09e', cornice: 0.5, belt: 0.2, age: 'old', fine: 0, mend: 0, base: 'vault', h0: 4.6, st: 3.80, bay: 4.20 },
   // 176 (R) · 1 storeys in the register, 7/10 m · block: bis 1900 · monument 09095422 09095423 ·· seen 2025: Pfefferberg, the street front of the beer garden: a row of shops with arches, the terrace with its colonnade above, old trees behind
   s176: { body: 'vault', col: '#d6cebb', line: '#e6dfcf', roof: '#b5ad9b', slope: '#b5ad9b', slopeSkin: 'gravel', cornice: 0.4, age: 'old', fine: 0, mend: 0, chim: 0 },
   // Kollwitzstraße 4 (L) · 8 storeys in the register, 19/24 m · block: bis 1900 ·· seen 2025: Kollwitzstraße 4: new, grey, 8 low storeys, upright strips of windows
@@ -278,9 +278,9 @@ export const LOOK = {
   // ? (L) · 1 storeys in the register, 5/8 m · block: gemischte Baualtersklasse · monument 09095421 ·· seen 2025: low shops with a jagged front below the terraces of the old Königstadt brewery (seen only from the side)
   sx_19: { body: 'shop', col: '#b9b2a4', line: '#c9c2b4', roof: '#7d8a5a', cornice: 0.3, age: 'new', aus: [[0.4, 'PIZZA', '#b3202a', '#fff1d6']] },
   // 178 (R) · 7 storeys in the register, 17/23 m · block: bis 1900 ·· seen 2025: new: a front of blue glass and thin balconies, moss on the roof
-  s178: { body: 'glass', col: '#7f9ab0', line: '#6c8498', roof: '#8a5444', cornice: 0.25, belt: 0.25, age: 'new', balc: [{ every: 2, w: 1.6, d: 0.9, kind: 'glass', rail: '#8fb0c4' }], base: 'shop', h0: 4, st: 2.56, bay: 2.87 },
+  s178: { body: 'glass', col: '#a3abae', line: '#8d9598', roof: '#8a5444', cornice: 0.25, belt: 0.25, age: 'new', balc: [{ every: 2, w: 1.6, d: 0.9, kind: 'glass', rail: '#8fb0c4' }], base: 'shop', h0: 4, st: 2.56, bay: 2.87 },
   // 179 (R) · 7 storeys in the register, 21/22 m · block: bis 1900 ·· seen 2025: new: dark glass, bands of slate grey, moss on the roof
-  s179: { body: 'night', col: '#4f565c', line: '#646b70', roof: '#8a5444', cornice: 0.25, belt: 0.3, age: 'new', aus: [[0.3, 'GETRÄNKE', '#27407c', '#f4eed8']], base: 'shop', h0: 4, st: 3.40 },
+  s179: { body: 'night', col: '#5c5b58', line: '#6f6e6a', roof: '#8a5444', cornice: 0.25, belt: 0.3, age: 'new', aus: [[0.3, 'GETRÄNKE', '#27407c', '#f4eed8']], base: 'shop', h0: 4, st: 3.40 },
   // 180 (R) · 7 storeys in the register, 21/28 m · block: bis 1900 ·· seen 2025: the round corner of the 1990s: white bands and bands of windows bent round Fehrbelliner Straße like a ship, a storey set back, a white tent for the machines
   s180: { body: 'ribbon', col: '#e6e8e8', line: '#f0f1f1', roof: '#8a5444', cornice: 0.45, belt: 0.4, age: 'new', aus: [[0.7, 'OPTIKER', '#f4f2ea', '#27407c']], base: 'shop', h0: 4, st: 3.34 },
   // 10+11 (L) · 6 storeys in the register, 24/31 m · block: gemischte Baualtersklasse ·· seen 2025: a comb of dark red brick wings of the 2000s, long bands of windows, courts with pine trees behind a low row of shops, moss roofs
