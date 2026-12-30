@@ -260,7 +260,7 @@ Check: `node tools/life/kiez.mjs`.
 
 ## Work with a life of its own (roadmap 40, 30 Dec 2026)
 
-One engine, seven careers of five steps: Club, Kitchen, Service, Hotel and tours, Backstage, Trade, Crafts. Everything that is said and done stands in `src/data/careers.js`; the engine does not know what sort of house it is.
+One engine, eight careers of five steps (`music` since step 41): Club, Kitchen, Service, Hotel and tours, Backstage, Trade, Crafts. Everything that is said and done stands in `src/data/careers.js`; the engine does not know what sort of house it is.
 
 - **`state/Career.js`** (section `careers`): roster from day and place (two of three colleagues, about two thirds of the open days are yours), swaps, the last six results, warning, step. `career.finish(id, q, trial)` is the only way a shift counts.
 - **`life/Career.js`**: the door, the room, the boss, the shift. Six beats out of the step you are on and the one before: `read` somebody and decide, `carry`, do things in the `order` you were told, press at the right `time`. In the middle something between colleagues. Pay through `work.done` (a literal per career in `PAY`, so that the economy check sees it).
@@ -273,3 +273,16 @@ One engine, seven careers of five steps: Club, Kitchen, Service, Hotel and tours
 - **New career:** an entry in `careers.js`, one in `WORK`, one line in `PAY`. A door: `tools/life/facade.mjs`. Step 41 can put its nights into `club` or add its own.
 
 Check: `node tools/life/career.mjs`.
+
+## Nightlife and music (roadmap 41, 30 Dec 2026)
+
+Records, parties without an address, a dj career and a collective of your own. Nothing sends you there and nothing is counted for you. Code `src/life/Night.js`, words `src/data/nightlife.js` and `src/data/records.js`.
+
+- **Dj career:** `music` in `data/careers.js` (Tonkeller, Wrangelstraße, Wednesday to Sunday from 20). The engine of step 40 did not change. `own: ['record', …]` on a career: something of yours that you brought along helps a little. Three sets in the Dritte Schicht count as a beginning.
+- **Things of which no two are the same:** `src/state/Goods.js` (section `goods`): type, state 0 to 4, what somebody left on it, where you got it. 38 invented records. Crates follow from place and day (`goods.crate`), what you take is gone. Any record bought in a bookshop or at a flea market is a copy of its own now. Nothing is ever offered for less than 60 % of its worth. They stand in the bag.
+- **Rille & Sohn** (Neukölln, Tuesday to Saturday 12 to 20), on Saturday one for one. `Night.swap` is used wherever somebody swaps: once a lived day per person, never against money.
+- **Parties:** eight houses with a grey door (`PARTIES`), at most two a night, 23:00 to 6:30. They are in `town.on()` with `secret: 1`, so `town.pick()` never tells the place. `town.clue(who)` gives one of three pieces, a different one from every person; they stand in the app Today. At the door: a name, or the honest answer that you followed the bass.
+- **The collective:** six people (`CREW`) who are at the parties. When two of them have a bond of 3, one says it aloud: name, poster (`life/poster.js`), and you meet between 17:30 and 22:00 under the viaduct at Schlesisches Tor. `src/state/Crew.js` (section `crew`). Nights use the machinery of Zora's evenings (`Bar.book({ act: 'own', … })`): cellar, coach house, laundry, and the boiler house only for you. Posters on the columns help and are not needed. If you do not come they play without you and it still counts.
+- **Money:** a night pays as `promoter` at 0.8 (your share), with the same limits a week.
+
+Check: `node tools/life/music.mjs`. New checks can import `tools/life/stub.mjs` (a game without a page). Pictures: `tools/life/room.mjs <out> rille rille2 raum raum2 plakat`.

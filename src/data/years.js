@@ -38,6 +38,12 @@ export const JOBS = { praxis: ['At the desk', 'Dr. Behm’s practice', 'Three ho
 // ── The book ── if: does it fit your week · w: how remarkable · was: for “Was …, … and …. Not in that order.” · t: the sentence, one of several
 const n = v => Math.round(v), S = (v, a, b) => (n(v) === 1 ? a : b);
 export const LINES = [
+  { k: 'ownnight', if: m => m.ownnight > 0, w: () => 101, was: 'the reason why a cellar was full', t: [() => 'Put on a night together with people who own lamps, a van and a wardrobe that can sing.'] },
+  { k: 'crew', if: m => m.crew > 0, w: () => 104, was: 'part of a collective', t: [() => 'Founded something with a name, a poster and no money. That is the right order.'] },
+  { k: 'raum', if: m => m.raum > 0, w: m => 66 + Math.min(12, m.raum * 3), was: 'behind a grey door', t: [m => (m.raum > 1 ? `Found ${n(m.raum)} doors that have no address.` : 'Found a party that has no address, by asking, and by the bass.')] },
+  { k: 'needle', if: m => m.needle > 0, w: () => 69, t: [() => 'Put on a record of their own in a room full of strangers. Nobody left.'] },
+  { k: 'swapped', if: m => m.swapped > 0, w: () => 47, t: [m => `Swapped ${S(m.swapped, 'a record', `${n(m.swapped)} records`)}. Both sides think they have won.`] },
+  { k: 'crate', if: m => m.crate > 0, w: m => 36 + Math.min(14, m.crate * 2), t: [m => `Went through crates until the thumb was grey, and came home with ${S(m.crate, 'one record', `${n(m.crate)} records`)}.`] },
   { k: 'allnight', if: m => m.allnight > 0, w: m => 80 + m.allnight, was: 'awake until the first U-Bahn', t: [() => 'Went out for one drink and came home with the first U-Bahn.', () => 'Has seen the sun come up from the wrong side. It was the better one.'] },
   { k: 'keyed', if: m => m.keyed > 0, w: () => 90, was: 'given a key to somebody else’s door', t: [() => 'Got a key on a cork. It is not to a flat. It is better.'] },
   { k: 'regular', if: m => m.regular > 0, w: () => 71, was: 'a regular', t: [() => 'Sat down and it was already there. That is called having a usual.'] },

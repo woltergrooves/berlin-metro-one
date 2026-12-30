@@ -17,8 +17,8 @@ let s = null; const S = () => (s ||= { c: {}, s: {}, ...(readSection('careers') 
 export const NEED = [0, 3, 8, 15, 25], END = 35, GOOD = 0.6, BAD = 0.45, REST = 5;
 export const career = {
   get data() { return S(); }, store: () => writeSection('careers', S()), reload() { s = null; }, ids: Object.keys(CAREERS), of: id => S().c[id] || null, hired: () => career.ids.filter(id => S().c[id]?.met),
-  /** Your first shift. Whoever has stood at the red door already does not begin at the cloakroom. */
-  hire(id) { const c = S().c, was = id === 'club' && work.times('door') >= 3; c[id] ||= { n: was ? 3 : 0, step: was ? 1 : 0, q: [], bad: 0, warn: 0, out: 0, day: -1, met: 1, end: 0, swaps: {}, talk: {} }; if (was) work.times(id, 3); career.store(); return c[id]; },
+  /** Your first shift. Whoever has stood at the red door already does not begin at the cloakroom, and whoever has played there does not begin with carrying crates. */
+  hire(id) { const c = S().c, was = id === 'club' && work.times('door') >= 3 || id === 'music' && work.times('dj') >= 3; c[id] ||= { n: was ? 3 : 0, step: was ? 1 : 0, q: [], bad: 0, warn: 0, out: 0, day: -1, met: 1, end: 0, swaps: {}, talk: {} }; if (was) work.times(id, 3); career.store(); return c[id]; },
   roster(id, day = clock.dayNumber) {
     const C = CAREERS[id], wd = ((clock.weekday + day - clock.dayNumber) % 7 + 7) % 7; if (!C.days.includes(wd)) return null; const w = S().c[id]?.swaps?.[day], L = C.mates.map(m => [chance(`${id} ${m.id}`, 'roster', day), m.id]).sort((a, b) => b[0] - a[0]).map(q => q[1]).slice(0, 2);
     return { id, day, wd, from: C.hours[0], to: C.hours[1], on: w === 'off' ? false : w === 'on' || Array.isArray(w) || chance(id, 'on', day) < 0.62, mates: Array.isArray(w) ? w : L };

@@ -60,7 +60,7 @@ export const word = (k, v) => VALUES[k][2][Math.min(4, Math.floor(v / 20.01))];
 
 // ── What they know you for ── n: “In Kreuzberg you are now …” · card: your visiting card · lines: what strangers say as you pass · greet: how people with a name call you
 /** Which work makes you known for what (WORK in data/economy.js). */
-export const ROLE = { food: 'courier', parcel: 'courier', nightbox: 'courier', courier: 'courier', yildiz: 'spaeti', market: 'market', taxi: 'driver', kutsche: 'driver', door: 'door', dj: 'dj', queue: 'queue', flyers: 'flyers', extra: 'extra', bvg: 'driver', fundbuero: 'finder', bar: 'bar', promoter: 'promoter', club: 'door', service: 'bar' };
+export const ROLE = { food: 'courier', parcel: 'courier', nightbox: 'courier', courier: 'courier', yildiz: 'spaeti', market: 'market', taxi: 'driver', kutsche: 'driver', door: 'door', dj: 'dj', queue: 'queue', flyers: 'flyers', extra: 'extra', bvg: 'driver', fundbuero: 'finder', bar: 'bar', promoter: 'promoter', club: 'door', service: 'bar', music: 'dj' };
 export const KNOWN = {
   mechanic: { n: 'the one with oil on the hands', card: 'Repairs, done by myself', lines: ['Look at the hands. Real oil. Those are honest hands.', 'That is the one who repairs it alone. And it drives, too.', 'If mine makes that noise again I will ask that one.'], greet: ['Is it running again?', 'Oil on the jacket again! Suits you.'] },
   courier: { n: 'the one with the parcels', card: 'Parcels, also upstairs', lines: ['That is the one with the parcels. Empty hands. Suspicious.', 'Is that for me? No? Pity.', 'My parcel came on time. I was not even home. I am still cross.'], greet: ['The parcels are out for a walk!', 'Anything for me today?'] },

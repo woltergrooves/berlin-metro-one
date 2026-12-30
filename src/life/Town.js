@@ -70,6 +70,7 @@ export class Town {
   }
   /** Where it goes on. → what is left to say, or '' when you set off */
   async onward(c, e, p, f) {
+    const q = !e || chance(`word ${p.n}`, 'party', town.night) < 0.5 ? town.clue(p.n) : null; if (q) { this.hint(); await c.ask(q, [e ? 'And somewhere with an address?' : 'I have heard nothing'], 0, p.n); if (!e) return '“And you have it from nobody,” they say.'; }
     if (!e) { if (town.hour > 25) return '“Now? Now only the first train goes on,” they say. “Stand at the stairs. That is also a party.”'; return '“Tonight? This is it,” they say. “This is the evening. Sit down.”'; }
     town.hear(e, p.n); this.hint(); const go = f && bond(f.id) >= 2 && !this.mate, i = await c.ask(town.fill(e.say, e), go ? ['Come along!', 'I will have a look', 'Maybe'] : ['I will have a look', 'Maybe'], 0, p.n); if (go && i === 0) { await c.ask(of(FRIEND.yes, f.id, clock.livedDay), ['Go'], 0); this.follow(f, e); return ''; } return of(['“Say hello from me,” says somebody whose name you do not know.', '“But finish your drink first,” they say. “It is not going to run away. It has been there for years.”'], e.id, clock.livedDay);
   }
@@ -78,7 +79,7 @@ export class Town {
   async first(c) { const m = Math.floor(clock.minute); await c.ask(of(FIRST.hi, 'first', town.night).replace('{time}', `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`), FIRST.a, 0); await c.ask(of(FIRST.done, 'done', town.night), ['Down we go'], 1); self.feel('mood', 5); town.step('the first U-Bahn'); years.mark('allnight'); }
   // ── People you know ──
   /** Figure and name of somebody who knows you: a regular, somebody from the start, or one of the eight. */
-  face(id) { if (!id) return null; const k = String(id).startsWith('night:') && CIRCLE[id.slice(6)], q = k ? { k: k.k, seed: k.seed, name: k.n } : CORE[id] || (String(id).startsWith('job:') ? career.face(id) : null) || this.o.life2()?.face?.(id); return q ? { id, ...q } : null; }
+  face(id) { if (!id) return null; const k = String(id).startsWith('night:') && CIRCLE[id.slice(6)], q = k ? { k: k.k, seed: k.seed, name: k.n } : CORE[id] || (String(id).startsWith('job:') ? career.face(id) : String(id).startsWith('crew:') ? this.o.life?.night?.face(id) : null) || this.o.life2()?.face?.(id); return q ? { id, ...q } : null; }
   /** Somebody who likes you and is not standing somewhere else near you now. */
   friend(key = 'who') { const E = this.o.life2(); if (!E?.friends) return null; const L = E.friends().filter(f => f.bond >= 2 && !E.live.has('p:' + f.id) && !E.live.has('x:' + f.id)).map(f => this.face(f.id)).filter(Boolean); return L.length ? of(L, key, town.night) : null; }
   /** They ask you along. w speaks. */

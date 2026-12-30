@@ -9,6 +9,7 @@ import { COURSES } from '../data/years.js';
 import { DOORS } from '../data/firms.js';
 import { clock } from '../state/Clock.js';
 import { firms } from '../state/Firms.js';
+import { crew as band } from '../state/Crew.js';
 import { opens } from '../state/Hours.js';
 import { homes } from '../state/Homes.js';
 import { memory } from '../state/Memory.js';
@@ -57,6 +58,7 @@ function parcel() {
 }
 function mine() {
   const shop = readSection('districts')?.neukoelln?.shop, L = firms.list.map(f => `<button class="rw" data-do="go" data-to="firm" data-x="${f.k}"><span class="av">${{ garage: '🔧', taxi: '🚕', club: '🪩' }[f.k]}</span><span><b>${esc(f.sign)}</b><small class="${f.open.length ? 'am' : ''}">${f.open.length ? 'Something is waiting for you' : firms.free(f.k) ? 'The small job of today is still there' : 'Runs by itself today'}</small></span><span class="rt">${euro(f.till)}</span></button>`);
+  if (band.on) L.unshift(`<button class="rw" data-do="way" data-x="2152|2126|${esc(band.name)}"><span class="av">🎶</span><span><b>${esc(band.name)}</b><small>${esc(band.members.map(m => `${m.n}, ${m.does}`).join(' · '))}</small></span></button>`);
   if (shop) L.unshift(`<button class="rw" data-do="way" data-x="1798|3764|Your Späti"><span class="av">🏪</span><span><b>Your Späti</b><small class="${shop.tab ? 'am' : ''}">${shop.tab ? `${euro(shop.tab)} open with Günay` : 'Weserstraße, Neukölln'}</small></span><span class="rt">${euro(shop.till || 0)}</span></button>`); return L;
 }
 const WANT = { name: k => `Needs a better name somewhere in Berlin`, weeks: () => 'Needs more weeks in business', rides: () => `Needs 40 rides with Kutsche, you have ${work.times('kutsche')}`, cash: () => 'You could, with more money' };

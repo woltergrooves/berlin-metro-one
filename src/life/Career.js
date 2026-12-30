@@ -3,13 +3,14 @@
 //   the boss   takes you on, watches, warns, gives you a shift of your own for the next step (you may say no), and in the end two ways to choose from
 //   colleagues two of the three are there with you. You can swap with them, they write to you, after work they know something that is on (life/Town.js), and with a bond they run into you in the city
 //   the jobs that were there already get a boss, two colleagues and a message now and then (SMALL)
-// Step 41 (Nightlife & Music) builds on this: `career.finish`, the roster and the beats do not know what sort of house it is.
+// Step 41 (Nightlife & Music) is the eighth career, `music`: the engine did not have to change for it. A career may have `own`: [kind of thing, what a colleague says]: something of yours (state/Goods.js) that you brought along.
 import { Fronts } from './Fronts.js';
 import { bond, note } from './Talk.js';
 import { send } from './mail.js';
 import { putOn, wearing } from '../people/Wardrobe.js';
 import { chance, dice, look } from '../state/Chance.js';
 import { career } from '../state/Career.js';
+import { goods } from '../state/Goods.js';
 import { clock } from '../state/Clock.js';
 import { work, paid } from '../state/Work.js';
 import { self } from '../state/Self.js';
@@ -20,10 +21,10 @@ import { BOSS, CAREERS, CREW, SMALL } from '../data/careers.js';
 
 const BEATS = 6, of = (L, ...k) => L[Math.floor(chance(...k) * L.length) % L.length], hh = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${h % 1 ? '30' : '00'}`, cap = t => t[0].toUpperCase() + t.slice(1), key = m => 'job:' + m;
 /** Every career pays through here, so that economy.js can see who pays what. */
-const PAY = { club: o => work.done('club', o), kitchen: o => work.done('kitchen', o), service: o => work.done('service', o), hotel: o => work.done('hotel', o), backstage: o => work.done('backstage', o), trade: o => work.done('trade', o), crafts: o => work.done('crafts', o) };
+const PAY = { club: o => work.done('club', o), kitchen: o => work.done('kitchen', o), service: o => work.done('service', o), hotel: o => work.done('hotel', o), backstage: o => work.done('backstage', o), trade: o => work.done('trade', o), crafts: o => work.done('crafts', o), music: o => work.done('music', o) };
 let JobRoom = null; const load = () => { if (!JobRoom) void import('./jobroom.js').then(m => { JobRoom = m.JobRoom; }).catch(e => console.error('[Career]', e)); };
 export class Career {
-  constructor(o) { this.o = o; this.t = 0; this.fronts = new Fronts(o, career.ids.map(id => { const C = CAREERS[id]; return { id, door: C.door, name: C.place, sub: C.sub, col: C.col, sign: C.sign, ink: C.ink, map: { icon: { club: 'note', kitchen: 'kebab', service: 'cutlery', hotel: 'bed', backstage: 'ticket', trade: 'columns', crafts: 'spray' }[id], open: () => this.open(id), label: () => this.about(id) } }; })); this.undress(); }
+  constructor(o) { this.o = o; this.t = 0; this.fronts = new Fronts(o, career.ids.map(id => { const C = CAREERS[id]; return { id, door: C.door, name: C.place, sub: C.sub, col: C.col, sign: C.sign, ink: C.ink, map: { icon: { club: 'note', kitchen: 'kebab', service: 'cutlery', hotel: 'bed', backstage: 'ticket', trade: 'columns', crafts: 'spray', music: 'note' }[id], open: () => this.open(id), label: () => this.about(id) } }; })); this.undress(); }
   open(id) { return !/shut|early/.test(career.can(id)); }
   about(id) { const c = career.of(id), r = career.next(id); return c?.met ? (r ? `Your work · ${career.when(r)}` : 'Your work') : `They are looking for somebody · from ${hh(CAREERS[id].hours[0])}`; }
   // ── The door ──
@@ -87,8 +88,9 @@ export class Career {
     const w = r.mates[S.R() < 0.5 ? 0 : 1], n = q.talk[w.m.id] || 0; q.talk[w.m.id] = n + 1; career.store(); r.play(async c => { await c.ask(n ? w.m.talk[(n - 1) % w.m.talk.length] : w.m.hi, ['Go on'], w, w.m.n); }, w, () => this.after(r));
   }
   finish(r) {
-    const { id } = this, C = CAREERS[id], S = this.shift, q = this.mean(S), T = S.trial; this.shift = this.task = null; const boss = r.boss, pal = r.mates[0].m; this.pal = pal; r.play(async c => {
+    const { id } = this, C = CAREERS[id], S = this.shift, G = C.own ? goods.of(C.own[0]) : [], g = G.length ? of(G, id, 'own', clock.dayNumber) : null, q = Math.min(1, this.mean(S) + (g ? 0.04 : 0)), T = S.trial; this.shift = this.task = null; const boss = r.boss, pal = r.mates[0].m; this.pal = pal; r.play(async c => {
       const R = this.pay(S, q, 1), k = career.of(id), say = (t, a) => c.ask(this.words(t), a, boss, C.boss.n); for (const w of r.mates) bond(key(w.m.id), 1); years.mark('shift'); if (T) { if (R.up) { years.mark('promoted'); self.feel('mood', 6); bond(key(C.boss.id), 1); await say(BOSS.up, ['Thank you']); } else await say(BOSS.notyet, ['Next time']); } else await say(of(q > 0.78 ? BOSS.good : q >= 0.5 ? BOSS.fine : BOSS.bad, id, k.n), ['See you']);
+      if (g && q > 0.5) await c.ask(this.words(C.own[1]).replace('{r}', `“${goods.type(g.t).n}”`), ['I did'], r.mates[0], pal.n);
       if (R.warn) await say(BOSS.warn, BOSS.warnA); if (R.out) { years.mark('sacked'); await say(BOSS.out, ['I understand']); return; } if (career.ready(id) && !T) await say(`“Next time you do it on your own: ${C.steps[k.step + 1].n}. If you want to.”`, ['We will see']);
       const f = this.o.life?.town, e = f && !f.mate && town.pick(...f.here || [C.door[0], C.door[1]], { soon: 4, name: id }), w = r.mates[1]; if (e && look() < 0.65) { if (!(await c.ask(town.fill(of(CREW.after, id, k.n).replace('{mate}', w.m.n), e), CREW.afterA, w, w.m.n))) { town.hear(e, w.m.n, key(w.m.id)); this.leaving = [{ id: key(w.m.id), k: w.m.k, seed: w.m.seed, name: w.m.n }, e]; note('Go out by the door. They are waiting outside'); } }
     }, boss);
