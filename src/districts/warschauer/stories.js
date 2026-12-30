@@ -1,4 +1,22 @@
-// Berlin Life — warschauer/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street.
-export const PLATES = [];
-export const LINES = [];
-export const SCENES = [];
+// Berlin Life — warschauer/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street. Everybody in it is invented; what stands on a plate is certain (monument office of Berlin).
+const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, Z = 'ABCDEFGIKLMOPRSVWYZ-', PALACE = round(2640, 1735, 120), GRUEN = round(2985, 850, 130);
+
+export const PLATES = [
+  ['w43', 2629, 1764, 'Industriepalast', 'Built 1906 and 1907 by Johann Emil Schaudt, who also planned the KaDeWe. Five factory houses that look like one palace. The floors were let one by one: tanners, joiners and makers of gas mantles worked above each other, with rails for goods wagons under the yard.'],
+  ['w41', 2643, 1736, 'Warschauer Straße 41 and 42', 'The middle of the Industriepalast was largely destroyed in the Second World War. For decades there was a gap here. The brick front you see belongs to the great rebuilding of 1992 and 1993.'],
+  ['w26', 2895, 1068, 'Warschauer Straße 26', 'Tenement house of 1899 and 1900. Karl Walter was a master mason, designed it, built it and owned it. The front mixes late Baroque with Jugendstil. It was altered in 1928 and is listed today.'],
+  ['w83', 3090, 590, 'Warschauer Straße 83 to 85', 'Heinz Bärhold planned this house in 1956. It stands a little behind the line of the street on purpose: that way the head building at Frankfurter Tor comes forward and the square begins earlier.'],
+];
+
+export const SCENES = [
+  { id: 'wa-koffer', zone: Z, w: 2.2, hours: [9, 22], again: 5, when: PALACE, at: ['walk', 'plaza', 'wall', 'station'], cast: [{ k: 'm_parka', seed: 54901, at: [-0.4, 0], name: 'Man with a wheeled suitcase' }, { k: 'f_stripe', seed: 54902, at: [0.7, 0.1], face: -0.4, name: 'His sister' }], props: [['bags', 0.2, 0.6]], call: ['It said five minutes from the station.', 'It did not say which station.'], label: 'Where do you have to go?',
+    async talk(c) { const a = await c.ask('“To the hostel in the factory,” he says. The suitcase has three wheels left. “We have asked four people. All four said: just follow the noise.” His sister listens. “It comes from everywhere.”', ['It is the brick one behind you', 'Carry the suitcase (10 min)', 'What is in there?']); if (a === 0) await c.ask('They turn round very slowly and look up five storeys of red brick. “I thought that was a factory,” he says. “It is,” says his sister. “They make tired people.”'); else if (a === 1) { c.time(10); await c.ask('It is forty metres. It takes ten minutes, because at every tree he explains how they lost the wheel. In the end he gives it to you. The wheel, not the suitcase.'); c.rep(3, 'Forty metres, one suitcase'); } else await c.ask('“Shoes for dancing,” he says. “And earplugs,” says his sister. “We have never been in agreement about a holiday.”'); } },
+  { id: 'wa-tram', zone: Z, w: 2, hours: [7, 21], again: 5, when: GRUEN, at: ['walk', 'plaza', 'bench', 'station'], cast: [{ k: 'f_old', seed: 54905, at: [0, 0], name: 'Frau Lindow, third floor' }], call: ['There goes the one I wanted.'], label: 'Did you miss the tram?',
+    async talk(c) { const a = await c.ask('“I never miss it,” she says. “I let it go. The first one is full, the second one is full of people who missed the first. The third one is mine.” She looks at the little clock on her wrist. “Four minutes.”', ['Wait with her (10 min)', 'Where do you go?', 'Why not walk?']); if (a === 0) { c.time(10); await c.ask('The third one comes, bright yellow and nearly empty. She nods at the driver as if they had arranged it. From the window she holds up three fingers.'); c.rep(3, 'Two trams let go'); } else if (a === 1) await c.ask('“One stop,” she says. “To the baker. Then I walk back, because it is so short.”'); else await c.ask('“Walk!” She points at the bicycles, the scooters and a man with a bass guitar on his back. “Young man or young lady, I am eighty one. I sit down in traffic.”'); } },
+];
+const T = (t, when) => [t, { only: ['Friedrichshain'], ...(when ? { when } : {}) }];
+export const LINES = [
+  T('The red one, the pink one, then the white one with the rubbish bins. That is how I find my house at four in the morning.', [18, 23]), T('Neighbours ask me what I pay. I say: with my sleep.'), T('My flat looks out on the trees in the middle. In summer I live in a forest with a tram in it.', [8, 20]),
+  T('First kebab at eleven, last kebab at six. In between I sleep above it and dream of onions.', [11, 23]), T('They write on the wall, he paints it over, they write again. I think by now they know each other.', [7, 20]), T('Do not stand on the red strip. The red strip belongs to the bicycles and they know it.', [8, 22]),
+  T('Where are you from? From here? Really from here? Wait, I have to tell my friends.', [16, 23]), T('The wind on the bridge takes your hat, your chips and your good mood. In that order.', [10, 23]),
+];
