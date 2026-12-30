@@ -25,7 +25,7 @@ export class CarBring {
     const why = this.why(c); if (why) return why; const [x, z] = this.o.o.at(), life = this.city.life, law = this.o.o.law(); this.c = c; this.car = null; this.t = 0;
     let P = null, L = null; try { for (const [, a, b] of law.origin(x, z).slice(0, 48).filter((_, i) => i % 6 === 0)) { const Q = await route(a, b, x, z, 'car').catch(() => null); if (!Q || Q.l.at(-1) > 900 || Q.l.at(-1) < 60) continue; const l = this.lane(Q); if (l.length < 3 || life.cars.some(o => Math.hypot(o.x - l[0][0], o.z - l[0][1]) < 9)) continue; P = Q; L = l; break; } } catch (e) { console.error('[Brudi]', e); }
     const end = L?.at(-1) || this.city.stream.freeNear(x, z, false); if (this.c !== c) return ''; if (!globalThis.BerlinStreet?.charge(MOTOR.bring, 'Car brought to you', { where: 'Brudi', src: 'car' })) { this.c = null; return 'Not enough money.'; }
-    const q = this.o.spot.get(c.id); if (q) this.o.lift(q); this.o.spot.delete(c.id); delete c.in; delete c.bay; c.held = 0; c.look = null; c.x = Math.round(end[0] * 100) / 100; c.z = Math.round(end[1] * 100) / 100; if (!L) c.bay = 1; cars.store();
+    const q = this.o.spot.get(c.id); if (q) this.o.lift(q); this.o.spot.delete(c.id); delete c.in; delete c.low; delete c.bay; c.held = 0; c.look = null; c.x = Math.round(end[0] * 100) / 100; c.z = Math.round(end[1] * 100) / 100; if (!L) c.bay = 1; cars.store();
     if (!L) { this.wait = 14; ping('cars', `Brudi has your ${cars.name(c)} · he parks it round the corner`); return ''; }
     const a = Math.atan2(L[1][1] - L[0][1], L[1][0] - L[0][0]); this.end = end; this.car = { n: 'car_sedan', col: c.col, seed: 9000 + c.id, own: true, edge: null, path: L, k: 1, v: 6, vmax: 15, cls: 5, stuck: 0, h: { len: SIZE[c.k][0] }, x: L[0][0], z: L[0][1], a, mine: true }; life.cars.push(this.car); this.o.bodyOf(c); ping('cars', `Brudi is on his way with your ${cars.name(c)} · ${Math.round(P.l.at(-1) / 10) * 10} m`); return '';
   }
@@ -33,7 +33,7 @@ export class CarBring {
   update(dt, x, z) {
     const c = this.c; if (!c) return; const q = this.car, life = this.city.life; if (!q) { if (this.wait > 0 && (this.wait -= dt) <= 0) this.stop(false); return; } this.t += dt;
     if (!life.cars.includes(q) || q.crash || q.tip || this.t > 150) return this.stop(false); if (q.dead) { q.dead = false; q.v = 0; }
-    const b = this.o.bodyOf(c), d = Math.hypot(q.x - x, q.z - z), e = Math.hypot(q.x - this.end[0], q.z - this.end[1]); b.see(d < 250); b.at(q.x, 0, q.z, q.a); b.move(dt, { v: q.v, steer: 0, night: U.night.value, on: true, brake: !!q.halt });
+    const b = this.o.bodyOf(c), d = Math.hypot(q.x - x, q.z - z), e = Math.hypot(q.x - this.end[0], q.z - this.end[1]); b.see(d < 250); b.at(q.x, q.y || 0, q.z, q.a); b.move(dt, { v: q.v, steer: 0, night: U.night.value, on: true, brake: !!q.halt });
     if (e < 8 || d < 9 || q.k >= q.path.length - 1 || (d < 60 || e < 60) && q.stuck > 2.5) { q.halt = true; if (Math.abs(q.v) < 0.4) this.stop(true); }
   }
   /** He is here (or as near as he could get): the car stands, he walks off. */

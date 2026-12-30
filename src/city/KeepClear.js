@@ -1,13 +1,14 @@
 // Berlin Life — KeepClear (30 Dec 2026): what has to stay free in a tile (runs in CityWorker). The map draws fences, walls and building sites straight across carriageways and round
 // the real stairs of a station, where our own stairs lie a little differently; whoever walks or drives there was shut out.
+//   sunken(x, z)            the A100 below the street (DipMesh.js): road as well
 //   road(x, z)              on the carriageway, at least 1.5 m from its edge, or on a crossing that is painted over it
 //   pieces(x0, z0, x1, z1)  what is left of a fence: the pieces beside the carriageway and beside the stairs → [[x0, z0, x1, z1] …]
 //   specks()                a spot of a few square metres in the middle of the road is road: no kerb to bump over, nothing is put there
 // nav = the ground, 1 m per number (1 road, 6 path); stairs = [[x, z, direction, width] …], all in metres from the middle of the tile.
 const N = 500, SMALL = 8, STEP = 0.5, ROOM = 1.2, SIDES = [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]], ACROSS = [[4, 0], [0, 4], [2.8, 2.8], [2.8, -2.8]];
-export function keepClear(nav, stairs) {
+export function keepClear(nav, stairs, sunken = null) {
   const at = (x, z) => { const i = Math.floor(x + 250), j = Math.floor(z + 250); return i < 0 || j < 0 || i >= N || j >= N ? -1 : nav[j * N + i]; };
-  const road = (x, z) => { const n = at(x, z); return n === 1 ? SIDES.every(([a, b]) => at(x + a, z + b) === 1) : n === 6 && ACROSS.some(([a, b]) => at(x + a, z + b) === 1 && at(x - a, z - b) === 1); };
+  const road = (x, z) => { const n = at(x, z); if (sunken && n >= 0 && sunken(x, z)) return true; return n === 1 ? SIDES.every(([a, b]) => at(x + a, z + b) === 1) : n === 6 && ACROSS.some(([a, b]) => at(x + a, z + b) === 1 && at(x - a, z - b) === 1); };
   const S = (stairs || []).map(([x, z, d, w]) => [x, z, Math.cos(d), Math.sin(d), w / 2 + 0.7]);
   /** On the stairs (5.6 m long) or on the 3 m in front of them. */
   const steps = (x, z) => S.some(([a, b, c, s, h]) => { const dx = x - a, dz = z - b, u = dx * c + dz * s; return u > -3 && u < 6.2 && Math.abs(-dx * s + dz * c) < h; });

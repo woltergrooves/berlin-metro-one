@@ -108,7 +108,7 @@ platform, tram, Späti in the real game) ·
 `node tools/city/play-drive.mjs <url> <folder>` (stairs, scooter, car, courier, taxi, sights). Console: `BerlinWalk3D.status() / enter('U8') / goto(lat, lon) / teleport(x, z) / leave()`.
 
 ## Known limits
-The motorway next to the Ring lies at street level, not in its cutting · façades follow building period and use, they are not photos · a short fade between
+The other motorways (A111, A113, A115 away from the A100) lie at street level · the Britz tunnel has one side, towards the west, because the way by car knows no other · you cannot walk on the sunken A100 · façades follow building period and use, they are not photos · a short fade between
 street and platform · traffic follows the street network but knows no traffic lights · trams and buses follow the real route with fixed intervals.
 
 ## Hills and railway cuttings (22 Dec 2026)
@@ -120,6 +120,16 @@ street and platform · traffic follows the street network but knows no traffic l
 - Data: `h/<i>_<j>.bin` + `h/index.json` from DGM1: `dgm2.c` → `tools/city/build_heights.py` (railway land is left out and filled in from both sides).
 - `h/cuts.bin` (`tools/city/build_cuts.py`): depth of tracks below the street. `CityCuts.js` reads it, `CutMesh.js` (worker) opens the ground, makes slopes,
   walls, undersides of bridges and a fence; `CityRail.js` puts tracks and trains down there, `CityStations.js` the platforms.
+
+## The A100 below the streets (30 Dec 2026, roadmap 44)
+- Where a street, a path or another motorway crosses the A100 without a corner, the A100 lies 5.4 m lower and comes up again over about 65 m; the Britz tunnel is covered from end to end.
+  Data: `h/dips.bin` (`tools/city/build_dips.py`, run it after `build_nav.py`). `Dips.js` reads it (page and worker), `DipMesh.js` (worker) makes the hole, road, walls, undersides, lines and lamps.
+- The city stays flat. Only who is down there knows: `Dips.level(low, x, z)` says whether you are on the sunken road, and under a bridge the answer depends on where you came from. Your car keeps it in
+  `CityDrive.low`, every car of the traffic in `c.low` (height `c.y`), a parked car in `q.low`, your own car in the save as `c.low`.
+- A wall can be there for one of the two levels: `s[5]` = 1 only below, 2 only above (`CityStream.lets`). `stream.under` is true only while the step of a car down there is worked out: everybody else is above.
+- `CityPhysics.level(low)` changes the ground, walls and things when you go down or come up. On foot, by bike and by scooter you stay above; who gets out down there takes the emergency stairs, the car stays.
+- Check: `node tools/street/ring.mjs` (the way from Neukölln to Westend and back takes the ring by itself and is driven with the real physics; about 2 minutes). A road that leaves the sunken part
+  sideways belongs in `LEVEL`, one that goes through a wall in `GATES` (both in `build_dips.py`).
 
 ## Modelled houses: around Mitte (22 Dec 2026)
 `src/city/MitteHouses.js`: the survey house stays, a new front (`SKINS`) stands 0.45 m before its walls. New one: a line in survey order (outside on the

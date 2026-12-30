@@ -18,6 +18,7 @@ import { CELL, NAV } from './CityStream.js';
 import { U } from './CityMaterials.js';
 import { self } from '../state/Self.js';
 import { SIZE } from '../data/cars.js';
+import { Dips } from './Dips.js';
 
 let R = null, loading = null;
 /** Fetches the engine. → true when it is there; without it the easy driving of before goes on. */
@@ -55,9 +56,20 @@ export class CityPhysics {
   get on() { return !!this.world; }
 
   // ── Beginning and end ──
-  open(x, z) {
-    this.close(); this.ox = Math.round(x); this.oz = Math.round(z); const w = this.world = new R.World({ x: 0, y: -G, z: 0 }); this.base = w.createRigidBody(R.RigidBodyDesc.fixed()); this.floor = w.createCollider(R.ColliderDesc.cuboid(3000, 1, 3000).setTranslation(0, -1, 0).setFriction(0.7).setCollisionGroups(groups(M_WALL, ALL)), this.base);
-    this.objs = new Map(); this.cells = new Map(); this.segs = new Map(); this.trunks = new Map(); this.me = null; this.wait = 0; this.idle = 0; this.heaps = null; this.heapOf = undefined; this.landing = 0;
+  open(x, z, low = false) {
+    this.close(); this.low = low; this.bed = null; this.ox = Math.round(x); this.oz = Math.round(z); const w = this.world = new R.World({ x: 0, y: -G, z: 0 }); this.base = w.createRigidBody(R.RigidBodyDesc.fixed()); this.floor = w.createCollider(R.ColliderDesc.cuboid(3000, 1, 3000).setTranslation(0, -1, 0).setFriction(0.7).setCollisionGroups(groups(M_WALL, ALL)), this.base);
+    this.objs = new Map(); this.cells = new Map(); this.segs = new Map(); this.trunks = new Map(); this.me = null; this.wait = 0; this.idle = 0; this.heaps = null; this.heapOf = undefined; this.landing = 0; if (low) this.level(true, true);
+  }
+  /** Down on the A100, or up in the street: another ground, other walls, other things (Dips.js). */
+  level(low, now = false) {
+    if (!this.world || low === this.low && !now) return; for (const [k, o] of [...this.objs]) this.remove(k, o); for (const c of this.cells.values()) for (const k of c.own) this.world.removeCollider(k, false); for (const s of this.segs.values()) this.world.removeCollider(s.col, false); for (const k of this.trunks.values()) this.world.removeCollider(k, false); this.cells.clear(); this.segs.clear(); this.trunks.clear(); this.low = low; this.wait = 0;
+    this.floor.setTranslationWrtParent({ x: 0, y: low ? -9 : -1, z: 0 }); if (this.bed) { this.world.removeCollider(this.bed.col, false); this.bed = null; }
+  }
+  /** The road down there as a net of 4 m, 8 cm under the wheels: what lies on its side or was run into rests on it. */
+  road(x, z) {
+    if (!this.low || this.bed && Math.hypot(this.bed.x - x, this.bed.z - z) < 24) return; if (this.bed) this.world.removeCollider(this.bed.col, false); const n = 37, x0 = Math.round(x / 4) * 4 - 72, z0 = Math.round(z / 4) * 4 - 72, V = new Float32Array(n * n * 3), I = new Uint32Array((n - 1) * (n - 1) * 6); let k = 0;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) V.set([x0 + i * 4 - this.ox, -Dips.bed(x0 + i * 4, z0 + j * 4) - 0.08, z0 + j * 4 - this.oz], (j * n + i) * 3); for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; I.set([a, a + n, a + 1, a + 1, a + n, a + n + 1], k); k += 6; }
+    this.bed = { x, z, col: this.world.createCollider(R.ColliderDesc.trimesh(V, I).setFriction(0.7).setCollisionGroups(groups(M_WALL, ALL)), this.base) };
   }
   close() {
     if (!this.world) return; for (const o of this.objs.values()) this.rest(o); this.world.free(); this.world = this.me = null; this.objs = this.cells = this.segs = this.trunks = null; this.city.life.strays = []; this.stats.bodies = this.stats.walls = 0;
@@ -65,7 +77,7 @@ export class CityPhysics {
   /** Numbers stay small: far from the zero point everything moves over at once. */
   shift(x, z) {
     const dx = Math.round(x) - this.ox, dz = Math.round(z) - this.oz; this.ox += dx; this.oz += dz; for (const o of [...this.objs.values(), ...(this.me ? [this.me] : [])]) { const p = o.body.translation(); o.body.setTranslation({ x: p.x - dx, y: p.y, z: p.z - dz }, false); }
-    for (const c of this.cells.values()) for (const k of c.own) this.world.removeCollider(k, false); for (const s of this.segs.values()) this.world.removeCollider(s.col, false); for (const k of this.trunks.values()) this.world.removeCollider(k, false); for (const c of this.heaps || []) this.world.removeCollider(c, false); this.heaps = null; this.heapOf = undefined; this.cells.clear(); this.segs.clear(); this.trunks.clear(); this.wait = 0;
+    for (const c of this.cells.values()) for (const k of c.own) this.world.removeCollider(k, false); for (const s of this.segs.values()) this.world.removeCollider(s.col, false); for (const k of this.trunks.values()) this.world.removeCollider(k, false); for (const c of this.heaps || []) this.world.removeCollider(c, false); this.heaps = null; this.heapOf = undefined; this.cells.clear(); this.segs.clear(); this.trunks.clear(); this.wait = 0; if (this.bed) { this.world.removeCollider(this.bed.col, false); this.bed = null; }
   }
 
   // ── Bodies ──
@@ -86,22 +98,22 @@ export class CityPhysics {
   /** You get out: the car becomes a parked one again (CityDrive.stop puts it in the list). */
   leave() { if (!this.me) return; this.world.removeRigidBody(this.me.body); this.me = null; this.wait = 0; }
   add(key, o, x, y, z, a, desc) {
-    const w = this.world, B = R.RigidBodyDesc; o.body = w.createRigidBody((o.path ? B.kinematicVelocityBased() : o.hold ? B.fixed() : B.dynamic()).setTranslation(x - this.ox, 0, z - this.oz).setRotation(o.q?.rot || yawQ(-a)).setCcdEnabled(!!o.hold && o.hold < 1e8).setAngularDamping(o.n ? 0.6 : 0.35).setLinearDamping(o.n ? 0.05 : 0.45)); o.hold0 = o.hold; o.dy = y; o.still = true;
+    const w = this.world, B = R.RigidBodyDesc; o.body = w.createRigidBody((o.path ? B.kinematicVelocityBased() : o.hold ? B.fixed() : B.dynamic()).setTranslation(x - this.ox, this.low ? y : 0, z - this.oz).setRotation(o.q?.rot || yawQ(-a)).setCcdEnabled(!!o.hold && o.hold < 1e8).setAngularDamping(o.n ? 0.6 : 0.35).setLinearDamping(o.n ? 0.05 : 0.45)); o.hold0 = o.hold; o.dy = this.low ? 0 : y; o.still = true;
     if (desc) w.createCollider(desc, o.body); else this.shape(o.n, o.body, 0.02); if (o.q?.rot) o.body.setTranslation({ x: x - this.ox, y: o.q.lie || 0, z: z - this.oz }, false); if (!o.path && !o.hold) o.body.sleep(); this.objs.set(key, o); return o;
   }
   /** Everything close to the car that is not in here yet, and out with what is far away. */
   gather() {
     const { life, stream } = this.city, { x, z } = this.at, r = REACH + (this.me?.v || 0) * 0.5, r2 = r * r;
     for (const [t, L] of life.lists) {
-      if (t.d > r) continue;
+      if (t.d > r) continue; if (!this.low) {
       for (const n in THING) for (const q of L[n] || []) { if ((q[0] - x) ** 2 + (q[2] - z) ** 2 > r2 || this.objs.has(q)) continue; const [m, hold, hx, hy, hz, snd] = THING[n], s = q[4] || 1; this.add(q, { q, kind: n, list: true, hold: q.rot ? 0 : hold, hl: hx * s, hw: hz * s, m, snd }, q[0], q[1], q[2], -q[3], R.ColliderDesc.cuboid(hx * s, hy * s, hz * s).setTranslation(0, hy * s, 0).setMass(m).setFriction(0.6).setRestitution(0.2).setCollisionGroups(groups(M_THING, ALL))); }
       for (const n in FIRM) for (const q of L[n] || []) { if ((q[0] - x) ** 2 + (q[2] - z) ** 2 > r2 || this.objs.has(q)) continue; const [hx, hy, hz] = FIRM[n]; this.add(q, { q, kind: n, hold: 1e9, hl: hx, hw: hz, m: 1e4 }, q[0], q[1], q[2], -q[3], R.ColliderDesc.cuboid(hx, hy, hz).setTranslation(0, hy, 0).setFriction(0.4).setCollisionGroups(groups(M_RACK, M_CAR))); }
-      for (const q of t.parked || []) if ((q[0] - x) ** 2 + (q[2] - z) ** 2 < r2 && !this.objs.has(q)) { const [hl, hw, , m] = CAR[q[6]]; this.add(q, { q, kind: 'parked', n: q[6], hold: 0, hl, hw, m, snd: 'car' }, q[0], q[1], q[2], -q[3]); }
-      const A = t.treeA; if (A) for (let i = 0; i < A.length; i += 4) { const px = A[i] + t.cx, pz = A[i + 1] + t.cz; if (A[i + 2] < 3.5 || (px - x) ** 2 + (pz - z) ** 2 > r2) continue; const k = `${t.i},${t.j},${i}`; if (this.trunks.has(k)) continue; const rad = 0.21 * Math.max(0.5, A[i + 2] / 13); if (stream.nav(px, pz) === NAV.road && [[1.3, 0], [-1.3, 0], [0, 1.3], [0, -1.3]].every(([a, b]) => stream.nav(px + a, pz + b) === NAV.road)) continue; this.trunks.set(k, Object.assign(this.world.createCollider(R.ColliderDesc.cylinder(2, rad).setTranslation(px - this.ox, 2, pz - this.oz).setFriction(0.5).setCollisionGroups(groups(M_WALL, ALL)), this.base), { tx: px, tz: pz })); }
+      } for (const q of t.parked || []) if ((q[0] - x) ** 2 + (q[2] - z) ** 2 < r2 && !this.objs.has(q) && !!q.low === this.low) { const [hl, hw, , m] = CAR[q[6]]; this.add(q, { q, kind: 'parked', n: q[6], hold: 0, hl, hw, m, snd: 'car' }, q[0], q[1], q[2], -q[3]); }
+      const A = !this.low && t.treeA; if (A) for (let i = 0; i < A.length; i += 4) { const px = A[i] + t.cx, pz = A[i + 1] + t.cz; if (A[i + 2] < 3.5 || (px - x) ** 2 + (pz - z) ** 2 > r2) continue; const k = `${t.i},${t.j},${i}`; if (this.trunks.has(k)) continue; const rad = 0.21 * Math.max(0.5, A[i + 2] / 13); if (stream.nav(px, pz) === NAV.road && [[1.3, 0], [-1.3, 0], [0, 1.3], [0, -1.3]].every(([a, b]) => stream.nav(px + a, pz + b) === NAV.road)) continue; this.trunks.set(k, Object.assign(this.world.createCollider(R.ColliderDesc.cylinder(2, rad).setTranslation(px - this.ox, 2, pz - this.oz).setFriction(0.5).setCollisionGroups(groups(M_WALL, ALL)), this.base), { tx: px, tz: pz })); }
     }
     const far = (r + 12) ** 2; for (const [k, o] of this.objs) { if (o.path) continue; const [px, pz] = this.pos(o); if ((px - x) ** 2 + (pz - z) ** 2 > far && o.body.isSleeping() || (px - x) ** 2 + (pz - z) ** 2 > 3600) this.remove(k, o); }
     for (const [k, c] of this.trunks) if ((c.tx - x) ** 2 + (c.tz - z) ** 2 > far) { this.world.removeCollider(c, false); this.trunks.delete(k); }
-    this.walls(x, z, r); this.heap();
+    this.road(x, z); this.walls(x, z, r); if (!this.low) this.heap();
   }
   /** The sides and the back of the heap of earth you are close to (CityStunts.js). */
   heap() { const R0 = this.city.ramps, n = R0?.near || null; if (n === this.heapOf && (!n || this.heaps?.length)) return; for (const c of this.heaps || []) this.world.removeCollider(c, false); this.heapOf = n; this.heaps = n ? R0.walls().map(([x, z, a, hl, hw, hh]) => this.world.createCollider(R.ColliderDesc.cuboid(hl, hh, hw).setTranslation(x - this.ox, hh + 0.05, z - this.oz).setRotation(yawQ(-a)).setFriction(0.3).setCollisionGroups(groups(M_WALL, ALL)), this.base)) : []; }
@@ -113,26 +125,27 @@ export class CityPhysics {
     const S = this.city.stream, c0 = Math.floor((x - r) / CELL), c1 = Math.floor((x + r) / CELL), d0 = Math.floor((z - r) / CELL), d1 = Math.floor((z + r) / CELL), T = [...S.tiles.values()].filter(t => t.segs && S.dist(t.i, t.j, x, z) < 60);
     for (let i = c0; i <= c1; i++) for (let j = d0; j <= d1; j++) {
       const k = (i + 8192) * 16384 + j + 8192, L = T.map(t => S.gridOf(t).get(k)).filter(Boolean), n = L.reduce((s, l) => s + l.length, 0) + T.length * 1e6; let c = this.cells.get(k); if (c?.n === n) continue; if (c) this.dropCell(c); this.cells.set(k, c = { i, j, n, own: this.solid(i, j), segs: [] });
-      for (const l of L) for (const s of l) { if (s.own || s[0] > 1e8) continue; let q = this.segs.get(s); if (!q) this.segs.set(s, q = { n: 0, col: this.wall(s), was: s[0] + s[1] * 3 + s[2] * 7 + s[3] * 11 }); q.n++; c.segs.push(s); }
+      for (const l of L) for (const s of l) { if (s.own || s[0] > 1e8 || s[5] !== undefined && (s[5] === 1) !== this.low) continue; let q = this.segs.get(s); if (!q) this.segs.set(s, q = { n: 0, col: this.wall(s), was: s[0] + s[1] * 3 + s[2] * 7 + s[3] * 11 }); q.n++; c.segs.push(s); }
     }
     for (const [k, c] of this.cells) if (c.i < c0 - 1 || c.i > c1 + 1 || c.j < d0 - 1 || c.j > d1 + 1) { this.dropCell(c); this.cells.delete(k); }
     for (const [s, q] of this.segs) if (s.own || s[0] + s[1] * 3 + s[2] * 7 + s[3] * 11 !== q.was) { this.world.removeCollider(q.col, false); q.was = s[0] + s[1] * 3 + s[2] * 7 + s[3] * 11; q.col = this.wall(s.own || s[0] > 1e8 ? [0, 9e4, 1, 9e4] : s); }   // it has moved, or it now belongs to a thing
     this.stats.walls = this.segs.size;
   }
   dropCell(c) { for (const k of c.own) this.world.removeCollider(k, false); for (const s of c.segs) { const q = this.segs.get(s); if (q && --q.n <= 0) { this.world.removeCollider(q.col, false); this.segs.delete(s); } } }
-  wall(s) { const dx = s[2] - s[0], dz = s[3] - s[1], L = Math.hypot(dx, dz) || 0.01, h = (s[4] || 3) / 2; return this.world.createCollider(R.ColliderDesc.cuboid(L / 2, h, 0.12).setTranslation((s[0] + s[2]) / 2 - this.ox, h, (s[1] + s[3]) / 2 - this.oz).setRotation(yawQ(-Math.atan2(dz, dx))).setFriction(0.35).setRestitution(0.1).setCollisionGroups(groups(M_WALL, ALL)), this.base); }
+  wall(s) { const dx = s[2] - s[0], dz = s[3] - s[1], L = Math.hypot(dx, dz) || 0.01, h = (s[4] || 3) / 2, y = this.low && s[0] < 1e8 && s[1] < 8e4 ? -Dips.bed((s[0] + s[2]) / 2, (s[1] + s[3]) / 2) - 0.5 : 0; return this.world.createCollider(R.ColliderDesc.cuboid(L / 2, h, 0.12).setTranslation((s[0] + s[2]) / 2 - this.ox, y + h, (s[1] + s[3]) / 2 - this.oz).setRotation(yawQ(-Math.atan2(dz, dx))).setFriction(0.35).setRestitution(0.1).setCollisionGroups(groups(M_WALL, ALL)), this.base); }
   /** Water, and houses that were made by hand and have no lines of their own. */
   solid(i, j) {
+    if (this.low) return [];
     const S = this.city.stream, out = [], box = (a, b, c, d) => out.push(this.world.createCollider(R.ColliderDesc.cuboid((c - a) / 2, 1.5, (d - b) / 2).setTranslation((a + c) / 2 - this.ox, 1.5, (b + d) / 2 - this.oz).setCollisionGroups(groups(M_WALL, ALL)), this.base)), x0 = i * CELL, z0 = j * CELL, rows = [];
     for (let v = 0; v < CELL; v++) { let from = -1; for (let u = 0; u <= CELL; u++) { const n = u < CELL ? S.nav(x0 + u + 0.5, z0 + v + 0.5) : -1, on = n === NAV.water || n === NAV.house && S.inHouse(x0 + u + 0.5, z0 + v + 0.5); if (on && from < 0) from = u; if (!on && from >= 0) { const l = rows.find(q => q[1] === v && q[0] === from && q[2] === u); if (l) l[1] = v + 1; else rows.push([from, v + 1, u, v]); from = -1; } } }
     for (const [a, b, c, d] of rows) box(x0 + a, z0 + d, x0 + c, z0 + b); return out;
   }
 
   // ── The ground under a wheel ──
-  ground(x, z) { return this.city.stream.nav(x, z) === NAV.road ? 0 : 0.1; }
+  ground(x, z) { return this.low ? -Dips.bed(x, z) : this.city.stream.nav(x, z) === NAV.road ? 0 : 0.1; }
   /** Grip (1 = dry asphalt) and how rough it is. Every ground is as fast as the next one, it only holds you less. */
   grip(x, z) {
-    const S = this.city.stream, n = S.nav(x, z), t = S.tileAt(x, z), sett = n === NAV.road && S.setts(t, x, z), road = n === NAV.road || n === NAV.walk; let m = sett ? 0.84 : n === NAV.road ? 1 : n === NAV.walk ? 0.94 : n === NAV.green ? 0.6 : n === NAV.path ? 0.7 : 0.8;
+    const S = this.city.stream, n = this.low ? NAV.road : S.nav(x, z), t = S.tileAt(x, z), sett = !this.low && n === NAV.road && S.setts(t, x, z), road = n === NAV.road || n === NAV.walk; let m = sett ? 0.84 : n === NAV.road ? 1 : n === NAV.walk ? 0.94 : n === NAV.green ? 0.6 : n === NAV.path ? 0.7 : 0.8;
     m *= 1 - (sett ? 0.42 : road ? 0.27 : 0.36) * season.wet; m = mix(m, road ? 0.4 : 0.3, Math.min(1, season.snow * 1.1)); if (season.temp < -0.5 && season.wet > 0.3) m *= 0.75; m *= 1 + self.skill('drive') * 0.022; const T = this.tune; if (T) m *= T.grip + (sett ? T.sett : 0) + ((this.me?.v || 0) > 14 ? T.wing : 0) + T.snow * Math.min(1, season.snow * 1.6); return [m, sett ? 1 : n === NAV.path ? 0.6 : n === NAV.green ? 0.7 : 0];
   }
 
@@ -145,13 +158,13 @@ export class CityPhysics {
     const mu0 = this.mu ?? 1, most = Math.min(0.62, Math.atan(o.wb * 1.2 * G * mix(mu0, 1, 0.45) / Math.max(1, v * v)) + 0.02), want = c.steer * most + (c.drag || 0) * Math.min(1, Math.abs(v) / 7) + (v > 3 ? clamp(Math.atan2(side, v) * 0.55, -0.4, 0.4) : 0); o.steer += clamp(want - o.steer, -2.6 * h, 2.6 * h);
     const acc = clamp((c.want - v) / h, -c.rate, c.rate), brake = c.want === 0 && acc * v < 0, W = []; let muSum = 0;
     for (const [i, sx, sz] of [[0, 0.5, -1], [1, 0.5, 1], [2, -0.5, -1], [3, -0.5, 1]]) {
-      const a = turn(q, sx * o.wb, top, sz * (o.hw - 0.12)), wx = p.x + a[0], wy = p.y + a[1], wz = p.z + a[2], X0 = wx + this.ox, Z0 = wz + this.oz, [mu, ro] = this.grip(X0, Z0), heap = this.city.ramps?.at(X0, Z0); let g = this.ground(X0, Z0) + (heap ? heap[0] : 0); if (ro) g += (Math.sin(X0 * 23.1 + Z0 * 7.7) + Math.sin(Z0 * 19.3 - X0 * 5.1)) * 0.006 * ro;
+      const a = turn(q, sx * o.wb, top, sz * (o.hw - 0.12)), wx = p.x + a[0], wy = p.y + a[1], wz = p.z + a[2], X0 = wx + this.ox, Z0 = wz + this.oz, [mu, ro] = this.grip(X0, Z0), heap = this.low ? [0, (this.ground(X0 + 1.5, Z0) - this.ground(X0 - 1.5, Z0)) / 3, (this.ground(X0, Z0 + 1.5) - this.ground(X0, Z0 - 1.5)) / 3] : this.city.ramps?.at(X0, Z0); let g = this.ground(X0, Z0) + (heap ? heap[0] : 0); if (ro) g += (Math.sin(X0 * 23.1 + Z0 * 7.7) + Math.sin(Z0 * 19.3 - X0 * 5.1)) * 0.006 * ro;
       muSum += mu; const reach = (wy - g) / Math.max(0.35, Y[1]), comp = Y[1] > 0.3 ? top + sag - reach : 0; W.push({ i, sx, sz, a, comp, mu, ro, wx, wz, g, heap });
     }
     this.mu = muSum / 4;
     for (const w of W) {
       if (w.comp <= 0) continue; const roll = (w.comp - Math.max(0, W[w.i ^ 1].comp)) * k * 0.3, rx = w.a[0] - com[0], ry = w.a[1] - Y[1] * top - com[1], rz = w.a[2] - com[2], vx = lv.x + av.y * rz - av.z * ry, vy = lv.y + av.z * rx - av.x * rz, vz = lv.z + av.x * ry - av.y * rx;
-      const N = clamp(k * w.comp - damp * (w.heap ? vy - w.heap[1] * vx - w.heap[2] * vz : vy) + roll, 0, N0 * (w.heap || this.landing > 0 ? 5 : 3.2));   // on a heap (CityStunts.js) the ground itself goes up under the wheel
+      const N = clamp(k * w.comp - damp * (w.heap ? vy - w.heap[1] * vx - w.heap[2] * vz : vy) + roll, 0, N0 * (w.heap && !this.low || this.landing > 0 ? 5 : 3.2));   // on a heap (CityStunts.js) the ground itself goes up under the wheel
        if (!N) continue; down++; const st = w.sx > 0 ? o.steer : 0, cs = Math.cos(st), sn = Math.sin(st), dx = fx * cs - fz * sn, dz = fz * cs + fx * sn, vf = vx * dx + vz * dz, vs = -vx * dz + vz * dx, lock = c.hand && w.sx < 0, max = w.mu * N * (w.sx < 0 ? 1.06 : 1) * (brake && this.tune ? this.tune.brake : 1);
       let along = lock ? -Math.sign(vf) * Math.min(max * 0.85, Math.abs(vf) * N / G / h) : acc * o.m / 4; if (brake) along *= w.sx > 0 ? 1.15 : 0.85;
       const s = Math.abs(Math.atan2(vs, Math.abs(vf) + 0.7)) / 0.15, bend = s < 1 ? s * (2 - s) : Math.max(0.78, 1 - (s - 1) * 0.12); let across = -Math.sign(vs) * Math.min(max * bend * (lock ? 0.62 : 1), Math.abs(vs) * N / G / h * 0.9); const f = Math.hypot(along, across); if (f > max) { along *= max / f; across *= max / f; }
@@ -230,7 +243,7 @@ export class CityPhysics {
   }
   /** The traffic, buses and trams around you, where their route has them. */
   traffic() {
-    const { life, rail } = this.city, { x, z } = this.at, seen = new Set(), put = (key, o, len, w, h) => { if ((o.x - x) ** 2 + (o.z - z) ** 2 > 900) return; seen.add(key); let q = this.objs.get(key); if (q && !q.path) { if (o.crash) return; q.path = true; q.body.setBodyType(R.RigidBodyType.KinematicVelocityBased, true); q.dy = 0; } if (o.crash && !q) { const w = this.add(key, { c: o, kind: 'traffic', n: o.n, q: { rot: o.rot, lie: 0 }, hl: CAR[o.n][0], hw: CAR[o.n][1], m: CAR[o.n][3], hold: 0, snd: 'car' }, o.x, 0, o.z, o.a); w.dy = 0; return; } if (!q) q = this.add(key, h ? { path: true, heavy: true, c: o, kind: 'tram', hl: len / 2, hw: w, m: 2e4, hold: 0 } : { path: true, c: o, kind: 'traffic', n: o.n, hl: CAR[o.n][0], hw: CAR[o.n][1], m: CAR[o.n][3], hold: 0, snd: 'car' }, o.x, 0, o.z, o.a, h ? R.ColliderDesc.cuboid(len / 2, h / 2, w).setTranslation(0, h / 2, 0).setFriction(0.3).setCollisionGroups(groups(M_CAR, ALL)) : null); q.c = o; q.body.setTranslation({ x: o.x - this.ox, y: 0, z: o.z - this.oz }, false); q.body.setRotation(yawQ(-o.a), false); q.body.setLinvel({ x: Math.cos(o.a) * (o.v || 0), y: 0, z: Math.sin(o.a) * (o.v || 0) }, false); };
+    const { life, rail } = this.city, { x, z } = this.at, seen = new Set(), put = (key, o, len, w, h) => { if (!!o.low !== this.low) return; if ((o.x - x) ** 2 + (o.z - z) ** 2 > 900) return; seen.add(key); let q = this.objs.get(key); if (q && !q.path) { if (o.crash) return; q.path = true; q.body.setBodyType(R.RigidBodyType.KinematicVelocityBased, true); q.dy = 0; } if (o.crash && !q) { const w = this.add(key, { c: o, kind: 'traffic', n: o.n, q: { rot: o.rot, lie: this.low ? o.y : 0 }, hl: CAR[o.n][0], hw: CAR[o.n][1], m: CAR[o.n][3], hold: 0, snd: 'car' }, o.x, this.low ? o.y : 0, o.z, o.a); w.dy = 0; return; } if (!q) q = this.add(key, h ? { path: true, heavy: true, c: o, kind: 'tram', hl: len / 2, hw: w, m: 2e4, hold: 0 } : { path: true, c: o, kind: 'traffic', n: o.n, hl: CAR[o.n][0], hw: CAR[o.n][1], m: CAR[o.n][3], hold: 0, snd: 'car' }, o.x, 0, o.z, o.a, h ? R.ColliderDesc.cuboid(len / 2, h / 2, w).setTranslation(0, h / 2, 0).setFriction(0.3).setCollisionGroups(groups(M_CAR, ALL)) : null); q.c = o; q.body.setTranslation({ x: o.x - this.ox, y: this.low ? o.y : 0, z: o.z - this.oz }, false); q.body.setRotation(yawQ(-o.a), false); q.body.setLinvel({ x: Math.cos(o.a) * (o.v || 0), y: 0, z: Math.sin(o.a) * (o.v || 0) }, false); };
     for (const c of life.cars) if (CAR[c.n]) put(c, c, 0, 0, 0); for (const c of rail.cars) if (c.id) put(c.id, c, c.h.len, 1.25, 3); for (const [k, o] of this.objs) if (o.path && !seen.has(k)) { this.world.removeRigidBody(o.body); this.objs.delete(k); }
   }
   /** What moved goes back to its own list, where CityLife draws it. */
@@ -238,23 +251,24 @@ export class CityPhysics {
     const { life } = this.city, dirty = new Set(); let panels = false; const stray = [];
     for (const o of this.objs.values()) {
       if (o.path || o.hold) continue; const asleep = o.body.isSleeping(); if (o.kind === 'parked' && o.stray) stray.push(o.stray); if (asleep && o.still) continue;
-      const p = o.body.translation(), r = o.body.rotation(), q = o.q, up = upOf(r), X = p.x + this.ox, Z = p.z + this.oz; if (p.y < -0.25 && up > 0.9 || p.y < -5) { o.body.setTranslation({ x: p.x, y: 0.02, z: p.z }, true); continue; }
+      const p = o.body.translation(), r = o.body.rotation(), q = o.q, up = upOf(r), X = p.x + this.ox, Z = p.z + this.oz; const fl = this.low ? this.ground(X, Z) : 0; if (p.y - fl < -0.25 && up > 0.9 || p.y - fl < -5) { o.body.setTranslation({ x: p.x, y: fl + 0.02, z: p.z }, true); continue; }
       if (o.still && !asleep && q && Math.hypot(q[0] - X, q[2] - Z) < 0.03 && up > 0.999) continue;   // only leaned on
       if (o.still && !asleep && o.snd && !o.c) { const v = o.body.linvel(), f = Math.hypot(v.x, v.z); if (f > 1) this.hit(Math.min(5, 0.8 + f * 0.3), o.snd, false); }
-      if (o.still && q?.seg) { for (const s of q.seg) s[0] = s[2] = 1e9; q.seg = null; } o.still = asleep; o.dy += (this.ground(X, Z) - o.dy) * Math.min(1, dt * 5);
+      if (o.still && q?.seg) { for (const s of q.seg) s[0] = s[2] = 1e9; q.seg = null; } o.still = asleep; o.dy += ((this.low ? 0 : this.ground(X, Z)) - o.dy) * Math.min(1, dt * 5);
       if (o.c) { const c = o.c, v = o.body.linvel(); c.x = X; c.z = Z; c.a = headOf(r); c.y = p.y + o.dy; c.rot = { x: r.x, y: r.y, z: r.z, w: r.w }; c.v = Math.hypot(v.x, v.z); c.tip = up < 0.8; if (c.crash) c.crash.still = asleep || c.v < 0.05 && Math.abs(o.body.angvel().y) < 0.05; continue; }
       q[0] = X; q[2] = Z; q[1] = p.y + o.dy; q.lie = p.y; q[3] = -headOf(r); q.rot = { x: r.x, y: r.y, z: r.z, w: r.w }; q.tip = up < 0.8; if (o.kind === 'panel') { panels = true; continue; } if (o.list) dirty.add(o.kind); if (q.tip && !q.down) { q.down = true; if (o.kind === 'xlsa') life.sig = false; if (/^xarm|xtop|lamp_old/.test(o.kind)) life.at = null; }
-      if (o.kind === 'parked') o.stray = this.city.stream.nav(X, Z) === NAV.road ? { x: X, z: Z, a: -q[3], v: 0, h: { len: o.hl * 2 }, bus: true, still: true } : null; if (asleep) this.rest(o);
+      if (o.kind === 'parked') o.stray = this.city.stream.nav(X, Z) === NAV.road ? { low: this.low, y: fl, x: X, z: Z, a: -q[3], v: 0, h: { len: o.hl * 2 }, bus: true, still: true } : null; if (asleep) this.rest(o);
     }
     life.strays = stray; for (const n of dirty) life.refill(n); if (panels) this.draw();
   }
   /** It lies still: a wall again for whoever walks there. */
   rest(o) {
     if (o.c?.crash) o.c.crash.still = true; const q = o.q; if (!q || o.path || !q.rot) return; if (upOf(q.rot) > 0.9995 && Math.abs(q.lie) < 0.02) { q.rot = null; q.lie = 0; }
-    if (o.kind === 'parked' && !q.seg) { const c = Math.cos(-q[3]), s = Math.sin(-q[3]), P = [[o.hl, 0.9], [o.hl, -0.9], [-o.hl, -0.9], [-o.hl, 0.9]].map(([u, v]) => [q[0] + u * c - v * s, q[2] + u * s + v * c]); q.seg = P.map((p, i) => this.city.stream.block(...p, ...P[(i + 1) % 4])).filter(Boolean); for (const k of q.seg) k.own = true; }
+    if (o.kind === 'parked' && !q.seg) { const c = Math.cos(-q[3]), s = Math.sin(-q[3]), P = [[o.hl, 0.9], [o.hl, -0.9], [-o.hl, -0.9], [-o.hl, 0.9]].map(([u, v]) => [q[0] + u * c - v * s, q[2] + u * s + v * c]); q.seg = P.map((p, i) => this.city.stream.block(...p, ...P[(i + 1) % 4])).filter(Boolean); for (const k of q.seg) { k.own = true; if (q.low) k[5] = 1; } }
   }
-  read() { const o = this.me, p = o.body.translation(), r = o.body.rotation(); o.x = p.x + this.ox; o.z = p.z + this.oz; o.y = p.y; o.a = headOf(r); o.rot = { x: r.x, y: r.y, z: r.z, w: r.w }; o.up = upOf(r); if (!Number.isFinite(p.x + p.y + p.z) || p.y < -3 || p.y > 40) o.lost = true; }
+  fl(o) { return this.low ? this.ground(o.x, o.z) : 0; }
+  read() { const o = this.me, p = o.body.translation(), r = o.body.rotation(); o.x = p.x + this.ox; o.z = p.z + this.oz; o.y = p.y; o.a = headOf(r); o.rot = { x: r.x, y: r.y, z: r.z, w: r.w }; o.up = upOf(r); if (!Number.isFinite(p.x + p.y + p.z) || p.y - this.fl(o) < -3 || p.y > 40) o.lost = true; }
   /** On its side or roof and lying still: back on its wheels. */
-  upright(dt) { const o = this.me, v = o.body.linvel(); o.tipped = o.up < 0.55 && Math.hypot(v.x, v.y, v.z) < 1 ? o.tipped + dt : 0; if (o.tipped < 1.4) return; o.tipped = 0; const p = o.body.translation(); o.body.setTranslation({ x: p.x, y: 0.35, z: p.z }, true); o.body.setRotation(yawQ(-o.a), true); o.body.setLinvel({ x: 0, y: 0, z: 0 }, true); o.body.setAngvel({ x: 0, y: 0, z: 0 }, true); }
+  upright(dt) { const o = this.me, v = o.body.linvel(); o.tipped = o.up < 0.55 && Math.hypot(v.x, v.y, v.z) < 1 ? o.tipped + dt : 0; if (o.tipped < 1.4) return; o.tipped = 0; const p = o.body.translation(); o.body.setTranslation({ x: p.x, y: this.fl(o) + 0.35, z: p.z }, true); o.body.setRotation(yawQ(-o.a), true); o.body.setLinvel({ x: 0, y: 0, z: 0 }, true); o.body.setAngvel({ x: 0, y: 0, z: 0 }, true); }
 }
 export { CAR as CAR_SIZE };

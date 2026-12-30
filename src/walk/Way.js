@@ -78,7 +78,7 @@ export function stepWay(x, z, t) {
     const l = Math.hypot(way.ux, way.uz) || 1, back = car && drive.v > 3 && (Math.cos(drive.a) * way.ux + Math.sin(drive.a) * way.uz) / l < -0.45; stepWay.b = back ? (stepWay.b || 0) + dt : 0; if ((way.off > (car ? 24 : 30) || stepWay.b > 1.6) && t - wayAt > 1500 && !you.inside && !you.perch && !(fly?.on && fly.h > 15)) { stepWay.b = 0; reroute(); }
     if (t - (stepWay.c || 0) > 160) { stepWay.c = t; compass(x, z); }
   }
-  if (you.riding || you.inside || fly?.on || you.perch) return; const rest = way.off < 14 ? way.rest : Object.assign([[x, z], ...way.rest], way.rest.k ? { k: [0, 0, ...way.rest.k.slice(1)] } : {}); (trail ||= new Trail(THREE, city.root)).set(rest, t / 1000, { nav: (a, b) => city.stream.nav(a, b), mode: way.how, x, z });
+  if (you.riding || you.inside || fly?.on || you.perch) return; const rest = way.off < 14 ? way.rest : Object.assign([[x, z], ...way.rest], way.rest.k ? { k: [0, 0, ...way.rest.k.slice(1)] } : {}); (trail ||= new Trail(THREE, city.root)).set(rest, t / 1000, { nav: (a, b) => city.stream.nav(a, b), mode: way.how, x, z, low: !!drive?.low });
 }
 /** The sign with the next turn, on the glass: when you look at the car from outside, or when the screen inside does not fit into the picture. */
 function turning() { const on = way?.turn && way.how === 'car' && drive.kind === 'car' && !way.air && !map?.on && !(drive.seat && innerWidth > innerHeight * 1.15); if (on || turnSign) (turnSign ||= new NavSign()).show(on ? { turn: way.turn, sec: secs(way), left: way.left, goal: target?.name } : null); }

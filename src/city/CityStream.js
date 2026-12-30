@@ -11,6 +11,7 @@ import { sharpen } from './CitySharp.js';
 import { device } from '../state/Device.js';
 import { H } from './CityHeights.js';
 import { Cuts } from './CityCuts.js';
+import { Dips } from './Dips.js';
 import { DATA, halls } from './OpenStations.js';
 import { U, LOOK3D, NEARBY, setArrays, walls, wallsFar, rails, thingMat, cutMat, groundMat, treesMat, farMat } from './CityMaterials.js';
 
@@ -25,7 +26,7 @@ export class CityStream {
     const n = device.lean ? 1 : Math.min(2, (navigator.hardwareConcurrency || 2)); this.workers = Array.from({ length: n }, () => { const w = new Worker(new URL('./CityWorker.js', import.meta.url), { type: 'module' }); w.busy = 0; w.onmessage = e => this.receive(w, e.data); w.onerror = e => { console.error('[City] worker', e.message); this.stats.errors++; }; return w; });
     this.ready = new Promise(ok => { this._ok = ok; }); if (!low && device.lean < 2) this.ready.then(() => setTimeout(() => sharpen(globalThis.__berlinMetroGame?.renderer), 2500)); this.shared = []; this.index = null;
     fetch(base + 'index.json').then(r => (r.ok ? r.json() : null)).then(j => { if (j) this.index = { t: new Set(j.t), f: new Set(j.f) }; }).catch(() => {});
-    this.cuts = H.off ? null : base + 'h/cuts.bin'; this.cutsReady = H.off; if (this.cuts) Cuts.load(this.cuts).then(() => { this.cutsReady = true; H.cut = Cuts.at; });
+    this.dips = base + 'h/dips.bin'; Dips.load(this.dips); this.under = false; this.cuts = H.off ? null : base + 'h/cuts.bin'; this.cutsReady = H.off; if (this.cuts) Cuts.load(this.cuts).then(() => { this.cutsReady = true; H.cut = Cuts.at; });
     this.textures();
   }
   textures() {
@@ -54,7 +55,7 @@ export class CityStream {
   /** Does a piece of a tile come within the distance where the fine things on walls and streets show? */
   close(m, t, x, z) { const b = m.userData.box; return !b || Math.hypot(Math.max(b[0] + t.cx - x, x - b[3] - t.cx, 0), Math.max(b[2] + t.cz - z, z - b[5] - t.cz, 0)) < NEARBY; }
   dist(i, j, x, z) { return Math.max(i * T - x, x - i * T - T, j * T - z, z - j * T - T, 0); }
-  load(i, j, d) { const t = { i, j, cx: (i + 0.5) * T, cz: (j + 0.5) * T, d, chunks: null, done: false }; this.tiles.set(key(i, j), t); this.stats.tiles = this.tiles.size; this.post({ url: `${base}t2/${i}_${j}`, detail: !this.low, bitmap: true, skip: SKIP, cuts: this.cuts, halls: halls((i + 0.5) * T, (j + 0.5) * T), stairs: this.stairsIn((i + 0.5) * T, (j + 0.5) * T), places: `${base}p/${i}_${j}.json` }, r => this.addTile(t, r), d); }
+  load(i, j, d) { const t = { i, j, cx: (i + 0.5) * T, cz: (j + 0.5) * T, d, chunks: null, done: false }; this.tiles.set(key(i, j), t); this.stats.tiles = this.tiles.size; this.post({ url: `${base}t2/${i}_${j}`, detail: !this.low, bitmap: true, skip: SKIP, cuts: this.cuts, dips: this.dips, halls: halls((i + 0.5) * T, (j + 0.5) * T), stairs: this.stairsIn((i + 0.5) * T, (j + 0.5) * T), places: `${base}p/${i}_${j}.json` }, r => this.addTile(t, r), d); }
   /** The stairs of stations in and around a tile, for KeepClear.js. `stairs` = the entrances (CityStations.js); null = still to come. */
   stairsIn(cx, cz) { const L = (this.stairs || []).filter(e => !e.up && Math.abs(e.x - cx) < 262 && Math.abs(e.z - cz) < 262).map(e => [e.x - cx, e.z - cz, e.dir, e.w]); return L.length ? L : null; }
   // ── Workers: nearest job first ──
@@ -69,7 +70,7 @@ export class CityStream {
   }
   addTile(t, r) {
     const k = key(t.i, t.j); if (this.tiles.get(k) !== t) return; if (!r) { this.tiles.delete(k); this.missing.add(k); return; }
-    this.stats.loads++; this.stats.ms = r.ms?.[1]; Object.assign(t, { nav: r.nav, meta: r.meta, objects: r.objects, trees: r.trees, cars: r.cars, graph: r.graph, doors: r.doors, rails: r.rails, places: r.places, segs: r.segs, hop: r.hop, cob: r.cob }); t.chunks = []; this.queue.push([t, r, 0]);
+    this.stats.loads++; this.stats.ms = r.ms?.[1]; Object.assign(t, { nav: r.nav, meta: r.meta, objects: r.objects, trees: r.trees, cars: r.cars, graph: r.graph, doors: r.doors, rails: r.rails, places: r.places, segs: r.segs, hop: r.hop, lev: r.lev, cob: r.cob }); t.chunks = []; this.queue.push([t, r, 0]);
   }
   /** One piece per frame goes to the graphics card. */
   finish(max = 1) {
@@ -79,7 +80,7 @@ export class CityStream {
         const ao = new THREE.DataTexture(r.ao, T, T, THREE.RGBAFormat); ao.magFilter = ao.minFilter = THREE.LinearFilter; ao.needsUpdate = true; ao.onUpdate = () => { ao.image.data = null; ao.onUpdate = null; }; let cov;
         if (r.cover) { cov = new THREE.Texture(r.cover); cov.flipY = false; cov.generateMipmaps = true; cov.minFilter = THREE.LinearMipmapLinearFilter; cov.anisotropy = 4; cov.needsUpdate = true; cov.onUpdate = () => { r.cover.close?.(); cov.onUpdate = null; }; } else { cov = new THREE.TextureLoader().load(`${base}t2/${t.i}_${t.j}.webp`); cov.flipY = false; }
         let cut = null; if (r.cut) { cut = t.cut = new THREE.DataTexture(r.cut.tex, T, T, THREE.RedFormat); cut.magFilter = cut.minFilter = THREE.LinearFilter; cut.unpackAlignment = 1; cut.needsUpdate = true; } t.ao = ao; t.cov = cov; t.matG = groundMat(cov, ao, false, cut); t.matS = groundMat(cov, ao, true, cut); t.matSF = LOOK3D.deep ? groundMat(cov, ao, true, cut, false) : t.matS; t.root = new THREE.Group(); t.root.name = `City_${t.i}_${t.j}`; t.root.position.set(t.cx, 0, t.cz); this.group.add(t.root);
-        const g = new THREE.PlaneGeometry(T, T, 32, 32).rotateX(-Math.PI / 2); this.mesh(t, g, t.matG, 'City_Ground', 500); this.trees(t, r.trees); t.grid = null; const c = r.cut?.mesh; if (c) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(c.q, 4, true)); g.setAttribute('aS', new THREE.BufferAttribute(c.s, 1)); g.setIndex(new THREE.BufferAttribute(c.i, 1)); g.computeBoundingSphere(); this.mesh(t, g, cutMat(), 'City_Cutting', 0); }
+        const g = new THREE.PlaneGeometry(T, T, 32, 32).rotateX(-Math.PI / 2); this.mesh(t, g, t.matG, 'City_Ground', 500); this.trees(t, r.trees); t.grid = null; for (const c of [r.cut?.mesh, r.cut?.more]) if (c) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(c.q, 4, true)); g.setAttribute('aS', new THREE.BufferAttribute(c.s, 1)); g.setIndex(new THREE.BufferAttribute(c.i, 1)); g.computeBoundingSphere(); this.mesh(t, g, cutMat(), 'City_Cutting', 0); }
       } else {
         const c = r.chunks[n - 1], o = { x: t.cx + ((n - 1) & 1 ? 125 : -125), z: t.cz + ((n - 1) >> 1 ? 125 : -125) };
         for (const [name, mat] of [['walls', walls()], ['detail', walls()], ['rail', rails()], ['fence', rails()], ['things', thingMat()], ['tall', thingMat()]]) if (c[name]) { const m = this.mesh(t, geoOf(c[name]), mat, 'City_' + name, 0, 1 / 40, c[name].box); m.castShadow = name !== 'fence'; m.receiveShadow = true; o[name] = m; if (name === 'detail' || name === 'rail') m.visible = false; }
@@ -113,7 +114,7 @@ export class CityStream {
   /** Is the carriageway here made of setts? (one bit per square of 2 m, CityWorker) */
   setts(t, x, z) { if (!t?.cob) return false; const k = Math.min(249, (z - t.cz + 250) >> 1) * 250 + Math.min(249, (x - t.cx + 250) >> 1); return (t.cob[k >> 3] >> (k & 7) & 1) === 1; }
   gridOf(t) {
-    if (t.grid || !t.segs) return t.grid; const G = t.grid = new Map(), S = t.segs, low = new Map(); for (let i = 0; i < (t.hop?.length || 0); i += 2) low.set(t.hop[i] * 4, t.hop[i + 1]); for (let i = 0; i < S.length; i += 4) this.seg(G, [S[i] + t.cx, S[i + 1] + t.cz, S[i + 2] + t.cx, S[i + 3] + t.cz, low.get(i)]); return G;
+    if (t.grid || !t.segs) return t.grid; const G = t.grid = new Map(), S = t.segs, low = new Map(); for (let i = 0; i < (t.hop?.length || 0); i += 2) low.set(t.hop[i] * 4, t.hop[i + 1]); const lev = new Map(); for (let i = 0; i < (t.lev?.length || 0); i += 2) lev.set(t.lev[i] * 4, t.lev[i + 1]); for (let i = 0; i < S.length; i += 4) this.seg(G, [S[i] + t.cx, S[i + 1] + t.cz, S[i + 2] + t.cx, S[i + 3] + t.cz, low.get(i), lev.get(i)]); return G;
   }
   seg(G, s) { const x0 = Math.floor(Math.min(s[0], s[2]) / CELL), x1 = Math.floor(Math.max(s[0], s[2]) / CELL), z0 = Math.floor(Math.min(s[1], s[3]) / CELL), z1 = Math.floor(Math.max(s[1], s[3]) / CELL); for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const k = (x + 8192) * 16384 + z + 8192; let l = G.get(k); if (!l) G.set(k, l = []); l.push(s); } }
   /** What kind of block this is, one letter (tools/city/build_places.py, BLOCK), '-' = nobody knows. */
@@ -121,17 +122,19 @@ export class CityStream {
   /** Extra obstacles (stairs, parked cars …) belong to the tile they stand in. */
   block(x0, z0, x1, z1) { const t = this.tileAt(x0, z0), q = [x0, z0, x1, z1]; if (t && this.gridOf(t)) { this.seg(t.grid, q); return q; } return null; }
   cells(x, z) { const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), out = []; for (const [, t] of this.tiles) { if (!t.segs || this.dist(t.i, t.j, x, z) > 60) continue; const G = this.gridOf(t); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = G.get((cx + i + 8192) * 16384 + cz + j + 8192); if (l) out.push(l); } } return out; }
+  /** The A100 below the street: `under` = whoever asks now is down there (only set while his step is worked out). A line can be there for one of the two only: s[5] = 1 down there, 2 up here. */
+  lets(s) { return s[5] !== undefined && (s[5] === 1) !== this.under; }
   /** over: height you clear (Jump.js). s[4] = height of a low fence; without it nobody gets over. */
   crosses(ax, az, bx, bz, list = this.cells(ax, az), over = 0) {
-    const d = (px, pz, qx, qz, rx, rz) => (qx - px) * (rz - pz) - (qz - pz) * (rx - px); for (const l of list) for (const s of l) if (!(s[4] <= over) && d(s[0], s[1], s[2], s[3], ax, az) * d(s[0], s[1], s[2], s[3], bx, bz) < 0 && d(ax, az, bx, bz, s[0], s[1]) * d(ax, az, bx, bz, s[2], s[3]) < 0) return true; return false;
+    const d = (px, pz, qx, qz, rx, rz) => (qx - px) * (rz - pz) - (qz - pz) * (rx - px); for (const l of list) for (const s of l) if (!(s[4] <= over) && !this.lets(s) && d(s[0], s[1], s[2], s[3], ax, az) * d(s[0], s[1], s[2], s[3], bx, bz) < 0 && d(ax, az, bx, bz, s[0], s[1]) * d(ax, az, bx, bz, s[2], s[3]) < 0) return true; return false;
   }
   resolve(x0, z0, x, z, R = 0.34, over = 0) {
     const L = this.cells(x, z); if (this.crosses(x0, z0, x, z, L, over)) return [x0, z0, true]; let hit = false;
-    for (let it = 0; it < 3; it++) { let moved = false; for (const l of L) for (const s of l) { if (s[4] <= over) continue; const dx = s[2] - s[0], dz = s[3] - s[1], q = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9))), ex = x - s[0] - dx * q, ez = z - s[1] - dz * q, d = Math.hypot(ex, ez); if (d < R) { const k = (R - d + 1e-4) / (d || 1e-6); x += (d ? ex : -dz) * k; z += (d ? ez : dx) * k; moved = hit = true; } } if (!moved) break; }
+    for (let it = 0; it < 3; it++) { let moved = false; for (const l of L) for (const s of l) { if (s[4] <= over || this.lets(s)) continue; const dx = s[2] - s[0], dz = s[3] - s[1], q = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9))), ex = x - s[0] - dx * q, ez = z - s[1] - dz * q, d = Math.hypot(ex, ez); if (d < R) { const k = (R - d + 1e-4) / (d || 1e-6); x += (d ? ex : -dz) * k; z += (d ? ez : dx) * k; moved = hit = true; } } if (!moved) break; }
     const n = this.nav(x, z); if (n === NAV.house && this.nav(x0, z0) !== NAV.house || n === NAV.water && this.nav(x0, z0) !== NAV.water) { if (this.inHouse(x, z) || n === NAV.water) return [x0, z0, true]; } return [x, z, hit];
   }
   inHouse(x, z) { return this.nav(x, z) === NAV.house && this.nav(x + 1, z) === NAV.house && this.nav(x - 1, z) === NAV.house && this.nav(x, z + 1) === NAV.house && this.nav(x, z - 1) === NAV.house; }
-  free(x, z, r = 0.44) { const n = this.nav(x, z); if (n === NAV.house || n === NAV.water) return false; for (const l of this.cells(x, z)) for (const s of l) { const dx = s[2] - s[0], dz = s[3] - s[1], q = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9))); if (Math.hypot(x - s[0] - dx * q, z - s[1] - dz * q) < r) return false; } return true; }
+  free(x, z, r = 0.44) { const n = this.nav(x, z); if (n === NAV.house || n === NAV.water) return false; for (const l of this.cells(x, z)) for (const s of l) { if (this.lets(s)) continue; const dx = s[2] - s[0], dz = s[3] - s[1], q = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9))); if (Math.hypot(x - s[0] - dx * q, z - s[1] - dz * q) < r) return false; } return true; }
   freeNear(x, z, walk = true) { for (const want of walk ? [1, 0] : [0]) for (let d = 0; d < 60; d += d < 8 ? 1 : 2) for (let k = 0; k < (d ? 16 : 1); k++) { const a = k / 16 * Math.PI * 2, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, n = this.nav(px, pz); if ((!want || n === NAV.walk || n === NAV.path) && this.free(px, pz)) return [px, pz]; } return [x, z]; }
   loaded(x, z, r = 120) { for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const i = Math.floor((x + a) / T), j = Math.floor((z + b) / T), t = this.tiles.get(key(i, j)); if (!t ? !this.missing.has(key(i, j)) : !t.done) return false; } return true; }
 }

@@ -189,7 +189,8 @@ export function cutMat() {
     Object.assign(s.uniforms, { gndC: U.gndC }); s.vertexShader = 'attribute float aS; varying float vS; varying vec3 vWp, vWn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvS = aS; vWn = normal; vWp = (modelMatrix * vec4(position, 1.)).xyz;');
     s.fragmentShader = 'precision highp sampler2DArray; uniform sampler2DArray gndC; varying float vS; varying vec3 vWp, vWn;\n' + s.fragmentShader.replace('#include <color_fragment>', `
       { vec2 q = vWp.xz; vec3 n = normalize(vWn); float grain = texture(gndC, vec3(q * .23, 8.)).g / .36, big = texture(gndC, vec3(q * .021, 1.)).g / .49; vec3 c;
-        if (vS > .75) { vec2 w = vS > 1.5 ? q : vec2(abs(n.x) > abs(n.z) ? q.y : q.x, vWp.y); c = texture(gndC, vec3(w / 3., 1.)).rgb * mix(vec3(.95, .92, .86), vec3(.62, .6, .56), smoothstep(.4, 1.1, texture(gndC, vec3(w.x * .35, w.y * .06, 8.)).g / .36)); if (vS > 1.5) c *= .5; }
+        if (vS > 2.5) { vec3 a = vec3(dot(texture(gndC, vec3(q / 3.2, 0.)).rgb, vec3(.333))) * vec3(1.9, 1.86, 1.8) * mix(1., big, .5); c = vS > 4.5 ? vec3(9., 8.4, 7.) : vS > 3.5 ? vec3(.62) * mix(.8, 1., grain) : a; }
+        else if (vS > .75) { vec2 w = vS > 1.5 ? q : vec2(abs(n.x) > abs(n.z) ? q.y : q.x, vWp.y); c = texture(gndC, vec3(w / 3., 1.)).rgb * mix(vec3(.95, .92, .86), vec3(.62, .6, .56), smoothstep(.4, 1.1, texture(gndC, vec3(w.x * .35, w.y * .06, 8.)).g / .36)); if (vS > 1.5) c *= .5; }
         else { vec3 st = texture(gndC, vec3(q / 1.5, 6.)).rgb * vec3(.62, .57, .52), gr = texture(gndC, vec3(q / 2.1, 7.)).rgb * vec3(2., 1.85, 1.6) * mix(1., grain, .35), so = texture(gndC, vec3(q / 2.4, 8.)).rgb; float t = smoothstep(.12, .42, vS + (grain - 1.) * .1); c = mix(mix(gr, so, smoothstep(.95, 1.5, big * grain)), st, t); }
         diffuseColor.rgb = c * mix(.62, 1., smoothstep(-7., 0., vWp.y)); }`);
   };

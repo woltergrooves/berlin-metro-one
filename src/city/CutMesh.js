@@ -5,7 +5,7 @@
 import { Cuts, DEEP } from './CityCuts.js';
 
 const N = 500;
-export function cutTile(ti, tj, nav, platforms, houses) {
+export function cutTile(ti, tj, nav, platforms, houses, road = null) {   // road(x, z): the sunken A100 beside it (Dips.js) = its depth, 0 where there is none
   if (!Cuts.has(ti, tj)) return null; const X = ti * N, Z = tj * N, D = new Float32Array(N * N), open = new Uint8Array(N * N), plat = new Uint8Array(N * N); let any = 0;
   for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) { const d = Cuts.at(X + x + 0.5, Z + z + 0.5); D[z * N + x] = d; if (d < DEEP) any++; } if (any < 60) return null;
   for (const p of platforms || []) { if (p[0] || p[1]) continue; const q = []; for (let i = 3; i + 1 < p.length; i += 2) q.push([p[i] / 40 + 250, p[i + 1] / 40 + 250]); const x0 = Math.max(0, Math.floor(Math.min(...q.map(a => a[0]))) - 1), x1 = Math.min(N - 1, Math.ceil(Math.max(...q.map(a => a[0]))) + 1), z0 = Math.max(0, Math.floor(Math.min(...q.map(a => a[1]))) - 1), z1 = Math.min(N - 1, Math.ceil(Math.max(...q.map(a => a[1]))) + 1);
@@ -22,8 +22,9 @@ export function cutTile(ti, tj, nav, platforms, houses) {
   const m = { p: [], q: [], s: [], i: [] }, v = (x, y, z, nx, ny, nz, s) => { m.p.push(x - 250, y, z - 250); m.q.push(nx * 127, ny * 127, nz * 127, 0); return m.s.push(s) - 1; };
   // Slopes and bed: a net of 4 m on the depths themselves
   const G = N / 4 + 1, H = new Float32Array(G * G), tr = new Float32Array(G * G), id = new Int32Array(G * G).fill(-1); for (let z = 0; z < G; z++) for (let x = 0; x < G; x++) { H[z * G + x] = Cuts.at(X + x * 4, Z + z * 4); tr[z * G + x] = Cuts.track(X + x * 4 + 0.01, Z + z * 4 + 0.01) ? 1 : 0; }
+  const inR = new Uint8Array(G * G); if (road) for (let k = 0; k < G * G; k++) { const x = X + (k % G) * 4, z = Z + (k / G | 0) * 4; let d = tr[k] ? 0 : road(x, z); if (d > 0) inR[k] = 1; else if (!tr[k]) for (const [a, b] of [[4, 0], [-4, 0], [0, 4], [0, -4], [4, 4], [-4, 4], [4, -4], [-4, -4]]) d = Math.max(d, road(x + a, z + b)); if (d > 0) { H[k] = Math.min(H[k], -d - 0.5); } }
   const vert = (x, z) => { const k = z * G + x; if (id[k] >= 0) return id[k]; const gx = (Cuts.at(X + x * 4 + 3, Z + z * 4) - Cuts.at(X + x * 4 - 3, Z + z * 4)) / 6, gz = (Cuts.at(X + x * 4, Z + z * 4 + 3) - Cuts.at(X + x * 4, Z + z * 4 - 3)) / 6, l = Math.hypot(gx, 1, gz); return (id[k] = v(x * 4, H[k] - 0.05 - tr[k] * 0.16, z * 4, -gx / l, 1 / l, -gz / l, tr[k] * 0.5)); };
-  for (let z = 0; z < G - 1; z++) for (let x = 0; x < G - 1; x++) { const k = z * G + x; if (Math.min(H[k], H[k + 1], H[k + G], H[k + G + 1]) > -0.02) continue; const a = vert(x, z), b = vert(x + 1, z), c = vert(x + 1, z + 1), d = vert(x, z + 1); if (Math.abs(H[k] - H[k + G + 1]) < Math.abs(H[k + 1] - H[k + G])) m.i.push(a, c, b, a, d, c); else m.i.push(a, d, b, b, d, c); }
+  for (let z = 0; z < G - 1; z++) for (let x = 0; x < G - 1; x++) { const k = z * G + x; if (Math.min(H[k], H[k + 1], H[k + G], H[k + G + 1]) > -0.02 || (inR[k] && inR[k + 1] && inR[k + G] && inR[k + G + 1])) continue; const a = vert(x, z), b = vert(x + 1, z), c = vert(x + 1, z + 1), d = vert(x, z + 1); if (Math.abs(H[k] - H[k + G + 1]) < Math.abs(H[k + 1] - H[k + G])) m.i.push(a, c, b, a, d, c); else m.i.push(a, d, b, b, d, c); }
   // Edge of the hole (marching squares, 2 m): fence, wall; the open side is to the right of p → q
   const at = (x, z) => M[cl(z) * N + cl(x)], edges = [], S = 2, wall = (p, q, top, low) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / l, nz = (q[0] - p[0]) / l, a = v(p[0], low, p[1], nx, 0, nz, 1), b = v(q[0], low, q[1], nx, 0, nz, 1), c = v(q[0], top, q[1], nx, 0, nz, 1), d = v(p[0], top, p[1], nx, 0, nz, 1); m.i.push(a, b, c, a, c, d); };
   const CASE = { 1: [[3, 2]], 2: [[2, 1]], 3: [[3, 1]], 4: [[1, 0]], 5: [[3, 0], [1, 2]], 6: [[2, 0]], 7: [[3, 0]], 8: [[0, 3]], 9: [[0, 2]], 10: [[0, 1], [2, 3]], 11: [[0, 1]], 12: [[1, 3]], 13: [[1, 2]], 14: [[2, 3]] };
