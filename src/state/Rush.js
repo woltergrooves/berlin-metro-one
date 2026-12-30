@@ -9,5 +9,5 @@ export function jam(minute, weekday) {
   const h = minute / 60 % 24, bump = (c, w) => Math.exp(-((h - c) ** 2) / w); if ((weekday + Math.floor(minute / 1440)) % 7 > 4) return 0;
   const day = Math.max(0, Math.min(1, (h - 6) / 1.2, (20 - h) / 1.5)); return Math.max(bump(8.25, 2.4), bump(17, 4), 0.5 * day);
 }
-/** What is left of the speed on a street of this class: 0 motorway … 3 secondary, 4 tertiary, 5 and up side streets. */
-export const crawl = (cls, j) => 1 - j * (cls <= 3 ? 0.68 : cls === 4 ? 0.5 : 0.25);
+/** What is left of the speed on a street of this class (the motorway has no lights and keeps moving longest): 0 motorway … 3 secondary, 4 tertiary, 5 and up side streets. */
+export const crawl = (cls, j) => 1 - j * (!cls ? 0.42 : cls <= 3 ? 0.68 : cls === 4 ? 0.5 : 0.25);

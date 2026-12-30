@@ -13,6 +13,7 @@ import { CARS, MOTOR } from '../data/economy.js';
 import { CARHAGGLE, CLERK, LOTS, NOTES, PAINTS, PRIVATE, SAYS, SELLERS, SIZE } from '../data/cars.js';
 import { nameOf, yearOf } from '../data/carNames.js';
 import { OwnCar } from '../city/OwnCar.js';
+import { Dips } from '../city/Dips.js';
 import { clock } from '../state/Clock.js';
 import { chance } from '../state/Chance.js';
 import { limit } from '../state/Limit.js';
@@ -49,10 +50,10 @@ export class Cars {
   // ── fleet: what CityDrive asks ──
   /** You get in. */
   take(q) { const c = cars.get(q.own); if (!c) return null; this.spot.delete(c.id); const body = this.bodyOf(c); if (body.blob) body.blob.visible = false; this.m0 = 0; this.warned = cars.range(c) < 15; if (c.bald) { delete c.bald; note('🛞 Your sports tyres are finished. Ordinary ones are on now'); } if (cars.empty(c)) note('⛽ The tank is empty. Walking pace is all it has left'); return { c, body }; }
-  left(q) { q[1] = this.city.stream.nav(q[0], q[2]) === 1 ? 0 : 0.1; this.spot.set(q.own, q); }
+  left(q) { if (!q.low) q[1] = this.city.stream.nav(q[0], q[2]) === 1 ? 0 : 0.1; this.spot.set(q.own, q); }
   /** You got out, or the car was taken from you: it stays here. */
   done({ c, body }, D) { this.burn(c, D); if (body.blob) body.blob.visible = true; this.keep(c, D); cars.store(); body.move(0.1, { on: false }); this.t = 0; }
-  keep(c, D) { c.x = Math.round(D.x * 100) / 100; c.z = Math.round(D.z * 100) / 100; c.a = Math.round(D.a * 1000) / 1000; c.dent = Math.round(Math.min(40, D.dent || 0) * 10) / 10; c.y = 0; }
+  keep(c, D) { c.x = Math.round(D.x * 100) / 100; c.z = Math.round(D.z * 100) / 100; c.a = Math.round(D.a * 1000) / 1000; c.dent = Math.round(Math.min(40, D.dent || 0) * 10) / 10; c.y = 0; if (D.low) c.low = 1; else delete c.low; }
   burn(c, D) { const m = D.metres - this.m0; if (m > 0) { cars.drive(c, m); this.m0 = D.metres; } }
   bodyOf(c) { let b = this.body.get(c.id); if (!b) this.body.set(c.id, b = new OwnCar(this.city.root, { k: c.k, col: c.col, plate: c.plate, holder: c.holder || 'BERLIN', dmg: cars.marks(c), tune: c.tune })); return b; }
   /** Somebody (you, in another car) has run into it. */
@@ -75,7 +76,7 @@ export class Cars {
     const { stream, life } = this.city, t = stream.tileAt(c.x, c.z); let q = this.spot.get(c.id) || null; if (c.in) { if (q) { this.lift(q); this.spot.delete(c.id); } return; } if (!t || !life.lists.has(t) || !t.parked) { if (q) this.spot.delete(c.id); return; }
     if (q && !t.parked.includes(q)) { const u = stream.tileAt(q[0], q[2]); if (!u?.parked?.includes(q) && ![...life.lists.keys()].some(k => k.parked?.includes(q))) { this.spot.delete(c.id); q = null; } }
     if (!q && c.bay) { let b = null, bd = 90; for (const [k] of life.lists) for (const p of k.parked || []) { const d = Math.hypot(p[0] - c.x, p[2] - c.z); if (!p.own && !p.mine && !p.want && d < bd) { bd = d; b = p; } } delete c.bay; if (b) { c.x = b[0]; c.z = b[2]; c.a = -b[3]; } cars.store(); if (!stream.tileAt(c.x, c.z)?.parked) return; }   // brought by the tow truck: the nearest bay
-    if (!q) { const n = stream.nav(c.x, c.z); if (n === 3 || n === 4) [c.x, c.z] = stream.freeNear(c.x, c.z, false); this.clear(c.x, c.z, SIZE[c.k][0] / 2 + 1.2); q = [c.x, stream.nav(c.x, c.z) === 1 ? 0 : 0.1, c.z, -c.a, 1, c.col, 'my_' + c.k]; Object.assign(q, { own: c.id, mine: true, dent: c.dent, seg: walls(stream, c.x, c.z, c.a, c.k) }); t.parked.push(q); this.spot.set(c.id, q); life.pk = null; this.bodyOf(c); }
+    if (!q) { const n = stream.nav(c.x, c.z); if (n === 3 || n === 4) [c.x, c.z] = stream.freeNear(c.x, c.z, false); this.clear(c.x, c.z, SIZE[c.k][0] / 2 + 1.2); q = [c.x, stream.nav(c.x, c.z) === 1 ? 0 : 0.1, c.z, -c.a, 1, c.col, 'my_' + c.k]; Object.assign(q, { own: c.id, mine: true, dent: c.dent, seg: walls(stream, c.x, c.z, c.a, c.k) }); if (c.low && Dips.inside(c.x, c.z)) { q.low = true; q[1] = Dips.y(true, c.x, c.z); for (const s of q.seg) s[5] = 1; } t.parked.push(q); this.spot.set(c.id, q); life.pk = null; this.bodyOf(c); }
     else if (Math.abs(q[0] - c.x) + Math.abs(q[2] - c.z) > 0.08) { c.x = Math.round(q[0] * 100) / 100; c.z = Math.round(q[2] * 100) / 100; c.a = -q[3]; cars.store(); }   // somebody pushed it
     if (q.locked && !q.clamp) { c.held = clock.dayNumber; cars.store(); } q.locked = q.clamp = c.held >= clock.dayNumber || !!c.dead || !!c.fix; if (cars.rest(c, this.zone(c)) && Math.hypot(c.x - x, c.z - z) < 60) note('🧾 Somebody has put something under your wiper');
   }
@@ -100,7 +101,7 @@ export class Cars {
   /** Something about a car of yours that you are standing next to. Nothing here = you get in (CityDrive.find). */
   near(x, z) {
     for (const c of this.list) {
-      const q = this.spot.get(c.id); if (!q || Math.abs(q[0] - x) > 6 || Math.abs(q[2] - z) > 6) continue; const a = -q[3], k = Math.cos(a), s = Math.sin(a), dx = x - q[0], dz = z - q[2], u = dx * k + dz * s, v = Math.abs(-dx * s + dz * k), [L, W] = SIZE[c.k], out = Math.hypot(Math.max(0, Math.abs(u) - L / 2), Math.max(0, v - W / 2)); if (out > 1.6) continue;
+      const q = this.spot.get(c.id); if (!q || q.low || Math.abs(q[0] - x) > 6 || Math.abs(q[2] - z) > 6) continue; const a = -q[3], k = Math.cos(a), s = Math.sin(a), dx = x - q[0], dz = z - q[2], u = dx * k + dz * s, v = Math.abs(-dx * s + dz * k), [L, W] = SIZE[c.k], out = Math.hypot(Math.max(0, Math.abs(u) - L / 2), Math.max(0, v - W / 2)); if (out > 1.6) continue;
       if (c.note) return { text: `Read what is under the wiper${c.note > 1 ? ` (${c.note})` : ''}`, fn: () => { const n = c.note; c.note = 0; cars.store(); note(`🧾 “${NOTES[c.id % NOTES.length]}” · ${euro(MOTOR.fine * n)}, with the bill on Monday`); } };
       if (c.dead) return { text: `It does not start · battery and tyres ${euro(this.shed.cost)}`, fn: () => this.shed.revive(c) };
       if (c.fix) return { text: `In repair · ready ${atTime(c.fix.t)}`, fn: () => note(`🔧 They are still at it. Ready ${atTime(c.fix.t)}`) };
@@ -160,7 +161,7 @@ export class Cars {
 
   // ── Services from the phone ──
   can(c) { return cars.can(c) ? 'Somebody on a yellow moped stood there before you had hung up. Five litres are in.' : 'Not enough money. They do not come for a smile, we have asked.'; }
-  tow(c) { if (this.o.drive()?.mine?.c === c) return 'You are sitting in it.'; if (c.in) return 'It stands in your garage. The driver would have to bring his own door.'; if (c.fix) return `It is being repaired. Ready ${atTime(c.fix.t)}.`; if (!S()?.charge(MOTOR.tow, 'Towed to your door', { where: 'Breakdown service', src: 'car' })) return 'Not enough money for the tow truck.'; const h = this.home(), q = this.spot.get(c.id); if (q) this.lift(q); this.spot.delete(c.id); c.x = h.x; c.z = h.z; c.held = 0; c.bay = 1; cars.store(); this.t = 0; return 'It stands near your door. The driver has adjusted your seat. Nobody knows why.'; }
+  tow(c) { if (this.o.drive()?.mine?.c === c) return 'You are sitting in it.'; if (c.in) return 'It stands in your garage. The driver would have to bring his own door.'; if (c.fix) return `It is being repaired. Ready ${atTime(c.fix.t)}.`; if (!S()?.charge(MOTOR.tow, 'Towed to your door', { where: 'Breakdown service', src: 'car' })) return 'Not enough money for the tow truck.'; const h = this.home(), q = this.spot.get(c.id); if (q) this.lift(q); this.spot.delete(c.id); delete c.low; c.x = h.x; c.z = h.z; c.held = 0; c.bay = 1; cars.store(); this.t = 0; return 'It stands near your door. The driver has adjusted your seat. Nobody knows why.'; }
 
   // ── Map ──
   marks() { const M = this.o.drive()?.mine?.c; return this.list.filter(c => c !== M).map(c => ({ name: cars.name(c), x: c.x, z: c.z, icon: 'car', label: `${c.plate}${c.fix ? ` · in repair, ready ${atTime(c.fix.t)}` : c.held >= clock.dayNumber ? ' · clamped until tomorrow' : ''}${c.note ? ' · something is under the wiper' : ''}`, far: 1e9 })); }

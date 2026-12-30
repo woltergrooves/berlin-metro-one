@@ -6,6 +6,7 @@
 //                q  the line as you drive it, on the right-hand side of the road: [x, z, metres from the start, x and z of the middle of the street]
 //   follow()   where on the way you are, how far and how long still, and which turn comes next
 //   streets()  what lies in a square of 500 m, for the screen in the car (NavScreen.js)
+import { Dips } from './Dips.js';
 import { clock, MINUTES_PER_SECOND } from '../state/Clock.js';
 const base = new URL('/assets/city/', location.href).href, wait = new Map(); let worker = null, no = 0;
 function ask(o, ms = 25000) {
@@ -66,12 +67,12 @@ export class Trail {
     else if (k & 16 && nav(x, z) === 1) { const look = s => { for (let r = 1; r < 24; r += 0.7) { const n = nav(x + nx * r * s, z + nz * r * s); if (n === 3 || n < 0) return 0; if ((n === 2 || n === 6) && nav(x + nx * (r + 1.2) * s, z + nz * (r + 1.2) * s) === n) return (r + 1.2) * s; } return 0; }; o = look(this.side) || look(-this.side); }
     this.memo.set(key, o); return o;
   }
-  set(rest, t, { nav = null, mode = 'foot', x = 0, z = 0 } = {}) {
+  set(rest, t, { nav = null, mode = 'foot', x = 0, z = 0, low = false } = {}) {
     const m = this.m; if (!rest || rest.length < 2) { m.visible = false; return; } m.visible = true; const { M, q, y, T } = this, STEP = mode === 'foot' ? 2.7 : 4.2, pos = new T.Vector3(), one = new T.Vector3(1, 1, 1).multiplyScalar(mode === 'foot' ? 1 : 1.35), L = []; let need = 1.2 + (t * 1.6) % STEP, at = 0;
     if (nav && t - (this.st || 0) > 0.5) { this.st = t; const [ax, az] = rest[0]; for (let i = 1; i < rest.length; i++) { const dx = rest[i][0] - ax, dz = rest[i][1] - az, l = Math.hypot(dx, dz); if (l < 3) continue; const s = ((x - ax) * -dz + (z - az) * dx) / l; if (Math.abs(s) > 2.2) this.side = s > 0 ? 1 : -1; break; } }
     for (let i = 1; i < rest.length && L.length < 40; i++) { const [ax, az] = rest[i - 1], [bx, bz] = rest[i], l = Math.hypot(bx - ax, bz - az); if (l < 0.01) continue; const ux = (bx - ax) / l, uz = (bz - az) / l; while (need <= at + l && L.length < 40) { const f = need - at; let px = ax + ux * f, pz = az + uz * f; if (mode === 'car') { const F = f / l, A = rest[i - 1], B = rest[i], mx = A[3] + (B[3] - A[3]) * F, mz = A[4] + (B[4] - A[4]) * F; if (nav && A.length > 3 && B.length > 3) { const key = `c${Math.round(px)}.${Math.round(pz)}.${Math.round(ux * 2)}`; let b = this.memo.get(key); if (b === undefined) { b = 0; for (const t of [0, 0.35, 0.65]) if (nav(px + (mx - px) * t, pz + (mz - pz) * t) === 1) { b = t; break; } if (this.memo.size > 900) this.memo.clear(); this.memo.set(key, b); } px += (mx - px) * b; pz += (mz - pz) * b; } L.push([px, pz, -uz, ux, 0]); need += STEP; continue; } const gx = Math.round((px + ux * 0) * 1), gz = Math.round(pz), o = nav ? this.beside(nav, gx, gz, -uz, ux, rest.k?.[i] || 0, mode) : 0; L.push([px, pz, -uz, ux, o]); need += STEP; } at += l; }
     // the step from the middle to the pavement goes slowly, so the arrows make a line and not a zigzag
     const S = L.map((_, i) => { let a = 0, n = 0; for (let j = Math.max(0, i - 2); j <= Math.min(L.length - 1, i + 2); j++) if (L[j][2] * L[i][2] + L[j][3] * L[i][3] > 0.8) { a += L[j][4]; n++; } return a / n; }), W = L.map((p, i) => [p[0] + p[2] * S[i], p[1] + p[3] * S[i]]); let n = 0;
-    W.forEach((p, i) => { const a = W[Math.max(0, i - 1)], b = W[Math.min(W.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1]; if (Math.hypot(dx, dz) < 0.05) return; q.setFromAxisAngle(y, -Math.atan2(dz, dx)); m.setMatrixAt(n++, M.compose(pos.set(p[0], nav && nav(p[0], p[1]) === 1 ? 0.07 : 0.17, p[1]), q, one)); }); m.count = n; m.instanceMatrix.needsUpdate = true;
+    W.forEach((p, i) => { const a = W[Math.max(0, i - 1)], b = W[Math.min(W.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1]; if (Math.hypot(dx, dz) < 0.05) return; q.setFromAxisAngle(y, -Math.atan2(dz, dx)); low = mode === 'car' && Dips.level(low, p[0], p[1]); m.setMatrixAt(n++, M.compose(pos.set(p[0], low ? Dips.y(true, p[0], p[1]) + 0.07 : nav && nav(p[0], p[1]) === 1 ? 0.07 : 0.17, p[1]), q, one)); }); m.count = n; m.instanceMatrix.needsUpdate = true;
   }
 }
