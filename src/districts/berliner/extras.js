@@ -1,7 +1,6 @@
 // Berlin Life — berliner/extras: what is special about single houses: the round gable, steps and front garden of the orphanage, the pointed gable of the post office, the blue glass tower at 112A, the lantern of the waiting hall. c: docs/STREETS.md.
 //   P(e, u, d) = u metres along a wall (left to right as you face it), d in front of it.
 import { Build, M } from '../kit.js';
-import { GAPS } from './gaps.js';
 
 const PI = Math.PI, P = (e, u, d = 0) => [e.a[0] + e.t[0] * u + e.n[0] * d, e.a[1] + e.t[1] * u + e.n[1] * d];
 /** Half an ellipse standing on y = 0, w half its width, h its height. */
@@ -78,4 +77,3 @@ export const EXTRA = {
   },
 };
 // the strips between eaves and roof that the outlines leave open
-for (const id in GAPS) { const own = EXTRA[id]; EXTRA[id] = c => { own?.(c); for (const [x0, z0, x1, z1, y0, y1] of GAPS[id]) c.f.wall(c.at(x0, z0), c.at(x1, z1), y0 - 0.04, y1 + 0.04, c.o.yard || '#d8d2c2', 'wall', {}); }; }
