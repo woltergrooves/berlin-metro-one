@@ -1,91 +1,91 @@
 // Berlin Life — breitespandau/houses: how every house of Breite Straße looks, from one end to the other. The line above a house says what is known for certain. How to describe a house: docs/STREETS.md.
 export const LOOK = {
-  // 41 (R) · 3 storeys, 11/14 m · block: 1981-1990
-  b41: { body: 'punch', col: '#cfc6b2', base: 'punch', h0: 4.6, st: 3.35 },
-  // 42 (R) · 3 storeys, 11/15 m · block: 1981-1990 · monument 09096870
-  b42: { body: 'punch', col: '#cfc6b2', base: 'punch', h0: 4.6, st: 3.05 },
-  // 37 (L) · 5 storeys, 19/25 m · block: 1991-2000
-  b37: { body: 'modern', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 3.60 },
-  // Am Juliusturm 91, Havelstraße 2 (R) · 3 storeys, 9/9 m · block: 1981-1990
-  bx_1: { body: 'punch', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 2.70 },
-  // ? (R) · 1 storeys, 5/6 m · block: ? · monument 09096870
-  bx_2: { body: 'modern', col: '#cfc6b2', base: 'shop' },
-  // 36 (L) · 4 storeys, 20/23 m · block: 1991-2000
-  b36: { body: 'modern', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 4.60 },
-  // 43 (R) · 3 storeys, 9/15 m · block: bis 1900 · monument 09085482 09085483
-  b43: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.70, sill: 2 },
-  // 44 (R) · 3 storeys, 10/12 m · block: bis 1900 · monument 09085487 09085488
-  b44: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.80, sill: 2 },
-  // 35 (L) · 2 storeys, 8/13 m · block: 1991-2000 · monument 09085481
-  b35: { body: 'modern', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 3.10 },
-  // 45 (R) · 2 storeys, 9/9 m · block: bis 1900 · monument 09085487 09085489
-  b45: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.20, sill: 2 },
-  // 46 (R) · 2 storeys, 7/12 m · block: bis 1900 · monument 09085487
-  b46: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.70, sill: 2 },
-  // 33 (L) · 5 storeys, 6/20 m · block: 1991-2000 · monument 09085480
-  b33: { body: 'modern', col: '#cfc6b2', base: 'shop' },
-  // 47 (R) · 2 storeys, 9/13 m · block: bis 1900
-  b47: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.50, sill: 2 },
-  // 48 (R) · 3 storeys, 10/14 m · block: ?
-  b48: { body: 'modern', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 2.70 },
-  // 30 (L) · 5 storeys, 16/19 m · block: 1991-2000
-  b30: { body: 'modern', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 2.83 },
-  // 49 (R) · 3 storeys, 12/14 m · block: ?
-  b49: { body: 'modern', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 3.90 },
-  // 50 (R) · 5 storeys, 15/19 m · block: 1981-1990
-  b50: { body: 'punch', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 2.70 },
-  // 25 (L) · 4 storeys, 17/22 m · block: ?
-  b25: { body: 'modern', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 4.17 },
-  // 51 (R) · 4 storeys, 12/18 m · block: 1981-1990
-  b51: { body: 'punch', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 2.70 },
-  // 52+53 (R) · 4 storeys, 18/18 m · block: 1981-1990 · monument 09085670
-  b52: { body: 'punch', col: '#cfc6b2', base: 'punch', h0: 4.6, st: 4.33 },
-  // Markt 6, Markt 7 (R) · 4 storeys, 16/18 m · block: 1981-1990 · Woolworth · monument 09085670
-  bx_3: { body: 'punch', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 3.77 },
-  // 23 (L) · 3 storeys, 13/15 m · block: bis 1900
-  b23: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.40, sill: 2 },
-  // 22 (L) · 4 storeys, 18/28 m · block: bis 1900 · monument 09085472 09085476
-  b22: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 21 (L) · 3 storeys, 12/20 m · block: bis 1900 · monument 09085472 09085475
-  b21: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.80, sill: 2 },
-  // 20 (L) · 2 storeys, 11/14 m · block: bis 1900 · monument 09085472 09085474
-  b20: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 55 (R) · 5 storeys, 20/20 m · block: bis 1900 · monument 09085669
-  b55: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.95, sill: 2 },
-  // 56+58 (R) · 4 storeys, 18/18 m · block: bis 1900
-  b56: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.33, sill: 2 },
-  // 59 (R) · 3 storeys, 10/18 m · block: bis 1900
-  b59: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.85, sill: 2 },
-  // 62 (R) · 3 storeys, 13/15 m · block: bis 1900
-  b62: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.10, sill: 2 },
-  // 13 (L) · 4 storeys, 13/17 m · block: 1981-1990
-  b13: { body: 'punch', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 2.73 },
-  // 12 (L) · 4 storeys, 13/17 m · block: 1981-1990
-  b12: { body: 'punch', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 2.83 },
-  // 63 (R) · 4 storeys, 15/15 m · block: bis 1900
-  b63: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.40, sill: 2 },
-  // 11 (L) · 3 storeys, 12/16 m · block: 1981-1990
-  b11: { body: 'punch', col: '#cfc6b2', base: 'punch', h0: 4.6, st: 3.95 },
-  // 64 (R) · 4 storeys, 16/18 m · block: bis 1900
-  b64: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.73, sill: 2 },
-  // 10 (L) · 2 storeys, 6/12 m · block: 1981-1990 · monument 09085471
-  b10: { body: 'punch', col: '#cfc6b2', base: 'shop' },
-  // 9 (L) · 2 storeys, 7/13 m · block: 1981-1990 · monument 09085470
-  b9: { body: 'punch', col: '#cfc6b2', base: 'punch' },
-  // 65 (R) · 4 storeys, 18/19 m · block: bis 1900
-  b65: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.33, sill: 2 },
-  // 6+8 (L) · 4 storeys, 11/20 m · block: 1981-1990
-  b6: { body: 'punch', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 2.70 },
-  // 66 (R) · 4 storeys, 18/20 m · block: bis 1900
-  b66: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.33, sill: 2 },
-  // 5 (L) · 5 storeys, 16/17 m · block: 1981-1990
-  b5: { body: 'punch', col: '#cfc6b2', base: 'punch', h0: 4.6, st: 2.88 },
-  // 67 (R) · 5 storeys, 16/16 m · block: bis 1900
-  b67: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.80, sill: 2 },
-  // 2+4 (L) · 4 storeys, 14/21 m · block: 1981-1990
-  b2: { body: 'punch', col: '#cfc6b2', base: 'punch', h0: 4.6, st: 3.07 },
-  // 1 (L) · 7 storeys, 20/23 m · block: 1981-1990
-  b1: { body: 'slab', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 2.70 },
+  // 41 (R) · 3 storeys, 11/14 m · block: 1981-1990 · seen 2025: pale brick-rose, brown tiles, end of the row at Am Juliusturm
+  b41: { body: 'plain', age: 'new', col: '#c98f74', line: '#e6cdb8', base: 'shop', baseCol: '#a87860', h0: 3.8, st: 3.4, bay: 2.7, cornice: 0.15, frame: 'white', slope: '#6b5148', dorm: 5, dormCol: '#e8e6de' },
+  // 42 (R) · 3 storeys, 11/15 m · block: 1981-1990 · monument 09096870 · seen 2025: yellow part of the same row
+  b42: { body: 'plain', age: 'new', col: '#dcb970', line: '#ecd8a8', base: 'shop', h0: 3.8, st: 3.3, bay: 2.7, cornice: 0.15, frame: 'white', slope: '#6b5148', dorm: 4.5, dormCol: '#e8e6de' },
+  // 37 (L) · 5 storeys, 19/25 m · block: 1991-2000 · seen 2025: white and tall like a granary: rows of small windows, steep brown-red roof with red dormers, long dark red awning, gable to the bridge
+  b37: { body: 'granary', age: 'new', col: '#e4e6e6', line: '#f0f1ef', base: 'shop', baseCol: '#c9cccc', h0: 5.2, st: 3.4, bay: 2.1, cornice: 0.15, slope: '#7c4036', dorm: 4.6, dormCol: '#a04a3a', awn: '#7e1f30', stripe: 0, aus: [[0.3, 'MARKT', '#7e1f30', '#f4eed8']] },
+  // Am Juliusturm 91, Havelstraße 2 (R) · 3 storeys, 9/9 m · block: 1981-1990 · seen 2025: peach and cream, white dormers all along, a glass tent on the round corner
+  bx_1: { body: 'plain', age: 'new', col: '#e3b79a', line: '#f1e6d6', base: 'arcade', baseCol: '#d9a98c', h0: 3.8, st: 2.7, bay: 2.6, cornice: 0.2, frame: 'white', slope: '#6b5148', dorm: 3.8, dormCol: '#eceae3', awn: '#a02438', aus: [[0.2, 'GAMES', '#2a3f8c', '#f4eed8'], [0.7, 'SPÄTI', '#c9241f', '#fff1d6']] },
+  // ? (R) · 1 storeys, 5/6 m · block: ? · monument 09096870 · seen 2025: the glass roof over the U-Bahn stairs, a building site in 2025
+  bx_2: { body: 'lattice', age: 'new', col: '#7f9296', line: '#4a5254', base: 'lobby', baseCol: '#59605f', h0: 3.2, st: 3.2, bay: 1.6, cornice: 0.15, roof: '#9db0b2', roofSkin: 'lattice', slope: '#9db0b2', slopeSkin: 'lattice' },
+  // 36 (L) · 4 storeys, 20/23 m · block: 1991-2000 · seen 2025: white-grey, two broad shallow Erker, red-brown mansard, two dormers on either side of a flat one
+  b36: { body: 'plain', age: 'old', col: '#d8d9d6', line: '#eceae3', base: 'shop', baseCol: '#a9aaa6', h0: 4.6, st: 3.75, bay: 2.3, sill: 1, cornice: 0.5, frame: 'white', slope: '#8b3f37', roof: '#8d9293', dorm: 4, dormCol: '#b9c2c6', bays: [{ u: 0.24, w: 5, d: 0.7, cut: 0.5, from: 0, to: 2, balcony: {} }, { u: 0.7, w: 5, d: 0.7, cut: 0.5, from: 0, to: 2, balcony: {} }], aus: [[0.3, 'HOTEL', '#22324a', '#f0d9a0'], [0.75, 'FRISEUR', '#2b2b2b', '#f2efe4']] },
+  // 43 (R) · 3 storeys, 9/15 m · block: bis 1900 · monument 09085482 09085483 · seen 2025: terracotta plaster, two storeys under a huge red roof with an eyebrow, one red awning round the corner
+  b43: { body: 'plain', col: '#cf8f63', line: '#ecd3b0', base: 'stucco', baseCol: '#c98a60', h0: 3.9, st: 3.6, bay: 2.6, sill: 1, cornice: 0.45, frame: 'white', slope: '#b23a30', ground: 'ssdss', awn: '#8f1f2e', stripe: 0, chim: 2, aus: [[0.4, 'RESTAURANT', '#7e1f22', '#f4e6bd']] },
+  // 44 (R) · 3 storeys, 10/12 m · block: bis 1900 · monument 09085487 09085488 · seen 2025: narrow, sand-coloured, dark red sheet roof
+  b44: { body: 'stucco', col: '#d3bfa0', line: '#e8dac0', base: 'shop', baseCol: '#a08c70', h0: 3.8, st: 3.2, bay: 2.1, sill: 2, cornice: 0.5, slope: '#6f3a3a', slopeSkin: 'seam', aus: [[0.7, 'NAILS', '#e9d3d9', '#8a2a58']] },
+  // 35 (L) · 2 storeys, 8/13 m · block: 1991-2000 · monument 09085481 · seen 2025: low and old: two storeys, a great roof of worn brown tiles, awnings down to the tables
+  b35: { body: 'plain', col: '#e0d5bd', line: '#eee6d2', base: 'shop', baseCol: '#8f7a62', h0: 3.8, st: 3.5, bay: 2.3, sill: 1, cornice: 0.35, slope: '#8a5344', age: 'old', chim: 2, awn: '#7a2438', stripe: 0, aus: [[0.3, 'EIS', '#f2b8c4', '#ffffff'], [0.8, 'BÄCKEREI', '#7a4a22', '#fff1d6']] },
+  // 45 (R) · 2 storeys, 9/9 m · block: bis 1900 · monument 09085487 09085489 · seen 2025: cream stucco, two storeys, black flat roof, green awning
+  b45: { body: 'stucco', col: '#e6dcc0', line: '#f3ecd6', base: 'shop', baseCol: '#c2b697', h0: 4.0, st: 4.4, bay: 2.3, sill: 2, cornice: 0.6, roof: '#3f4244', slope: '#3f4244', slopeSkin: 'bitumen', awn: '#3f7a5c' },
+  // 46 (R) · 2 storeys, 7/12 m · block: bis 1900 · monument 09085487 · seen 2025: cream, orange-red tiles with two zinc dormers, ochre awning
+  b46: { body: 'plain', col: '#e2d2b0', line: '#f0e5cb', base: 'shop', baseCol: '#b8a682', h0: 3.8, st: 3.3, bay: 2.2, sill: 1, cornice: 0.35, slope: '#d05a3c', dorm: 3.8, dormCol: '#a9b1b5', awn: '#d9a53c', aus: [[0.4, 'PIZZA', '#2f6b45', '#f4eed8']] },
+  // 33 (L) · 5 storeys, 6/20 m · block: 1991-2000 · monument 09085480 · seen 2025: 1931: white and cool, the high house stands behind one low row of shops, red-brown roof with one flat dormer
+  b33: { body: 'pairs', age: 'mid', col: '#dfe3e6', line: '#eef0ef', base: 'shop', baseCol: '#e6e0d0', h0: 4.4, st: 3.5, bay: 3.1, cornice: 0.25, frame: 'white', slope: '#80403a', over: 1, overBalc: [{ every: 4, off: 1, w: 1, d: 1, from: 0, to: 3, kind: 'solid', rail: '#e9ebea' }], aus: [[0.3, 'SUSHI', '#1f1f1f', '#f2efe4']] },
+  // 47 (R) · 2 storeys, 9/13 m · block: bis 1900 · seen 2025: long and low: white plaster, red roof full of slits with windows, four and four, green awning at the south end
+  b47: { body: 'plain', col: '#eae6da', line: '#f5f2e8', base: 'shop', baseCol: '#c5c0b2', h0: 3.9, st: 4.0, bay: 2.4, sill: 1, cornice: 0.35, slope: '#a8402f', dorm: 2.3, dormCol: '#8f3a2c', awn: '#3f8f78', awnIf: k => k > 4, aus: [[0.3, 'MODE', '#c9241f', '#ffffff'], [0.75, 'HANDY', '#1f5c8c', '#ffffff']] },
+  // 48 (R) · 3 storeys, 10/14 m · block: ? · seen 2025: white, long, two rows over the shops, grey roof with a red-tiled part, blue awning, corner of Kirchgasse
+  b48: { body: 'plain', age: 'old', col: '#e6e5df', line: '#f3f2ec', base: 'shop', baseCol: '#b4b3ad', h0: 3.8, st: 2.9, bay: 2.3, sill: 1, cornice: 0.4, slope: '#b23c30', roof: '#5b5f61', awn: '#2a4c94', stripe: 0, aus: [[0.3, 'BRILLEN', '#23324a', '#ffffff'], [0.7, 'UHREN', '#e8c522', '#1a1a1a']] },
+  // 30 (L) · 5 storeys, 16/19 m · block: 1991-2000 · seen 2025: white and modern: four bands of glass, flat, plain
+  b30: { body: 'ribbon', age: 'new', col: '#e4e4e0', line: '#eeeeea', base: 'shop', baseCol: '#5f6466', h0: 4.0, st: 3.0, bay: 2.8, cornice: 0.12, roof: '#8b918f', aus: [[0.4, 'TRÖDEL', '#e6e0d0', '#3a2a20']] },
+  // 49 (R) · 3 storeys, 12/14 m · block: ? · seen 2025: white, three rows, dark sheet roof with the gable to the south and creeper on it, red awning
+  b49: { body: 'plain', age: 'old', col: '#e8e4da', line: '#f3f0e6', base: 'shop', baseCol: '#8c2c30', h0: 4.0, st: 4.2, bay: 2.7, sill: 1, cornice: 0.4, slope: '#565a5a', slopeSkin: 'seam', awn: '#c23a40', stripe: 0, awnIf: k => k > 1, aus: [[0.3, 'APOTHEKE', '#b3202a', '#ffffff']] },
+  // 50 (R) · 5 storeys, 15/19 m · block: 1981-1990 · seen 2025: cream, four rows, a half-round Erker with a balcony on top, red mansard with two rows of pointed dormers
+  b50: { body: 'plain', age: 'old', col: '#e2d8c4', line: '#efe8d8', base: 'shop', baseCol: '#a59b88', h0: 3.8, st: 2.8, bay: 2.3, sill: 1, cornice: 0.35, frame: 'white', slope: '#b1553f', dorm: 3.6, dormCol: '#c6ced2', bays: [{ u: 0.5, w: 2.8, d: 0.8, cut: 0.8, from: 0, to: 2, balcony: {} }], aus: [[0.7, 'FRISEUR', '#2b2b2b', '#f2efe4']] },
+  // 25 (L) · 4 storeys, 17/22 m · block: ? · seen 2025: a white box of a store: two rows of windows in groups of four over a dark glass ground floor, flat
+  b25: { body: 'fours', age: 'new', col: '#e3e4e1', line: '#efefeb', base: 'shop', baseCol: '#4c4f51', h0: 5.2, st: 5.8, bay: 5.2, cornice: 0.15, frame: 'grey', roof: '#8a8d8b', slope: '#8a8d8b', slopeSkin: 'bitumen', aus: [[0.2, 'FITNESS', '#1f1f1f', '#e8c522'], [0.6, 'BÄCKEREI', '#e2a03a', '#ffffff']] },
+  // 51 (R) · 4 storeys, 12/18 m · block: 1981-1990 · seen 2025: white and narrow, three axes, bright red roof with a balcony cut into it, dark red awning
+  b51: { body: 'plain', age: 'mid', col: '#edeae2', line: '#f6f4ee', base: 'shop', baseCol: '#c5c1b7', h0: 3.7, st: 2.8, bay: 2.2, sill: 1, cornice: 0.2, frame: 'white', slope: '#bb2e2c', awn: '#7e1f38', stripe: 0 },
+  // 52+53 (R) · 4 storeys, 18/18 m · block: 1981-1990 · monument 09085670 · seen 2025: the plain side wing of Woolworth: grey plaster, windows two by two, flat
+  b52: { body: 'twos', age: 'mid', col: '#c9c6bc', line: '#d9d6cc', base: 'shop', baseCol: '#3f4040', h0: 4.4, st: 4.4, bay: 3, cornice: 0.12, frame: 'white', roof: '#5b5e5f' },
+  // Markt 6, Markt 7 (R) · 4 storeys, 16/18 m · block: 1981-1990 · Woolworth · monument 09085670 · seen 2025: Woolworth of 1954: cream, thin yellow bars from sill to eaves, blank ends, black canopy all round, low red roof with a wide edge
+  bx_3: { body: 'fifty', age: 'mid', col: '#e6dcb8', line: '#d8bd6a', base: 'shop', baseCol: '#3a3b3b', h0: 4.8, st: 4.2, bay: 2.2, cornice: 0.9, frame: 'white', slope: '#b8442f', roof: '#5b5e5f', pil: [1, 0.16, 0.2] },
+  // 23 (L) · 3 storeys, 13/15 m · block: bis 1900 · seen 2025: white, three rows of six windows, red roof
+  b23: { body: 'stucco', col: '#ecebe4', line: '#f8f6ef', base: 'shop', baseCol: '#b5b3ac', h0: 4.2, st: 4.4, bay: 2.4, sill: 2, cornice: 0.55, slope: '#c0452f', aus: [[0.6, 'JUWELIER', '#1f2a3c', '#e2bf5a']] },
+  // 22 (L) · 4 storeys, 18/28 m · block: bis 1900 · monument 09085472 09085476 · seen 2025: 1912: high and narrow, one wide Erker of glass over three storeys, red mansard, bare walls on both sides
+  b22: { body: 'plain', col: '#d5ccb8', line: '#e8e0cd', base: 'shop', baseCol: '#8b8374', h0: 4.8, st: 4.5, bay: 2.6, sill: 1, cornice: 0.5, frame: 'white', slope: '#a83e30', yard: '#c9c6be', bays: [{ u: 0.5, w: 5.6, d: 0.6, from: 0, to: 1, style: 'ribbon' }], aus: [[0.5, 'BRILLEN', '#1f3a7a', '#ffffff']] },
+  // 21 (L) · 3 storeys, 12/20 m · block: bis 1900 · monument 09085472 09085475 · seen 2025: Kaufhaus Sternberg: grey limestone, seven tall axes, three wide openings below, one bow of a gable over the whole front
+  b21: { body: 'store28', age: 'old', col: '#b9b0a0', line: '#a89f90', base: 'arcade', baseCol: '#a39a8a', h0: 5.0, st: 3.6, bay: 2.1, sill: 1, cornice: 0.5, frame: 'white', slope: '#7d3a34', gables: [{ u: 0.5, w: 14, h: 2.8, shape: 'round', style: null, roof: '#a9b0b0' }], mend: 0, open: 0, aus: [[0.8, 'SPARKASSE', '#c9241f', '#ffffff']] },
+  // 20 (L) · 2 storeys, 11/14 m · block: bis 1900 · monument 09085472 09085474 · seen 2025: two storeys, grey plaster, a bulging red-brown roof, pillars between the shops
+  b20: { body: 'plain', col: '#c4bcac', line: '#d9d2c2', base: 'shop', baseCol: '#a59d8d', h0: 4.4, st: 5.4, bay: 2.4, sill: 1, cornice: 0.45, slope: '#8a3f36', aus: [[0.25, 'APOTHEKE', '#b3202a', '#ffffff'], [0.7, 'ASIA', '#b8342a', '#f4d98a']] },
+  // 55 (R) · 5 storeys, 20/20 m · block: bis 1900 · monument 09085669 · seen 2025: 1954: white, rows of square windows, dark flat roof, the corner to the market is round, one glass stair
+  b55: { body: 'fiftysq', age: 'mid', col: '#e9e8e2', line: '#d9d8d0', base: 'shop', baseCol: '#3b3f44', h0: 5.0, st: 3.8, bay: 2.1, cornice: 0.25, frame: 'white', roof: '#4a4c54', aus: [[0.6, 'FALAFEL', '#2f6b45', '#f4eed8']] },
+  // 56+58 (R) · 4 storeys, 18/18 m · block: bis 1900 · seen 2025: fifties: white fins from the canopy to the roof, brown and black panels under the windows, red awnings
+  b56: { body: 'panels', age: 'mid', col: '#93633f', line: '#efeee8', base: 'shop', baseCol: '#5a5852', h0: 4.8, st: 4.2, bay: 3.2, cornice: 0.3, frame: 'white', roof: '#6b6f6f', pil: [2, 0.45, 0.3], awn: '#a81f3a', stripe: 0, aus: [[0.4, 'PIZZERIA', '#2f6b45', '#f4eed8'], [0.8, 'TRATTORIA', '#7e1f22', '#f4eed8']] },
+  // 59 (R) · 3 storeys, 10/18 m · block: bis 1900 · seen 2025: white, nineties, steep red-brown roof with two windowed gables, one high gable to the crossing, rose awnings
+  b59: { body: 'plain', age: 'new', col: '#eae9e3', line: '#f4f3ee', base: 'shop', baseCol: '#c9c7c0', h0: 4.0, st: 3.1, bay: 2.4, cornice: 0.15, frame: 'white', slope: '#84463a', gables: [{ u: 0.3, w: 4.4, h: 3.4, shape: 'tri', style: 'plain' }, { u: 0.75, w: 4.4, h: 3.4, shape: 'tri', style: 'plain' }], awn: '#c0657a', stripe: 0, aus: [[0.3, 'BACKSHOP', '#e2a03a', '#3a2a20']] },
+  // 62 (R) · 3 storeys, 13/15 m · block: bis 1900 · seen 2025: pale yellow grid of the nineties, five big steep dormers of zinc in a brown-red roof
+  b62: { body: 'grid', age: 'new', col: '#e2dcb8', line: '#eeeacc', base: 'shop', baseCol: '#d2cba4', h0: 4.4, st: 4.2, bay: 3, cornice: 0.2, slope: '#7f4a3e', dorm: 5.2, dormCol: '#a9b6be' },
+  // 13 (L) · 4 storeys, 13/17 m · block: 1981-1990 · seen 2025: grey stone corner, four rows, cut-off corner with a pointed gable and a balcony, dark mansard
+  b13: { body: 'punch', age: 'new', col: '#bdb8b4', line: '#cbc6c2', base: 'shop', baseCol: '#8b8784', h0: 4.0, st: 2.95, bay: 2, sill: 1, cornice: 0.25, frame: 'white', slope: '#4b4d54', roof: '#8d918f', dorm: 4.5, dormCol: '#dcdcd6', aus: [[0.4, 'MODE', '#e8b820', '#2a2a5c']] },
+  // 12 (L) · 4 storeys, 13/17 m · block: 1981-1990 · seen 2025: grey-brown, three rows, red roof with four dormers
+  b12: { body: 'plain', age: 'new', col: '#b0a090', line: '#c4b6a6', base: 'shop', baseCol: '#5f564e', h0: 3.8, st: 3.1, bay: 2.3, cornice: 0.2, frame: 'white', slope: '#96392f', dorm: 3.8, dormCol: '#c3c8ca', aus: [[0.5, 'KNEIPE', '#2c4a38', '#f4e6bd']] },
+  // 63 (R) · 4 storeys, 15/15 m · block: bis 1900 · seen 2025: under scaffolding in 2025, so the front is a guess: smooth cream plaster, flat
+  b63: { body: 'plain', col: '#d9cbb0', line: '#e8dcc4', base: 'shop', baseCol: '#a4977e', h0: 4.0, st: 3.6, bay: 2.3, sill: 1, cornice: 0.4, roof: '#77797a', aus: [[0.5, 'SPÄTI', '#c9241f', '#fff1d6']] },
+  // 11 (L) · 3 storeys, 12/16 m · block: 1981-1990 · seen 2025: ochre, three rows, one long white dormer
+  b11: { body: 'plain', age: 'mid', col: '#c99b58', line: '#dcb880', base: 'stucco', baseCol: '#b98c50', h0: 3.9, st: 3.0, bay: 2.3, sill: 1, cornice: 0.25, frame: 'white', slope: '#a2483a', dorm: 5, dormCol: '#dcdcd6', ground: 'sds', awn: '#d8d3c6' },
+  // 64 (R) · 4 storeys, 16/18 m · block: bis 1900 · seen 2025: white, three rows, red mansard with three round dormers, red-brown ground floor
+  b64: { body: 'plain', col: '#ebe9e3', line: '#f5f4ee', base: 'shop', baseCol: '#7a3b33', h0: 4.2, st: 3.9, bay: 2.4, sill: 1, cornice: 0.35, frame: 'white', slope: '#c04a34', dorm: 3.2, dormCol: '#8f9598' },
+  // 10 (L) · 2 storeys, 6/12 m · block: 1981-1990 · monument 09085471 · seen 2025: a craftsman’s house: white, two low storeys, orange-red tiles, two dormers
+  b10: { body: 'plain', age: 'old', col: '#e8e2d4', line: '#f3efe4', base: 'stucco', baseCol: '#ddd6c6', h0: 3.3, st: 3.1, bay: 2, sill: 1, cornice: 0.3, frame: 'green', slope: '#cf4a30', dorm: 3.8, dormCol: '#cfcac0', ground: 'sdw', chim: 1 },
+  // 9 (L) · 2 storeys, 7/13 m · block: 1981-1990 · monument 09085470 · seen 2025: the oldest craftsman’s house, before 1700: low, cream, dark brown tiles, two dormers
+  b9: { body: 'plain', age: 'old', col: '#dfd2b4', line: '#eee4cc', base: 'stucco', baseCol: '#d2c4a4', h0: 3.3, st: 3.4, bay: 1.9, sill: 1, cornice: 0.3, frame: 'brown', slope: '#5e3b34', dorm: 2.9, dormCol: '#c9c4ba', ground: 'wds', chim: 1 },
+  // 65 (R) · 4 storeys, 18/19 m · block: bis 1900 · seen 2025: rose and cream strips, four rows, red mansard, yellow shopfronts, sun panels on the roof
+  b65: { body: 'plain', col: '#dcc4b4', line: '#ece0d0', base: 'shop', baseCol: '#c9a552', h0: 4.0, st: 3.5, bay: 2.2, sill: 1, cornice: 0.4, frame: 'white', eave: 14.6, slope: '#a24a3a', dorm: 3.6, dormCol: '#7f8688', pil: [2, 0.4, 0.08] },
+  // 6+8 (L) · 4 storeys, 11/20 m · block: 1981-1990 · seen 2025: two houses of the eighties, brick-rose with flat ribs, bright red roofs, one big zinc dormer over each Erker
+  b6: { body: 'plain', age: 'new', col: '#c4a294', line: '#d9c4b8', base: 'shop', baseCol: '#93756a', h0: 3.4, st: 2.7, bay: 2.3, cornice: 0.2, frame: 'white', slope: '#b63a30', dorm: 5.2, dormCol: '#aab4b8', bays: [{ u: 0.25, w: 3, d: 0.4, cut: 0.01, from: 0 }, { u: 0.75, w: 3, d: 0.4, cut: 0.01, from: 0 }], aus: [[0.3, 'TINTE', '#1f5c8c', '#ffffff']] },
+  // 66 (R) · 4 storeys, 18/20 m · block: bis 1900 · seen 2025: grey-white stucco with ledges, four rows, dark slate mansard
+  b66: { body: 'stucco', col: '#d5d6d4', line: '#ebebe6', base: 'stucco', baseCol: '#bfc0be', h0: 4.0, st: 3.5, bay: 2.3, sill: 2, cornice: 0.6, eave: 14.6, slope: '#474a54', slopeSkin: 'bitumen', dorm: 4, dormCol: '#4f535c', ground: 'wwdgw' },
+  // 5 (L) · 5 storeys, 16/17 m · block: 1981-1990 · seen 2025: grey-white, four rows, two boxes of dark sheet metal on the roof
+  b5: { body: 'plain', age: 'new', col: '#d2d3d0', line: '#e2e2de', base: 'stucco', baseCol: '#a5a6a3', h0: 3.4, st: 3.1, bay: 2.2, cornice: 0.2, frame: 'white', slope: '#4c5058', slopeSkin: 'bitumen', dorm: 4.2, dormCol: '#6a6f74', ground: 'wdw' },
+  // 67 (R) · 5 storeys, 16/16 m · block: bis 1900 · seen 2025: multi-storey car park: pale concrete, dark open decks
+  b67: { body: 'decks', age: 'new', fine: 0, col: '#cbc9c2', line: '#bdbbb4', base: 'blind', baseCol: '#bdbbb4', h0: 3.4, st: 3.0, bay: 5, cornice: 0.1, roof: '#94765e' },
+  // 2+4 (L) · 4 storeys, 14/21 m · block: 1981-1990 · seen 2025: olive yellow, four rows, two gables in the roof
+  b2: { body: 'plain', age: 'new', col: '#c9b878', line: '#ddd09c', base: 'stucco', baseCol: '#a89a66', h0: 3.6, st: 3.2, bay: 2.3, cornice: 0.2, frame: 'white', slope: '#8a4a3e', gables: [{ u: 0.27, w: 3.4, h: 2.8, shape: 'tri', style: 'plain' }, { u: 0.75, w: 3.4, h: 2.8, shape: 'tri', style: 'plain' }], ground: 'wdww' },
+  // 1 (L) · 7 storeys, 20/23 m · block: 1981-1990 · seen 2025: seven storeys of flats by the water (not seen close, balconies estimated)
+  b1: { body: 'plain', age: 'new', col: '#d8d2c2', line: '#e6e1d3', base: 'stucco', baseCol: '#a89f8e', h0: 3.4, st: 2.7, bay: 3, cornice: 0.12, frame: 'white', roof: '#7f8482', balc: [{ every: 3, off: 1, w: 1.2, d: 1.2, from: 0, to: 5, kind: 'solid', rail: '#e9e4d6' }] },
 };
 /** Houses that get a name on the map: id: [name, shown within so many metres, one short line]. */
 export const SIGHTS = {};
