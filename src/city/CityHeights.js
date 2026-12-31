@@ -14,17 +14,21 @@ import * as THREE from 'three';
 const base = new URL('/assets/city/h/', location.href).href, S = 16, N = 512, SIZE = 4000, M = 251;
 // Plain objects on purpose: three.js copies vectors per material, but passes these on by reference (see StationLight.js).
 const O = { x: 0, y: 0, z: 0, w: 0 }, data = new Float32Array(N * N * 4), tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.FloatType); tex.name = 'City_Heights'; tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.clone = () => tex;
-export const heightUniforms = { chT: { value: tex }, chO: { value: O } };
+/** Clear air: x 1 = what rises above the roofs stands out of the haze (television tower, high houses, chimneys), 0 = fog, rain or snow swallow it as well. Set by RenderBase.js. */
+export const CLEAR = { x: 1, y: 0 };
+export const heightUniforms = { chT: { value: tex }, chO: { value: O }, chH: { value: CLEAR } };
 const FN = `
-uniform highp sampler2D chT; uniform highp vec4 chO;   // chO: city metres of the corner of the window (in world metres) · on · height of the zero level
+uniform highp sampler2D chT; uniform highp vec4 chO; uniform vec2 chH;   // chO: city metres of the corner of the window (in world metres) · on · height of the zero level
 float cityHeight( vec2 w ) { vec2 g = clamp( ( w - chO.xy ) / ${S.toFixed(1)}, vec2( 0.0 ), vec2( ${(N - 1.001).toFixed(3)} ) ); ivec2 i = ivec2( g ); vec2 f = g - vec2( i ); vec4 t = texelFetch( chT, i, 0 ); return mix( mix( t.x, t.y, f.x ), mix( t.z, t.w, f.x ), f.y ) - chO.w; }
 `;
 const off = (() => { try { return localStorage.getItem('berlin-heights') === '0'; } catch { return false; } })(), C = THREE.ShaderChunk;
 if (!off) {
-  for (const [n, l] of Object.entries(THREE.ShaderLib)) { if (!l.vertexShader?.includes('#include <project_vertex>') && n !== 'sprite') continue; Object.assign(l.uniforms, { chT: { value: tex }, chO: { value: O } }); }
+  for (const [n, l] of Object.entries(THREE.ShaderLib)) { if (!l.vertexShader?.includes('#include <project_vertex>') && n !== 'sprite') continue; Object.assign(l.uniforms, { chT: { value: tex }, chO: { value: O }, chH: { value: CLEAR } }); }
   const swap = (s, a, b) => { if (!s.includes(a)) throw new Error('CityHeights: ' + a); return s.replace(a, b); };
   C.common += `\n#ifdef attribute\n${FN}#endif\n`;   // 'attribute' only exists as a word in vertex shaders
   C.project_vertex = swap(C.project_vertex, 'mvPosition = modelViewMatrix * mvPosition;', 'float cityY = chO.z > 0.5 ? cityHeight( ( modelMatrix * mvPosition ).xz ) : 0.0;\nmvPosition = modelViewMatrix * mvPosition; mvPosition.xyz += viewMatrix[ 1 ].xyz * cityY;');
+  // Haze lies low: from 30 to 120 m above the street it gets thinner. And what lies beyond the far plane is still drawn, right at the back of the picture: the towers of the city from an open field.
+  C.fog_vertex = swap(C.fog_vertex, 'vFogDepth = - mvPosition.z;', '#ifdef attribute\nvFogDepth = - mvPosition.z * ( 1.0 - 0.7 * chH.x * smoothstep( 30.0, 120.0, cameraPosition.y + dot( viewMatrix[ 1 ].xyz, mvPosition.xyz ) ) ); gl_Position.z = min( gl_Position.z, gl_Position.w * 0.99999 );\n#else\nvFogDepth = - mvPosition.z;\n#endif');
   C.worldpos_vertex = swap(C.worldpos_vertex, 'worldPosition = modelMatrix * worldPosition;', 'worldPosition = modelMatrix * worldPosition; worldPosition.y += cityY;');
   THREE.ShaderLib.sprite.vertexShader = swap(THREE.ShaderLib.sprite.vertexShader, 'vec4 mvPosition = modelViewMatrix[ 3 ];', 'vec4 mvPosition = modelViewMatrix[ 3 ]; if ( chO.z > 0.5 ) mvPosition.xyz += viewMatrix[ 1 ].xyz * cityHeight( modelMatrix[ 3 ].xz );');
   // What lies outside the picture is not drawn: that test has to know the height as well.
