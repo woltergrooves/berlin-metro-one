@@ -115,6 +115,8 @@ function lights(r, scene, camera) {
 }
 /** Walls in the shade take the brightness of the sky, not its blue: grey plaster stays grey (night: as it was). */
 export const PLASTER = '{ vec3 al = max(diffuseColor.rgb, vec3(.004)), E = reflectedLight.indirectDiffuse / al; reflectedLight.indirectDiffuse = al * mix(E, dot(E, vec3(.3, .5, .2)) * vec3(1.02, 1., .97), .6 * (1. - night)); }';
+/** Red walls: the tone mapping (Khronos Neutral) takes up to 0.04 off every channel, which leaves of a dark red nothing but red: clinker glowed. Reds get most of it back; greys, creams and glass stay as they were. Goes before `opaque_fragment`. */
+export const REDS = `{ vec3 dc = diffuseColor.rgb; float m = max(min(min(outgoingLight.r, outgoingLight.g), outgoingLight.b), 0.), red = smoothstep(.18, .5, (dc.r - .5 * (dc.g + dc.b)) / max(dc.r, .004)); outgoingLight += .8 * red * (m < .04 ? .4 * sqrt(m) - m : .04); }\n#include <opaque_fragment>`;
 /** How much is written on the walls and how dirty they are, by neighbourhood: [x, z, radius, how much] (wearAt in districts/streetdetail.js; here for the painted fronts of the whole city). */
 export const ROUGH = [[900, 2300, 1900, 1], [1700, 3800, 1700, 0.9], [3100, 900, 1600, 0.85], [-2200, -3900, 1800, 0.7], [700, -2500, 1500, 0.55]];
 const DIRTY = `uniform vec2 shopO; varying float vDirt; float dirtAt(vec2 p) { float w = p.x < -4000. ? .12 : .3; ${ROUGH.map(([x, z, r, k]) => `w = max(w, ${k.toFixed(2)} * clamp(1.5 - length(p - vec2(${x}., ${z}.)) / ${r}., 0., 1.));`).join(' ')} return w; }\n`;
@@ -173,7 +175,7 @@ function wallsMat(holes, deep = LOOK3D.deep) {
         reflectedLight.directDiffuse *= shd; reflectedLight.directSpecular *= shd; ${PLASTER}
         { float gl = smoothstep(.5, .1, roughnessFactor); if (gl <= 0.) reflectedLight.indirectSpecular *= .35; else { vec3 vD = normalize(vWp - eye), rW = reflect(vD, normalize(vWn)); float az = atan(rW.x, rW.z) * 5. + vL.y, sk = .34 + .2 * h1(vec2(floor(az), 3.)); sk = smoothstep(sk - .04, sk + .04, rW.y + vWp.y * .012);   // low down a pane shows the house across the street, higher up the sky
           float dl = 1. - night; vec3 across = mix(vec3(.17, .15, .125), vec3(.27, .235, .19), h1(vec2(floor(az), 7.))) * dl * .55; float fr = .06 + .94 * pow(1. - max(-dot(vD, normalize(vWn)), 0.), 5.);
-          reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular * .35, mix(across * (fr * 1.6 + .02), reflectedLight.indirectSpecular * mix(.55, 1.05, smoothstep(.05, .8, vG)), sk), gl); } }`);
+          reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular * .35, mix(across * (fr * 1.6 + .02), reflectedLight.indirectSpecular * mix(.55, 1.05, smoothstep(.05, .8, vG)), sk), gl); } }`).replace('#include <opaque_fragment>', REDS);
   };
   m.customProgramCacheKey = () => 'city-walls' + holes + deep; return m;
 }

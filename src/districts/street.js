@@ -3,7 +3,7 @@
 // ashlar, rusticated stone, brick, tiles. What stands out from the wall (cornices, string courses, pilasters, awnings, dormers, balconies) is real and only drawn close by; bays and gables are always there.
 //   street(data, { angle, styles }) → { uv, xz, YAW, style, unpack, middle, group, IDS, raise, toRoad, marks } for one district. How to describe a house: docs/STREETS.md.
 import { Build, M, THREE, put, sign } from './kit.js';
-import { FLAT, FRAME, LAMPS, PLASTER, U, walls, wallsFar } from '../city/CityMaterials.js';
+import { FLAT, FRAME, LAMPS, PLASTER, REDS, U, walls, wallsFar } from '../city/CityMaterials.js';
 import { DOORS, SAID, W as WARE, WARES } from '../city/CityWares.js';
 import { ageOf, chimneys, COLUMN, dice, fine, kindOf, Near, plan, prepare, toned, wants, wearAt } from './streetdetail.js';
 
@@ -106,7 +106,7 @@ export function fronts(k = COMMON) {
       ${PLASTER}
       { float k = kG * (1. - smoothstep(.3, .5, kSh)); if (k > 0.) { vec3 vD = normalize(kW - cameraPosition), N = normalize(kN), rW = reflect(vD, N), S = reflectedLight.indirectSpecular; float az = floor(atan(rW.x, rW.z) * 5.), sk = .3 + .2 * kh(vec2(az, 3.)), fr = .06 + .94 * pow(1. - max(-dot(vD, N), 0.), 5.); sk = smoothstep(sk - .05, sk + .05, rW.y + kW.y * .012);
         vec3 ac = mix(vec3(.17, .16, .135), vec3(.27, .245, .2), kh(vec2(az, 7.))) * (1. - night) * .55 * (fr * 1.6 + .03); S = mix(vec3(dot(S, vec3(.3, .59, .11))) * vec3(1., 1.02, .97), S, .22) * 2.1; reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, mix(ac, S, sk), k); } }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .09, kG);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, kSh, kG);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += kWarm * kLit * night * .6;');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .09, kG);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, kSh, kG);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += kWarm * kLit * night * .6;').replace('#include <opaque_fragment>', REDS);
   };
   mat.customProgramCacheKey = () => 'street-fronts'; mat.userData.outdoor = mat.userData.shared = true; return mat;
 }
@@ -232,7 +232,8 @@ export function street({ ORIGIN, AT, PACK, AXIS = null }, { angle = 0, styles: o
   /** `turret` in houses.js: a corner tower, closed all round. from, to: which part has windows (degrees, 0 = south, 90 = east); behind the house it only shows above the roof. */
   const HATS = { dome: (r, h) => [0, 0.2, 0.4, 0.6, 0.8, 1].map(t => [Math.max(0.01, (r + 0.15) * Math.cos(t * Math.PI / 2)), h * Math.sin(t * Math.PI / 2)]), cone: (r, h) => [[r + 0.4, 0], [r + 0.1, 0.15], [0.01, h]], bell: (r, h) => [[r + 0.35, 0], [r * 0.95, h * 0.14], [r * 0.55, h * 0.4], [r * 0.28, h * 0.7], [0.01, h]], flat: r => [[r + 0.2, 0], [r + 0.1, 0.25], [0.01, 0.3]] };
   const turretOf = (c, q) => {
-    const s = c.o, w = wallAt(c.id, q.x, q.z), [X, Z] = c.at(q.x, q.z), r = q.r || 2.6, n = q.n || 6, a = (q.from ?? 0) * Math.PI / 180, b = (q.to ?? 180) * Math.PI / 180, y0 = q.y0 ?? (s.h0 || 4.2), y1 = q.y1 ?? w.y1 + 2.4, line = s.line || s.col, col = q.col || s.col, P = t => [X + Math.sin(t) * r, Z + Math.cos(t) * r], N = Math.max(8, Math.round(2 * Math.PI / (Math.abs(b - a) / n))), st = q.st || s.st || 3.6, body = q.style || (style(s.body).sheet === undefined ? s.body : 'plain'), k = new Build();
+    const s = c.o, w = wallAt(c.id, q.x, q.z), [X, Z] = c.at(q.x, q.z), r = q.r || 2.6, a = (q.from ?? 0) * Math.PI / 180, b = (q.to ?? 180) * Math.PI / 180, y0 = q.y0 ?? (s.h0 || 4.2), y1 = q.y1 ?? w.y1 + 2.4, line = s.line || s.col, col = q.col || s.col, P = t => [X + Math.sin(t) * r, Z + Math.cos(t) * r], st = q.st || s.st || 3.6, body = q.style || (style(s.body).sheet === undefined ? s.body : 'plain'), k = new Build(), need = style(body).w[0] + 0.37, most = need < 2 * r ? Math.floor(Math.abs(b - a) / (2 * Math.asin(need / 2 / r))) : 0, n = Math.max(3, Math.min(q.n || 6, most)), N = Math.max(8, Math.round(2 * Math.PI / (Math.abs(b - a) / n)));   // a side too narrow for the window of its style would stay blind: then fewer and wider sides
+    if (most < 3) console.warn(`[Street] turret of ${c.id}: ${body} has windows of ${style(body).w[0]} m, too wide for a tower with r ${r}: take another style`);
     for (let i = 0; i < n; i++) c.f.wall(P(a + (b - a) * i / n), P(a + (b - a) * (i + 1) / n), y0, y1, col, body, { st: (y1 - y0) / Math.max(1, Math.round((y1 - y0) / st)), bay: q.bay || 2 * r * Math.sin(Math.abs(b - a) / n / 2) }); const low = Math.min(w.y1 - 0.6, y1 - 0.5), gap = 2 * Math.PI - Math.abs(b - a), m = Math.max(1, N - n); if (gap > 0.05) for (let i = 0; i < m; i++) c.f.wall(P(b + gap * i / m), P(b + gap * (i + 1) / m), low, y1, col, 'wall');
     k.at(X, 0, Z, 0); k.cyl(line, r + 0.25, r + 0.25, 0.35, 0, y1 - 0.2, 0, 24); if (y0 > 1) k.cyl(line, r - 0.7, r + 0.08, 0.6, 0, y0 - 0.55, 0, 24); const h = q.h ?? r * 1.1; k.lathe(q.roof || s.slope || '#5d6266', Array.isArray(q.hat) ? q.hat : (HATS[q.hat] || HATS.dome)(r, h), 0, y1 + 0.12, 0, 24); if (q.hat !== 'flat' && !Array.isArray(q.hat)) k.cyl(line, 0.03, 0.06, 0.9, 0, y1 + h, 0, 6); k.at(); c.far.add(k.mesh(M.stone()));
   };
