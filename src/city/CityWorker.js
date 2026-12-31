@@ -21,8 +21,8 @@ async function gunzip(buf) {
   const u = new Uint8Array(buf); if (u[0] !== 0x1f || u[1] !== 0x8b) return buf;   // some hosts unpack it for us
   return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
-/** Strips where every low wall is the edge of a flower bed, however wide: from x, z to x, z, metres to both sides. Tauentzienstraße, the green middle. */
-const BEDS = [[-4703, 1710, -4535, 1835, 14]];
+/** Strips where every low wall is the edge of a flower bed, however wide: from x, z to x, z, metres to both sides. Tauentzienstraße, the green middle, and the low edge of Marheinekeplatz. */
+const BEDS = [[-4703, 1710, -4535, 1835, 14], [-880, 3348, -840, 3348, 8]];
 class Tile {
   constructor(buf) { const dv = new DataView(buf), n = dv.getUint32(0, true); this.m = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))); this.b = new Uint8Array(buf, 4 + n); if (this.m.v === 2) { const a = this.get('nav'); for (let i = 500; i < a.length; i++) a[i] ^= a[i - 500]; } }   // v2: each ground row is stored as the difference with the row above
   get(k) {

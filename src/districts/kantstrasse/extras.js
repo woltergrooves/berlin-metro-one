@@ -38,6 +38,8 @@ export const EXTRA = {
   k112: c => { const f = c.wall(-6868, 1279).e; patch(c, f, f.l * 0.36, f.l * 0.66, 5.4, 21, '#4d5a63', 'glass', { st: 3.9 }, 0.12); patch(c, f, 2, 7, 5.4, 23, '#93989b', 'platte', { st: 3.5 }); c.word('KANT CENTER', 11, 1.3, -6868, 1281, 18.4, { font: SANS, color: '#f2f2ee', night: 1, d: 0.4, far: 1 }); const [X, Z] = c.at(-6892.6, 1293), k = new Build(); for (const y of [27, 28.4]) k.add(ring(16.6, -PI * 1.02, -PI * 0.45), '#d3d8da', X, y, Z); for (let i = 0; i <= 8; i++) { const t = -PI * (1.02 - 0.57 * i / 8), x = X + Math.sin(t) * 16.6, z = Z + Math.cos(t) * 16.6; k.box('#d3d8da', 0.18, 3.6, 0.18, x, 24.9, z); } c.far.add(k.mesh(M.stone())); },
   k54: c => { c.word('KANT KINO', 6.2, 0.95, -6816, 1253, 5.05, { font: SANS, color: '#f3e7c6', night: 1.3, d: 0.42 }); const a = c.wall(-6816, 1253), [X, Z] = P(a.e, a.p, 0.22), k = new Build(); k.at(X, 0, Z, a.yaw).box('#7a2430', 7, 1.2, 0.3, 0, 4.45, 0).at(); c.near.add(k.mesh(M.stone())); },
   k44: blade(-6556, 1282.5, -2.1, 3.4, 0.7, 0, 29.4, '#eef0f0'), k50: blade(-6696, 1266.5, 10.6, 3.6, 0.8, 4.5, 24.8, '#f4f3f0'),
+  // thirty centimetres of air between two houses
+  k24: c => { c.f.wall(c.at(-5980.9, 1348.25), c.at(-5980.4, 1348.35), 0, 22, '#c9d0d2', 'wall', {}); },
   // two round windows in the tall gables
   k149: c => { const { e } = c.wall(-5715, 1413); for (const u of [0.11, 0.89]) eye(c, e, u * e.l, 26.6, 0.85, 0.08); },
   k151: c => c.word('RAHAUS', 5, 0.75, -5622, 1424, 5, { font: SANS, color: '#e9e4d8' }), kx_5: c => c.word('SAVIGNYPLATZ', 6, 0.5, -5931, 1354, 5, { font: SANS, color: '#4a4d4e', night: 0.2 }),

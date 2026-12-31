@@ -43,8 +43,11 @@ export class CityRail {
   build(x, z) {
     const R = 700, a0 = Math.floor((x - R) / CELL), a1 = Math.floor((x + R) / CELL), b0 = Math.floor((z - R) / CELL), b1 = Math.floor((z + R) / CELL); let n = 0;
     for (const [c, m] of this.built) { const i = m.i, j = m.j; if (i < a0 - 1 || i > a1 + 1 || j < b0 - 1 || j > b1 + 1) { for (const q of m.list) { q.removeFromParent(); if (!q.isInstancedMesh) q.geometry.dispose(); else q.dispose(); } this.built.delete(c); } }
+    // a piece made before the street under it was there does not know the roads it crosses: make it again once the ground is loaded
+    const ground = (i, j) => { for (const u of [-20, CELL / 2, CELL + 20]) for (const v of [-20, CELL / 2, CELL + 20]) if (this.stream.nav(i * CELL + u, j * CELL + v) < 0) return false; return true; };
+    for (const [c, m] of this.built) if (m.raw && ground(m.i, m.j)) { for (const q of m.list) { q.removeFromParent(); if (!q.isInstancedMesh) q.geometry.dispose(); else q.dispose(); } this.built.delete(c); break; }
     const want = []; for (let i = a0; i <= a1; i++) for (let j = b0; j <= b1; j++) { const c = i * 4096 + j; if (!this.built.has(c) && this.cells.has(c)) want.push([Math.hypot((i + 0.5) * CELL - x, (j + 0.5) * CELL - z), i, j, c]); } want.sort((p, q) => p[0] - q[0]);
-    for (const [, i, j, c] of want) { if (n++ > 0) break; this.built.set(c, { i, j, list: this.span(this.cells.get(c), i, j) }); }
+    for (const [, i, j, c] of want) { if (n++ > 0) break; this.built.set(c, { i, j, raw: !ground(i, j), list: this.span(this.cells.get(c), i, j) }); }
   }
   span(ways, i, j) {
     const cx = (i + 0.5) * CELL, cz = (j + 0.5) * CELL, S = new Batch(), B = new Batch(), G = new Batch(), RL = new Batch(), west = cx < -40000, STEEL = C(west ? '#62696d' : '#4b6356'), DARK = C(west ? '#33383b' : '#2d3a33'), STONE = C('#8b8378'), BRICK = C('#86705f'), CON = C('#a7a298'), GRASS = C('#6f7f4c'), RAIL = C('#8d8a86'), BED = C('#6e675e'), cols = [];

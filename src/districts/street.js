@@ -54,7 +54,7 @@ export function fronts(k = COMMON) {
       ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       { int id = int(kS.x + .5); vec4 a = texelFetch(kTab, ivec2(0, id), 0), b = texelFetch(kTab, ivec2(1, id), 0), c = texelFetch(kTab, ivec2(2, id), 0); vec4 fr4 = texelFetch(kTab, ivec2(3, id), 0); vec4 gc4 = texelFetch(kTab, ivec2(4, id), 0); vec3 fr = fr4.rgb, gc = gc4.rgb; if (gc4.a > .5 && gc4.a < 1.5) a.xy = vec2(kS.y - .36, kS.z - a.z - .4);   // an opening as large as its field allows
         vec3 N = normalize(kN), an = abs(N), wall = diffuseColor.rgb; vec2 q = an.y > .6 ? kW.xz : an.x > an.z ? kW.zy : kW.xy; q = mod(q, 480.); float g1 = texture(gndC, vec3(q * .55, 1.)).g / .49, g2 = texture(gndC, vec3(q.yx * .06, 8.)).g / .36, fine = max(fwidth(q.x), fwidth(q.y)) + 1e-4, up = step(.5, an.y);
-        wall *= mix(1., g1, .32) * mix(1., g2, .3);
+        wall *= mix(1., g1, .32) * mix(1., g2, .3); vec3 raw = wall;
         // the wall itself: along = metres along the front, y = height
         float along = kT.x * kS.y, y = kW.y; vec2 e = fwidth(vec2(along, y)) + 1e-4; float ef = max(e.x, e.y), lk = b.y;
         if (lk < .5 && up < .5 && ef < .035) { kP = 1. - smoothstep(.008, .035, ef); wall *= mix(1., texture(gndC, vec3(q * 1.9, 8.)).g / .36, .16 * kP) * mix(1., texture(gndC, vec3(q.yx * .31, 1.)).g / .49, .2 * kP); }   // plaster: grain and the traces of the float
@@ -77,7 +77,7 @@ export function fronts(k = COMMON) {
           // where the look goes: a pane, or the side of the reveal
           float in1 = kin(p.x, x0, x1, w.x) * kin(p.y, y0, y1, w.y); if (b.w > .5) in1 *= mix(1., 1. - smoothstep(a.x * .5 - w.x, a.x * .5 + w.x, length(vec2(p.x - kS.y * .5, max(0., p.y - sp)))), step(sp, p.y));
           float hy = (p.y < y0 ? y0 - f.y : y1 - f.y) / (abs(off.y) < 1e-3 ? 1e-3 : off.y), hx = (p.x < x0 ? x0 - f.x : x1 - f.x) / (abs(off.x) < 1e-3 ? 1e-3 : off.x); bool vert = (p.y < y0 || p.y > y1) && (hy < hx || (p.x > x0 && p.x < x1)); float into = clamp(vert ? hy : hx, 0., 1.);
-          vec3 side = wall * (vert ? (off.y > 0. ? .42 : .95) : .66) * mix(1., .62, into * smoothstep(.3, 1.4, b.x)); if (y0 < .1 && vert && off.y < 0.) side = vec3(.3, .29, .27) * mix(1., .7, into);
+          vec3 side = raw * (vert ? (off.y > 0. ? .42 : .95) : .66) * mix(1., .62, into * smoothstep(.3, 1.4, b.x)); if (y0 < .1 && vert && off.y < 0.) side = vec3(.3, .29, .27) * mix(1., .7, into);
           // the window itself: frame, middle post, cross bar, and the glass five centimetres behind the wood. In an old house one flat in eight has had new windows, without a cross bar
           bool sash = c.y > 0. && c.z < .5, renew = sash && a.w > 1.5 && kh(floor(no * .5) + 31.) < .12; vec4 wr = vec4(x0, x1, y0, y1); float yb = c.y > 0. && !renew ? y0 + a.y * c.y : 0.; vec3 fw = sash ? vec3(.06, .05, .045) : vec3(.032, .03, .03); if (gc4.a > 1.9) { fw.y = gc4.a - 2.; } if (fc > .5 && c.z < .5) fr = FRAMES[int(fc)]; if (renew) fr = FRAMES[1];
           float bar = kBar(p, wr, a.w, yb, fw), pane = smoothstep(0., w.x + .004, bar), deep = 1. - smoothstep(.02, .045, ef), edgeK = pane * (1. - smoothstep(0., w.x + .004, kBar(p + clamp(dir, -3., 3.) * .05, wr, a.w, yb, fw))) * deep;
