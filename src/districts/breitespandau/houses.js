@@ -59,7 +59,7 @@ export const LOOK = {
   // 62 (R) · 3 storeys, 13/15 m · block: bis 1900 · seen 2025: pale yellow grid of the nineties, five big steep dormers of zinc in a brown-red roof
   b62: { body: 'grid', age: 'new', col: '#e2dcb8', line: '#eeeacc', base: 'shop', baseCol: '#d2cba4', h0: 4.4, st: 4.2, bay: 3, cornice: 0.2, slope: '#7f4a3e', dorm: 5.2, dormCol: '#a9b6be' },
   // 13 (L) · 4 storeys, 13/17 m · block: 1981-1990 · seen 2025: grey stone corner, four rows, cut-off corner with a pointed gable and a balcony, dark mansard
-  b13: { body: 'punch', age: 'new', col: '#bdb8b4', line: '#cbc6c2', base: 'shop', baseCol: '#8b8784', h0: 4.0, st: 2.95, bay: 2, sill: 1, cornice: 0.25, frame: 'white', slope: '#4b4d54', roof: '#8d918f', dorm: 4.5, dormCol: '#dcdcd6', gables: [{ u: 0.5, w: 5.4, h: 3.6, shape: 'tri', style: 'punch', on: [-13784.9, -2177.8] }], aus: [[0.4, 'MODE', '#e8b820', '#2a2a5c']] },
+  b13: { body: 'punch', age: 'new', col: '#bdb8b4', line: '#cbc6c2', base: 'shop', baseCol: '#8b8784', h0: 4.0, st: 2.95, bay: 2, sill: 1, cornice: 0.25, frame: 'white', slope: '#4b4d54', roof: '#8d918f', dorm: 4.5, dormCol: '#dcdcd6', aus: [[0.4, 'MODE', '#e8b820', '#2a2a5c']] },
   // 12 (L) · 4 storeys, 13/17 m · block: 1981-1990 · seen 2025: grey-brown, three rows, red roof with four dormers
   b12: { body: 'plain', age: 'new', col: '#b0a090', line: '#c4b6a6', base: 'shop', baseCol: '#5f564e', h0: 3.8, st: 3.1, bay: 2.3, cornice: 0.2, frame: 'white', slope: '#96392f', dorm: 3.8, dormCol: '#c3c8ca', aus: [[0.5, 'KNEIPE', '#2c4a38', '#f4e6bd']] },
   // 63 (R) · 4 storeys, 15/15 m · block: bis 1900 · seen 2025: under scaffolding in 2025, so the front is a guess: smooth cream plaster, flat

@@ -1,4 +1,4 @@
-// Berlin Life — breitespandau/extras: what is special about single houses: the glass tent on the corner by the U-Bahn, the canopies and the letters of the stores round the market, the glass stairs of 55, the bow of Kaufhaus Sternberg, sunshades in front of 35. c: docs/STREETS.md.
+// Berlin Life — breitespandau/extras: what is special about single houses: the glass tent on the corner by the U-Bahn, the canopies and the letters of the stores round the market, the glass stairs of 55, the bow of Kaufhaus Sternberg, the pointed corner of 13, sunshades in front of 35. c: docs/STREETS.md.
 //   Everything along a wall: P(e, u, d) = u metres along it (left to right as you face it), d in front of it.
 import { Build, M } from '../kit.js';
 import { SANS } from '../street.js';
@@ -21,6 +21,8 @@ export const EXTRA = {
   b56: shelter([[-13772, -2224.3], [-13762.2, -2235.6]], 4.5, 1.7, '#8f8d86'),
   // a ledge that follows the bow, and three piers to the ground
   b21: c => { const w = c.wall(-13725.3, -2249.8), e = w.e, k = new Build(), [x, z] = P(e, e.l / 2, 0.2), R = e.l / 2; for (let i = 0; i < 16; i++) { const a = i / 16 * PI, b = (i + 1) / 16 * PI; k.at(x, w.y1, z, w.yaw).bar('#a89f90', [Math.cos(a) * R, Math.sin(a) * 2.8, 0], [Math.cos(b) * R, Math.sin(b) * 2.8, 0], 0.42, 0.7); } k.at(); c.far.add(k.mesh(M.stone())); },
+  // the pointed gable over the cut-off corner, with a small window
+  b13: c => { const w = c.wall(-13784.9, -2177.8), [x, z] = P(w.e, w.e.l / 2, 0.08), k = new Build(), g = new Build(); k.at(x, 15.9, z, w.yaw).prism('#c3beba', [[-2.9, 0], [2.9, 0], [0, 3.6]], 0.5, 0, 0, -0.42).prism('#e2e0da', [[-3.1, 0], [-2.7, 0], [0, 3.35], [2.7, 0], [3.1, 0], [0, 3.85]], 0.62, 0, 0, -0.46).box('#e2e0da', 2.4, 0.9, 0.9, 0, -3, 0.45).at(); g.at(x, 15.9, z, w.yaw).box('#2a333a', 0.8, 1.2, 0.04, 0, 0.7, 0.12).at(); c.far.add(k.mesh(M.stone()), g.mesh(M.glass())); },
   // two ochre sunshades and two pale ones
   b35: c => { const w = c.wall(-13614.1, -2403.1), k = new Build(); [[1.2, '#d9a02e'], [5.2, '#d9a02e'], [-4, '#e9e7e0'], [-7.6, '#e9e7e0']].forEach(([u, col], i) => { const [x, z] = P(w.e, u, 4.6); k.cyl('#6b6f70', 0.05, 0.05, 2.6, x, 0, z, 6).spire(col, i < 2 ? 1.75 : 1.9, 0.6, x, 2.45, z, i < 2 ? 8 : 4).cyl('#55585a', 0.35, 0.35, 0.1, x, 0, z, 10); }); c.near.add(k.mesh(M.stone())); },
 };

@@ -5,9 +5,9 @@ const SOUTH = (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hy
 
 export const PLATES = [
   ['c17', -13955, -2213, 'Hauptpostamt Spandau', 'Built in 1890 by the Imperial Post, when Spandau was still a town of its own. It was altered and enlarged again and again, for the last time in the early eighties. Letters have moved out. Lessons and books have moved in.'],
-  ['c38', -13837.6, -2317.7, 'Spandauer Bank', 'Offices and shops, built in 1929 and 1930 for the Spandauer Bank. Richard Ermisch and Adolf Steil had a hand in the plans. Five rows of windows, all the same size, and not one ornament.'],
+  ['c38', -13837.6, -2317.7, 'Spandauer Bank', 'Offices and shops, built in 1929 and 1930 for the Spandauer Bank. Richard Ermisch and Adolf Steil had a hand in the plans. Five rows of windows look down on the market.'],
   ['c47', -13777.2, -2416.8, 'Hotel zum Stern', 'The house goes back to the years after 1740. As a hotel it was rebuilt around 1900, in 1914 and in 1922. It has kept its two storeys and its long roof all the same.'],
-  ['c59', -13731.8, -2516.4, 'Schule', 'Built from 1913 to 1915 as a grammar school, later the Kant-Gymnasium. Three eyebrows look out of the roof. Whether they were raised at the pupils is not recorded.'],
+  ['c59', -13731.8, -2516.4, 'Schule', 'Built from 1913 to 1915. The Kant-Gymnasium and the Freiherr-vom-Stein-Oberschule were at home here. Today it is a place where adults go to school. Three eyebrows look out of the roof. Whether they were raised at the pupils is not recorded.'],
 ];
 const T = (t, when) => [t, { only: ['Spandau'], ...(when ? { when } : {}) }];
 export const LINES = [
