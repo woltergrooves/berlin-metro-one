@@ -20,22 +20,23 @@ class Cell:
     def done(s, blur=14):
         A = np.asarray(s.im.resize((256, 256), Image.LANCZOS), np.float32); al = A[..., 3:] / 255; g = np.maximum(gaussian_filter(al[..., 0], blur / 3), .004)[..., None]; bl = np.dstack([gaussian_filter(A[..., i] * al[..., 0], blur / 3) for i in range(3)]) / g
         far = np.array([(A[..., i] * al[..., 0]).sum() / al.sum() for i in range(3)]); bl = np.where(g > .02, bl, far); return Image.fromarray(np.clip(np.dstack([np.where(al > .6, A[..., :3], bl), A[..., 3]]), 0, 255).astype(np.uint8), 'RGBA')
-def spray(seed, col, shape, size, n, fan=1.0, droop=0.0, special=None):
-    c = Cell(seed, col); R = c.R; x, y, a = Z / 2, Z, -pi / 2; tips = []; steps = 9
-    for i in range(steps):   # the stem wanders up, side stems left and right
-        nx, ny = x + cos(a) * Z * .083, y + sin(a) * Z * .083; c.stem((x, y), (nx, ny), 12 - i); x, y = nx, ny; a += R.gauss(0, .10); a += (-pi / 2 - a) * .25
-        if i:
-            for s in (-1, 1):
-                L = Z * .40 * fan * (1 - .55 * abs(i / steps - .45) * 2) * R.uniform(.45, 1.15); b = a + s * R.uniform(.65, 1.15); m = 5; px, py = x, y
-                for k in range(m): qx, qy = px + cos(b) * L / m, py + sin(b) * L / m; c.stem((px, py), (qx, qy), 6 - k); px, py = qx, qy; b += s * droop * .12 + R.gauss(0, .09); tips.append((px, py, b, k))
-        tips.append((x, y, a, 4))
+def spray(seed, col, shape, size, n, clumps=15, special=None):
+    """Loose bunches of small leaves along a branching stem, spread over the whole cell with sky between them: never the outline of one big leaf."""
+    c = Cell(seed, col); R = c.R; P = []
+    for _ in range(4000):   # where the bunches are: far enough from each other, the outline ragged
+        x, y = R.uniform(.10, .90), R.uniform(.09, .84)
+        if ((x - .5) / .43) ** 2 + ((y - .46) / .42) ** 2 < R.uniform(.55, 1.25) and all(math.hypot(x - a, y - b) > .145 for a, b in P): P.append((x, y))
+        if len(P) == clumps: break
+    for x, y in P:   # each hangs on a twig that leaves the stem lower down
+        v = min(.97, y + .16 + .25 * abs(x - .5)); a, b = (.5 + .03 * sin(v * 9)) * Z, v * Z; mx, my = (a + x * Z) / 2, (b + y * Z) / 2 + Z * .03; c.stem((a, b), (mx, my), 6); c.stem((mx, my), (x * Z, y * Z), 4)
+    for k in range(20): u, w = k / 20 * .8 + .2, (k + 1) / 20 * .8 + .2; c.stem(((.5 + .03 * sin(u * 9)) * Z, u * Z), ((.5 + .03 * sin(w * 9)) * Z, w * Z), 3 + 8 * u)
     lay = []
-    for _ in range(n): px, py, b, k = R.choice(tips); lay.append((R.random(), px + R.gauss(0, Z * .017), py + R.gauss(0, Z * .017), b + R.uniform(-1.1, 1.1)))
+    for _ in range(n): x, y = R.choice(P); a, r = R.uniform(0, 6.283), abs(R.gauss(0, .052)); lay.append((R.random(), (x + cos(a) * r) * Z, (y + sin(a) * r) * Z, a + R.uniform(-.8, .8), a))
     lay.sort()
-    for z, px, py, b in lay:
-        l = size * Z * R.uniform(.72, 1.12); ex, ey = px + cos(b) * l, py + sin(b) * l
-        if not (14 < ex < Z - 14 and (60 if special else 14) < ey < Z - 30 and 14 < px < Z - 14 and py > 14): continue
-        v = (.66 + .42 * z) * R.uniform(.88, 1.10)
+    for z, px, py, b, a in lay:
+        l = size * Z * R.uniform(.7, 1.15); ex, ey = px + cos(b) * l, py + sin(b) * l
+        if not (14 < ex < Z - 14 and (40 if special else 14) < ey < Z - 14 and 14 < px < Z - 14 and py > 14): continue
+        v = (.42 + .62 * z - .16 * sin(a)) * R.uniform(.82, 1.18)   # light on the upper side of a bunch, deep shade in it
         if special: special(c, px, py, b, l, v)
         else: c.leaf(px, py, b, l, shape, v)
     return c.done()
@@ -60,6 +61,6 @@ def twigs():
             c.stem((x, y), (x2, y2), w * (1 - .45 * i / n), tuple(int(q * k) for q in (96, 80, 66))); x, y = x2, y2
             if d and i: [limb(x, y, a + q * R.uniform(.5, .95), L * R.uniform(.40, .60), max(3.8, w * .55), d - 1) for q in ((-1, 1) if d == 4 else (1 if (i + d) % 2 else -1,))]
     limb(Z / 2, Z, -pi / 2, Z * .92, 12, 4); return c.done(5)
-CELLS = [spray(3, (92, 122, 48), lime(), .064, 580, 1.28), spray(4, (92, 118, 46), maple(), .074, 470, 1.28), spray(5, (82, 106, 42), oak(), .072, 500, 1.28), spray(7, (74, 106, 38), None, .110, 135, 1.25, special=chestnut), spray(8, (100, 126, 56), oval(.36), .058, 620, droop=.6), spray(9, (58, 82, 50), None, .10, 120, fan=.8, special=needles), spray(11, (112, 138, 64), None, .22, 90, special=robinia), twigs()]
+CELLS = [spray(3, (100, 130, 54), lime(), .058, 520), spray(4, (98, 126, 50), maple(), .062, 480), spray(5, (90, 114, 46), oak(), .062, 480), spray(7, (82, 114, 42), None, .088, 170, special=chestnut), spray(8, (106, 132, 60), oval(.36), .046, 720), spray(9, (62, 86, 54), None, .075, 190, special=needles), spray(11, (118, 144, 68), None, .15, 150, 13, special=robinia), twigs()]
 sheet = Image.new('RGBA', (1024, 512)); [sheet.paste(c, (i % 4 * 256, i // 4 * 256)) for i, c in enumerate(CELLS)]; sheet.save(f'{OUT}/sprays.webp', quality=86, method=6, exact=True)
 print([round(float((np.asarray(c)[..., 3] > 110).mean()), 2) for c in CELLS]); bg = Image.new('RGBA', sheet.size, (170, 190, 215, 255)); bg.alpha_composite(sheet); bg.convert('RGB').save('/tmp/sprays.jpg')
