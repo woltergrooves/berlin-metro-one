@@ -1,59 +1,62 @@
-// Berlin Life — altkoepenick/houses: how every house of Alt-Köpenick looks, from one end to the other. The line above a house says what is known for certain. How to describe a house: docs/STREETS.md.
+// Berlin Life — altkoepenick/houses: how every house of Alt-Köpenick looks, from one end to the other. The line above a house says what is known for certain and what was seen on the oblique photos of 2025. How to describe a house: docs/STREETS.md.
 export const LOOK = {
-  // ? (L) · 1 storeys, 4/7 m · block: ? · monument 09095582
-  ax_1: { body: 'modern', col: '#cfc6b2', base: 'shop' },
-  // Freiheit 17 (L) · 3 storeys, 15/15 m · 1894 · monument 09095582
-  ax_2: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 4 (R) · 4 storeys, 14/19 m · 1888 · monument 09095582
-  a4: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.23, sill: 2 },
-  // Freiheit 1 (L) · 4 storeys, 18/23 m · 1906 · monument 09095582 09095648
-  ax_3: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 6 (R) · 3 storeys, 9/14 m · 1864 · monument 09095582
-  a6: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.70, sill: 2 },
-  // 8 (R) · 2 storeys, 9/11 m · block: bis 1900 · monument 09095582
-  a8: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.40, sill: 2 },
-  // 10 (R) · 2 storeys, 11/14 m · 1711 · colour #e4e1d8 (OSM) · monument 09095582 09095631
-  a10: { body: 'stucco', col: '#e4e1d8', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // ? (L) · 1 storeys, 9/46 m · 1841 · Stadtkirche St. Laurentius · monument 09095582 09095584
-  ax_4: { body: 'stucco', col: '#cfc6b2', base: 'stucco', sill: 2 },
-  // ? (R) · 2 storeys, 10/10 m · block: bis 1900 · monument 09095582
-  ax_5: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 12 (R) · 2 storeys, 7/11 m · block: bis 1900 · monument 09095582
-  a12: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.70, sill: 2 },
-  // 14 (R) · 2 storeys, 8/11 m · 1726 · monument 09095582
-  a14: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.90, sill: 2 },
-  // Laurenzstraße 1 (L) · 2 storeys, 8/10 m · 1852 · monument 09095582 09095633
-  ax_6: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.60, sill: 2 },
-  // ? (L) · 1 storeys, 4/6 m · block: 1901-1910 · monument 09095582 09095634
-  ax_7: { body: 'stucco', col: '#cfc6b2', base: 'stucco', sill: 2 },
-  // ? (R) · 1 storeys, 6/7 m · block: bis 1900 · monument 09095582
-  ax_8: { body: 'stucco', col: '#cfc6b2', base: 'stucco', sill: 2 },
-  // 15 (L) · 2 storeys, 10/14 m · 1770 · monument 09095582 09095634
-  a15: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 16 (R) · 5 storeys, 18/20 m · 1907 · monument 09095582
-  a16: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.48, sill: 2 },
-  // 18 (R) · 4 storeys, 16/19 m · 1906 · monument 09095582
-  a18: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.93, sill: 2 },
-  // 19 (L) · 4 storeys, 13/16 m · block: 1901-1910 · colour #708090 (OSM) · monument 09095582
-  a19: { body: 'stucco', col: '#708090', base: 'stucco', h0: 4.6, st: 2.77, sill: 2 },
-  // 20 (R) · 4 storeys, 20/20 m · 1906 · monument 09095582
-  a20: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 22 (R) · 3 storeys, 10/15 m · 1825 · monument 09095582
-  a22: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.80, sill: 2 },
-  // 23+21 (L) · 5 storeys, 16/24 m · 1904 · Rathaus Köpenick · colour #8f7560 (OSM) · monument 09095582 09095583
-  a23: { body: 'stucco', col: '#8f7560', base: 'stucco', h0: 4.6, st: 2.88, sill: 2, roof: '#4a4a48' },
-  // 32 (R) · 4 storeys, 19/19 m · 1888 · monument 09095582
-  a32: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 31+33 (L) · 4 storeys, 21/22 m · 1888 · monument 09095582
-  a31: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 34 (R) · 4 storeys, 16/20 m · 1904 · monument 09095582
-  a34: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.67, sill: 2 },
-  // 36 (R) · 2 storeys, 7/13 m · 1736 · monument 09095582 09095638
-  a36: { body: 'stucco', col: '#cfc6b2', base: 'stucco', sill: 2, roof: '#a85a48' },
-  // 38 (R) · 2 storeys, 8/12 m · 1718 · colour #BCB08B (OSM) · monument 09095582 09095639
-  a38: { body: 'stucco', col: '#BCB08B', base: 'stucco', h0: 4.6, st: 3.60, sill: 2, roof: '#a85a48' },
-  // 39 (L) · 3 storeys, 13/17 m · block: ? · monument 09095582
-  a39: { body: 'modern', col: '#cfc6b2', base: 'modern', h0: 4.6, st: 4.05, roof: '#a85a48' },
+  // north of Freiheit (L) · 1 storey, 4/7 m · restaurant ·· seen 2025: low, red tiles, red awnings along the garden
+  ax_1: { body: 'plain', col: '#e6dfcf', line: '#efe9dc', base: 'stucco', h0: 3.4, slope: '#b5523f', cornice: 0.25, ground: 'swds', awn: '#b3283a', aus: [[0.3, 'SUSHI', '#8a2430', '#ffe9c9']] },
+  // Freiheit 17 (L) · 3 storeys, 15 m · 1894 · monument 09095582 ·· seen 2025: white, 8 axes, red mansard, the narrow part at the left a storey lower under grey zinc
+  ax_2: { body: 'plain', col: '#e9e7de', line: '#f1efe7', base: 'stucco', h0: 4.2, st: 3.55, bay: 2.2, sill: 2, eave: 11.3, slope: '#b8463a', cornice: 0.45, ground: 'wwwdwwww', awnAuto: 0, balc: [{ every: 9, off: 4, w: 1.6, from: 0, to: 0, d: 0.9 }], at: w => (w.l < 7.6 ? { eave: null, st: 5.5 } : {}) },
+  // 4 (R) · 4 storeys, 14/19 m · 1888 · monument 09095582 ·· seen 2025: pale grey, dark shops, two bays of two storeys at the ends with white caps, a row of small windows under a hipped slate roof
+  a4: { body: 'altbau', levels: [[0.68, 'altbau'], [1, 'paar']], col: '#c9c7bf', line: '#e4e2da', base: 'shop', baseCol: '#4c4a47', h0: 4.2, st: 3.35, bay: 2.38, sill: 2, slope: '#66696d', slopeSkin: 'tile', cornice: 0.6, age: 'old', bays: [{ u: 0.12, w: 2.9, d: 0.75, from: 0, to: 2, bay: 1.45, col: '#d6d4cc', roof: '#e9e8e2' }, { u: 0.88, w: 2.9, d: 0.75, from: 0, to: 2, bay: 1.45, col: '#d6d4cc', roof: '#e9e8e2' }] },
+  // 6 (R) · 1864 · monument 09095582 ·· seen 2025: ochre, 2 storeys, 5 axes, gateway at the left, name in a frieze over the shops, red tiles with three pale dormers
+  a6: { body: 'altbau', col: '#cfa968', line: '#e2c58c', base: 'stucco', baseCol: '#c2995a', h0: 4.1, st: 3.9, bay: 2.9, sill: 1, eave: 8.1, slope: '#b5493c', cornice: 0.45, dorm: 4.6, dormCol: '#c9ced0', ground: 'gsdss', pass: 1, aus: [[0.62, 'GRIECHE', '#27407c', '#f4eed8']] },
+  // 8 (R) · 2 storeys, 9/11 m · monument 09095582 ·· seen 2025: cream yellow, 3 axes, flat roof of green grey felt
+  a8: { body: 'altbau', col: '#e6d6a2', line: '#f0e5c2', base: 'stucco', h0: 4, st: 4.6, bay: 2.7, sill: 1, slope: '#7d877d', slopeSkin: 'bitumen', roof: '#7d877d', cornice: 0.4, ground: 'wdw' },
+  // 10 (R) · 2 storeys and mansard, 11/14 m · 1711, merchant Puchow, cigar factory in the yard 1896 · monument 09095631 ·· seen 2025: cream, 8 axes, stone door in the middle, three bat dormers in red tiles, the north side yellow with dark timber
+  a10: { body: 'altbau', col: '#e9e4d2', line: '#f4f1e6', base: 'stucco', h0: 3.9, st: 3.6, bay: 2.54, sill: 1, eave: 7.5, slope: '#b75a48', cornice: 0.55, ground: 'wwwdswss', awnAuto: 0, at: w => (w.dir === 'N' ? { col: '#d8b45e', eave: 7.5, cornice: 0.1 } : {}) },
+  // between 10 and 12 (R) · 2 storeys, 10 m ·· seen 2025: narrow, white and flat, one wide shop window
+  ax_5: { body: 'altbau', col: '#e8e7e2', line: '#efeeea', base: 'shop', baseCol: '#8a4a3c', h0: 4.3, st: 4.9, bay: 2.5, cornice: 0.2, roof: '#84837e', age: 'mid', aus: [[0.7, 'PIZZA', '#2f5d3a', '#f4eed8']] },
+  // 12 (R) · 2 storeys, 7/11 m · monument 09095582 ·· seen 2025: cream, red tiles, two gabled dormers, wine red gate
+  a12: { body: 'altbau', col: '#ebe2c8', line: '#f3eddb', base: 'stucco', baseCol: '#dfd3b4', h0: 3.7, st: 3.3, bay: 2.5, sill: 1, slope: '#b2533f', cornice: 0.4, ground: 'sdswgs', pass: 0, doorCol: '#7a2f38', aus: [[0.15, 'CAFÉ', '#3a2c20', '#f0d9a8'], [0.8, 'KNEIPE', '#24573f', '#f4eed8']] },
+  // 14 (R) · 2 storeys, 8/11 m · 1726 · monument 09095582 ·· seen 2025: warm white, 8 axes, long roof of old brown tiles
+  a14: { body: 'altbau', col: '#ece6d8', line: '#f4f0e6', base: 'stucco', baseCol: '#e2dac8', h0: 3.8, st: 3.4, bay: 2.41, sill: 1, slope: '#6f5247', cornice: 0.4, ground: 'sswdsssg', aus: [[0.4, 'KÜCHEN', '#f2efe4', '#3a2c20']] },
+  // Laurenzstraße 1 (L) · 1852, changed 1935 · monument 09095633 ·· seen 2025: low yard row, empty for long
+  ax_6: { body: 'altbau', col: '#cdbfa4', line: '#dbd0b8', base: 'stucco', h0: 4, st: 3.6, bay: 2.9, slope: '#8f4d40', cornice: 0.3, ground: 'wdww', dirt: 1.6 },
+  // behind 15 (L) · 1 storey ·· seen 2025: architects under a pale zinc roof with skylights
+  ax_7: { body: 'altbau', col: '#dfddd5', slope: '#a9b4bb', slopeSkin: 'seam', roof: '#a9b4bb', fine: 0, over: 2, st: 4.2 },
+  // behind 16 (R) · 1 storey ·· the way to the yard
+  ax_8: { body: 'altbau', col: '#e2dccb', slope: '#6f5247', fine: 0, st: 4.4 },
+  // 15 (L) · 2 storeys, 10/14 m · about 1770, Andersonsches Palais · monument 09095634 ·· seen 2025: salmon pink, 8 axes, gateway in the middle, red mansard with eyebrow dormers
+  a15: { body: 'altbau', col: '#d8a18a', line: '#ecd2c0', base: 'stucco', baseCol: '#cf937c', h0: 4.4, st: 4.2, bay: 2.45, sill: 2, eave: 8.7, slope: '#ad4a3c', cornice: 0.6, ground: 'ssgw', pass: 1, chim: 1 },
+  // 16 (R) · 5 storeys, 18/20 m · 1907 · monument 09095582 ·· seen 2025: white, 8 axes, a gable over each end, red mansard between them
+  a16: { body: 'altbau', col: '#e9e9e6', line: '#f3f3f0', base: 'shop', baseCol: '#b9b6ad', h0: 4.2, st: 3.65, bay: 2.31, sill: 2, eave: 15.2, slope: '#b2443a', cornice: 0.5, dorm: 5, dormCol: '#d5d8d8', bays: [{ u: 0.14, w: 3.9, d: 0.7, from: 0, to: 2, bay: 1.95 }, { u: 0.86, w: 3.9, d: 0.7, from: 0, to: 2, bay: 1.95 }], gables: [{ u: 0.14, w: 4.2, h: 3.9, d: 0.06, shape: 'round', deep: 3.4, roof: '#8d9498' }, { u: 0.86, w: 4.2, h: 3.9, d: 0.06, shape: 'round', deep: 3.4, roof: '#8d9498' }], aus: [[0.3, 'CAFÉ', '#5a2f1c', '#f0d9a8'], [0.8, 'FRISEUR', '#f2efe4', '#1f3f63']] },
+  // 18 (R) · 4 storeys, 16/19 m · 1906 · monument 09095582 ·· seen 2025: cream, one round gable left of the middle, balconies at the right end, red awning of the baker
+  a18: { body: 'altbau', col: '#ebe3cc', line: '#f4efdf', base: 'shop', baseCol: '#c9bfa6', h0: 4.2, st: 3.75, bay: 2.31, sill: 1, eave: 15.4, slope: '#b8492f', cornice: 0.5, gables: [{ u: 0.36, w: 4.6, h: 4, d: 0.06, shape: 'round', deep: 3.6 }], bays: [{ u: 0.36, w: 4.6, d: 0.22, cut: 0.01, bay: 2.3 }], balc: [{ every: 9, off: 7, w: 1.7, from: 0, to: 2, d: 1.2 }, { every: 9, off: 0, w: 1.7, from: 0, to: 2, d: 1.2 }], awn: '#c2242e', awnIf: k => k < 2, aus: [[0.2, 'BÄCKEREI', '#7a4a22', '#fff1d6'], [0.7, 'FOTO', '#e8c522', '#1a1a1a']] },
+  // 19 (L) · 4 storeys, 13/16 m · after 1990 ·· seen 2025: three white and grey houses side by side: dark loggias, a front with big squares of glass, small windows round the corner under a barrel of zinc
+  a19: { body: 'gitter', col: '#d3d6d9', line: '#dfe2e4', base: 'lobby', baseCol: '#b9bdc0', h0: 3.9, st: 3, slope: '#a7b3bd', slopeSkin: 'seam', roof: '#8e867c', cornice: 0.14, belt: 0.12, age: 'new', yard: '#d9dadb', at: w => (w.dir === 'W' && w.z < 8390 ? { body: 'loch', col: '#c3c8cd', st: 2.7, balc: [{ every: 2, off: 0, w: 1, kind: 'loggia', rail: '#59626b' }] } : w.dir === 'W' && w.l > 6 ? {} : { body: 'loch', col: '#e4e6e8' }), aus: [[0.75, 'BÄCKEREI', '#7a4a22', '#fff1d6']] },
+  // 20 (R) · 4 storeys, 20 m · 1906 · monument 09095582 ·· seen 2025: greyish beige, a bay with balconies in the middle, wine red mansard with one gabled dormer, wine red awnings
+  a20: { body: 'altbau', col: '#cfc8b6', line: '#e4decd', base: 'stucco', baseCol: '#b8b09c', h0: 4.3, st: 3.75, bay: 2.05, sill: 2, eave: 15.6, slope: '#6e2f36', slopeSkin: 'tile', cornice: 0.55, bays: [{ u: 0.5, w: 3.3, d: 0.75, from: 0, to: 2, bay: 1.1, balcony: {} }], gables: [{ u: 0.5, w: 2.6, h: 2.9, d: -0.25, deep: 3, roof: '#7d8f88' }], ground: 'ssdss', awn: '#7a2036', awnIf: () => 1, aus: [[0.8, 'WEIN', '#5a1836', '#f3e7c6']] },
+  // 22 (R) · 10/15 m · 1825, the old town pharmacy · monument 09095582 ·· seen 2025: cream stucco, two tall storeys, hoods over the windows, red hipped roof with round zinc dormers
+  a22: { body: 'stucco', col: '#ebe6d6', line: '#f6f2e6', base: 'stucco', baseCol: '#ddd5c0', h0: 4.5, st: 5, bay: 2.33, sill: 2, slope: '#c4523a', cornice: 0.75, dorm: 3.2, dormCol: '#aeb6ba', ground: 'ssws', at: w => (w.dir === 'S' ? { bay: 2.9 } : {}), awnAuto: 0, aus: [[0.7, 'REISEN', '#b3202a', '#f4f2ec']] },
+  // 21 (L) · Rathaus, 1901 to 1904, Hans Schütte and Hugo Kinzer · monument 09095583 ·· tower and street fronts stand in district `outer`. Ours: the bent wing across the yard, and in extras.js the wing along Rosenstraße. Seen 2025: dark red brick, round arches at the foot, white windows, a row of small ones under red tiles
+  a23: { body: 'rath', levels: [[0.24, 'rathbogen'], [0.83, 'rath'], [1, 'rathband']], col: '#8f5042', line: '#7a4236', yard: '#8f5042', over: 2, slope: '#b5452f', cornice: 0.35, fine: 0, st: 3.5, at: w => (w.dir === 'S' && w.z > 8503 ? { body: 'altbau', levels: null, col: '#dfd3b4', st: 3.6, bay: 3.4 } : {}) },
+  // 32 (R) · 4 storeys, 19 m · 1888 · monument 09095582 ·· seen 2025: grey, behind a scaffold, two bays with pale caps, slate front with six white dormers
+  a32: { body: 'stucco', col: '#b9b8b2', line: '#d8d7d0', base: 'shop', baseCol: '#8e8c86', h0: 4.2, st: 3.6, bay: 2.06, sill: 2, eave: 15.1, slope: '#5b5f64', slopeSkin: 'tile', roof: '#5f6162', cornice: 0.65, bays: [{ u: 0.15, w: 2.8, d: 0.75, from: 0, to: 2, bay: 1.4, roof: '#dcdcd6' }, { u: 0.85, w: 2.8, d: 0.75, from: 0, to: 2, bay: 1.4, roof: '#dcdcd6' }], aus: [[0.4, 'EIS', '#d86a94', '#fff6ee']] },
+  // 31, 33, Grünstraße 25 (L) · 4 storeys, 21 m · 1888, home of the Schlossplatztheater · monument 09095582 ·· seen 2025: red brick in white stucco, corner bay, white gables in a slate mansard, a dark onion on the corner
+  a31: { body: 'ziegel', col: '#8c4a40', line: '#eceae2', base: 'shop', baseCol: '#e2dfd5', h0: 4.4, st: 4.1, bay: 2.13, sill: 2, eave: 16.7, slope: '#50555b', slopeSkin: 'tile', roof: '#55585a', cornice: 0.7, age: 'old', frame: 'white', bays: [{ u: 0.5, w: 4.4, d: 0.7, from: 0, to: 2, bay: 2.2, balcony: {} }], turret: { x: 11097.4, z: 8508.2, r: 2.3, y0: 4.4, y1: 17.4, from: -150, to: 20, n: 5, style: 'paar3', col: '#e6e3da', roof: '#474b50', hat: [[2.7, 0], [2.2, 0.5], [1.7, 1.8], [1.2, 3], [1, 3.4], [1, 5], [1.3, 5.1], [1.6, 5.9], [1.5, 6.6], [1.1, 7.3], [0.4, 8], [0.12, 9], [0.01, 10.4]] }, awn: '#e6e1d2', awnIf: k => k > 1, dirt: 0.4, mend: 0, aus: [[0.3, 'THEATER', '#1f1f1f', '#e8b36a'], [0.65, 'EIS', '#d86a94', '#fff6ee']] },
+  // 34 (R) · 4 storeys, 16/20 m · 1904 · monument 09095582 ·· seen 2025: sand coloured, bay in the middle under a zinc cap, wide window groups, orange red mansard
+  a34: { body: 'altbau', col: '#d9ccab', line: '#eadfc4', base: 'shop', baseCol: '#bfb293', h0: 4.2, st: 3.75, bay: 2.2, sill: 1, slope: '#cf5636', cornice: 0.55, bays: [{ u: 0.36, w: 3.4, d: 0.8, from: 0, to: 3, bay: 1.13, roof: '#a3aaac', style: 'paar3' }], balc: [{ every: 9, off: 4, w: 1.6, from: 0, to: 2, d: 1.1 }], aus: [[0.25, 'DÖNER', '#c23a2a', '#ffe9c9'], [0.8, 'UHREN', '#1f3f63', '#f2efe4']] },
+  // 36 (R) · 2 storeys, 7/13 m · 1736, Gravius · monument 09095638 ·· seen 2025: brown grey, mossy red tiles, two long shed dormers, one orange awning over the whole restaurant
+  a36: { body: 'altbau', col: '#cabda4', line: '#dccfb6', base: 'stucco', baseCol: '#6e5a49', h0: 3.6, st: 3.4, bay: 2.23, sill: 1, slope: '#984a3f', cornice: 0.35, ground: 'sdsss', awn: '#d9822f', awnIf: k => k > 1, aus: [[0.2, 'BLUMEN', '#24573f', '#f4eed8']] },
+  // 38 (R) · 2 storeys, 8/12 m · 1718, Peter Rösicke · monument 09095639 ·· seen 2025: ochre, 8 axes, brown shop front, three eyebrows in red tiles, a round tree in front of the south gable
+  a38: { body: 'altbau', col: '#e2c98c', line: '#efdfb4', base: 'stucco', baseCol: '#a98b5c', h0: 3.9, st: 3.9, bay: 2.78, sill: 1, slope: '#b1503f', cornice: 0.45, ground: 'swsdswsg', pass: 0, at: w => (w.dir === 'S' ? { base: 'altbau', h0: 3.9 } : {}), aus: [[0.7, 'BURGER', '#b3202a', '#f4f2ec']] },
+  // 39 (L) · 3 storeys, 13/17 m ·· seen 2025: stands alone before the palace bridge, white, steep red roof with dormers on both sides
+  a39: { body: 'altbau', col: '#ece8dc', line: '#f4f1e8', base: 'stucco', h0: 4, st: 4, bay: 2.8, sill: 1, slope: '#b84c3a', cornice: 0.45, dorm: 4.6, dormCol: '#d8d2c4', ground: 'wwdww', over: 2 },
+  // Freiheit 1 (L) · 4 storeys, 18/23 m · 1905 to 1906, for the Kredit-Verein Köpenick · monument 09095648 ·· seen 2025: white, the blunt corner to the square with a green copper tower, white gables in a red mansard, rows of skylights
+  ax_3: { body: 'stucco', col: '#e6e5df', line: '#f3f2ec', base: 'vault', baseCol: '#cbc8bf', h0: 4.8, st: 3.75, bay: 2.45, sill: 2, eave: 16.1, slope: '#b8443a', cornice: 0.75, pil: [3, 0.45, 0.12], turret: { x: 11204.5, z: 8266.2, r: 2.35, y0: 4.8, y1: 18.8, from: -172, to: -8, n: 5, style: 'paar3', col: '#e9e8e2', roof: '#7da892', hat: [[2.8, 0], [2.4, 0.5], [1.75, 1.6], [1.5, 2], [1.5, 3.8], [1.85, 3.9], [1.35, 4.8], [0.8, 5.3], [0.7, 6.4], [0.9, 6.5], [0.4, 7.4], [0.06, 9]] }, bays: [{ u: 0.5, w: 4.2, d: 0.7, from: 0, to: 2, bay: 2.1, on: [11212, 8256], balcony: {} }, { u: 0.55, w: 4.2, d: 0.7, from: 0, to: 2, bay: 2.1, on: [11214, 8279], balcony: {} }], gables: [{ u: 0.5, w: 4.6, h: 3.6, d: 0.06, shape: 'round', on: [11212, 8256] }, { u: 0.55, w: 4.6, h: 3.6, d: 0.06, shape: 'round', on: [11214, 8279] }, { u: 0.86, w: 3.4, h: 2.8, d: 0.06, shape: 'round', on: [11214, 8279] }], aus: [[0.2, 'APOTHEKE', '#b3202a', '#f4f2ec'], [0.8, 'BANK', '#1f3f63', '#f2efe4']] },
+  // 9 (L) · St. Laurentius, 1838 to 1841, Butzke and Gottfried Thiele · monument 09095584 ·· seen 2025: tower of dark red brick with round arches and clocks, slim slate spire. The nave had its roof off that summer, here it has tiles again
+  ax_4: { body: 'kirche', col: '#94564a', line: '#a86a5a', yard: '#94564a', slope: '#a5503f', slopeSkin: 'pan', over: 2, cornice: 0.4, fine: 0, st: 11.5, at: w => (w.h > 30 ? { body: 'brick', levels: [[0.2, 'brick'], [0.36, 'schall'], [0.55, 'schall'], [0.78, 'brick'], [1, 'schall3']], st: 6, cornice: 0.5 } : w.l < 4.4 || w.y0 > 2 ? { body: 'brick', top: 'brick' } : {}) },
 };
 /** Houses that get a name on the map: id: [name, shown within so many metres, one short line]. */
-export const SIGHTS = {};
+export const SIGHTS = {
+  ax_4: ['St. Laurentius', 45, 'Brick, round arches, 1841. Older churches stood on the same spot'], a15: ['Andersonsches Palais', 28, 'A privy councillor built it for himself about 1770'], a10: ['Alt-Köpenick 10', 26, 'Merchant’s house of 1711, one of the oldest here'],
+  ax_3: ['Kredit-Verein Köpenick', 34, 'Savings, a corner and a copper tower, 1906'], a31: ['Schlossplatztheater', 34, 'A small stage behind red brick and white stucco'],
+};

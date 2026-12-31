@@ -1,57 +1,49 @@
-// Berlin Life — gruenstrasse/houses: how every house of Grünstraße looks, from one end to the other. The line above a house says what is known for certain. How to describe a house: docs/STREETS.md.
+// Berlin Life — gruenstrasse/houses: how every house of Grünstraße looks, from one end to the other. The line above a house says what is known for certain and what was seen on the oblique photos of 2025. How to describe a house: docs/STREETS.md.
 export const LOOK = {
-  // Alt-Köpenick 36 (R) · 2 storeys, 7/13 m · 1736 · monument 09095582 09095638
-  gx_1: { body: 'stucco', col: '#cfc6b2', base: 'stucco', sill: 2, roof: '#a85a48' },
-  // Alt-Köpenick 34 (L) · 4 storeys, 16/20 m · 1904 · monument 09095582
-  gx_2: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.67, sill: 2 },
-  // Alt-Köpenick 32 (L) · 4 storeys, 19/19 m · 1888 · monument 09095582
-  gx_3: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 25 (L) · 4 storeys, 21/22 m · 1888 · monument 09095582
-  g25: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 24 (L) · 4 storeys, 19/21 m · 1892 · monument 09095582
-  g24: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 23 (L) · 4 storeys, 20/21 m · 1892 · monument 09095582
-  g23: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 4 (R) · 4 storeys, 3/3 m · block: bis 1900 · monument 09095582
-  g4: { body: 'stucco', col: '#cfc6b2', base: 'stucco', sill: 2 },
-  // 22 (L) · 2 storeys, 8/12 m · 1656 · monument 09095582
-  g22: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.30, sill: 2 },
-  // 5 (R) · 3 storeys, 11/14 m · 1801 · monument 09095582
-  g5: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.30, sill: 2 },
-  // 7 (R) · 4 storeys, 16/18 m · block: bis 1900 · monument 09095582
-  g7: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.80, sill: 2 },
-  // 21 (L) · 4 storeys, 18/22 m · 1876 · monument 09095582
-  g21: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 9 (R) · 3 storeys, 11/14 m · 1801 · monument 09095582
-  g9: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.15, sill: 2 },
-  // 20 (L) · 3 storeys, 14/14 m · 1901 · monument 09095582
-  g20: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 19 (L) · 5 storeys, 16/16 m · block: bis 1900 · monument 09095582
-  g19: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.85, sill: 2 },
-  // 10 (R) · 3 storeys, 15/19 m · 1875 · monument 09095582
-  g10: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.60, sill: 2 },
-  // 18 (L) · 5 storeys, 18/19 m · block: bis 1900 · monument 09095582
-  g18: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.35, sill: 2 },
-  // 17 (L) · 4 storeys, 16/19 m · 1901 · monument 09095582
-  g17: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.90, sill: 2 },
-  // 11 (R) · 4 storeys, 16/19 m · 1906 · monument 09095582
-  g11: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.73, sill: 2 },
-  // 16 (L) · 5 storeys, 17/18 m · 1985 · monument 09095582
-  g16: { body: 'punch', col: '#cfc6b2', base: 'shop', h0: 4.6, st: 3.00 },
-  // 15 (L) · 4 storeys, 17/20 m · 1876 · monument 09095582
-  g15: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.10, sill: 2 },
-  // 12 (R) · 2 storeys, 7/11 m · 1991 · monument 09095582
-  g12: { body: 'modern', col: '#cfc6b2', base: 'shop' },
-  // 14 (L) · 5 storeys, 16/20 m · block: bis 1900 · monument 09095582
-  g14: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.75, sill: 2 },
-  // 13 (R) · 4 storeys, 16/19 m · 1890 · monument 09095582
-  g13: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.93, sill: 2 },
-  // Kietzer Straße 7 (L) · 6 storeys, 14/19 m · block: bis 1900 · monument 09095582
-  gx_4: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 2.70, sill: 2 },
-  // Kietzer Straße 5 (R) · 4 storeys, 17/21 m · 1894 · monument 09095582
-  gx_5: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 4.03, sill: 2 },
-  // Kietzer Straße 12 (R) · 4 storeys, 16/18 m · 1891 · monument 09095582
-  gx_6: { body: 'stucco', col: '#cfc6b2', base: 'stucco', h0: 4.6, st: 3.90, sill: 2 },
+  // 24 (L) · 4 storeys, 19/21 m · 1892 · monument 09095582 ·· seen 2025: white in the middle, a bay of red brick under a round gable at each end, orange mansard with three round zinc dormers
+  g24: { body: 'altbau', col: '#e9e8e1', line: '#f3f2ec', base: 'shop', baseCol: '#c8c4b8', h0: 4.3, st: 3.95, bay: 2.1, sill: 2, eave: 16.2, slope: '#c9523a', roof: '#5d6060', cornice: 0.6, bays: [{ u: 0.115, w: 3.5, d: 0.75, from: 0, to: 3, bay: 1.75, col: '#8a473c', style: 'ziegel' }, { u: 0.885, w: 3.5, d: 0.75, from: 0, to: 3, bay: 1.75, col: '#8a473c', style: 'ziegel' }], gables: [{ u: 0.115, w: 3.7, h: 3.4, d: 0.5, shape: 'round', col: '#8a473c', roof: '#8d9498', deep: 3 }, { u: 0.885, w: 3.7, h: 3.4, d: 0.5, shape: 'round', col: '#8a473c', roof: '#8d9498', deep: 3 }], awn: '#dcdccb', awnIf: () => 1, aus: [[0.3, 'APOTHEKE', '#b3202a', '#f4f2ec'], [0.8, 'POST', '#e8c522', '#1a1a1a']] },
+  // 23 (L) · 4 storeys, 20/21 m · 1892 · monument 09095582 ·· seen 2025: white bays under pointed gables at the ends, the field between them red brick, a row of dark dormers, balconies
+  g23: { body: 'ziegel', col: '#95493f', line: '#eceae3', base: 'shop', baseCol: '#d9d6cb', h0: 4.3, st: 4.05, bay: 2.12, sill: 2, eave: 16.5, slope: '#4e5256', slopeSkin: 'tile', roof: '#5d6060', cornice: 0.6, age: 'old', frame: 'white', bays: [{ u: 0.14, w: 4.4, d: 0.75, from: 0, to: 3, bay: 2.2, col: '#ebe9e2', style: 'altbau' }, { u: 0.86, w: 4.4, d: 0.75, from: 0, to: 3, bay: 2.2, col: '#ebe9e2', style: 'altbau' }], gables: [{ u: 0.14, w: 4.2, h: 3.5, d: 0.5, col: '#ebe9e2', roof: '#8d9498', deep: 3 }, { u: 0.86, w: 4.2, h: 3.5, d: 0.5, col: '#ebe9e2', roof: '#8d9498', deep: 3 }], balc: [{ every: 9, off: 3, w: 1.8, from: 0, to: 0, d: 0.9 }], awn: '#dcdccb', awnIf: k => k > 1, dirt: 0.5, mend: 0, aus: [[0.6, 'SCHUHE', '#4a2a1c', '#f3d9a8']] },
+  // 22 (L) · 2 storeys, 8/12 m · 1656 on the map, the oldest house of the street · monument 09095582 ·· seen 2025: low and long, white, round the bend to Böttcherstraße, old brown tiles, small red gabled dormers
+  g22: { body: 'altbau', col: '#ebe8df', line: '#f4f2ea', base: 'stucco', baseCol: '#ddd8ca', h0: 3.9, st: 3.6, bay: 2.3, sill: 1, slope: '#7d564c', cornice: 0.4, ground: 'swsdswsgsw', awn: '#8f3a44', awnIf: k => k === 2 || k === 6, aus: [[0.25, 'STOFFE', '#5a2a6c', '#f4eed8'], [0.7, 'MODE', '#1f1f1f', '#f2efe4']] },
+  // 21 (L) · corner of Böttcherstraße · 4 storeys, 18/22 m · 1876 · monument 09095582 ·· seen 2025: pink between ochre stucco, ground floor of sandstone, slate mansard with ochre dormers
+  g21: { body: 'altbau', col: '#cf8b84', line: '#d6b47c', base: 'stucco', baseCol: '#bda57e', h0: 4.4, st: 3.7, bay: 2.1, sill: 2, eave: 15.6, slope: '#565c66', slopeSkin: 'tile', cornice: 0.8, belt: 0.35, dorm: 3.4, dormCol: '#d6b47c', pil: [4, 0.6, 0.14], ground: 'ssdsssss', balc: [{ every: 9, off: 6, w: 1.6, from: 1, to: 2, d: 1 }], aus: [[0.25, 'CAFÉ', '#3a2c20', '#f0d9a8'], [0.8, 'SPÄTI', '#27407c', '#f4eed8']] },
+  // 20 (L) · 3 storeys, 14 m · 1901 · monument 09095582 ·· seen 2025: narrow and white, windows two by two, wine red mansard, brown gate at the right
+  g20: { body: 'altbau', col: '#e9e9e5', line: '#f3f3ef', base: 'stucco', h0: 4.1, st: 3.6, bay: 1.93, sill: 1, eave: 11.3, slope: '#8b2f33', cornice: 0.4, ground: 'ssg', pass: 0, doorCol: '#5b3626', gables: [{ u: 0.7, w: 2, h: 1.9, d: -0.3, deep: 2.6, roof: '#8b2f33' }] },
+  // 19 (L) · 5 storeys, 16 m · after 1990 ·· seen 2025: corn yellow, dark glass and grey railings in the middle, brown windows
+  g19: { body: 'loch', top: 'loch', topCol: '#e0b86a', col: '#e0b86a', line: '#ecd092', h0: 3, st: 3.2, bay: 2.6, roof: '#8b8a85', cornice: 0.2, age: 'new', aus: [[0.7, 'HÖREN', '#1f3f63', '#f2efe4']] },
+  // 18 (L) · 5 storeys, 18/19 m · after 1990 ·· seen 2025: white, a round front of glass in yellow frames in the middle, yellow windows on both sides, terraces with red walls on top
+  g18: { body: 'gelb', col: '#ebeae4', line: '#f2f1ec', base: 'shop', baseCol: '#d9cfae', h0: 3.9, st: 3.45, bay: 3.9, cornice: 0.3, roof: '#77766f', age: 'new', at: w => (w.x > 11228.4 && w.x < 11234.8 && w.z > 8510.5 ? { body: 'gelbglas', col: '#e6c766', bay: 1.15 } : {}), aus: [[0.15, 'MODE', '#8a2430', '#ffe9c9'], [0.85, 'TEE', '#24573f', '#f4eed8']] },
+  // 17 (L) · 4 storeys, 16/19 m · 1901 · monument 09095582 ·· seen 2025: grey stucco with pilasters, 6 axes, balconies in the middle, brown mansard
+  g17: { body: 'stucco', col: '#c3bfb5', line: '#dad6cb', base: 'stucco', baseCol: '#a59f92', h0: 4.1, st: 3.4, bay: 1.95, sill: 2, slope: '#5a3b36', slopeSkin: 'tile', top: 'wall', topCol: '#5a3b36', cornice: 0.5, pil: [2, 0.35, 0.1], ground: 'ssdss', balc: [{ every: 9, off: 2, w: 1.8, from: 1, to: 2, d: 1 }], awn: '#5a2f1c', awnIf: k => k < 2, aus: [[0.75, 'SCHOKOLADE', '#4a2a1c', '#f3d9a8']] },
+  // 16 (L) · 5 storeys, 17/18 m · 1985 · monument ensemble ·· seen 2025: smooth and warm white, 4 axes, narrow orange roof, the gap filler of the GDR
+  g16: { body: 'altbau', col: '#e9e4d6', line: '#eee9dd', base: 'shop', baseCol: '#c5b9a2', h0: 3.8, st: 3.15, bay: 2.17, slope: '#cf5638', cornice: 0.2, age: 'mid', frame: 'brown', aus: [[0.4, 'SOFTEIS', '#d86a94', '#fff6ee']] },
+  // 15 (L) · 4 storeys, 17/20 m · 1876 · monument 09095582 ·· seen 2025: cream, fields of old pink between the windows, 6 axes, brown shop windows, weathered tiles
+  g15: { body: 'altbau', col: '#ebe3d0', line: '#f3eddf', base: 'stucco', baseCol: '#8f6f58', h0: 4.4, st: 4.05, bay: 2.1, sill: 1, slope: '#8d665b', cornice: 0.5, ground: 'sssds', aus: [[0.3, 'PAPIER', '#1f3f63', '#f2efe4']] },
+  // 14 (L) · corner of Kietzer Straße · 4 storeys, 16/20 m · monument ensemble ·· seen 2025: cream, low rust red ground floor, weathered tiles, two pale bands, the bookshop
+  g14: { body: 'altbau', col: '#e8dfc6', line: '#f1ead6', base: 'stucco', baseCol: '#a2604f', h0: 3.9, st: 3.75, bay: 2.5, sill: 1, slope: '#86635a', cornice: 0.5, ground: 'ssdsssss', awn: '#6b2f33', awnIf: k => k > 5, aus: [[0.8, 'BÜCHER', '#23211f', '#f3e7c6']] },
+  // Kietzer Straße 7 (L) · 5 storeys, 14/19 m ·· seen 2025: white, an eight sided corner tower under red tiles, a row of small red dormers, low ground floor of stone
+  gx_4: { body: 'loch', col: '#e6e5df', line: '#efeee9', base: 'arcade', baseCol: '#c6bda8', h0: 3.6, st: 3.05, bay: 2.3, slope: '#b2473b', roof: '#6d6e6c', cornice: 0.35, dorm: 2.6, dormCol: '#b2473b', age: 'new', turret: { x: 11299.2, z: 8479.6, r: 3.3, y0: 3.6, y1: 15.6, from: -165, to: 5, n: 5, hat: 'cone', h: 4.6, roof: '#b2473b', style: 'turmglas', st: 3 }, aus: [[0.4, 'OPTIKER', '#1f3f63', '#f2efe4']] },
+  // 4 (R) · corner of the square · 4 storeys · monument 09095582 ·· seen 2025: ochre and yellow stucco, five white round dormers in a row, round shop arches, a bare wall to the square. The survey only has its foot, the height is that of the photo
+  g4: { body: 'altbau', col: '#cda766', line: '#e6d3a4', base: 'vault', baseCol: '#b89a68', h0: 4.2, st: 3.7, bay: 2.23, sill: 2, roof: '#5b5e5f', cornice: 0.8, pil: [2, 0.4, 0.12], age: 'old', at: w => (w.dir === 'W' ? { body: 'altbau', base: 'altbau', col: '#e4e0d6', bay: 5.2, pil: null, sill: 0, cornice: 0.15 } : w.dir === 'S' ? { col: '#d8b05a', base: null, pil: null } : {}), awn: '#7a2036', awnIf: k => k === 1, aus: [[0.3, 'PHỞ', '#c23a2a', '#ffe9c9'], [0.8, 'WEIN', '#5a1836', '#f3e7c6']] },
+  // 5 (R) · 3 storeys, 11/14 m · 1801 · monument 09095582 ·· seen 2025: old rose, 4 axes, a dark steep roof between two high neighbours
+  g5: { body: 'altbau', col: '#d5a998', line: '#e8cbbd', base: 'stucco', baseCol: '#c49684', h0: 3.9, st: 3.65, bay: 2.2, sill: 1, slope: '#50383a', cornice: 0.4, dorm: 4.4, dormCol: '#a3a9ab', ground: 'sdss', aus: [[0.6, 'OPTIKER', '#1f3f63', '#f2efe4']] },
+  // 7 (R) · 5 storeys, 16/18 m · after 1990 ·· seen 2025: grey, two parts under dark flat roofs, tall dark windows, shops below
+  g7: { body: 'loch', col: '#bfc0be', line: '#cfd0ce', base: 'shop', baseCol: '#8f9293', h0: 3.8, st: 3.05, bay: 2.25, slope: '#474b52', slopeSkin: 'tile', roof: '#474b52', cornice: 0.2, age: 'new', at: w => (w.x > 11197 && w.dir === 'N' ? { col: '#d2cec4' } : {}), aus: [[0.6, 'FRISEUR', '#f2efe4', '#1f3f63']] },
+  // 9 (R) · 3 storeys, 11/14 m · 1801 · monument 09095582 ·· seen 2025: straw yellow, 7 axes, brown tiles, gateway in the middle
+  g9: { body: 'altbau', col: '#e0d09c', line: '#eee2ba', base: 'stucco', h0: 4, st: 3.45, bay: 2.21, sill: 2, slope: '#62463d', cornice: 0.45, ground: 'ssgss', pass: 1, aus: [[0.25, 'KOSMETIK', '#d9a8bd', '#3a2030']] },
+  // 10 (R) · 3 storeys, 15/19 m · 1875, once Hotel zum Kaiserhof · monument 09095582 ·· seen 2025: olive ochre stucco, 10 axes, wide gateway to a big yard, high orange roof with skylights
+  g10: { body: 'stucco', col: '#b9a673', line: '#d3c598', base: 'stucco', baseCol: '#a38f5f', h0: 4.8, st: 4.8, bay: 2.29, sill: 2, slope: '#c9523a', cornice: 0.8, belt: 0.35, ground: 'sssgssss', pass: 0, doorCol: '#6b2f30', pil: [5, 0.55, 0.14], yard: '#ccd2ba', awn: '#e6e1d2', awnIf: k => k > 5, aus: [[0.2, 'REPARATUR', '#1f3f63', '#f2efe4'], [0.8, 'CAFÉ', '#3a2c20', '#f0d9a8']] },
+  // 11 (R) · 4 storeys, 16/19 m · 1906 · monument 09095582 ·· seen 2025: cream, windows in groups, a tall slate gable in the middle with three round dormers, loggias at the right, wine red roof beside it
+  g11: { body: 'altbau', col: '#e3d8ba', line: '#f0e8d0', base: 'shop', baseCol: '#c2b594', h0: 4.2, st: 3.7, bay: 2.05, sill: 1, slope: '#7f3034', cornice: 0.5, belt: 0.3, balc: [{ every: 9, off: 0, w: 1.6, from: 0, to: 2, d: 1 }], aus: [[0.2, 'BÜCHER', '#23211f', '#f3e7c6'], [0.75, 'NAILS', '#d86a94', '#fff6ee']] },
+  // 12 (R) · 2 storeys, 7/11 m · rebuilt 1991 after the old house · monument ensemble ·· seen 2025: yellow ochre, 9 axes, long dark brown roof with six skylights
+  g12: { body: 'altbau', col: '#e0bd78', line: '#eed7a4', base: 'stucco', baseCol: '#cfa862', h0: 3.6, st: 3.2, bay: 2.36, sill: 1, slope: '#583f39', cornice: 0.4, ground: 'swswdsws' },
+  // 13 (R) · 4 storeys, 16/19 m · 1890 · monument 09095582 ·· seen 2025: dark red brick with stone hoods, 4 axes, brown tiles, black awning, wide window on the corner side
+  g13: { body: 'ziegel', col: '#7c4339', line: '#a87c68', base: 'stucco', baseCol: '#5f4a42', h0: 4.2, st: 4.05, bay: 2.25, sill: 2, slope: '#63463e', cornice: 0.65, age: 'old', frame: 'cream', ground: 'sdss', awn: '#2b2d30', awnIf: () => 1, aus: [[0.3, 'WEIN', '#5a1836', '#f3e7c6']] },
+  // Kietzer Straße 12 (R) · corner · 4 storeys, 16/18 m · 1891 · monument 09095582 ·· seen 2025: red brick with white stone, the corner bay in white with a small cap, bright red tiles with skylights
+  gx_6: { body: 'ziegel', col: '#94483c', line: '#dfdacb', base: 'stucco', baseCol: '#b9b09c', h0: 4.2, st: 4.05, bay: 2.1, sill: 2, slope: '#c04a40', cornice: 0.65, age: 'old', frame: 'white', turret: { x: 11294.2, z: 8509.2, r: 1.75, y0: 4.2, y1: 17.6, from: 70, to: 230, n: 4, hat: 'bell', h: 2.8, roof: '#9aa1a3', col: '#dcd7ca', style: 'schmal' }, aus: [[0.6, 'IMBISS', '#c23a2a', '#ffe9c9']] },
+  // Kietzer Straße 5 (R) · 4 storeys, 17/21 m · 1894 · monument 09095582 ·· seen 2025: grey cream stucco, two bays with much ornament, red tiles with rows of dormer windows
+  gx_5: { body: 'stucco', col: '#d3cab6', line: '#ece5d4', base: 'stucco', baseCol: '#a89d87', h0: 4.3, st: 4.1, bay: 2.2, sill: 2, slope: '#c44d3c', cornice: 0.8, belt: 0.3, dorm: 4.5, dormCol: '#c9c3b4', bays: [{ u: 0.3, w: 4.2, d: 0.8, from: 0, to: 2, bay: 2.1, roof: '#8d9498' }, { u: 0.5, w: 4.2, d: 0.8, from: 0, to: 2, bay: 2.1, roof: '#8d9498', on: [11316.5, 8528.4] }], ground: 'ssdsss', aus: [[0.3, 'SCHNEIDEREI', '#5a2a6c', '#f4eed8']] },
 };
 /** Houses that get a name on the map: id: [name, shown within so many metres, one short line]. */
-export const SIGHTS = {};
+export const SIGHTS = { g22: ['Grünstraße 22', 28, 'Low, crooked and older than nearly everything around it'], g10: ['Hotel zum Kaiserhof', 30, 'A hotel once. Ten windows wide and a gate for coaches'] };
