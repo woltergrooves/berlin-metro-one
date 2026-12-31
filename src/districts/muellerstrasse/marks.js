@@ -22,7 +22,7 @@ const STYLES = {
   schlitz: { bay: 2.58, st: 2.93, w: [0.98, 2.3, 0.25, 1], d: 0.3, look: 'panel', frame: '#3a3936', glass: '#23292c', lit: 0.4 }, hell: { bay: 2.7, st: 3.35, w: [1.45, 2.4, 0.3, 2], d: 0.24, look: 'panel', frame: '#5a5f61', glass: '#2a3439', lit: 0.4 }, steinraster: { bay: 2.1, st: 3.55, w: [1.1, 2.75, 0.4, 1], d: 0.42, look: 'panel', frame: '#5c5850', glass: '#2b353a', lit: 0.45 }, nordstein: { ...P, bay: 2.6, st: 3.85, w: [1.85, 1.9, 0.95, 2], d: 0.18, frame: '#6a7478', glass: '#2c3a42' },
   lese: { bay: 4.2, st: 4.9, w: [3.3, 3.6, 0.6, 1], d: 0.22, look: 'brick', frame: '#3b3a37', glass: '#33434a', lit: 0.6, shine: 0.45 }, pavillon: { bay: 3.4, st: 4, w: [3.2, 2.9, 0.2, 2], d: 0.35, look: 'panel', frame: '#4c4f4e', glass: '#2f3d42', lit: 0.8, shine: 0.45 }, rundglas: { bay: 1.4, st: 3.85, w: [1.32, 3.6, 0.12, 1], d: 0.06, look: 'panel', frame: '#e3e8e9', glass: '#4a666e', lit: 0.5, shine: 0.6 },
 };
-// The survey has the whole seat of Bayer (178) as one block of 24 metres, tower and courtyard alike. It goes out of the list here, extras.js builds it in its real parts.
-const AT = { ...DATA.AT }; delete AT.m178;
+// The survey has the whole seat of Bayer (178) as one block of 24 metres, tower and courtyard alike. It goes out of the list here, extras.js builds it in its real parts. The same for the foot of the town hall tower (sockel).
+const AT = { ...DATA.AT }; delete AT.m178; delete AT.sockel;
 export const ST = street({ ...DATA, AT }, { styles: STYLES });
 export const { groups, named, plates, sight } = ST.marks({ name: 'Müllerstraße', LOOK, EXTRA, SIGHTS, PLATES });

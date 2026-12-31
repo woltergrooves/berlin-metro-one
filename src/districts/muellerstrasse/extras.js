@@ -20,14 +20,14 @@ export const EXTRA = {
   m161: c => {
     const S = '#a79f91', L = '#c0b8a8', k = new Build(), T = [[-3022, -2815], [-3006, -2800]].map(p => c.wall(...p)), mid = c.wall(-3013, -2808), yaw = mid.yaw;
     for (const w of T) {
-      const [X, Z] = P(w.e, w.e.l / 2, -2.9), h = 3.05, q = [[-h, h], [h, h], [h, -h], [-h, -h]].map(([a, b]) => [X + Math.cos(yaw) * a + Math.sin(yaw) * b, Z - Math.sin(yaw) * a + Math.cos(yaw) * b]);
+      const [X, Z] = P(w.e, w.e.l / 2, -2.9), h = 3.2, q = [[-h, h], [h, h], [h, -h], [-h, -h]].map(([a, b]) => [X + Math.cos(yaw) * a + Math.sin(yaw) * b, Z - Math.sin(yaw) * a + Math.cos(yaw) * b]);
       for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; c.f.wall(a, b, 21.5, 26, S, 'kalk'); c.f.wall(a, b, 26, 31.6, S, 'schall', { st: 5.6, bay: 3.05 }); c.f.wall(a, b, 31.6, 32.4, L, 'kalk'); }
       k.at(X, 0, Z, yaw); for (const y of [21.4, 25.7, 32.2]) k.box(L, 6.6, 0.34, 6.6, 0, y, 0); k.spire('#83ad98', 4.75, 4.2, 0, 32.5, 0, 4); k.cyl('#8a8f86', 0.05, 0.03, 1.5, 0, 36.6, 0, 6).box('#8a8f86', 0.6, 0.07, 0.07, 0, 37.5, 0); k.at();
       patch(c, w.e, w.e.l / 2 - 1.2, w.e.l / 2 + 1.2, 6, 12.6, S, 'rund3', { st: 6.6, bay: 2.4 }, 0.06); patch(c, w.e, w.e.l / 2 - 2, w.e.l / 2 + 2, 15.6, 18.4, S, 'galerie', { st: 2.8 }, 0.06);
     }
-    const A = P(T[0].e, T[0].e.l / 2), B = P(T[1].e, T[1].e.l / 2), X = (A[0] + B[0]) / 2, Z = (A[1] + B[1]) / 2, w = Math.hypot(A[0] - B[0], A[1] - B[1]) - 6, F = (x, z) => [X + Math.cos(yaw) * x + Math.sin(yaw) * z, Z - Math.sin(yaw) * x + Math.cos(yaw) * z], wall = (y0, y1, s, o) => c.f.wall(F(-w / 2, 0.1), F(w / 2, 0.1), y0, y1, S, s, o);
-    wall(0, 7.6, 'kalk'); wall(7.6, 15.6, 'rund3', { st: 8 }); wall(15.6, 18.6, 'galerie', { st: 3 }); k.at(X, 0, Z, yaw); k.prism(S, [[-w / 2, 18.6], [w / 2, 18.6], [w / 2, 19.4], [0, 26.2], [-w / 2, 19.4]], 0.8, 0, 0, -0.7);
-    for (const s of [-1, 1]) k.bar(L, [s * w / 2, 19.4, 0], [0, 26.4, 0], 0.4, 1.1); k.box(L, 0.24, 2, 0.24, 0, 26.2, -0.3).box(L, 1.1, 0.24, 0.24, 0, 27.3, -0.3).box(L, w, 0.3, 0.4, 0, 18.5, 0.15).box(L, w, 0.3, 0.4, 0, 7.3, 0.15);
+    const A = P(T[0].e, T[0].e.l / 2), B = P(T[1].e, T[1].e.l / 2), X = (A[0] + B[0]) / 2, Z = (A[1] + B[1]) / 2, D = Math.max(0, (mid.x - c.m[0] - X) * Math.sin(yaw) + (mid.z - c.m[1] - Z) * Math.cos(yaw)), w = Math.hypot(A[0] - B[0], A[1] - B[1]) - 6, F = (x, z) => [X + Math.cos(yaw) * x + Math.sin(yaw) * (z + D), Z - Math.sin(yaw) * x + Math.cos(yaw) * (z + D)], wall = (y0, y1, s, o) => c.f.wall(F(-w / 2, 0.1), F(w / 2, 0.1), y0, y1, S, s, o);
+    wall(0, 7.6, 'kalk'); wall(7.6, 16.6, 'rund3', { st: 9 }); wall(16.6, 19.6, 'galerie', { st: 3 }); wall(19.6, 22, 'kalk'); k.at(...((p => [p[0], 0, p[1], yaw])(F(0, 0)))); k.prism(S, [[-w / 2, 22], [w / 2, 22], [w / 2, 22.6], [0, 31.8], [-w / 2, 22.6]], 0.8, 0, 0, -0.7);
+    for (const s of [-1, 1]) k.bar(L, [s * w / 2, 22.6, 0], [0, 32, 0], 0.4, 1.1); k.box(L, 0.24, 2, 0.24, 0, 31.8, -0.3).box(L, 1.1, 0.24, 0.24, 0, 32.9, -0.3).box(L, w, 0.3, 0.4, 0, 22, 0.15).box(L, w, 0.3, 0.4, 0, 19.5, 0.15).box(L, w, 0.3, 0.4, 0, 7.3, 0.15);
     k.arch(L, 6, 6.6, 3.4, 3.2, 0.5, 0, 0, 0.1).arch(S, 4.4, 5.6, 2.6, 3, 0.2, 0, 0, 0.12).box('#4d3626', 2.6, 3, 0.1, 0, 0.3, 0.16).box('#2e2018', 0.06, 3, 0.14, 0, 0.3, 0.18); for (let i = 0; i < 3; i++) k.box('#9b958a', 6.4 - i * 0.7, 0.15, 1.7 - i * 0.45, 0, i * 0.15, 0.95 - i * 0.2);
     for (const s of [-1, 1]) for (const x of [1.95, 2.45]) k.cyl('#8c8375', 0.17, 0.17, 2.7, s * x, 0.5, 0.75, 10).box(L, 0.46, 0.4, 0.46, s * x, 3.2, 0.75); k.at(); far(c, k);
   },
@@ -37,11 +37,12 @@ export const EXTRA = {
     for (const [s, w, box] of [[0.1, 4.6, 0], [0.36, 6, 1], [0.66, 6, 1], [0.9, 4.6, 0]]) { const a = u(s) - w / 2, b = u(s) + w / 2, q = [P(e, a, 0.7), P(e, b, 0.7), P(e, b, -5), P(e, a, -5)]; q.forEach((p, i) => c.f.wall(p, q[(i + 1) % 4], i ? 4.8 : 0, 18.6, brick, 'ziegel')); c.f.flat([q], 18.6, '#8f8a80'); if (box) { const [X, Z] = P(e, u(s), -3); k.at(X, 0, Z, yaw).box('#a3abad', w + 1, 2.3, 7, 0, 18.7, 0).box('#c3cacb', w + 1.4, 0.2, 7.4, 0, 21, 0).at(); } }
     const [X, Z] = P(e, e.l / 2, -0.1); k.at(X, 0, Z, yaw).box('#d9dbd8', e.l, 1, 0.3, 0, 17.3, 0).at(); far(c, k);
     block(c, [[-3239.4, -3078], [-3217, -3056.8], [-3203, -3071.3], [-3225.4, -3092.7]], 17.2, 20.6, '#3b393b', 'blind', { roof: '#6b5f5a' });
-    const o = { font: SANS, color: '#e4e2dc', night: 0.05, far: 1, d: 0.5 }; c.word('KARSTADT', 7.4, 1.1, -3187, -3029, 14.6, o); c.word('KARSTADT', 7.4, 1.1, -3230, -3069, 14.6, o); c.word('KARSTADT', 7.4, 1.1, -3231, -3087, 14.6, o);
+    const o = { font: SANS, color: '#e4e2dc', night: 0.05, far: 1, d: 0.5 }; c.word('KARSTADT', 10.5, 1.5, -3187, -3029, 14.6, o); c.word('KARSTADT', 10.5, 1.5, -3230, -3069, 14.6, o); c.word('KARSTADT', 10.5, 1.5, -3231, -3087, 14.6, o);
   },
   // town hall of 1964 to 1966: the council sits in a box of glass and concrete on stilts, so that everybody can look in from the square; a gangway leads to the tower
   turm: c => {
-    const Q = [[-3418.2, -3133.1], [-3401, -3116], [-3390.2, -3126.8], [-3407.4, -3143.9]], G = '#b4b2aa', k = new Build(), at = (a, b) => { const x = Q[0][0] + (Q[1][0] - Q[0][0]) * a + (Q[3][0] - Q[0][0]) * b, z = Q[0][1] + (Q[1][1] - Q[0][1]) * a + (Q[3][1] - Q[0][1]) * b; return c.at(x, z); }, inner = [[0.02, 0.03], [0.98, 0.03], [0.98, 0.97], [0.02, 0.97]].map(([a, b]) => { const [x, z] = at(a, b); return [x + c.m[0], z + c.m[1]]; });
+    const Q = [[-3418.2, -3133.1], [-3401, -3116], [-3390.2, -3126.8], [-3407.4, -3143.9]], G = '#b4b2aa', k = new Build(), at = (a, b) => { const x = Q[0][0] + (Q[1][0] - Q[0][0]) * a + (Q[3][0] - Q[0][0]) * b, z = Q[0][1] + (Q[1][1] - Q[0][1]) * a + (Q[3][1] - Q[0][1]) * b; return c.at(x, z); }, base = [[-3440.9, -3142.6], [-3436, -3137.8], [-3435.3, -3138.5], [-3431, -3134.2], [-3431.8, -3133.5], [-3418, -3119.8], [-3449.7, -3087.9], [-3472.7, -3110.7]], inner = [[0.02, 0.03], [0.98, 0.03], [0.98, 0.97], [0.02, 0.97]].map(([a, b]) => { const [x, z] = at(a, b); return [x + c.m[0], z + c.m[1]]; });
+    block(c, base, 0, 5.4, '#c4c3bc', 'pavillon', { st: 5.4 }); block(c, base, 5.4, 6.6, G, 'blind', { roof: '#7f7f79', rim: 0.2 });
     block(c, Q, 3.7, 4.8, G, 'blind', { roof: G }); block(c, inner, 4.8, 8.2, '#c9ccc8', 'pavillon', { st: 3.4 }); block(c, Q, 8.2, 9.7, G, 'blind', { roof: '#8b8a82' }); block(c, [[-3418.4, -3126.8], [-3421.7, -3123.5], [-3419.3, -3121.1], [-3409, -3131]], 4.6, 7.6, '#c9ccc8', 'pavillon', { st: 3 });
     for (const a of [0.12, 0.5, 0.88]) for (const b of [0.16, 0.84]) { const [x, z] = at(a, b); k.at(x, 0, z, PI / 4).box('#a5a39b', 0.7, 3.8, 0.7).at(); } far(c, k);
   },
