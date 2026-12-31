@@ -8,7 +8,7 @@ const PI = Math.PI, P = (e, u, d = 0) => [e.a[0] + e.t[0] * u + e.n[0] * d, e.a[
 const patch = (c, e, u0, u1, y0, y1, col, style, o = {}, d = 0.05) => c.f.wall(P(e, u0, d), P(e, u1, d), y0, y1, col, style, o);
 /** An Erker on the wall nearest to (x, z), u its middle: slanted sides, a foot, a lid with a railing, or a scrolled gable. */
 function erker(c, x, z, u, w, d, y0, y1, { col = c.o.col, line = c.o.line, style = c.o.body, st = c.o.st, gable = 0 } = {}) {
-  const { e, yaw } = c.wall(x, z), h = w / 2, L = [P(e, u - h, 0), P(e, u - h + 0.5, d), P(e, u + h - 0.5, d), P(e, u + h, 0)], k = new Build(), [X, Z] = P(e, u, d / 2); for (let i = 0; i < 3; i++) c.f.wall(L[i], L[i + 1], y0, y1, col, style, { st, from: y0, bay: i === 1 ? (w - 1) / 2 : undefined });
+  const { e, p, yaw } = c.wall(x, z), h = w / 2; u ??= p; const L = [P(e, u - h, 0), P(e, u - h + 0.5, d), P(e, u + h - 0.5, d), P(e, u + h, 0)], k = new Build(), [X, Z] = P(e, u, d / 2); for (let i = 0; i < 3; i++) c.f.wall(L[i], L[i + 1], y0, y1, col, style, { st, from: y0, bay: i === 1 ? (w - 1) / 2 : undefined });
   k.at(X, 0, Z, yaw).box(line, w + 0.2, 0.3, d + 0.35, 0, y0 - 0.25, 0).box(line, w + 0.25, 0.3, d + 0.4, 0, y1 - 0.1, 0); for (let y = y0 + st; y < y1 - 1; y += st) k.box(line, w - 0.7, 0.16, d + 0.2, 0, y - 0.08, 0.04);
   if (gable) { const g = [[-h, 0], [h, 0], [h, gable * 0.3], [h * 0.72, gable * 0.42], [h * 0.62, gable * 0.68], [h * 0.3, gable * 0.8], [0, gable], [-h * 0.3, gable * 0.8], [-h * 0.62, gable * 0.68], [-h * 0.72, gable * 0.42], [-h, gable * 0.3]]; k.prism(line, g, 0.5, 0, y1 + 0.15, d / 2 - 0.55).box('#2b2826', 0.9, 1.2, 0.05, 0, y1 + 0.75, d / 2 - 0.03).ball(line, 0.24, 0, y1 + gable + 0.3, d / 2 - 0.3, 8); }
   else for (let i = -3; i <= 3; i++) k.box('#33302c', 0.05, 0.9, 0.05, i * (w - 1.1) / 6, y1 + 0.2, d / 2 - 0.05); if (!gable) k.box('#33302c', w - 1, 0.06, 0.06, 0, y1 + 1.05, d / 2 - 0.05); k.at(); c.far.add(k.mesh(M.stone()));
@@ -44,6 +44,8 @@ export const EXTRA = {
   b115: c => { erker(c, -986, -2523, 2.6, 3.8, 0.9, 4.9, 18.9, { gable: 4 }); erker(c, -980, -2511, 7.8, 3.8, 0.9, 4.9, 18.9, { gable: 4 }); gate(c, -983, -2517, null, 2.4, 4.1); },
   // the second bay stands on a wall of its own
   b153: c => erker(c, -697, -1860, 2.5, 2.5, 0.7, 4.2, 4.2 + 4 * c.o.st, { style: 'plain' }),
+  // sandstone: the mighty bay
+  b5: c => erker(c, -483.4, -1253.8, null, 3.9, 1.1, 4.5, 4.5 + 3 * c.o.st, { style: 'blocks' }),
   // the bays at both ends
   b25: c => { erker(c, -614, -1618, 2.4, 3.8, 0.9, 4.1, 4.1 + 4 * c.o.st, { style: 'plain' }); erker(c, -610, -1598, 3, 3.8, 0.9, 4.1, 4.1 + 4 * c.o.st, { style: 'plain' }); },
   // brown hats on the two bays of the 1980s

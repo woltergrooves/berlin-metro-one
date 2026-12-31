@@ -8,7 +8,7 @@ const neu = (body, col, o = {}) => ({ body, col, base: 'shop', cornice: 0.12, be
 const near = (P, x, z) => P.some(p => Math.hypot(p[0] - x, p[1] - z) < 1.6);
 const bunt = (P, o = {}) => neu('platte', '#e6dfcd', { h0: 3.9, st: 2.8, levels: [[0.84, 'platte'], [1, 'platte', '#a2463a']], baseCol: '#8a5047', line: '#a2463a', at: ({ x, z, front }) => (front && near(P, x, z) ? { levels: null, body: 'winter', col: '#a2463a' } : {}), ...o });
 const beton = (y, o = {}) => neu('beton', '#e4e1d8', { h0: 4, st: +((y - 4) / 6).toFixed(2), baseCol: '#cfcbc0', line: '#dedbd2', ...o });
-const klink = (y, o = {}) => neu('klink', '#7a4a46', { h0: 4.2, st: +((y - 4.2) / 5).toFixed(2), baseCol: '#6b413e', line: '#5e3a38', roof: '#94493d', top: 'klink', yard: '#7a4a46', over: 1, ...o });
+const klink = (y, o = {}) => neu('klink', '#7b5d54', { h0: 4.2, st: +((y - 4.2) / 5).toFixed(2), baseCol: '#6a4f48', line: '#5e3a38', roof: '#94493d', top: 'klink', yard: '#7b5d54', over: 1, ...o });
 const sechzig = (y, o = {}) => neu('platte70', '#dcd6c2', { h0: 4.4, st: +((y - 4.4) / 7).toFixed(2), line: '#cfc9b6', over: 1, roof: '#77777a', overBalc: [{ every: 2, off: 1, w: 0.94, d: 0.9, kind: 'solid', rail: '#d9dcd8' }], balc: [{ every: 3, off: 1, w: 0.94, d: 0.9, kind: 'solid', rail: '#d9dcd8' }], ...o });
 
 export const LOOK = {
@@ -45,7 +45,7 @@ export const LOOK = {
   b87: neu('wall', '#a9abab', { h0: 4.1, roof: '#77797b', line: '#8b8e8f', cornice: 0.25 }),
   // ── The AEG works and the blocks opposite ──
   // 110C (R) · 13 storeys, 52/51 m · block: ? · seen 2025: tower like a lens, both ends sharp, dark red clinker, white windows in rows
-  b110c: neu('klink', '#76453f', { base: 'lobby', h0: 5, st: 3.57, line: '#5e3a38', roof: '#8a7c70', cornice: 0.3 }),
+  b110c: neu('klink', '#785a51', { base: 'lobby', h0: 5, st: 3.57, line: '#5e3a38', roof: '#8a7c70', cornice: 0.3 }),
   // (R) · ? storeys, 3/3 m · block: ?
   bx_2: neu('wall', '#8d8a84', { base: 'wall', h0: 2.6 }),
   // 85 (L) · 3 storeys, 10/10 m · block: 1981-1990 · seen 2025: low concrete block, loggias
@@ -53,7 +53,7 @@ export const LOOK = {
   // 84 (L) · 3 storeys, 13/13 m · block: 1981-1990 · seen 2025: peach plaster, two long bands of windows, a blue awning over the whole length, solar roof
   b84: neu('ribbon', '#dfb48e', { h0: 4.9, st: 4.2, line: '#e8c7a8', roof: '#4a4e58', awn: '#2f66ad', aus: [[0.5, 'TABAK', '#24573f', '#f4eed8']] }),
   // 111 (R) · 5 storeys, 20/25 m · block: ? · seen 2025: dark red clinker, long bands of white windows, solar roof
-  b111: neu('klinkband', '#76453f', { base: 'klinkband', h0: 4, st: 4, line: '#5e3a38', roof: '#5c5f66', top: 'klinkband', topCol: '#76453f', yard: '#76453f', over: 1 }),
+  b111: neu('klinkband', '#785a51', { base: 'klinkband', h0: 4, st: 4, line: '#5e3a38', roof: '#5c5f66', top: 'klinkband', topCol: '#785a51', yard: '#785a51', over: 1 }),
   // 83 (L) · 3 storeys, 11/17 m · block: 1981-1990 · seen 2025: concrete, set back higher up, shops under a ledge
   b83: neu('platte70', '#c3beb3', { h0: 3.9, st: 3.7, over: 1, aus: [[0.4, 'FRISEUR', '#f2efe4', '#7a1f1a']] }),
   // 111A (R) · 7 storeys, 20/23 m · block: 1991-2000 · seen 2025: dark red clinker, white windows, red gravel roof
@@ -103,7 +103,7 @@ export const LOOK = {
   // not in the house list · seen 2025: eleven storeys of the 1970s, white and beige, dark balconies in columns
   bslab: neu('platte70', '#d6cfbe', { base: 'platte70', h0: 4.3, st: 3, over: 1, roof: '#8a7d70', overBalc: [{ every: 2, off: 1, w: 0.94, d: 1, kind: 'solid', rail: '#574f48' }], balc: [{ every: 2, off: 1, w: 0.94, d: 1, kind: 'solid', rail: '#574f48' }], line: '#c4bcab' }),
   // not in the house list · seen 2025: red stair towers in front of the slab, one small window to each landing
-  bred: neu('treppe', '#b8433c', { base: 'treppe', h0: 3, st: 3, over: 2, yard: '#b8433c', line: '#8f322d', roof: '#7a6a60' }),
+  bred: neu('treppe', '#b8433c', { base: 'treppe', h0: 3, st: 3, over: 2, yard: '#b8433c', line: '#8f322d', slope: '#5f4a45', roof: '#7a6a60' }),
   // (L) · 1 storeys, 6/6 m · block: 1971-1980 · seen 2025: low row of shops in front of the slab
   bx_9: neu('wall', '#7d5a50', { h0: 4, roof: '#8f7a6c', cornice: 0.35, line: '#c9c5bb' }),
   // 66 (L) · 1 storeys, 7/7 m · block: 1971-1980 · seen 2025: low row, painted shop fronts
@@ -128,13 +128,13 @@ export const LOOK = {
   // 129 (R) · 6 storeys, 19/19 m · block: gemischte Baualtersklasse · seen 2025: panels in pink and white like a chessboard
   b129: neu('platte', '#c08d80', { base: 'platte', h0: 3.6, st: 3.06, line: '#a87468' }),
   // 131+132 (R) · 6 storeys, 19/19 m · block: gemischte Baualtersklasse · seen 2025: lilac grey, small balconies in columns
-  b131: neu('platte', '#bcbac6', { h0: 3.9, st: 3, line: '#d2d0d8', roof: '#7b7e80', balc: [{ every: 3, off: 1, w: 0.6, d: 0.8 }], aus: [[0.3, 'SECOND HAND', '#e8c522', '#1a1a1a'], [0.7, 'GRILL', '#971f2e', '#ffe9c9']] }),
+  b131: neu('platte', '#bdbcc0', { h0: 3.9, st: 3, line: '#d2d0d8', roof: '#7b7e80', balc: [{ every: 3, off: 1, w: 0.6, d: 0.8 }], aus: [[0.3, 'SECOND HAND', '#e8c522', '#1a1a1a'], [0.7, 'GRILL', '#971f2e', '#ffe9c9']] }),
   // 133 (R) · 6 storeys, 18/18 m · block: gemischte Baualtersklasse · seen 2025: pale blue, small gables over the top windows
   b133: neu('platte', '#8fa9c6', { base: 'platte', h0: 3.4, st: 2.94, line: '#dfe5ea', gables: [{ u: 0.5, w: 2.6, h: 1.3, style: null, col: '#c9d8e6' }] }),
   // 134 (R) · 6 storeys, 20/20 m · block: gemischte Baualtersklasse · seen 2025: grey-lilac, small balconies in two columns
-  b134: neu('platte', '#c2bfc9', { h0: 3.9, st: 3.2, line: '#d8d5dc', roof: '#7b7e80', balc: [{ every: 3, off: 1, w: 0.6, d: 0.8 }], aus: [[0.4, 'KNEIPE', '#24573f', '#f4eed8']] }),
+  b134: neu('platte', '#c3c1c4', { h0: 3.9, st: 3.2, line: '#d8d5dc', roof: '#7b7e80', balc: [{ every: 3, off: 1, w: 0.6, d: 0.8 }], aus: [[0.4, 'KNEIPE', '#24573f', '#f4eed8']] }),
   // 135+136 (R) · 6 storeys, 20/23 m · block: gemischte Baualtersklasse · seen 2025: corner of Bernauer Straße, grey and brown concrete, set back in many steps
-  b135: neu('platte70', '#a8a09a', { h0: 3.8, st: 3.14, line: '#c9c3bb', levels: null, aus: [[0.4, 'BÄCKEREI', '#7a4a22', '#fff1d6']] }),
+  b135: neu('platte70', '#b3aca6', { h0: 3.8, st: 3.14, line: '#c9c3bb', levels: null, aus: [[0.4, 'BÄCKEREI', '#7a4a22', '#fff1d6']] }),
   // Stralsunder Straße 61 (L) · 8 storeys, 22/32 m · block: 1981-1990 · seen 2025: cream slab of eight storeys, glazed loggias, yellow boxes on the roof
   bx_13: sechzig(27.8, { aus: [[0.5, 'REINIGUNG', '#1f3f63', '#f2efe4']] }),
   // 57 (L) · 8 storeys, 30/30 m · block: 1981-1990 · seen 2025: same slab
@@ -178,7 +178,7 @@ export const LOOK = {
   // 147 (R) · 4 storeys, 16/19 m · block: bis 1900 · seen 2025: white, six axes, red tiles with a row of skylights
   b147: H(3, 6, 12.8, 16, 4.2, old('#dfe0dd', '#eeeeea', { slope: '#a03f36', aus: [[0.6, 'FAHRRAD', '#1f3f63', '#f2efe4']] })),
   // 148 (R) · 4 storeys, 16/19 m · block: bis 1900 · seen 2025: dark ox red, white frames
-  b148: H(3, 5, 12.8, 16.1, 4.2, put('#7d3a34', '#94504a', { slope: '#a8443a', baseCol: '#6b7c74', frame: 'white', ground: 'ssgss' })),
+  b148: H(3, 5, 12.8, 16.1, 4.2, put('#8d5a53', '#a06d65', { slope: '#a8443a', baseCol: '#6b7c74', frame: 'white', ground: 'ssgss' })),
   // 149+150 (R) · 5 storeys, 18/23 m · block: bis 1900 · seen 2025: cream, very long, nine skylights in a row, brown shop fronts at one end
   b149: H(4, 11, 26, 18.4, 4, put('#d6cdb2', '#e3dbc3', { slope: '#a4443c', baseCol: '#bca67e', aus: [[0.3, 'COPYSHOP', '#1f3f63', '#f2efe4']] })),
   // 151 (R) · 5 storeys, 20/25 m · block: bis 1900 · seen 2025: white, eight axes, broad red roof
@@ -275,10 +275,10 @@ export const LOOK = {
   // 173 (R) · 5 storeys, 23/26 m · block: bis 1900 · seen 2025: grey-white and smooth, nine axes, red tiles with six grey dormers
   b173: H(5, 9, 21.6, 22.8, 4.6, put('#c9ced4', '#dcdfe1', { slope: '#b8493a', dorm: 3.6, dormCol: '#9aa3a8', aus: [[0.6, 'FITNESS', '#23211f', '#e8c522']] })),
   // 19+21 (L) · 5 storeys, 24/30 m · 1903 · Lachmann;Zauber · monument 09090038 · seen 2025: light brown sandstone, wide piers, three windows between them, round arches on top, slate roof with a strip of skylights, a green copper lantern over the round corner
-  b19: { body: 'jandorf', levels: [[0.55, 'jandorf'], [0.83, 'jandorfT'], [1, 'jandorfA']], at: ({ l }) => (l < 4 ? { levels: [[0.55, 'jandorf1'], [0.83, 'jandorfT'], [1, 'jandorfA']], pil: null } : {}), col: '#b59d77', line: '#c4ad87', base: 'arcade', baseCol: '#a8906b', h0: 5.2, cornice: 0.9, belt: 0.3, pil: [1, 1, 0.4], slope: '#46474e', slopeSkin: 'bitumen', roof: '#5a5c60', age: 'old', open: 0, flower: 0, yard: '#cfc6b2' },
+  b19: { body: 'jandorf', levels: [[0.55, 'jandorf'], [0.83, 'jandorfT'], [1, 'jandorfA']], at: ({ l }) => (l < 4 ? { base: 'jandorf1', levels: [[0.55, 'jandorf1'], [0.83, 'jandorfT'], [1, 'jandorfA']], pil: null } : {}), col: '#a8997f', line: '#b8a98e', base: 'arcade', baseCol: '#9c8d74', h0: 5.2, cornice: 0.9, belt: 0.3, pil: [1, 1, 0.4], slope: '#46474e', slopeSkin: 'bitumen', roof: '#5a5c60', age: 'old', open: 0, flower: 0, yard: '#cfc6b2' },
   // ── Invalidenstraße to Rosenthaler Platz ──
   // 175+176 (R) · 5 storeys, 19/22 m · block: bis 1900 · seen 2025: long corner in brick red plaster, small windows, no ornament, brown roof
-  b175: { ...H(4, 8, 22.9, 19.2, 4.4, put('#a8553f', '#b56650', { slope: '#5b4742' })), body: 'luke', sill: 0, frame: 'brown', baseCol: '#94493a' },
+  b175: { ...H(4, 8, 22.9, 19.2, 4.4, put('#b98c7a', '#c39a89', { slope: '#5b4742' })), body: 'luke', sill: 0, frame: 'brown', baseCol: '#a67f70' },
   // 177 (R) · 6 storeys, 19/23 m · block: bis 1900 · seen 2025: pale, five axes and one storey more than the neighbours, orange red tiles
   b177: H(5, 5, 10.8, 18.8, 3.9, put('#d3d6da', '#e2e4e5', { slope: '#c65a44', aus: [[0.5, 'BAR', '#23211f', '#f3e7c6']] })),
   // 178 (R) · 6 storeys, 23/24 m · block: bis 1900 · seen 2025: white, small French balconies on the middle axis, the top storey glazed and set back
@@ -290,11 +290,11 @@ export const LOOK = {
   // 181 (R) · 6 storeys, 20/22 m · block: bis 1900 · monument 09080358 · seen 2025: grey stone, five wide bays of windows, the middle rises into a round gable
   b181: { body: 'brunnenhof', col: '#a5a39c', line: '#b9b7af', base: 'shop', baseCol: '#96948d', h0: 4.8, st: 3.9, bay: 4.36, pil: [1, 0.55, 0.3], cornice: 0.5, slope: '#4d4541', slopeSkin: 'bitumen', age: 'old', gables: [{ u: 0.5, w: 4.8, h: 3, shape: 'round', style: null, col: '#a5a39c', roof: '#8d9698' }], aus: [[0.2, 'BÜCHER', '#23211f', '#f3e7c6']] },
   // 182 (R) · 6 storeys, 20/23 m · block: bis 1900 · seen 2025: dark red, five axes, a set-back storey under green metal, a white awning
-  b182: H(5, 5, 11.6, 20, 4, put('#8f4a45', '#a35d57', { slope: '#8fa39a', slopeSkin: 'seam', roof: '#6b6d70', awn: '#dcdedd', awnIf: k => k === 4, aus: [[0.2, 'UDON', '#23211f', '#ffd76a']] })),
+  b182: H(5, 5, 11.6, 20, 4, put('#a3746d', '#b2857e', { slope: '#8fa39a', slopeSkin: 'seam', roof: '#6b6d70', awn: '#dcdedd', awnIf: k => k === 4, aus: [[0.2, 'UDON', '#23211f', '#ffd76a']] })),
   // 183 (R) · 5 storeys, 20/22 m · block: bis 1900 · seen 2025: dark grey, ornament and paint flaking, two wide openings in a dark roof
   b183: H(4, 4, 10.2, 19.6, 4.2, old('#7b736b', '#948a7e', { slope: DARK, dorm: 4.6, dormCol: '#9fa79f', wear: 1.2, mend: 2 })),
   // 184 (R) · 5 storeys, 19/22 m · block: bis 1900 · seen 2025: brick red, white frames, red tiles, bare white wall beside the gap
-  b184: H(4, 5, 11, 18.4, 4.1, put('#a85c54', '#b96f66', { slope: '#a8443c', frame: 'white', baseCol: '#8c4b45' })),
+  b184: H(4, 5, 11, 18.4, 4.1, put('#b67f77', '#c48f87', { slope: '#a8443c', frame: 'white', baseCol: '#9c6a63' })),
   // 13 (L) · 5 storeys, 25/26 m · block: bis 1900 · seen 2025: white, seven axes, a red strip under a flat green roof, two grey awnings
   b13: H(5, 7, 14.6, 24, 4.4, old('#dadce0', '#ebecec', { slope: '#c4503e', roof: '#8ba58f', awn: '#5d6166', awnIf: k => k < 2 || k > 4, cornice: 0.5, aus: [[0.5, 'PRALINEN', '#4a2a1c', '#f3d9a8']] })),
   // (L) · ? storeys, 3/3 m · block: bis 1900
@@ -302,7 +302,7 @@ export const LOOK = {
   // 12 (L) · 7 storeys, 21/24 m · block: bis 1900 · seen 2025: new house, all glass, white ledges folded like paper
   b12: neu('glass', '#c9d2d1', { base: 'lobby', h0: 4.4, st: 3.28, line: '#eceeec', cornice: 0.2, roof: '#6b6d70' }),
   // 11 (L) · 6 storeys, 20/23 m · block: bis 1900 · seen 2025: white, seven axes, dark mansard with one long glazed dormer
-  b11: H(5, 7, 15, 19.4, 4, put('#e3e4e2', '#eeeeea', { slope: DARK, roof: '#55585c', dorm: 9, dormCol: '#cfd2d2', awn: '#3a5a55', awnIf: k => k === 1, aus: [[0.5, 'BAR', '#23524c', '#f6e7cf']] })),
+  b11: H(5, 7, 15, 19.4, 4, put('#e3e4e2', '#eeeeea', { frame: 'white', slope: DARK, roof: '#55585c', dorm: 9, dormCol: '#cfd2d2', awn: '#3a5a55', awnIf: k => k === 1, aus: [[0.5, 'BAR', '#23524c', '#f6e7cf']] })),
   // 10 (L) · 5 storeys, 18/22 m · block: bis 1900 · seen 2025: dark grey front with one white sentence written across all of it in three lines
   b10: H(4, 6, 14.8, 18.4, 4.2, put('#6d6c69', '#7d7c78', { slope: '#50535c', slopeSkin: 'bitumen', dorm: 7, dormCol: '#c9ccca', frame: 'white', tone: 0, dirt: 0, mend: 0, flower: 0, open: 0, wear: 0.3, awnAuto: 0, ground: 'ssggss', aus: [[0.12, 'PIZZA', '#24573f', '#f4eed8']] })),
   // 186 (R) · 5 storeys, 19/22 m · block: bis 1900 · seen 2025: red-brown, grey mansard
@@ -314,7 +314,7 @@ export const LOOK = {
   // 9 (L) · 5 storeys, 18/19 m · block: bis 1900 · seen 2025: concrete behind milky ribbed plastic, a few panes of clear glass, an open passage
   b9: neu('poly', '#c9d3ca', { base: 'wall', baseCol: '#a9aca6', h0: 3.9, st: 3.7, line: '#aeb8b0', cornice: 0.06, belt: 0.04, roof: '#a8aaa6', top: 'poly', yard: '#a3a49f' }),
   // 8 (L) · 5 storeys, 18/21 m · block: bis 1900 · seen 2025: tan plaster, five axes, a white shop front, brown roof
-  b8: H(4, 5, 11.2, 17.6, 3.9, put('#b8946c', '#c9a77f', { slope: '#543f3b', baseCol: '#dcdcd6', frame: 'white', aus: [[0.4, 'SCHLÜSSEL', '#e8c522', '#1a1a1a']] })),
+  b8: H(4, 5, 11.2, 17.6, 3.9, put('#c0a27e', '#ceb08c', { slope: '#543f3b', baseCol: '#dcdcd6', frame: 'white', aus: [[0.4, 'SCHLÜSSEL', '#e8c522', '#1a1a1a']] })),
   // 7 (L) · 5 storeys, 22/25 m · block: bis 1900 · seen 2025: cream, six axes, red tiles, black awning, one of the last houses here with its own mind
   b7: H(5, 6, 14.4, 21.9, 4.1, put('#dcd6bf', '#e8e3d0', { slope: '#cc4438', awn: '#26282b', awnIf: k => k < 4, wear: 1.3, aus: [[0.75, 'LADEN', '#23211f', '#d8432f']] })),
   // 191 (R) · 4 storeys, 20/20 m · block: bis 1900 · seen 2025: pale grey, five axes, yellow ground floor, red mansard with skylights
@@ -326,7 +326,7 @@ export const LOOK = {
   // 5 (L) · 5 storeys, 21/23 m · block: bis 1900 · monument 09011301 · seen 2025: sandstone of 1904, a mighty bay under a balcony, loggias beside it, a blue blind
   b5: { ...H(4, 5, 12.7, 20.6, 4.5, old('#c8b695', '#d9c9aa', { slope: '#b04a3c', roof: '#55585b' })), body: 'blocks', awn: '#2f62b0', awnIf: k => k > 3 },
   // 194 (R) · 7 storeys, 23/27 m · block: bis 1900 · seen 2025: new house of 22 metres, grey-pink stone, eight columns of French windows, two dark storeys on top
-  b194: neu('franz', '#aca29c', { h0: 4.3, st: 3.08, bay: 2.75, line: '#beb4ad', top: 'night', topCol: '#3f4144', roof: '#7f5f48', aus: [[0.5, 'KOSMETIK', '#24573f', '#f4eed8']] }),
+  b194: neu('franz', '#b9b0aa', { h0: 4.3, st: 3.08, bay: 2.75, line: '#beb4ad', top: 'night', topCol: '#3f4144', roof: '#7f5f48', aus: [[0.5, 'KOSMETIK', '#24573f', '#f4eed8']] }),
   // 4 (L) · 5 storeys, 21/21 m · block: bis 1900 · seen 2025: rose pink, a bay in the middle up to the third floor
   b4: H(4, 6, 13.7, 21, 4.4, old('#c2606f', '#d6808a', { slope: GREY, roof: '#5a5c5f', bays: [{ u: 0.5, w: 3, d: 0.8, from: 0, to: 3, balcony: {} }], ground: 'ssdsss', aus: [[0.8, 'EIS', '#e58fb0', '#3a1c20']] })),
   // 195 (R) · 5 storeys, 23/27 m · block: bis 1900 · seen 2025: orange, dark window frames, a strip of glass under a dark roof
