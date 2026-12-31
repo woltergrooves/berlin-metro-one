@@ -21,7 +21,7 @@ export const LOOK = {
   // ? (R) · 3 storeys, 14/16 m · block: bis 1900 ·· seen 2025: stands alone: three storeys, bare grey ochre plaster, bright red tiles
   bx_3: { body: 'plain', col: '#a8977c', line: '#bba98c', base: 'stucco', h0: 4.0, st: 4.95, bay: 3.03, sill: 1, slope: '#bd5240', mend: 4, ground: 'wwdsws', baseCol: '#9a8a72' },
   // 8 (R) · 4 storeys, 17/19 m · block: bis 1900 ·· seen 2025: light blue, two columns of dark iron balconies, a brown steep roof
-  b8: { body: 'stucco', col: '#bccddb', line: '#e4e9ec', base: 'stucco', h0: 4.3, st: 4.10, bay: 2.97, sill: 1, slope: '#75655d', balc: [{ every: 3, off: 1, w: 1.3, d: 1.1, to: 2, kind: 'iron', rail: '#2f3334' }], ground: 'wsdsw' },
+  b8: { body: 'stucco', col: '#bccddb', line: '#e4e9ec', base: 'stucco', h0: 4.3, st: 4.10, bay: 2.97, sill: 1, slope: '#75655d', slopeSkin: 'tile', balc: [{ every: 3, off: 1, w: 1.3, d: 1.1, to: 2, kind: 'iron', rail: '#2f3334' }], ground: 'wsdsw' },
   // 9 (R) · 1 storeys, 3/4 m · block: bis 1900 · Ramthun Polstermöbel ·· seen 2025: a low shop for upholstered furniture with a flat roof
   b9: { body: 'shop', col: '#d9d6cc', line: '#c9c5ba', base: null, h0: 3.4, st: 3.50, bay: 3.62, cornice: 0.3, roof: '#9a9c98', awn: '#b0322e', awnIf: k => k === 3, over: 1 },
   // 10 (R) · 4 storeys, 16/19 m · block: bis 1900 ·· seen 2025: old rose, smooth, white sashes
@@ -59,13 +59,13 @@ export const LOOK = {
   // 15 (R) · 2 storeys, 13/14 m · block: gemischte Baualtersklasse ·· seen 2025: low house behind the pavement, a long grey roof, pale plaster
   b15: { body: 'plain', col: '#dcdcd4', line: '#c9c9c2', base: null, h0: 0, bay: 2.88, st: 3, slope: '#85807a', slopeSkin: 'bitumen', cornice: 0.2 },
   // Kissingenstraße 1, Kissingenstraße 1A (L) · 4 storeys, 20/20 m · block: 1901-1910 ·· seen 2025: the block at the crossing: cream white with yellow bays, brown grey steep roof
-  bx_10: { body: 'stucco', col: '#ebe7da', line: '#f3efe4', base: 'stucco', h0: 4.2, st: 4.10, bay: 2.97, eave: 16.4, sill: 1, slope: '#7d7168', roof: '#74777a', at: w => (w.l > 20 && w.front ? { bays: [{ u: 0.16, w: 4.4, d: 0.7, from: 0, to: 3, bay: 2.2, col: '#e3bd62' }, { u: 0.66, w: 4.4, d: 0.7, from: 0, to: 3, bay: 2.2, col: '#e3bd62' }] } : {}), balc: [{ every: 4, off: 3, w: 1, d: 1, to: 2, kind: 'solid', rail: '#e3bd62' }], awn: '#3c4a68', awnIf: k => k === 2, ground: 'ssdssdsss' },
+  bx_10: { body: 'stucco', col: '#ebe7da', line: '#f3efe4', base: 'stucco', h0: 4.2, st: 4.10, bay: 2.97, eave: 16.4, sill: 1, slope: '#7d7168', slopeSkin: 'tile', roof: '#74777a', at: w => (w.l > 20 && w.front ? { bays: [{ u: 0.16, w: 4.4, d: 0.7, from: 0, to: 3, bay: 2.2, col: '#e3bd62' }, { u: 0.66, w: 4.4, d: 0.7, from: 0, to: 3, bay: 2.2, col: '#e3bd62' }] } : {}), balc: [{ every: 4, off: 3, w: 1, d: 1, to: 2, kind: 'solid', rail: '#e3bd62' }], awn: '#3c4a68', awnIf: k => k === 2, ground: 'ssdssdsss' },
   // 16 (R) · 4 storeys, 20/20 m · block: gemischte Baualtersklasse ·· seen 2025: stands alone at the station: ochre yellow, white frames, red mansard with dormers, late shop and kebab below
   b16: { body: 'stucco', col: '#d8a850', line: '#ecdcb4', base: 'stucco', h0: 4.2, st: 3.15, bay: 2.71, eave: 16.8, sill: 2, slope: '#b0503f', dorm: 3.4, dormCol: '#b87062', roof: '#7f8386', yard: '#dc9f45', awn: '#2e3b52', awnIf: k => k > 2, ground: 'sssdsss' },
   // 17 (R) · 3 storeys, 10/12 m · block: gemischte Baualtersklasse ·· seen 2025: a leftover of the village: two low storeys, stained cream stucco, a white tin roof
   b17: { body: 'stucco', col: '#d3c8a6', line: '#e2d9bd', base: 'stucco', h0: 4.0, st: 3.15, bay: 2.77, sill: 2, slope: '#c9cac6', slopeSkin: 'seam', roof: '#cdceca', mend: 5, dirt: 1, ivy: [[0.5, 3, 0, 4.5]], ground: 'wwgsws' },
   // 114 (L) · 4 storeys, 15/18 m · block: 1901-1910 ·· seen 2025: white, brown grey steep roof, iron balconies at the right, a green awning over the café
-  b114: { body: 'stucco', col: '#e3e8ea', line: '#f0f1ee', base: 'stucco', h0: 4.0, st: 3.50, bay: 2.75, sill: 2, slope: '#83766b', roof: '#7f8386', balc: [{ every: 9, off: 5, w: 1, d: 1.1, to: 2, kind: 'iron' }], awn: '#a9c25a', awnIf: k => k === 2 || k === 3, ground: 'sdsssg' },
+  b114: { body: 'stucco', col: '#e3e8ea', line: '#f0f1ee', base: 'stucco', h0: 4.0, st: 3.50, bay: 2.75, sill: 2, slope: '#83766b', slopeSkin: 'tile', roof: '#7f8386', balc: [{ every: 9, off: 5, w: 1, d: 1.1, to: 2, kind: 'iron' }], awn: '#a9c25a', awnIf: k => k === 2 || k === 3, ground: 'sdsssg' },
   // 18 (R) · 4 storeys, 16/18 m · block: gemischte Baualtersklasse ·· seen 2025: never repaired: grey brown plaster without ornament, whitewashed ground floor, the way to the yard at the right
   b18: { body: 'plain', col: '#93897b', line: '#a59b8c', base: 'stucco', h0: 3.9, st: 3.87, bay: 2.60, sill: 1, baseCol: '#d5d9da', slope: '#a0523f', roof: '#8b8d8b', mend: 6, dirt: 1, wear: 0.6, ground: 'swdswg' },
   // 113 (L) · 5 storeys, 16/20 m · block: 1901-1910 ·· seen 2025: five low storeys in pale yellow, loggias at the left, bright red tiles
@@ -77,7 +77,7 @@ export const LOOK = {
   // 19A (R) · 4 storeys, 14/17 m · block: gemischte Baualtersklasse ·· seen 2025: grey brown, a yellow board of the garage
   b19a: { body: 'plain', col: '#877d70', line: '#998f81', base: 'stucco', h0: 3.7, st: 3.50, bay: 2.80, sill: 1, baseCol: '#cdd3d6', slope: '#a5503f', roof: '#94968f', mend: 5, dirt: 1, wear: 0.6, ground: 'gswdss', aus: [[0.12, 'AUTO', '#d9b92e', '#20201e']] },
   // 20 (R) · 4 storeys, 13/17 m · block: gemischte Baualtersklasse ·· seen 2025: plain cream yellow of the 1950s, small windows, brown roof
-  b20: { body: 'wohn', col: '#ddd0a2', line: '#cfc294', base: 'wohn', h0: 2.7, st: 2.62, bay: 2.71, slope: '#7a675b', cornice: 0.25, age: 'mid' },
+  b20: { body: 'wohn', col: '#ddd0a2', line: '#cfc294', base: 'wohn', h0: 2.7, st: 2.62, bay: 2.71, slope: '#7a675b', slopeSkin: 'tile', cornice: 0.25, age: 'mid' },
   // 112 (L) · 5 storeys, 18/23 m · block: 1951-1960 ·· seen 2025: corner of Borkumstraße: cream, red tiles, a cut corner with round balconies
   b112: { body: 'stucco', col: '#e4d3b2', line: '#efe3cb', base: 'stucco', h0: 4.2, st: 3.53, bay: 2.57, eave: 18.2, sill: 1, slope: '#a94a3f', roof: '#7f8386', balc: [{ every: 6, off: 0, w: 1.1, d: 1.1, to: 3, kind: 'solid', rail: '#e6d8bc' }], awn: '#8c6a40', awnIf: k => k === 1, ground: 'ssdss' },
   // 111 (L) · 4 storeys, 18/19 m · block: 1951-1960 ·· seen 2025: grey brown stucco, a bay with a dark hood, half its ornaments left
@@ -109,7 +109,7 @@ export const LOOK = {
   // 103 (L) · 4 storeys, 17/21 m · block: 1971-1980 ·· corner of Binzstraße (this one was not on the photo): light plaster, red tiles
   b103: { body: 'stucco', col: '#e3dccb', line: '#efe9db', base: 'stucco', h0: 4.2, st: 4.33, bay: 2.84, sill: 1, slope: '#a5473c', roof: '#7f8386', balc: [{ every: 4, off: 2, w: 1.1, d: 1, to: 2, kind: 'iron' }], ground: 'sswdsssws' },
   // 102 (L) · 4 storeys, 18/18 m · block: 1971-1980 ·· seen 2025: cream white, two columns of balconies, brown grey steep roof
-  b102: { body: 'stucco', col: '#e9e2d2', line: '#f2ede1', base: 'stucco', h0: 4.2, st: 3.73, bay: 2.59, eave: 15.4, sill: 2, slope: '#6f675f', roof: '#6f7376', balc: [{ every: 3, off: 2, w: 1.1, d: 1.1, to: 2, kind: 'solid', rail: '#e3dac6' }], ground: 'ssdssss' },
+  b102: { body: 'stucco', col: '#e9e2d2', line: '#f2ede1', base: 'stucco', h0: 4.2, st: 3.73, bay: 2.59, eave: 15.4, sill: 2, slope: '#6f675f', slopeSkin: 'tile', roof: '#6f7376', balc: [{ every: 3, off: 2, w: 1.1, d: 1.1, to: 2, kind: 'solid', rail: '#e3dac6' }], ground: 'ssdssss' },
   // 101A (L) · 4 storeys, 16/18 m · block: 1971-1980 ·· seen 2025: salmon pink, white frames, a terrace in the red roof
   b101a: { body: 'stucco', col: '#dfa595', line: '#efd3c6', base: 'stucco', h0: 4.2, st: 4.07, bay: 2.78, sill: 2, slope: '#a5473c', roof: '#7f8386', dorm: 4.2, dormCol: '#d9a394', ground: 'sswds' },
   // 101 (L) · 4 storeys, 16/19 m · block: 1971-1980 ·· seen 2025: cream, solar panels over a red strip of tiles
@@ -157,11 +157,11 @@ export const LOOK = {
   // 54+54A (R) · 6 storeys, 14/17 m · block: 1951-1960 · Haus Esplanade ·· seen 2025: new, in the gap: dark frames, glass and long balconies
   b54: { body: 'rahmenglas', col: '#6d6f72', line: '#5b5d60', base: 'rahmenglas', h0: 3.2, st: 3.67, bay: 2.92, cornice: 0.12, belt: 0.1, roof: '#a39a8c', top: 'rahmenglas', topCol: '#7d8083', balc: [{ every: 1, w: 1, d: 0.9, kind: 'glass' }] },
   // 90 (L) · 4 storeys, 17/20 m · block: 1931-1940 ·· seen 2025: beige, two bays with balconies between them, brown grey steep roof
-  b90: { body: 'stucco', col: '#dfccae', line: '#ece0ca', base: 'stucco', h0: 4.1, st: 3.87, bay: 2.65, sill: 1, slope: '#80746b', roof: '#74777a', bays: [{ u: 0.24, w: 3.4, d: 0.7, from: 0, to: 3, bay: 1.7 }, { u: 0.76, w: 3.4, d: 0.7, from: 0, to: 3, bay: 1.7 }], balc: [{ every: 9, off: 3, w: 1.4, d: 1, to: 2, kind: 'iron' }], ground: 'sswdwss' },
+  b90: { body: 'stucco', col: '#dfccae', line: '#ece0ca', base: 'stucco', h0: 4.1, st: 3.87, bay: 2.65, sill: 1, slope: '#80746b', slopeSkin: 'tile', roof: '#74777a', bays: [{ u: 0.24, w: 3.4, d: 0.7, from: 0, to: 3, bay: 1.7 }, { u: 0.76, w: 3.4, d: 0.7, from: 0, to: 3, bay: 1.7 }], balc: [{ every: 9, off: 3, w: 1.4, d: 1, to: 2, kind: 'iron' }], ground: 'sswdwss' },
   // 55+56+57 (R) · 4 storeys, 14/17 m · block: 1951-1960 ·· seen 2025: flats of the 1950s: off-white, five low storeys, small windows, the stairs stand forward, long red roof
   b55: { body: 'wohn', col: '#dfe0da', line: '#cfd0ca', base: 'wohn', h0: 2.8, st: 2.72, bay: 2.70, slope: '#b4433a', cornice: 0.2, chim: 4, stair: null, at: w => (w.front && w.l < 3.5 ? { col: '#cad6dc', bay: 3 } : {}), age: 'mid' },
   // 89 (L) · 4 storeys, 16/21 m · block: 1931-1940 ·· seen 2025: corner of Westerlandstraße: white, three bays under pointed hoods, brown grey roof
-  b89: { body: 'stucco', col: '#ebe7dc', line: '#f4f1e8', base: 'stucco', h0: 4.1, st: 3.83, bay: 2.90, sill: 1, slope: '#8a7d73', roof: '#74777a', at: w => (w.front && w.l > 10 ? { bays: (w.l > 20 ? [0.16, 0.5, 0.84] : [0.5]).map(u => ({ u, w: 3.6, d: 0.7, from: 0, to: 3, bay: 1.8 })), gables: (w.l > 20 ? [0.16, 0.5, 0.84] : [0.5]).map(u => ({ u, w: 3.8, h: 2, shape: 'tri', d: 0.75, style: null, roof: '#8a7d73' })) } : {}), ground: 'ssdsssds' },
+  b89: { body: 'stucco', col: '#ebe7dc', line: '#f4f1e8', base: 'stucco', h0: 4.1, st: 3.83, bay: 2.90, sill: 1, slope: '#8a7d73', slopeSkin: 'tile', roof: '#74777a', at: w => (w.front && w.l > 10 ? { bays: (w.l > 20 ? [0.16, 0.5, 0.84] : [0.5]).map(u => ({ u, w: 3.6, d: 0.7, from: 0, to: 3, bay: 1.8 })), gables: (w.l > 20 ? [0.16, 0.5, 0.84] : [0.5]).map(u => ({ u, w: 3.8, h: 2, shape: 'tri', d: 0.75, style: null, roof: '#8a7d73' })) } : {}), ground: 'ssdsssds' },
   // 88 (L) · 4 storeys, 18/19 m · block: 1921-1930 ·· seen 2025: corner of Westerlandstraße: smooth white front of the 1920s, long red strip of tiles
   b88: { body: 'plain', col: '#e9e7df', line: '#f2f0e9', base: 'stucco', h0: 4.0, st: 3.73, bay: 2.77, eave: 15.2, sill: 1, slope: '#b4433a', roof: '#8d9294', balc: [{ every: 20, off: 11, w: 1.2, d: 1, to: 2, kind: 'iron' }], ground: 'sswdsssdsssw' },
   // 58+59+60 (R) · 6 storeys, 21/21 m · block: 1981-1990 ·· seen 2025: slab of the 1980s: grey white panels, small windows, a dark storey under the roof
@@ -181,7 +181,7 @@ export const LOOK = {
   // 83 (L) · 8 storeys, 25/25 m · block: 1931-1940 ·· seen 2025: office tower: white, long windows, the narrow side to the street, aerials on the roof, a way in under it
   b83: { body: 'buero', col: '#e6e7e5', line: '#d2d5d5', base: 'lobby', h0: 4.2, st: 3.03, bay: 2.73, cornice: 0.2, belt: 0.15, roof: '#9a8f82', yard: '#e0e1de' },
   // 68 (R) · 5 storeys, 16/19 m · block: 1981-1990 ·· seen 2025: plain yellow, five low storeys, a brown tiled roof
-  b68: { body: 'wohn', col: '#ddd08e', line: '#cfc283', base: 'wohn', h0: 2.9, st: 3.20, bay: 2.60, slope: '#7a6258', cornice: 0.25, yard: '#ddd08e', age: 'mid' },
+  b68: { body: 'wohn', col: '#ddd08e', line: '#cfc283', base: 'wohn', h0: 2.9, st: 3.20, bay: 2.60, slope: '#7a6258', slopeSkin: 'tile', cornice: 0.25, yard: '#ddd08e', age: 'mid' },
   // ? (L) · 3 storeys, 10/10 m · block: bis 1900 · monument 09050578 ·· seen 2025: new building of the brewery yard: a narrow head of pale stone, few openings
   bx_17: { body: 'travertin', col: '#d9cbb2', line: '#c9bba2', base: 'travertin', h0: 3.4, bay: 3.00, cornice: 0.1, belt: 0.05, roof: '#7d5a4c', yard: '#d9cbb2', at: () => ({ base: null, st: 3.4 }) },
   // 69A (R) · 4 storeys, 18/18 m · block: 1981-1990 ·· seen 2025: raw brick with white round-headed windows, a flat pale roof
@@ -191,7 +191,7 @@ export const LOOK = {
   // 70 (R) · 3 storeys, 10/21 m · block: 1981-1990 ·· seen 2025: white, a bay with a balcony on top in the middle, bright red tiles
   b70: { body: 'stucco', col: '#dfe4e6', line: '#eceeed', base: 'stucco', h0: 4.1, bay: 3.00, sill: 1, slope: '#c04a3e', at: w => (w.front && w.h < 11 ? { col: '#eceeed', st: 3 } : {}), balc: [{ every: 9, off: 8, w: 1 }], ground: 'wwdww' },
   // 72 (R) · 5 storeys, 16/20 m · block: 1981-1990 ·· seen 2025: white, five low storeys, brown grey tiled roof
-  b72: { body: 'wohn', col: '#e2e3dd', line: '#d3d4ce', base: 'wohn', h0: 2.9, st: 3.32, bay: 2.60, slope: '#75675f', cornice: 0.25, age: 'mid' },
+  b72: { body: 'wohn', col: '#e2e3dd', line: '#d3d4ce', base: 'wohn', h0: 2.9, st: 3.32, bay: 2.60, slope: '#75675f', slopeSkin: 'tile', cornice: 0.25, age: 'mid' },
   // 80 (L) · 5 storeys, 19/19 m · block: bis 1900 · monument 09050578 ·· seen 2025: new building of the brewery yard: beige, a grid of tall windows in groups
   b80: { body: 'raster', col: '#d8cbb4', line: '#c8bba4', base: 'raster', h0: 4.2, st: 3.70, bay: 3.65, cornice: 0.15, belt: 0.12, roof: '#7d5f50', yard: '#d8cbb4' },
   // 79 (L) · 5 storeys, 22/22 m · block: bis 1900 ·· seen 2025: smooth, cream white, five storeys, flat grey roof
@@ -201,7 +201,7 @@ export const LOOK = {
   // 73+74 (R) · 5 storeys, 17/16 m · block: 1981-1990 ·· seen 2025: flats of the 1980s that stand back behind trees: grey plaster, long and flat
   b73: { body: 'wohn', col: '#c9c8c0', line: '#b8b7af', base: 'wohn', h0: 3.3, st: 3.33, bay: 2.99, cornice: 0.2, belt: 0.04, roof: '#a3a5a2', chim: 5, yard: '#c9c8c0' },
   // 75 (R) · 4 storeys, 19/22 m · block: 1981-1990 ·· seen 2025: grey white without ornament, loggias at the left, brown steep roof
-  b75: { body: 'plain', col: '#d0d5d7', line: '#dfe2e2', base: 'plain', h0: 3.6, st: 3.75, bay: 2.91, sill: 1, slope: '#6f5d57', roof: '#6f5d57', balc: [{ every: 9, off: 0, w: 1.2, d: 1.1, kind: 'iron' }] },
+  b75: { body: 'plain', col: '#d0d5d7', line: '#dfe2e2', base: 'plain', h0: 3.6, st: 3.75, bay: 2.91, sill: 1, slope: '#6f5d57', slopeSkin: 'tile', roof: '#6f5d57', balc: [{ every: 9, off: 0, w: 1.2, d: 1.1, kind: 'iron' }] },
   // 77 (L) · 4 storeys, 16/20 m · block: 1901-1910 ·· seen 2025: corner of Thulestraße: cream, a dormer like a hood, a turret with a copper cap
   b77: { body: 'stucco', col: '#e6dcc6', line: '#f1eadb', base: 'stucco', h0: 4.1, st: 4.03, bay: 2.72, sill: 2, slope: '#a9483e', roof: '#74777a', gables: [{ u: 0.62, w: 4.4, h: 2.4, shape: 'round', d: 0.3, style: null }], bays: [{ u: 0.62, w: 3.8, d: 0.7, from: 0, to: 3, bay: 1.9 }], turret: { x: 543.6, z: -3942.4, r: 2.3, from: 180, to: 300, y0: 4.1, y1: 17.6, hat: 'bell', h: 3.4, roof: '#8a8272', style: 'plain' }, ground: 'swdss' },
   // Schönhauser Allee 96, Schönhauser Allee 97 (R) · 5 storeys, 21/24 m · block: 1901-1910 ·· seen 2025: Schönhauser Allee 96 and 97: white, five storeys, a dark red mansard
