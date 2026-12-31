@@ -109,6 +109,12 @@ function above(l, cut) {
   const out = []; let cur = []; const add = (x, z) => { if (cut.depth(x, z) < DEEP) { if (cur.length > 2) out.push(cur); cur = []; } else cur.push(x, z); }; add(l[0], l[1]);
   for (let i = 2; i < l.length; i += 2) { const n = Math.max(1, Math.ceil(Math.hypot(l[i] - l[i - 2], l[i + 1] - l[i - 1]) / 6)); for (let k = 1; k <= n; k++) add(l[i - 2] + (l[i] - l[i - 2]) * k / n, l[i - 1] + (l[i + 1] - l[i - 1]) * k / n); } if (cur.length > 2) out.push(cur); return out;
 }
+/** Slabs of a pavement → 64 … 255, read by the street shader (CityMaterials.js, `berlin`): which way they lie (48 steps of a quarter turn, from the longest sides) + 48 when the block is from before 1918 (then the big
+ * granite slabs, the Schweinebauch) + 96 when the survey drew the strip of slabs by itself (then all of it is slabs, else mosaic goes along kerb and houses). */
+function laid(R, letters, wide) {
+  let c = 0, s = 0, x = 0, z = 0; const n = R.length / 2; for (let i = 0, j = n - 1; i < n; j = i++) { const dx = R[i * 2] - R[j * 2], dz = R[i * 2 + 1] - R[j * 2 + 1], l = Math.hypot(dx, dz), a = Math.atan2(dz, dx) * 4; c += Math.cos(a) * l * l; s += Math.sin(a) * l * l; x += R[i * 2] / n; z += R[i * 2 + 1] / n; }
+  const a = ((Math.atan2(s, c) / 4 / (Math.PI / 2)) % 1 + 1) % 1, g = q => Math.max(0, Math.min(9, Math.floor((q + 250) / 50))); return 64 + Math.min(47, Math.floor(a * 48)) + (/[ABC]/.test(letters?.[g(z) * 10 + g(x)] || '') ? 48 : 0) + (wide < 2.9 ? 96 : 0);
+}
 /** Crowns beside a station hall are cut back, as the railway does: none of them reaches the platform or the train. at3 = the space of the halls. */
 function pruned(t, at3) { if (!at3) return t; for (let i = 0; i < t.g.length; i++) { const x = t.v[i * 2], z = t.v[i * 2 + 1], r = t.c[i] / 10 * 0.75; for (let m = 0.8; m < r + 0.8; m += 0.4) if (at3(x, z, m) !== null) { t.c[i] = Math.max(16, (m - 0.8) / 0.075); break; } } return t; }
 /** The surveyed trees plus the bushes and fruit trees of PlaceMesh. */
@@ -227,7 +233,7 @@ function build(T, detail, skip = [], D = null, halls = null, stairs = null) {
   for (const q of zones.pits || []) S[mid2(q)].poly([q], 0, SURF.earth);
   for (const [k, R] of surf) if (k === 19) S[mid2(R[0])].poly(R, 0, 19, zones, (x, z) => (zones.bit(x, z) ? 0 : null));
   for (const z of zones) S[mid2(z.q)].poly([z.q], 0, z.kind);
-  for (const [k, R] of surf) { if (k === 19) continue; const c = mid2(R[0]); if (k < 10) S[c].poly(R, 0, k); else { const [A, w] = k === 14 || k === 17 ? slim(R) : [0, 0]; later.push([c, R, k === 14 && A < 9 ? SURF.earth : k === 17 && w > 2.4 ? 18 : k]); } if (k === 2 || k === 6) stone.push(R); }   // a small patch of gravel is the pit of a tree, a wide strip between the lanes is grass
+  for (const [k, R] of surf) { if (k === 19) continue; const c = mid2(R[0]); if (k < 10) S[c].poly(R, 0, k); else { const [A, w] = k === 14 || k === 17 || k === 10 ? slim(R) : [0, 0]; later.push([c, R, k === 14 && A < 9 ? SURF.earth : k === 17 && w > 2.4 ? 18 : k === 10 && !ams ? laid(R[0], D?.k, w) : k]); } if (k === 2 || k === 6) stone.push(R); }   // a small patch of gravel is the pit of a tree, a wide strip between the lanes is grass
   let cob = null; if (stone.length) { const M = raised(stone); cob = new Uint8Array(7813); for (let k = 0; k < 62500; k++) if (M[(k / 250 | 0) * 4 + 2][k % 250 * 4 + 2]) cob[k >> 3] |= 1 << (k & 7); out.push(cob.buffer); }   // setts: less grip and a rumble for cars (CityPhysics.js)
   const mask = new Uint8Array(250000), spot = (x, z) => { const i = Math.floor(x + 250), j = Math.floor(z + 250); if (i >= 0 && j >= 0 && i < 500 && j < 500) mask[j * 500 + i] = 1; }, along = l => { for (let i = 0; i < l.length; i += 2) { spot(l[i], l[i + 1]); if (i) { const dx = l[i] - l[i - 2], dz = l[i + 1] - l[i - 1], n = Math.ceil(Math.hypot(dx, dz)); for (let q = 1; q < n; q++) spot(l[i] - dx * q / n, l[i + 1] - dz * q / n); } } };
   const lk = T.get('lk'), ln = T.get('ln'), lv = T.get('lv'); o = 0; for (let k = 0; k < lk.length; k++) { const n = ln[k], l = lv.subarray(o * 2, (o + n) * 2); o += n; along(l); const F = S[at(l[0], l[1])], t = lk[k]; if (t === 1) F.paint(l, 0.14, 0.5, 0.25, 31); else if (t === 2) F.paint(l, 0.15, 3, 4.5, 31); else if (t === 3) F.paint(l, 0.5, 1, 0, 31); else if (t === 4) F.paint(l, 0.13, 0.5, 0.35, 31); else F.paint(l, 0.14, 1, 0, 31); }
