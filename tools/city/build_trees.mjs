@@ -19,7 +19,7 @@ await b.close(); srv.close();
 // Colour under the clear pixels = the colour next to them (no grey rims in the small sizes); thin twigs keep a little more cover
 execFileSync('python3', ['-c', `
 import sys, numpy as np; from PIL import Image; from scipy.ndimage import gaussian_filter
-for n, k in (('trees', 1.0), ('trees_bare', 1.5)):
+for n, k in (('trees', 1.0), ('trees_bare', 1.4)):
     A = np.asarray(Image.open(f'/tmp/{n}.png').convert('RGBA'), np.float32).copy()
     for y in range(3):
         for x in range(4):

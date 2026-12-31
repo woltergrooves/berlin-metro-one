@@ -52,15 +52,16 @@ def robinia(c, x, y, a, l, v):
 def needles(c, x, y, a, l, v):
     for i in range(17): b = a + c.R.uniform(-1.0, 1.0); k = [int(q * v * c.R.uniform(.75, 1.2)) for q in c.col]; c.d.line([(x, y), (x + cos(b) * l, y + sin(b) * l)], fill=tuple(k) + (255,), width=6)
 def twigs():
+    """Few, long, slender twigs that run outwards side by side: short ones close together melt into brown crumbs a few metres away."""
     c = Cell(5, (0, 0, 0)); R = c.R
     def limb(x, y, a, L, w, d):
-        n = 5
+        n = 8; side = R.choice((-1, 1))
         for i in range(n):
-            a += R.gauss(0, .10) + (-pi / 2 - a) * .03; x2, y2 = x + cos(a) * L / n, y + sin(a) * L / n; k = R.uniform(.8, 1.2)
+            a += R.gauss(0, .07); x2, y2 = x + cos(a) * L / n, y + sin(a) * L / n; k = R.uniform(.85, 1.15)
             if not (16 < x2 < Z - 16 and y2 > 16): return
-            c.stem((x, y), (x2, y2), w * (1 - .45 * i / n), tuple(int(q * k) for q in (96, 80, 66))); x, y = x2, y2
-            if d and i: [limb(x, y, a + q * R.uniform(.5, .95), L * R.uniform(.40, .60), max(3.8, w * .55), d - 1) for q in ((-1, 1) if d == 4 else (1 if (i + d) % 2 else -1,))]
-    limb(Z / 2, Z, -pi / 2, Z * .92, 12, 4); return c.done(5)
+            c.stem((x, y), (x2, y2), max(5, w * (1 - .5 * i / n)), tuple(int(q * k) for q in (92, 82, 73))); x, y = x2, y2
+            if d and 0 < i < n - 1 and i % (2 if d == 1 else 1) == 0: side = -side; limb(x, y, a + side * R.uniform(.45, .75), L * (1 - i / n) * R.uniform(.55, .8) + Z * .05, max(5, w * .6), d - 1)
+    limb(Z / 2, Z, -pi / 2, Z * .95, 13, 2); return c.done(5)
 CELLS = [spray(3, (100, 130, 54), lime(), .058, 520), spray(4, (98, 126, 50), maple(), .062, 480), spray(5, (90, 114, 46), oak(), .062, 480), spray(7, (82, 114, 42), None, .088, 170, special=chestnut), spray(8, (106, 132, 60), oval(.36), .046, 720), spray(9, (62, 86, 54), None, .075, 190, special=needles), spray(11, (118, 144, 68), None, .15, 150, 13, special=robinia), twigs()]
 sheet = Image.new('RGBA', (1024, 512)); [sheet.paste(c, (i % 4 * 256, i // 4 * 256)) for i, c in enumerate(CELLS)]; sheet.save(f'{OUT}/sprays.webp', quality=86, method=6, exact=True)
 print([round(float((np.asarray(c)[..., 3] > 110).mean()), 2) for c in CELLS]); bg = Image.new('RGBA', sheet.size, (170, 190, 215, 255)); bg.alpha_composite(sheet); bg.convert('RGB').save('/tmp/sprays.jpg')
