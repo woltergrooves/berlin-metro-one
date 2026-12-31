@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { W as WARE, WARES, prepareWares } from './CityWares.js';
 import { clock } from '../state/Clock.js';
+import { PAL, BAND } from './Palette.js';
 import '../state/LeanLight.js'; import { SKYW } from '../state/Season.js';   // every material below knows bsW: snow lying, wet, leaves, autumn
 
 const NOON = new THREE.Vector3(0.2, 0.8, 0.5);
@@ -335,13 +336,33 @@ export function groundMat(cover, ao, street, cut = null, deep = LOOK3D.deep) {  
 }
 export const walls = () => (mats.walls ||= wallsMat(false)), wallsFar = () => (walls(), LOOK3D.deep ? (mats.wallsFar ||= wallsMat(false, false)) : mats.walls), rails = () => (mats.rails ||= wallsMat(true));
 
-// The skyline: simple blocks with a hint of windows.
-export function farMat() {
-  if (mats.far) return mats.far; const m = new THREE.MeshLambertMaterial({ name: 'City_Far' }); m.userData.outdoor = true;
+// The skyline. The same sheets, colours and lamps as the houses near you, on simple blocks: a tile that arrives changes nothing you notice. A long block is cut into houses of about 18 m, each with a colour of its own
+// (Palette.js); old houses get their strip of tiles with dormers, houses with a steep roof show it from the eaves up, flat roofs keep their real colour with patches of tile where the survey has them. What a vertex carries: far() in CityWorker.js.
+// air = the aerial photograph under the city while you fly (CityFly.js): the roofs take their colour from it, one material for each picture. FARGROUND tells it where its picture lies.
+const lin19 = c => { const l = (0.3 * c[0] + 0.55 * c[1] + 0.15 * c[2]) / 255; return c.map(v => (l + (v / 255 - l) * 0.74) ** 1.9); }, paled = c => { const t = lin19(c), l = 0.3 * t[0] + 0.59 * t[1] + 0.11 * t[2], q = Math.min(1, Math.max(0, ((Math.max(...t) - Math.min(...t)) / Math.max(l, 0.02) * 0.5 - 0.14) / 0.2)), e = Math.min(1, Math.max(0, (l - 0.12) / 0.28)), k = 0.62 * (1 - q * q * (3 - 2 * q)) * e * e * (3 - 2 * e); return t.map((v, i) => (v + ([1.005, 1.005, 0.99][i] * l - v) * k) * 1.62); }, v3 = c => `vec3(${c.map(v => v.toFixed(4))})`;
+const FARCOL = `const vec3 PALF[72] = vec3[72](${Array.from({ length: 12 }, (_, k) => Array.from({ length: 6 }, (_, i) => { const P = PAL[k].length ? PAL[k] : [[215, 210, 200]]; return v3(paled(P[Math.floor(i * P.length / 6) % P.length])); })).flat().join(',')});\nconst vec3 BRED = ${v3(BAND.red.map(v => (v / 255) ** 1.9))}, BSLATE = ${v3(BAND.slate.map(v => (v / 255) ** 1.9))};\n`;
+export function farMat(air = null) {
+  const own = air || mats; if (own.far) return own.far; const m = std('City_Far', { envMapIntensity: 1 }), none = { value: null }, off = { value: new THREE.Vector4(0, 0, 1, 0) };
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { night: U.night, wake: U.wake });
-    s.vertexShader = 'attribute vec3 aT; varying vec3 vT, vLp, vWn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvT = aT * aT; vLp = position / 4.; vWn = normal;');
-    s.fragmentShader = 'uniform float night; uniform vec4 wake; varying vec3 vT, vLp, vWn; float fl;\n' + HASH + ROOFC + s.fragmentShader.replace('#include <color_fragment>', `vec2 c = vec2(dot(vLp.xz, vec2(vWn.z, -vWn.x)) / 3., vLp.y / 3.4), f = fract(c); float up = step(.5, vWn.y), win = (1. - up) * step(.22, f.x) * step(f.x, .74) * step(.25, f.y) * step(f.y, .78), aa = clamp(1.4 - fwidth(c.x) * 1.6, 0., 1.); win = mix(.27, win, aa) * (1. - up); diffuseColor.rgb = (up > .5 ? roofC(vT, normalize(vWn).y) : vT) * mix(1., .34, win) * mix(mix(.7, 1., clamp(vLp.y / 14., 0., 1.)), 1., up); fl = win * step(1. - night * wake.x * .7, h1(floor(c) + floor(vLp.xz / 40.))) * night;`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vec3(1., .72, .4) * fl * .8;');
+    Object.assign(s.uniforms, { night: U.night, time: U.time, wake: U.wake, wake2: U.wake2, facC: U.facC, gndC: U.gndC, airT: air?.map || none, airO: air?.at || off });
+    s.vertexShader = 'attribute vec4 aT; flat varying vec4 vF; varying vec3 vLp, vWn, vWp;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = floor(aT * 255. + .5); vLp = position * .25; vWn = normal; vWp = (modelMatrix * vec4(position, 1.)).xyz;');
+    s.fragmentShader = 'precision highp sampler2DArray; uniform sampler2DArray facC, gndC; uniform sampler2D airT; uniform vec4 airO; uniform float night, time; flat varying vec4 vF; varying vec3 vLp, vWn, vWp; vec3 fl, fN;\n' + LAMPS + ROOFC + FARCOL + s.fragmentShader.replace('#include <color_fragment>', `
+      { fl = vec3(0.); fN = normalize(vWn);
+        if (vF.w > 127.5) { float k = vF.w - 128., steep = floor(k / 16.) / 7., red = mod(k, 16.) / 15.; vec2 q = vLp.xz; vec3 t = pow(vF.rgb / 255., vec3(1.9)), g = texture(facC, vec3(q / 12., 15.)).rgb;
+          vec2 e = vec2(q.x * .94 + q.y * .34, q.y * .94 - q.x * .34) / vec2(21., 15.); float h = h1(floor(e) + 3.), tile = step(h, steep * red), slate = step(1. - h, steep * (1. - red) * .7); vec3 pt = mix(mix(t, vec3(dot(t, vec3(.33))) * (.7 + .8 * h1(floor(e) + 9.)), .5), BRED * (.7 + .4 * h), tile); pt = mix(pt, BSLATE * .8, slate);
+          float up = 1. - .1 * max(tile, slate); if (airO.w > .5) { vec3 p = texture(airT, (vWp.xz - airO.xy) / airO.z).rgb; p = pow(p, vec3(.864)); float w = (p.r - .5 * (p.g + p.b)) / max(dot(p, vec3(.3, .59, .11)), .02); up = 1. - .1 * smoothstep(.12, .3, w) * step(.02, steep); t = p; } else t = pt;
+          diffuseColor.rgb = roofC(t, up) * mix(vec3(1.), g / .4, .35) * 1.6 * .55; }
+        else { float kind = vF.w, tower = step(15.5, kind); kind -= 16. * tower; float H = tower > .5 ? 1e4 : vF.x / 6., s = dot(vLp.xz, vec2(vWn.z, -vWn.x)), sd = vF.y, cell = floor(s / 18. + sd * .37), hs = h1(vec2(cell, sd + .5)), h2 = h1(vec2(sd * 1.7, cell + 4.)), red = mod(vF.z, 16.) / 15., eave = H * (.4 + .6 * floor(vF.z / 16.) / 15.), y = vLp.y;
+          float strip = kind < .5 && H > 14.5 && eave > H - .5 && h2 < ${BAND.share} ? 1. : 0., yT = strip > .5 ? H - 2.7 : eave, rows = tower > .5 ? H / 3.4 : max(1., floor(yT / (kind == 6. ? 4.2 : kind == 7. ? 2.9 : 3.4) + .5)), L = kind < .5 && fract(sd * .131) < .34 ? 12. : kind > 11.5 ? 2. : kind; vec3 pal = PALF[int(min(kind, 11.) * 6. + floor(hs * 5.99))]; vec2 p = vec2(s / 3., y / yT * rows), d = vec2(fwidth(p.x), fwidth(p.y)) / 8.;
+          if (y > yT) { float yy = y - yT, tl = strip > .5 ? step(h1(vec2(cell + 2., sd)), ${BAND.redShare}) : step(hs, red); vec3 t = roofC(mix(BSLATE, BRED, tl), .1); diffuseColor.rgb = texture(facC, vec3(s / 6., y / 6., 14.)).rgb * t * 1.6; fN = normalize(fN + vec3(0., strip > .5 ? .12 : 1., 0.));
+            if (strip > .5) { float w = fwidth(s) / 6., dx = abs(fract(s / 6.) - .5), a = 1. - smoothstep(.12 - w, .12 + w, dx); a *= step(.3, yy) * step(yy, 2.16); float b = (1. - smoothstep(.085 - w, .085 + w, dx)) * step(.55, yy) * step(yy, 1.9); diffuseColor.rgb = mix(diffuseColor.rgb, mix(pal * .5, vec3(.03), b), a); } }
+          else { float r = floor(p.y); vec2 uv = vec2(p.x, (tower > .5 || r >= 1. ? 1. + mod(r - 1. + 7., 7.) : r) + p.y - r) / 8.; uv.y = 1. - uv.y; vec4 c = textureGrad(facC, vec3(uv, L), vec2(d.x, 0.), vec2(0., d.y)); float vG = clamp(y / yT, 0., 1.); c.rgb *= mix(vec3(1.), pal, c.a) * mix(.8, 1., smoothstep(0., .34, vG));
+            if (night > 0.) { float a = clamp(1.5 - d.x * 14., 0., 1.); vec4 lm = lampOf(vec2(floor(p.x), r), hs, min(1., night * 1.5) * (kind == 5. || kind == 6. ? wake.z : wake.x), time); fl = mix(vec3(1., .74, .46) * .5 * (kind == 5. || kind == 6. ? wake.z : wake.x), lm.rgb * lm.a, a) * (1. - c.a) * night; }
+            diffuseColor.rgb = c.rgb; } }
+        if (bsW.x > .01) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.70, .745, .81), smoothstep(.3, .62, fN.y) * smoothstep(0., .3, bsW.x)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), .38 * night); }`)
+      .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(fN, 0.)).xyz);')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += fl * 1.35;')
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${PLASTER} reflectedLight.indirectSpecular *= .35;`).replace('#include <opaque_fragment>', REDS);
   };
-  m.customProgramCacheKey = () => 'city-far'; return (mats.far = m);
+  m.customProgramCacheKey = () => 'city-far'; return (own.far = m);
 }

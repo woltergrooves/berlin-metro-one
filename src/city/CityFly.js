@@ -9,7 +9,7 @@ const base = new URL('/assets/city/', location.href).href, MAX = 1500;
 export class CityFly {
   constructor(city) { this.city = city; this.on = false; this.h = 0; this.v = 0; this.tiles = new Map(); this.group = new THREE.Group(); this.group.name = 'City_FlyGround'; this.group.visible = false; city.root.add(this.group); this.index = null; }
   start(h = 40) { this.on = true; this.auto = null; this.h = 0; this.lift = h; this.v = 0; this.group.visible = true; this.load(); }
-  stop() { this.on = false; this.auto = null; this.h = 0; this.group.visible = false; for (const t of this.tiles.values()) { t.removeFromParent(); t.material.uniforms.map.value?.dispose(); t.material.dispose(); } this.tiles.clear(); this.city.stream.far = this.far0 ?? this.city.stream.far; }
+  stop() { this.on = false; this.auto = null; this.h = 0; this.group.visible = false; this.city.stream.setAir(null); for (const t of this.tiles.values()) { t.removeFromParent(); t.material.uniforms.map.value?.dispose(); t.material.dispose(); } this.tiles.clear(); this.city.stream.far = this.far0 ?? this.city.stream.far; }
   async load() { this.far0 ??= this.city.stream.far; const west = !!this.city.stream.region; if (west !== this.west) { this.west = west; this.index = null; } if (!this.index) { const j = await fetch(base + (west ? 'map_ams.json' : 'map.json')).then(r => r.json()).catch(() => null); if (!j) return; this.index = { o: j.o, w: j.w, h: j.h, b: new Set(j.b) }; } if (this.on && !this.tiles.has('all')) { const m = this.index; this.plane('all', west ? 'airA' : 'air0', m.o[0], m.o[1], m.w * 16, m.h * 16, -1.2, -20); } }
   plane(key, file, x, z, w, h, y, order) {
     const m = new THREE.ShaderMaterial({ name: 'City_FlyGround', depthWrite: false, uniforms: { ...heightUniforms, map: { value: null }, day: { value: 1 }, fogC: { value: new THREE.Color() }, fogR: { value: new THREE.Vector2(1, 2) } },
@@ -21,8 +21,11 @@ export class CityFly {
         #include <colorspace_fragment>
         }` }); m.userData.outdoor = true;
     const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h, ...(w > 5000 ? [150, 130] : [62, 62])).rotateX(-Math.PI / 2), m); o.position.set(x + w / 2, y, z + h / 2); o.renderOrder = order; o.visible = false; o.name = 'City_FlyGround'; this.group.add(o); this.tiles.set(key, o);
-    new THREE.TextureLoader().load(`${base}${file}.webp`, t => { if (this.tiles.get(key) !== o) return t.dispose(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m.uniforms.map.value = t; o.visible = true; });
+    new THREE.TextureLoader().load(`${base}${file}.webp`, t => { if (this.tiles.get(key) !== o) return t.dispose(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m.uniforms.map.value = t; o.visible = true; this.photos(); });
+    o.onBeforeRender = () => { const f = globalThis.__berlinMetroGame?.scene?.fog, u = m.uniforms; u.day.value = Math.min(1, (globalThis.BerlinRender?.daylight ?? 1) * 1.5); if (f) { u.fogC.value.copy(f.color); u.fogR.value.set(f.near, f.far); } };   // the haze of this very picture
   }
+  /** The roofs of the skyline take their colours from the pictures that lie here. */
+  photos() { const A = new Map(); for (const [k, t] of this.tiles) { if (k === 'all' || !t.material.uniforms.map.value) continue; const [i, j] = k.split('_').map(Number); A.set(k, (t.userData.air ||= { map: t.material.uniforms.map, at: { value: new THREE.Vector4() }, i, j })); } this.air = A; this.city.stream.setAir(this.on ? A : null); }
   /** A flight by itself: up, over the roofs and down to (x, z). from = { x, z, h }: start somewhere else (the first look at Berlin). */
   glide(x, z, me, from = null) { const [x0, z0] = from ? [from.x, from.z] : me, D = Math.hypot(x - x0, z - z0), h0 = from ? from.h : this.h; this.lift = 0; this.auto = { x0, z0, x, z, h0, top: from ? h0 : Math.max(h0, Math.min(820, 70 + D * 0.14)), T: from ? 8.5 : Math.min(17, 6 + D / 700), t: 0 }; if (from) this.h = h0; }
   steer(p, dt) {
@@ -38,7 +41,7 @@ export class CityFly {
   }
   update(x, z) {
     const st = this.city.stream, want = this.h > 90 ? Math.min(4300, 2600 + this.h * 4) : this.far0; if (Math.abs(want - st.far) > 250) st.far = want;
-    if (this.index) { const T = 4000, need = new Set(); for (let i = Math.floor((x - 2600) / T); i <= Math.floor((x + 2600) / T); i++) for (let j = Math.floor((z - 2600) / T); j <= Math.floor((z + 2600) / T); j++) { const k = `${i}_${j}`; if (!this.index.b.has(k)) continue; need.add(k); if (!this.tiles.has(k)) this.plane(k, `air/${k}`, i * T, j * T, T, T, -0.7, -15); } for (const [k, t] of this.tiles) if (k !== 'all' && !need.has(k)) { t.removeFromParent(); t.material.uniforms.map.value?.dispose(); t.material.dispose(); t.geometry.dispose(); this.tiles.delete(k); } }
-    const g = globalThis.__berlinMetroGame, fog = g?.scene?.fog, d = globalThis.BerlinRender?.daylight ?? 1; for (const t of this.tiles.values()) { const u = t.material.uniforms; u.day.value = Math.min(1, d * 1.5); if (fog) { u.fogC.value.copy(fog.color); u.fogR.value.set(fog.near, fog.far); } }
+    if (this.index) { const T = 4000, need = new Set(); for (let i = Math.floor((x - 2600) / T); i <= Math.floor((x + 2600) / T); i++) for (let j = Math.floor((z - 2600) / T); j <= Math.floor((z + 2600) / T); j++) { const k = `${i}_${j}`; if (!this.index.b.has(k)) continue; need.add(k); if (!this.tiles.has(k)) this.plane(k, `air/${k}`, i * T, j * T, T, T, -0.7, -15); } for (const [k, t] of this.tiles) if (k !== 'all' && !need.has(k)) { t.removeFromParent(); t.material.uniforms.map.value?.dispose(); t.material.dispose(); t.geometry.dispose(); this.tiles.delete(k); this.photos(); } }
+    const R = this.city.root.position; for (const a of this.air?.values() || []) a.at.value.set(R.x + a.i * 4000, R.z + a.j * 4000, 4000, 1);
   }
 }
