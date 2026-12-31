@@ -5,11 +5,12 @@
 // Every corner carries how far it is from the middle of its thing (aU) and the mark 201 in aK.w: so all things near the deck you stand on can go (U.perch in CityMaterials.js, CityRoofs.js).
 export const KIND = { felt: 0, gravel: 1, green: 2, metal: 3 };
 const COL = { brick: [[132, 74, 56], [122, 70, 54], [146, 88, 66], [150, 138, 120], [172, 162, 146]], pot: [158, 92, 66], cap: [122, 118, 112], metal: [168, 174, 178], dark: [70, 74, 78], white: [214, 214, 208], glass: [70, 92, 108], solar: [26, 34, 58] };
-/** A box at x, z, y: a along the direction (tx, tz), b across it. No underside, and no lid with top = null. m = the middle of the thing it belongs to. */
-function box(B, m, x, y, z, a, h, b, tx, tz, c, seed, top = c) {
+/** A box at x, z, y: a along the direction (tx, tz), b across it. Small ones (pots, vents, aerials) go into B.fine, drawn only close by. No underside, and no lid with top = null. m = the middle of the thing it belongs to. */
+function box(B, m, x, y, z, a, h, b, tx, tz, c, seed, top = c, small = Math.max(a, b) < 0.45 || h < 0.1 || a < 0.1) {
+  const I = small ? B.fine : B.i;
   const P = (u, w) => [x + tx * u - tz * w, z + tz * u + tx * w], V = (p, yy, nx, ny, nz, q) => B.v(p[0], yy, p[1], nx, ny, nz, p[0] - m[0], p[1] - m[1], 16, seed, 2, 201, ...q), A = P(-a / 2, -b / 2), D = P(a / 2, -b / 2), E = P(a / 2, b / 2), F = P(-a / 2, b / 2), y1 = y + h;
-  const side = (p, q, nx, nz) => { const k = V(p, y, nx, 0, nz, c); V(q, y, nx, 0, nz, c); V(q, y1, nx, 0, nz, c); V(p, y1, nx, 0, nz, c); B.i.push(k, k + 2, k + 1, k, k + 3, k + 2); };
-  side(A, D, tz, -tx); side(D, E, tx, tz); side(E, F, -tz, tx); side(F, A, -tx, -tz); if (!top) return; const k = V(A, y1, 0, 1, 0, top); V(D, y1, 0, 1, 0, top); V(E, y1, 0, 1, 0, top); V(F, y1, 0, 1, 0, top); B.i.push(k, k + 2, k + 1, k, k + 3, k + 2);
+  const side = (p, q, nx, nz) => { const k = V(p, y, nx, 0, nz, c); V(q, y, nx, 0, nz, c); V(q, y1, nx, 0, nz, c); V(p, y1, nx, 0, nz, c); I.push(k, k + 2, k + 1, k, k + 3, k + 2); };
+  side(A, D, tz, -tx); side(D, E, tx, tz); side(E, F, -tz, tx); side(F, A, -tx, -tz); if (!top) return; const k = V(A, y1, 0, 1, 0, top); V(D, y1, 0, 1, 0, top); V(E, y1, 0, 1, 0, top); V(F, y1, 0, 1, 0, top); I.push(k, k + 2, k + 1, k, k + 3, k + 2);
 }
 /** A flat panel that leans to the south. */
 function panel(B, m, x, y, z, a, c, seed) { const V = (dx, dy, dz) => B.v(x + dx, y + dy, z + dz, 0, 0.87, 0.5, x + dx - m[0], z + dz - m[1], 16, seed, 2, 201, ...c), k = V(-a / 2, 0.62, -0.5); V(a / 2, 0.62, -0.5); V(a / 2, 0.12, 0.45); V(-a / 2, 0.12, 0.45); B.i.push(k, k + 2, k + 1, k, k + 3, k + 2); }
