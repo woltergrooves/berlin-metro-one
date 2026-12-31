@@ -44,7 +44,7 @@ export const LOOK = {
   b13a: { body: 'stucco', col: '#d9dadb', line: '#e9eae9', base: 'stucco', h0: 4.2, st: 3.80, bay: 2.44, eave: 15.6, sill: 2, slope: '#a94a3d', roof: '#7f8386', balc: [{ every: 9, off: 3, w: 1.6, d: 1, to: 2, kind: 'iron', rail: '#2c2f30' }], ground: 'ssgsss' },
   // 13B (R) · 4 storeys, 17/18 m · block: bis 1900 ·· seen 2025: white, two flat bays that end in balconies, red strip of tiles
   b13b: { body: 'stucco', col: '#e2e4e4', line: '#eff0ee', base: 'stucco', h0: 4.0, st: 3.60, bay: 2.54, sill: 2, slope: '#a94a3d', roof: '#7f8386', bays: [{ u: 0.27, w: 3.4, d: 0.7, from: 0, to: 2, bay: 1.7, balcony: {} }, { u: 0.73, w: 3.4, d: 0.7, from: 0, to: 2, bay: 1.7, balcony: {} }], ground: 'ssdsss' },
-  // ? (L) · 2 storeys, 8/13 m · 1905 · Schalthaus Berlin-Pankow · monument 09085341 ·· seen 2025: switch house of the city power company, listed: brick, a gable to the street
+  // ? (L) · 2 storeys, 8/13 m · 1905 · Schalthaus Berlin-Pankow · monument 09085341 ·· not seen on the photo, estimated: switch house of the city power company, listed: brick, a gable to the street
   bx_4: { body: 'schalt', col: '#96604e', line: '#a9796a', base: null, h0: 0, bay: 3.33, st: 7.9, slope: '#a34a3b', cornice: 0.4, age: 'old', fine: 0 },
   // Garbátyplatz 1, Garbátyplatz 2 (R) · 4 storeys, 17/17 m · block: bis 1900 ·· seen 2025: the shopping centre at the station: a grey zinc box, upright fins, a long upper part set back
   bx_5: { body: 'fins', col: '#6f7376', line: '#565a5e', base: 'mall', h0: 4.6, st: 4.40, bay: 2.10, cornice: 0.3, belt: 0.3, roof: '#8b7d6f', yard: '#8a8e90', top: 'fins', topCol: '#7d8184', over: 1 },
@@ -52,9 +52,9 @@ export const LOOK = {
   bx_6: { body: 'mall', col: '#cfd0cb', line: '#b9bbb7', base: null, h0: 0, bay: 2.20, st: 7, cornice: 0.25, roof: '#8d8f5e' },
   // ? (R) · 1 storeys, 3/6 m · block: ? · U-Bahn Gleichrichterwerk Pankow ·· seen 2025: substation of the U-Bahn: a low wall of pale stone under grass
   bx_7: { body: 'wall', col: '#bdb8ac', line: '#a9a498', base: null, h0: 0, st: 3.50, bay: 6.00, cornice: 0.2, roof: '#7f8a52' },
-  // ? (R) · 1 storeys, 3/14 m · block: ? · U-Bahn Gleichrichterwerk Pankow ·· seen 2025: substation of the U-Bahn, the second half
+  // ? (R) · 1 storeys, 3/14 m · block: ? · U-Bahn Gleichrichterwerk Pankow ·· not seen on the photo, estimated: substation of the U-Bahn, the second half
   bx_8: { body: 'wall', col: '#b9b4a8', line: '#a9a498', base: null, h0: 0, st: 3.50, bay: 6.00, cornice: 0.2, roof: '#7a7c78' },
-  // ? (R) · 1 storeys, 2/2 m · block: gemischte Baualtersklasse ·· seen 2025: substation of the U-Bahn, the steps
+  // ? (R) · 1 storeys, 2/2 m · block: gemischte Baualtersklasse ·· not seen on the photo, estimated: substation of the U-Bahn, the steps
   bx_9: { body: 'wall', col: '#b3aea2', line: '#a9a498', base: null, h0: 0, st: 3.50, bay: 3.00, cornice: 0.15, roof: '#7a7c78' },
   // 15 (R) · 2 storeys, 13/14 m · block: gemischte Baualtersklasse ·· seen 2025: low house behind the pavement, a long grey roof, pale plaster
   b15: { body: 'plain', col: '#dcdcd4', line: '#c9c9c2', base: null, h0: 0, bay: 2.88, st: 3, slope: '#85807a', slopeSkin: 'bitumen', cornice: 0.2 },
@@ -88,11 +88,11 @@ export const LOOK = {
   b22: { body: 'wohn', col: '#dcdcd4', line: '#cfcfc8', base: 'wohn', h0: 3, st: 3.28, bay: 2.74, slope: '#b0483d', cornice: 0.25, over: 1, balcAll: 1, stair: 3, age: 'mid' },
   // 23 (L) · 4 storeys, 18/21 m · block: 1951-1960 ·· seen 2025: sky blue stucco, white frames, balconies in the middle, a red roof with skylights
   b23: { body: 'stucco', col: '#9fbcd2', line: '#e4eaec', base: 'stucco', h0: 4.4, st: 3.45, bay: 2.75, sill: 2, slope: '#a5473c', roof: '#7f8386', balcAll: 1, balc: [{ every: 9, off: 2, w: 2.2, d: 1, to: 3, kind: 'iron' }], ground: 'ssgsss' },
-  // ? (R) · 1 storeys, 4/4 m · block: 1951-1960 ·· seen 2025: a wing in the yard
+  // ? (R) · 1 storeys, 4/4 m · block: 1951-1960 ·· not seen on the photo, estimated: a wing in the yard
   bx_11: { body: 'plain', col: '#d8d2c2', line: '#c9c3b3', base: null, h0: 0, bay: 3.00, st: 4, cornice: 0.2, roof: '#8a8c88' },
   // 21A (R) · 2 storeys, 8/9 m · block: gemischte Baualtersklasse ·· seen 2025: a hall in the yard: grey corrugated roof
   b21a: { body: 'works', col: '#cfc8b6', line: '#bdb6a4', base: 'works', h0: 4.2, st: 4.30, bay: 3.57, roof: '#8b8a7c', slope: '#8b8a7c', slopeSkin: 'seam', cornice: 0.2, yard: '#cfc8b6' },
-  // ? (L) · 3 storeys, 12/12 m · block: 1951-1960 ·· seen 2025: a wing in the yard
+  // ? (L) · 3 storeys, 12/12 m · block: 1951-1960 ·· not seen on the photo, estimated: a wing in the yard
   bx_12: { body: 'plain', col: '#d9cfbd', line: '#c9c0ae', base: 'plain', h0: 3.2, st: 3.30, bay: 2.88, slope: '#a04c40', cornice: 0.25 },
   // 25A+25 (L) · 6 storeys, 17/21 m · block: 1951-1960 ·· seen 2025: new: dark slate grey, long bands of windows, solar panels on a flat roof
   b25a: { body: 'schiefer', col: '#5a5f66', line: '#4b5057', base: 'schiefer', h0: 3.4, st: 3.45, bay: 2.61, cornice: 0.12, belt: 0.08, roof: '#8a6a55', top: 'schiefer', topCol: '#4b5057', at: w => (w.dir === 'E' && !w.front && w.x > 380 ? {} : { col: '#8f979b' }) },
@@ -206,7 +206,7 @@ export const LOOK = {
   b77: { body: 'stucco', col: '#e6dcc6', line: '#f1eadb', base: 'stucco', h0: 4.1, st: 4.03, bay: 2.72, sill: 2, slope: '#a9483e', roof: '#74777a', gables: [{ u: 0.62, w: 4.4, h: 2.4, shape: 'round', d: 0.3, style: null }], bays: [{ u: 0.62, w: 3.8, d: 0.7, from: 0, to: 3, bay: 1.9 }], turret: { x: 543.6, z: -3942.4, r: 2.3, from: 180, to: 300, y0: 4.1, y1: 17.6, hat: 'bell', h: 3.4, roof: '#8a8272', style: 'plain' }, ground: 'swdss' },
   // Schönhauser Allee 96, Schönhauser Allee 97 (R) · 5 storeys, 21/24 m · block: 1901-1910 ·· seen 2025: Schönhauser Allee 96 and 97: white, five storeys, a dark red mansard
   bx_18: { body: 'stucco', col: '#dcdfdf', line: '#ebecea', base: 'stucco', h0: 4.4, st: 4.05, bay: 2.77, sill: 2, slope: '#97413a', roof: '#8a8e90', balc: [{ every: 4, off: 1, w: 1.2, d: 1, to: 3, kind: 'iron' }], ground: 'ssdsss' },
-  // ? (R) · 1 storeys, 4/4 m · block: ? · monument 09050083 ·· seen 2025: rectifier under the elevated railway: a box of red brown brick
+  // ? (R) · 1 storeys, 4/4 m · block: ? · monument 09050083 ·· not seen on the photo, estimated: rectifier under the elevated railway: a box of red brown brick
   bx_19: { body: 'wall', col: '#7d5548', line: '#92695b', base: null, h0: 0, st: 3.50, bay: 5.00, cornice: 0.3, roof: '#6d6a66' },
   // Schönhauser Allee 98 (R) · 5 storeys, 21/23 m · block: 1901-1910 ·· seen 2025: Schönhauser Allee 98: white, two white dormers in the red roof, dark balconies
   bx_20: { body: 'stucco', col: '#d9dad6', line: '#e9e9e4', base: 'stucco', h0: 4.4, st: 4.07, bay: 3.12, sill: 2, slope: '#97413a', roof: '#a3a7a7', dorm: 9, dormCol: '#e3e3de', balc: [{ every: 2, w: 1.2, d: 1, to: 3, kind: 'iron' }], ground: 'ssdss' },
