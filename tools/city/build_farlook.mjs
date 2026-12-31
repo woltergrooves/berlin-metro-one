@@ -1,6 +1,8 @@
 // Berlin Life — what the houses of the skyline look like: for every block of f2/ (build_far.py merges houses and mixes their colours to grey) the kind of house, how much of its roof is steep, how much of that
 // is red, and the real colour of the roof, taken from the houses of the tiles in it. → public/assets/city/farlook.bin (gzip): u32 length, JSON { 'i_j': [first, how many] }, then 4 bytes a block:
-//   kind | steep share << 4 · red share | height of the wall below a steep roof << 4 (0 … 15 = 40 … 100 %) · roof colour rgb565.   node tools/city/build_farlook.mjs [public/assets/city]   (after build_far.py, about 2 minutes)
+//   kind | steep share << 4 · red share | height of the wall below a steep roof << 4 (0 … 15 = 40 … 100 %) · roof colour rgb565.   
+// And fartrees.bin: every tree of the tiles, put together per square of 25 m. The same head, then for a km² 200 bytes (which of its 40 × 40 squares have trees) and 2 bytes a square: x | z << 4 (16 steps) · sort | height << 4 (TALL) | wide << 7.
+//   node tools/city/build_farlook.mjs [public/assets/city]   (after build_far.py, about 2 minutes)
 import fs from 'node:fs'; import zlib from 'node:zlib';
 const D = (process.argv[2] || 'public/assets/city') + '/';
 export function tile(f) {
@@ -31,3 +33,12 @@ for (const f of fs.readdirSync(D + 'f2').filter(f => f[0] === 'k').sort()) {
   }
 }
 const J = Buffer.from(JSON.stringify(idx)), head = Buffer.alloc(4); head.writeUInt32LE(J.length); const z = zlib.gzipSync(Buffer.concat([head, J, Buffer.from(out)]), { level: 9 }); fs.writeFileSync(D + 'farlook.bin', z); console.log(n, 'blocks', hit, 'with houses', z.length >> 10, 'KB');
+// ── Trees ──
+const TALL = [4, 7, 10, 13, 16, 19, 23, 28], tx = {}, tb = []; let at = 0, all = 0, sq = 0;
+for (const f of new Set(fs.readdirSync(D + 't2').filter(f => f.endsWith('.bct')).map(f => f.slice(0, -4).split('_').map(v => Math.floor(v / 2)).join('_')).sort())) {
+  const [i, j] = f.split('_').map(Number); if (i < -30) continue; const C = new Map();
+  for (let q = 0; q < 4; q++) { const p = `${D}t2/${i * 2 + (q & 1)}_${j * 2 + (q >> 1)}.bct`; if (!fs.existsSync(p)) continue; const T = tile(p), v = T.get('tv'), h = T.get('th'), c = T.get('tc'), g = T.get('tg'), ox = 250 + (q & 1) * 500, oz = 250 + (q >> 1) * 500; for (let k = 0; k < g.length; k++) { const x = v[k * 2] + ox, z = v[k * 2 + 1] + oz, H = h[k] / 5; if (x < 0 || z < 0 || x >= 1000 || z >= 1000 || H < 5) continue; all++; const m = Math.floor(z / 25) * 40 + Math.floor(x / 25), o = C.get(m) || C.set(m, { x: 0, z: 0, h: 0, a: 0, n: 0, g: g[k], b: 0 }).get(m), w = Math.max(16, c[k]) ** 2; o.x += x * w; o.z += z * w; o.h += H * w; o.a += w; o.n++; if (w > o.b) { o.b = w; o.g = g[k]; } } }
+  if (!C.size) continue; const mask = Buffer.alloc(200), B = []; for (const m of [...C.keys()].sort((a, b) => a - b)) { const o = C.get(m), x = o.x / o.a - m % 40 * 25, z = o.z / o.a - Math.floor(m / 40) * 25, H = o.h / o.a; let t = 0; for (let k = 1; k < 8; k++) if (Math.abs(TALL[k] - H) < Math.abs(TALL[t] - H)) t = k; mask[m >> 3] |= 1 << (m & 7); B.push(Math.min(15, Math.floor(x / 25 * 16)) | Math.min(15, Math.floor(z / 25 * 16)) << 4, Math.min(15, o.g) | t << 4 | (Math.sqrt(o.a) > 105 ? 128 : 0)); sq++; }
+  tx[`${i}_${j}`] = at; tb.push(mask, Buffer.from(B)); at += 200 + B.length;
+}
+{ const J = Buffer.from(JSON.stringify(tx)), head = Buffer.alloc(4); head.writeUInt32LE(J.length); const z = zlib.gzipSync(Buffer.concat([head, J, ...tb]), { level: 9 }); fs.writeFileSync(D + 'fartrees.bin', z); console.log(all, 'trees', sq, 'squares', z.length >> 10, 'KB'); }
