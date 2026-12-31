@@ -56,7 +56,8 @@ Which house: `age` follows from `body`: `old` (stucco, blocks, brickold, old, ro
 | `open`, `flower`, `dish` | share of the windows (0.05, 0.07, 0.02) |
 | `pipe`, `chim`, `life`, `awnAuto` | rain pipe (`'l'` = at the left), number of chimneys, things on balconies, awnings by themselves |
 | `ivy` | `[[from u, to u, from y, to y]]` in metres along the main front |
-| `aus` | signs at right angles `[[0..1 along the front, 'BAR', board, letters]]`. The city hangs the names flat on the wall (CityLife), so say WHAT it is here, not the name again. Room for 64 different ones in the whole game |
+| `aus` | signs at right angles `[[0..1 along the front, 'BAR', board, letters]]`. The city hangs the names flat on the wall (CityLife), so say WHAT it is here, not the name again. 64 different ones are ready at a time, a sign out of view gives its place to a new one, so write as many as the street has |
+| `turret` | a corner tower, closed all round: `{ x, z }` its middle (city metres), `r` 2.6, `from`, `to` the part with windows (degrees, 0 = south, 90 = east), `n` sides of that part (6), `y0`, `y1` bottom and eaves (`h0`, eaves of the house + 2.4), `roof` colour, `hat: 'dome' \| 'cone' \| 'bell' \| 'flat'` or `[[radius, height] …]`, `h` its height, `bay`, `st`, `style`, `col` |
 | `stripe` | stripes on all awnings of the house: 1, 0 or a colour (without a word: on about half of the houses) |
 
 **Windows and evening light, the whole city (30 Dec 2026, `src/city/CityMaterials.js`: `LAMPS`, `FLAT`, `AWAKE`).**
@@ -85,3 +86,5 @@ Also new: `body: 'plain'` (old house that lost its stucco: smooth, painted sashe
 10. Leave the rest to the builder, then look at eye level by day, at 21h in December and in rain.
 
 Known limits of the builder: kudamm (`bend`) and kmallee (`lib.js`) still have solutions of their own for round corners and for fronts behind a row of shops, use `over` in new streets. Beyond 46 m the curtains are those of the painted sheet, which repeats after eight axes.
+
+**Dirt and rain (31 Dec 2026).** The painted sheets of the whole city have a splash zone at the foot and dark runs under the sills by themselves, as much as `wearAt` says (`ROUGH`, CityMaterials.js, for shader and page). In rain the foot and the west side of every front get darker. Grey is grey in the shade now (`PLASTER`): do not make a grey wall warmer to fight the blue. A dark brown `slope` (like `#5a4030`) stays brown.

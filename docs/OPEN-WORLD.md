@@ -404,3 +404,10 @@ The FEX (30 Dec 2026, roadmap 30) runs every 15 minutes from Hauptbahnhof over P
   `mapA.webp`, `map_ams.json`, `map_ams_names.json` → `build_ams_air.py`, `ams_index.py`, `CITY=ams build_nav.py foot` (join `w2/index.json` afterwards) → `ams/timetable_days.py`, `build_ams_lines.py` → commit on `city-tiles`.
   Paths in `tools/city/ams/` are those of the work folder: change them first. `build_facades_ams.py` draws the sheets, `build_sharp.py … ktx_ams ams` the sharp ones. `ams/departures.mjs` prints what the stations would show.
 - **More of the city:** add km squares to `squares.py` and run the same line. **Honest limits:** windows, doors and gables follow rules by year of building, they are not measured; bridges are flat; no inside of Centraal; no cars to drive; bus lines are left out.
+
+## Wet street (31 Dec 2026, `CityMaterials.js`: `WORN`, the wet block of `groundMat`, `WETLIGHT`, `lights`)
+- `gWet` = film of water, `gPud` = standing water, both 0 to 1. Water stands where the ground is low: at the kerb (blue of the tile picture), in wheel tracks (`gTr`), in mended squares (`gDip`), in the joints between stones (`gJ`). It dries from the edges inwards with `bsW.y`.
+- Reflection without a second picture: the sky by Fresnel from the light that is there already, darker where the mirrored ray ends in a house. The red of the tile picture (shade) says where houses are, read 9 and 19 m up the ray.
+- Evening: `lights()` picks the ten lamps, traffic lights and car lights that count most, out of the instanced meshes `City_LampGlow`, `City_SignalLens` and `City_CarLights` (found by the name of their material: do not rename them). Shop windows come from `glowT`, read where the mirrored ray is at 0.8, 1.7 and 2.7 m.
+- Look-ups in our own code per pixel of carriageway: dry 5 (7 within 22 m), the same as before. Wet by day 2 more (3 on stones), wet in the evening 5 more. The far program (`matSF`) and Low have neither the reflection of houses nor lights nor rings.
+- `tools/district/look.mjs` does not draw `CityPlatforms`: a station on a viaduct looks bare there. Use `tools/city/shots.mjs` for stations.
