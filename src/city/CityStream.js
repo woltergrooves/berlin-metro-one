@@ -15,6 +15,7 @@ import { Cuts } from './CityCuts.js';
 import { Dips } from './Dips.js';
 import { DATA, halls } from './OpenStations.js';
 import { U, LOOK3D, NEARBY, setArrays, walls, wallsFar, rails, thingMat, cutMat, groundMat, farMat } from './CityMaterials.js';
+import { Beyond } from './CityFly.js';
 import { CityLamps } from './CityLamps.js';
 import { treesMat } from './CityTrees.js';
 import { SOLIDS } from './CityWares.js';
@@ -56,7 +57,7 @@ export class CityStream {
     for (let i = a0; i <= a1; i++) for (let j = b0; j <= b1; j++) { const k = key(i, j), d = Math.hypot(Math.max(i * 1000 - x, 0, x - i * 1000 - 1000), Math.max(j * 1000 - z, 0, z - j * 1000 - 1000)); if (d < F && !this.kms.has(k)) { const o = { i, j, m: null }; this.kms.set(k, o); const none = this.index && !this.index.f.has(`k${i}_${j}`); if (none && this.region) { o.m = []; continue; } this.post({ far: 1, k: `${i}_${j}`, trees: this.region ? null : base + 'fartrees.bin', url: none ? null : `${base}f2/k${i}_${j}.bct`, looks: this.region ? null : base + 'farlook.bin' }, (r, t) => this.addFar(o, r, t), 900 + d); } }
     for (const [k, o] of this.kms) { if (!o.m) continue; if (Math.abs(o.i * 1000 + 500 - x) > F + 900 || Math.abs(o.j * 1000 + 500 - z) > F + 900) { for (const m of o.m) if (m) { m.removeFromParent(); m.geometry.dispose(); } this.kms.delete(k); this.wood = null; if (o.m.length) this.stats.far--; continue; } o.m.forEach((m, q) => { if (m) { const t = this.tiles.get(key(o.i * 2 + (q & 1), o.j * 2 + (q >> 1))); m.visible = !(t && t.done); } }); }
     if (!this.tall && this.tiles.size) { const ams = this.region; this.tall = true; this.post({ far: 2, url: `${base}f2/tall_${this.region ? 'ams' : 0}.bct`, skip: SKIP }, r => { if (ams !== this.region) return; const g = r?.[0] && geoOf(r[0]); if (!g) return; this.tallMesh = new THREE.Mesh(g, farMat()); this.tallMesh.scale.setScalar(0.25); this.tallMesh.name = 'City_Tall'; if (ams) { this.tallMesh.position.set(-62000, 0, 3000); for (let i = 0; i < r[0].parts.length; i += 4) { r[0].parts[i + 2] -= 62000; r[0].parts[i + 3] += 3000; } } this.tallAll = { i: g.index.array.slice(), parts: r[0].parts }; this.tallKey = ''; this.lamps.high(ams ? null : r[0].tops); this.tallMesh.frustumCulled = false; this.tallMesh.matrixAutoUpdate = true; this.group.add(this.tallMesh); this.shared.push(g); }, 1e6); }
-    this.towers(); this.woods(x, z); this.lamps.update(x, z);
+    this.towers(); this.woods(x, z); this.lamps.update(x, z); if (!this.region && (this.beyond ||= new Beyond(this.group))) this.beyond.update(x, z, !this.flying); else if (this.beyond) this.beyond.mesh.visible = false;
     // the modelled houses around Alexanderplatz: one set, seen from far as well
     if (!this.houses && Math.hypot(x - ORIGIN[0], z - ORIGIN[1]) < 3600) { const g = this.houses = new THREE.Group(); g.name = 'City_Houses'; g.position.set(ORIGIN[0], 0, ORIGIN[1]); this.group.add(g); this.post({ houses: 1 }, r => { if (!r || this.houses !== g) return; for (const h of r.houses) { const m = this.mesh({ root: g }, geoOf(h), walls(), 'City_House_' + h.name, 0, 1 / 40, h.box); m.castShadow = true; } }, 200); }
     this.finish(); void view;

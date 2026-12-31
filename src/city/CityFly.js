@@ -4,26 +4,38 @@
 // (public/assets/city/air0.webp, air/<i>_<j>.webp, tools/city/build_air.py). glide(): the flight by itself, to a point on the map.
 import { inAms } from './Amsterdam.js';
 import * as THREE from 'three';
+import { SKYW } from '../state/Season.js';
 import { H, heightUniforms } from './CityHeights.js';
 const base = new URL('/assets/city/', location.href).href, MAX = 1500;
-export class CityFly {
-  constructor(city) { this.city = city; this.on = false; this.h = 0; this.v = 0; this.tiles = new Map(); this.group = new THREE.Group(); this.group.name = 'City_FlyGround'; this.group.visible = false; city.root.add(this.group); this.index = null; }
-  start(h = 40) { this.on = true; this.auto = null; this.h = 0; this.lift = h; this.v = 0; this.group.visible = true; this.load(); }
-  stop() { this.on = false; this.auto = null; this.h = 0; this.group.visible = false; this.city.stream.setAir(null); for (const t of this.tiles.values()) { t.removeFromParent(); t.material.uniforms.map.value?.dispose(); t.material.dispose(); } this.tiles.clear(); this.city.stream.far = this.far0 ?? this.city.stream.far; }
-  async load() { this.far0 ??= this.city.stream.far; const west = !!this.city.stream.region; if (west !== this.west) { this.west = west; this.index = null; } if (!this.index) { const j = await fetch(base + (west ? 'map_ams.json' : 'map.json')).then(r => r.json()).catch(() => null); if (!j) return; this.index = { o: j.o, w: j.w, h: j.h, b: new Set(j.b) }; } if (this.on && !this.tiles.has('all')) { const m = this.index; this.plane('all', west ? 'airA' : 'air0', m.o[0], m.o[1], m.w * 16, m.h * 16, -1.2, -20); } }
-  plane(key, file, x, z, w, h, y, order) {
-    const m = new THREE.ShaderMaterial({ name: 'City_FlyGround', depthWrite: false, uniforms: { ...heightUniforms, map: { value: null }, day: { value: 1 }, fogC: { value: new THREE.Color() }, fogR: { value: new THREE.Vector2(1, 2) } },
+/** A piece of ground with an aerial photograph on it, w × h metres in nx × nz squares. Painted first and without depth: what stands on it always covers it. */
+function photoGround(w, h, nx, nz) {
+    const m = new THREE.ShaderMaterial({ name: 'City_FlyGround', depthWrite: false, uniforms: { ...heightUniforms, map: { value: null }, day: { value: 1 }, snow: { value: SKYW }, fogC: { value: new THREE.Color() }, fogR: { value: new THREE.Vector2(1, 2) } },
       vertexShader: '#include <common>\nvarying vec2 u; varying float d; void main(){ u = uv; vec4 p = modelViewMatrix * vec4(position, 1.); ' + (H.off ? '' : 'if (chO.z > .5) p.xyz += viewMatrix[1].xyz * cityHeight((modelMatrix * vec4(position, 1.)).xz); ') + 'd = -p.z; gl_Position = projectionMatrix * p; }',
-      fragmentShader: `uniform sampler2D map; uniform float day; uniform vec3 fogC; uniform vec2 fogR; varying vec2 u; varying float d; void main(){ vec3 c = texture2D(map, u).rgb; float l = dot(c, vec3(.3, .6, .1)), stone = 1. - clamp((max(c.g, c.b) - c.r) * 22., 0., 1.);
-        vec3 o = c * 1.7 * (.02 + .98 * day) * mix(vec3(1.), vec3(.55, .62, .8), .6 * (1. - day)) + vec3(1., .72, .45) * stone * smoothstep(.05, .3, l) * .011 * (1. - day);   // at night a breath of light on the streets, the lamps do the rest (CityLamps.js)
+      fragmentShader: `uniform sampler2D map; uniform float day; uniform vec4 snow; uniform vec3 fogC; uniform vec2 fogR; varying vec2 u; varying float d; void main(){ vec3 c = texture2D(map, u).rgb; float l = dot(c, vec3(.3, .6, .1)), stone = 1. - clamp((max(c.g, c.b) - c.r) * 22., 0., 1.);
+        c = mix(c, vec3(l) * vec3(1.12, 1.02, .78), .35 * (1. - snow.z)); c = mix(c, vec3(.42, .45, .49), snow.x * .85 * smoothstep(.010, .035, l));   // bare grass in winter, snow on all but water
+        vec3 o = c * 1.4 * (.02 + .98 * day) * mix(vec3(1.), vec3(.55, .62, .8), .6 * (1. - day)) + vec3(1., .72, .45) * stone * smoothstep(.05, .3, l) * .011 * (1. - day);   // at night a breath of light on the streets, the lamps do the rest (CityLamps.js)
         gl_FragColor = vec4(o, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         gl_FragColor.rgb = mix(gl_FragColor.rgb, fogC, smoothstep(fogR.x, fogR.y, d));   // last, as three.js does it for all the rest: else a band of another colour lies along the horizon
         }` }); m.userData.outdoor = true;
-    const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h, ...(w > 5000 ? [150, 130] : [62, 62])).rotateX(-Math.PI / 2), m); o.position.set(x + w / 2, y, z + h / 2); o.renderOrder = order; o.visible = false; o.name = 'City_FlyGround'; this.group.add(o); this.tiles.set(key, o);
-    new THREE.TextureLoader().load(`${base}${file}.webp`, t => { if (this.tiles.get(key) !== o) return t.dispose(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m.uniforms.map.value = t; o.visible = true; this.photos(); });
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h, nx, nz).rotateX(-Math.PI / 2), m); o.visible = false; o.name = 'City_FlyGround';
     o.onBeforeRender = r => { const f = globalThis.__berlinMetroGame?.scene?.fog, u = m.uniforms; u.day.value = Math.min(1, (globalThis.BerlinRender?.daylight ?? 1) * 1.5); if (f) { f.color.getRGB(u.fogC.value, r.getRenderTarget() ? THREE.LinearSRGBColorSpace : r.outputColorSpace); u.fogR.value.set(f.near, f.far); } };   // the haze of this very picture
+    return o;
+}
+/** On foot: what lies beyond the tiles, one small picture of the whole of Berlin (ground.webp, 90 m a point), so that no sky shows between the last lawn and the trees behind it. */
+export class Beyond {
+  constructor(group) { const o = this.mesh = photoGround(5600, 5600, 44, 44); o.name = 'City_Beyond'; o.renderOrder = -21; o.position.y = -1.2; group.add(o); fetch(base + 'map.json').then(r => r.json()).then(j => { this.box = [j.o[0], j.o[1], j.w * 16, j.h * 16]; }).catch(() => {}); new THREE.TextureLoader().load(base + 'ground.webp', t => { t.colorSpace = THREE.SRGBColorSpace; o.material.uniforms.map.value = t; this.ok = true; }); }
+  update(x, z, on) { const o = this.mesh; o.visible = !!(on && this.ok && this.box); if (!o.visible) return; const X = Math.round(x / 128) * 128, Z = Math.round(z / 128) * 128; if (this.X === X && this.Z === Z) return; this.X = X; this.Z = Z; o.position.x = X; o.position.z = Z; const u = o.geometry.attributes.uv, P = o.geometry.attributes.position, [bx, bz, bw, bh] = this.box; for (let i = 0; i < u.count; i++) u.setXY(i, (X + P.getX(i) - bx) / bw, 1 - (Z + P.getZ(i) - bz) / bh); u.needsUpdate = true; }
+}
+export class CityFly {
+  constructor(city) { this.city = city; this.on = false; this.h = 0; this.v = 0; this.tiles = new Map(); this.group = new THREE.Group(); this.group.name = 'City_FlyGround'; this.group.visible = false; city.root.add(this.group); this.index = null; }
+  start(h = 40) { this.on = true; this.auto = null; this.h = 0; this.lift = h; this.v = 0; this.group.visible = true; this.city.stream.flying = true; this.load(); }
+  stop() { this.on = false; this.auto = null; this.h = 0; this.group.visible = false; this.city.stream.setAir(null); this.city.stream.flying = false; for (const t of this.tiles.values()) { t.removeFromParent(); t.material.uniforms.map.value?.dispose(); t.material.dispose(); } this.tiles.clear(); this.city.stream.far = this.far0 ?? this.city.stream.far; }
+  async load() { this.far0 ??= this.city.stream.far; const west = !!this.city.stream.region; if (west !== this.west) { this.west = west; this.index = null; } if (!this.index) { const j = await fetch(base + (west ? 'map_ams.json' : 'map.json')).then(r => r.json()).catch(() => null); if (!j) return; this.index = { o: j.o, w: j.w, h: j.h, b: new Set(j.b) }; } if (this.on && !this.tiles.has('all')) { const m = this.index; this.plane('all', west ? 'airA' : 'air0', m.o[0], m.o[1], m.w * 16, m.h * 16, -1.2, -20); } }
+  plane(key, file, x, z, w, h, y, order) {
+    const o = photoGround(w, h, w > 5000 ? 150 : 62, w > 5000 ? 130 : 62), m = o.material; o.position.set(x + w / 2, y, z + h / 2); o.renderOrder = order; this.group.add(o); this.tiles.set(key, o);
+    new THREE.TextureLoader().load(`${base}${file}.webp`, t => { if (this.tiles.get(key) !== o) return t.dispose(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m.uniforms.map.value = t; o.visible = true; this.photos(); });
   }
   /** The roofs of the skyline take their colours from the pictures that lie here. */
   photos() { const A = new Map(); for (const [k, t] of this.tiles) { if (k === 'all' || !t.material.uniforms.map.value) continue; const [i, j] = k.split('_').map(Number); A.set(k, (t.userData.air ||= { map: t.material.uniforms.map, at: { value: new THREE.Vector4() }, i, j })); } this.air = A; this.city.stream.setAir(this.on ? A : null); }
