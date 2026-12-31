@@ -13,6 +13,7 @@ const STYLES = {
   // offices with bands of windows: 51 (red), 31, 34, the green copper of 33, the former Hertie, the health office, the doctors at no. 65
   band51: { ...B, bay: 1.6, st: 3.4, w: [1.5, 1.6, 1.25, 1], look: 'plaster', frame: '#eceae4' }, band31: { ...B, bay: 3.6, st: 3.6, w: [3.5, 1.7, 1, 3] }, band34: { ...B, bay: 3, st: 3.6, w: [2.9, 2, 0.8, 3], frame: '#d9dcdc', glass: '#3a474d' },
   kupfer: { ...B, bay: 4.1, st: 3.35, w: [3.35, 1.35, 1.05, 4], d: 0.35, look: 'tile', frame: '#d6dcd9' }, kupferR: { ...B, bay: 2.1, st: 3.35, w: [2.06, 1.35, 1.05, 2], d: 0.2, look: 'tile', frame: '#d6dcd9' },
+  kupferE: { ...B, bay: 2, st: 3.35, w: [1.4, 1.35, 1.05, 1], d: 0.12, look: 'tile', frame: '#d6dcd9' },
   hertie: { ...B, bay: 5.18, st: 4.45, w: [5.1, 1.95, 1.05, 4], d: 0.5, frame: '#54595c', glass: '#20272b' }, amt: { ...B, bay: 13.1, st: 4.5, w: [12.1, 1.5, 1.15, 8], d: 0.35, frame: '#7d9aa8', glass: '#27323a' }, arzt: { ...B, bay: 4, st: 3.1, w: [3.4, 1.5, 0.85, 2], d: 0.2, look: 'plaster', frame: '#6a6660' },
   gross32: { ...B, bay: 4, st: 3.65, w: [2.5, 1.9, 0.85, 3], d: 0.4, look: 'plaster', frame: '#38332f' }, quad: { ...N, bay: 4.2, st: 3.35, w: [3.6, 1.7, 0.85, 4], post: 0.1, look: 'panel', frame: '#57504c' }, rahmen: { ...N, bay: 2.35, st: 4, w: [1.25, 2, 0.95, 1], d: 0.24, trim: 1, frame: '#eceae4', look: 'plaster' }, luke: { ...N, bay: 2.8, st: 3.6, w: [1.2, 0.7, 1.5, 2] },
   // post office of 1951 (the top storey has wider axes), schools and hospital in brick

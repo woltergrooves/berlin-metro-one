@@ -27,7 +27,7 @@ export const EXTRA = {
   // the little round turret at the corner of the hall
   brau: c => { const [X, Z] = c.at(-4373.6, -972.6), k = new Build(); k.cyl('#d9b877', 1, 1, 4, X, 19.5, Z, 10).cyl('#c99a5a', 1.2, 1.2, 0.35, X, 23.3, Z, 10).spire('#56636b', 1.25, 2.6, X, 23.6, Z, 10).cyl('#c99a5a', 0.4, 1.05, 1.2, X, 18.3, Z, 10); c.far.add(k.mesh(M.stone())); },
   // former Hertie: the white pier gets narrower on its way down
-  t29: c => { const { e, yaw, y1 } = c.wall(-4474, -889), k = new Build(), [X, Z] = P(e, e.l * 0.58, 0.05); k.prism('#eceeee', [[-0.75, 0], [0.75, 0], [1.1, y1 - 6], [3.6, y1 - 3.2], [3.6, y1 - 1.9], [-3.6, y1 - 1.9], [-3.6, y1 - 3.2], [-1.1, y1 - 6]], 0.75, X, 0, Z, yaw); for (let i = 1; i < 5; i++) c.r.on(e, 0, e.l, 5.2 + i * 4.45 - 0.55, 5.2 + i * 4.45 - 0.4, 0.22, '#8d9396'); c.far.add(k.mesh(M.stone())); },
+  t29: c => { const { e, yaw, y1 } = c.wall(-4474, -889), k = new Build(), [X, Z] = P(e, e.l * 0.58, 0.05); k.prism('#eceeee', [[-0.55, 0], [0.55, 0], [0.95, y1 - 5], [2.6, y1 - 1.6], [2.6, y1 - 0.4], [-2.6, y1 - 0.4], [-2.6, y1 - 1.6], [-0.95, y1 - 5]], 0.5, X, 0, Z, yaw); for (let i = 1; i < 5; i++) c.r.on(e, 0, e.l, 5.2 + i * 4.45 - 0.55, 5.2 + i * 4.45 - 0.4, 0.22, '#8d9396'); c.far.add(k.mesh(M.stone())); },
   // no. 31 in 2025: poles, planks and a net along the whole front
   t31: c => {
     const { e, y1, yaw } = c.wall(-4547, -893), k = new Build(), n = Math.round(e.l / 2.5), H = y1 + 1, G = '#9aa0a2', A = d => u => P(e, u, d), near = A(0.35), out = A(1.25); for (let i = 0; i <= n; i++) { const u = Math.min(e.l - 0.1, 0.1 + i * e.l / n); for (const f of [near, out]) { const [x, z] = f(u); k.box(G, 0.06, H, 0.06, x, 0, z); } }
@@ -47,7 +47,7 @@ export const EXTRA = {
   t9: c => { const w = c.wall(-3800, -885); patch(c, w.e, 0.02, 5.2, 4.3, Math.min(w.y1, 16.3), '#c2bfca', 'eng', { st: 4, bay: 2.5 }, 0.12); hat(c, -3808, -888, 3.5, 20.2, 2.6, '#6b7679', 6); },
   t10: c => { const [X, Z] = c.at(-3834, -885.5), k = new Build(), y = 20.6; k.cyl('#dfe3e4', 2.7, 2.7, 0.2, X, y, Z, 8).cyl('#5f7f8c', 2.35, 2.35, 2.1, X, y + 0.2, Z, 8).spire('#e6e9e9', 2.9, 1.1, X, y + 2.3, Z, 8); c.far.add(k.mesh(M.stone())); },
   // hospital: dark stripes between the storeys, white stones over the middle
-  tx_7: c => { for (const [x, z] of [[-4071, -871], [-4062, -870], [-4052, -871]]) { const { e, y1 } = c.wall(x, z); for (let i = 1; i < 4; i++) c.r.on(e, 0, e.l, i * y1 / 4 - 0.1, i * y1 / 4 + 0.32, 0.1, '#b9a690'); for (let y = 1; y < y1 - 1; y += 1.2) c.r.on(e, 0.1, e.l - 0.1, y, y + 0.09, 0.02, '#6f2a24'); } },
+  tx_7: c => { for (const w of [c.wall(-4071, -871), longest(c, -4062, -871, 2, 4), c.wall(-4052, -871)]) { if (!w) continue; const e = w.e || w, y1 = 19.4, y0 = w.e ? 0 : 3.2; for (let i = 1; i < 4; i++) c.r.on(e, 0, e.l, i * y1 / 4 - 0.1, i * y1 / 4 + 0.32, 0.1, '#b9a690'); for (let y = y0 + 1; y < y1 - 1; y += 1.2) c.r.on(e, 0.1, e.l - 0.1, y, y + 0.09, 0.02, '#6f2a24'); } },
   // health office and post office: plain letters of our own
   t22: c => c.word('GESUNDHEITSAMT', 9, 0.6, -4110, -870, 3.25, { font: SANS, color: '#e9ecee' }), tx_6: c => { const { e } = c.wall(-4221, -875); c.word('POST', 3.2, 0.7, -4236, -875, 4.1, { font: SANS, color: '#4a4f52' }); c.r.on(e, 0, e.l, 0, 1.1, 0.12, '#aeb1ae'); },
   t33: c => { const { e, y1 } = c.wall(-4600, -897); c.r.on(e, 0, e.l, y1 - 1.6, y1 - 0.1, 0.12, '#6fc4b4'); },
