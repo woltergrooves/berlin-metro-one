@@ -1,4 +1,23 @@
-// Berlin Life — turmstrasse/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street.
-export const PLATES = [];
-export const LINES = [];
-export const SCENES = [];
+// Berlin Life — turmstrasse/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street. Everybody in it is invented; what stands on a plate is certain (monument office of Berlin; for the hospital also the exhibition „Sie waren Nachbarn“).
+// Nothing funny begins within 120 m of the former hospital (no. 21).
+const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && Math.hypot(a + 4060, b + 872) > 120; }, Z = 'ABCDEFGIKLMOPRSVWYZ-', U9 = round(-4500, -870, 130), SHOPS = round(-4900, -925, 170);
+
+export const PLATES = [
+  ['t25_2', -4330, -880, 'Schultheiss Quartier', 'Beer was made on this ground from 1826. The brewery behind this house grew between 1871 and 1904 and stopped in 1980. The new brick house in front was built from 2016 to 2018. Max Dudler designed it.'],
+  ['tx_7', -4049, -871, 'Krankenhaus Moabit', 'The hospital opened in 1872, in wooden huts for people with smallpox and cholera. This house was built from 1893 to 1895 for its nurses. In 1933 the Jewish doctors were driven out. Georg Groscurth, a doctor here, helped people to hide. He was executed in 1944. The hospital closed in 2001.'],
+  ['tx_6', -4221, -875, 'Postamt NW 21', 'The post office of 1883 was destroyed in the war. Hans Gerds built this plain white one in its place in 1951. The older part from 1911 and 1912 stands round the corner in Lübecker Straße.'],
+  ['t38', -4843, -932, 'Turmstraße 38', 'Built in 1909 and 1910 for the merchant Hermann Götze. The flats had more than six rooms, and one of them had a garden with a pavilion on the roof. The upper floors burnt out in the war and were rebuilt in 1951 and 1952.'],
+  ['t86', -3949, -839, 'Gemeindeschule', 'Two schools in one house, built in 1881 and 1882 by Hermann Blankenstein: one wing for the boys, one wing for the girls, and the hall between them, behind the round windows.'],
+  ['t4', -3672, -897, 'Mietshaus Wieck, Turmstraße 4', 'A block of flats by Bernhard Wieck, from 1884 and 1885. Most neighbours lost their stucco. This one still wears all of it.'],
+];
+const T = (t, when) => [t, { only: ['Moabit', 'Tiergarten'], ...(when ? { when } : {}) }];
+export const LINES = [
+  T('Moabit is an island. Look at a map. Water on every side, and still nobody brings a towel.'), T('They have been building at this station since I had hair.'), T('My grandmother bought her coat at Hertie. The coat is still going. Hertie is not.'), T('Baklava on the left, baklava on the right. I walk in the middle and I still gain weight.', [10, 22]),
+  T('If somebody in a black gown runs past you, he is late for court.', [8, 15]), T('The tram comes all the way here now. We waited so long that I had bought a bicycle.'), T('The brewery sells shoes now. You cannot drink shoes. I have looked into it.', [10, 20]), T('One street, one hour, and you have eaten in nine countries.', [11, 23]), T('The scaffolding at the corner has been up so long that it gets post.'),
+];
+export const SCENES = [
+  { id: 'tu-tuete', zone: Z, w: 2.1, hours: [10, 20], again: 5, when: SHOPS, at: ['walk', 'wall', 'plaza', 'bench'], cast: [{ k: 'f_old', seed: 53881, at: [0, 0], name: 'Frau Jankowski' }], props: [['bags', 0.7, 0.1]], call: ['Four markets, four bags, one arm.'], label: 'Shall I take one?',
+    async talk(c) { const a = await c.ask('“Tomatoes from the first, bread from the second, olives from the third. In the fourth I only wanted to say hello.” She looks at the fourth bag. It is the heaviest.', ['Carry two bags (10 min)', 'What did hello cost?', 'Why not one market?']); if (a === 0) { c.time(10); await c.ask('She walks faster than you do. At the door she gives you an olive. One. “So that you know what you were carrying.”'); c.rep(3, 'Two bags, one olive'); } else if (a === 1) await c.ask('“Six euros forty. He asked after my knee. You cannot walk out of there with nothing after that.”'); else await c.ask('“One market!” She says it like somebody else says one sock. “And the other three would think that I had died.”'); } },
+  { id: 'tu-ausgang', zone: Z, w: 2.1, hours: [8, 21], again: 5, when: U9, at: ['walk', 'plaza', 'station', 'wall'], cast: [{ k: 'm_suit', seed: 53885, at: [-0.4, 0], name: 'Man with a folder' }, { k: 'f_stripe', seed: 53886, at: [0.6, 0.1], face: -0.4, name: 'Woman who lives here' }], call: ['The exit was here yesterday.'], label: 'Which exit?',
+    async talk(c) { const a = await c.ask('“I go down on this side and come up on that side, and every week there is another fence.” The woman nods. “He is new. We do not learn the exits here. We learn the workmen.”', ['Where do you need to go?', 'Follow the workmen', 'Take the bus']); if (a === 0) await c.ask('“To the court. As a witness.” He lifts the folder. “I am supposed to say exactly where I was standing.” All three of you look at the fence.'); else if (a === 1) { await c.ask('You follow a yellow helmet. It leads to a hole in the fence, across a plank, and to a bakery. “You see,” says the woman, “they always know the way.”'); c.rep(2, 'You found an exit'); } else await c.ask('“The bus stop has moved too,” says the woman. She is enjoying this a little.'); } },
+];
