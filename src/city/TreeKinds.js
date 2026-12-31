@@ -16,7 +16,12 @@ export const KINDS = [
   K({ name: 'robinia', base: 0.38, r: [0.55, 0.85, 1, 0.95, 0.86, 0.52], n: 14, cell: 6, trunk: 0.215, fork: 0.32, lead: 0.66, limbs: 4, limb: 0.6, up: 0.2, wave: 0.022, clump: 0.25, leaf: 1.5, lean: 0.06, tint: [1.06, 1.08, 1.02], autumn: [[2.3, 1.75, 0.3], [2.1, 1.6, 0.3]] }),
   K({ name: 'young', base: 0.42, r: [0.60, 0.95, 1, 0.80, 0.50, 0.18], n: 11, m: 6, cell: 0, trunk: 0.09, fork: 0.44, lead: 0.92, limbs: 4, limb: 0.42, up: 0.5, leaf: 0.95, clump: 0.27, w0: 2.6, h0: 5.5, stakes: 1, tint: [1.05, 1.06, 1], autumn: [[2.4, 1.6, 0.25], [2.5, 1.1, 0.2]] }),
   K({ name: 'bush', base: 0.02, r: [0.80, 1, 0.98, 0.72, 0.35], n: 11, m: 7, cell: 4, trunk: 0, up: 0.55, leaf: 0.62, clump: 0.36, w0: 2, h0: 1.5, tint: [0.90, 0.96, 0.92], autumn: [[2.0, 1.2, 0.3], [2.3, 0.75, 0.25]] }),
+  // What grows at the foot (never a far picture, so not in the lists of a tile): drawn in metres
+  K({ name: 'weeds', bed: { x: 0.52, z: 0.52, n: 13, y: 0 }, trunk: 0, cell: 4, leaf: 0.30, w0: 1, h0: 1, tint: [0.95, 1.05, 0.8], autumn: [[1.9, 1.3, 0.35], [1.6, 1.0, 0.35]] }),
+  K({ name: 'pit garden', bed: { x: 0.56, z: 0.56, n: 20, y: 0.02, fence: 0.62, flowers: 1 }, trunk: 0, cell: 0, leaf: 0.36, w0: 1, h0: 1, tint: [0.92, 1, 0.9], autumn: [[1.9, 1.3, 0.35], [1.6, 1.0, 0.35]] }),
+  K({ name: 'planter box', bed: { x: 0.50, z: 0.13, n: 15, y: 0.36, soil: 0.36, flowers: 1 }, trunk: 0, cell: 4, leaf: 0.42, w0: 1, h0: 1, tint: [0.92, 1, 0.9], autumn: [[1.9, 1.3, 0.35], [1.6, 1.0, 0.35]] }),
 ];
+export const FAR = 12, WEEDS = 12, GARDEN = 13, BOX = 14;
 export const YOUNG = 10, BUSH = 11, ROBINIA = 9;
 /** t = { v: x, z …, h: fifths of a metre, c: decimetres, g: sort of the survey }, nav: what every square metre is (3 = house, 2 = pavement, 1 = road), X0, Z0: city metres of the middle of the tile. Gives the same lists back, put right. */
 export function settle(t, nav, X0, Z0) {
@@ -33,4 +38,11 @@ export function settle(t, nav, X0, Z0) {
   // Closer than 11 m: slimmer, most of all along a house front, so that the houses can be seen. In parks crowns grow into each other.
   for (const i of ok) { if (t.g[i] === BUSH) continue; const x = t.v[i * 2], z = t.v[i * 2 + 1], q = at(x, z); if (q === 5 || q === 0) continue; const near = next(i, x, z); if (near < 11) t.c[i] = Math.min(t.c[i], Math.max(2.4, near * (wall[i] < 8 ? 0.76 : 0.92)) * 10); }
   if (ok.length === n) return t; const r = { v: new Float32Array(ok.length * 2), h: new t.h.constructor(ok.length), c: new t.c.constructor(ok.length), g: new Uint8Array(ok.length) }; ok.forEach((i, k) => { r.v[k * 2] = t.v[i * 2]; r.v[k * 2 + 1] = t.v[i * 2 + 1]; r.h[k] = t.h[i]; r.c[k] = t.c[i]; r.g[k] = t.g[i]; }); return r;
+}
+
+/** Shrubs in front gardens: where there is green between a house and the pavement. → [x, z, height, crown, sort] flat, as PlaceMesh.js gives its own. */
+export function gardens(nav, X0, Z0) {
+  const G = [], at = (x, z) => { const i = Math.floor(x + 250), j = Math.floor(z + 250); return i < 0 || j < 0 || i > 499 || j > 499 ? 0 : nav[j * 500 + i]; }, rnd = (a, b, k) => { const s = Math.sin((X0 + a) * 12.9898 + (Z0 + b) * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); }, D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (let a = -247; a < 248; a += 3) for (let b = -247; b < 248; b += 3) { if (rnd(a, b, 1) > 0.42) continue; const x = a + rnd(a, b, 2) * 2, z = b + rnd(a, b, 3) * 2; if (at(x, z) !== 5 || !D.every(([p, q]) => at(x + p * 0.8, z + q * 0.8) === 5)) continue; let house = 0, walk = 0; for (const [p, q] of D) for (let r = 1; r < 9; r++) { const w = at(x + p * r, z + q * r); if (w === 3 && r < 6) { house = 1; break; } if (w === 2) { walk = 1; break; } if (w !== 5) break; } if (house && walk) { const h = 0.7 + rnd(a, b, 4) * 1.1; G.push(x, z, h, h * (1 + rnd(a, b, 5) * 0.5), 7); } }
+  return G;
 }

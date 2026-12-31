@@ -13,7 +13,7 @@ import { Dips } from './Dips.js';
 import { dipTile } from './DipMesh.js';
 import { crossings, edges, lanes, field, kerbs, raised } from './RoadLook.js';
 import { hatch, inZone, mend, split } from './RoadMend.js';
-import { settle } from './TreeKinds.js';
+import { settle, gardens, BUSH } from './TreeKinds.js';
 import { AMS, PALA, gableFront, named } from './Amsterdam.js';
 import { buildHouses, GONE, SOLID, LOOK, PLAZA, FOUNTAIN, SITE, NOFENCE, OPEN } from './CityHouses.js';
 
@@ -278,7 +278,15 @@ function build(T, detail, skip = [], D = null, halls = null, stairs = null) {
   if (cut) for (let k = 0; k < N * N; k++) if (cut.open[k]) nav[k] = 3;   // nobody walks there
   if (dip) for (let k = 0; k < N * N; k++) if (dip.tex[k] > 127) nav[k] = 1;
   out.push(nav.buffer, ao.buffer); const take = k => { const a = keep[k] || T.get(k), c = new a.constructor(a); out.push(c.buffer); return c; }, sg = new Float32Array(segs), hp = new Float32Array(hop); out.push(sg.buffer, hp.buffer);
-  const r = { meta: { p: T.m.p, g: T.m.g, gi: T.m.gi, n: T.m.n, pl: T.m.pl, water: T.m.water }, chunks: [0, 1, 2, 3].map(i => ({ walls: W[i].done(out), detail: DT[i].done(out), rail: FD[i].done(out), fence: FE[i].done(out), things: TH[i].done(out), tall: TL[i].done(out), street: S[i].done(out) })), nav, ao, segs: sg, hop: hp, lev: lev.length ? lev : null, cob, rails, places: pl && { spots: pl.spots, more: pl.more, k: pl.k, s: D?.s || null }, objects: { k: take('ok'), v: take('ov'), y: take('oy') }, doors: take('dv'), trees: pruned(settle(grown({ v: take('tv'), h: take('th'), c: take('tc'), g: take('tg') }, pl?.green || []), nav, X0, Z0), H3.length ? at3 : null), cars: { v: take('cv'), a: take('ca') }, graph: take('gv') };
+  const TR = pruned(settle(grown({ v: take('tv'), h: take('th'), c: take('tc'), g: take('tg') }, (pl?.green || []).concat(ams ? [] : gardens(nav, X0, Z0))), nav, X0, Z0), H3.length ? at3 : null);
+  // Every tree in a pavement stands in a pit of earth with an edge of stone, unless the survey drew one
+  if (!ams) { const had = later.filter(q => q[2] === SURF.earth).map(q => q[1][0]).concat(zones.pits || []).map(R => { let x = 0, z = 0; for (let i = 0; i < R.length; i += 2) { x += R[i] * 2 / R.length; z += R[i + 1] * 2 / R.length; } return [x, z]; }), kd = (x, z) => ao[(Math.floor(z + 250) * N + Math.floor(x + 250)) * 4 + 2];
+    TR.pit = new Float32Array(TR.g.length); out.push(TR.pit.buffer);   // 0 = none, else 10 + the way it lies
+    for (let i = 0; i < TR.g.length; i++) {
+      const x = TR.v[i * 2], z = TR.v[i * 2 + 1]; if (TR.g[i] === BUSH || Math.abs(x) > 245 || Math.abs(z) > 245 || nav[Math.floor(z + 250) * N + Math.floor(x + 250)] !== 2) continue; const a = Math.atan2(kd(x, z + 3) - kd(x, z - 3), kd(x + 3, z) - kd(x - 3, z)), c = Math.cos(a), s = Math.sin(a); if (had.some(q => Math.hypot(q[0] - x, q[1] - z) < 1.7)) { TR.pit[i] = 10 - a; continue; }
+      for (const off of [0, 0.3, 0.6]) { const X = x + c * off, Z = z + s * off, ring = h => [[-h, -h], [h, -h], [h, h], [-h, h]].flatMap(([u, v]) => [X + c * u - s * v, Z + s * u + c * v]), R = ring(0.72); let ok = true; for (let q = 0; ok && q < 8; q += 2) ok = nav[Math.floor(R[q + 1] + 250) * N + Math.floor(R[q] + 250)] === 2; if (!ok) continue; const F = S[at(x, z)]; F.poly([R], 0.1, 33); F.poly([ring(0.62)], 0.1, SURF.earth); TR.pit[i] = 10 - a; break; }   // too near the kerb: a little further from it
+    } }
+  const r = { meta: { p: T.m.p, g: T.m.g, gi: T.m.gi, n: T.m.n, pl: T.m.pl, water: T.m.water }, chunks: [0, 1, 2, 3].map(i => ({ walls: W[i].done(out), detail: DT[i].done(out), rail: FD[i].done(out), fence: FE[i].done(out), things: TH[i].done(out), tall: TL[i].done(out), street: S[i].done(out) })), nav, ao, segs: sg, hop: hp, lev: lev.length ? lev : null, cob, rails, places: pl && { spots: pl.spots, more: pl.more, k: pl.k, s: D?.s || null }, objects: { k: take('ok'), v: take('ov'), y: take('oy') }, doors: take('dv'), trees: TR, cars: { v: take('cv'), a: take('ca') }, graph: take('gv') };
   if (cut) { r.cut = { tex: cut.tex, mesh: cut.mesh }; out.push(cut.tex.buffer); if (cut.mesh) out.push(cut.mesh.p.buffer, cut.mesh.q.buffer, cut.mesh.s.buffer, cut.mesh.i.buffer); }
   if (dip) { const M = dip.mesh, C = r.cut?.mesh; if (!r.cut) { r.cut = { tex: dip.tex, mesh: M }; out.push(dip.tex.buffer, M.p.buffer, M.q.buffer, M.s.buffer, M.i.buffer); } else { for (let k = 0; k < N * N; k++) if (dip.tex[k] > r.cut.tex[k]) r.cut.tex[k] = dip.tex[k]; r.cut.more = M; void C; out.push(M.p.buffer, M.q.buffer, M.s.buffer, M.i.buffer); } }
   return [r, out];
