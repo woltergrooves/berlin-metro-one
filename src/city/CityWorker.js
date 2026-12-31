@@ -13,6 +13,7 @@ import { Dips } from './Dips.js';
 import { dipTile } from './DipMesh.js';
 import { crossings, edges, lanes, field, kerbs, raised } from './RoadLook.js';
 import { hatch, inZone, mend, split } from './RoadMend.js';
+import { settle } from './TreeKinds.js';
 import { AMS, PALA, gableFront, named } from './Amsterdam.js';
 import { buildHouses, GONE, SOLID, LOOK, PLAZA, FOUNTAIN, SITE, NOFENCE, OPEN } from './CityHouses.js';
 
@@ -271,7 +272,7 @@ function build(T, detail, skip = [], D = null, halls = null, stairs = null) {
   if (cut) for (let k = 0; k < N * N; k++) if (cut.open[k]) nav[k] = 3;   // nobody walks there
   if (dip) for (let k = 0; k < N * N; k++) if (dip.tex[k] > 127) nav[k] = 1;
   out.push(nav.buffer, ao.buffer); const take = k => { const a = keep[k] || T.get(k), c = new a.constructor(a); out.push(c.buffer); return c; }, sg = new Float32Array(segs), hp = new Float32Array(hop); out.push(sg.buffer, hp.buffer);
-  const r = { meta: { p: T.m.p, g: T.m.g, gi: T.m.gi, n: T.m.n, pl: T.m.pl, water: T.m.water }, chunks: [0, 1, 2, 3].map(i => ({ walls: W[i].done(out), detail: DT[i].done(out), rail: FD[i].done(out), fence: FE[i].done(out), things: TH[i].done(out), tall: TL[i].done(out), street: S[i].done(out) })), nav, ao, segs: sg, hop: hp, lev: lev.length ? lev : null, cob, rails, places: pl && { spots: pl.spots, more: pl.more, k: pl.k, s: D?.s || null }, objects: { k: take('ok'), v: take('ov'), y: take('oy') }, doors: take('dv'), trees: pruned(grown({ v: take('tv'), h: take('th'), c: take('tc'), g: take('tg') }, pl?.green || []), H3.length ? at3 : null), cars: { v: take('cv'), a: take('ca') }, graph: take('gv') };
+  const r = { meta: { p: T.m.p, g: T.m.g, gi: T.m.gi, n: T.m.n, pl: T.m.pl, water: T.m.water }, chunks: [0, 1, 2, 3].map(i => ({ walls: W[i].done(out), detail: DT[i].done(out), rail: FD[i].done(out), fence: FE[i].done(out), things: TH[i].done(out), tall: TL[i].done(out), street: S[i].done(out) })), nav, ao, segs: sg, hop: hp, lev: lev.length ? lev : null, cob, rails, places: pl && { spots: pl.spots, more: pl.more, k: pl.k, s: D?.s || null }, objects: { k: take('ok'), v: take('ov'), y: take('oy') }, doors: take('dv'), trees: pruned(settle(grown({ v: take('tv'), h: take('th'), c: take('tc'), g: take('tg') }, pl?.green || []), nav, X0, Z0), H3.length ? at3 : null), cars: { v: take('cv'), a: take('ca') }, graph: take('gv') };
   if (cut) { r.cut = { tex: cut.tex, mesh: cut.mesh }; out.push(cut.tex.buffer); if (cut.mesh) out.push(cut.mesh.p.buffer, cut.mesh.q.buffer, cut.mesh.s.buffer, cut.mesh.i.buffer); }
   if (dip) { const M = dip.mesh, C = r.cut?.mesh; if (!r.cut) { r.cut = { tex: dip.tex, mesh: M }; out.push(dip.tex.buffer, M.p.buffer, M.q.buffer, M.s.buffer, M.i.buffer); } else { for (let k = 0; k < N * N; k++) if (dip.tex[k] > r.cut.tex[k]) r.cut.tex[k] = dip.tex[k]; r.cut.more = M; void C; out.push(M.p.buffer, M.q.buffer, M.s.buffer, M.i.buffer); } }
   return [r, out];

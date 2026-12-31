@@ -16,12 +16,12 @@ import { CityWeather } from './CityWeather.js';
 import * as THREE from 'three';
 import { Props } from '../state/Props.js';
 import { surface } from '../state/Surface.js';
-import { treeGeometry } from '../state/Outdoor.js';
 import { Walker } from '../people/Crowd.js';
 import { People, contactShadow } from '../people/People.js';
 import { rush } from '../people/LineCrowd.js';
 import { inRing, jam, crawl } from '../state/Rush.js';
-import { U, crownsMat, crownGeometry, trunkFade } from './CityMaterials.js';
+import { U } from './CityMaterials.js';
+import { KINDS, treeShape, treeMat, treeDepth } from './CityTrees.js';
 import { SIZE } from '../data/cars.js';
 import { chance, dice, moment } from '../state/Chance.js';
 import { join, follow, steer, brakeFor, pullFor, pedal } from './CarMotion.js';
@@ -187,17 +187,19 @@ export class CityLife {
     }
     this.stats.people = this.people.length; return busy;
   }
-  // ── Trees with real crowns close by ──
-  treesNear() {
-    const [tg] = treeGeometry(), cg = crownGeometry(), want = this.mobile ? 60 : 90, n = Math.round(want * 1.6), tm = trunkFade(surface(this.std({ name: 'City_Trunks', color: '#7d7164', roughness: 0.95 }), 'bark')), cm = crownsMat(); this.mats.push(cm); this.geos.push(cg); this.tk = new THREE.InstancedMesh(tg, tm, n); this.cr = new THREE.InstancedMesh(cg, cm, n * 2); for (const m of [this.tk, this.cr]) { m.count = 0; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; this.group.add(m); } cg.setAttribute('aG', this.crG = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 1)); this.tk.name = 'City_Trunks'; this.cr.name = 'City_Crowns'; for (let i = 0; i < n * 2; i++) this.cr.setColorAt(i, new THREE.Color(1, 1, 1)); this.treeMax = n; this.treeWant = want; this.treeGoal = this.treeHard = 45;
+  // ── Real trees close by (CityTrees.js): one mesh per sort, made when the first tree of that sort comes near ──
+  treesNear() { const want = this.mobile ? 60 : 90; this.treeM = treeMat(); this.treeD = treeDepth(); this.mats.push(this.treeM, this.treeD); this.grove = []; this.treeMax = Math.round(want * 1.6); this.treeWant = want; this.treeGoal = this.treeHard = 45; }
+  sort(k) {
+    if (this.grove[k]) return this.grove[k]; const g = treeShape(k), n = this.treeMax, a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), m = new THREE.InstancedMesh(g, this.treeM, n); g.setAttribute('aT', a); m.name = 'City_Tree_' + KINDS[k].name; m.customDepthMaterial = this.treeD; m.count = 0; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; this.geos.push(g); this.group.add(m);
+    return (this.grove[k] = { m, a, n: 0 });
   }
   /** Where the real crowns end: glides to its goal, so that a dense avenue does not make the border jump. Never further out than there are crowns for (treeHard). */
   treeBorder(dt) { const R = U.treeNear, k = dt * 7; R.value = Math.min(this.treeHard, R.value + Math.max(-k, Math.min(k, this.treeGoal - R.value))); U.treeBand.value = Math.min(9, R.value * 0.35); }
   // The real trees are set out again every few metres (update). They reach SLACK metres further than the border, more than you can drive in between: so there is always a real tree where the flat one goes.
   syncTrees() {
-    const x = this.eye.x, z = this.eye.z, L = []; for (const [t] of this.lists) if (t.d < 60 && t.treeA) { const a = t.treeA, g = t.trees.g; for (let i = 0; i < g.length; i++) { const px = a[i * 4] + t.cx, pz = a[i * 4 + 1] + t.cz, d = (px - x) ** 2 + (pz - z) ** 2; if (d < 3600) L.push([d, px, pz, a[i * 4 + 2], a[i * 4 + 3], g[i]]); } } L.sort((a, b) => a[0] - b[0]); const SLACK = 7, reach = q => (L.length > q ? Math.sqrt(L[q][0]) : 60) - SLACK, n = Math.min(this.treeMax, L.length); this.treeGoal = Math.max(9, Math.min(50, reach(this.treeWant))); this.treeHard = Math.min(53, reach(this.treeMax)); const edge = (Math.max(this.treeGoal, Math.min(this.treeHard, U.treeNear.value)) + SLACK) ** 2; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), C = new THREE.Color(), TINT = [[0.27, 0.42, 0.62], [0.24, 0.4, 0.66], [0.26, 0.36, 0.56], [0.22, 0.34, 0.74], [0.3, 0.42, 0.52], [0.22, 0.4, 0.78], [0.34, 0.28, 0.46], [0.26, 0.38, 0.68], [0.23, 0.42, 0.7]]; let k = 0, c = 0;
-    for (const [d, px, pz, h, w, g] of L.slice(0, n)) { if (d > edge) break; const r = hash(px, pz) * 6.28, low = g === 6 ? 0.45 : g === 7 ? 0.14 : 0.27, th = h * low; this.tk.setMatrixAt(k++, M.compose(P.set(px, 0, pz), Q.setFromAxisAngle(Y, r), S.set(Math.max(0.5, h / 13), h / 6.4, Math.max(0.5, h / 13)))); const ch = (h - th) / 2, T = TINT[g] || TINT[0]; for (const [dy, s] of h > 7 && g !== 7 ? [[-0.24, 1], [0.3, 0.8]] : [[0, 1]]) { this.cr.setMatrixAt(c, M.compose(P.set(px + (dy > 0 ? Math.sin(r) * w * 0.07 : 0), th + ch + dy * ch * 1.3, pz), Q.setFromAxisAngle(Y, r + dy * 5), S.set(w * 0.6 * s, ch * (h > 7 && g !== 7 ? 0.86 : 1.15) * s, w * 0.6 * s))); this.crG.array[c] = g; if (g === 8 && season.blossom > 0.15) C.setRGB(1.9, 1.15, 1.5); else C.setHSL(T[0] - 0.045 + hash(pz, px) * 0.035, T[1] * 0.17, T[2] * 0.95 + hash(px, pz) * 0.1); this.cr.setColorAt(c++, C); } }
-    this.tk.count = k; this.cr.count = c; this.tk.instanceMatrix.needsUpdate = this.cr.instanceMatrix.needsUpdate = true; this.cr.instanceColor.needsUpdate = this.crG.needsUpdate = true;
+    const x = this.eye.x, z = this.eye.z, L = []; for (const [t] of this.lists) if (t.d < 60 && t.treeA) { const a = t.treeA, g = t.trees.g; for (let i = 0; i < g.length; i++) { const px = a[i * 4] + t.cx, pz = a[i * 4 + 1] + t.cz, d = (px - x) ** 2 + (pz - z) ** 2; if (d < 3600) { const q = a[i * 4] * 7.31 + a[i * 4 + 1] * 3.17; L.push([d, px, pz, a[i * 4 + 2], a[i * 4 + 3], g[i], q - Math.floor(q)]); } } } L.sort((a, b) => a[0] - b[0]); const SLACK = 7, reach = q => (L.length > q ? Math.sqrt(L[q][0]) : 60) - SLACK, n = Math.min(this.treeMax, L.length); this.treeGoal = Math.max(9, Math.min(50, reach(this.treeWant))); this.treeHard = Math.min(53, reach(this.treeMax)); const edge = (Math.max(this.treeGoal, Math.min(this.treeHard, U.treeNear.value)) + SLACK) ** 2; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0); U.blossom.value = season.blossom; for (const s of this.grove) if (s) s.n = 0;
+    for (const [d, px, pz, h, w, g, r] of L.slice(0, n)) { if (d > edge) break; if (h < 0.1) continue; const s = this.sort(KINDS[g] ? g : 0), K = KINDS[g] || KINDS[0], i = s.n++; s.m.setMatrixAt(i, M.compose(P.set(px, 0, pz), Q.setFromAxisAngle(Y, hash(px, pz) * 6.28), S.set(w, h, w))); s.a.setXYZW(i, g, r, Math.max(0.5, Math.min(1.5, Math.pow(w * w * h / (K.w0 * K.w0 * K.h0), 0.27))), h); }
+    for (const s of this.grove) if (s) { s.m.count = s.n; s.m.visible = s.n > 0; s.m.instanceMatrix.needsUpdate = s.a.needsUpdate = true; }
   }
   // ── Light under the lamps ──
   lampLight() {

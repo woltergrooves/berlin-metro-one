@@ -14,7 +14,8 @@ import { H } from './CityHeights.js';
 import { Cuts } from './CityCuts.js';
 import { Dips } from './Dips.js';
 import { DATA, halls } from './OpenStations.js';
-import { U, LOOK3D, NEARBY, setArrays, walls, wallsFar, rails, thingMat, cutMat, groundMat, treesMat, farMat } from './CityMaterials.js';
+import { U, LOOK3D, NEARBY, setArrays, walls, wallsFar, rails, thingMat, cutMat, groundMat, farMat } from './CityMaterials.js';
+import { treesMat } from './CityTrees.js';
 
 export const T = 500, CELL = 8, NAV = { yard: 0, road: 1, walk: 2, house: 3, water: 4, green: 5, path: 6 };
 const base = new URL('/assets/city/', location.href).href, key = (i, j) => i * 4096 + j, geoOf = (r, scaleless) => {
