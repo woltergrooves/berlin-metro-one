@@ -41,13 +41,15 @@ function church(c) {
 }
 /** Stripes of white stucco round a front of brick. */
 const bands = (c, x, z, ys, col, h = 0.28) => { const { e } = c.wall(x, z); for (const y of ys) c.r.on(e, 0, e.l, y, y + h, 0.07, col); };
+/** Window surrounds of stucco on a front of brick: jambs, with sills and hoods from `sill: 2` a frame all round. */
+function frames(c, x, z, col, [w, h, s] = [1.12, 2.15, 0.8]) { const { e, y1 } = c.wall(x, z), o = c.o, top = o.eave || y1, n = Math.max(1, Math.round(e.l / o.bay)), m = Math.max(1, Math.round((top - o.h0) / o.st)), H = (top - o.h0) / m; for (let i = 0; i < m; i++) for (let k = 0; k < n; k++) { const u = (k + 0.5) * e.l / n, y = o.h0 + i * H + s; for (const q of [-1, 1]) c.r.on(e, u + q * (w / 2 + 0.11) - 0.11, u + q * (w / 2 + 0.11) + 0.11, y, y + h + 0.18, 0.09, col); c.r.on(e, u - w / 2 - 0.22, u + w / 2 + 0.22, y + h, y + h + 0.18, 0.09, col, 0, true); } }
 
 export const EXTRA = {
   a23: rathaus, ax_4: church,
   // three bats in the mansard, the stone door, timber on the yellow north side
   a10: c => {
     dormers(c, 11162.3, 8310.6, [4.2, 10.1, 16], 8.5, { shape: 'eye', w: 3, h: 0.95, d: 0.12, D: 1.6, col: '#a34d3d' }); portal(c, 11162.3, 8310.6, 1.5, 2.9, '#d8d0bc');
-    const w = c.wall(11162, 8298.6), e = w.e, T = '#4b382c'; if (Math.abs(e.n[1]) > 0.6) { for (const y of [3.7, 7.2]) c.r.on(e, 0, e.l, y, y + 0.22, 0.06, T); for (let u = 0; u <= e.l; u += e.l / 6) c.r.on(e, Math.max(0, u - 0.1), Math.min(e.l, u + 0.1), 3.9, 7.4, 0.055, T); }
+    const [a, b] = [[11154.2, 8297.2], [11165.5, 8301]].map(p => c.at(...p)), l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(a[0] - b[0]) / l, (a[1] - b[1]) / l], e = { a: b, b: a, l, t, n: [-t[1], t[0]] }, T = '#4b382c'; { for (const y of [3.7, 7.2]) c.r.on(e, 0, e.l, y, y + 0.22, 0.06, T); for (let u = 0; u <= e.l; u += e.l / 6) c.r.on(e, Math.max(0, u - 0.1), Math.min(e.l, u + 0.1), 3.9, 7.4, 0.055, T); }
   },
   a15: c => { dormers(c, 11152.5, 8374, [3.4, 8], 10.4, { shape: 'eye', w: 3.2, h: 0.95, d: -0.9, D: 3.6, col: '#a04334' }); dormers(c, 11149.5, 8381, [2.4, 7.4], 10.4, { shape: 'eye', w: 3.2, h: 0.95, d: -0.9, D: 3.6, col: '#a04334' }); },
   a38: c => dormers(c, 11068, 8542.8, [4, 10.8, 17.6], 8.9, { shape: 'eye', w: 3, h: 0.85, d: -0.75, D: 3.2, col: '#a3483a' }),
@@ -57,7 +59,7 @@ export const EXTRA = {
   // stripes in the brick, white gables, slate dormers
   a31: c => {
     const s = [11107.2, 8512.9], w = [11100.2, 8498], L = '#eceae2', ys = [8.3, 10.2, 12.4, 14.3]; bands(c, ...s, ys, L, 0.2); bands(c, ...w, ys, L, 0.2);
-    for (const [q, us] of [[s, [11.8]], [w, [11.6]]]) dormers(c, ...q, us, 16.7, { shape: 'tri', w: 4.4, h: 5, d: 0.35, D: 3, col: L, face: L }); dormers(c, ...s, [6.8, 17.4, 21], 17.7, { shape: 'tri', w: 1.7, h: 2.3, d: 0.1, D: 1.8, col: '#50555b' }); dormers(c, ...w, [3.4, 6.8, 16.6], 17.7, { shape: 'tri', w: 1.7, h: 2.3, d: 0.1, D: 1.8, col: '#50555b' });
+    frames(c, ...s, L); frames(c, ...w, L); dormers(c, ...s, [6.8, 17.4, 21], 17.7, { shape: 'tri', w: 1.7, h: 2.3, d: 0.1, D: 1.8, col: '#50555b' }); dormers(c, ...w, [3.4, 6.8, 16.6], 17.7, { shape: 'tri', w: 1.7, h: 2.3, d: 0.1, D: 1.8, col: '#50555b' });
   },
   ax_3: c => { dormers(c, 11212, 8256, [5, 9, 19, 23.4], 16.7, { shape: 'box', w: 1.2, h: 1.5, d: -0.1, D: 1.4, col: '#b8443a' }); dormers(c, 11214, 8279, [4.4, 8.6, 12.6, 22.4], 16.7, { shape: 'box', w: 1.2, h: 1.5, d: -0.1, D: 1.4, col: '#b8443a' }); },
 };
