@@ -97,7 +97,7 @@ export class SkyDome {
           if (city > .5) {   // open city: an HDRI, turned so that its sun stands where the lamp stands; dayG and duskG say how much brighter it really was
             float az = (atan(v.z, v.x) - atan(sun.z, sun.x)) / 6.2832 + .5, e = 1. - asin(clamp(y, 0., 1.)) / 1.5708; vec2 at = vec2(az, 1. - e), dx = vec2(1. / 2048., 0.), dy = vec2(0., 1. / 512.);
             vec3 A = textureGrad(dayT, at, dx, dy).rgb, B = textureGrad(duskT, at, dx, dy).rgb, N = textureGrad(nightT, at + vec2(.23, 0.), dx, dy).rgb; A = mix(mix(vec3(dot(A, vec3(.25, .6, .15))), A, 1.18) * vec3(.9, 1.08, 1.12), A * vec3(.96, 1., 1.05), grey);
-            float dk = smoothstep(.62, .22, day) * (1. - .8 * grey), li = smoothstep(.0, .3, day); A *= exp2(texture2D(dayG, at).r * 6. * hdr) * mix(1., .42 + .58 * smoothstep(.0, .62, day), grey); B *= exp2(texture2D(duskG, at).r * 6. * hdr);
+            float dk = smoothstep(.62, .22, day) * (1. - .8 * grey), li = smoothstep(.0, .3, day); A *= exp2(textureGrad(dayG, at, dx, dy).r * 6. * hdr) * mix(1., .42 + .58 * smoothstep(.0, .62, day), grey); B *= exp2(textureGrad(duskG, at, dx, dy).r * 6. * hdr);
             vec3 P = mix(A, B * vec3(1.05, .95, .95), max(dk, low * .85 * (1. - .8 * grey)));
             float lw = low * (1. - .85 * grey); if (lw > .01) {   // sunrise and sunset. Towards the sun gold and orange; the clouds catch pink from below; across from it a pink band over the blue shadow of the earth; above it all violet, and blue when the sun has gone
               float to = clamp(dot(normalize(v.xz + 1e-4), normalize(sun.xz)) * .5 + .5, 0., 1.), near = pow(to, 2.5), l = dot(P, vec3(.3, .55, .15)), cl = smoothstep(.25, .9, l);
