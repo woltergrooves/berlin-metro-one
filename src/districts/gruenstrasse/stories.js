@@ -3,7 +3,7 @@ const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6)
 const MIDDLE = round(11228, 8522, 95);
 export const PLATES = [
   ['g10', 11235, 8522.8, 'Grünstraße 10', 'Built in 1875, once the Hotel zum Kaiserhof. The wide gateway leads into a large yard behind the house.'],
-  ['g21', 11197.9, 8520.6, 'Old town of Köpenick', 'The whole old town is protected as one monument: the houses of Alt-Köpenick and Grünstraße, the small streets around the market, and the church in the middle.'],
+  ['g21', 11197.75, 8520.6, 'Old town of Köpenick', 'The whole old town is protected as one monument: the houses of Alt-Köpenick and Grünstraße, the small streets around the market, and the church in the middle.'],
 ];
 const T = (t, when) => [t, { only: ['Köpenick'], ...(when ? { when } : {}) }];
 export const LINES = [
