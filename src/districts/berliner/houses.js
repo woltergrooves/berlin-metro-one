@@ -1,15 +1,17 @@
 // Berlin Life — berliner/houses: how every house of Berliner Straße looks, from one end to the other. The line above a house says what is known for certain. How to describe a house: docs/STREETS.md.
+/** The side to the yard: the same wall without shops. */
+const back = d => w => (w.dir === d && !w.front && w.l > 3 ? { base: null, sill: 0 } : {});
 export const LOOK = {
   // Breite Straße 41 (L) · 4 storeys, 16/16 m · block: 2011-2015 · Fachärztezentrum Pankow ·· seen 2025: cream medical centre, windows in pairs, flat dark roof, a round corner
   bx_1: { body: 'karree', col: '#e9e4d4', line: '#d8d2c0', base: 'shop', h0: 4.2, st: 3.97, bay: 2.33, cornice: 0.2, belt: 0.15, roof: '#5f6264', at: w => (w.h < 5 ? { base: 'shop', h0: 3.1 } : {}) },
   // ? (L) · 4 storeys, 17/17 m · block: 2011-2015 ·· seen 2025: the pink joint between two new houses
   bx_2: { body: 'karree', col: '#c98d95', line: '#b87c85', base: 'shop', h0: 4.2, st: 4.13, bay: 3.00, cornice: 0.15, roof: '#8a8c8a' },
   // 1 (R) · 4 storeys, 16/21 m · block: bis 1900 ·· seen 2025: dusty pink, two flat bays with balconies, a curved gable between them, red tiles
-  b1: { body: 'stucco', col: '#cf9c92', line: '#ddb5aa', base: 'stucco', h0: 4.2, st: 4.00, bay: 2.66, sill: 2, slope: '#b0503f', balc: [{ every: 7, w: 0.95, d: 1, kind: 'iron' }, { every: 9, off: 3, w: 1.6, d: 0.9, from: 1, to: 2, kind: 'iron' }], gables: [{ u: 0.3, w: 6.4, h: 2.9, shape: 'round', d: 0.2 }], ground: 'sswgwss' },
+  b1: { body: 'stucco', col: '#cf9c92', line: '#ddb5aa', base: 'stucco', h0: 4.2, st: 4.00, bay: 2.66, sill: 2, slope: '#b0503f', balc: [{ every: 7, w: 0.95, d: 1, kind: 'iron' }, { every: 9, off: 3, w: 1.6, d: 0.9, from: 1, to: 2, kind: 'iron' }], gables: [{ u: 0.3, w: 6.4, h: 2.9, shape: 'round', d: 0.2 }], ground: 'sswgwss', at: back('W') },
   // 2 (R) · 4 storeys, 16/20 m · block: bis 1900 ·· seen 2025: white with thin ochre bands, ochre shops, brown red tiles
-  b2: { body: 'plain', col: '#e6e1d2', line: '#d2b67c', base: 'stucco', h0: 4.2, st: 4.00, bay: 2.62, sill: 2, baseCol: '#d3b06c', slope: '#8f4a3d', belt: 0.25, ground: 'sdsss' },
+  b2: { body: 'plain', col: '#e6e1d2', line: '#d2b67c', base: 'stucco', h0: 4.2, st: 4.00, bay: 2.62, sill: 2, baseCol: '#d3b06c', slope: '#8f4a3d', belt: 0.25, ground: 'sdsss', at: back('W') },
   // 3 (R) · 4 storeys, 14/15 m · block: bis 1900 ·· seen 2025: plain, off-white, one column of balconies at the left
-  b3: { body: 'plain', col: '#dcdad2', line: '#e8e6de', base: 'stucco', h0: 4.1, st: 3.33, bay: 2.77, sill: 1, roof: '#7f8285', slope: '#7d8184', slopeSkin: 'bitumen', balc: [{ every: 9, off: 1, w: 1.2, d: 1, to: 1, kind: 'iron' }], ground: 'ssgsss' },
+  b3: { body: 'plain', col: '#dcdad2', line: '#e8e6de', base: 'stucco', h0: 4.1, st: 3.33, bay: 2.77, sill: 1, roof: '#7f8285', slope: '#7d8184', slopeSkin: 'bitumen', balc: [{ every: 9, off: 1, w: 1.2, d: 1, to: 1, kind: 'iron' }], ground: 'ssgsss', at: back('W') },
   // 4 (R) · 4 storeys, 14/15 m · block: bis 1900 ·· seen 2025: the richest front of the row: ochre fields, white frames
   b4: { body: 'stucco', col: '#d5a95d', line: '#ece2c8', base: 'stucco', h0: 4.0, st: 3.30, bay: 2.64, sill: 2, pil: [2, 0.4, 0.14], roof: '#7f8285', slope: '#7d8184', slopeSkin: 'bitumen', balc: [{ every: 9, off: 2, w: 1.7, d: 0.9, from: 0, to: 1, kind: 'iron' }], cornice: 0.7, ground: 'ssdsws' },
   // 129 (L) · 6 storeys, 17/20 m · block: 2011-2015 · Reha Tagesklinik Pankow ·· seen 2025: day clinic: pale stone, tall narrow frames that jump from storey to storey, a glass foot, solar panels
@@ -19,13 +21,13 @@ export const LOOK = {
   // 6 (R) · 4 storeys, 3/18 m · block: bis 1900 ·· seen 2025: corner of Schulstraße: pale grey blue, orange red awnings, a grey polygon of a roof
   b6: { body: 'stucco', col: '#bccbd6', line: '#e6e9ea', base: 'stucco', h0: 3.2, st: 4.27, bay: 2.70, sill: 2, over: 1, roof: '#6b6f72', slope: '#7d8184', slopeSkin: 'bitumen', awn: '#c4553c', chim: 0, cornice: 0.2, ground: 'ssdsss' },
   // ? (R) · 3 storeys, 14/16 m · block: bis 1900 ·· seen 2025: stands alone: three storeys, bare grey ochre plaster, bright red tiles
-  bx_3: { body: 'plain', col: '#a8977c', line: '#bba98c', base: 'stucco', h0: 4.0, st: 4.95, bay: 3.03, sill: 1, slope: '#bd5240', mend: 4, ground: 'wwdsws', baseCol: '#9a8a72' },
+  bx_3: { body: 'plain', col: '#a8977c', line: '#bba98c', base: 'stucco', h0: 4.0, st: 4.95, bay: 3.03, sill: 1, slope: '#bd5240', mend: 4, ground: 'wwdsws', baseCol: '#9a8a72', at: back('W') },
   // 8 (R) · 4 storeys, 17/19 m · block: bis 1900 ·· seen 2025: light blue, two columns of dark iron balconies, a brown steep roof
-  b8: { body: 'stucco', col: '#bccddb', line: '#e4e9ec', base: 'stucco', h0: 4.3, st: 4.10, bay: 2.97, sill: 1, slope: '#75655d', slopeSkin: 'tile', balc: [{ every: 3, off: 1, w: 1.3, d: 1.1, to: 2, kind: 'iron', rail: '#2f3334' }], ground: 'wsdsw' },
+  b8: { body: 'stucco', col: '#bccddb', line: '#e4e9ec', base: 'stucco', h0: 4.3, st: 4.10, bay: 2.97, sill: 1, slope: '#75655d', slopeSkin: 'tile', balc: [{ every: 3, off: 1, w: 1.3, d: 1.1, to: 2, kind: 'iron', rail: '#2f3334' }], ground: 'wsdsw', at: back('W') },
   // 9 (R) · 1 storeys, 3/4 m · block: bis 1900 · Ramthun Polstermöbel ·· seen 2025: a low shop for upholstered furniture with a flat roof
   b9: { body: 'shop', col: '#d9d6cc', line: '#c9c5ba', base: null, h0: 3.4, st: 3.50, bay: 3.62, cornice: 0.3, roof: '#9a9c98', awn: '#b0322e', awnIf: k => k === 3, over: 1 },
   // 10 (R) · 4 storeys, 16/19 m · block: bis 1900 ·· seen 2025: old rose, smooth, white sashes
-  b10: { body: 'plain', col: '#bd8480', line: '#d8b3ab', base: 'stucco', h0: 4.2, st: 4.00, bay: 2.54, sill: 1, slope: '#7d8184', slopeSkin: 'bitumen', roof: '#777b7e', ground: 'ssgsss' },
+  b10: { body: 'plain', col: '#bd8480', line: '#d8b3ab', base: 'stucco', h0: 4.2, st: 4.00, bay: 2.54, sill: 1, slope: '#7d8184', slopeSkin: 'bitumen', roof: '#777b7e', ground: 'ssgsss', at: back('W') },
   // 122 (L) · 4 storeys, 17/18 m · block: ? ·· seen 2025: smooth cream, a red strip of tiles, a red awning over the bicycle shop
   b122: { body: 'plain', col: '#ebe2ca', line: '#f1ebda', base: 'stucco', h0: 4.0, st: 4.20, bay: 3.26, sill: 1, slope: '#bd5240', roof: '#85898a', awn: '#b8232c', awnIf: k => k === 2 || k === 3, ground: 'gwssssd' },
   // 11 (R) · 4 storeys, 16/18 m · block: bis 1900 ·· seen 2025: straw yellow, one column of balconies, snack bars below
@@ -33,9 +35,9 @@ export const LOOK = {
   // 121+120 (L) · 4 storeys, 17/29 m · 1913 · Janusz-Korczak-Bibliothek · monument 09085259 ·· seen 2025: white plaster, red brown windows, arches on the ground floor, a cellar with small windows, a slate roof with a row of round dormers; the round gable, the steps and the front garden are in extras.js
   b121: { body: 'waise', col: '#eeece6', line: '#f6f4ee', base: 'keller', h0: 2.2, bay: 3.30, st: 4.3, baseCol: '#d9d5ca', levels: [[0.33, 'waisebogen'], [1, 'waise']], cornice: 0.4, belt: 0.16, slope: '#4d5157', slopeSkin: 'bitumen', roof: '#4d5157', fine: 0, wear: 0, dirt: 0, yard: '#e6e3da', at: w => (w.front && w.h > 21 ? { eave: 17.6, levels: [[0.33, 'waise'], [0.85, 'waise'], [1, 'waiseklein']] } : w.h < 14 ? { cornice: 0.2 } : {}) },
   // 12 (R) · 4 storeys, 18/27 m · 1923 · monument 09085258 ·· seen 2025: former post office: ground floor of dark red brown stone, grey brown plaster above, the middle steps forward under a pointed gable, red tiles
-  b12: { body: 'postamt', col: '#a1917f', line: '#b3a18d', base: 'postbogen', h0: 4.6, st: 4.40, bay: 2.73, baseCol: '#84564a', slope: '#b0503f', dorm: 6.5, dormCol: '#a34a3b', cornice: 0.5, belt: 0.3, age: 'old', chim: 2, awnAuto: 0, dish: 0, yard: '#e2dcc8', at: w => (w.front && w.y0 > 2 ? { top: 'postgross', topCol: '#96705f' } : {}) },
+  b12: { body: 'postamt', col: '#a1917f', line: '#b3a18d', base: 'postbogen', h0: 4.6, st: 4.40, bay: 2.73, baseCol: '#84564a', slope: '#b0503f', dorm: 6.5, dormCol: '#a34a3b', cornice: 0.5, belt: 0.3, age: 'old', chim: 2, awnAuto: 0, dish: 0, yard: '#a89a88', at: w => (w.front && w.y0 > 2 ? { top: 'postgross', topCol: '#96705f' } : {}) },
   // 13 (R) · 4 storeys, 18/19 m · block: bis 1900 ·· seen 2025: grey sandstone colours, iron balconies in both end axes, a dark storey of glass under a new zinc roof
-  b13: { body: 'stucco', col: '#b5aa98', line: '#cfc6b5', base: 'stucco', h0: 4.4, st: 3.40, bay: 2.94, levels: [[0.77, 'stucco'], [1, 'dachband', '#5d5f63']], sill: 0, pil: [4, 0.5, 0.14, 14.6], slope: '#8f979d', slopeSkin: 'seam', roof: '#8f979d', balc: [{ every: 6, off: 0, w: 1, d: 1.1, to: 2, kind: 'iron' }], ground: 'sssgsss' },
+  b13: { body: 'stucco', col: '#b5aa98', line: '#cfc6b5', base: 'stucco', h0: 4.4, st: 3.40, bay: 2.94, levels: [[0.77, 'stucco'], [1, 'dachband', '#5d5f63']], sill: 0, pil: [4, 0.5, 0.14, 14.6], slope: '#8f979d', slopeSkin: 'seam', roof: '#8f979d', balc: [{ every: 6, off: 0, w: 1, d: 1.1, to: 2, kind: 'iron' }], ground: 'sssgsss', at: back('W') },
   // 118+119 (L) · 4 storeys, 17/19 m · block: ? ·· seen 2025: corner of Hadlichstraße: pale salmon, a red strip of tiles, bays with balconies, a café on the terrace
   b118: { body: 'stucco', col: '#e6cfbb', line: '#f0e2d3', base: 'stucco', h0: 4.2, st: 4.13, bay: 2.88, eave: 16.4, sill: 1, slope: '#bd5240', roof: '#82868a', balc: [{ every: 4, off: 2, w: 1.2, d: 1.1, to: 2, kind: 'solid', rail: '#ecdccb' }], ground: 'sswdss' },
   // 117 (L) · 2 storeys, 10/11 m · block: ? ·· seen 2025: two storeys, cream, small gables in a grey roof
@@ -63,11 +65,11 @@ export const LOOK = {
   // 16 (R) · 4 storeys, 20/20 m · block: gemischte Baualtersklasse ·· seen 2025: stands alone at the station: ochre yellow, white frames, red mansard with dormers, late shop and kebab below
   b16: { body: 'stucco', col: '#d8a850', line: '#ecdcb4', base: 'stucco', h0: 4.2, st: 3.15, bay: 2.71, eave: 16.8, sill: 2, slope: '#b0503f', dorm: 3.4, dormCol: '#b87062', roof: '#7f8386', yard: '#dc9f45', awn: '#2e3b52', awnIf: k => k > 2, ground: 'sssdsss' },
   // 17 (R) · 3 storeys, 10/12 m · block: gemischte Baualtersklasse ·· seen 2025: a leftover of the village: two low storeys, stained cream stucco, a white tin roof
-  b17: { body: 'stucco', col: '#d3c8a6', line: '#e2d9bd', base: 'stucco', h0: 4.0, st: 3.15, bay: 2.77, sill: 2, slope: '#c9cac6', slopeSkin: 'seam', roof: '#cdceca', mend: 5, dirt: 1, ivy: [[0.5, 3, 0, 4.5]], ground: 'wwgsws' },
+  b17: { body: 'stucco', col: '#d3c8a6', line: '#e2d9bd', base: 'stucco', h0: 4.0, st: 3.15, bay: 2.77, sill: 2, slope: '#c9cac6', slopeSkin: 'seam', roof: '#cdceca', mend: 5, dirt: 1, ivy: [[0.5, 3, 0, 4.5]], ground: 'wwgsws', at: back('W') },
   // 114 (L) · 4 storeys, 15/18 m · block: 1901-1910 ·· seen 2025: white, brown grey steep roof, iron balconies at the right, a green awning over the café
   b114: { body: 'stucco', col: '#e3e8ea', line: '#f0f1ee', base: 'stucco', h0: 4.0, st: 3.50, bay: 2.75, sill: 2, slope: '#83766b', slopeSkin: 'tile', roof: '#7f8386', balc: [{ every: 9, off: 5, w: 1, d: 1.1, to: 2, kind: 'iron' }], awn: '#a9c25a', awnIf: k => k === 2 || k === 3, ground: 'sdsssg' },
   // 18 (R) · 4 storeys, 16/18 m · block: gemischte Baualtersklasse ·· seen 2025: never repaired: grey brown plaster without ornament, whitewashed ground floor, the way to the yard at the right
-  b18: { body: 'plain', col: '#93897b', line: '#a59b8c', base: 'stucco', h0: 3.9, st: 3.87, bay: 2.60, sill: 1, baseCol: '#d5d9da', slope: '#a0523f', roof: '#8b8d8b', mend: 6, dirt: 1, wear: 0.6, ground: 'swdswg' },
+  b18: { body: 'plain', col: '#93897b', line: '#a59b8c', base: 'stucco', h0: 3.9, st: 3.87, bay: 2.60, sill: 1, baseCol: '#d5d9da', slope: '#a0523f', roof: '#8b8d8b', mend: 6, dirt: 1, wear: 0.6, ground: 'swdswg', at: back('W') },
   // 113 (L) · 5 storeys, 16/20 m · block: 1901-1910 ·· seen 2025: five low storeys in pale yellow, loggias at the left, bright red tiles
   b113: { body: 'fifties', col: '#ead9a4', line: '#dccb98', base: 'fifties', h0: 2.9, st: 3.32, bay: 2.62, slope: '#bd4a3f', cornice: 0.3, balc: [{ every: 9, off: 0, w: 1.3, d: 1.1, from: 0, kind: 'solid', rail: '#e3d5a8' }] },
   // 19 (R) · 4 storeys, 15/17 m · block: gemischte Baualtersklasse ·· seen 2025: the same grey brown, small balconies, whitewashed shops
@@ -119,9 +121,9 @@ export const LOOK = {
   // 37 (R) · 5 storeys, 18/22 m · block: gemischte Baualtersklasse ·· seen 2025: grey brown plaster of the 1950s, red tiles, yellow and red balconies to the yard
   b37: { body: 'wohn', col: '#a79c8f', line: '#968b7f', base: 'wohn', h0: 3.2, st: 3.60, bay: 2.92, slope: '#8f463b', cornice: 0.25, chim: 2, at: w => (w.dir === 'W' ? { balcAll: 1, balc: [{ every: 4, off: 1, w: 1.2, d: 1.1, kind: 'solid', rail: '#d9b24a' }, { every: 4, off: 2, w: 0.9, d: 1.1, kind: 'solid', rail: '#b0483d' }] } : {}), age: 'mid' },
   // 38 (R) · 5 storeys, 19/20 m · block: gemischte Baualtersklasse ·· seen 2025: grey brown, narrow, a red strip under the roof
-  b38: { body: 'plain', col: '#9a8f84', line: '#afa497', base: 'plain', h0: 3.5, st: 3.53, bay: 2.66, sill: 1, roof: '#94989a', topCol: '#a5473c', dirt: 1 },
+  b38: { body: 'plain', col: '#9a8f84', line: '#afa497', base: 'plain', h0: 3.5, st: 3.53, bay: 2.66, sill: 1, roof: '#94989a', topCol: '#a5473c', dirt: 1, at: back('W') },
   // 39 (R) · 4 storeys, 19/19 m · block: gemischte Baualtersklasse ·· seen 2025: white blue, two columns of small balconies, a new pale roof full of skylights
-  b39: { body: 'stucco', col: '#dde4e8', line: '#ecefef', base: 'stucco', h0: 4.1, st: 3.68, bay: 1.94, sill: 1, roof: '#a3a8a8', balc: [{ every: 5, off: 1, w: 1.3, d: 1, from: 1, to: 3, kind: 'iron' }], ground: 'ssdssww' },
+  b39: { body: 'stucco', col: '#dde4e8', line: '#ecefef', base: 'stucco', h0: 4.1, st: 3.68, bay: 1.94, sill: 1, roof: '#a3a8a8', balc: [{ every: 5, off: 1, w: 1.3, d: 1, from: 1, to: 3, kind: 'iron' }], ground: 'ssdssww', at: back('W') },
   // 40 (R) · 4 storeys, 15/19 m · block: gemischte Baualtersklasse ·· seen 2025: corner of Maximilianstraße: cream stucco, two pointed gables in the red roof, a round corner bay
   b40: { body: 'stucco', col: '#ddd0b4', line: '#ebe2cd', base: 'stucco', h0: 4.0, st: 3.67, bay: 2.64, sill: 2, slope: '#b0483d', roof: '#7f8386', gables: [{ u: 0.42, w: 4.6, h: 3.4, shape: 'tri', d: 0.3, style: null }, { u: 0.8, w: 4.6, h: 3.4, shape: 'tri', d: 0.3, style: null }], balc: [{ every: 9, off: 7, w: 1.2, d: 1, to: 2, kind: 'iron' }], turret: { x: 402, z: -4656.6, r: 2.3, from: -10, to: 110, y0: 4, y1: 15.6, hat: 'cone', h: 2.6, roof: '#a5473c', style: 'plain' }, ground: 'sssdwssss' },
   // 42 (R) · 6 storeys, 19/19 m · block: 1901-1910 ·· seen 2025: new: white, six storeys, upright pairs of dark windows, the top storey set back, brown gravel
@@ -131,7 +133,7 @@ export const LOOK = {
   // 97+98 (L) · 5 storeys, 16/20 m · block: 1971-1980 ·· seen 2025: rebuilt: white, a red steep roof, white balconies in groups, a terracotta foot
   b97: { body: 'wohn', col: '#efeee8', line: '#dedcd4', base: 'wohn', h0: 2.7, st: 3.28, bay: 2.89, baseCol: '#d8b5a2', slope: '#b4493e', cornice: 0.25, balc: [{ every: 4, off: 0, w: 1.5, d: 1.1, kind: 'solid', rail: '#f2f1ec' }] },
   // 46 (R) · 4 storeys, 15/18 m · block: 1901-1910 ·· seen 2025: light plaster, a flat bay with a balcony on top, small iron balconies, brown red tiles
-  b46: { body: 'stucco', col: '#dbdcd6', line: '#e8e9e3', base: 'stucco', h0: 4.1, st: 3.50, bay: 2.84, sill: 1, slope: '#8f5547', roof: '#8d8f8d', bays: [{ u: 0.7, w: 3.4, d: 0.6, from: 0, to: 2, bay: 1.7, balcony: {} }], balc: [{ every: 5, off: 1, w: 1, d: 0.9, to: 2, kind: 'iron' }], ground: 'wsdwsws' },
+  b46: { body: 'stucco', col: '#dbdcd6', line: '#e8e9e3', base: 'stucco', h0: 4.1, st: 3.50, bay: 2.84, sill: 1, slope: '#8f5547', roof: '#8d8f8d', bays: [{ u: 0.7, w: 3.4, d: 0.6, from: 0, to: 2, bay: 1.7, balcony: {} }], balc: [{ every: 5, off: 1, w: 1, d: 0.9, to: 2, kind: 'iron' }], ground: 'wsdwsws', at: back('W') },
   // Elsa-Brändström-Straße 1 (L) · 4 storeys, 15/19 m · block: 1971-1980 ·· seen 2025: corner of Elsa-Brändström-Straße, the end of the same white row, a blue awning over the ice cream
   bx_14: { body: 'wohn', col: '#efeee8', line: '#dedcd4', base: 'shop', h0: 3.6, st: 3.87, bay: 2.96, slope: '#b4493e', cornice: 0.25, balc: [{ every: 3, off: 0, w: 1.3, d: 1.1, kind: 'solid', rail: '#f2f1ec' }], awn: '#2f5f9e', awnIf: k => k === 0 },
   // 47 (R) · 4 storeys, 15/19 m · block: 1901-1910 ·· seen 2025: one plain white front with 48, long red steep roof, chimneys, balconies in columns
@@ -157,7 +159,7 @@ export const LOOK = {
   // 54+54A (R) · 6 storeys, 14/17 m · block: 1951-1960 · Haus Esplanade ·· seen 2025: new, in the gap: dark frames, glass and long balconies
   b54: { body: 'rahmenglas', col: '#6d6f72', line: '#5b5d60', base: 'rahmenglas', h0: 3.2, st: 3.67, bay: 2.92, cornice: 0.12, belt: 0.1, roof: '#a39a8c', top: 'rahmenglas', topCol: '#7d8083', balc: [{ every: 1, w: 1, d: 0.9, kind: 'glass' }] },
   // 90 (L) · 4 storeys, 17/20 m · block: 1931-1940 ·· seen 2025: beige, two bays with balconies between them, brown grey steep roof
-  b90: { body: 'stucco', col: '#dfccae', line: '#ece0ca', base: 'stucco', h0: 4.1, st: 3.87, bay: 2.65, sill: 1, slope: '#80746b', slopeSkin: 'tile', roof: '#74777a', bays: [{ u: 0.24, w: 3.4, d: 0.7, from: 0, to: 3, bay: 1.7 }, { u: 0.76, w: 3.4, d: 0.7, from: 0, to: 3, bay: 1.7 }], balc: [{ every: 9, off: 3, w: 1.4, d: 1, to: 2, kind: 'iron' }], ground: 'sswdwss' },
+  b90: { body: 'stucco', col: '#dfccae', line: '#ece0ca', base: 'stucco', h0: 4.1, st: 3.87, bay: 2.65, sill: 1, slope: '#80746b', slopeSkin: 'tile', roof: '#74777a', bays: [{ u: 0.24, w: 3.4, d: 0.7, from: 0, to: 3, bay: 1.7 }, { u: 0.76, w: 3.4, d: 0.7, from: 0, to: 3, bay: 1.7 }], balc: [{ every: 9, off: 3, w: 1.4, d: 1, to: 2, kind: 'iron' }], ground: 'sswdwss', at: back('E') },
   // 55+56+57 (R) · 4 storeys, 14/17 m · block: 1951-1960 ·· seen 2025: flats of the 1950s: off-white, five low storeys, small windows, the stairs stand forward, long red roof
   b55: { body: 'wohn', col: '#dfe0da', line: '#cfd0ca', base: 'wohn', h0: 2.8, st: 2.72, bay: 2.70, slope: '#b4433a', cornice: 0.2, chim: 4, stair: null, at: w => (w.front && w.l < 3.5 ? { col: '#cad6dc', bay: 3 } : {}), age: 'mid' },
   // 89 (L) · 4 storeys, 16/21 m · block: 1931-1940 ·· seen 2025: corner of Westerlandstraße: white, three bays under pointed hoods, brown grey roof
@@ -197,7 +199,7 @@ export const LOOK = {
   // 79 (L) · 5 storeys, 22/22 m · block: bis 1900 ·· seen 2025: smooth, cream white, five storeys, flat grey roof
   b79: { body: 'plain', col: '#ece6d6', line: '#f4f0e4', base: 'stucco', h0: 4.3, st: 4.33, bay: 3.00, sill: 1, roof: '#85898a', ground: 'ssgsss' },
   // 78 (L) · 5 storeys, 20/21 m · block: bis 1900 ·· seen 2025: corner of Thulestraße: cream over a foot of rose, red strip of tiles
-  b78: { body: 'plain', col: '#eae0cc', line: '#f3ecdd', base: 'plain', h0: 4, st: 3.55, bay: 3.03, eave: 18.2, baseCol: '#d9b3a0', sill: 1, slope: '#b0483d', roof: '#7d8184' },
+  b78: { body: 'plain', col: '#eae0cc', line: '#f3ecdd', base: 'plain', h0: 4, st: 3.55, bay: 3.03, eave: 18.2, baseCol: '#d9b3a0', sill: 1, slope: '#b0483d', roof: '#7d8184', at: back('E') },
   // 73+74 (R) · 5 storeys, 17/16 m · block: 1981-1990 ·· seen 2025: flats of the 1980s that stand back behind trees: grey plaster, long and flat
   b73: { body: 'wohn', col: '#c9c8c0', line: '#b8b7af', base: 'wohn', h0: 3.3, st: 3.33, bay: 2.99, cornice: 0.2, belt: 0.04, roof: '#a3a5a2', chim: 5, yard: '#c9c8c0' },
   // 75 (R) · 4 storeys, 19/22 m · block: 1981-1990 ·· seen 2025: grey white without ornament, loggias at the left, brown steep roof
