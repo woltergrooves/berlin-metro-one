@@ -15,7 +15,12 @@ function block(c, pts, y0, y1, col, style, { roof = '#8b8d8b', skin = 'gravel', 
 }
 const far = (c, k, m = M.stone()) => c.far.add(k.mesh(m));
 
+/** A straight front before walls that the survey broke into pieces: s0, s1 along the road, o how far out, both in metres of the lines 0.72x + 0.69z and 0.69x - 0.72z. */
+const before = (c, s0, s1, o, y1, col, style, base, st) => { const q = (s, d) => [(0.72 * s + 0.69 * d) / 0.9945, (0.69 * s - 0.72 * d) / 0.9945], Q = [q(s0, o), q(s1, o), q(s1, o - 1.6), q(s0, o - 1.6)]; block(c, Q, 0, 3.6, base, 'shop', { st: 3.6 }); block(c, Q, 3.6, y1, col, style, { st, roof: '#a9a194' }); };
+
 export const EXTRA = {
+  // 128 and 128 A: concrete flats in steps, loggias on the left, plain windows on the right
+  m128: c => { before(c, -5488.8, -5480, -46, 26.9, '#e3e2dd', 'balcony', '#b9b7b0', 2.91); before(c, -5480, -5467.2, -47.5, 24.2, '#dcdbd5', 'beton', '#a9a7a0', 2.94); }, m128a: c => before(c, -5467.2, -5450.9, -47.5, 22.9, '#c6c5c0', 'beton', '#8f8e8a', 3.2),
   // St. Joseph: two square towers with tents of green copper, bells behind double arches, a gallery under the gable, three tall windows, one portal
   m161: c => {
     const S = '#a79f91', L = '#c0b8a8', k = new Build(), T = [[-3022, -2815], [-3006, -2800]].map(p => c.wall(...p)), mid = c.wall(-3013, -2808), yaw = mid.yaw;
