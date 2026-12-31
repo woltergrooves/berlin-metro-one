@@ -38,23 +38,23 @@ export function crossings(furt, E, nav, mask, draw) {
 }
 
 /** Distance in metres to the nearest square that is not carriageway (road = true), or to the nearest carriageway. */
-function far(nav, road) {
-  const N = 500, D = new Float32Array(N * N), a = 1.414; for (let i = 0; i < N * N; i++) D[i] = (nav[i] === 1) === road ? 99 : 0;
+function far(nav, road, what = 1) {
+  const N = 500, D = new Float32Array(N * N), a = 1.414; for (let i = 0; i < N * N; i++) D[i] = (nav[i] === what) === road ? 99 : 0;
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (!D[i]) continue; let d = D[i]; if (x) d = Math.min(d, D[i - 1] + 1); if (y) { d = Math.min(d, D[i - N] + 1); if (x) d = Math.min(d, D[i - N - 1] + a); if (x < N - 1) d = Math.min(d, D[i - N + 1] + a); } D[i] = d; }
   for (let y = N - 1; y >= 0; y--) for (let x = N - 1; x >= 0; x--) { const i = y * N + x; if (!D[i]) continue; let d = D[i]; if (x < N - 1) d = Math.min(d, D[i + 1] + 1); if (y < N - 1) { d = Math.min(d, D[i + N] + 1); if (x < N - 1) d = Math.min(d, D[i + N + 1] + a); if (x) d = Math.min(d, D[i + N - 1] + a); } D[i] = d; }
   return D;
 }
 
-/** Writes into the picture of the tile (4 numbers per square metre): green = street (0 to 0.13 quiet, 0.16 to 0.3 busy, below the water mark), blue = metres to the kerb × 20 (on both sides of it), alpha = metres from the middle of the street × 16, plus half a lane where the middle is a lane (255 = no street). */
+/** Writes into the picture of the tile (4 numbers per square metre): green = street (0 to 0.13 quiet, 0.16 to 0.3 busy, below the water mark), blue = metres to the kerb × 20 (on both sides of it), alpha = metres from the middle of the street × 16, plus half a lane where the middle is a lane (255 = no street). Off the road alpha = metres to the nearest house × 20 (255 = none near). */
 export function field(E, nav, out, blur) {
-  const N = 500, D = far(nav, true), B = far(nav, false), st = new Float32Array(N * N).fill(0.5), bu = new Float32Array(N * N);
+  const N = 500, D = far(nav, true), B = far(nav, false), W = blur(far(nav, false, 3), 1), st = new Float32Array(N * N).fill(0.5), bu = new Float32Array(N * N);
   const ax = new Float32Array(N * N).fill(99), od = new Float32Array(N * N); for (const e of E) {
     if (e.cls > 8) continue; const h = hash(e.name || String(e.p[0])), r = Math.min(12, Math.max(4, e.w / 2 + 2)), b = BUSY[e.cls], odd = (e.lanes || (e.one ? 1 : 2)) % 2 ? 1.65 : 0;
     for (let i = 1; i < e.p.length; i++) { const [x0, z0] = e.p[i - 1], [x1, z1] = e.p[i], K = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 16)); for (let q = 0; q < K; q++) {
       const px = x0 + (x1 - x0) * q / K + 250, pz = z0 + (z1 - z0) * q / K + 250, dx = (x1 - x0) / K, dz = (z1 - z0) / K, L2 = dx * dx + dz * dz || 1;
       for (let z = Math.max(0, Math.min(pz, pz + dz) - r | 0); z <= Math.min(N - 1, Math.max(pz, pz + dz) + r); z++) for (let x = Math.max(0, Math.min(px, px + dx) - r | 0); x <= Math.min(N - 1, Math.max(px, px + dx) + r); x++) { const u = Math.max(0, Math.min(1, ((x + 0.5 - px) * dx + (z + 0.5 - pz) * dz) / L2)), d = Math.hypot(x + 0.5 - px - dx * u, z + 0.5 - pz - dz * u), k = z * N + x; if (d < r && d < ax[k]) { ax[k] = d; od[k] = odd; bu[k] = b; st[k] = h; } } } }
   }
-  const s0 = blur(B, 1), s1 = blur(D, 1), s2 = blur(st, 2); for (let i = 0; i < N * N; i++) { if (nav[i] !== 4 && out[i * 4 + 1] < 77) out[i * 4 + 1] = Math.max(out[i * 4 + 1], bu[i] > 0.5 ? 42 + s2[i] * 34 : s2[i] * 34); out[i * 4 + 2] = Math.min(255, Math.max(0, (nav[i] === 1 ? s1[i] : s0[i]) - 0.5) * 20); out[i * 4 + 3] = ax[i] > 20 ? 255 : Math.min(250, (ax[i] + od[i]) * 16); }
+  const s0 = blur(B, 1), s1 = blur(D, 1), s2 = blur(st, 2); for (let i = 0; i < N * N; i++) { if (nav[i] !== 4 && out[i * 4 + 1] < 77) out[i * 4 + 1] = Math.max(out[i * 4 + 1], bu[i] > 0.5 ? 42 + s2[i] * 34 : s2[i] * 34); out[i * 4 + 2] = Math.min(255, Math.max(0, (nav[i] === 1 ? s1[i] : s0[i]) - 0.5) * 20); out[i * 4 + 3] = nav[i] !== 1 ? (W[i] > 12.5 ? 255 : Math.max(0, W[i] - 0.5) * 20) : ax[i] > 20 ? 255 : Math.min(250, (ax[i] + od[i]) * 16); }
 }
 
 /** Which half square metres lie on a raised surface: 1000 rows of 1000. L: list of rings lists. */

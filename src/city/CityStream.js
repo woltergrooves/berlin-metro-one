@@ -14,7 +14,9 @@ import { H } from './CityHeights.js';
 import { Cuts } from './CityCuts.js';
 import { Dips } from './Dips.js';
 import { DATA, halls } from './OpenStations.js';
-import { U, LOOK3D, NEARBY, setArrays, walls, wallsFar, rails, thingMat, cutMat, groundMat, treesMat, farMat } from './CityMaterials.js';
+import { U, LOOK3D, NEARBY, setArrays, walls, wallsFar, rails, thingMat, cutMat, groundMat, farMat } from './CityMaterials.js';
+import { treesMat } from './CityTrees.js';
+import { SOLIDS } from './CityWares.js';
 
 export const T = 500, CELL = 8, NAV = { yard: 0, road: 1, walk: 2, house: 3, water: 4, green: 5, path: 6 };
 const base = new URL('/assets/city/', location.href).href, key = (i, j) => i * 4096 + j, geoOf = (r, scaleless) => {
@@ -119,8 +121,9 @@ export class CityStream {
   /** Is the carriageway here made of setts? (one bit per square of 2 m, CityWorker) */
   setts(t, x, z) { if (!t?.cob) return false; const k = Math.min(249, (z - t.cz + 250) >> 1) * 250 + Math.min(249, (x - t.cx + 250) >> 1); return (t.cob[k >> 3] >> (k & 7) & 1) === 1; }
   gridOf(t) {
-    if (t.grid || !t.segs) return t.grid; const G = t.grid = new Map(), S = t.segs, low = new Map(); for (let i = 0; i < (t.hop?.length || 0); i += 2) low.set(t.hop[i] * 4, t.hop[i + 1]); const lev = new Map(); for (let i = 0; i < (t.lev?.length || 0); i += 2) lev.set(t.lev[i] * 4, t.lev[i + 1]); for (let i = 0; i < S.length; i += 4) this.seg(G, [S[i] + t.cx, S[i + 1] + t.cz, S[i + 2] + t.cx, S[i + 3] + t.cz, low.get(i), lev.get(i)]); return G;
+    if (t.grid && t.solidN !== SOLIDS.size) this.solids(t); if (t.grid || !t.segs) return t.grid; const G = t.grid = new Map(), S = t.segs, low = new Map(); for (let i = 0; i < (t.hop?.length || 0); i += 2) low.set(t.hop[i] * 4, t.hop[i + 1]); const lev = new Map(); for (let i = 0; i < (t.lev?.length || 0); i += 2) lev.set(t.lev[i] * 4, t.lev[i + 1]); for (let i = 0; i < S.length; i += 4) this.seg(G, [S[i] + t.cx, S[i + 1] + t.cz, S[i + 2] + t.cx, S[i + 3] + t.cz, low.get(i), lev.get(i)]); this.solids(t); return G;
   }
+  solids(t) { t.solidN = SOLIDS.size; t.solid ||= new Set(); for (const [k, L] of SOLIDS) { if (t.solid.has(k)) continue; t.solid.add(k); for (let i = 0; i < L.length; i += 4) if (this.tileAt(L[i], L[i + 1]) === t) this.seg(t.grid, L.slice(i, i + 4)); } }
   seg(G, s) { const x0 = Math.floor(Math.min(s[0], s[2]) / CELL), x1 = Math.floor(Math.max(s[0], s[2]) / CELL), z0 = Math.floor(Math.min(s[1], s[3]) / CELL), z1 = Math.floor(Math.max(s[1], s[3]) / CELL); for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const k = (x + 8192) * 16384 + z + 8192; let l = G.get(k); if (!l) G.set(k, l = []); l.push(s); } }
   /** What kind of block this is, one letter (tools/city/build_places.py, BLOCK), '-' = nobody knows. */
   kind(x, z) { const t = this.tileAt(x, z), k = t?.places?.k; return k ? k[Math.min(9, Math.floor((z - t.cz + 250) / 50)) * 10 + Math.min(9, Math.floor((x - t.cx + 250) / 50))] || '-' : '-'; }

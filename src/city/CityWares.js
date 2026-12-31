@@ -12,6 +12,8 @@ export const W = { wareT: { value: null }, shopT: { value: null }, shopO: { valu
 export const DOORS = new Map();
 /** Names that a house carries already in its own letters: house and text → [text, x, z]. The city hangs no sign with the same name beside it. */
 export const SAID = new Map();
+/** Walls that a house brought along by itself (`c.solid` in extras.js): key → [x0, z0, x1, z1, …] in city metres. CityStream.gridOf puts them among the walls of the tile, so you, cars and people stop there. */
+export const SOLIDS = new Map();
 /** A name without capitals, spaces and signs, to compare. */
 export const bare = t => t.toLowerCase().replace(/ß/g, 'ss').replace(/[^a-z0-9äöüığşç]/g, '');
 const N = 128, KINDS = ['', 'clothes', 'books', 'bakery', 'bar', 'spaeti', 'phones', 'fruit', 'plants', 'cafe', 'hair', 'pharmacy', 'home', 'shoes', 'office'];

@@ -29,7 +29,7 @@ let GREEN = [];   // bushes and small trees join the trees of the tile: x, z, he
 const bush = (k, x, z, r, h) => { const p = k.w([x, 0, z]); GREEN.push(p[0], p[2], r * 2 + 0.2 + h * 0.3, r * 2.3, 7); };
 
 /** A small fruit tree. */
-const fruit = (k, x, z, h) => { const p = k.w([x, 0, z]); GREEN.push(p[0], p[2], 3 + h * 1.6, 2.6 + h * 1.4, 6); };
+const fruit = (k, x, z, h) => { const p = k.w([x, 0, z]); GREEN.push(p[0], p[2], 3 + h * 1.6, 2.6 + h * 1.4, 8); };
 // ── Things, one function each: k = Kit in the frame of the thing, h = a number that belongs to the place ──
 const MAKE = {
   swing(k, h) { const c = h < 0.5 ? of(WOOD, h * 2) : of(LOUD, h * 2 - 1), r = h < 0.5 ? 0.075 : 0.045; for (const s of [-1.75, 1.75]) for (const t of [-0.85, 0.85]) k.rod([s, 0, t], [s * 0.94, 2.25, 0], r, c); k.rod([-1.8, 2.25, 0], [1.8, 2.25, 0], r, c); for (const s of [-0.8, 0.8]) { for (const d of [-0.21, 0.21]) k.rod([s + d, 2.22, 0], [s + d, 0.5, 0], 0.011, STEEL, 3); k.box(s, 0.45, 0, 0.46, 0.045, 0.2, '#202224'); } },

@@ -23,11 +23,11 @@ Four districts are streets: `torstrasse`, `friedrichstrasse` (all of it that `li
 | `cornice`, `belt`, `sill` | size of the cornice (0 = none), of the band over the shops; `sill: 1` sills, `2` sills and hoods (good with `stucco`) |
 | `pil` | pilasters `[every n axes, width, depth, top]` |
 | `balc` | `[{ every, off, w (axes), d, from, to, kind: 'iron' \| 'solid' \| 'glass' \| 'loggia', rail: colour }]` `loggia`: a hole in the wall 1.25 m deep with a window at the back and a parapet (`front: 'iron'` = bars), `w` its width in axes. Storey 0 = first above the shops |
-| `bays` | Erker on the longest street wall: `[{ u: 0..1 along it, w, d, from, to, col, style, cut, balcony: {} }]` |
-| `gables` | in front of the roof: `[{ u, w, h, shape: 'tri' \| 'round' \| 'step' \| 'box', style: null = blind }]` |
+| `bays` | Erker on the longest street wall, or with `on: [x, z]` on the wall nearest to that city point (what `at()` returns belongs to the wall it was asked for): `[{ u: 0..1 along it, w, d, from, to, col, style, cut, balcony: {} }]` |
+| `gables` | in front of the roof, `on` as with `bays`: `[{ u, w, h, shape: 'tri' \| 'round' \| 'step' \| 'box', style: null = blind }]` |
 | `awn` | awnings over the shops: colour |
 | `yard` | colour of the walls in the yard |
-| `at({ front, side, dir, l, x, z, s })` | other values for single walls: `front` = looks to the road, `l` length, `dir` N E S W, `x, z` middle in city metres. E.g. a side street that is plainer |
+| `at({ front, side, dir, l, h, y0, x, z, s })` | other values for single walls: `front` = looks to the road, `l` length, `h` height of the wall, `y0` where it begins, `dir` N E S W, `x, z` middle in city metres. E.g. a side street that is plainer |
 | `close` | up to where the relief is drawn (150 m) |
 | `frame` | colour of the window frames: `white cream brown green grey black ox` (without a word old houses choose one by their id, others keep the colour of their style) |
 | `stair` | number of the axis (0 = the first) that is the stairwell: one lamp for the whole row at night. By itself over the house door, on two old houses in five and most later ones. `null` = none |
@@ -36,7 +36,7 @@ Four districts are streets: `torstrasse`, `friedrichstrasse` (all of it that `li
 
 u runs along the wall with the house on your left hand side when you look along it from outside, from the right end to the left end or the other way: try one picture.
 
-`extras.js`: `EXTRA.t1 = c => { … }` for what is special: corner towers, columns, domes, porches, names. `c.word('TEXT', width, height, x, z, y, { color, font, night, far })` puts plain letters on the wall nearest to a city point; `c.wall(x, z)` gives that wall (`e` edge, `p` place along it, `y1` eaves, `yaw`); `c.at(x, z)` turns city metres into metres of the group; add meshes of `Build` (kit.js) to `c.far` (always) or `c.near` (close by); `c.f` and `c.r` take extra walls (`c.f.wall(a, b, y0, y1, col, style, {})`) and relief.
+`extras.js`: `EXTRA.t1 = c => { … }` for what is special: corner towers, columns, domes, porches, names. `c.word('TEXT', width, height, x, z, y, { color, font, night, far })` puts plain letters on the wall nearest to a city point; `c.wall(x, z)` gives that wall (`e` edge, `p` place along it, `y1` eaves, `yaw`); `c.at(x, z)` turns city metres into metres of the group; `c.solid([[x, z], …])` makes the outline of what you built there solid for walkers and cars (city metres, closed; `true` behind it = an open line); add meshes of `Build` (kit.js) to `c.far` (always) or `c.near` (close by); `c.f` and `c.r` take extra walls (`c.f.wall(a, b, y0, y1, col, style, {})`) and relief.
 A style may have `post: 0.15` (half the width in metres of the masonry between the panes `w[3]`: windows in pairs or threes, o26) and `fit: 1` (the opening is as large as its axis allows).
 Own styles beside the common ones: `street(DATA, { styles: { tiles: { bay: 3, … } } })` in marks.js.
 
@@ -57,7 +57,7 @@ Which house: `age` follows from `body`: `old` (stucco, blocks, brickold, old, ro
 | `pipe`, `chim`, `life`, `awnAuto` | rain pipe (`'l'` = at the left), number of chimneys, things on balconies, awnings by themselves |
 | `ivy` | `[[from u, to u, from y, to y]]` in metres along the main front |
 | `aus` | signs at right angles `[[0..1 along the front, 'BAR', board, letters]]`. The city hangs the names flat on the wall (CityLife), so say WHAT it is here, not the name again. 64 different ones are ready at a time, a sign out of view gives its place to a new one, so write as many as the street has |
-| `turret` | a corner tower, closed all round: `{ x, z }` its middle (city metres), `r` 2.6, `from`, `to` the part with windows (degrees, 0 = south, 90 = east), `n` sides of that part (6), `y0`, `y1` bottom and eaves (`h0`, eaves of the house + 2.4), `roof` colour, `hat: 'dome' \| 'cone' \| 'bell' \| 'flat'` or `[[radius, height] …]`, `h` its height, `bay`, `st`, `style`, `col` |
+| `turret` | a corner tower, closed all round: `{ x, z }` its middle (city metres), `r` 2.6, `from`, `to` the part with windows (degrees, 0 = south, 90 = east), `n` sides of that part (6, fewer by itself when the window of the style would not fit), `y0`, `y1` bottom and eaves (`h0`, eaves of the house + 2.4), `roof` colour, `hat: 'dome' \| 'cone' \| 'bell' \| 'flat'` or `[[radius, height] …]`, `h` its height, `bay`, `st`, `style`, `col` |
 | `stripe` | stripes on all awnings of the house: 1, 0 or a colour (without a word: on about half of the houses) |
 
 **Windows and evening light, the whole city (30 Dec 2026, `src/city/CityMaterials.js`: `LAMPS`, `FLAT`, `AWAKE`).**
@@ -88,3 +88,5 @@ Also new: `body: 'plain'` (old house that lost its stucco: smooth, painted sashe
 Known limits of the builder: kudamm (`bend`) and kmallee (`lib.js`) still have solutions of their own for round corners and for fronts behind a row of shops, use `over` in new streets. Beyond 46 m the curtains are those of the painted sheet, which repeats after eight axes.
 
 **Dirt and rain (31 Dec 2026).** The painted sheets of the whole city have a splash zone at the foot and dark runs under the sills by themselves, as much as `wearAt` says (`ROUGH`, CityMaterials.js, for shader and page). In rain the foot and the west side of every front get darker. Grey is grey in the shade now (`PLASTER`): do not make a grey wall warmer to fight the blue. A dark brown `slope` (like `#5a4030`) stays brown.
+
+**Trees and reds (31 Dec 2026).** Trees along a front are thinned by the city itself (`settle`, TreeKinds.js): do not clear them by hand to show a house. Dark reds and clinker no longer glow (`REDS`): give the real colour, a grey-brown stand-in now looks grey-brown.
