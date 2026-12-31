@@ -15,14 +15,15 @@ export class CityFly {
     const m = new THREE.ShaderMaterial({ name: 'City_FlyGround', depthWrite: false, uniforms: { ...heightUniforms, map: { value: null }, day: { value: 1 }, fogC: { value: new THREE.Color() }, fogR: { value: new THREE.Vector2(1, 2) } },
       vertexShader: '#include <common>\nvarying vec2 u; varying float d; void main(){ u = uv; vec4 p = modelViewMatrix * vec4(position, 1.); ' + (H.off ? '' : 'if (chO.z > .5) p.xyz += viewMatrix[1].xyz * cityHeight((modelMatrix * vec4(position, 1.)).xz); ') + 'd = -p.z; gl_Position = projectionMatrix * p; }',
       fragmentShader: `uniform sampler2D map; uniform float day; uniform vec3 fogC; uniform vec2 fogR; varying vec2 u; varying float d; void main(){ vec3 c = texture2D(map, u).rgb; float l = dot(c, vec3(.3, .6, .1)), stone = 1. - clamp((max(c.g, c.b) - c.r) * 22., 0., 1.);
-        vec3 o = c * 1.7 * (.05 + .95 * day) + vec3(1., .62, .28) * stone * smoothstep(.03, .22, l) * .045 * (1. - day);   // at night the streets glow
-        gl_FragColor = vec4(mix(o, fogC, smoothstep(fogR.x * 1.2, fogR.y * 1.35, d)), 1.);
+        vec3 o = c * 1.7 * (.02 + .98 * day) * mix(vec3(1.), vec3(.55, .62, .8), .6 * (1. - day)) + vec3(1., .72, .45) * stone * smoothstep(.05, .3, l) * .011 * (1. - day);   // at night a breath of light on the streets, the lamps do the rest (CityLamps.js)
+        gl_FragColor = vec4(o, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, fogC, smoothstep(fogR.x, fogR.y, d));   // last, as three.js does it for all the rest: else a band of another colour lies along the horizon
         }` }); m.userData.outdoor = true;
     const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h, ...(w > 5000 ? [150, 130] : [62, 62])).rotateX(-Math.PI / 2), m); o.position.set(x + w / 2, y, z + h / 2); o.renderOrder = order; o.visible = false; o.name = 'City_FlyGround'; this.group.add(o); this.tiles.set(key, o);
     new THREE.TextureLoader().load(`${base}${file}.webp`, t => { if (this.tiles.get(key) !== o) return t.dispose(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m.uniforms.map.value = t; o.visible = true; this.photos(); });
-    o.onBeforeRender = () => { const f = globalThis.__berlinMetroGame?.scene?.fog, u = m.uniforms; u.day.value = Math.min(1, (globalThis.BerlinRender?.daylight ?? 1) * 1.5); if (f) { u.fogC.value.copy(f.color); u.fogR.value.set(f.near, f.far); } };   // the haze of this very picture
+    o.onBeforeRender = r => { const f = globalThis.__berlinMetroGame?.scene?.fog, u = m.uniforms; u.day.value = Math.min(1, (globalThis.BerlinRender?.daylight ?? 1) * 1.5); if (f) { f.color.getRGB(u.fogC.value, r.getRenderTarget() ? THREE.LinearSRGBColorSpace : r.outputColorSpace); u.fogR.value.set(f.near, f.far); } };   // the haze of this very picture
   }
   /** The roofs of the skyline take their colours from the pictures that lie here. */
   photos() { const A = new Map(); for (const [k, t] of this.tiles) { if (k === 'all' || !t.material.uniforms.map.value) continue; const [i, j] = k.split('_').map(Number); A.set(k, (t.userData.air ||= { map: t.material.uniforms.map, at: { value: new THREE.Vector4() }, i, j })); } this.air = A; this.city.stream.setAir(this.on ? A : null); }

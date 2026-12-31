@@ -284,7 +284,7 @@ export function groundMat(cover, ao, street, cut = null, deep = LOOK3D.deep) {  
             if (kind < 37.5 && kind > 36.5) diffuseColor.rgb *= mix(.88, 1.14, smoothstep(.46, .54, abs(fract(q.x / 11.) - .5) * 2.));
             if (kind > 46.5 && kind < 47.5 && fd < 70.) { float a = vn(q * 2.1), b = vn(q * 7.), k = smoothstep(.50, .66, a * .65 + b * .35) * bsW.z; vec3 gr = texture(gndC, vec3(q * .9, 7.)).rgb; diffuseColor.rgb = mix(diffuseColor.rgb * mix(.72, 1.12, b), gr * vec3(.62, .68, .48), k * .75); }   // the pit of a tree: earth with weeds
             if (kind > 44.5 && kind < 45.5) { float b = (q.x * .8 + q.y * .6) / .15, w = fwidth(b); diffuseColor.rgb *= (.8 + .4 * h1(vec2(floor(b), 2.))) * mix(1., .35, (1. - smoothstep(.04, .04 + w, abs(fract(b) - .5) * 2. - .9 + .04)) < .5 ? 1. - clamp(w, 0., 1.) : 0.); }
-            if (kind > 43.5 && kind < 44.5) { vec2 r = (textureLod(gndN, vec3(q * .4 + time * .05, 6.), 1.).xy + textureLod(gndN, vec3(q.yx * .27 - time * .04, 6.), 1.).xy - 1.) * .35; gN = normalize(vec3(r.x, 1., r.y)); diffuseColor.rgb *= .85 + .5 * smoothstep(.02, .2, length(r)); }
+            if (kind > 43.5 && kind < 44.5) { vec2 r = (textureLod(gndN, vec3(q * .4 + time * .05, 6.), 1.).xy + textureLod(gndN, vec3(q.yx * .27 - time * .04, 6.), 1.).xy - 1.) * .35; gN = normalize(vec3(r.x, 1., r.y)); diffuseColor.rgb *= (.85 + .5 * smoothstep(.02, .2, length(r))) * mix(1., .3, night); }
           }
           if (vL.x < .5 && kind < 9.5) { diffuseColor.rgb = road(diffuseColor.rgb, vQ, a0.b * 12.75, a0.a * 15.94, fract(a0.g / .1505 * .999), a0.a > .98 ? 0. : a0.g > .148 ? 1. : .35, bsW.w, fd, aa, gR);
 #ifdef DEEP
@@ -330,7 +330,7 @@ export function groundMat(cover, ao, street, cut = null, deep = LOOK3D.deep) {  
       .replace('void main() {', cut ? 'void main() { if (texture2D(cutT, vQ / 500. + .5).r > .5) discard;' : 'void main() {')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gR;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(normalize(mix(vec3(0., 1., 0.), gN, gR < .1 ? 1. : gPud > .1 ? .9 : clamp(1. - length(vViewPosition) / 55., 0., 1.) * .8)), 0.)).xyz);')
-      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= ' + (street ? 'a0.r' : 'a0') + '; ' + (street ? WETLIGHT : 'if (gR > .1) ' + DRYLIGHT)).replace('#include <common>', street && deep ? '#include <common>\nuniform vec4 lampP[10]; uniform vec3 lampC[10];' : '#include <common>');
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= ' + (street ? 'a0.r' : 'a0') + '; ' + (street ? WETLIGHT + ' if (gR < .1 && night > .01) { vec3 iS = reflectedLight.indirectSpecular; reflectedLight.indirectSpecular = mix(iS, vec3(dot(iS, vec3(.3, .5, .2))) * vec3(.72, .69, .68), night * .85); }' : 'if (gR > .1) ' + DRYLIGHT)).replace('#include <common>', street && deep ? '#include <common>\nuniform vec4 lampP[10]; uniform vec3 lampC[10];' : '#include <common>');
   };
   m.customProgramCacheKey = () => 'city-ground' + street + !!cut + deep; return m;
 }
@@ -357,7 +357,7 @@ export function farMat(air = null) {
           if (y > yT) { float yy = y - yT, tl = strip > .5 ? step(h1(vec2(cell + 2., sd)), ${BAND.redShare}) : step(hs, red); vec3 t = roofC(mix(BSLATE, BRED, tl), .1); diffuseColor.rgb = texture(facC, vec3(s / 6., y / 6., 14.)).rgb * t * 1.6; fN = normalize(fN + vec3(0., strip > .5 ? .12 : 1., 0.));
             if (strip > .5) { float w = fwidth(s) / 6., dx = abs(fract(s / 6.) - .5), a = 1. - smoothstep(.12 - w, .12 + w, dx); a *= step(.3, yy) * step(yy, 2.16); float b = (1. - smoothstep(.085 - w, .085 + w, dx)) * step(.55, yy) * step(yy, 1.9); diffuseColor.rgb = mix(diffuseColor.rgb, mix(pal * .5, vec3(.03), b), a); } }
           else { float r = floor(p.y); vec2 uv = vec2(p.x, (tower > .5 || r >= 1. ? 1. + mod(r - 1. + 7., 7.) : r) + p.y - r) / 8.; uv.y = 1. - uv.y; vec4 c = textureGrad(facC, vec3(uv, L), vec2(d.x, 0.), vec2(0., d.y)); float vG = clamp(y / yT, 0., 1.); c.rgb *= mix(vec3(1.), pal, c.a) * mix(.8, 1., smoothstep(0., .34, vG));
-            if (night > 0.) { float a = clamp(1.5 - d.x * 14., 0., 1.); vec4 lm = lampOf(vec2(floor(p.x), r), hs, min(1., night * 1.5) * (kind == 5. || kind == 6. ? wake.z : wake.x), time); fl = mix(vec3(1., .74, .46) * .5 * (kind == 5. || kind == 6. ? wake.z : wake.x), lm.rgb * lm.a, a) * (1. - c.a) * night; }
+            if (night > 0.) { float lod = exp2(max(0., ceil(log2(max(d.x, d.y) * 8. * 1.1)))), a = .7; vec4 lm = lampOf(floor(p / lod), hs, min(1., night * 1.5) * (kind == 5. || kind == 6. ? wake.z : wake.x), time); fl = mix(vec3(1., .74, .46) * .5 * (kind == 5. || kind == 6. ? wake.z : wake.x), lm.rgb * lm.a, a) * (1. - c.a) * night * 1.25; }
             diffuseColor.rgb = c.rgb; } }
         if (bsW.x > .01) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.70, .745, .81), smoothstep(.3, .62, fN.y) * smoothstep(0., .3, bsW.x)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), .38 * night); }`)
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(fN, 0.)).xyz);')
