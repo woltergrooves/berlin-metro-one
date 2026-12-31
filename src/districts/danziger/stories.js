@@ -1,4 +1,23 @@
-// Berlin Life — danziger/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street.
-export const PLATES = [];
-export const LINES = [];
-export const SCENES = [];
+// Berlin Life — danziger/stories: plates to read, what people say in passing, street scenes. Everybody in it is invented; what stands on a plate is certain (monument office of Berlin, history of the street and of the park).
+const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, Z = 'ABCDEFGIKLMOPRSVWYZ-';
+const NAME = round(740, -2285, 130), TRAM = round(1075, -2195, 120);
+
+export const SCENES = [
+  { id: 'dz-name', zone: Z, w: 2.1, hours: [9, 20], again: 5, when: NAME, at: ['walk', 'plaza', 'wall', 'station'], cast: [{ k: 'f_old', seed: 52901, at: [-0.4, 0], name: 'Frau Lindner, second floor' }, { k: 'm_parka', seed: 52902, at: [0.7, 0.1], face: -0.4, name: 'Man with a parcel' }], props: [['box', 1.2, 0.2]], call: ['Dimitroff? Here? Since when?'], label: 'Who is Dimitroff?',
+    async talk(c) { const a = await c.ask('“It says Dimitroffstraße,” says the man. “My phone does not know a Dimitroffstraße.” The woman takes the parcel, reads the label and smiles. “That is from my cousin. Her address book is from 1974. So is her opinion of my kitchen.”', ['So it is for you?', 'Send her the new address', 'What is in it?']); if (a === 0) { await c.ask('“Everything with the old name is for me. The young ones only get things with a tracking number.” She signs on his sleeve, because he has no pen either.'); c.rep(2, 'Delivered, with thirty years of delay'); } else if (a === 1) await c.ask('“I did. In 1995. She wrote back that she would wait and see if it stays that way.”'); else await c.ask('She shakes it. It rattles. “Biscuits. They were whole when she posted them. They always were.”'); } },
+  { id: 'dz-tram', zone: Z, w: 2, hours: [17, 24], again: 5, when: TRAM, at: ['walk', 'station', 'plaza', 'wall'], cast: [{ k: 'm_hoodie', seed: 52905, at: [0, 0], name: 'Young man with a cello case' }, { k: 'f_stripe', seed: 52906, at: [1, 0.2], face: -0.5, name: 'His sister' }], call: ['That one was full as well.'], label: 'How long have you been waiting?',
+    async talk(c) { const a = await c.ask('“Three trams,” says his sister. “In the first there was a birthday. In the second there was a bigger birthday. In the third somebody asked if the cello was a bar.” Her brother holds on to the case. “I said no. He knocked on it anyway.”', ['Walk, it is not far', 'Play something here', 'Say yes next time']); if (a === 0) await c.ask('“With a cello?” They look down the street. It is long and very straight. “All right,” he says. “But you carry the bow.”'); else if (a === 1) { c.time(5); await c.ask('He plays four minutes of something slow. The next tram stops, opens its doors and stays open a little longer than it has to. The driver nods. They get in.'); c.rep(3, 'A concert at the tram stop'); } else await c.ask('“Then we would have had a full tram, and no cello.” She thinks about it. “But tips.”'); } },
+];
+const T = (t, when, only = ['Prenzlauer Berg']) => [t, { only, ...(when ? { when } : {}) }];
+export const LINES = [
+  T('My mother still says Dimitroff. The tram has understood her every time.'), T('Four lanes, two tracks, and the only one who is in a hurry is the pigeon.'), T('In the side streets they push prams. On this street they push on.', [9, 19]), T('The M10 at two in the morning is not a tram. It is a room with wheels.', [0, 5]),
+  T('North side: balconies in the sun. South side: cheaper by one sun.', [9, 18]), T('I went to school in that brick house. Now they teach people to cry there. For the stage.', [8, 20]), T('They painted ours blue. The neighbours are still discussing it, and that was years ago.'), T('The park smelled of gas when I was small. Now it smells of barbecue. Progress.', [10, 21]),
+  T('Three donuts, one coffee, no regrets. Ask me again in an hour.', [10, 19]),
+];
+/** [house, x, z near which wall, title, text] */
+export const PLATES = [
+  ['d50', 850, -2230, 'Community schools 162 and 197', 'Two schools under one roof, with a house for the teachers. Built in 1893 and 1894 to plans by Hermann Blankenstein and Vinzent Dylewski. Blankenstein was the city’s chief architect and trusted brick more than plaster. The building is listed.'],
+  ['d57', 942, -2255, 'Danziger Straße 57', 'Flats at the front, a workshop in the yard: the usual mixture of this quarter. Built in 1893 and 1894. Eugen Reethen drew the plans, Eduard Seidenberg built the house and owned it. Today it is a listed building.'],
+  ['d72', 1082, -2165.6, 'One street, two names', 'From 1950 to 1995 this was Dimitroffstraße, after the Bulgarian communist Georgi Dimitroff. Then the old name came back: Danzig, today Gdańsk in Poland.'],
+  ['d101', 1571, -1994, 'A park where the gas works stood', 'From the 1870s gas for the city was made on this ground. The works closed in 1981. Three years later the old gas holders were blown up, against the protest of many neighbours. The Ernst-Thälmann-Park opened in 1986, with flats for about 4,000 people.'],
+];
