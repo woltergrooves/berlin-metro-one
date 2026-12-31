@@ -1,12 +1,38 @@
 // Berlin Life — berliner/extras: what is special about single houses: the round gable, steps and front garden of the orphanage, the pointed gable of the post office, the blue glass tower at 112A, the lantern of the waiting hall. c: docs/STREETS.md.
 //   P(e, u, d) = u metres along a wall (left to right as you face it), d in front of it.
 import { Build, M } from '../kit.js';
+import { GAPS } from './gaps.js';
 
 const PI = Math.PI, P = (e, u, d = 0) => [e.a[0] + e.t[0] * u + e.n[0] * d, e.a[1] + e.t[1] * u + e.n[1] * d];
 /** Half an ellipse standing on y = 0, w half its width, h its height. */
 const bow = (w, h, n = 20) => Array.from({ length: n + 1 }, (_, i) => [Math.cos(i / n * PI) * w, Math.sin(i / n * PI) * h]);
 
+/** Something on the sloping strip of roof behind the eaves of the wall e: field u0..u1 along it, t0..t1 up the slope (0 to 1), rise h, depth run. */
+const onRoof = (c, e, y, h, run, u0, u1, t0, t1, col) => { const q = (u, t) => { const [x, z] = P(e, u, 0.07 - run * t); return [x, y + h * t + 0.09, z]; }; c.f.face([q(u0, t0), q(u1, t0), q(u1, t1), q(u0, t1)], col, 'wall'); };
+/** A second skin on a part of a wall, for another colour. */
+const skin = (c, e, u0, u1, y0, y1, col, style, o = {}) => c.f.wall(P(e, u0, 0.05), P(e, u1, 0.05), y0, y1, col, style, o);
+
 export const EXTRA = {
+  // no. 10: the bare gable over the low shop: calm lime plaster, a mended field, the small windows of the stairs
+  b10: c => {
+    const a = c.at(330, -5504.55), b = c.at(317.1, -5500.55), L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], e = { a, b, l: L, t, n: [-t[1], t[0]], yaw: Math.atan2(-t[1], t[0]) }, y = 16.25, V = (u, h, d = 0.07) => { const [x, z] = P(e, u, d); return [x, h, z]; }, k = new Build();
+    c.f.wall(P(e, 0, 0.07), P(e, L, 0.07), 4.2, y, '#c9bfb2', 'wall', {}); c.f.face([V(0, y), V(L, y), V(L * 0.53, 18.85)], '#c9bfb2', 'wall'); c.f.wall(P(e, 1.1, 0.1), P(e, 4.6, 0.1), 4.2, 7.9, '#d8d0c5', 'wall', {}); c.f.wall(P(e, 9.4, 0.1), P(e, 12.2, 0.1), 11.2, 14.1, '#bdb1a3', 'wall', {});
+    for (const h of [6.4, 9.6, 12.8]) { const [x, z] = P(e, 7.3, 0.07); k.at(x, h, z, e.yaw).box('#e6e0d4', 0.95, 1.35, 0.1, 0, 0, 0.02).box('#2b2f31', 0.72, 1.1, 0.12, 0, 0.12, 0.03).box('#e6e0d4', 0.05, 1.1, 0.14, 0, 0.12, 0.03).box('#9c9488', 1.15, 0.08, 0.26, 0, -0.08, 0.08).at(); } c.far.add(k.mesh(M.stone()));
+  },
+  // no. 102: the middle between the two white wings is salmon
+  b102: c => { const { e } = c.wall(443.5, -4794), w = e.l / 7; skin(c, e, 2 * w, 5 * w, 4.4, 14.7, '#dfa88f', 'stucco', { st: 3.4, bay: w }); },
+  // no. 101A: a dormer of zinc with a curved lid in the middle of the red roof, a terrace on both sides
+  b101a: c => {
+    const { e, yaw } = c.wall(444.5, -4778), k = new Build(), m = e.l / 2, y = 16.45, [X, Z] = P(e, m, -1.7); k.prism('#dfa595', [[-2.5, 0], [2.5, 0], [2.5, 1.7], ...bow(2.5, 0.7, 10).map(q => [q[0], q[1] + 1.7])], 1.45, X, y, Z, yaw).prism('#9aa5ab', [[2.75, 1.7], ...bow(2.75, 0.95, 10).map(q => [q[0], q[1] + 1.7]), [-2.75, 1.7]], 1.6, X, y, Z, yaw);
+    k.at(X, y, Z, yaw); for (const s of [-1, 1]) { k.box('#f1e6df', 1.05, 1.25, 0.08, s * 1.2, 0.3, 1.46).box('#2b2f31', 0.85, 1.05, 0.1, s * 1.2, 0.4, 1.47).box('#3a3f42', 2.1, 1.95, 0.1, s * 4.3, 0.1, 0.75).box('#8fa3ab', 0.9, 1.7, 0.12, s * 4.8, 0.12, 0.76).box('#6b4038', 0.12, 1.95, 1.5, s * 3.2, 0, 0.75).box('#6b4038', 0.12, 1.95, 1.5, s * 5.4, 0, 0.75); for (let i = 0; i < 12; i++) k.box('#2f3230', 0.035, 0.85, 0.035, s * 4.3 - 1 + i * 0.18, 0, 1.6); k.box('#2f3230', 2.1, 0.05, 0.05, s * 4.3, 0.85, 1.6); } k.at(); c.far.add(k.mesh(M.stone()));
+  },
+  // no. 101: four pairs of blue skylights in the red strip, six rows of solar panels behind them
+  b101: c => { const { e, yaw } = c.wall(445, -4764), k = new Build(); [0.17, 0.4, 0.66, 0.85].forEach(f => { for (const s of [-0.5, 0.5]) onRoof(c, e, 16.5, 2.9, 2.35, f * e.l + s - 0.42, f * e.l + s + 0.42, 0.2, 0.62, '#4d6c88'); }); for (let i = 0; i < 6; i++) { const [x, z] = P(e, 1.6 + i * (e.l - 3.2) / 5, -5.2); k.at(x, 19.45, z, yaw).box('#31456b', 1.05, 0.07, 4.2, 0, 0.35, 0).box('#c9cdd0', 1.1, 0.35, 0.06, 0, 0, 2).box('#c9cdd0', 1.1, 0.35, 0.06, 0, 0, -2).at(); } c.far.add(k.mesh(M.stone())); },
+  // no. 45: five wide skylights in the red strip
+  b45: c => { const { e } = c.wall(407.5, -4560); for (let i = 0; i < 5; i++) { const u = (i + 0.5) * e.l / 5; onRoof(c, e, 15, 3, 2.6, u - 0.85, u + 0.85, 0.16, 0.8, '#4a4f54'); onRoof(c, e, 15.02, 3, 2.6, u - 0.04, u + 0.04, 0.16, 0.8, '#8a9094'); } },
+  // no. 39: a pale roof full of skylights
+  b39: c => { const { e, yaw } = c.wall(402.5, -4688), k = new Build(); [[2.5, 3], [5, 5.5], [6.2, 3.2], [8.8, 4.2], [11.4, 4.4], [13.6, 5.6], [14.2, 3], [3.4, 7.5]].forEach(([u, d]) => { const [x, z] = P(e, u, -d); k.at(x, 18.8, z, yaw).box('#e4e6e5', 1.15, 0.3, 0.9, 0, 0, 0).box('#a9bcc6', 0.95, 0.06, 0.7, 0, 0.3, 0).at(); }); c.far.add(k.mesh(M.stone())); },
+
   // Alexander Beer, 1913. The words say what the house was, nothing else is added
   b121: c => {
     const { e, yaw } = c.wall(383, -5463), m = e.l / 2, k = new Build(), W = '#eeece6', L = '#f6f4ee', y = 17.6, [X, Z] = P(e, m, 0);
@@ -23,7 +49,7 @@ export const EXTRA = {
     // front garden: grass behind a low wall with pillars, open in the middle
     k.at(X, 0, Z, yaw); for (const q of [-1, 1]) { k.box('#66804a', 16.5, 0.5, 5.6, q * 10.6, -0.42, 3.3).box('#cfcabd', 16.8, 1, 0.3, q * 10.7, -0.45, 6.3); for (let i = 0; i < 6; i++) k.box('#dedacf', 0.5, 1.75, 0.5, q * (2.5 + i * 3.32), -0.45, 6.3); k.box('#3a3634', 16.6, 0.05, 0.05, q * 10.7, 1.05, 6.3); } k.at();
     c.far.add(k.mesh(M.stone())); const G = (u, d) => { const [x, z] = P(e, m + u, d); return [x + c.m[0], z + c.m[1]]; }; for (const q of [-1, 1]) c.solid([G(q * 2.3, 6.3), G(q * 19, 6.3)], true);
-    for (const [t, w, h, yy] of [['WAISENHAUS', 5.8, 0.75, 21.9], ['DER JÜDISCHEN GEMEINDE', 8.6, 0.6, 20.7], ['IN BERLIN', 3.6, 0.58, 19.6]]) c.word(t, w, h, 383, -5463, yy, { color: '#4a4640', font: '700 {s}px Georgia, serif', d: 0.34, far: 1 });
+    for (const [t, w, yy] of [['WAISENHAUS', 9.2, 22.3], ['DER JÜDISCHEN', 10.6, 21], ['GEMEINDE', 7.4, 19.7], ['IN BERLIN', 7.4, 18.4]]) c.word(t, w, 1.4, 383, -5463, yy, { color: '#2a2622', font: '700 {s}px Georgia, serif', d: 0.36, far: 1, pad: 0.1 });
   },
   // no. 6: the survey was made while the corner was a building site and shows one storey: the three upper ones are put on here
   b6: c => {
@@ -43,11 +69,13 @@ export const EXTRA = {
   },
   // the waiting hall: one big hipped roof over the pieces of the survey, a small green lantern on top
   bx_15: c => {
-    const [X, Z] = c.at(410.3, -4420.8), k = new Build(), a = 0.3, q = (u, v, y) => [X + Math.cos(a) * u + Math.sin(a) * v, y, Z - Math.sin(a) * u + Math.cos(a) * v], W = 4.1, L = 6.9, y0 = 4.6, y1 = 8.4, C = [q(-W, -L, y0), q(W, -L, y0), q(W, L, y0), q(-W, L, y0)], R = [q(0, -2.7, y1), q(0, 2.7, y1)];
+    const [X, Z] = c.at(410.3, -4420.8), k = new Build(), a = 0.3, q = (u, v, y) => [X + Math.cos(a) * u + Math.sin(a) * v, y, Z - Math.sin(a) * u + Math.cos(a) * v], W = 4.1, L = 6.9, y0 = 5.15, y1 = 8.95, C = [q(-W, -L, y0), q(W, -L, y0), q(W, L, y0), q(-W, L, y0)], R = [q(0, -2.7, y1), q(0, 2.7, y1)];
     for (const V of [[C[0], C[1], R[0]], [C[1], C[2], R[1], R[0]], [C[2], C[3], R[1]], [C[3], C[0], R[0], R[1]]]) c.f.face(V, '#80503f', 'tile'); k.at(X, 0, Z, a).box('#e8dcc0', 2 * W, 0.24, 2 * L, 0, y0 - 0.26, 0).cyl('#d9c9a4', 0.85, 0.85, 0.9, 0, y1 - 0.3, 0, 8).cyl('#5b7f6c', 1.1, 1, 0.14, 0, y1 + 0.58, 0, 8).dome('#5b7f6c', 0.95, 0.75, 0, y1 + 0.7, 0, { n: 10 }).cyl('#5b7f6c', 0.05, 0.02, 0.7, 0, y1 + 1.4, 0, 6).at(); c.far.add(k.mesh(M.stone()));
   },
-  // Willner: the bare name on the gable to the street, benches and tables of the beer garden
+  // Willner: benches and tables of the beer garden
   b81: c => {
-    c.word('WILLNER BRAUEREI', 6.4, 0.55, 535, -4044.5, 8.9, { color: '#4a3a2c', font: '700 {s}px Georgia, serif', far: 1, d: 0.08 }); const k = new Build(); for (let i = 0; i < 4; i++) for (const s of [0, 1]) { const [x, z] = c.at(539 + i * 3.2, -4035.6 + s * 3.4); k.box('#9a6b3f', 2.1, 0.06, 0.7, x, 0.74, z).box('#5b5f60', 0.08, 0.74, 0.6, x - 0.8, 0, z).box('#5b5f60', 0.08, 0.74, 0.6, x + 0.8, 0, z); for (const d of [-0.65, 0.65]) k.box('#a8764a', 2.1, 0.05, 0.28, x, 0.44, z + d).box('#5b5f60', 0.06, 0.44, 0.24, x - 0.8, 0, z + d).box('#5b5f60', 0.06, 0.44, 0.24, x + 0.8, 0, z + d); } c.near.add(k.mesh(M.stone()));
+    const k = new Build(); for (let i = 0; i < 4; i++) for (const s of [0, 1]) { const [x, z] = c.at(539 + i * 3.2, -4035.6 + s * 3.4); k.box('#9a6b3f', 2.1, 0.06, 0.7, x, 0.74, z).box('#5b5f60', 0.08, 0.74, 0.6, x - 0.8, 0, z).box('#5b5f60', 0.08, 0.74, 0.6, x + 0.8, 0, z); for (const d of [-0.65, 0.65]) k.box('#a8764a', 2.1, 0.05, 0.28, x, 0.44, z + d).box('#5b5f60', 0.06, 0.44, 0.24, x - 0.8, 0, z + d).box('#5b5f60', 0.06, 0.44, 0.24, x + 0.8, 0, z + d); } c.near.add(k.mesh(M.stone()));
   },
 };
+// the strips between eaves and roof that the outlines leave open
+for (const id in GAPS) { const own = EXTRA[id]; EXTRA[id] = c => { own?.(c); for (const [x0, z0, x1, z1, y0, y1] of GAPS[id]) c.f.wall(c.at(x0, z0), c.at(x1, z1), y0 - 0.04, y1 + 0.04, c.o.yard || '#d8d2c2', 'wall', {}); }; }
