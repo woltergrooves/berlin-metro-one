@@ -25,7 +25,7 @@ export const LOOK = {
   // 9 (L), corner Lychener Straße · seen 2025: warm orange to the corner and round it, eight axes, red tiles, long awning in the side street
   d9: H(4, 8, 18, 19.6, 4, put('#dbad7c', '#e6c193', { slope: '#b04a3a', cornice: 0.4, baseCol: '#cf9a68', awn: '#c9d2cf', awnIf: (k, n) => k > n - 3, aus: [[0.3, 'BIER', '#24573f', '#f4eed8']] })),
   // 10 (R), corner Knaackstraße · seen 2025: pale lilac white, six storeys, cut corner with balconies, blue shop at the corner, terraces on the roof
-  d10: H(5, 8, 19.3, 23.8, 4, put('#dcdce4', '#e8e8ea', { roof: '#8f908d', at: cut({ baseCol: '#76aabc' }), ground: 'sssssdss', aus: [[0.25, 'RAMEN', '#1f1f1f', '#f2efe4'], [0.8, 'KLEIDUNG', '#c8692a', '#fff6e4']] })),
+  d10: H(5, 8, 19.3, 23.8, 4, put('#dedcd6', '#e9e7e2', { roof: '#8f908d', at: cut({ baseCol: '#76aabc' }), ground: 'sssssdss', aus: [[0.25, 'RAMEN', '#1f1f1f', '#f2efe4'], [0.8, 'KLEIDUNG', '#c8692a', '#fff6e4']] })),
   // ── Knaackstraße and Lychener Straße to Hagenauer Straße and Schliemannstraße ──
   // 11, 13 (L), corner Lychener Straße · seen 2025: cream, two flat bays with white balconies between them, red roof, long dark awnings with tables
   d13: H(4, 14, 34.3, 18.7, 4, put('#ebe2c9', '#f1ead7', { slope: '#ae4a3a', bays: [{ u: 0.19, w: 5, d: 0.5, cut: 0.05, to: 3, balcony: {} }, { u: 0.55, w: 5, d: 0.5, cut: 0.05, to: 3, balcony: {} }], balc: [...B([4.6], 2, 0, 3, SOLID('#e2d8c0')), ...B([11.3], 2, 1, 2, SOLID('#e2d8c0'))], awn: '#2b2d31', awnIf: k => k < 7, ground: 'sssssssdssgsss', aus: [[0.3, 'PIZZA', '#8a2430', '#fff1d6'], [0.7, 'BÄCKEREI', '#7a4a22', '#fff1d6']] })),

@@ -219,7 +219,7 @@ export const LOOK = {
   // 163B (R) · 5 storeys, 20/20 m · block: bis 1900 · seen 2025: narrow, brownish pink, plants on the roof behind
   m163b: { body: 'loch', col: '#b79a8b', base: 'shop', h0: 4, cornice: 0.25, roof: '#8a7a55', age: 'mid', aus: [[0.5, 'CAFÉ']], st: 3.88, bay: 2.54 },
   // 164 (R) · 5 storeys, 18/18 m · block: bis 1900 · seen 2025: bands of white and glass, a yellow strip over the shops
-  m164: { body: 'band', col: '#dcdbd4', line: '#cfcdc4', base: 'shop', h0: 4, st: 3.4, bay: 2.8, cornice: 0.2, roof: '#83857f', levels: [[0.26, 'blind', '#d9c93a'], [1, 'band']], age: 'mid' },
+  m164: { body: 'band', col: '#dcdbd4', line: '#cfcdc4', base: 'shop', h0: 4, st: 3.4, bay: 2.8, cornice: 0.2, roof: '#83857f', levels: [[0.22, 'blind', '#c4b45c'], [1, 'band']], age: 'mid' },
   // 165 (R) · 5 storeys, 17/19 m · block: bis 1900 · seen 2025: white, plain, seven axes
   m165: { body: 'loch', col: '#d6d6d1', base: 'shop', h0: 3.8, sill: 1, cornice: 0.25, roof: '#8f9391', slope: '#8f9391', slopeSkin: 'bitumen', age: 'mid', aus: [[0.3, 'FALAFEL', '#24573f', '#f4eed8'], [0.75, 'ELEKTRO', '#e8c522', '#1a1a1a']], st: 3.33, bay: 2.44 },
   // 165A (R) · 7 storeys, 21/24 m · block: bis 1900 · seen 2025: flats of the 80s: brick, white balconies, the top storeys step back
