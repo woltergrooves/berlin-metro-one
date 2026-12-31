@@ -36,7 +36,7 @@ function rathaus(c) {
 /** St. Laurentius: slim spire, clocks, the door in the tower. */
 function church(c) {
   const [X, Z] = c.at(11183.35, 8328.1), yaw = Math.atan2(-0.949, -0.316), k = new Build(), d = new Build(); k.at(X, 0, Z, yaw + PI / 4).lathe('#4b515b', [[4.95, 0], [4.8, 0.15], [3.45, 3.2], [2.5, 6], [0.04, 21]], 0, 37.3, 0, 4).cyl('#c9a545', 0.06, 0.04, 1.8, 0, 58, 0, 6); k.at(X, 0, Z, yaw).box('#a86a5a', 7.3, 0.7, 7.5, 0, 36.7, 0).box('#7c453b', 7.1, 0.35, 7.3, 0, 20.4, 0).box('#7c453b', 7.1, 0.35, 7.3, 0, 28.9, 0);
-  for (const [f, o] of [[0, 3.3], [1, 3.42], [3, 3.42], [2, 3.3]]) { const a = yaw + f * PI / 2, x = X + Math.sin(a) * o, z = Z + Math.cos(a) * o; d.add(new THREE.CylinderGeometry(1.25, 1.25, 0.12, 28).rotateX(PI / 2), '#eee9da', x, 24.9, z, a); for (let i = 0; i < 12; i++) { const t = i / 6 * PI; d.box('#23262a', 0.08, 0.26, 0.06, x + Math.cos(a) * Math.sin(t) * 1.03 + Math.sin(a) * 0.07, 24.77 + Math.cos(t) * 1.03, z - Math.sin(a) * Math.sin(t) * 1.03 + Math.cos(a) * 0.07, a); } d.box('#23262a', 0.09, 0.9, 0.06, x + Math.sin(a) * 0.08, 24.9, z + Math.cos(a) * 0.08, a).box('#23262a', 0.62, 0.09, 0.06, x + Math.cos(a) * 0.3 + Math.sin(a) * 0.08, 24.86, z - Math.sin(a) * 0.3 + Math.cos(a) * 0.08, a); }
+  for (const [f, o] of [[0, 3.3], [1, 3.62], [3, 3.62], [2, 3.3]]) { const a = yaw + f * PI / 2, x = X + Math.sin(a) * o, z = Z + Math.cos(a) * o; d.add(new THREE.CylinderGeometry(1.25, 1.25, 0.12, 28).rotateX(PI / 2), '#eee9da', x, 24.9, z, a); for (let i = 0; i < 12; i++) { const t = i / 6 * PI; d.box('#23262a', 0.08, 0.26, 0.06, x + Math.cos(a) * Math.sin(t) * 1.03 + Math.sin(a) * 0.07, 24.77 + Math.cos(t) * 1.03, z - Math.sin(a) * Math.sin(t) * 1.03 + Math.cos(a) * 0.07, a); } d.box('#23262a', 0.09, 0.9, 0.06, x + Math.sin(a) * 0.08, 24.9, z + Math.cos(a) * 0.08, a).box('#23262a', 0.62, 0.09, 0.06, x + Math.cos(a) * 0.3 + Math.sin(a) * 0.08, 24.86, z - Math.sin(a) * 0.3 + Math.cos(a) * 0.08, a); }
   k.at(X, 0, Z, yaw).arch('#7c453b', 4, 5.4, 2.1, 2.9, 0.5, 0, 0, 3.15).box('#5b4231', 2, 3.6, 0.1, 0, 0.3, 3.2).box('#a49c8c', 3.4, 0.3, 1.3, 0, 0, 3.8); k.at(); c.far.add(k.mesh(M.stone()), d.mesh(M.plain()));
 }
 /** Stripes of white stucco round a front of brick. */
@@ -53,7 +53,7 @@ export const EXTRA = {
   },
   a15: c => { dormers(c, 11152.5, 8374, [3.4, 8], 10.4, { shape: 'eye', w: 3.2, h: 0.95, d: -0.9, D: 3.6, col: '#a04334' }); dormers(c, 11149.5, 8381, [2.4, 7.4], 10.4, { shape: 'eye', w: 3.2, h: 0.95, d: -0.9, D: 3.6, col: '#a04334' }); },
   a38: c => dormers(c, 11068, 8542.8, [4, 10.8, 17.6], 8.9, { shape: 'eye', w: 3, h: 0.85, d: -0.75, D: 3.2, col: '#a3483a' }),
-  a36: c => dormers(c, 11076.1, 8521, [2.8, 8.3], 8, { shape: 'box', w: 2.9, h: 1.15, d: -1.1, D: 2.6, col: '#6e4038', face: '#7a5a4a' }),
+  a36: c => dormers(c, 11076.1, 8521, [2.8, 8.3], 7.75, { shape: 'box', w: 2.9, h: 1.15, d: -1.1, D: 2.6, col: '#6e4038', face: '#7a5a4a' }),
   // six white dormers in the slate over the eaves
   a32: c => dormers(c, 11086.2, 8492.4, [1.5, 3.8, 6.1, 8.4, 10.7, 13], 15.6, { shape: 'round', w: 1.35, h: 2.2, d: 0.25, D: 1, col: '#e6e6e1' }),
   // stripes in the brick, white gables, slate dormers

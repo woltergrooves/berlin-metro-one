@@ -3,7 +3,7 @@
 const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, Z = 'ABCDEFGIKLMOPRSVWYZ-';
 const CHURCH = round(11165, 8335, 105);
 export const PLATES = [
-  ['ax_4', 11180.2, 8327.2, 'Stadtkirche St. Laurentius', 'Built from 1838 to 1841 for the Protestant parish by the master builders Butzke and Gottfried Thiele. Brick, round arches and one tower to the west, over the door.'],
+  ['ax_4', 11181.15, 8324.5, 'Stadtkirche St. Laurentius', 'Built from 1838 to 1841 for the Protestant parish by the master builders Butzke and Gottfried Thiele. Brick, round arches and one tower to the west, over the door.'],
   ['a10', 11163.4, 8307.2, 'Alt-Köpenick 10', 'House of the merchant Puchow, 1711. In 1896 the master mason Friedrich Lahne built a cigar factory in the yard behind it.'],
   ['a15', 11154.6, 8368.6, 'Andersonsches Palais', 'Finished about 1770 for the privy councillor Michael Daniel Ludwig Schneider. A palace the size of a large house, as was usual in a small town.'],
   ['a38', 11067.6, 8544, 'Alt-Köpenick 38', 'Built in 1718 for Peter Rösicke, changed in 1875 and in 1922. The house next door, number 36, followed in 1736.'],

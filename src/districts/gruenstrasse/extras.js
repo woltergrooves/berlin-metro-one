@@ -29,7 +29,7 @@ export const EXTRA = {
     const a = c.wall(11254, 8517.5), k = new Build(), [X, Z] = P(a.e, -0.6, -2.4); k.prism('#54424a', [[-4.1, 0], [4.1, 0], [3.4, 1.2], [1.9, 4.6], [-1.9, 4.6], [-3.4, 1.2]], 2.3, X, 15.4, Z, a.yaw); for (const u of [-1.7, 0, 1.7]) { const [x, z] = P(a.e, -0.6 + u, -0.35); k.prism('#d5d9da', outline('round', 1.35, 1.75), 0.75, x, 16.1, z, a.yaw).prism('#272d30', outline('round', 0.85, 1.35), 0.8, x, 16.2, z, a.yaw); } c.far.add(k.mesh(M.stone()));
   },
   g22: c => { dormers(c, 11170, 8527.6, [6.5, 16.5], 8.7, { shape: 'tri', w: 1.5, h: 1.6, d: -0.7, D: 2.4, col: '#a5493d', face: '#b98a78' }); },
-  // a white lid on the round front, two red boxes on the terrace behind it
-  g18: c => { const [X, Z] = c.at(11231.5, 8509.8), k = new Build(); k.cyl('#ecebe5', 3.9, 3.9, 0.25, X, 17.75, Z, 28); const [x1, z1] = c.at(11227.4, 8508.6), [x2, z2] = c.at(11235, 8506.4); k.box('#a8433a', 3.6, 1.9, 2.4, x1, 18, z1, 0.28).box('#a8433a', 3.4, 1.9, 2.4, x2, 18, z2, 0.28); c.far.add(k.mesh(M.stone())); },
+  // the round front in even pieces, wide enough for its windows, a white lid on it, two red boxes on the terrace behind it
+  g18: c => { const Q = [[11228.4, 8512.95], [11229.6, 8513.6], [11231, 8513.65], [11232.4, 8513.3], [11233.7, 8512.7], [11234.7, 8511.7]].map(p => c.at(...p)); for (let i = 0; i < 5; i++) { c.f.wall(Q[i], Q[i + 1], 0, 3.9, '#d9cfae', 'gelbglas', { st: 3.9, bay: 1.2 }); c.f.wall(Q[i], Q[i + 1], 3.9, 17.7, '#ebe3c6', 'gelbglas', { st: 3.45, bay: 1.2 }); } const [X, Z] = c.at(11231.5, 8509.8), k = new Build(); k.cyl('#ecebe5', 3.9, 3.9, 0.25, X, 17.75, Z, 28); const [x1, z1] = c.at(11227.4, 8508.6), [x2, z2] = c.at(11235, 8506.4); k.box('#a8433a', 3.6, 1.9, 2.4, x1, 18, z1, 0.28).box('#a8433a', 3.4, 1.9, 2.4, x2, 18, z2, 0.28); c.far.add(k.mesh(M.stone())); },
   gx_5: c => dormers(c, 11311.4, 8516.4, [4, 12.4], 17.3, { shape: 'tri', w: 2.2, h: 2.8, d: 0, D: 2.4, col: '#d3cab6' }),
 };
