@@ -3,12 +3,12 @@
 const RED = '#a8503c', DARK = '#4c4e54', GREY = '#7d8083';
 const H = (n, ax, l, y, h0, o) => ({ h0, st: +((y - h0) / n).toFixed(2), bay: +(l / ax).toFixed(2), ...(o.slope === DARK || o.slope === GREY ? { slopeSkin: 'bitumen' } : {}), ...o });
 const old = (col, line, o = {}) => ({ body: 'stucco', col, line, base: 'stucco', sill: 2, cornice: 0.65, slope: RED, ...o }), put = (col, line, o = {}) => ({ body: 'plain', col, line, base: 'stucco', sill: 1, cornice: 0.35, slope: RED, ...o });
-const neu = (body, col, o = {}) => ({ body, col, base: 'shop', cornice: 0.12, belt: 0.1, roof: '#85776c', ...o });
+const neu = (body, col, o = {}) => ({ body, col, base: 'shop', cornice: 0.12, belt: 0.1, roof: '#85776c', slope: o.roof || '#85776c', slopeSkin: 'bitumen', ...o });
 /** Glazed bays between red piers: which walls of a house, as points. */
 const near = (P, x, z) => P.some(p => Math.hypot(p[0] - x, p[1] - z) < 1.6);
 const bunt = (P, o = {}) => neu('platte', '#e6dfcd', { h0: 3.9, st: 2.8, levels: [[0.84, 'platte'], [1, 'platte', '#a2463a']], baseCol: '#8a5047', line: '#a2463a', at: ({ x, z, front }) => (front && near(P, x, z) ? { levels: null, body: 'winter', col: '#a2463a' } : {}), ...o });
 const beton = (y, o = {}) => neu('beton', '#e4e1d8', { h0: 4, st: +((y - 4) / 6).toFixed(2), baseCol: '#cfcbc0', line: '#dedbd2', ...o });
-const klink = (y, o = {}) => neu('klink', '#7b5d54', { h0: 4.2, st: +((y - 4.2) / 5).toFixed(2), baseCol: '#6a4f48', line: '#5e3a38', roof: '#94493d', top: 'klink', yard: '#7b5d54', over: 1, ...o });
+const klink = (y, o = {}) => neu('klink', '#7b5d54', { h0: 4.2, st: +((y - 4.2) / 5).toFixed(2), baseCol: '#6a4f48', line: '#5e3a38', roof: '#94493d', top: 'klink', yard: '#7b5d54', over: 2, ...o });
 const sechzig = (y, o = {}) => neu('platte70', '#dcd6c2', { h0: 4.4, st: +((y - 4.4) / 7).toFixed(2), line: '#cfc9b6', over: 1, roof: '#77777a', overBalc: [{ every: 2, off: 1, w: 0.94, d: 0.9, kind: 'solid', rail: '#d9dcd8' }], balc: [{ every: 3, off: 1, w: 0.94, d: 0.9, kind: 'solid', rail: '#d9dcd8' }], ...o });
 
 export const LOOK = {
@@ -45,7 +45,7 @@ export const LOOK = {
   b87: neu('wall', '#a9abab', { h0: 4.1, roof: '#77797b', line: '#8b8e8f', cornice: 0.25 }),
   // ── The AEG works and the blocks opposite ──
   // 110C (R) · 13 storeys, 52/51 m · block: ? · seen 2025: tower like a lens, both ends sharp, dark red clinker, white windows in rows
-  b110c: neu('klink', '#785a51', { base: 'lobby', h0: 5, st: 3.57, line: '#5e3a38', roof: '#8a7c70', cornice: 0.3 }),
+  b110c: neu('klink', '#785a51', { over: 2, yard: '#785a51', base: 'lobby', h0: 5, st: 3.57, line: '#5e3a38', roof: '#8a7c70', cornice: 0.3 }),
   // (R) · ? storeys, 3/3 m · block: ?
   bx_2: neu('wall', '#8d8a84', { base: 'wall', h0: 2.6 }),
   // 85 (L) · 3 storeys, 10/10 m · block: 1981-1990 · seen 2025: low concrete block, loggias
@@ -53,7 +53,7 @@ export const LOOK = {
   // 84 (L) · 3 storeys, 13/13 m · block: 1981-1990 · seen 2025: peach plaster, two long bands of windows, a blue awning over the whole length, solar roof
   b84: neu('ribbon', '#dfb48e', { h0: 4.9, st: 4.2, line: '#e8c7a8', roof: '#4a4e58', awn: '#2f66ad', aus: [[0.5, 'TABAK', '#24573f', '#f4eed8']] }),
   // 111 (R) · 5 storeys, 20/25 m · block: ? · seen 2025: dark red clinker, long bands of white windows, solar roof
-  b111: neu('klinkband', '#785a51', { base: 'klinkband', h0: 4, st: 4, line: '#5e3a38', roof: '#5c5f66', top: 'klinkband', topCol: '#785a51', yard: '#785a51', over: 1 }),
+  b111: neu('klinkband', '#785a51', { base: 'klinkband', h0: 4, st: 4, line: '#5e3a38', roof: '#5c5f66', top: 'klinkband', topCol: '#785a51', yard: '#785a51', over: 2 }),
   // 83 (L) · 3 storeys, 11/17 m · block: 1981-1990 · seen 2025: concrete, set back higher up, shops under a ledge
   b83: neu('platte70', '#c3beb3', { h0: 3.9, st: 3.7, over: 1, aus: [[0.4, 'FRISEUR', '#f2efe4', '#7a1f1a']] }),
   // 111A (R) · 7 storeys, 20/23 m · block: 1991-2000 · seen 2025: dark red clinker, white windows, red gravel roof
