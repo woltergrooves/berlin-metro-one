@@ -1,4 +1,26 @@
-// Berlin Life — kantstrasse/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street.
-export const PLATES = [];
-export const LINES = [];
-export const SCENES = [];
+// Berlin Life — kantstrasse/stories: plates to read, what people say in passing, two street scenes. Everybody in the scenes is invented. What stands on a plate is certain (monument office of Berlin, memorial plaques of the district). Format: docs/STREETS.md, src/data/encountersBerlin.js.
+// Nothing is played near no. 30, 125 and 152: there you read.
+const QUIET = [[-6160, 1329, 60], [-6594, 1313, 60], [-5588, 1428, 60]], round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && !QUIET.some(q => Math.hypot(a - q[0], b - q[1]) < q[2]); }, Z = 'ABCDEFGIKLMOPRSVWYZ-', LAMPS = round(-5720, 1398, 120), KINO = round(-6815, 1268, 110);
+
+export const SCENES = [
+  { id: 'ka-lampe', zone: Z, w: 2.1, hours: [10, 19], days: [0, 1, 2, 3, 4, 5], again: 5, when: LAMPS, at: ['walk', 'wall', 'bench', 'plaza'], cast: [{ k: 'm_suit', seed: 55101, at: [-0.4, 0], name: 'Man with a lamp' }, { k: 'f_long', seed: 55102, at: [0.7, 0.1], face: -0.4, name: 'Woman without a lamp' }], props: [['box', 0.2, 0.7]], call: ['It is not a lamp. It is a decision.'], label: 'What have you bought?',
+    async talk(c) { const a = await c.ask('“We came for a light bulb,” she says. He holds the lamp like a baby. “It throws the light upwards,” he says. “And what do we need up there?” she asks. “A nicer ceiling,” he says after a while.', ['It suits you both', 'Take it back', 'Hold the box (5 min)']); if (a === 0) await c.ask('They look at each other, then at the lamp. “He means the lamp and me,” she says. “You were only holding it.”'); else if (a === 1) await c.ask('“Four weeks to exchange it,” he says. “Four weeks,” she says, “that is how long the last sofa stood in the hall.” They stay where they are and think.'); else { c.time(5); await c.ask('With the box in your arms they can both see it properly. She walks round it once. “Fine,” she says. “But then the ceiling gets painted.” He beams more than the lamp.'); c.rep(2, 'A lamp has found a home'); } } },
+  { id: 'ka-kino', zone: Z, w: 2, hours: [14, 22], again: 5, when: KINO, at: ['walk', 'wall', 'station', 'bench'], cast: [{ k: 'm_old', seed: 55105, at: [0, 0], name: 'Herr Lindow, once a projectionist' }], call: ['The third reel was always too short.'], label: 'Which film was that?',
+    async talk(c) { const a = await c.ask('“All of them.” He nods towards the gateway. “The cinema is in the yard, behind the house. People walk past and say: there is no cinema here. And behind the wall a ship goes down, every evening at eight.”', ['Did you like the ship?', 'What do you watch today?', 'Did you ever fall asleep?']); if (a === 0) { await c.ask('“I know how it ends,” he says. “But in the third week I always hoped a little.” He looks at his watch. It is eight o’clock somewhere.'); c.rep(1); } else if (a === 1) await c.ask('“People. The sound is better.”'); else await c.ask('“Once. Four hundred people sat in the dark for a minute and nobody complained. The critics wrote that it was the best scene.”'); } },
+];
+const T = (t, when) => [t, { only: ['Charlottenburg'], ...(when ? { when } : {}) }];
+export const LINES = [
+  T('I live between a noodle shop and a lamp shop. I am never hungry and I am never in the dark.'), T('We only wanted to look at one chair. That was in October.', [10, 19]), T('The bus is coming. The one before it is coming as well.', [7, 21]), T('My grandmother danced in the Delphi. She says the floor was better than the men.'),
+  T('Order what the next table is having. That is the whole secret of this street.', [12, 23]), T('The owner asked how my mother is. My mother has never been here. I had to call her.', [12, 23]), T('The sail on the roof turns with the wind. Upstairs they still say it is the boss.', [8, 19]), T('This house has eleven rooms a floor. Well, it had. Now it has four doorbells and one bathroom with a view.'),
+  T('Kant never came to Berlin. He would have found the parking immoral.'), T('Every train to the west goes past my kitchen. I wave at the sleepers.', [19, 24]),
+];
+/** [house, x, z near which wall, title, text] */
+export const PLATES = [
+  ['k153', -5567, 1430, 'Kantstraße 153', 'Built in 1891 and 1892 by Bernhard Sehring for the banker Eduard Husemann. The flats had eleven and twelve rooms, and on two floors there was a ballroom. A few years later Sehring built the Theater des Westens across the street.'],
+  ['k152', -5584, 1428, 'Kantstraße 152', 'At this address Carl von Ossietzky worked from 1927 to 1933 as editor of the weekly magazine Die Weltbühne. A bronze plaque has recalled him since 1959.'],
+  ['k13', -5512, 1400, 'Volkswohlbund-Haus', 'Offices of a life insurance company, built from 1954 to 1956 by Curt Hans Fritzsche. The round corner is carried on above the roof by a round pavilion of glass.'],
+  ['k30', -6148, 1329, 'Else Ury', 'Else Ury, who wrote the Nesthäkchen books, lived in this house from 1905 to 1933. She was Jewish and was no longer allowed to publish from 1935. In January 1943 she was deported to Auschwitz and murdered.'],
+  ['k124', -6610, 1310, 'Kantstraße 124', 'Irma Seifert designed this front of brick and grey plaster. It was built in 1952 and 1953, where the war had destroyed the house of 1900. The bricks were hard to get in West Berlin and had to be brought here.'],
+  ['k125', -6590, 1313, 'Beth Jitzchok', 'In the second yard of this house was a small private synagogue, opened in 1908 in a former workshop. It was not destroyed in November 1938. In 1939 it had to be given up. The building still stands.'],
+  ['k54', -6812, 1253, 'Kant-Kino', 'A block of flats that became a hotel with a cinema between 1911 and 1913. The big hall lies in the cross wing in the yard. The hotel has long been gone, the cinema has stayed.'],
+];
