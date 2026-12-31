@@ -43,8 +43,8 @@ export const EXTRA = {
   },
   // the waiting hall: one big hipped roof over the pieces of the survey, a small green lantern on top
   bx_15: c => {
-    const [X, Z] = c.at(410.3, -4420.8), k = new Build(), a = 0.3, q = (u, v, y) => [X + Math.cos(a) * u + Math.sin(a) * v, y, Z - Math.sin(a) * u + Math.cos(a) * v], W = 4.7, L = 7.3, y0 = 4.5, y1 = 7.7, C = [q(-W, -L, y0), q(W, -L, y0), q(W, L, y0), q(-W, L, y0)], R = [q(0, -2.7, y1), q(0, 2.7, y1)];
-    for (const V of [[C[0], C[1], R[0]], [C[1], C[2], R[1], R[0]], [C[2], C[3], R[1]], [C[3], C[0], R[0], R[1]]]) c.f.face(V, '#80483a', 'pan'); k.at(X, 0, Z, a).box('#e8dcc0', 2 * W, 0.24, 2 * L, 0, y0 - 0.26, 0).cyl('#d9c9a4', 0.85, 0.85, 0.9, 0, y1 - 0.3, 0, 8).cyl('#5b7f6c', 1.1, 1, 0.14, 0, y1 + 0.58, 0, 8).dome('#5b7f6c', 0.95, 0.75, 0, y1 + 0.7, 0, { n: 10 }).cyl('#5b7f6c', 0.05, 0.02, 0.7, 0, y1 + 1.4, 0, 6).at(); c.far.add(k.mesh(M.stone()));
+    const [X, Z] = c.at(410.3, -4420.8), k = new Build(), a = 0.3, q = (u, v, y) => [X + Math.cos(a) * u + Math.sin(a) * v, y, Z - Math.sin(a) * u + Math.cos(a) * v], W = 4.1, L = 6.9, y0 = 4.6, y1 = 8.4, C = [q(-W, -L, y0), q(W, -L, y0), q(W, L, y0), q(-W, L, y0)], R = [q(0, -2.7, y1), q(0, 2.7, y1)];
+    for (const V of [[C[0], C[1], R[0]], [C[1], C[2], R[1], R[0]], [C[2], C[3], R[1]], [C[3], C[0], R[0], R[1]]]) c.f.face(V, '#80503f', 'tile'); k.at(X, 0, Z, a).box('#e8dcc0', 2 * W, 0.24, 2 * L, 0, y0 - 0.26, 0).cyl('#d9c9a4', 0.85, 0.85, 0.9, 0, y1 - 0.3, 0, 8).cyl('#5b7f6c', 1.1, 1, 0.14, 0, y1 + 0.58, 0, 8).dome('#5b7f6c', 0.95, 0.75, 0, y1 + 0.7, 0, { n: 10 }).cyl('#5b7f6c', 0.05, 0.02, 0.7, 0, y1 + 1.4, 0, 6).at(); c.far.add(k.mesh(M.stone()));
   },
   // Willner: the bare name on the gable to the street, benches and tables of the beer garden
   b81: c => {
