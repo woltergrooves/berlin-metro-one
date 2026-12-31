@@ -109,6 +109,12 @@ const LOAD = {
   turmstrasse: () => import('./turmstrasse/index.js'),
   brunnenstrasse: () => import('./brunnenstrasse/index.js'),
   danziger: () => import('./danziger/index.js'),
+  schlossstrasse: () => import('./schlossstrasse/index.js'),
+  carlschurz: () => import('./carlschurz/index.js'),
+  breitespandau: () => import('./breitespandau/index.js'),
+  altkoepenick: () => import('./altkoepenick/index.js'),
+  gruenstrasse: () => import('./gruenstrasse/index.js'),
+  berliner: () => import('./berliner/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */
