@@ -1,2 +1,73 @@
-// Berlin Life — potsdamer/extras: what is special about single houses: corner towers, porches, names. c: docs/STREETS.md.
-export const EXTRA = {};
+// Berlin Life — potsdamer/extras: what makes single houses themselves: turrets, spikes, the crown of the newspaper tower, the low gable of the Wintergarten, a church court, the clock of the Kathreiner-Haus, the way under the great block. c: docs/STREETS.md.
+//   Everything along a wall: P(e, u, d) = u metres along it (left to right as you face it), d in front of it. on(c, x, z, u, y): a Build that stands there and looks out of the wall.
+import { Build, M } from '../kit.js';
+import { SANS, edge } from '../street.js';
+
+const PI = Math.PI, P = (e, u, d = 0) => [e.a[0] + e.t[0] * u + e.n[0] * d, e.a[1] + e.t[1] * u + e.n[1] * d];
+/** Another front on a part of a wall. */
+const patch = (c, e, u0, u1, y0, y1, col, style, o = {}, d = 0.05) => c.f.wall(P(e, u0, d), P(e, u1, d), y0, y1, col, style, o);
+/** A Build in the axes of a wall: x along it, z out of it, from the point u, d. */
+const on = (w, u, d = 0, y = 0) => { const [X, Z] = P(w.e, u, d); return new Build().at(X, y, Z, w.yaw); };
+const done = (c, k, near = 0, m = M.stone()) => { k.at(); (near ? c.near : c.far).add(k.mesh(m)); };
+/** The street walls of a house that stand on the ground, longer than min. */
+const walls = (c, min = 2) => { const q = []; for (const [y0, y1, yard, L] of c.H.W) if (!yard && y0 < 2) for (let i = 0; i + 1 < L.length; i++) { const e = edge(L[i], L[i + 1]); if (e.l > min) q.push([e, y1]); } return q; };
+/** Walls on an arc round a point: a, b from and to (0 = south, + = east), with a cap. */
+function arc(c, x, z, r, y0, y1, a, b, n, cap, o = {}) {
+  const [X, Z] = c.at(x, z), q = Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [X + Math.sin(t) * r, Z + Math.cos(t) * r]; }), k = new Build(), line = o.line || c.o.line, col = o.col || c.o.col;
+  for (let i = 0; i < n; i++) c.f.wall(q[i], q[i + 1], y0, y1, col, o.style || c.o.body, { st: o.st || c.o.st, bay: o.bay || 1.6, from: c.o.h0 }); k.cyl(line, r + 0.15, r + 0.15, 0.3, X, y1 - 0.2, Z, 20); if (y0 > 1) k.cyl(line, r * 0.75, r + 0.05, 0.5, X, y0 - 0.45, Z, 20);
+  if (cap) k.lathe(cap, o.hat || [[r + 0.3, 0], [r + 0.1, 0.5], [r * 0.6, 1.1], [0.01, 1.5]], X, y1 + 0.1, Z, 20); c.far.add(k.mesh(M.stone()));
+}
+/** A tent (n sides) on a drum. */
+const tent = (c, x, z, r, y, h, col, n = 6, wall = 0, body = c.o.col) => { const [X, Z] = c.at(x, z), k = new Build(); if (wall) k.cyl(body, r - 0.3, r - 0.3, wall, X, y, Z, n); k.cyl(c.o.line || c.o.col, r, r, 0.25, X, y + wall - 0.1, Z, n).spire(col, r, h, X, y + wall + 0.15, Z, n); c.far.add(k.mesh(M.stone())); };
+/** Thin white rails along the black floors of the newspaper house, and its red line under the roof. */
+const rails = c => { const k = new Build(); for (const [e, y1] of walls(c)) { const { h0 } = c.o, n = Math.round((y1 - h0) / c.o.st), h = (y1 - h0) / n, yaw = e.yaw; for (let i = 0; i < n; i++) { const [X, Z] = P(e, e.l / 2, 0.5); k.at(X, h0 + i * h, Z, yaw).box('#e4e5e1', e.l, 0.1, 0.08, 0, 0.92, 0).box('#c9cac6', e.l, 0.12, 0.55, 0, 0, -0.25); } const [X, Z] = P(e, e.l / 2, 0.12); k.at(X, y1 - 0.75, Z, yaw).box('#a8323a', e.l, 0.55, 0.12, 0, 0, 0); } done(c, k); };
+const spike = (k, x, h, col = '#2f7f62') => k.box(col, 1.1, 0.5, 1.1, x, 0, -0.6).spire(col, 0.7, h, x, 0.5, -0.6, 8).ball(col, 0.14, x, h + 0.6, -0.6, 6);
+
+/** Coloured boards in the parapets of the dark house of the 70s: which loggia has which colour follows from its place. */
+const boards = c => { const { h0, st } = c.o; for (const [e, y1] of walls(c, 8)) { const n = Math.max(1, Math.round(e.l / 3.3)), w = e.l / n, m = Math.round((y1 - h0) / st), h = (y1 - h0) / m; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const q = (i * 5 + j * 3 + Math.round(e.l * 10)) % 7; if (q < 3) c.r.on(e, i * w + 0.2, (i + 1) * w - 0.2, h0 + j * h + 0.12, h0 + j * h + 0.98, 0.06, ['#c9a02e', '#a8503a', '#b8743a'][q]); } } };
+
+export const EXTRA = {
+  p82: boards, p84: boards,
+  // the red tent of Lützowstraße: six sides, on a low drum of white wall
+  p69: c => tent(c, -2902.6, 1741.6, 4.2, 20, 3.9, '#8c4740', 6, 1.7),
+  // a round window as wide as three axes in the red roof
+  p68: c => { const w = c.wall(-2849, 1569), k = on(w, w.e.l * 0.5, -0.9, 21.7), g = on(w, w.e.l * 0.5, -0.9, 21.7), half = r => { const q = [[-r, 0]]; for (let i = 1; i < 14; i++) q.push([-Math.cos(i / 14 * PI) * r, Math.sin(i / 14 * PI) * r * 0.86]); q.push([r, 0]); return q; }; k.prism('#d5dbdb', half(4.1), 3.6, 0, 0, -3.7); g.prism('#40545c', half(3.75), 0.06, 0, 0.15, -0.06); for (let i = -3; i <= 3; i++) k.box('#eef0ee', 0.09, Math.sqrt(1 - (i / 3.6) ** 2) * 3.2, 0.1, i, 0.1, 0.02); k.box('#eef0ee', 7.4, 0.1, 0.1, 0, 1.5, 0.02).box('#eef0ee', 8.2, 0.22, 0.4, 0, 0, 0); done(c, k); done(c, g, 0, M.glass()); },
+  // little urns of 1856 along the edge
+  p73: c => { const w = c.wall(-2935, 1791), k = on(w, 0, 0, 14.85); for (let i = 0; i < 8; i++) { const x = 0.5 + i * (w.e.l - 1) / 7; k.box('#eceee9', 0.5, 0.5, 0.5, x, 0, 0.12).lathe('#e2e4de', [[0.08, 0], [0.2, 0.25], [0.24, 0.5], [0.1, 0.72], [0.02, 0.95]], x, 0.5, 0.12, 8); } done(c, k, 1); },
+  p79: rails, p83: rails,
+  // the tower of the newspaper house: a slanting triangle of white lattice on the roof
+  p85: c => { const [X, Z] = c.at(-2976.5, 1876.5), k = new Build().at(X, 41.2, Z, c.wall(-2979, 1870).yaw), W = '#d9dbd8', A = [-5.6, 0.4, 5.2], B = [5.8, 0.4, 4.2], D = [-4.8, 9.2, -5]; const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t); for (const [a, b] of [[A, B], [B, D], [D, A]]) k.bar(W, a, b, 0.42); for (let i = 1; i < 7; i++) { const t = i / 7, a = mix(A, D, t), b = mix(B, D, t); k.bar(W, a, b, 0.16); k.bar(W, a, mix(B, D, t - 1 / 7), 0.12); } for (const p of [A, B, D, mix(A, D, 0.5), mix(B, D, 0.5)]) k.bar('#aeb1af', [p[0], -0.4, p[2]], p, 0.2); k.cyl('#c9cbc8', 0.9, 0.9, 3.4, 3.4, 0, -3.6, 14); done(c, k); },
+  // Wintergarten: one low gable over the whole front, lamps along the arcade, the name
+  p96: c => { const w = c.wall(-3012, 1855), k = on(w, w.e.l * 0.52, 0, w.y1), l = on(w, 0, 0.3, 5.05); k.prism(c.o.line, [[-13, 0], [13, 0], [0, 2.7]], 0.55, 0, 0.05, -0.2).prism(c.o.col, [[-11.6, 0], [11.6, 0], [0, 2.2]], 0.1, 0, 0.2, 0.33).prism('#4a494c', [[-13, 0], [13, 0], [0, 2.75]], 6, 0, 0, -6.2); for (let u = 0.6; u < w.e.l - 0.4; u += 0.75) l.ball('#ffdf9c', 0.09, u, 0, 0, 6); done(c, k); done(c, l, 1, M.glow()); c.word('WINTERGARTEN', 9.5, 1, -3012, 1855, 6.2, { font: SANS, color: '#7a2026', night: 1.1, d: 0.45, far: 1 }); },
+  // white towers of pink plaster under tents of glass
+  p100: c => { const w = c.wall(-3043, 1911), L = w.e.l; for (const [a, b] of [[0.3, 3.1], [L - 3.1, L - 0.3]]) { patch(c, w.e, a, b, 4.6, 21.8, '#c39aa2', 'punch', { st: 4.1, bay: 2.8 }, 0.35); for (const u of [a, b]) c.f.wall(...(u === a ? [P(w.e, u, 0), P(w.e, u, 0.35)] : [P(w.e, u, 0.35), P(w.e, u, 0)]), 4.6, 21.8, '#c39aa2', 'wall'); const k = on(w, (a + b) / 2, -1.1, 21.8), g = on(w, (a + b) / 2, -1.1, 21.8); k.box('#c39aa2', 2.9, 2.2, 2.9); g.spire('#8fa9ae', 2.2, 1.6, 0, 2.2, 0); done(c, k); done(c, g, 0, M.glass()); } const k = on(w, L * 0.45, -9, 25.2); k.box('#cfd3d3', 6.5, 2.4, 4.5).gable('#7f8b93', 7, 1.7, 5, 0, 2.4, 0); done(c, k); },
+  // two gables with copper spikes, griffins reduced to what one sees from below: a wing and a shield
+  p105: c => { const w = c.wall(-3087, 2061), L = w.e.l, S = '#c9c0ae'; for (const f of [0.13, 0.87]) { const k = on(w, L * f, 0, w.y1), pts = [[-2.4, 0], [2.4, 0], [2.4, 1.1], [1.6, 1.5], [1.6, 2.7], [0.7, 3.2], [0, 4.1], [-0.7, 3.2], [-1.6, 2.7], [-1.6, 1.5], [-2.4, 1.1]]; k.prism(S, pts, 0.5, 0, 0, 0.15).prism('#2f8a5b', [[-2.1, 0], [2.1, 0], [0, 3.6]], 5, 0, 0, -5); k.box('#2b3034', 1.1, 1.5, 0.05, 0, 0.7, 0.66); for (const s of [-1, 1]) { spike(k, s * 2.5, 2.6); k.ball(S, 0.34, s * 1.7, 0.55, 0.7, 7).bar(S, [s * 1.7, 0.6, 0.7], [s * 2.35, 1.6, 0.6], 0.24).prism(S, [[-0.28, 0.6], [0.28, 0.6], [0.28, 0.2], [0, -0.15], [-0.28, 0.2]], 0.12, s * 0.95, 0.3, 0.66); } done(c, k); } },
+  // the survey has this corner house as a shed of 3 m: its mansard by hand, eaves from the photo
+  px_4: c => { const Y = 16.7, T = 20.6, E = [[-3104.8, 2021.2], [-3096.8, 2007.2], [-3097.4, 2005.1], [-3112.9, 1997]], I = [[-3107.7, 2019.6], [-3100.4, 2006.9], [-3100.6, 2006.4], [-3114.5, 1999.7]], V = (p, y) => { const [x, z] = c.at(...p); return [x, y, z]; }; for (let i = 0; i < 3; i++) c.f.face([V(E[i], Y), V(E[i + 1], Y), V(I[i + 1], T), V(I[i], T)], '#5f4a42', 'pan'); c.f.face([...I, [-3120.3, 2012.7]].map(p => V(p, T)), '#77736e', 'bitumen'); const w = c.wall(-3101, 2014); for (let i = 0; i < 4; i++) { const k = on(w, 2.2 + i * 3.8, -0.9, Y + 0.7); k.box('#d3d5d2', 1.5, 2, 2.2, 0, 0, -0.9).box('#2a3338', 1.05, 1.4, 0.05, 0, 0.3, 0.22); done(c, k); } },
+  // round balconies at the corner
+  p104: c => { const w = c.wall(-3076, 1972), k = on(w, w.e.l, 0, 0); for (let y = 7.4; y < 21; y += 3.12) k.cyl('#cfd5d9', 1.9, 1.9, 0.95, -0.4, y, -1, 18); done(c, k); },
+  // white stair towers with tent roofs between the turquoise panels
+  p137: c => { const [ax, az] = c.at(-3192.6, 2401.2), [bx, bz] = c.at(-3203.3, 2438.6), e = edge([ax, az], [bx, bz]), y1 = 24.2, wall = (u0, u1, d, col, st, o) => { patch(c, e, u0, u1, 5.2, y1, col, st, o, d); c.f.wall(P(e, u0, -1.8), P(e, u0, d), 5.2, y1, col, 'wall'); c.f.wall(P(e, u1, d), P(e, u1, -1.8), 5.2, y1, col, 'wall'); }, W = '#e4e7e6'; for (const u of [10.6, 28.6]) { wall(u, u + 3.4, 1.9, W, 'stiege', { st: 3.1, bay: 3.4 }); const k = new Build(), [X, Z] = P(e, u + 1.7, 0); k.at(X, y1, Z, e.yaw).box(W, 3.4, 3, 3.8).spire('#eef0ee', 2.9, 1.7, 0, 3, 0); done(c, k); } for (const [a, b] of [[6, 10.6], [14, 17.6], [24.6, 28.6], [32, 35.4]]) wall(a, b, 1.05, W, 'lauben', { st: 3.1, bay: (b - a) / 1.001 }); },
+  // the bell of slate on Kemnitz' house
+  p131: c => { const w = c.wall(-3191, 2392), k = on(w, w.e.l * 0.5, -0.6, 21.9), S = '#c9bba6'; k.prism(S, [[-3.2, 0], [3.2, 0], [2.6, 1.3], [1.4, 2.1], [0, 2.4], [-1.4, 2.1], [-2.6, 1.3]], 0.5, 0, 0, 0.5).cyl(S, 1.7, 1.7, 1.2, 0, 1.6, -1.4, 8).lathe('#4b4d53', [[2, 0], [1.9, 0.5], [1.5, 1.4], [0.9, 2.1], [0.5, 2.4], [0.3, 2.9], [0.02, 3.9]], 0, 2.8, -1.4, 12).ball('#7a9a86', 0.18, 0, 6.7, -1.4, 6); done(c, k); },
+  // a flat broad gable of dark stone
+  p144: c => { const w = c.wall(-3223, 2372), k = on(w, w.e.l * 0.5, 0, w.y1); k.prism(c.o.line, [[-6.2, 0], [6.2, 0], [0, 3.1]], 0.6, 0, 0, 0.3).prism(c.o.col, [[-5, 0], [5, 0], [0, 2.4]], 0.1, 0, 0.18, 0.88).prism('#5f5a55', [[-6.3, 0], [6.3, 0], [0, 3.2]], 7, 0, 0, -6.7).box('#2b2a29', 1.6, 1, 0.05, 0, 0.5, 1); done(c, k); },
+  // columns of round bays, each under its own hat
+  p148: c => { for (const [x, z] of [[-3231.6, 2403.1], [-3234, 2411.2]]) arc(c, x, z, 1.9, 4.6, 20.2, 0.1, 2.95, 4, '#8f918c', { st: 3.1, bay: 1.4, style: 'punch' }); },
+  // Grisebach: the bay at the corner carries a small round helmet, beside it a gable of brick
+  p162: c => { const w = c.wall(-3274, 2562), k = on(w, w.e.l * 0.79, 0, 20.7), B = '#8f5a48'; k.cyl(c.o.col, 1.9, 1.9, 2.2, 0, 0, -0.5, 10).cyl(B, 2.1, 2.1, 0.3, 0, 2.1, -0.5, 10).lathe('#3f424c', [[2.1, 0], [2, 0.7], [1.4, 1.5], [0.6, 2], [0.45, 2.8], [0.55, 3], [0.02, 4.2]], 0, 2.4, -0.5, 14); const g = on(w, w.e.l * 0.3, 0, 20.7); g.prism(c.o.col, [[-2.4, 0], [2.4, 0], [2.4, 1], [1.5, 1.2], [1.5, 2.4], [0, 4], [-1.5, 2.4], [-1.5, 1.2], [-2.4, 1]], 0.4, 0, 0, 0.05); for (const [x, y, W2] of [[0, 0, 5], [0, 1.1, 5], [0, 2.4, 3.2]]) g.box(B, W2, 0.22, 0.5, x, y, 0.28); for (const x of [-0.8, 0.8]) g.box('#2a2e30', 0.8, 1.3, 0.05, x, 0.9 - 0.45 + 0.8, 0.46); done(c, k); done(c, g); },
+  // the drum among the copper tents, and strips of glass
+  p160: c => { const [X, Z] = c.at(-3272.5, 2516.5), k = new Build(); k.cyl('#a08e62', 3.5, 3.5, 3.2, X, 20.4, Z, 24).cyl('#8f978a', 3.8, 3.8, 0.35, X, 23.5, Z, 24).lathe('#77806f', [[3.6, 0], [2, 0.5], [0.02, 0.8]], X, 23.8, Z, 24); c.far.add(k.mesh(M.stone())); tent(c, -3268.2, 2522.8, 4.6, 20.2, 3.4, '#77806f', 4); },
+  // caps of slate over the two corner bays
+  p168: c => { for (const [z, a, b] of [[2602.8, 0.4, 2.9], [2614.6, 0.2, 2.7]]) arc(c, -3277.6, z, 1.7, 4.8, 23.6, a, b, 4, '#4e4d53', { bay: 1.5, st: 4.7, style: 'punch' }); },
+  // the green roof edge of the front block
+  p172: c => { const w = c.wall(-3281, 2663), k = on(w, w.e.l / 2, -5.2, w.y1 + 0.02); k.box('#7c9a83', w.e.l, 0.35, 10.2); done(c, k); },
+  // St. Jakob: ribs of concrete over the door, a slim tower with slots
+  px_1: c => { const w = c.wall(-3010.7, 1818.1), q = c.at(-3010.7, 1818.1), k = new Build().at(q[0], 0, q[1], w.yaw), C = '#d9d3c4', D = '#8f8a7e'; k.box(C, 8.6, 13.4, 0.5, 0, 0, 0.3).box(D, 5.4, 10.8, 0.1, 0, 2.2, 0.58); for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 0.96; k.box(C, 0.42, 12.4, 0.9, x, 2.2, 0.85).ball(C, 0.4, x, 14.5, 0.85, 8); } k.box('#4c3a2c', 3, 2.4, 0.16, 0, 0, 0.62).box(C, 5.6, 0.25, 1.5, 0, 2.5, 1.1); done(c, k); const [X, Z] = c.at(-3025.6, 1797.2), t = new Build().at(X, 0, Z, w.yaw); for (let i = 0; i < 4; i++) t.box('#3a3835', 0.5, 1.1, 0.06, 0, 12.2 + i * 1.4, 1.95); t.box(C, 4, 0.3, 4, 0, 18.3, 0).box('#3a3835', 0.12, 2.4, 0.12, 0, 18.6, 0).box('#3a3835', 1.2, 0.12, 0.12, 0, 20.2, 0); done(c, t); },
+  // the tower of 1930: a bare wall with one slit and a clock without figures (ten past ten, for good). And a strip of the wing behind that the colonnades next door take out of the survey
+  p186: c => { const e = edge(c.at(-3305, 2880.5), c.at(-3304.2, 2866.4)), W = c.o.col, D = '#3b3833'; patch(c, e, 5.4, e.l, 22.4, 42.5, W, 'wall', {}, 0.12); const [X, Z] = P(e, 8.6, 0.12), k = new Build().at(X, 38.2, Z, e.yaw); for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI, s = Math.sin(a), q = Math.cos(a); k.bar(D, [s * 1.6, q * 1.6, 0.06], [s * 2.1, q * 2.1, 0.06], i % 3 ? 0.18 : 0.3, 0.1); } k.bar(D, [0, 0, 0.1], [-0.85, 0.6, 0.1], 0.22, 0.08).bar(D, [0, 0, 0.1], [1.4, 0.9, 0.1], 0.16, 0.08).box('#23292b', 0.75, 14.5, 0.06, 3.9, -13, 0.02); done(c, k);
+    const q = [[-3333.6, 2890.8], [-3330.8, 2891], [-3329.8, 2879.3], [-3332.8, 2879.1]].map(p => c.at(...p)); c.f.wall(q[0], q[1], 0, 22.3, W, 'wall'); c.f.wall(q[1], q[2], 0, 22.3, W, 'paul', { from: 4.8, st: 3.5, bay: 2.12 }); c.f.face(q.map(([x, z]) => [x, 22.3, z]), c.o.roof, 'bitumen'); },
+  // the way under the great block: ceiling, beams and pillars over Pallasstraße
+  pallas: c => { const Q = [[-3405.3, 2699.4], [-3407.7, 2716], [-3427.4, 2713.3], [-3425, 2696.7]].map(p => c.at(...p)); c.f.face(Q.map(([x, z]) => [x, 4.32, z]), '#a5a39d', 'wall', (nx, ny) => ny > 0); const k = new Build(); for (const [i, j] of [[0, 3], [1, 2]]) for (let n = 0; n < 5; n++) { const t = n / 4, x = Q[i][0] + (Q[j][0] - Q[i][0]) * t, z = Q[i][1] + (Q[j][1] - Q[i][1]) * t; k.box('#8d8c88', 0.7, 4.35, 0.7, x, 0, z, 0.14); } done(c, k); },
+};
