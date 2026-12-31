@@ -46,8 +46,8 @@ export const LOOK = {
   c39: { body: 'pairs', age: 'mid', col: '#dcb768', line: '#ead09a', base: 'shop', baseCol: '#a98a52', h0: 4.2, st: 3.1, bay: 3.3, sill: 1, cornice: 0.35, frame: 'white', slope: '#8e4437', aus: [[0.25, 'APOTHEKE', '#b3202a', '#ffffff'], [0.8, 'ARZT', '#efece4', '#2c4a5a']] },
   // 37 (R) · 4 storeys, 17/19 m · block: bis 1900 · seen 2025: cream corner, three rows, steep red-brown mansard with white dormers
   c37: { body: 'plain', age: 'mid', col: '#e3d9c4', line: '#efe8d6', base: 'shop', baseCol: '#c2b8a2', h0: 4.4, st: 4.0, bay: 2.7, sill: 1, cornice: 0.4, frame: 'white', slope: '#84433a', dorm: 3.9, dormCol: '#ecebe5', aus: [[0.2, 'EIS', '#e8a5b8', '#ffffff'], [0.65, 'SUPERMARKT', '#2f6b45', '#f4eed8']] },
-  // 38 (L) · 5 storeys, 19/31 m · block: 1981-1990 · monument 09085667 · seen 2025: grey-brown stone office for the bank of 1930: five even rows, flat, blue awnings
-  c38: { body: 'punch', age: 'mid', col: '#a89c8c', line: '#978b7c', base: 'shop', baseCol: '#8a7f72', h0: 4.8, st: 3.55, bay: 2.55, sill: 1, cornice: 0.3, frame: 'white', roof: '#7a7c7a', awn: '#3f5f8c', aus: [[0.8, 'FISCH', '#24425c', '#f4eed8']] },
+  // 38 (L) · 5 storeys, 19/31 m · block: 1981-1990 · monument 09085667 · seen 2025: grey-brown stone office for the bank of 1930: five even rows, red hip roof, blue awnings
+  c38: { body: 'punch', age: 'mid', col: '#a89c8c', line: '#978b7c', base: 'shop', baseCol: '#8a7f72', h0: 4.8, st: 3.55, bay: 2.55, sill: 1, cornice: 0.3, frame: 'white', roof: '#7a7c7a', slope: '#b5523f', slopeSkin: 'pan', awn: '#3f5f8c', aus: [[0.8, 'FISCH', '#24425c', '#f4eed8']] },
   // 35 (R) · 5 storeys, 16/20 m · block: bis 1900 · seen 2025: concrete of the sixties: four rows of narrow windows in white frames, top storey set back
   c35: { body: 'slotted', age: 'new', col: '#bdb9ae', line: '#d2cec3', base: 'shop', baseCol: '#8f8c84', h0: 4.2, st: 3.0, bay: 2.0, cornice: 0.12, roof: '#8a908c', awn: '#8a9598', aus: [[0.3, 'GELATO', '#f2ead8', '#a03a48']] },
   // 36 (L) · 3 storeys, 10/18 m · block: 1981-1990 · seen 2025: cream, narrow, red-brown roof with dormers
