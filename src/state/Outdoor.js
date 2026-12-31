@@ -106,7 +106,7 @@ export class SkyDome {
               vec3 lit2 = mix(rose, fire, near * .7) * 1.25; vec3 T = mix(sky, lit2, cl * smoothstep(.02, .16, y) * (1. - .55 * gone)); P = mix(P, T * (.16 + 1.1 * l) * mix(1., .55, gone), lw * .82);
               P += fire * (pow(max(dot(v, sun), 0.), 10.) * .30 + exp(-y * 9.) * near * .34) * lw * (1. - .75 * gone); }
             if (hdr < .5 && lw > .01) { P = mix(P, 1.07 * (1. - exp(-P * 1.2)), lw); P = max(vec3(0.), mix(vec3(dot(P, vec3(.3, .55, .15))), P, 1. + .3 * lw)); }   /* no burnt-out white: the pink stays right up to the sun */ vec3 dome = vec3(.078, .058, .044) * (exp(-y * 5.5) * .55 + grey * (.30 + .30 * exp(-y * 3.)));   // the lamps of the city against the clouds
-            vec3 Q = N * vec3(.24, .33, .56) * (1. - .85 * grey) + dome; c = mix(Q, P, li); { float to2 = pow(max(dot(normalize(v.xz + 1e-4), normalize(sun.xz)), 0.), 6.); c = mix(hor + sunCol * to2 * .22 * lw, c, mix(1., smoothstep(-.005, .11, y), .85)); } cov = 1.; }
+            { float nl = dot(N, vec3(.3, .55, .15)); N *= .14 / (.14 + max(0., nl - .06)); } vec3 Q = N * vec3(.27, .32, .47) * (1. - .85 * grey) + dome; c = mix(Q, P, li); { float to2 = pow(max(dot(normalize(v.xz + 1e-4), normalize(sun.xz)), 0.), 6.); c = mix(hor + sunCol * to2 * .22 * lw, c, mix(1., smoothstep(-.005, .11, y), .85)); } cov = 1.; }
           if (day < .35 && y > .02) { vec2 g = floor(vec2(atan(v.z, v.x) * 420., v.y * 420.)); float r = h2(g); c += vec3(.8,.85,1.) * step(.9988, r) * (1. - cov) * (1. - day / .35) * smoothstep(.02, .3, y) * (.25 + .6 * h2(g + 3.)); }
           gl_FragColor = vec4(clamp(c, 0., 200.), 1.);
           #include <colorspace_fragment>
