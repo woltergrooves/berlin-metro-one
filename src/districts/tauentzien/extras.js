@@ -25,7 +25,7 @@ function europa(c) {
   // the great grey roof behind the stepped house. The survey has only the ground under it: height from the photo
   const HALL = [[-4771, 1637.5], [-4738.5, 1591.5], [-4759, 1579.5], [-4776, 1576.5], [-4785, 1626.5], [-4784.4, 1629]]; line(c, HALL.concat([HALL[0]]), 6, 27.4, '#a9b2b8', 'wall', {}, -0.2); c.f.flat([HALL.map(p => c.at(...p))], 27.4, '#a3b0bb', 'seam');
   // the low front left of the tower: two bands of windows over the shops
-  line(c, BASE, 0, 5.8, '#43474a', 'shop', { st: 5.8 }); line(c, BASE, 5.8, 17.7, '#d4d5d0', 'ribbon', { st: 3.97 }); strip(c, BASE, 5.4, 6, 1.3, '#dcdcd7');
+  line(c, BASE, 0, 5.8, '#43474a', 'shop', { st: 5.8 }, 0.5); line(c, BASE, 5.8, 17.8, '#d4d5d0', 'ribbon', { st: 4 }, 0.5); strip(c, BASE, 17.6, 17.95, 0.6, '#c3c5c1'); strip(c, BASE, 5.4, 6, 1.7, '#dcdcd7');
   // roofs over the courts
   const y = 17.15, at = (p, h) => { const [x, z] = c.at(...p); return [x, h, z]; }; c.f.flat([[[-4842, 1584.5], [-4821, 1588], [-4818, 1593.5], [-4848, 1588.5], [-4845.5, 1571.5], [-4816, 1580.5], [-4820.5, 1581.5]].map(p => c.at(...p))], y, '#8a8b88', 'gravel');
   for (const V of [[[-4846, 1575.5, 17], [-4816, 1580.5, 17], [-4827.5, 1559, 20.5], [-4843, 1556.5, 20.5]], [[-4816, 1580.5, 17], [-4811.5, 1552.5, 17], [-4827.5, 1559, 20.5]], [[-4811.5, 1552.5, 17], [-4841, 1547.5, 17], [-4843, 1556.5, 20.5], [-4827.5, 1559, 20.5]], [[-4841, 1547.5, 17], [-4846, 1575.5, 17], [-4843, 1556.5, 20.5]]]) c.f.face(V.map(p => at(p, p[2] + 0.2)), '#9aa6a8', 'lattice');
@@ -39,7 +39,7 @@ function folds(c) {
     for (let i = 0; i <= n; i++) { const u = i * w; bar(u, 0, 0.75, 21.6, 0.75, 0.75); bar(u, 21.3, 0.75, 28.9, -1.7, 0.6); const p = P(e, u, -2.4); k.at(p[0], 28.4, p[1], yaw).box(C, 0.45, 0.5, 3, 0, 0, 0).at(); }
     for (const [y, d] of [[21.3, 0.75], [25.1, -0.45], [28.5, -1.7]]) { const p = P(e, e.l / 2, d); k.at(p[0], y, p[1], yaw).box(C, e.l + 0.6, 0.55, 0.6, 0, 0, 0).at(); }
     for (let i = 0; i < n; i++) { const m = 3, s = (w - 0.7) / m; for (let j = 0; j < m; j++) { const u0 = i * w + 0.35 + j * s; for (const [f0, f1, q0, q1] of [[0, 0.62, 0.1, 1], [0.62, 1, 1, 0.1]]) { const A = P(e, u0 + f0 * s, q0 * 0.55), B = P(e, u0 + f1 * s, q1 * 0.55), A2 = P(e, u0 + f0 * s, q0 * 1.25), B2 = P(e, u0 + f1 * s, q1 * 1.25), q = [[A, 4.9, B, 4.9, B2, 9.5, A2, 9.5], [A2, 9.5, B2, 9.5, B, 21, A, 21]];
-      for (const [a1, y1, b1, y2, c1, y3, d1, y4] of q) { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute([a1[0], y1, a1[1], b1[0], y2, b1[1], c1[0], y3, c1[1], a1[0], y1, a1[1], c1[0], y3, c1[1], d1[0], y4, d1[1]], 3)); G.computeVertexNormals(); g.add(G, (i + j) % 3 ? '#5f827d' : '#77978f'); } } } }
+      for (const [a1, y1, b1, y2, c1, y3, d1, y4] of q) { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute([a1[0], y1, a1[1], b1[0], y2, b1[1], c1[0], y3, c1[1], a1[0], y1, a1[1], c1[0], y3, c1[1], d1[0], y4, d1[1]], 3)); G.computeVertexNormals(); g.add(G, (i + j) % 3 ? '#7d8b88' : '#94a09c'); } } } }
     // the canopy over the shop windows
     c.r.on(e, 0.4, e.l - 0.4, 4.45, 4.85, 1.5, '#5b6462', 0);
   }

@@ -22,7 +22,7 @@ const G = { look: 'plaster', lit: 0.48, shine: 0.5 }, STYLES = {
   lamel: { ...G, bay: 1.95, st: 3.6, w: [0.98, 2.35, 0.55, 1], d: 0.3, frame: '#565d60', glass: '#27323a' },
   cream: { ...G, bay: 2.35, st: 3.68, w: [2.29, 1.5, 1.2, 2], d: 0.12, frame: '#e8e6de', glass: '#2c373d' },
   amber: { ...G, bay: 2.7, st: 3.66, w: [2.66, 1.5, 1.1, 2], d: 0.12, look: 'seam', frame: '#cfd3d2', glass: '#2c3a40' },
-  fold: { ...G, bay: 1.4, st: 4.9, w: [1.36, 4.78, 0.06, 1], d: 0.05, frame: '#7d8c88', glass: '#48605d', shine: 0.75 },
+  fold: { ...G, bay: 1.4, st: 4.9, w: [1.36, 4.78, 0.06, 1], d: 0.05, frame: '#7d8c88', glass: '#56615f', shine: 0.75 },
   band20: { ...G, bay: 3, st: 4, w: [2.95, 1.7, 1.1, 2], d: 0.12, frame: '#d8dcdc', glass: '#35505c' },
   shop1: { ...G, bay: 1.9, st: 4.8, w: [1.45, 3.9, 0.3, 1], d: 0.4, shop: 1, lit: 0.95, bar: 0.8, frame: '#2d2b28' }, band1: { ...G, bay: 1.9, st: 4, w: [1.5, 1.7, 1.1, 1], d: 0.12, frame: '#d8dcdc', glass: '#35505c' },
   step: { ...G, bay: 1.7, st: 4, w: [1.4, 3.15, 0.4, 1], d: 0.3, look: 'panel', frame: '#22262a', glass: '#2b3940' },
