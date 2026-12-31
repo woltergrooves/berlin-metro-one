@@ -41,7 +41,7 @@ export const EXTRA = {
   },
   // no. 38: the heavy bay with its pavilion in the roof garden, green edge, planting
   t38: c => {
-    const { e, y1, yaw } = c.wall(-4843, -932), m = e.l * 0.5, w = 2.9, k = new Build(), [X, Z] = P(e, m, 0); box(c, e, m - w, m + w, 4.9, y1 + 0.4, 0.95, c.o.col, 'eng', { st: (y1 - 4.5) / 4, bay: 2.8 }); c.f.wall(P(e, m - w, 0.9), P(e, m + w, 0.9), y1 + 0.4, y1 + 3, c.o.col, 'klein', { st: 2.6, bay: 1.7 }); for (const s of [-1, 1]) c.f.wall(...(s < 0 ? [P(e, m - w, -3), P(e, m - w, 0.9)] : [P(e, m + w, 0.9), P(e, m + w, -3)]), y1 + 0.2, y1 + 3, c.o.col, 'wall', {});
+    const { e, y1, yaw } = c.wall(-4843, -932), m = e.l * 0.5, w = 2.9, k = new Build(), [X, Z] = P(e, m, 0); box(c, e, m - w, m + w, 4.9, y1 + 0.4, 0.95, '#cdc7b8', 'eng', { st: (y1 - 4.5) / 4, bay: 2.8 }); c.f.wall(P(e, m - w, 0.9), P(e, m + w, 0.9), y1 + 0.4, y1 + 3, '#cdc7b8', 'klein', { st: 2.6, bay: 1.7 }); for (const s of [-1, 1]) c.f.wall(...(s < 0 ? [P(e, m - w, -3), P(e, m - w, 0.9)] : [P(e, m + w, 0.9), P(e, m + w, -3)]), y1 + 0.2, y1 + 3, '#cdc7b8', 'wall', {});
     k.at(X, y1 + 3, Z, yaw); k.prism('#c3cdd2', [[-w - 0.25, 0], [w + 0.25, 0], [w + 0.2, 0.5], [w - 0.8, 1.35], [1, 1.75], [-1, 1.75], [-w + 0.8, 1.35], [-w - 0.2, 0.5]], 4.3, 0, 0, -3.1); for (const s of [-1, 1]) { k.box('#8dbfae', e.l / 2 - w - 0.3, 1, 0.18, s * (e.l / 4 + w / 2), -2.9, 0.1); for (let i = 0; i < 4; i++) k.ball(i % 2 ? '#55753f' : '#6d8a48', 0.5 + (i % 3) * 0.14, s * (w + 0.9 + i * 1.35), -1.75, -0.5, 6); } k.at(); c.far.add(k.mesh(M.stone()));
   },
   // no. 42: white wall that falls apart into green tiles
