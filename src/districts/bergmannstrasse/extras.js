@@ -23,6 +23,8 @@ const copper = (x, z, bow) => c => {
   // the loggia under it: a dark wall set back, a railing, thin posts
   patch(c, e, 0.1, e.l - 0.1, c.o.eave, y0 + 0.1, '#3a4042', 'bogen', { st: 1.8 }, 0.04); const r = c.r; r.on(e, 0, e.l, c.o.eave - 0.05, c.o.eave + 0.12, 0.55, c.o.line); r.on(e, 0.05, e.l - 0.05, c.o.eave + 0.95, c.o.eave + 1.02, 0.5, '#2f3634', 0.45); for (let u = 0.1; u < e.l; u += 1.25) r.on(e, u - 0.03, u + 0.03, c.o.eave + 0.1, y0 + 0.1, 0.5, '#2f3634', 0.44);
 };
+/** Windows in the gables, the middle one higher, and a ledge under them: without these a gable is a blank shield. */
+const gable = c => { const e = c.H.main, f = c.H.fronts.find(q => q.main); if (!f) return; for (const g of c.o.gables) { const u = g.u * e.l, d = (g.d ?? 0.05) + 0.06, y = f.y1 + 0.5; c.r.on(e, u - g.w / 2, u + g.w / 2, f.y1 + 0.05, f.y1 + 0.25, d + 0.1, c.o.line); for (const k of g.w > 5.8 ? [-1, 0, 1] : [0]) { const h = k ? 1.1 : 1.6, m = u + k * 1.6; c.r.on(e, m - 0.6, m + 0.6, y, y + h + 0.2, d, '#f4f1e8', 0, true); c.r.on(e, m - 0.44, m + 0.44, y + 0.14, y + h + 0.06, d + 0.03, '#2a3238', 0, true); c.r.on(e, m - 0.03, m + 0.03, y + 0.14, y + h + 0.06, d + 0.05, '#f4f1e8', 0, true); } } };
 /** Blocks of granite and blank stones: the yard of the stonemason. Nothing is written on them. */
 const stones = c => { const w = c.wall(-364, 3381), e = w.e, k = new Build(), L = [['#6d7072', 0.7, 1, 0.16], ['#8b7f78', 0.55, 0.85, 0.2], ['#3f4144', 0.8, 0.7, 0.18], ['#b9b4a8', 0.5, 1.15, 0.15], ['#7c6a64', 1.1, 0.45, 0.6]]; L.forEach(([co, a, h, d], i) => { const [x, z] = P(e, 0.6 + i * 0.95, 1.1 + (i % 2) * 0.5); k.box(co, a, h, d, x, 0, z, e.yaw + (i % 3 - 1) * 0.12); }); c.near.add(k.mesh(M.stone())); };
 
@@ -56,5 +58,5 @@ export const EXTRA = {
     const e = c.wall(-296, 3387).e, [X, Z] = P(e, e.l - 0.2, -0.2), k = new Build(); for (const u of [0.3, 0.86]) patch(c, e, u * e.l - 2.2, u * e.l + 2.2, 21.8, 26.1, '#eceaee', 'eng', { st: 4.3, bay: 2.2 }, 0.16);
     k.cyl('#dcd9de', 0.5, 1.9, 0.9, X, 3.3, Z, 20); for (let i = 0; i < 4; i++) { const y = 4.3 + i * 4.35; k.cyl('#eceaee', 1.9, 2.05, 0.25, X, y - 0.1, Z, 20).cyl('#dcd9de', 2, 2, 0.95, X, y + 0.15, Z, 20).cyl('#6f6c74', 1.88, 1.88, 0.02, X, y + 1.1, Z, 20); } k.cyl('#eceaee', 2.1, 2.1, 0.25, X, 21.6, Z, 20).lathe('#4d515d', [[2.1, 0], [1.5, 0.7], [0.01, 1]], X, 21.85, Z, 20); c.far.add(k.mesh(M.stone()));
   },
-  bx_13: stones,
+  b23: gable, b53: gable, b56: gable, b66: gable, b67: gable, b69: gable, bx_13: stones,
 };
