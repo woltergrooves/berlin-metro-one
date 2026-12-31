@@ -94,3 +94,5 @@ Known limits of the builder: kudamm (`bend`) and kmallee (`lib.js`) still have s
 **Trees and reds (31 Dec 2026).** Trees along a front are thinned by the city itself (`settle`, TreeKinds.js): do not clear them by hand to show a house. Dark reds and clinker no longer glow (`REDS`): give the real colour, a grey-brown stand-in now looks grey-brown.
 
 Roofs of the houses that no street owns: `src/city/RoofThings.js` (OPEN-WORLD.md, last section). Flat roofs with `roofSkin: 'bitumen'` get the same mended felt, stains and joints from the shader.
+
+**No sky between wall and roof:** `gaps` in `street.js` closes every roof edge and foot of a gable that has no wall under it, for all streets (build.py leaves out strips under 45 cm, 90 cm in the yard). Do not redraw such strips in extras.js: two walls in one plane flicker. Walls above `eave` become part of the roof.
