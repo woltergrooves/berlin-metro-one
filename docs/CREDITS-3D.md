@@ -123,7 +123,7 @@ Geoportal Berlin, 3D-Gebäudemodelle LoD2 (as of March 2026) and TrueDOP 2026 (r
 | The same houses: storeys, window rhythm and colours looked up in one panorama of the square (2016, by n8aktiver) and two photos (2024, by 20Jakob09) on Panoramax; no picture is in the game | Panoramax | CC BY-SA 4.0 |
 | Skies (HDRI, picture + brightness map, `tools/city/build_sky.py`): `kloofendal_43d_clear_puresky`, `kloofendal_48d_partly_cloudy_puresky`, `kloofendal_overcast_puresky`, `belfast_sunset_puresky`, `qwantani_night_puresky` | Poly Haven | CC0 |
 | Light under ground and indoors (HDRI): `metro_vijzelgracht`, `comfy_cafe` | Poly Haven | CC0 |
-| Bare trees and twigs in winter: drawn by `tools/city/build_winter.py` | own work | – |
+| Leaves and twigs: drawn by `tools/city/build_leaves.py`; trees in the distance: photographed from our own shapes by `tools/city/build_trees.mjs` | own work | – |
 | Weather of this moment | Deutscher Wetterdienst, through Bright Sky (brightsky.dev) | DWD open data |
 | Official bathing places (`src/data/swim.js`) | Geoportal Berlin, Badestellen | dl-de/zero-2-0 |
 | Live radio in the car: the public streams of the stations themselves (list in `src/systems/CarRadio.js`); nothing is stored or passed on | the broadcasters | – |
