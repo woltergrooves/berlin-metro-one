@@ -100,7 +100,7 @@ export function treesMat() {
         vU = vec2((mod(iS, 4.) + position.x + .5) / 4., 1. - (floor(iS / 4. + .01) + 1. - position.y) / 3.); vTn = ry; vTs = iS; vTy = position.y;`);
     s.fragmentShader = DITHER + TONE + KEEP + 'uniform sampler2D treeT, bareT; varying vec2 vU; varying float vTn, vTy, vTf; flat varying float vTs;\n' + s.fragmentShader.replace('#include <map_fragment>', `if (vTf < .999 && treeDots() >= vTf) discard; int g = int(vTs + .5); vec4 tc = texture2D(treeT, vU); vec2 tq = floor(vU * vec2(420., 315.)); float th = fract(sin(dot(tq, vec2(12.99, 78.23))) * 43758.5), leaf = smoothstep(.0, .012, tc.g - tc.r * .97); bool bare = KEEP[g] < .5 && th > bsW.z * 1.02;
         if (bare) { vec4 bt = texture2D(bareT, vU); diffuseColor = vec4(mix(bt.rgb, vec3(.5, .53, .57), bsW.x * .5 * smoothstep(.2, .7, vTy)), bt.a * 1.2); }
-        else diffuseColor = vec4(mix(tc.rgb, mix(leafTone(tc.rgb, g, vTn, .5, KEEP[g] > .5 ? 0. : bsW.w) * ${F(0.82)}, vec3(.45, .48, .53), bsW.x * .65 * smoothstep(.2, .8, vTy)), leaf), tc.a);`).replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.;');
+        else diffuseColor = vec4(mix(tc.rgb, mix(leafTone(tc.rgb, g, vTn, .5, KEEP[g] > .5 ? 0. : bsW.w) * ${F(0.76)}, vec3(.45, .48, .53), bsW.x * .65 * smoothstep(.2, .8, vTy)), leaf), tc.a);`).replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.;');
   };
   m.customProgramCacheKey = () => 'city-trees3'; return (farM = m);
 }
