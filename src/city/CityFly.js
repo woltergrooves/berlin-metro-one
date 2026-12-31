@@ -25,7 +25,7 @@ function photoGround(w, h, nx, nz) {
 }
 /** On foot: what lies beyond the tiles, one small picture of the whole of Berlin (ground.webp, 90 m a point), so that no sky shows between the last lawn and the trees behind it. */
 export class Beyond {
-  constructor(group) { const o = this.mesh = photoGround(5600, 5600, 44, 44); o.name = 'City_Beyond'; o.renderOrder = -21; o.position.y = -1.2; group.add(o); fetch(base + 'map.json').then(r => r.json()).then(j => { this.box = [j.o[0], j.o[1], j.w * 16, j.h * 16]; }).catch(() => {}); new THREE.TextureLoader().load(base + 'ground.webp', t => { t.colorSpace = THREE.SRGBColorSpace; o.material.uniforms.map.value = t; this.ok = true; }); }
+  constructor(group) { const o = this.mesh = photoGround(5600, 5600, 32, 32); o.name = 'City_Beyond'; o.renderOrder = -21; o.position.y = -1.2; group.add(o); fetch(base + 'map.json').then(r => r.json()).then(j => { this.box = [j.o[0], j.o[1], j.w * 16, j.h * 16]; }).catch(() => {}); new THREE.TextureLoader().load(base + 'ground.webp', t => { t.colorSpace = THREE.SRGBColorSpace; o.material.uniforms.map.value = t; this.ok = true; }); }
   update(x, z, on) { const o = this.mesh; o.visible = !!(on && this.ok && this.box); if (!o.visible) return; const X = Math.round(x / 128) * 128, Z = Math.round(z / 128) * 128; if (this.X === X && this.Z === Z) return; this.X = X; this.Z = Z; o.position.x = X; o.position.z = Z; const u = o.geometry.attributes.uv, P = o.geometry.attributes.position, [bx, bz, bw, bh] = this.box; for (let i = 0; i < u.count; i++) u.setXY(i, (X + P.getX(i) - bx) / bw, 1 - (Z + P.getZ(i) - bz) / bh); u.needsUpdate = true; }
 }
 export class CityFly {

@@ -92,3 +92,5 @@ Known limits of the builder: kudamm (`bend`) and kmallee (`lib.js`) still have s
 **Winter (31 Dec 2026).** From November to March `streetdetail.js` keeps windows shut and flower boxes empty.
 
 **Trees and reds (31 Dec 2026).** Trees along a front are thinned by the city itself (`settle`, TreeKinds.js): do not clear them by hand to show a house. Dark reds and clinker no longer glow (`REDS`): give the real colour, a grey-brown stand-in now looks grey-brown.
+
+Roofs of the houses that no street owns: `src/city/RoofThings.js` (OPEN-WORLD.md, last section). Flat roofs with `roofSkin: 'bitumen'` get the same mended felt, stains and joints from the shader.
