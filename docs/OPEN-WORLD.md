@@ -108,8 +108,8 @@ platform, tram, Späti in the real game) ·
 `node tools/city/play-drive.mjs <url> <folder>` (stairs, scooter, car, courier, taxi, sights). Console: `BerlinWalk3D.status() / enter('U8') / goto(lat, lon) / teleport(x, z) / leave()`.
 
 ## Known limits
-The other motorways (A111, A113, A115 away from the A100) lie at street level · the Britz tunnel has one side, towards the west, because the way by car knows no other · you cannot walk on the sunken A100 · façades follow building period and use, they are not photos · a short fade between
-street and platform · traffic follows the street network but knows no traffic lights · trams and buses follow the real route with fixed intervals.
+Fourteen streets and slip roads still cross a motorway at its own height, where water, a railway or the A100 lies right beside it (list: LOG-wijken.md) · you cannot walk on the sunken motorways · façades follow building period and use, they are not photos · a short fade between
+street and platform · traffic follows the street network and its traffic lights · trams and buses follow the real route and timetable and stop for red.
 
 ## Hills and railway cuttings (22 Dec 2026)
 - `src/city/CityHeights.js` (`H`): every vertex moves up by the height of the ground at its own spot, in three.js' shader chunks `project_vertex` and
@@ -120,8 +120,14 @@ street and platform · traffic follows the street network but knows no traffic l
 - Data: `h/<i>_<j>.bin` + `h/index.json` from DGM1: `dgm2.c` → `tools/city/build_heights.py` (railway land is left out and filled in from both sides).
 - `h/cuts.bin` (`tools/city/build_cuts.py`): depth of tracks below the street. `CityCuts.js` reads it, `CutMesh.js` (worker) opens the ground, makes slopes,
   walls, undersides of bridges and a fence; `CityRail.js` puts tracks and trains down there, `CityStations.js` the platforms.
+- **Trains and track at one height (31 Dec 2026, B4):** `node tools/city/fit_lines.mjs` compares the heights of the lines with the track that is drawn and fails above 900 m that differ by more than half a metre (it was 113 km). `--write` repairs `lines.json` and `regio.json` and adds missing banks to `rails_1.json`; afterwards run `build_platforms.mjs`.
 
-## The A100 below the streets (30 Dec 2026, roadmap 44)
+## The motorways below the streets (30 Dec 2026, roadmap 44; all of them since 31 Dec, B4)
+- Since B4 the A103, A111, A113, A114 and A115 do the same as the A100, wherever a street, a path or a railway crosses. They stay up over water, over a railway in its cutting and over the A100.
+  In reality some of them pass over the street instead of under it; the game only knows down. Spots that need a hand: `tools/city/dips_hand.json` (`level`, `decks`, `gates`, `flat` = do not dig here, `stay` = this slip road stays up).
+- `node tools/street/dips.mjs` drives every road near a motorway in every direction and has to say 0 faults (30 s). With `--write` it adds what it found to that file; then run `build_dips.py` and it again.
+- The Britz tunnel has both sides since B4: `tools/city/nav_tunnel.py` adds the missing side to `nav/car.bin` (run it again after `build_nav.py`).
+- A bus on a motorway goes down with it (`low` in `CityRail.shown`). `Dips.js` keeps only the squares that say something: about 2 MB.
 - Where a street, a path or another motorway crosses the A100 without a corner, the A100 lies 5.4 m lower and comes up again over about 65 m; the Britz tunnel is covered from end to end.
   Data: `h/dips.bin` (`tools/city/build_dips.py`, run it after `build_nav.py`). `Dips.js` reads it (page and worker), `DipMesh.js` (worker) makes the hole, road, walls, undersides, lines and lamps.
 - The city stays flat. Only who is down there knows: `Dips.level(low, x, z)` says whether you are on the sunken road, and under a bridge the answer depends on where you came from. Your car keeps it in
@@ -139,7 +145,10 @@ right), `skin(line, distance, wall => …)`, an entry in `SKINS` (you walk into 
 `src/systems/CitySound.js`: loops and single sounds in `public/assets/sound/`, chosen four times a second from what is around you. Sources: CREDITS-3D.md.
 
 ## Traffic lights and the hour (22 Dec 2026)
-- `src/city/CitySignals.js`: surveyed masts → crossings with a clock of 56 s. Cars ask `gap`, people `against`. Buses and trams do not stop yet.
+- `src/city/CitySignals.js` draws the lights at the surveyed masts; `src/state/Lights.js` knows every crossing of the city (`lights.json`, made by `tools/city/build_lights.mjs`) and its clock of 56 s, which runs on the service time of the trams (`Timetable.S`). So the colour follows from place and time and is the same for everybody. Cars ask `gap`, people `against`.
+- **Trams and buses stop for red (31 Dec 2026, B4).** `plan()` in `Timetable.js` works a whole trip out ahead: how fast, which light is red when it gets there, how long it waits, and that it catches up afterwards (at most 50 km/h, shorter stops). Nothing is simulated from frame to frame, so a tram is still where time says, for everybody. A new thing that needs to know where a tram is: `Timetable.where`, never a sum of its own.
+- What stands in front of them (cars at the light, another tram) is seen only close to you: `queue` in `CityRail.js` holds the picture back for a moment, 45 m at most. Standing at a light is not standing at a stop: `stop` is −1.
+- Checks: `node tools/street/lights.mjs` (never over a line on red, never a jump, how late they get) and `node tools/street/queue.mjs` (together with the real traffic at four busy places).
 - `src/city/CityStreetLife.js`: guests on terraces, the queue at a club, OFFEN / GESCHLOSSEN. How many people walk: `pedestrians` in `CityLife.js`.
 
 ## Events, finds, map (22 Dec 2026)
@@ -269,7 +278,7 @@ The official survey (LoD2) gave thousands of sheds, summer houses and house corn
 - `src/city/CityPolice.js`: one case at a time (`report`, fines and texts in `LAW`). Witness → call → patrol van with its own way (`CityRoute`, car) → two officers walk up to you → a scene of `Encounters` (`talk`) → fine, or a letter later (`police-letter`). A stolen car stays behind (`q.locked`). A car you parked yourself is yours to take again (`q.mine`). Out of sight long enough, or down into the U-Bahn = lost; after hurting somebody a letter follows anyway.
 - The van is a car of the traffic with `c.cop`; on a call also `c.siren` (drives through red, traffic makes room: `life.siren`). An ordinary patrol passes now and then (`CityLife.spawnCar`).
 - Looks: `src/city/PoliceVan.js` (foil laid over `car_van` by position on the body, light bar, sign) and `src/people/PoliceOutfit.js` (`UNIFORM`: which body wears it; the vest is cut out of the figure's own pullover). After photographs; no maker's badge and no city arms.
-- Buses and trams follow the timetable to the second and do not stop for people.
+- Buses and trams follow their plan (timetable and red lights) and do not stop for people.
 - Console: `BerlinWalk3D.law().status()`, `.report('steal', x, z)`, `BerlinWalk3D.bodies().stats`.
 
 ## Start, saves and loading (23 Dec 2026)

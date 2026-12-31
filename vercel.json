@@ -40,7 +40,7 @@
       ]
     },
     {
-      "source": "/assets/city/(index|stations|lines|timetable|rails_0|rails_1)\\.(.*)",
+      "source": "/assets/city/(index|stations|lines|timetable|rails_0|rails_1|lights)\\.(.*)",
       "headers": [
         {
           "key": "Cache-Control",

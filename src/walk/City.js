@@ -21,7 +21,7 @@ export let game = null, city = null;
 export function setGame(g) { game = g; }
 export function build() {
   if (city) return city; const root = new THREE.Group(); root.name = 'OpenCity'; const low = globalThis.BerlinRender?.quality === 'laag', short = low || device.lean > 1, stream = new CityStream(root, { low, near: short ? 330 : 430, keep: device.lean ? 560 : 640, far: short ? 1700 : 2600 });
-  const stations = new CityStations(root, stream), life = new CityLife(root, stream), rail = new CityRail(root, stream), marks = new CityLandmarks(root), plats = new CityPlatforms({ root, stream, rail, stations, game, low, board2: getOn, leave: p => goDown(p), off: () => { you.perch = null; }, wait: sec => { fade(true, ''); setTimeout(() => { TT.skip(sec); clock.advance(sec / 60); setTimeout(() => fade(false), 260); }, 120); } }); H.hills(root, low); game.scene.add(root); root.position.copy(AREA); city = { root, stream, stations, life, rail, marks, plats }; makePlay(); return city;
+  const stations = new CityStations(root, stream), life = new CityLife(root, stream), rail = new CityRail(root, stream), marks = new CityLandmarks(root), plats = new CityPlatforms({ root, stream, rail, stations, game, low, board2: getOn, leave: p => goDown(p), off: () => { you.perch = null; }, wait: sec => { fade(true, ''); setTimeout(() => { TT.skip(sec); clock.advance(sec / 60); setTimeout(() => fade(false), 260); }, 120); } }); H.hills(root, low); game.scene.add(root); root.position.copy(AREA); rail.traffic = () => life.cars; city = { root, stream, stations, life, rail, marks, plats }; makePlay(); return city;
 }
 export const local = () => { const p = game.player.position, r = city.root.position; return [p.x - r.x, p.z - r.z]; };
 export function setPos(x, z, y = null) {

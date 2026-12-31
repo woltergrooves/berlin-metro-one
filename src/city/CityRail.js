@@ -10,6 +10,7 @@ import { surface } from '../state/Surface.js';
 import { Batch } from '../state/Surroundings.js';
 import { Cuts, DEEP } from './CityCuts.js';
 import { liftWay } from './CityLift.js';
+import { Dips } from './Dips.js';
 import { Timetable as TT } from '../state/Timetable.js';
 import { CityTrains, UNIT, UNITS, DOORS, HALF } from './CityTrains.js';
 
@@ -104,21 +105,33 @@ export class CityRail {
     this.near.forEach(l => {
       if (!l.ams && !special.runs(l.k) && this.ride?.l !== l) return; TT.each(l, (id, pat, t) => { const [s, v, stop, nx] = TT.where(l, pat, t); const P = this.at(l, s, [0, 0, 0]); if ((Math.abs(P[0] - x) > 520 || Math.abs(P[1] - z) > 520) && this.ride?.id !== id) return; V.push({ id, l, s, v, stop, nx, t, pat, P }); });
     });
-    this.vehicles = V; this.stats.vehicles = V.length; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), Q2 = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), pos = new THREE.Vector3(), a = [0, 0, 0], b = [0, 0, 0], buses = []; const cnt = { u: 0, l: 0, t: 0, r: 0, at: 0, al: 0, ar: 0 }; this.cars = []; for (const o of V) if (o.l.k === 'u') { o.units = this.units(o.l, o.s); o.side = o.stop >= 0 ? this.sides.get(`${o.l.i}|${o.pat.idx[o.stop]}`) || 0 : 0; o.door = o.side ? TT.door(o.l, o.pat, o.t) : 0; } const good = this.trains.update(V, x, z, this.ride?.id, night);
+    this.queue(V, dt); this.vehicles = V; this.stats.vehicles = V.length; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), Q2 = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), pos = new THREE.Vector3(), a = [0, 0, 0], b = [0, 0, 0], buses = []; const cnt = { u: 0, l: 0, t: 0, r: 0, at: 0, al: 0, ar: 0 }; this.cars = []; for (const o of V) if (o.l.k === 'u') { o.units = this.units(o.l, o.s); o.side = o.stop >= 0 ? this.sides.get(`${o.l.i}|${o.pat.idx[o.stop]}`) || 0 : 0; o.door = o.side ? TT.door(o.l, o.pat, o.t) : 0; } const good = this.trains.update(V, x, z, this.ride?.id, night);
     for (const o of V) {
       const { l, s, id } = o, sk = skin(l), K = KIND[sk]; o.pose = o.pose || null;
       for (let c = 0; c < K.cars; c++) {
         const U = l.k === 'u', sc = (U ? s + UNIT * UNITS / 2 : s) - (c + 0.5) * K.len; if (U) { this.far(l, sc + K.len * 0.36, a); this.far(l, sc - K.len * 0.36, b); } else { this.at(l, sc + K.len * 0.36, a); this.at(l, sc - K.len * 0.36, b); } if (a[2] < 0 || b[2] < 0 || sc < -K.len) continue; if (l.k !== 'b' && l.k !== 't') for (const p of [a, b]) if (p[2] < 0.35) p[2] = Cuts.at(p[0], p[1]) || p[2]; let ax = a[0], az = a[1], bx = b[0], bz = b[1]; const dx = ax - bx, dz = az - bz, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L;
         if (l.k === 'b') { const w = this.lane(o, ax, az, nx, nz); ax += nx * w; az += nz * w; bx += nx * w; bz += nz * w; }
+        if (l.k === 'b') { const q = this.shown.get(id); if (q && Dips.near(ax, az)) { q.low = Dips.level(q.low, (ax + bx) / 2, (az + bz) / 2); if (q.low) { a[2] = Dips.y(true, ax, az); b[2] = Dips.y(true, bx, bz); } } }   // on a motorway: down with the road
         const mx = (ax + bx) / 2, mz = (az + bz) / 2, y = (a[2] + b[2]) / 2, yaw = -Math.atan2(dz, dx), pitch = Math.atan2(a[2] - b[2], L);
         if (y < 0.3 && y > -0.6 && l.k !== 'b' && l.k !== 't') { const n = this.stream.nav(mx, mz); if ((n === 3 || n === 1 && l.k !== 'r') && !(l.k === 'r' && this.ride?.id === id)) continue; }   // here the real track runs below the street
-        if (c === 0 || !o.pose) o.pose = [mx, y, mz, yaw, dx / L, dz / L]; if (U && good?.has(o.id + '|' + (c >> 1))) continue; if (l.k === 'b') { buses.push([mx, K.y, mz, yaw]); this.cars.push({ x: mx, z: mz, a: -yaw, v: o.v, h: { len: 12 }, bus: true, id }); continue; }
+        if (c === 0 || !o.pose) o.pose = [mx, y, mz, yaw, dx / L, dz / L]; if (U && good?.has(o.id + '|' + (c >> 1))) continue; if (l.k === 'b') { const at = [mx, K.y + y, mz, yaw]; if (Math.abs(pitch) > 0.008) at.rot = Q.setFromAxisAngle(Y, yaw).multiply(Q2.setFromAxisAngle(Z, pitch)).clone(); buses.push(at); this.cars.push({ x: mx, z: mz, a: -yaw, v: o.v, h: { len: 12 }, bus: true, id, low: y < -0.05, y }); continue; }
         if (l.k === 't' && c % 2 === 0) this.cars.push({ x: mx, z: mz, a: -yaw, v: o.v, h: { len: 16 }, bus: true, id: id + '|' + c });
         const m = this.model(sk); if (m.n === undefined) m.n = 0; const i = cnt[sk]++; if (i < 64) { Q.setFromAxisAngle(Y, yaw).multiply(Q2.setFromAxisAngle(Z, pitch)); m.im.setMatrixAt(i, M.compose(pos.set(mx, y + K.y + (y > 0.3 || y < DEEP ? 0.1 : 0), mz), Q, one)); }
       }
     }
     for (const k in cnt) { const m = this.mats['v' + k]; if (!m) continue; m.im.count = Math.min(64, cnt[k]); m.im.visible = m.im.count > 0; m.im.instanceMatrix.needsUpdate = true; m.mat.emissiveIntensity = 0.04 + night * 0.9; }
     if (!this.busN) { this.busN = Props.pool(this.group, 'bus', 6, { cast: true }); this.busF = Props.pool(this.group, 'bus_lo', 24, {}); } buses.sort((p, q) => Math.hypot(p[0] - x, p[2] - z) - Math.hypot(q[0] - x, q[2] - z)); const nb = buses.filter(p => Math.hypot(p[0] - x, p[2] - z) < 60).slice(0, 6); this.busN.set(nb); this.busF.set(buses.slice(nb.length, nb.length + 24));
+  }
+  /** Trams and buses do not drive through what stands in front of them: cars before a red light, or each other. The plan (Timetable.js) goes on meanwhile, so whoever was held up drives a little faster until he is back on it. Only for the eye: it depends on the traffic around you. */
+  queue(V, dt) {
+    const M = (this.shown ||= new Map()), now = this.t, L = [], cars = this.traffic?.() || []; dt = Math.max(0.001, Math.min(0.1, dt));
+    for (const o of V) { const k = o.l.k; if (k !== 't' && k !== 'b') continue; let q = M.get(o.id); if (!q || now - q.seen > 1.5) M.set(o.id, q = { s: o.s, low: undefined }); q.seen = now; const w = o.s - q.s; if (w < -0.5 || w > 90) q.s = o.s; const a = this.at(o.l, q.s, [0, 0, 0]), b = this.at(o.l, Math.max(0, q.s - 6), [0, 0, 0]), n = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, ux = (a[0] - b[0]) / n, uz = (a[1] - b[1]) / n, e = k === 'b' ? this._lane?.get(o.id)?.w ?? 2 : 0; Object.assign(q, { x: a[0] - uz * e, z: a[1] + ux * e, ux, uz, len: KIND[skin(o.l)].len * KIND[skin(o.l)].cars }); L.push([o, q]); }
+    if (M.size > 200) for (const [id, q] of M) if (now - q.seen > 5) M.delete(id);
+    for (const [o, q] of L) {
+      const want = o.s - q.s; if (want <= 0) { o.s = Math.max(o.s, q.s); continue; } let free = 99; const see = (x, z, ux, uz, back, id) => { if (ux * q.ux + uz * q.uz < 0.6) return; const dx = x - q.x, dz = z - q.z, f = dx * q.ux + dz * q.uz; if (f > 60 || f < -0.4 || Math.abs(-dx * q.uz + dz * q.ux) > 1.7 || id && Math.abs(f) <= 0.4 && id > o.id) return; free = Math.min(free, f - back - 1.4); };
+      if (want > 45) q.through = true; else if (want < 1) q.through = false; if (!q.through) { if (!q.low) for (const c of cars) if (!c.low && !c.dead) see(c.x, c.z, Math.cos(c.a), Math.sin(c.a), c.h.len / 2, 0); for (const [p, r] of L) if (p !== o) see(r.x, r.z, r.ux, r.uz, r.len, p.id); }   // held up for too long (a jam that does not move): on through it, as the timetable wants
+      const go = Math.min(want, Math.max(0, free), (Math.max(o.v, 6) * 1.25 + 1) * dt); q.s += go; const lag = want - go; if (lag > 0.02) { o.s = q.s; o.P = this.at(o.l, o.s, [0, 0, 0]); } if (lag > 1.5) { o.v = go / dt; o.stop = -1; }
+    }
   }
   /** Buses drive on the right half of the carriageway. */
   lane(o, x, z, nx, nz) { const L = (this._lane ||= new Map()); let q = L.get(o.id); if (!q) { if (L.size > 80) L.clear(); L.set(o.id, q = { w: 2, at: 0 }); } if (performance.now() - q.at > 300) { q.at = performance.now(); let r = 0; while (r < 9 && this.stream.nav(x + nx * r, z + nz * r) === 1) r += 0.75; q.goal = Math.max(0, Math.min(3.6, Math.max(r - 3.6, r * 0.42))); } q.w += ((q.goal ?? 2) - q.w) * 0.03; return q.w; }
