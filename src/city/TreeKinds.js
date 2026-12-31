@@ -25,18 +25,18 @@ export const FAR = 12, WEEDS = 12, GARDEN = 13, BOX = 14;
 export const YOUNG = 10, BUSH = 11, ROBINIA = 9;
 /** t = { v: x, z …, h: fifths of a metre, c: decimetres, g: sort of the survey }, nav: what every square metre is (3 = house, 2 = pavement, 1 = road), X0, Z0: city metres of the middle of the tile. Gives the same lists back, put right. */
 export function settle(t, nav, X0, Z0) {
-  const n = t.g.length, at = (x, z) => { const i = Math.floor(x + 250), j = Math.floor(z + 250); return i < 0 || j < 0 || i > 499 || j > 499 ? 0 : nav[j * 500 + i]; }, wall = new Float32Array(n).fill(9), cell = new Map(), key = (x, z) => Math.floor(x / 8) * 1000 + Math.floor(z / 8), ok = [];
+  const n = t.g.length, at = (x, z) => { const i = Math.floor(x + 250), j = Math.floor(z + 250); return i < 0 || j < 0 || i > 499 || j > 499 ? 0 : nav[j * 500 + i]; }, wall = new Float32Array(n).fill(99), cell = new Map(), key = (x, z) => Math.floor(x / 8) * 1000 + Math.floor(z / 8), ok = [];
   const next = (i, x, z) => { let m = 99; const kx = Math.floor(x / 8), kz = Math.floor(z / 8); for (let a = -2; a < 3; a++) for (let b = -2; b < 3; b++) for (const j of cell.get((kx + a) * 1000 + kz + b) || []) if (j !== i) m = Math.min(m, Math.hypot(t.v[j * 2] - x, t.v[j * 2 + 1] - z)); return m; };
   for (let i = 0; i < n; i++) {
     const x = t.v[i * 2], z = t.v[i * 2 + 1], h = t.h[i] / 5; let c = Math.max(1.6, t.c[i] / 10), g = t.g[i];
     // The survey only says which family. Robinias went in with the maples: they stand in rows, so a whole piece of street is one or the other.
     if (g === 1) { const q = Math.sin(Math.floor((X0 + x) / 130) * 12.9898 + Math.floor((Z0 + z) / 130) * 78.233) * 43758.5453; if (q - Math.floor(q) < 0.27) g = ROBINIA; } if (g === 7 && h < 3.6) g = BUSH; else if (g !== 6 && g !== 7 && g < 9 && h < 6.6 && h > 2.4) { const s = at(x, z); if (s === 1 || s === 2 || at(x + 1.5, z) === 2 || at(x, z + 1.5) === 2) g = YOUNG; }
-    t.g[i] = g; if (g !== BUSH) { search: for (let r = 1; r <= 7; r++) for (let a = 0; a < 12; a++) if (at(x + Math.cos(a * 0.5236) * r, z + Math.sin(a * 0.5236) * r) === 3) { wall[i] = r; break search; } }
+    t.g[i] = g; if (g !== BUSH) { search: for (let r = 1; r <= 10; r++) for (let a = 0; a < 12; a++) if (at(x + Math.cos(a * 0.5236) * r, z + Math.sin(a * 0.5236) * r) === 3) { wall[i] = r; break search; } }
     if (g === BUSH) { ok.push(i); continue; } if (wall[i] < 7) c = Math.min(c, Math.max(2.2, 2 * wall[i] + 0.6));   // no branches in the living room
-    t.c[i] = c * 10; const near = next(i, x, z); if (wall[i] < 8 && near < 5.2) continue; const k = key(x, z); (cell.get(k) || cell.set(k, []).get(k)).push(i); ok.push(i);   // along a house front: closer than 5.2 m to the one before it is left out
+    t.c[i] = c * 10; const near = next(i, x, z); if (wall[i] < 11 && near < 7.4) continue; const k = key(x, z); (cell.get(k) || cell.set(k, []).get(k)).push(i); ok.push(i);   // along a house front: closer than 7.4 m to the one before it is left out
   }
-  // Closer than 11 m: slimmer, most of all along a house front, so that the houses can be seen. In parks crowns grow into each other.
-  for (const i of ok) { if (t.g[i] === BUSH) continue; const x = t.v[i * 2], z = t.v[i * 2 + 1], q = at(x, z); if (q === 5 || q === 0) continue; const near = next(i, x, z); if (near < 11) t.c[i] = Math.min(t.c[i], Math.max(2.4, near * (wall[i] < 8 ? 0.76 : 0.92)) * 10); }
+  // Slimmer where they stand in a row, most of all along a house front: at least a third of the front stays free, and no crown there is wider than 7.5 m. In parks crowns grow into each other.
+  for (const i of ok) { if (t.g[i] === BUSH) continue; const x = t.v[i * 2], z = t.v[i * 2 + 1], q = at(x, z); if (q === 5 || q === 0) continue; const near = next(i, x, z), front = wall[i] < 11; t.c[i] = Math.min(t.c[i], Math.max(2.4, near < 13 ? near * (front ? 0.64 : 0.9) : 99) * 10, front ? 75 : 255); }
   if (ok.length === n) return t; const r = { v: new Float32Array(ok.length * 2), h: new t.h.constructor(ok.length), c: new t.c.constructor(ok.length), g: new Uint8Array(ok.length) }; ok.forEach((i, k) => { r.v[k * 2] = t.v[i * 2]; r.v[k * 2 + 1] = t.v[i * 2 + 1]; r.h[k] = t.h[i]; r.c[k] = t.c[i]; r.g[k] = t.g[i]; }); return r;
 }
 
