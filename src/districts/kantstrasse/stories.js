@@ -17,7 +17,7 @@ export const LINES = [
 /** [house, x, z near which wall, title, text] */
 export const PLATES = [
   ['k153', -5567, 1430, 'Kantstraße 153', 'Built in 1891 and 1892 by Bernhard Sehring for the banker Eduard Husemann. The flats had eleven and twelve rooms, and on two floors there was a ballroom. A few years later Sehring built the Theater des Westens across the street.'],
-  ['k152', -5584, 1428, 'Kantstraße 152', 'In the house that stood here Carl von Ossietzky worked from 1927 to 1933 as editor of the weekly magazine Die Weltbühne. A bronze plaque has recalled him since 1959.'],
+  ['k152', -5584, 1428, 'Kantstraße 152', 'At this address Carl von Ossietzky worked from 1927 to 1933 as editor of the weekly magazine Die Weltbühne. A bronze plaque has recalled him since 1959.'],
   ['k13', -5512, 1400, 'Volkswohlbund-Haus', 'Offices of a life insurance company, built from 1954 to 1956 by Curt Hans Fritzsche. The round corner is carried on above the roof by a round pavilion of glass.'],
   ['k30', -6148, 1329, 'Else Ury', 'Else Ury, who wrote the Nesthäkchen books, lived in this house from 1905 to 1933. She was Jewish and was no longer allowed to publish from 1935. In January 1943 she was deported to Auschwitz and murdered.'],
   ['k124', -6610, 1310, 'Kantstraße 124', 'Irma Seifert designed this front of brick and grey plaster. It was built in 1952 and 1953, where the war had destroyed the house of 1900. The bricks were hard to get in West Berlin and had to be brought here.'],
