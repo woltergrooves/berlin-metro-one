@@ -3,7 +3,7 @@
 //   streaks under sills, mended plaster · ivy · signs at right angles · chimneys and aerials.
 // Two meshes per house (solid, and flat pictures on the wall), only made and drawn within about 65 metres; chimneys belong to the relief of street.js. Fields: docs/STREETS.md, "What comes by itself".
 import { THREE } from './kit.js';
-import { U } from '../city/CityMaterials.js';
+import { ROUGH, U } from '../city/CityMaterials.js';
 
 const PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
@@ -14,8 +14,7 @@ const pick = (r, L) => L[Math.min(L.length - 1, r() * L.length | 0)];
 // ── What kind of house ──
 /** 'old' (before 1914: everything), 'mid' (1920 to 1980: pipes, dirt, plants), 'new' (nothing). `age` in houses.js wins. */
 export const ageOf = o => o.age || (/^(stucco|blocks|brickold|old|round|plain|court)$/.test(o.body) ? 'old' : /^(twenties|fifties|slab|works)$/.test(o.body) ? 'mid' : 'new');
-// How much is written on the walls, by neighbourhood: [x, z, radius, how much].
-const ROUGH = [[900, 2300, 1900, 1], [1700, 3800, 1700, 0.9], [3100, 900, 1600, 0.85], [-2200, -3900, 1800, 0.7], [700, -2500, 1500, 0.55]];
+/** How much is written on the walls of this neighbourhood, 0 to 1 (ROUGH: CityMaterials.js). */
 export const wearAt = (x, z) => { let w = x < -4000 ? 0.12 : 0.3; for (const [a, b, r, k] of ROUGH) w = Math.max(w, k * clamp(1.5 - Math.hypot(x - a, z - b) / r, 0, 1)); return w; };
 /** No two neighbours the same: a small shift of the colours. tone: 0 = exactly the colours given. */
 export function toned(id, o) {
@@ -85,8 +84,13 @@ function draw() {
 }
 /** The two sheets are drawn once, in a quiet moment after a street has been loaded. */
 export const prepare = () => { if (!sheets && typeof document !== 'undefined') setTimeout(() => { if (!sheets) draw(); }, 400); };
-/** A word for a sign at right angles: 64 of them fit, the rest stays without. */
-function word(t, bg, fg) { const k = t + bg + fg; let q = words.get(k); if (q !== undefined) return q; if (words.size >= slots) return null; const i = words.size, x = (i % 8) * 128, y = 768 + (i / 8 | 0) * 32, g = wordCv[1]; g.fillStyle = bg; g.fillRect(x, y, 128, 32); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let s = 25; do g.font = `800 ${s}px "Helvetica Neue", Arial, sans-serif`; while (g.measureText(t).width > 116 && --s > 8); g.fillText(t, x + 64, y + 17); q = 'w' + i; put(q, x + 1, y + 1, 126, 30); words.set(k, q); sheets.T.needsUpdate = true; return q; }
+/** A word for a sign at right angles: 64 fit on the sheet at a time. When it is full, a word goes whose houses have not been in view for two seconds; those houses are made again when you come back. */
+function word(t, bg, fg) {
+  const k = t + bg + fg; let w = words.get(k); if (!w) {
+    let i = words.size; if (i >= slots) { const now = performance.now(); let old = null; for (const [n, v] of words) if ([...v.by].every(h => now - h.seen > 2000)) { old = n; break; } if (old === null) return null; const v = words.get(old); i = v.i; words.delete(old); for (const h of v.by) h.again(); }
+    const x = (i % 8) * 128, y = 768 + (i / 8 | 0) * 32, g = wordCv[1]; g.fillStyle = bg; g.fillRect(x, y, 128, 32); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let s = 25; do g.font = `800 ${s}px "Helvetica Neue", Arial, sans-serif`; while (g.measureText(t).width > 116 && --s > 8); g.fillText(t, x + 64, y + 17);
+    put('w' + i, x + 1, y + 1, 126, 30); words.set(k, w = { i, by: new Set() }); sheets.T.needsUpdate = true; } if (Near.now) w.by.add(Near.now); return 'w' + w.i;
+}
 
 // ── Faces ──
 const cols = new Map(), lin = c => { let q = cols.get(c); if (!q) { const k = new THREE.Color(c); cols.set(c, q = [k.r, k.g, k.b]); } return q; };
@@ -180,7 +184,9 @@ export function chimneys(id, o, H, e, r) {
 }
 /** Made when you come near, at most a few milliseconds a frame: a level of detail that fills itself. */
 export class Near extends THREE.LOD {
-  constructor(make, far) { super(); this.build = make; this.far = far; this.addLevel(new THREE.Group(), 0); this.addLevel(new THREE.Group(), far); }
-  update(cam) { super.update(cam); if (this.build && this.levels[0].object.visible) { const t = performance.now(); if (t - Near.t > 14) { Near.cap = clamp((t - Near.t) * 0.12, 3, 8); Near.t = t; Near.used = 0; } if (Near.used > Near.cap) return; const f = this.build; this.build = null; this.levels[0].object.add(f()); Near.used += performance.now() - t; } }
+  constructor(make, far) { super(); this.build = this.make = make; this.far = far; this.seen = 0; this.addLevel(new THREE.Group(), 0); this.addLevel(new THREE.Group(), far); }
+  /** Empty it: the next time it is in view it is made anew. */
+  again() { const g = this.levels[0].object; g.traverse(o => o.geometry?.dispose()); g.clear(); this.build = this.make; }
+  update(cam) { super.update(cam); if (!this.levels[0].object.visible) return; this.seen = performance.now(); if (this.build) { const t = performance.now(); if (t - Near.t > 14) { Near.cap = clamp((t - Near.t) * 0.12, 3, 8); Near.t = t; Near.used = 0; } if (Near.used > Near.cap) return; const f = this.build; this.build = null; Near.now = this; this.levels[0].object.add(f()); Near.now = null; Near.used += performance.now() - t; } }
 }
-Near.t = 0; Near.used = 0; Near.cap = 3;
+Near.now = null; Near.t = 0; Near.used = 0; Near.cap = 3;
