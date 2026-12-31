@@ -3,7 +3,7 @@
 const RED = '#a8503c', DARK = '#4c4e54', GREY = '#7d8083', WHITE = '#efeeea', IRON = '#2f3134';
 const FLAT = new Set([DARK, GREY, '#3f4147', '#5c6068', '#5f636b', '#8b8076', '#7c7068']);
 const H = (n, ax, l, y, h0, o) => ({ h0, st: +((y - h0) / n).toFixed(2), bay: +(l / ax).toFixed(2), ...(FLAT.has(o.slope) ? { slopeSkin: 'bitumen' } : {}), ...o });
-const old = (col, line, o = {}) => ({ body: 'stucco', col, line, base: 'stucco', sill: 2, cornice: 0.6, slope: RED, ...o }), put = (col, line, o = {}) => ({ body: 'plain', col, line, base: 'stucco', sill: 1, cornice: 0.35, slope: RED, ...o });
+const old = (col, line, o = {}) => ({ roof: '#858580', body: 'stucco', col, line, base: 'stucco', sill: 2, cornice: 0.6, slope: RED, ...o }), put = (col, line, o = {}) => ({ roof: '#858580', body: 'plain', col, line, base: 'stucco', sill: 1, cornice: 0.35, slope: RED, ...o });
 const B = (at, w = 1.8, from = 0, to = 3, o = {}) => at.map(off => ({ every: 99, off, w, d: 1.1, from, to, rail: IRON, ...o })), SOLID = rail => ({ kind: 'solid', rail }), LOG = (n, col, o = {}) => B([0, n - 1], 1, 0, 9, { kind: 'loggia', rail: col, ...o });
 /** Another look for the cut corner of a house (short walls to the road). */
 const cut = o => ({ l, front }) => (front && l < 5.3 ? o : {});
@@ -30,7 +30,7 @@ export const LOOK = {
   // 11, 13 (L), corner Lychener Straße · seen 2025: cream, two flat bays with white balconies between them, red roof, long dark awnings with tables
   d13: H(4, 14, 34.3, 18.7, 4, put('#ebe2c9', '#f1ead7', { slope: '#ae4a3a', bays: [{ u: 0.19, w: 5, d: 0.5, cut: 0.05, to: 3, balcony: {} }, { u: 0.55, w: 5, d: 0.5, cut: 0.05, to: 3, balcony: {} }], balc: [...B([4.6], 2, 0, 3, SOLID('#e2d8c0')), ...B([11.3], 2, 1, 2, SOLID('#e2d8c0'))], awn: '#2b2d31', awnIf: k => k < 7, ground: 'sssssssdssgsss', aus: [[0.3, 'PIZZA', '#8a2430', '#fff1d6'], [0.7, 'BÄCKEREI', '#7a4a22', '#fff1d6']] })),
   // 12, 14 (R), corner Knaackstraße · seen 2025: brick red plaster, white windows, six storeys, flat gravel roof (scaffold at the corner, left out)
-  d12: H(5, 15, 35.5, 22, 3.9, put('#ab6456', '#c98f80', { roof: '#b9aea0', frame: 'white', cornice: 0.45, balc: B([4.5], 2.6, 1, 3), baseCol: '#8f5449', ground: 'ssssgssssdsssss', aus: [[0.6, 'ASIA', '#1f1f1f', '#f2efe4'], [0.85, 'PIZZA', '#24573f', '#f4eed8']] })),
+  d12: H(5, 15, 35.5, 22, 3.9, put('#ae7d72', '#c9a196', { roof: '#b9aea0', frame: 'white', cornice: 0.45, balc: B([4.5], 2.6, 1, 3), baseCol: '#93695f', ground: 'ssssgssssdsssss', aus: [[0.6, 'ASIA', '#1f1f1f', '#f2efe4'], [0.85, 'PIZZA', '#24573f', '#f4eed8']] })),
   // 15 (L) · seen 2025: nearly white, balconies in the middle, small windows under the eaves, flat green roof
   d15: H(4, 7, 18.2, 21.7, 4.1, put('#efe9da', '#f3efe4', { roof: '#93a097', balc: B([3], 2.8, 0, 2, SOLID('#e9e2d0')), ground: 'sssgsss', aus: [[0.75, 'SCHNEIDEREI', '#f2efe4', '#3a2c20']] })),
   // 16 (R) · seen 2025: one of the few with its stucco: ochre and cream, nine narrow axes, a close row of windows under a flat roof
@@ -80,11 +80,11 @@ export const LOOK = {
   // 41 (L), corner Dunckerstraße · seen 2025: long white house, plain eaves, flat dark roof, iron balconies at one end, white ones at the other, balconies up the corner
   d41: H(4, 12, 30.7, 21.4, 4.2, put('#eeedea', '#f4f3f0', { roof: '#6e6f70', at: ({ x, l }) => (l > 8 && l < 11.2 && x < 787 ? { balc: B([2.3], 1.3, 0, 3) } : x > 794 ? { balc: B([1.7], 2, 0, 3, SOLID('#f0efec')) } : {}), awn: '#2b2d31', awnIf: (k, n) => k > n - 3, aus: [[0.3, 'SPÄTI', '#a8343c', '#f4eed8']] })),
   // 42 (R) · seen 2025: pale green with a flat centre under a small gable, four square dormers in a red roof
-  d42: H(4, 7, 16.8, 21, 4.2, old('#cdd5b6', '#e3e6d0', { slope: '#9c4a3e', dorm: 3.3, dormCol: '#d8d4c8', gables: [{ u: 0.5, w: 4.4, h: 1.2, d: 0.2, style: null }], bays: [{ u: 0.5, w: 4.2, d: 0.2, cut: 0.01 }], balc: B([0.8, 4.4], 1.1, 0, 3), ground: 'sssdss', aus: [[0.4, 'PHO', '#5a1836', '#f3e7c6']] })),
+  d42: H(4, 7, 16.8, 21, 4.2, old('#c0cc9e', '#dfe4c8', { slope: '#9c4a3e', dorm: 3.3, dormCol: '#d8d4c8', gables: [{ u: 0.5, w: 4.4, h: 1.2, d: 0.2, style: null }], bays: [{ u: 0.5, w: 4.2, d: 0.2, cut: 0.01 }], balc: B([0.8, 4.4], 1.1, 0, 3), ground: 'sssdss', aus: [[0.4, 'PHO', '#5a1836', '#f3e7c6']] })),
   // 43 (L) · seen 2025: never painted again: grey brown plaster, broad white balconies, red strip of roof
   d43: H(4, 7, 14.3, 22.8, 4.3, put('#a99d8a', '#bbb09c', { slope: '#a04c3e', cornice: 0.25, dirt: 1.6, mend: 3, balc: B([3], 3, 1, 3, SOLID('#e9e7e1')), awn: '#a8303a', awnIf: k => k < 2, ground: 'ssssgss', aus: [[0.25, 'GYROS', '#27407c', '#f4eed8']] })),
   // 44 (R) · seen 2025: blue above, brown grey below, balconies in the middle, terrace behind a red roof
-  d44: H(4, 8, 16.2, 19.8, 4.1, put('#6d96ab', '#8fb0c0', { levels: [[0.25, 'plain', '#7b6d64'], [1, 'plain', '#6d96ab']], frame: 'white', baseCol: '#6c5f57', slope: '#87503f', balc: B([3.5], 2, 1, 3), ground: 'ssssdsss', awn: '#2b2d31', awnIf: k => k > 4, aus: [[0.3, 'SPÄTI', '#e8c522', '#1a1a1a']] })),
+  d44: H(4, 8, 16.2, 19.8, 4.1, put('#87a0ab', '#a3b8c0', { levels: [[0.25, 'plain', '#8f847c'], [1, 'plain', '#87a0ab']], frame: 'white', baseCol: '#7d726a', slope: '#87503f', balc: B([3.5], 2, 1, 3), ground: 'ssssdsss', awn: '#2b2d31', awnIf: k => k > 4, aus: [[0.3, 'SPÄTI', '#e8c522', '#1a1a1a']] })),
   // 45 (L) · seen 2025: coral red with white windows and a white cornice, black awnings, black balconies
   d45: H(4, 8, 19, 22.4, 4.2, put('#c2766c', '#e4cfc4', { frame: 'white', slope: '#a8553f', cornice: 0.6, sill: 2, balc: [...B([1.5], 2, 0, 2), ...B([5.6], 2, 1, 1)], awn: '#2b2d31', awnIf: k => k < 4, ground: 'ssssdsss', aus: [[0.4, 'ANTIK', '#4a2a1c', '#f3d9a8']] })),
   // 46 (R) · seen 2025: white, big black balconies in two columns, frames above the upper ones, red roof
@@ -96,7 +96,7 @@ export const LOOK = {
   // 49 (L) · seen 2025: the yellow twin of 47, the same balconies, the same roof
   d49: H(4, 8, 19.9, 20.4, 4, put('#dcc57f', '#e8d8a4', { slope: '#a8623f', balc: B([1.5, 5.8], 2, 0, 3, SOLID('#d9bd77')), baseCol: '#d9d5c6', ground: 'sssgwwww', aus: [[0.2, 'RÄDER', '#1f1f1f', '#e8c522']] })),
   // 50 (R) · listed school of 1893 and 1894 · seen 2025: red brick, three high storeys, slate roof with skylights, at the right end a gable with arched windows over the gateway
-  d50: { body: 'schule', col: '#96594c', line: '#a96e5e', base: 'schulfuss', baseCol: '#84503f', h0: 4.7, st: 5.5, bay: 2.45, cornice: 0.4, slope: '#5f636b', slopeSkin: 'bitumen', dorm: 0, age: 'old', open: 0.02, flower: 0, mend: 0, at: ({ l, front }) => (front && l < 4 ? { body: 'schulbogen', base: 'schule', cornice: 0 } : {}), aus: [] },
+  d50: { body: 'schule', col: '#9a7a6c', line: '#b08d80', base: 'schulfuss', baseCol: '#8a695d', h0: 4.7, st: 5.5, bay: 2.45, cornice: 0.4, slope: '#5f636b', slopeSkin: 'bitumen', dorm: 0, age: 'old', open: 0.02, flower: 0, mend: 0, at: ({ l, front }) => (front && l < 4 ? { body: 'schulbogen', base: 'schule', cornice: 0 } : {}), aus: [] },
   // 51 (L) · seen 2025: cream, two columns of balconies full of plants, terraces cut into the red roof
   d51: H(4, 8, 18.7, 21.8, 4, put('#e9e2ca', '#f0ebd8', { slope: '#99504a', dorm: 8, dormCol: '#6f4a46', balc: B([1.5, 5.5], 2, 0, 3, SOLID('#b9a27e')), life: 1, flower: 0.2, ground: 'ssdsswws' })),
   // 52 (R) · seen 2025: greige, red roof, three narrow columns of iron balconies
@@ -108,7 +108,7 @@ export const LOOK = {
   // 55 (L) · seen 2025: cream centre, orange sides with balconies, two curved gables of zinc before a steep black roof
   d55: H(4, 7, 18.2, 22.2, 4.2, put('#e4d6b8', '#efe6d0', { slope: '#3f4147', cornice: 0.5, balc: B([1.1, 5], 1.7, 0, 3, SOLID('#d8a873')), bays: [{ u: 0.44, w: 2.5, d: 0.8, cut: 0.05, to: 4 }], gables: [{ u: 0.2, w: 4.6, h: 1.5, shape: 'round', style: null, col: '#dcc4a0' }, { u: 0.75, w: 4.6, h: 1.5, shape: 'round', style: null, col: '#dcc4a0' }], ground: 'ssgssss', aus: [[0.7, 'GLASEREI', '#27407c', '#f4eed8']] })),
   // 57 (L), corner Senefelderstraße · listed, 1893 and 1894 · seen 2025: the show house of the street: white stucco, red fields in the upper floors, two bays, a corner tower with a black cap, slate roof
-  d57: H(4, 11, 25.1, 22.2, 4.6, old('#e6dfcf', '#efe9dc', { levels: [[0.5, 'stucco', '#e6dfcf'], [1, 'stucco', '#b4685b']], cornice: 0.95, belt: 0.35, slope: '#5c6068', roof: '#93a097', bays: [{ u: 0.23, w: 4.4, d: 0.8, cut: 0.6, to: 3, col: '#e6dfcf', balcony: {} }, { u: 0.72, w: 4.4, d: 0.8, cut: 0.6, to: 3, col: '#e6dfcf', balcony: {} }], balc: [...B([4.8], 4, 0, 0, { d: 1 }), ...B([4.8], 2, 1, 2, { d: 0.9 })], gables: [{ u: 0.9, w: 3.4, h: 2.4, d: 0.12, shape: 'round', style: null, col: '#e6dfcf' }], wear: 0.3, ground: 'sssssgsssss', awn: '#c99a96', awnIf: k => k === 1 || k === 2, aus: [[0.2, 'ZAHNARZT', '#f2efe4', '#1f3f63']] })),
+  d57: H(4, 11, 25.1, 22.2, 4.6, old('#e6dfcf', '#efe9dc', { levels: [[0.5, 'stucco', '#e6dfcf'], [1, 'stucco', '#a85c4e']], cornice: 0.95, belt: 0.35, slope: '#5c6068', roof: '#93a097', bays: [{ u: 0.23, w: 4.4, d: 0.8, cut: 0.6, to: 3, col: '#e6dfcf', balcony: {} }, { u: 0.72, w: 4.4, d: 0.8, cut: 0.6, to: 3, col: '#e6dfcf', balcony: {} }], balc: [...B([4.8], 4, 0, 0, { d: 1 }), ...B([4.8], 2, 1, 2, { d: 0.9 })], gables: [{ u: 0.9, w: 3.4, h: 2.4, d: 0.12, shape: 'round', style: null, col: '#e6dfcf' }], wear: 0.3, ground: 'sssssgsssss', awn: '#c99a96', awnIf: k => k === 1 || k === 2, aus: [[0.2, 'ZAHNARZT', '#f2efe4', '#1f3f63']] })),
   // ── Kollwitzstraße and Senefelderstraße to Prenzlauer Allee ──
   // 58, 60 (R), corner Kollwitzstraße · seen 2025: pale grey, red roof, iron balconies, cut corner with balconies
   d58: H(4, 9, 21.7, 20.2, 4.1, put('#dddcdb', '#e8e7e4', { slope: '#ad4238', balc: [...B([1.6], 2.2, 0, 2), ...B([5.4], 1.1, 0, 2)], ground: 'ssssdssss', aus: [[0.3, 'BAR', '#2b1f33', '#ffd76a'], [0.8, 'FALAFEL', '#23524c', '#f6e7cf']] })),
@@ -136,7 +136,7 @@ export const LOOK = {
   d72: H(4, 9, 21.1, 19.6, 4, put('#a98a80', '#bda196', { frame: 'white', slope: '#ba4a3e', balc: B([1.4], 1.7, 0, 3, SOLID('#cdbdb4')), baseCol: '#947770', aus: [[0.3, 'TAVERNA', '#27407c', '#f4eed8'], [0.75, 'DÖNER', '#971f2e', '#ffe9c9']] })),
   // ── Prenzlauer Allee to Winsstraße ──
   // 73, 75 (L) · old hospital site · seen 2025: flats behind a grid of white concrete, deep loggias with dark parapets and green glass, some two storeys high, red gravel on the roof
-  d75: { body: 'raster', col: '#dcdad2', line: '#e6e4dc', base: 'raster', h0: 4.2, st: 3.65, bay: 6.4, cornice: 0.1, belt: 0.1, roof: '#8a6058', roofSkin: 'gravel', at: ({ front }) => (front ? {} : { body: 'streu', base: null, bay: 3.2 }), age: 'new' },
+  d75: { body: 'raster', col: '#dcdad2', line: '#e6e4dc', base: 'raster', h0: 4.2, st: 3.65, bay: 6.4, cornice: 0.1, belt: 0.1, roof: '#8a6058', roofSkin: 'gravel', slope: '#8a6058', slopeSkin: 'gravel', at: ({ front }) => (front ? {} : { body: 'streu', base: null, bay: 3.2 }), age: 'new' },
   // 76 to 80C (R), corner Prenzlauer Allee · seen 2025: one long block of the GDR years, six storeys, house by house white, cream and pale blue, loggias over each door, small round dormers, ochre at the corner
   d76: { body: 'platte', col: '#d9dde0', line: '#cfd2d2', base: 'platte', baseCol: '#a9aaa6', h0: 3.8, st: 3.6, bay: 2.29, cornice: 0.25, belt: 0.1, slope: '#75564e', roof: '#7d7e7e', age: 'mid', stair: null, balc: [{ every: 6, off: 2.5, w: 0.96, from: 0, to: 4, kind: 'loggia', rail: '#8d8f90' }], at: ({ front, l }) => (front && l > 90 ? {} : { balc: null, col: '#d8b26a', base: 'shop', baseCol: '#8f8474' }), aus: [[0.96, 'KIOSK', '#a8343c', '#f4eed8']] },
   // 81 (L), corner Diesterwegstraße · 1930s · seen 2025: white plaster, small windows, loggias in the middle, iron balconies at the left end, a big hipped roof of red tiles
@@ -150,7 +150,7 @@ export const LOOK = {
   // 88 (R) · seen 2025: cool grey, loggias at the ends, balconies with glass, almost black roof with rows of blue skylights
   d88: H(4, 10, 25.8, 19, 3.9, put('#cdcecb', '#dcdcd8', { slope: '#3f4147', bays: [{ u: 0.73, w: 4, d: 0.5, cut: 0.1, to: 3 }], balc: [...LOG(10, '#c2c3c0'), ...B([2.4], 2, 0, 3, { kind: 'glass', rail: '#7d898c' })], ground: 'wwwwgwssww', aus: [[0.65, 'TANZ', '#7a2a5a', '#fff3e4']] })),
   // 90 (R) · seen 2025: brick red plaster with pale frames, two bays that end in balconies, loggias at the ends
-  d90: H(4, 10, 25.2, 21.9, 4, put('#a56d62', '#c9a496', { frame: 'white', slope: '#8f463b', bays: [{ u: 0.19, w: 4, d: 0.7, cut: 0.1, to: 3, balcony: {} }, { u: 0.8, w: 4, d: 0.7, cut: 0.1, to: 3, balcony: {} }], balc: LOG(10, '#95604f'), ground: 'wwwwgwwwww' })),
+  d90: H(4, 10, 25.2, 21.9, 4, put('#ae877d', '#cbb0a6', { frame: 'white', slope: '#8f463b', bays: [{ u: 0.19, w: 4, d: 0.7, cut: 0.1, to: 3, balcony: {} }, { u: 0.8, w: 4, d: 0.7, cut: 0.1, to: 3, balcony: {} }], balc: LOG(10, '#95604f'), ground: 'wwwwgwwwww' })),
   // 92 (R) · seen 2025: white, a flat bay under a round stone hood, narrow balconies on both sides
   d92: H(4, 7, 18.5, 21.9, 4, put('#e6e8e6', '#efefeb', { slope: '#74443a', bays: [{ u: 0.63, w: 3.8, d: 0.5, cut: 0.05, to: 4 }], gables: [{ u: 0.63, w: 3.9, h: 1, d: 0.6, shape: 'round', style: null, col: '#c9c4b4' }], balc: B([0.7, 2.5, 5.9], 1.1, 0, 3), ground: 'wwdwwww' })),
   // 94 (R) · seen 2025: white, a square bay at the left, balconies, four dormers in a black roof
@@ -168,9 +168,9 @@ export const LOOK = {
   d104: H(4, 10, 25.8, 19, 3.9, put('#dde2e6', '#e9ebea', { slope: '#6c443b', bays: [{ u: 0.78, w: 4.2, d: 0.6, cut: 0.1, to: 3, balcony: {} }], balc: [...LOG(10, '#d0d5d8'), ...B([2.4], 2.2, 0, 3)], ground: 'wwwwgwwwww', aus: [[0.7, 'PRAXIS', '#f2efe4', '#1f3f63']] })),
   // ── Ernst-Thälmann-Park ──
   // 101 (L) · house of the former gas works, a house of culture today · seen 2025: yellow brick, two wings with stepped white edges, brown hipped roof, a small gable over the middle
-  d101: { body: 'gelb', col: '#c2ab7c', line: '#d9cba8', base: null, st: 4.2, cornice: 0.5, slope: '#7c665a', slopeSkin: 'pan', roof: '#7c665a', yard: '#c2ab7c', over: 2, age: 'old', open: 0.02, flower: 0, chim: 2, aus: [] },
+  d101: { body: 'gelb', col: '#cbbc98', line: '#d9cba8', base: null, st: 5.6, cornice: 0.5, slope: '#7c665a', slopeSkin: 'pan', roof: '#7c665a', yard: '#cbbc98', over: 2, age: 'old', open: 0.02, flower: 0, chim: 2, aus: [] },
   // behind it · seen 2025: the hall for concerts: a low eight sided building of brown brick with a flat roof
-  d101w: { body: 'wabe', col: '#8c6a58', line: '#6f665c', base: null, st: 6.8, cornice: 0.4, roof: '#6f6b64', slope: '#6f6b64', slopeSkin: 'bitumen', yard: '#8c6a58', over: 2, age: 'mid' }, d101r: { body: 'gelb', col: '#96594c', line: '#a96e5e', base: null, st: 4.2, slope: '#a5533f', yard: '#96594c', over: 2, age: 'old', fine: 0 }, d101s: { body: 'gelb', col: '#96594c', line: '#a96e5e', base: null, st: 5, cornice: 0.3, slope: '#8d8e8c', slopeSkin: 'seam', yard: '#96594c', over: 2, age: 'old', open: 0, flower: 0 },
+  d101w: { body: 'wabe', col: '#8c6a58', line: '#6f665c', base: null, st: 6.8, cornice: 0.4, roof: '#6f6b64', slope: '#6f6b64', slopeSkin: 'bitumen', yard: '#8c6a58', over: 2, age: 'mid' }, d101r: { body: 'gelb', col: '#9a7a6c', line: '#b08d80', base: null, st: 4.2, slope: '#a5533f', yard: '#9a7a6c', over: 2, age: 'old', fine: 0 }, d101s: { body: 'gelb', col: '#9a7a6c', line: '#b08d80', base: null, st: 5, cornice: 0.3, slope: '#8d8e8c', slopeSkin: 'seam', yard: '#9a7a6c', over: 2, age: 'old', open: 0, flower: 0 },
   // ── Greifswalder Straße ──
   // 118 (R), corner · seen 2025: grey brown plaster, bare wall at the cut corner, dark brown roof
   d118: H(4, 14, 36, 23.8, 4.3, put('#c8c0b2', '#d6cfc2', { slope: '#6f4a42', balc: B([3, 9.5], 1.8, 0, 2), ground: 'sssswgwwsssdss', aus: [[0.75, 'BLUMEN', '#24573f', '#f4eed8'], [0.35, 'GEWÜRZE', '#8a2430', '#ffd76a']] })),

@@ -41,8 +41,8 @@ export const EXTRA = {
   d46: c => { const { e, yaw } = c.wall(811, -2241), k = new Build(), { h0, st, bay } = c.o, y = h0 + 3 * st; for (const a of [1.7, 5.3]) for (const s of [-1, 1]) { const [X, Z] = P(e, a * bay + s * (bay - 0.2), 0.55); k.box('#2c2e31', 0.08, 2.9, 0.08, X, y, Z, yaw).box('#2c2e31', 0.08, 0.08, 1.05, X, y + 2.85, Z, yaw); } done(c, k, true); },
   // the gateway of the school under its gable, ledges of cut brick, a frieze of small arches under the eaves
   d50: c => {
-    const { e, y1, yaw } = c.wall(837, -2233.6), m = c.wall(848, -2230.5), k = new Build(), [X, Z] = P(e, e.l / 2, -0.55); k.prism('#96594c', [[-2.1, 0], [2.1, 0], [2.1, 0.7], [1.3, 1.5], [1.3, 2.2], [0, 3.6], [-1.3, 2.2], [-1.3, 1.5], [-2.1, 0.7]], 0.6, X, y1, Z, yaw).cyl('#cbbfa8', 0.55, 0.55, 0.05, X, y1 + 1.2, Z); done(c, k); gate(c, 837, -2233.6, null, 2.5, 4.1, '#b08272');
-    for (const y of [4.6, 10.1]) c.r.on(m.e, 0, m.e.l, y, y + 0.35, 0.14, '#a96e5e'); for (let u = 0.6; u < m.e.l; u += 1.22) { c.r.on(m.e, u - 0.2, u + 0.2, m.y1 - 1.25, m.y1 - 0.6, 0.12, '#7d4a3e'); }
+    const { e, y1, yaw } = c.wall(837, -2233.6), m = c.wall(848, -2230.5), k = new Build(), [X, Z] = P(e, e.l / 2, -0.55); k.prism('#9a7a6c', [[-2.1, 0], [2.1, 0], [2.1, 0.7], [1.3, 1.5], [1.3, 2.2], [0, 3.6], [-1.3, 2.2], [-1.3, 1.5], [-2.1, 0.7]], 0.6, X, y1, Z, yaw).cyl('#cbbfa8', 0.55, 0.55, 0.05, X, y1 + 1.2, Z); done(c, k); gate(c, 837, -2233.6, null, 2.5, 4.1, '#b08272');
+    for (const y of [4.6, 10.1]) c.r.on(m.e, 0, m.e.l, y, y + 0.35, 0.14, '#b08d80'); for (let u = 0.6; u < m.e.l; u += 1.22) { c.r.on(m.e, u - 0.2, u + 0.2, m.y1 - 1.25, m.y1 - 0.6, 0.12, '#82685d'); }
   },
   // a round gable at the corner of Kollwitzstraße, balconies below it
   d54: c => { const { e, y1, yaw } = c.wall(917.6, -2206), k = new Build(), [X, Z] = P(e, e.l / 2, -0.4), pts = [[-3.2, 0], [3.2, 0], [3.2, 1]]; for (let i = 0; i <= 12; i++) pts.push([Math.cos(i / 12 * PI) * 2.7, 1.2 + Math.sin(i / 12 * PI) * 2.5]); pts.push([-3.2, 1]); k.prism('#f1efeb', pts, 0.5, X, y1, Z, yaw).cyl('#39444a', 0.7, 0.7, 0.06, X, y1 + 1.6, Z); k.at(X, y1, Z, yaw).box('#39444a', 1.1, 1.5, 0.06, 0, 0.9, 0.52); k.at(); done(c, k); for (let i = 0; i < 4; i++) c.r.balcony(e, 4, 7.9, c.o.h0 + i * c.o.st, 0.9, c.o.line, { rail: IRON }); },
@@ -56,9 +56,10 @@ export const EXTRA = {
   d59: c => tent(c, 979.4, -2246.2, { r: 1.9 }),
   // a round end of glass at the corner, a tube of glass before the stairs, fins of zinc along the roof
   d62: c => {
-    const { e, y1, yaw } = c.wall(1008, -2186), w = c.wall(990, -2191), { h0, st } = c.o, k = new Build(), [X, Z] = c.at(1011.6, -2183.6), R = 3.9, n = 9, at = i => { const a = (68 + i * 150 / n) * PI / 180; return [X + Math.sin(a) * R, Z + Math.cos(a) * R]; };
-    for (let i = 0; i < n; i++) c.f.wall(at(i), at(i + 1), h0, y1, '#cbbba2', 'band', { st: (y1 - h0) / 6, from: h0, bay: 1.36 }); k.cyl('#8d8478', 0.45, 0.45, h0, X + 1.4, 0, Z - 2.9, 12); for (let i = 0; i <= 6; i++) k.cyl('#d6c8b2', R + 0.18, R + 0.18, 0.22, X, h0 + i * (y1 - h0) / 6 - 0.1, Z, 28); k.cyl('#7f8f9c', R + 0.8, R + 0.8, 0.16, X, y1 + 2.4, Z, 28).cyl('#9aa3a8', 0.1, 0.1, 2.4, X, y1, Z, 6);
+    const { e, y1, yaw } = c.wall(1008, -2186), w = c.wall(990, -2191), { h0, st } = c.o, k = new Build(), [X, Z] = c.at(1011.6, -2183.6), R = 3.9, n = 5, at = i => { const a = (68 + i * 150 / n) * PI / 180; return [X + Math.sin(a) * R, Z + Math.cos(a) * R]; };
+    for (let i = 0; i < n; i++) c.f.wall(at(i), at(i + 1), h0, y1, '#cbbba2', 'bandrund', { st: (y1 - h0) / 6, from: h0, bay: 2.02 }); k.cyl('#8d8478', 0.45, 0.45, h0, X + 1.4, 0, Z - 2.9, 12); for (let i = 0; i <= 6; i++) k.cyl('#d6c8b2', R + 0.18, R + 0.18, 0.22, X, h0 + i * (y1 - h0) / 6 - 0.1, Z, 28); k.cyl('#7f8f9c', R + 0.8, R + 0.8, 0.16, X, y1 + 2.4, Z, 28).cyl('#9aa3a8', 0.1, 0.1, 2.4, X, y1, Z, 6);
     const [A, B] = P(w.e, w.e.l * 0.45, 0.25), T = 1.35; for (let i = 0; i < 6; i++) { const a = i * PI / 3 + yaw - PI / 2, q = t => [A + Math.sin(t) * T, B + Math.cos(t) * T]; c.f.wall(q(a), q(a + PI / 3), h0, y1 + 1.2, '#56646c', 'night', { st: 3.15, bay: 1.35 }); } k.cyl('#9aa3a8', T + 0.12, T + 0.12, 0.25, A, y1 + 1.15, B, 16);
+    for (const q of [e, w.e]) { c.f.wall(P(q, 0.4, -2), P(q, q.l - 0.4, -2), y1, y1 + 2.3, '#4b4f52', 'glass', { st: 2.3 }); const [U, V] = P(q, q.l / 2, -5.6); k.box('#6d7276', q.l - 1, 2.35, 7, U, y1, V, q.yaw); }
     for (const q of [e, w.e]) for (let u = 0.5; u < q.l; u += 1.15) { const [U, V] = P(q, u, 0.1); k.box('#7f8f9c', 0.09, 0.28, 2, U, y1 + 2.3, V, q.yaw); } for (const q of [e, w.e]) { const [U, V] = P(q, q.l / 2, 0.9); k.box('#7f8f9c', q.l, 0.14, 0.12, U, y1 + 2.35, V, q.yaw); } done(c, k);
   },
   // number 67: cream with brick red stripes, a deep field of loggias, a bay at the right, a salmon storey set back under a blue edge
@@ -90,6 +91,6 @@ export const EXTRA = {
   d96: c => corner(c, 1411.5, -1979, { d: 0.9 }),
   d98a: c => corner(c, 1432.4, -1966.7, { from: 4, to: 4, d: 0.8 }),
   // the villa of the gas works: white stepped edges on the wings, the small gable over the middle of the street side
-  d101: c => { const { e, y1, yaw } = c.wall(1578.6, -1975.2), k = new Build(), [X, Z] = P(e, e.l / 2, -0.4); k.prism('#c2ab7c', [[-1.7, 0], [1.7, 0], [1.7, 1.1], [0, 2.7], [-1.7, 1.1]], 0.5, X, y1, Z, yaw).cyl('#2b3034', 0.4, 0.4, 0.05, X, y1 + 1, Z); done(c, k); },
+  d101: c => { const { e, y1, yaw } = c.wall(1578.6, -1975.2), k = new Build(), [X, Z] = P(e, e.l / 2, -0.4); k.prism('#cbbc98', [[-1.7, 0], [1.7, 0], [1.7, 1.1], [0, 2.7], [-1.7, 1.1]], 0.5, X, y1, Z, yaw).cyl('#2b3034', 0.4, 0.4, 0.05, X, y1 + 1, Z); done(c, k); },
   d118: c => { const { e, y1 } = c.wall(1681.2, -1818.8); patch(c, e, 0.1, e.l - 0.1, c.o.h0 + 0.3, y1 - 0.7, '#beb5a6', 'wall'); },
 };
