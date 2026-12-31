@@ -1,4 +1,24 @@
-// Berlin Life — schlossstrasse/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street.
-export const PLATES = [];
-export const LINES = [];
-export const SCENES = [];
+// Berlin Life — schlossstrasse/stories: plates to read, what people say in passing, two street scenes. Everybody in it is invented; what stands on a plate is certain (monument office of Berlin). Format: docs/STREETS.md, src/data/encountersBerlin.js.
+const round = (x, z, r) => (_, E) => Math.hypot((E.px ?? 1e6) - x, (E.pz ?? 1e6) - z) < r, Z = 'ABCDEFGIKLMOPRSVWYZ-', NORTH = round(-5680, 6110, 150), MIDDLE = round(-5960, 6590, 150);
+
+export const SCENES = [
+  { id: 'sl-umtausch', zone: Z, w: 2.2, hours: [10, 20], again: 5, when: NORTH, at: ['walk', 'plaza', 'wall', 'station'], cast: [{ k: 'f_old', seed: 57101, at: [-0.4, 0], name: 'Frau Wendland with four bags' }, { k: 'm_shirt', seed: 57102, at: [0.7, 0.1], face: -0.4, name: 'Her nephew' }], props: [['bags', 0.2, 0.5]], call: ['It was not this one. It had an escalator.'], label: 'Which shop are you looking for?',
+    async talk(c) { const a = await c.ask('“We bought a kettle,” says the nephew. “In a shopping centre, on the second floor, beside a fountain.” Frau Wendland looks up the street. “There are four of them. And they have all taken the fountain away.”', ['Look at the receipt', 'Start at the top and walk down', 'What is wrong with the kettle?']); if (a === 0) { await c.ask('She finds it in bag three. Everybody reads. “Kiel,” says the nephew. “Aunt Hilde, you bought this in Kiel.” She thinks about it. “That is why the sea was there.”'); c.rep(2, 'Kettle identified'); } else if (a === 1) await c.ask('“That is what we did yesterday,” he says. “Today we have these three bags more. And still the kettle.”'); else await c.ask('“Nothing,” she says. “It whistles in F. My old one whistled in G. You would not believe what that does to a morning.”'); } },
+  { id: 'sl-bank', zone: Z, w: 2, hours: [11, 19], again: 5, when: MIDDLE, at: ['walk', 'bench', 'wall', 'plaza'], cast: [{ k: 'm_old', seed: 57105, at: [0, 0], name: 'Man guarding a pram and two coats' }], call: ['Five minutes, she said. That was at noon.'], label: 'Are you waiting for somebody?',
+    async talk(c) { const a = await c.ask('“For my wife, my daughter and my granddaughter,” he says. “One is trying on shoes, one is holding the shoes and one is crying about the shoes.” He looks into the pram. There is a lamp in it.', ['Wait with him (10 min)', 'Why a lamp?', 'You could go home']); if (a === 0) { c.time(10); await c.ask('You count green houses. There is one. You count people with ice cream. There are thirty. “A good street to sit in,” he says. “You see everything, and somebody else pays for it.”'); c.rep(3, 'Kept him company'); } else if (a === 1) await c.ask('“It was reduced. The child can walk.”'); else await c.ask('“With two coats and a lamp? They would think that I had moved out.”'); } },
+];
+const T = (t, when) => [t, { only: ['Steglitz'], ...(when ? { when } : {}) }];
+export const LINES = [
+  T('I parked in one shopping centre and came out of another. The car is still thinking about it.', [10, 21]), T('That castle is younger than my bicycle.'), T('He runs on the roof up there. Round and round, over the shoe department.', [7, 22]), T('The ground floor changes every year. Nobody ever looks at the second floor, and that is the pretty one.'),
+  T('Meet me at the green house. No, the really green one.'), T('We only need socks. Remember that. Socks.', [10, 20]), T('In the sixties you came here to be seen. Now you come here because the lift works.'), T('The motorway goes over the street, the U-Bahn goes under it, and I am standing in the middle with an ice cream.', [11, 21]),
+  T('My tailor, my dentist and my bakery are in the same house. I never see the rest of Berlin.', [8, 19]),
+];
+/** [house, x, z near which wall, title, text] */
+export const PLATES = [
+  ['s106', -5851, 6443, 'Schloßstraße 106', 'Built in 1873 by Gustav Witz, who was the owner, the designer and the builder in one person. Three storeys were a tall house here then. Today it is one of the smallest in the street.'],
+  ['s21', -5893, 6450, 'Schloßstraße 21', 'A business house of 1959 and 1960 by the architects Klaus Hendel and Horst Haseloff. The client was Salamander, who sold shoes. It is listed as a monument like the old houses beside it.'],
+  ['s26', -5934, 6516, 'Schloßstraße 26', 'Flats and shops, built in 1901 and 1902 by the master bricklayer Robert Metzger. Six years later he also built the house at the corner of Albrechtstraße.'],
+  ['s97', -5957, 6611, 'Schloßstraße 97', 'Built in 1906 and 1907 to plans by Fritz Redlin and Erich Jahnke for the merchant Moritz Feidt. It was altered in 1952 and in 1960.'],
+  ['s38', -6143, 6828, 'Pavilion of 1951', 'Curt Hans Fritzsche designed this round showroom for Eduard Winter, the general agent for Volkswagen. New cars stood behind the glass, six years after the war.'],
+  ['s48', -6280, 7071, 'Gutshaus Steglitz', 'Built from 1801 to 1804 for the cabinet councillor Karl Friedrich von Beyme. David Gilly and Heinrich Gentz are named as the architects. It is a house from the time when Steglitz was a village.'],
+];
