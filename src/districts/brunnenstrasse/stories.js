@@ -1,4 +1,26 @@
-// Berlin Life — brunnenstrasse/stories: PLATES to read on the wall [house, x, z, title, text], LINES of passers-by, SCENES in the street.
-export const PLATES = [];
-export const LINES = [];
-export const SCENES = [];
+// Berlin Life — brunnenstrasse/stories: plates to read, what people say in passing, street scenes. Everybody in it is invented; what stands on a plate is certain (monument office of Berlin, architects' data).
+// Nothing begins within 130 m of the Wall memorial at Bernauer Straße.
+const round = (x, z, r) => (_, E) => { const a = E.px ?? 1e6, b = E.pz ?? 1e6; return Math.hypot(a - x, b - z) < r && Math.hypot(a + 775, b + 2085) > 130; }, Z = 'ABCDEFGIKLMOPRSVWYZ-';
+const LETTERS = round(-520, -1315, 110), SLAB = round(-895, -2400, 150);
+
+export const SCENES = [
+  { id: 'bn-land', zone: Z, w: 2.2, hours: [9, 21], again: 5, when: LETTERS, at: ['walk', 'plaza', 'wall', 'station'], cast: [{ k: 'f_old', seed: 52801, at: [-0.4, 0], name: 'Woman with a shopping trolley' }, { k: 'm_hoodie', seed: 52802, at: [0.7, 0.1], face: -0.4, name: 'Young man with a map' }], call: ['Excuse me, did they move the house?'], label: 'Which house?',
+    async talk(c) { const a = await c.ask('“It says that this house used to stand in another country,” says the young man. “How do you carry a house over a border?” The woman looks at him for a long time. “You leave it where it is and wait.”', ['That is the whole joke', 'And you, did you move?', 'Wait for how long?']); if (a === 0) await c.ask('“It is not a joke,” she says. “It is an address.” Then she laughs after all.'); else if (a === 1) { await c.ask('“Third floor, since 1968. I have had three kinds of money and one kitchen.” She pats the trolley. “The kitchen was the best of them.”'); c.rep(2, 'Third floor, one kitchen'); } else await c.ask('“Twenty-eight years. But we did not know that. Otherwise I would have brought a chair.”'); } },
+  { id: 'bn-turm', zone: Z, w: 2, hours: [8, 20], again: 5, when: SLAB, at: ['walk', 'wall', 'green', 'bench'], cast: [{ k: 'm_old', seed: 52805, at: [0, 0], name: 'Herr Wuttke, ninth floor' }], props: [['bags', 0.7, 0.1]], call: ['Red tower or red tower, that is the question.'], label: 'Are you lost?',
+    async talk(c) { const a = await c.ask('“I have lived here since the paint was wet. Every entrance has a red tower. They said: then everybody will find his door.” He looks along the slab. “Everybody finds a door.”', ['Carry the bags up (10 min)', 'Which one is yours?', 'Paint yours blue']); if (a === 0) { c.time(10); await c.ask('It is the third tower. From the ninth floor you see the park, the old works and both halves of the city, and you cannot tell where one stops. You get a pickled egg.'); c.rep(3, 'Third tower, ninth floor'); } else if (a === 1) await c.ask('“The one where somebody shouts when I ring the wrong bell. Then I know it is the next one.”'); else await c.ask('“My grandson said the same. I told him: then they will all want one.”'); } },
+];
+const T = (t, when, only = ['Mitte', 'Gesundbrunnen']) => [t, { only, ...(when ? { when } : {}) }];
+export const LINES = [
+  T('There was a spa at the top of this street once. Now there is a shopping centre. People still go there to feel better.', null, ['Gesundbrunnen']), T('Down here a coffee, up there a tea. Same street, half the price.'), T('The opening is at seven. The art is at eight. The wine is at half past six.', [16, 22], ['Mitte']),
+  T('That is not scaffolding, that is the front. I asked.', null, ['Mitte']), T('Four red towers, and the lift is broken in the fifth. Do not think about it.', null, ['Gesundbrunnen']), T('My grandfather made motors behind that gate. My daughter makes apps there. Both came home and said nothing.', null, ['Gesundbrunnen']),
+  T('Uphill it is called Brunnenstraße. Downhill it is called finally.'), T('I know the U8. If it smells of rolls, you are awake too early.', [4, 9]), T('She sells one lamp. In a shop as big as my flat. Next week it will be another lamp.', [11, 20], ['Mitte']),
+];
+/** [house, x, z near which wall, title, text] */
+export const PLATES = [
+  ['b19', -595, -1523, 'Kaufhaus Jandorf', 'Built in 1903 and 1904 to plans by Lachmann and Zauber for Adolf Jandorf, who opened the Kaufhaus des Westens three years later. In 1926 Hermann Tietz took over. In the days of the GDR its fashion institute worked in this house.'],
+  ['b22', -599, -1546, 'Brunnenstraße 22', 'From 1845, one of the oldest houses outside the former Rosenthaler Tor. A bricklayer, Heinrich Merseburg, had it built. The stairs still start in the gateway, as they did before staircases got a room of their own.'],
+  ['b181', -573, -1386, 'Brunnenhof', 'A steel frame of 1909, so that every tenant could put the walls where they were needed. Shops below, workshops above, and one of the most modern cinemas of its day.'],
+  ['b188', -527, -1292, 'Industriehaus Rosenthaler Tor', 'Three old plots became one house in 1910 and 1911. The ground lies crooked. The builders set the southern end of the front back a little, so that the gate could stand in the middle.'],
+  ['b9', -510, -1307, 'Brunnenstraße 9', 'An investor gave up in the 1990s and left a cellar with bare steel. The architects Brandlhuber and partners built on top of it and kept what was there. Each floor meets the floors of the neighbours, and those do not lie at the same height.'],
+  ['b115', -980, -2511, 'Brunnenstraße 115', 'Built in 1885 and 1886 for the owners of an engine works in the yard. Around 1880 many grand houses went up in this part of the street. This one is left.'],
+];
