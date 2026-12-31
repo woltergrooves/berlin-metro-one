@@ -282,7 +282,7 @@ export function groundMat(cover, ao, street, cut = null, deep = LOOK3D.deep) {  
             float h = nz * .72 + vn(vQ * 3.3 + 3.) * .28, low = asph > .5 ? .25 * smoothstep(1.15, .2, dk) + .10 * gTr + gDip : kind < 9.5 ? .16 * smoothstep(1.15, .2, dk) : .05 * smoothstep(.7, .1, dk) + .02; if (asph < .5 && fdw < 40.) low += .22 * clamp(1. - gJ / max(textureLod(gndC, vec3(vQ * vL.y, vL.x), 7.).g, .01), -.5, 1.) * smoothstep(40., 15., fdw);
             if (asph > .5) low += .025 * clamp(gJ * 16. - 1., -1., 1.) * smoothstep(30., 8., fdw); float lvl = h + low - hold - .80 - .25 * (1. - wt); gPud = smoothstep(.0, .035, lvl) * fade; damp = smoothstep(-.13, .0, lvl); gWet = clamp((wt - (1. - wt) * 1.6 * (1. - h)) * 1.6 + damp * wt, 0., 1.); if (kind > 9.5 && kind < 17.5) gWet *= mix(.3, 1., smoothstep(.50, .60, a0.r + (h - .5) * .1));   // the foot of a house keeps the pavement dry
 #else
-            gPud = smoothstep(.62, .68, nz - hold) * smoothstep(.35, .9, wt) * fade; gWet = wt;
+            gPud = smoothstep(.70, .77, nz - hold) * smoothstep(.35, .9, wt) * fade; gWet = wt;
 #endif
             float dull = gR > .5 ? 1. : .4; diffuseColor.rgb *= mix(1., .54, gWet * dull) * mix(1., .80, damp * dull * wt) * mix(1., .62, gPud); gR = mix(gR, .40 - .07 * gTr, gWet * .92); gR = mix(gR, .05, gPud); gN = mix(gN, vec3(0., 1., 0.), .45 * gWet);
             if (gPud > .01) { vec2 rp = vec2(0.);
