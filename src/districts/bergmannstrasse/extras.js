@@ -15,9 +15,11 @@ function bay(c, x, z, r, y0, y1, a, b, n = 3) {
 }
 /** A roof of green copper that bows out over the street: its lower edge is an arc, its upper edge straight. */
 const copper = (x, z, bow) => c => {
-  const w = c.wall(x, z), e = w.e, y0 = c.o.eave + 1.7, y1 = y0 + 3.2, n = 12, s = i => Math.sin(i / n * PI), C = ['#7fa892', '#8bb39c', '#769d88'];
-  for (let i = 0; i < n; i++) { const a = i / n * e.l, b = (i + 1) / n * e.l, L = [V(e, a, y0 + 0.2 * s(i), 0.25 + bow * s(i)), V(e, b, y0 + 0.2 * s(i + 1), 0.25 + bow * s(i + 1)), V(e, b, y1 + 0.6 * s(i + 1), -3), V(e, a, y1 + 0.6 * s(i), -3)]; c.f.face(L, C[i % 3], 'seam'); c.f.face([L[0], L[1], V(e, b, y0, -0.4), V(e, a, y0, -0.4)], '#4f6158', 'wall', (X, Y) => Y > 0); }
-  for (const u of [0, e.l]) c.f.face([V(e, u, y0, 0.25), V(e, u, y1, -3), V(e, u, y0 - 0.2, -3)], '#6a8f7c', 'wall', (X, Y, Z) => (X * e.t[0] + Z * e.t[1]) * (u ? 1 : -1) < 0);
+  const w = c.wall(x, z), e = w.e, y0 = c.o.eave + 1.7, n = 12, s = i => Math.sin(i / n * PI), C = ['#7fa892', '#8bb39c', '#769d88'];
+  // three rows of points: the bowed edge, over the head of the wall, the ridge behind it
+  const Q = [i => V(e, i / n * e.l, y0 + 0.2 * s(i), 0.3 + bow * s(i)), i => V(e, i / n * e.l, 23.3 + 0.3 * s(i), 0.28 + bow * 0.2 * s(i)), i => V(e, i / n * e.l, 24.4 + 0.5 * s(i), -3)];
+  for (let i = 0; i < n; i++) { for (const k of [0, 1]) c.f.face([Q[k](i), Q[k](i + 1), Q[k + 1](i + 1), Q[k + 1](i)], C[i % 3], 'seam'); c.f.face([Q[0](i), Q[0](i + 1), V(e, (i + 1) / n * e.l, y0, -0.4), V(e, i / n * e.l, y0, -0.4)], '#4f6158', 'wall', (X, Y) => Y > 0); }
+  for (const u of [0, n]) c.f.face([Q[0](u), Q[1](u), Q[2](u), V(e, u / n * e.l, y0 - 0.2, -3)], '#6a8f7c', 'wall', (X, Y, Z) => (X * e.t[0] + Z * e.t[1]) * (u ? 1 : -1) < 0);
   // the loggia under it: a dark wall set back, a railing, thin posts
   patch(c, e, 0.1, e.l - 0.1, c.o.eave, y0 + 0.1, '#3a4042', 'bogen', { st: 1.8 }, 0.04); const r = c.r; r.on(e, 0, e.l, c.o.eave - 0.05, c.o.eave + 0.12, 0.55, c.o.line); r.on(e, 0.05, e.l - 0.05, c.o.eave + 0.95, c.o.eave + 1.02, 0.5, '#2f3634', 0.45); for (let u = 0.1; u < e.l; u += 1.25) r.on(e, u - 0.03, u + 0.03, c.o.eave + 0.1, y0 + 0.1, 0.5, '#2f3634', 0.44);
 };
@@ -50,6 +52,9 @@ export const EXTRA = {
     for (const [g, at] of [[e, e.l - 6], [q, 5]]) { const [x, z] = P(g, at, 0); k.at(x, 0, z, g.yaw).box(S, 3.9, 5.3, 0.35, 0, 0, 0.17).box('#4a3428', 1.9, 3.3, 0.1, 0, 0.3, 0.36).box(S, 4.3, 0.5, 1.1, 0, 4.4, 0.5).prism(S, [[-2, 0], [2, 0], [0, 1.5]], 0.6, 0, 4.9, 0.1).box('#9a917d', 4, 0.3, 1.5, 0, 0, 0.75).columns(S, 2, 2.9, 0.24, 4.1, 0, 0.3, 0.75, 'ionic'); } k.at(); c.far.add(k.mesh(M.stone()));
   },
   // Südstern: round balconies up the corner
-  b52: c => { const [X, Z] = c.at(-280.6, 3384.6), k = new Build(); for (let i = 0; i < 4; i++) { const y = 4.3 + i * 4.35; k.cyl('#eceaee', 1.9, 2.1, 0.25, X, y - 0.2, Z, 20).cyl('#dcd9de', 2.05, 2.05, 0.95, X, y + 0.05, Z, 20); } k.cyl('#eceaee', 2.2, 2.2, 0.3, X, 21.6, Z, 20).lathe('#4d515d', [[2.2, 0], [2, 1.2], [1.3, 2.4], [0.4, 3.1], [0.01, 4]], X, 21.9, Z, 20).cyl('#cfccd2', 1.2, 1.2, 21.6, X, 0, Z, 14); c.far.add(k.mesh(M.stone())); },
+  b52: c => {
+    const e = c.wall(-296, 3387).e, [X, Z] = P(e, e.l - 0.2, -0.2), k = new Build(); for (const u of [0.3, 0.86]) patch(c, e, u * e.l - 2.2, u * e.l + 2.2, 21.8, 26.1, '#eceaee', 'eng', { st: 4.3, bay: 2.2 }, 0.16);
+    k.cyl('#dcd9de', 0.5, 1.9, 0.9, X, 3.3, Z, 20); for (let i = 0; i < 4; i++) { const y = 4.3 + i * 4.35; k.cyl('#eceaee', 1.9, 2.05, 0.25, X, y - 0.1, Z, 20).cyl('#dcd9de', 2, 2, 0.95, X, y + 0.15, Z, 20).cyl('#6f6c74', 1.88, 1.88, 0.02, X, y + 1.1, Z, 20); } k.cyl('#eceaee', 2.1, 2.1, 0.25, X, 21.6, Z, 20).lathe('#4d515d', [[2.1, 0], [1.5, 0.7], [0.01, 1]], X, 21.85, Z, 20); c.far.add(k.mesh(M.stone()));
+  },
   bx_13: stones,
 };
