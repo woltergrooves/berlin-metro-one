@@ -89,4 +89,6 @@ Known limits of the builder: kudamm (`bend`) and kmallee (`lib.js`) still have s
 
 **Dirt and rain (31 Dec 2026).** The painted sheets of the whole city have a splash zone at the foot and dark runs under the sills by themselves, as much as `wearAt` says (`ROUGH`, CityMaterials.js, for shader and page). In rain the foot and the west side of every front get darker. Grey is grey in the shade now (`PLASTER`): do not make a grey wall warmer to fight the blue. A dark brown `slope` (like `#5a4030`) stays brown.
 
+**Winter (31 Dec 2026).** From November to March `streetdetail.js` keeps windows shut and flower boxes empty.
+
 **Trees and reds (31 Dec 2026).** Trees along a front are thinned by the city itself (`settle`, TreeKinds.js): do not clear them by hand to show a house. Dark reds and clinker no longer glow (`REDS`): give the real colour, a grey-brown stand-in now looks grey-brown.
