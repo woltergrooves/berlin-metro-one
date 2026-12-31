@@ -11,8 +11,8 @@ export const EXTRA = {
   b121: c => {
     const { e, yaw } = c.wall(383, -5463), m = e.l / 2, k = new Build(), W = '#eeece6', L = '#f6f4ee', y = 17.6, [X, Z] = P(e, m, 0);
     // the round gable in front of a barrel of zinc
-    k.prism('#8f999f', bow(m + 0.35, 5.35), 6.5, ...[P(e, m, -6.6)].flatMap(q => [q[0], y, q[1]]), yaw).prism(L, bow(m + 0.1, 5.05), 0.24, X, y, Z, yaw).prism(W, bow(m - 0.45, 4.55), 0.08, ...[P(e, m, 0.22)].flatMap(q => [q[0], y + 0.12, q[1]]), yaw);
-    k.prism('#4d5157', [[-m - 0.4, 0], [m + 0.4, 0], [0, 6.7]], 0.3, ...[P(e, m, -0.32)].flatMap(q => [q[0], 22.5, q[1]]), yaw);
+    k.prism('#8f999f', bow(m + 0.35, 7.95), 6.5, ...[P(e, m, -6.6)].flatMap(q => [q[0], y, q[1]]), yaw).prism(L, bow(m + 0.1, 7.6), 0.24, X, y, Z, yaw).prism(W, bow(m - 0.5, 6.95), 0.08, ...[P(e, m, 0.22)].flatMap(q => [q[0], y + 0.12, q[1]]), yaw);
+    k.prism('#8f999f', [[-m - 0.1, -0.3], [m + 0.1, -0.3], [m + 0.1, 0.1], [0, 2.95], [-m - 0.1, 0.1]], 0.1, X, 22.7, Z, yaw);
     // round dormers of zinc over red brown windows, four on each wing
     for (const [x, z] of [[380, -5477], [387.5, -5450]]) { const w = c.wall(x, z).e; for (let i = 0; i < 4; i++) { const [a, b] = P(w, (i + 0.5) * w.l / 4, -2.3); k.prism('#8f999f', bow(0.98, 0.8, 8).map(q => [q[0], q[1] + 1.5]), 1.95, a, 18.1, b, w.yaw); k.at(a, 18.1, b, w.yaw).box('#8f5a50', 1.7, 1.55, 1.85, 0, 0, 0.92).box('#efece4', 1.15, 1.3, 0.06, 0, 0.15, 1.86).box('#2c2f30', 0.46, 1.1, 0.06, -0.27, 0.25, 1.89).box('#2c2f30', 0.46, 1.1, 0.06, 0.27, 0.25, 1.89); k.at(); } }
     // door with a round head over the steps
@@ -23,11 +23,11 @@ export const EXTRA = {
     // front garden: grass behind a low wall with pillars, open in the middle
     k.at(X, 0, Z, yaw); for (const q of [-1, 1]) { k.box('#66804a', 16.5, 0.5, 5.6, q * 10.6, -0.42, 3.3).box('#cfcabd', 16.8, 1, 0.3, q * 10.7, -0.45, 6.3); for (let i = 0; i < 6; i++) k.box('#dedacf', 0.5, 1.75, 0.5, q * (2.5 + i * 3.32), -0.45, 6.3); k.box('#3a3634', 16.6, 0.05, 0.05, q * 10.7, 1.05, 6.3); } k.at();
     c.far.add(k.mesh(M.stone())); const G = (u, d) => { const [x, z] = P(e, m + u, d); return [x + c.m[0], z + c.m[1]]; }; for (const q of [-1, 1]) c.solid([G(q * 2.3, 6.3), G(q * 19, 6.3)], true);
-    for (const [t, w, h, yy] of [['WAISENHAUS', 5.4, 0.62, 20.5], ['DER JÜDISCHEN GEMEINDE', 8.4, 0.52, 19.6], ['IN BERLIN', 3.4, 0.5, 18.8]]) c.word(t, w, h, 383, -5463, yy, { color: '#5c5852', font: '600 {s}px Georgia, serif', d: 0.34, far: 1 });
+    for (const [t, w, h, yy] of [['WAISENHAUS', 5.8, 0.75, 21.9], ['DER JÜDISCHEN GEMEINDE', 8.6, 0.6, 20.7], ['IN BERLIN', 3.6, 0.58, 19.6]]) c.word(t, w, h, 383, -5463, yy, { color: '#4a4640', font: '700 {s}px Georgia, serif', d: 0.34, far: 1 });
   },
   // no. 6: the survey was made while the corner was a building site and shows one storey: the three upper ones are put on here
   b6: c => {
-    const f = c.f, S = '#cdd5da', y0 = 3.2, y1 = 15.8, R = [[296, -5578], [304, -5582], [306, -5585], [298, -5599], [287.6, -5593.6], [289.6, -5587.4]].map(p => c.at(...p)), k = new Build(); R.forEach((a, i) => { const b = R[(i + 1) % R.length], road = i < 3; if (i === 5) return; f.wall(a, b, y0, y1, road ? S : '#d8d2c2', road ? 'stucco' : i === 3 ? 'endwall' : 'court', { st: 4.2, bay: 2.7 }); if (road) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], yaw = Math.atan2(-t[1], t[0]), X = (a[0] + b[0]) / 2, Z = (a[1] + b[1]) / 2; k.at(X, 0, Z, yaw).box('#e6e9ea', L + 0.7, 0.34, 0.95, 0, y1 - 0.3, 0.05).box('#e6e9ea', L + 0.4, 0.3, 0.55, 0, y1 - 0.62, 0.05); for (const y of [7.4, 11.6]) k.box('#e6e9ea', L + 0.2, 0.16, 0.36, 0, y - 0.1, 0); k.at(); } });
+    const f = c.f, S = '#bccbd6', y0 = 3.2, y1 = 15.8, R = [[296, -5578], [304, -5582], [306, -5585], [298, -5599], [287.6, -5593.6], [289.6, -5587.4]].map(p => c.at(...p)), k = new Build(); R.forEach((a, i) => { const b = R[(i + 1) % R.length], road = i < 3; if (i === 5) return; f.wall(a, b, y0, y1, road ? S : '#d8d2c2', road ? 'stucco' : i === 3 ? 'endwall' : 'court', { st: 4.2, bay: 2.7 }); if (road) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], yaw = Math.atan2(-t[1], t[0]), X = (a[0] + b[0]) / 2, Z = (a[1] + b[1]) / 2; k.at(X, 0, Z, yaw).box('#e6e9ea', L + 0.7, 0.34, 0.95, 0, y1 - 0.3, 0.05).box('#e6e9ea', L + 0.4, 0.3, 0.55, 0, y1 - 0.62, 0.05); for (const y of [7.4, 11.6]) k.box('#e6e9ea', L + 0.2, 0.16, 0.36, 0, y - 0.1, 0); k.at(); } });
     const top = [c.at(296.5, -5588)][0], up = R.map(p => [p[0] + (top[0] - p[0]) * 0.55, p[1] + (top[1] - p[1]) * 0.55]); R.forEach((a, i) => { const j = (i + 1) % R.length, b = R[j]; f.face([[a[0], y1, a[1]], [b[0], y1, b[1]], [up[j][0], 18.2, up[j][1]], [up[i][0], 18.2, up[i][1]]], '#7d8184', 'bitumen'); }); f.flat([up], 18.2, '#6b6f72', 'bitumen'); c.far.add(k.mesh(M.stone()));
   },
   // the middle of the post office: four half columns between the great windows and a pointed gable of plaster and stone
@@ -38,7 +38,7 @@ export const EXTRA = {
   },
   // 112A: a round tower of blue glass at the corner of Borkumstraße, rings of pale metal, a lantern on top
   b112a: c => {
-    const [X, Z] = c.at(429.4, -5085.4), r = 4.1, n = 18, k = new Build(), q = (i, R) => [X + Math.sin(i / n * 2 * PI) * R, Z + Math.cos(i / n * 2 * PI) * R]; for (let i = 0; i < n; i++) { c.f.wall(q(i, r), q(i + 1, r), 4.4, 22.6, '#8fb9cf', 'glass', { st: 3.3 }); c.f.wall(q(i, 2.4), q(i + 1, 2.4), 22.6, 25, '#dfe5e7', 'glass', { st: 2.4 }); }
+    const [X, Z] = c.at(429.4, -5085.4), r = 4.1, n = 18, k = new Build(), q = (i, R) => [X + Math.sin(i / n * 2 * PI) * R, Z + Math.cos(i / n * 2 * PI) * R]; for (let i = 0; i < n; i++) { c.f.wall(q(i, r), q(i + 1, r), 4.4, 22.6, '#8fb9cf', 'turm', { st: 3.3 }); c.f.wall(q(i, 2.4), q(i + 1, 2.4), 22.6, 25, '#dfe5e7', 'wall', {}); }
     for (const y of [4.3, 7.7, 11, 14.3, 17.6, 20.9, 22.7]) k.cyl('#d5dde0', r + 0.14, r + 0.14, 0.24, X, y, Z, n); k.cyl('#aab9c0', r + 0.7, r + 0.7, 0.14, X, 23.5, Z, 24).cyl('#c8ced0', 2.9, 2.9, 0.22, X, 24.9, Z, 24).spire('#c8ced0', 2.7, 1.3, X, 25.1, Z, 24); for (let i = 0; i < 6; i++) { const [x, z] = q(i * 3, 3.6); k.cyl('#8f9698', 0.24, 0.24, 4.4, x, 0, z, 10); } k.cyl('#7f8a90', 2.6, 2.6, 4.3, X, 0, Z, 18); c.far.add(k.mesh(M.stone()));
   },
   // the waiting hall: a small green lantern on the roof
