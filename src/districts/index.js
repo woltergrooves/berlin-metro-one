@@ -115,6 +115,7 @@ const LOAD = {
   altkoepenick: () => import('./altkoepenick/index.js'),
   gruenstrasse: () => import('./gruenstrasse/index.js'),
   berliner: () => import('./berliner/index.js'),
+  stationhalls: () => import('./stationhalls/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */
