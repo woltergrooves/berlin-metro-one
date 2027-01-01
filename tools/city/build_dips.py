@@ -299,7 +299,7 @@ def lay(main,first,HAND):
             M=np.zeros((HH,W),bool);stroke(M,[(x0,z0),(x1,z1),(x2,z2)],hw);seed|=M&region
         seed|=region&brit&(dep>4.4)
         # the depth goes on a little under the walls, so that the edge is not soft
-        on=region&(dep>0.03);ext=np.where(on,dep*sg,0);w=on.astype('f4');cur=ext.copy();have=on.copy()
+        on=region&((dep>0.03)|lv);ext=np.where(on,dep*sg,0);w=on.astype('f4');cur=ext.copy();have=on.copy()
         for _ in range(4):
             s=ndi.convolve(np.where(have,cur,0),st8,mode='constant');n=ndi.convolve(have.astype('f4'),st8,mode='constant');new=(~have)&(n>0);cur[new]=s[new]/n[new];have|=new
         bits=on.astype('u1')|((seed&on).astype('u1')<<1);
