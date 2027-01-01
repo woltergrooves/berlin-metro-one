@@ -22,7 +22,7 @@ export const PEOPLE = [
       else await c.ask('“On Thursdays the last tour starts ten minutes later. Renate comes with me. She stands on the platform and waves at the trains. Now they are allowed to stop, and they still look surprised.”');
     } },
   { id: 'marta', name: 'Marta', k: 'f_sweater', seed: 1971, stranger: 'The woman with white hands', call: 'Careful, that bag has a foot in it.',
-    day: [[8.5, 11.5, -958, -318], [11.5, 14.5, -590, 44, { props: [['bench_city', 0, -0.15], ['bags', 0.8, 0.1]], pose: { sit: true, seat: 0.45 } }], [15, 18.5, -700, -14, { props: [['bags', 0.7, 0.1]] }]],
+    day: [[8.5, 11.5, -976, -320], [11.5, 14.5, -590, 44, { props: [['bench_city', 0, -0.15], ['bags', 0.8, 0.1]], pose: { sit: true, seat: 0.45 } }], [15, 18.5, -700, -14, { props: [['bags', 0.7, 0.1]] }]],
     hello: (m, d) => (m.k.part > 3 ? 'She has her finger back! Come, sit!' : d > 3 ? 'Long time. Plaster sets in twelve minutes, you know.' : 'Good that you are here. Hold this.'),
     async talk(c, m) {
       if (c.first) { c.told(); await c.ask('“Marta Lindenau. I make plaster casts. If you see an old statue in a school somewhere and it looks a little too clean, that was me.” She shakes your hand. Now yours is white as well.', ['What is in the bag?']); await c.ask('“A foot. Left one, size fifty-one. The gods had large feet.”'); }
