@@ -374,6 +374,12 @@ See docs/LIFE.md. `city/OwnCar.js` draws it (parts, turning wheels, plate, lamps
 - **`state/Device.js`** is the only place that decides how much a device can carry. `device.lean`: 0 iPad and computer · 1 a phone (façade sheets of 512 and then sharp ones of 1024, station pictures halved, one worker, tiles go at 560 m) · 2 after a crash (no sharp façades, 1.5 points, view 330 m / 1700 m) · 3 after another one (as Low). A page that is gone without `pagehide` while it was visible counts as a crash (`berlin-running`). Choosing a picture in the settings starts again at the beginning.
 - **`CitySharp.js`** fills its array sheet by sheet; never keep all unpacked sheets at once, that was 140 MB extra on every device.
 - **`ui/PhoneHud.js`** holds every size and place for a phone, under `html.bl-small`. A new thing on the screen = a line there too. The iPad does not use it.
+- **Nothing in memory twice (1 Jan 2027, B6), `state/Weight.js`:** `slim(group)` lets go of the shapes of a building once the graphics card has them (CityLandmarks does it for everything `make` returns; afterwards `attributes.position.array` is null,
+  so a building that moves its own corners does that with `DynamicDrawUsage` or under 600 corners). `drawn(make)` is a texture whose drawing is only made when it is seen and then thrown away (`sign()` in the kit, tiles of the stations in `MaterialBase.js`).
+  `handed(textures)` closes the pictures of people, cars and street things when the card has them; they are shared, so `dispose()` on them does nothing. Nothing is drawn with less.
+  Phone size, Kottbusser Tor: 1161 → 933 MB. iPad size, whole round city, five stations, city: 1702 → 1315 MB; the city alone 125 to 190 MB less per place. No leak: a second round through six places ended 14 MB heavier.
+  Check after a change to buildings: `node tools/district/weight.mjs` (makes every building twice). Weigh the built game: `node tools/city/weigh.mjs <url> [ipad|iphone] [rounds]` (±10 min a round).
+  Still heavy: façade sheets 140 MB, people ±40, shadow 32, fine detail of houses you have not come near 40.
 - **Speed:** tops in `DRIVE`, a street car does `TOP`. `CityStream.update` loads up to 170 m further in the direction you drive; `CityDrive.known` holds you at 54 km/h when the street ahead is not there yet. Police (`LEVEL`), night races and time trials were raised with it: change them together. Blows above 9 m/s count for a third.
 
 ## What stays free (30 Dec 2026)

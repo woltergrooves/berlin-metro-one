@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { UNIFORM, CLOTH, dressPolice } from './PoliceOutfit.js';
+import { handed } from '../state/Weight.js';
 import { loadMotion, moment, ready as recorded, turn, wayOf } from './Motion.js';
 
 const BASE = new URL('/assets/people/', location.href);
@@ -59,6 +60,7 @@ function prepare(id, entry, scene) {
   });
   if (entry.tex) { entry.tex.anisotropy = 4; entry.tex.minFilter = THREE.LinearMipmapLinearFilter; }
   entry.scene = scene; entry.info = manifest.people[id];
+  handed([entry.tex], () => { for (const part of ['top', 'bottom', 'shoes', 'hair', 'head']) mean(entry, part); });   // the page lets go of the picture: what Wardrobe wants to know of it is read first
 }
 
 // ── Material: one program for everybody, tints as uniforms ───────────────────────────────────────────────

@@ -25,6 +25,7 @@
 import * as THREE from 'three';
 import { surfaceFor } from './Surface.js';
 import { Tick } from './Tick.js';
+import { drawn } from './Weight.js';
 import { device } from './Device.js';
 
 const PER_FRAME = 1500, SCAN_MS = 2000;
@@ -134,6 +135,14 @@ function canvasTex(w, h, draw, srgb = true) {
   t.anisotropy = maxAniso;
   return t;
 }
+/** The same, but only drawn when it is first seen (state/Weight.js): out in the city the tiles of the stations wait. Below ground one of them is made ready every 0.4 s, so that no station has to draw everything at once. What was made ready and not used goes again when you have been outside for a while. */
+const waiting = new Set(), tiles = new Set();
+function lazyTex(w, h, draw, srgb = true) {
+  const t = drawn(() => { waiting.delete(t); return canvasTex(w, h, draw, srgb).image; }, 6000), half = device.lean && w >= 512 && h >= 256 ? 2 : 1;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; t.userData.size = [w / half, h / half]; waiting.add(t); tiles.add(t); t.addEventListener('dispose', () => { waiting.delete(t); tiles.delete(t); t.rest(); }); return t;
+}
+const ready = () => { const t = waiting.values().next().value; if (t) void t.image; };
+const unused = () => { if (Tick.away) for (const t of tiles) if (!waiting.has(t) && !t.userData.sent) { t.rest(); waiting.add(t); } };
 // Plafond: gestucte/betonnen panelen van 3 m, donkere voegen, roetzweem en kleine vlekken.
 let ceilingTex = null;
 function ceiling() {
@@ -158,10 +167,10 @@ function roughnessFrom(tex, smooth, rough) {
   if (roughCache.has(tex)) return roughCache.get(tex);
   let out = null;
   try {
-    const img = tex.image, w = img?.width, h = img?.height;
+    const lazy = tex.userData.size, img = lazy ? null : tex.image, [w, h] = lazy || [img?.width, img?.height];
     if (w && h && w <= 1024 && h <= 1024) {
-      out = canvasTex(w, h, ctx => {
-        ctx.drawImage(img, 0, 0);
+      const draw = ctx => {
+        ctx.drawImage(img || tex.image, 0, 0);
         const id = ctx.getImageData(0, 0, w, h), d = id.data;
         let sum = 0; for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
         const mean = sum / (d.length / 4);
@@ -172,7 +181,8 @@ function roughnessFrom(tex, smooth, rough) {
           d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
         }
         ctx.putImageData(id, 0, 0);
-      }, false);
+      };
+      out = lazy || img.getContext ? lazyTex(w, h, draw, false) : canvasTex(w, h, draw, false);   // a station you never come to needs none
       out.wrapS = tex.wrapS; out.wrapT = tex.wrapT; out.repeat.copy(tex.repeat); out.offset.copy(tex.offset);
       out.flipY = tex.flipY; out.needsUpdate = true;
     }
@@ -205,7 +215,7 @@ const stationTexCache = new Map();
 function cached(kind, spec, make) {
   const key = kind + JSON.stringify(spec);
   let t = stationTexCache.get(key);
-  if (t && t.image) return t;
+  if (t) return t;
   t = make(); t.userData.g3b = kind;
   t.addEventListener?.('dispose', () => stationTexCache.delete(key));
   stationTexCache.set(key, t);
@@ -268,7 +278,7 @@ function tileField(ctx, x0, y0, w, h, sx, sy, spec, rnd) {
 }
 // Wand: W meter breed (herhaalt langs het spoor), van y0 tot y0+H hoog (canvas boven = plafond).
 function wallTexture(spec) {
-  return cached('wall', spec, () => canvasTex(spec.hi ? 1024 : 512, spec.hi ? 1024 : 512, (ctx, w, h) => {
+  return cached('wall', spec, () => lazyTex(spec.hi ? 1024 : 512, spec.hi ? 1024 : 512, (ctx, w, h) => {
     const W = spec.W || 3, H = spec.H || 4.4, Y0 = spec.y0 ?? -0.2, sx = w / W, sy = h / H;
     const py = y => h - (y - Y0) * sy, rnd = rngOf(seedOf(JSON.stringify(spec)));
     tileField(ctx, 0, 0, w, h, sx, sy, spec, rnd);
@@ -336,7 +346,7 @@ function wallTexture(spec) {
 // Plafond: één tegel = 3 × 3 m (zelfde maat als de doos-UV). Types: flat, kappen (gewelfjes tussen
 // balken), coffered (cassette), slats (latten), panel (metalen panelen), steel/wood/concrete (open-air).
 function ceilingTexture(spec) {
-  return cached('ceil', spec, () => canvasTex(256, 256, (ctx, w) => {
+  return cached('ceil', spec, () => lazyTex(256, 256, (ctx, w) => {
     const c = spec.c || '#e4e2da', t = spec.t || 'flat', rnd = rngOf(seedOf(t + c));
     ctx.fillStyle = css(c); ctx.fillRect(0, 0, w, w);
     if (t === 'kappen') {                                       // licht in het midden van elk gewelfje, donker bij de balken
@@ -372,7 +382,7 @@ function ceilingTexture(spec) {
 // Zuilen: één textuur per zijvlak (BoxGeometry/Cylinder-UV 0..1). Types: paint (geklonken staal),
 // tiles, marble, granite, polished (zwart graniet), brick, mosaic (ornament), plain.
 function columnTexture(spec) {
-  return cached('col', spec, () => canvasTex(/granite|mosaicfield|alu|polished/.test(spec.t) ? 512 : 256, 1024, (ctx, w, h) => {
+  return cached('col', spec, () => lazyTex(/granite|mosaicfield|alu|polished/.test(spec.t) ? 512 : 256, 1024, (ctx, w, h) => {
     const c = spec.c, t = spec.t || 'paint', rnd = rngOf(seedOf(t + c));
     ctx.fillStyle = css(c); ctx.fillRect(0, 0, w, h);
     if (t === 'paint') {                                        // klinknagels langs de randen en naadbanden
@@ -406,7 +416,7 @@ function columnTexture(spec) {
 // Zijwanden van open-air stations: onderaan dicht (paneel), daarboven ramen. RGBA: glas half doorzichtig.
 // Eén tegel = 6 m breed × 3,9 m hoog.
 function sidePanelTexture(spec) {
-  return cached('side', spec, () => canvasTex(512, 384, (ctx, w, h) => {
+  return cached('side', spec, () => lazyTex(512, 384, (ctx, w, h) => {
     const sx = w / 6, sy = h / 3.9, low = spec.low ?? 1.2, frame = css(spec.c);
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = frame; ctx.fillRect(0, h - low * sy, w, low * sy);
@@ -497,6 +507,7 @@ function step() {
 export const MaterialBase = {
   install(g, getQuality) {
     if (game) return;
+    Tick.every('materials.ready', 400, ready, { under: true }); Tick.every('materials.unused', 45000, unused);
     game = g; renderer = g.renderer;
     if (getQuality) quality = getQuality;
     maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy?.() || 1);

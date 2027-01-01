@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { handed, texturesOf } from './Weight.js';
 
 const SET = {
   station: 'bench_slat bench_row ticket snack bin hose camera signal bottles bottles2 extinguisher',
@@ -44,6 +45,7 @@ export function loadSet(set) {
       const parts = [], box = new THREE.Box3(); n.traverse(o => { if (!o.isMesh) return; let mat = seen.get(o.material); if (!mat) seen.set(o.material, mat = dress(o.material, n.name)); o.geometry.computeBoundingBox(); parts.push({ geo: o.geometry, mat, at: o.matrixWorld.clone() }); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); });
       items.set(n.name, { parts, box });
     }
+    handed(texturesOf(g.scene));
     status.sets.push(set); return items;
   }).catch(e => { status.errors.push(set + ': ' + (e.message || e)); console.error('[Props]', set, e); files.delete(set); return null; }));
   return files.get(set);

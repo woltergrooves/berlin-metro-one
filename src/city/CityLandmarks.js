@@ -5,6 +5,7 @@
 import { Loading } from '../ui/LoadingScreen.js';
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
+import { slim } from '../state/Weight.js';
 import { DISTRICT_SKIP, DISTRICT_MARKS } from '../districts/index.js';
 
 export const SKIP = [[80.5, -156.9, 14, 0], [-2082.1, 301.3, 13, 1], [-3959.7, 454.8, 10, 0], [-8866.2, 1396, 7, 0], [-4.1, 99, 6, 0], ...DISTRICT_SKIP];
@@ -56,7 +57,7 @@ export class CityLandmarks {
     let next = null, nd = Infinity;   // one new building per call, the nearest first
     for (const l of ALL) { const d = Math.hypot(l.x - x, l.z - z), g = this.live.get(l); if (!g && d < l.far && d < nd && (!l.ready || l.ready())) { next = l; nd = d; } if (g && d > l.far + 600) { g.removeFromParent(); g.traverse(o => { o.geometry?.dispose(); if (o.material?.userData?.shared) return; o.material?.map?.dispose(); o.material?.dispose(); }); this.live.delete(l); } if (g && l.lights) l.lights.visible = t % 2 < 1; if (g && l.far > 6500) this.beyond(g, l, d); }
     const t0 = performance.now(); if (!next || t0 < this.rest && nd > 150) return; const l = next,   // a large building takes a while: after it a moment of rest (at most 0.1 s, in time and not in frames: a slow device must not wait longer), unless you stand in front of the next one
-      n = new THREE.Group(); n.name = 'City_' + l.n; n.position.set(l.x, 0, l.z); n.rotation.y = l.yaw || 0; n.userData.mark = l; try { l.make(n); } catch (e) { console.error('[City]', l.n, e); } this.group.add(n); this.live.set(l, n); const t1 = performance.now(); this.rest = Loading.busy ? 0 : t1 + Math.min(100, (t1 - t0) * 2);
+      n = new THREE.Group(); n.name = 'City_' + l.n; n.position.set(l.x, 0, l.z); n.rotation.y = l.yaw || 0; n.userData.mark = l; try { l.make(n); slim(n); } catch (e) { console.error('[City]', l.n, e); } this.group.add(n); this.live.set(l, n); const t1 = performance.now(); this.rest = Loading.busy ? 0 : t1 + Math.min(100, (t1 - t0) * 2);
   }
   /** Further off than the far plane of the camera: drawn all the same (CityHeights.js puts it at the back of the picture), but only when you look that way. */
   beyond(g, l, d) { const cam = globalThis.__berlinMetroGame?.camera, out = d > (cam?.far || 4200) - 300; if (out !== !!g.userData.out) { g.userData.out = out; g.traverse(o => { if (o.isMesh && !o.isInstancedMesh) o.frustumCulled = !out; }); if (!out) g.visible = true; } if (!out || !cam) return; const e = cam.matrixWorld.elements, R = this.group.position, x = l.x + R.x - e[12], z = l.z + R.z - e[14]; g.visible = (x * -e[8] + z * -e[10]) / d > 0.66; }

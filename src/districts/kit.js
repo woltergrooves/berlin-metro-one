@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 import { U } from '../city/CityMaterials.js';
+import { drawn } from '../state/Weight.js';
 
 const PI = Math.PI, NONE = [];
 const CUBE = (() => { const g = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(); return [g.attributes.position.array, g.attributes.normal.array]; })(), tints = new Map(), tint = c => { if (typeof c !== 'string') return new THREE.Color(c); let q = tints.get(c); if (!q) tints.set(c, q = new THREE.Color(c)); return q; };
@@ -79,11 +80,10 @@ export function light(night) { if (cache.glow) cache.glow.color.setScalar(0.4 + 
 const signs = new Set();
 /** Lettering without a board (bg null) or on one. → Mesh looking to +z, w × h metres. font: any CSS font shorthand without the size. */
 export function sign(text, w, h, { color = '#ffffff', bg = null, font = '800 {s}px "Helvetica Neue", Arial, sans-serif', day = 0.15, night = 0.9, pad = 0.12 } = {}) {
-  const c = document.createElement('canvas'), x = c.getContext('2d'); c.height = 192; c.width = Math.min(2048, Math.max(64, Math.round(192 * w / h))); if (bg) { x.fillStyle = bg; x.fillRect(0, 0, c.width, 192); } const L = text.split('\n'); let s = 192 * (1 - pad * 2) / L.length; x.font = font.replace('{s}', s); const m = Math.max(...L.map(t => x.measureText(t).width)); if (m > c.width * (1 - pad / 2)) { s *= c.width * (1 - pad / 2) / m; x.font = font.replace('{s}', s); } x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; L.forEach((t, i) => x.fillText(t, c.width / 2, 96 + (i - (L.length - 1) / 2) * s * 1.12));
-  return picture(c, w, h, { day, night, cut: !bg });
+  return picture(drawn(() => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.height = 192; c.width = Math.min(2048, Math.max(64, Math.round(192 * w / h))); if (bg) { x.fillStyle = bg; x.fillRect(0, 0, c.width, 192); } const L = text.split('\n'); let s = 192 * (1 - pad * 2) / L.length; x.font = font.replace('{s}', s); const m = Math.max(...L.map(t => x.measureText(t).width)); if (m > c.width * (1 - pad / 2)) { s *= c.width * (1 - pad / 2) / m; x.font = font.replace('{s}', s); } x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; L.forEach((t, i) => x.fillText(t, c.width / 2, 96 + (i - (L.length - 1) / 2) * s * 1.12)); return c; }), w, h, { day, night, cut: !bg });
 }
-/** Any canvas as a flat picture looking to +z (own drawings only). */
-export function picture(canvas, w, h, { day = 0.1, night = 0.5, cut = false, rough = 0.6 } = {}) { const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 6; const m = new THREE.MeshStandardMaterial({ name: 'District_Sign', map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: day, roughness: rough, alphaTest: cut ? 0.5 : 0 }); m.userData = { outdoor: true, day, night }; signs.add(m); m.addEventListener('dispose', () => { signs.delete(m); t.dispose(); }); return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); }
+/** Any canvas (or a texture of one, see state/Weight.js) as a flat picture looking to +z (own drawings only). */
+export function picture(canvas, w, h, { day = 0.1, night = 0.5, cut = false, rough = 0.6 } = {}) { const t = canvas.isTexture ? canvas : new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 6; const m = new THREE.MeshStandardMaterial({ name: 'District_Sign', map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: day, roughness: rough, alphaTest: cut ? 0.5 : 0 }); m.userData = { outdoor: true, day, night }; signs.add(m); m.addEventListener('dispose', () => { signs.delete(m); t.dispose(); }); return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); }
 /** Put a mesh somewhere: yaw 0 looks to +z. */
 export const put = (o, x, y, z, yaw = 0) => { o.position.set(x, y, z); o.rotation.y = yaw; return o; };
 /** Many of the same thing in one draw call: L = [[x, y, z, yaw, sx, sy, sz, colour], …] */
