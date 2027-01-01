@@ -124,7 +124,8 @@ street and platform · traffic follows the street network and its traffic lights
 
 ## The motorways below the streets (30 Dec 2026, roadmap 44; all of them since 31 Dec, B4)
 - Since B4 the A103, A111, A113, A114 and A115 do the same as the A100, wherever a street, a path or a railway crosses. They stay up over water, over a railway in its cutting and over the A100.
-  In reality some of them pass over the street instead of under it; the game only knows down. Spots that need a hand: `tools/city/dips_hand.json` (`level`, `decks`, `gates`, `flat` = do not dig here, `stay` = this slip road stays up).
+  **Up as well since 1 Jan 2027 (B10):** where the motorway really lies above the street it goes up there, as a bridge with walls and a parapet. Measured for every crossing in the surface model of Berlin (DOM1 and DGM1, `tools/city/dips_side.json`: `up` and `down`);
+  where neighbours want something else and there is no room between them, the most votes decide. In `dips.bin` bit 4 = up; `Dips.depth` and `Dips.bed` are below zero there, `low` still means: on the motorway. A higher railway above it (`HIGH`) keeps it down. The A117 is in it too. Spots that need a hand: `tools/city/dips_hand.json` (`level`, `decks`, `gates`, `flat` = do not dig here, `stay` = this slip road stays up).
 - `node tools/street/dips.mjs` drives every road near a motorway in every direction and has to say 0 faults (30 s). With `--write` it adds what it found to that file; then run `build_dips.py` and it again.
 - The Britz tunnel has both sides since B4: `tools/city/nav_tunnel.py` adds the missing side to `nav/car.bin` (run it again after `build_nav.py`).
 - A bus on a motorway goes down with it (`low` in `CityRail.shown`). `Dips.js` keeps only the squares that say something: about 2 MB.
@@ -461,3 +462,7 @@ The FEX (30 Dec 2026, roadmap 30) runs every 15 minutes from Hauptbahnhof over P
 - **Roofs of stations above the street:** the survey measures a platform roof as a house, and the city put windows in it. `tools/city/build_roofs.mjs` finds them and writes `src/data/stationRoofs.js`: `PLATFORM` (height of the rails beside each platform) and `ROOFED` (outlines that go, read by `CityWorker.js`). `CityStations.platforms` draws floor, posts and roof at that height, also on embankments (Ring, Charlottenburg, Jungfernheide …). Jannowitzbrücke has a hall: `HALL` and `vault()`. Run the script again after new tiles or new line heights (2.5 minutes).
 - **The same from far away:** the U1/U2 stations of `CityPlatforms.js` are built within 330 m; `outline(p)` shows their walls and roof in simple form up to 1600 m.
 - **Wild boar:** `CityBoar.js`, `src/data/wild.js`. One sounder at a time in real forest, most often in the Grunewald and at dusk and night; piglets from March to September. Which wood has one follows from day and place. Stand still and they go on rooting; come close and they warn, then charge or run. Check: `tools/city/boar.mjs`.
+
+## Station halls (1 Jan 2027, roadmap B8)
+`src/data/stationHalls.js` (place, angle, size) and `src/districts/stationhalls/index.js` (Spandau, Ostbahnhof, Südkreuz by hand, heights from the surface model). The survey blocks are skipped. `CityStations` gives a platform inside a hall no roof of its own (`outsideHalls`).
+`CityLift.bank()`: the long-distance tracks at Spandau stay on their bank; the data let them sink to the street. `KeepClear` takes circles where nothing of the map may stand (`FREE` in `CityWorker`: the climbing rock); `PlaceMesh` has `NOPITCH` and `OURS` for the same reason.

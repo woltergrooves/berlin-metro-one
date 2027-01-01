@@ -191,10 +191,12 @@ export class Figure {
     let top = null, bottom = null;
     if (!this.info.fixed && !plain) { top = TOPS[(r() * TOPS.length) | 0]; bottom = BOTTOMS[(r() * BOTTOMS.length) | 0]; }
     const uni = UNIFORM[this.id], m = uni ? material(this.id, e, CLOTH.top, CLOTH.bottom, CLOTH.shoes) : material(this.id, e, top, bottom); for (const x of this.meshes) x.material = m;
-    const s = 0.965 + r() * 0.07; this.scale = s; this.body.scale.setScalar(s);
+    const s = 0.965 + r() * 0.07; this.scale = s; this.body.scale.setScalar(s); this.bones.head?.scale.setScalar(1);
     this.phase = r(); this.t = r() * 40; this.sway = 0.7 + r() * 0.6; this.lean = r() < 0.5 ? -1 : 1; this.pockets = r() < (this.info.g === 'male' ? 0.4 : 0.2);
     this.way = undefined; for (const k in this.k) this.k[k] = 0; this.shadow.visible = true; this.root.visible = true; this.phone.visible = false; return this;
   }
+  /** A child: f = how tall against a grown-up (childSize). The head stays nearly as big as it was. */
+  young(f) { this.scale *= f; this.body.scale.setScalar(this.scale); this.bones.head?.scale.setScalar(f ** -0.55); return this; }
   /** Colours of its own (your figure). Goes back to the wardrobe of the crowd at the next dress(). */
   wear(look) { const e = models.get(this.id); if (!e?.tex) return this; this.own?.dispose(); this.own = ownMaterial(e, look); for (const x of this.meshes) x.material = this.own; return this; }
   /** Set the total rotation (from the modelled pose, in figure axes) of a bone. */
@@ -303,6 +305,10 @@ export class Figure {
 }
 function e3(q, x, y, z) { _e.set(x, y, z); q.setFromEuler(_e); return q; }
 function mulberry(a) { a = a >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+const YEARS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'], TALL = [0, 0.45, 0.5, 0.55, 0.6, 0.64, 0.68, 0.71, 0.745, 0.775, 0.8, 0.835, 0.865, 0.9, 0.93, 0.96];
+/** How tall somebody is against a grown-up, from the name over the balloon: "Ida, seven", "Yunus, 11", "A boy with one skate" (twelve). `age` in the cast says it outright. */
+export function childSize(name = '', age = 0) { const q = /, (\d{1,2}|[a-z]+)(?=,|$)/.exec(name || ''), n = age || (q ? +q[1] || YEARS.indexOf(q[1]) : 0) || (/^(An? |The )?(boy|girl)\b/i.test(name || '') ? 12 : 0); return n > 0 && n < 16 ? TALL[n] : 1; }
 
 const mobile = () => globalThis.matchMedia?.('(pointer: coarse)').matches || /iPad|iPhone|iPod/i.test(navigator.userAgent);
 export const People = {

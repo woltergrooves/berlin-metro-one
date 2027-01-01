@@ -72,3 +72,10 @@ Six districts at the edge of the map (`grunewald`, `frohnau`, `falkenberg`, `sed
 - `Catch` one thing at the right moment: press once and it begins, the button then says what you see, press again when it is right. Walking away stops it.
 - `chore` a small job with a few presses, paid once a lived day. `lore` a few lines that differ every time. `thing`, `jetty`, `stall`, `hide`, `beds`, `hut` small things made by hand.
 Before you put something down, ask `S.nav(x, z)`: 3 is a house and 4 is water, also under a carried route.
+
+## Quiet edges (`src/districts/edge.js`, 1 Jan 2027, roadmap B9)
+Eleven districts at the rim of the city on `calm.js`: heinersdorf, lichtenrade, rudow, bucherforst, weiherkette, staakenwest, uhlenhorst, ahrensfelde, tegelforst, erpetal, steinstuecken. `edge.js` has two short forms:
+`spot()` for a scene near a place, `soul()` for somebody with a name and a story in three parts.
+- `node tools/district/reach.mjs <id …>`: can you walk to every button? (Beds of ours stood in a fenced garden.) For every district on calm.js.
+- `node tools/district/stage.mjs <repo> <three> <out> <id …>`: every scene and every regular on its place in the real city, one sheet of pictures per district. `TALK=1` with the first thing they say. `Q=laag` is fast enough for all of them (about two hours for the whole city).
+- Who is called "Ida, seven", "Yunus, 11" or "A boy with …" is as tall as a child (`childSize` in `People.js`). `age: 24` in the cast says it outright.

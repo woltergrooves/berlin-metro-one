@@ -102,7 +102,7 @@ export class Walker {
     this.yaw += angle(this.face - this.yaw) * (1 - Math.exp(-dt * 6));
     const d = Math.hypot(this.pos.x - eye.x, this.pos.y + 1.5 - eye.y, this.pos.z - eye.z); this.dist = d;
     if (d > range) { this.drop(); return done; }
-    if (!this.fig) { this.fig = People.spawn({ seed: this.seed, kind: this.kind }); if (!this.fig) return done; this.parent.add(this.fig.root); Walker.live.add(this); }
+    if (!this.fig) { this.fig = People.spawn({ seed: this.seed, kind: this.kind }); if (!this.fig) return done; if (this.size && this.size < 1) this.fig.young(this.size); this.parent.add(this.fig.root); Walker.live.add(this); }
     const r = this.fig.root; r.position.copy(this.pos); r.rotation.y = this.yaw;
     if (d < 24 || (tick + this.seed) % 2) this.fig.update(d < 24 ? dt : dt * 2, { speed: this.v > 0.08 ? this.v : 0, sit: this.sit, seat: this.seat, phone: this.phone && !this.target, talk: this.talk, pose: this.pose, act: this.target ? null : this.act, lod: d, look: this.target ? null : headYaw(this.pos.x, this.pos.z, this.yaw, eye) });
     return done;

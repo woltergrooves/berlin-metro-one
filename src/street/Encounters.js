@@ -9,6 +9,7 @@
 // Save: section `encounters` { rep, seen, flags, queue, people, last }. Console: BerlinStreetLife.status(), .force('busker'), .people().
 import * as THREE from 'three';
 import { Walker } from '../people/Crowd.js';
+import { childSize } from '../people/People.js';
 import { Props } from '../state/Props.js';
 import { Kit } from './RoomKit.js';
 import { Bubble, Board } from './Bubble.js';
@@ -87,7 +88,7 @@ export class Encounters {
   }
   add(key, def, at, more = {}) {
     const g = new THREE.Group(), o = { key, def, reg: def.reg, x: at.x, z: at.z, yaw: at.yaw, g, cast: [], data: more.q?.data || {}, t: 0, ...more }; g.position.set(o.x, 0.1, o.z); g.rotation.y = o.yaw; const c = Math.cos(o.yaw), s = Math.sin(o.yaw); o.world = (dx, dz) => [o.x + dx * c + dz * s, o.z - dx * s + dz * c];
-    for (const p of typeof def.cast === 'function' ? def.cast(o.data) : def.cast || []) { const [x, z] = o.world(...(p.at || [0, 0])), w = new Walker(this.root, { x, y: 0.1, z, yaw: o.yaw + (p.face || 0), kind: p.k, seed: p.seed ?? (chance(`${key}@${cell(x, z, 1)}`, 'who') * 9e5) | 0, speed: p.pace || 1.35 }); w.home = w.yaw; w.p = p; w.sit = !!p.sit; w.seat = p.seat; w.pose = p.pose; w.act = p.act; w.bubbleName = p.name; if (p.hold) BUILD[p.hold]?.(this.kit, (w.held = new THREE.Group())); o.cast.push(w); }
+    for (const p of typeof def.cast === 'function' ? def.cast(o.data) : def.cast || []) { const [x, z] = o.world(...(p.at || [0, 0])), w = new Walker(this.root, { x, y: 0.1, z, yaw: o.yaw + (p.face || 0), kind: p.k, seed: p.seed ?? (chance(`${key}@${cell(x, z, 1)}`, 'who') * 9e5) | 0, speed: p.pace || 1.35 }); w.home = w.yaw; w.p = p; w.sit = !!p.sit; w.seat = p.seat; w.pose = p.pose; w.act = p.act; w.bubbleName = p.name; w.size = childSize(p.name || def.reg?.name, p.age); if (p.hold) BUILD[p.hold]?.(this.kit, (w.held = new THREE.Group())); o.cast.push(w); }
     for (const [n, px, pz, yaw = 0, ...rest] of typeof def.props === 'function' ? def.props(o.data) : def.props || []) { const b = new THREE.Group(); b.position.set(px, 0, pz); b.rotation.y = yaw; if (BUILD[n]) { BUILD[n](this.kit, b, ...rest); this.kit.bake(b); } else Props.scatter(b, n, [[0, 0, 0, 0, rest[0] || 1, rest[1]]], { cast: true }); g.add(b); (o.props ||= {})[n] = b; }
     this.root.add(g); this.live.set(key, o); def.enter?.(o, this); return o;
   }
@@ -114,7 +115,7 @@ export class Encounters {
   }
   /** Things in somebody's hands move with the figure. */
   hold(w) { if (!w.held) return; if (!w.fig) { w.held.removeFromParent(); return; } if (w.held.parent !== w.fig.root) w.fig.root.add(w.held); const b = w.held.userData.bow; if (b) { const q = 0.13 + 0.12 * (w.fig.stroke || 0); b.position.set(0.1 - q * 0.68, 1.5, 0.24 + q * 0.73); } }
-  anchor(w, o) { if (w) return { x: w.pos.x, y: (w.sit ? 1.25 : 1.68) + 0.1 + (w.aboard ? w.pos.y : 0), z: w.pos.z }; return { x: o.x, y: o.def.high ?? 0.6, z: o.z }; }
+  anchor(w, o) { if (w) return { x: w.pos.x, y: (w.sit ? 1.25 : 1.68) * (w.size || 1) + 0.1 + (w.aboard ? w.pos.y : 0), z: w.pos.z }; return { x: o.x, y: o.def.high ?? 0.6, z: o.z }; }
   shout(w, text) { this.shoutBy = w; this.shoutT = 3.6; this.shoutBoard.draw(text, w.bubbleName || '', 'say'); }
   greet(r) { const m = this.person(r.id); if (!m.met) return r.call; const kn = self.known(); if (kn && chance('known:' + r.id, 'hello') < 0.3) { const L = KNOWN[kn.role].greet; return L[clock.livedDay % L.length]; } const away = clock.dayNumber - m.last; return r.hello?.(m, away, this.save) || (away > 2 ? `There you are again!` : 'Hey, you!'); }
   // ── The one button ──
