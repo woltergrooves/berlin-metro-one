@@ -245,6 +245,11 @@ Compared with the oblique photographs of 2025 (only looked at): Bötzowstraße (
 - The number of a house comes from its place, no longer from the last letter of its id (that gave only sixteen kinds per street).
 - Which house has what is chance, except where OpenStreetMap knows the colour.
 
+**Paint (1 Jan 2027, roadmap B7).** Twelve ordinary streets looked at side by side were all cream: the colours were pale, and the wall shader takes most of a weak colour away on top of that (`vT`, `ts` in `wallsMat`).
+- `Palette.js` has 24 colours for old houses (ochre, grey render, salmon, brick red, sage, blue) and 10 to 12 for the others. They are stronger there than on the wall. Above a saturation of about 0.45 (yellow: 0.40) the shader lets a colour through at once and it turns lemon or orange.
+- `painted` in `CityWorker.js`: a street wall of more than 30 m becomes houses of 21 to 24 m, each old one with a colour of its own, rows of the twenties to the sixties in two shades. Most ground floors are darker, some lighter or grey. Houses with a colour in OpenStreetMap keep it, Amsterdam is left alone.
+- Far houses take the same colours (six of each list), but not the division of a long wall or the ground floor. All of it is a guess by place, not surveyed.
+
 ## Pictures of places (23 Dec 2026)
 - `src/street/PlaceTitle.js` shows the logo of the neighbourhood next to the little map, every time you cross into it (player, 23 Dec 2026: own drawings and letters as in GTA VI, in the colours of the game; no aerial picture, no funny line). `public/assets/places/logo/<slug>.webp` come from `tools/city/logos/build.mjs`: `motifs.mjs` = 103 drawings, `spec.mjs` = one line per place (drawing, colours, letters). **New neighbourhood: add a line to `spec.mjs` and run `build.mjs`** (makes only what is missing; without a line it guesses). No file = the name in letters.
 
