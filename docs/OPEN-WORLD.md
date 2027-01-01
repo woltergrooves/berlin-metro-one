@@ -466,3 +466,15 @@ The FEX (30 Dec 2026, roadmap 30) runs every 15 minutes from Hauptbahnhof over P
 ## Station halls (1 Jan 2027, roadmap B8)
 `src/data/stationHalls.js` (place, angle, size) and `src/districts/stationhalls/index.js` (Spandau, Ostbahnhof, Südkreuz by hand, heights from the surface model). The survey blocks are skipped. `CityStations` gives a platform inside a hall no roof of its own (`outsideHalls`).
 `CityLift.bank()`: the long-distance tracks at Spandau stay on their bank; the data let them sink to the street. `KeepClear` takes circles where nothing of the map may stand (`FREE` in `CityWorker`: the climbing rock); `PlaceMesh` has `NOPITCH` and `OURS` for the same reason.
+
+## Real rendering cues (1 Jan 2027)
+The player's list "3D Prompt Vocabulary" laid beside the game. Most of it was there already (PBR, normal maps, HDRI sky, tags, roof things, fog). Added:
+- **Contact shadows** (`state/Contact.js`): a dark place under cars, trees, posts and street things up to 34 m, on every setting. `CityLife.touch`. The old one under cars was so soft that nobody saw it. A new kind of post: one line in `POST`.
+- **Micro-bevels and edge wear** (`state/Wear.js`): every box of the kit up to 2.6 m has edges of 15 mm that catch the light, without a triangle more. `edgesOf` leaves out an edge that runs on into another box. Fades out at 16 m.
+- **Weathering** (same file): dirt at the foot, streaks, dust on flat parts, clay roof tiles in courses. `wearAll` in `CityLandmarks.js` gives it to all rough materials of a landmark, also those a district made itself. Everything indoors (below y −2) stays clean. Patterns must fit a whole number of times into 100 m.
+- **Car paint** (`state/Coat.js`): clear coat over the colour, road dirt from the sills up. One look-up in the sky more per pixel of paint.
+- **People** (`FLESH` in `People.js`): skin goes warm where light turns to shade; a thin bright line from a sun behind them, with its shadow.
+- **Bounce light**: in clear weather the light from below is warm (`hemi.groundColor` in `RenderBase.js`). Costs nothing.
+- **Lens** (`PostFX.photo`): depth of field, glow and corner shade only in pictures you take with the camera, on every setting. Never in the game itself: the player wants that sharp.
+- **Left out on purpose:** ACES (Neutral keeps the BVG yellow and the line colours), rays of light and more haze (the player had them taken out on 24 Dec).
+- `slim` packs colours from 12 to 8 bytes a corner once a building is finished: all shapes together 1047 → 988 MB, edges included.

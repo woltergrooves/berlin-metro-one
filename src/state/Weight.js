@@ -11,11 +11,13 @@ import * as THREE from 'three';
 const LARGE = 600, count = { shapes: 0, drawings: 0, redrawn: 0, pictures: 0, mb: 0 }, seen = new WeakSet(), MB = 1048576;
 function free() { count.mb += (this.array?.byteLength || 0) / MB; this.array = null; }
 
+/** Colours of 12 bytes a corner in 8: 65,536 steps a channel, so nothing changes. Not when one is brighter than white. */
+function tight(g) { const a = g.attributes.color, c = a?.array; if (!(c instanceof Float32Array) || a.itemSize !== 3) return; const n = c.length / 3, q = new Uint16Array(n * 4); for (let i = 0, j = 0; j < q.length; i += 3, j += 4) { if (c[i] > 1 || c[i + 1] > 1 || c[i + 2] > 1) return; q[j] = c[i] * 65535 + 0.5; q[j + 1] = c[i + 1] * 65535 + 0.5; q[j + 2] = c[i + 2] * 65535 + 0.5; q[j + 3] = 65535; } g.setAttribute('color', new THREE.BufferAttribute(q, 4, true)); }
 export function slim(group) {
   group.traverse(o => {
     const g = o.geometry; if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !g?.attributes.position || g.attributes.position.count < LARGE || seen.has(g)) return; seen.add(g);
-    const all = [...Object.values(g.attributes), g.index].filter(Boolean); if (all.some(a => a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute || a.usage !== THREE.StaticDrawUsage) || Object.keys(g.morphAttributes).length) return;
-    if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox(); for (const a of all) a.onUpload(free); count.shapes++;
+    const list = () => [...Object.values(g.attributes), g.index].filter(Boolean); let all = list(); if (all.some(a => a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute || a.usage !== THREE.StaticDrawUsage) || Object.keys(g.morphAttributes).length) return;
+    tight(g); all = list(); if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox(); for (const a of all) a.onUpload(free); count.shapes++;
   });
   return group;
 }

@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { handed, texturesOf } from './Weight.js';
+import { coat } from './Coat.js';
 
 const SET = {
   station: 'bench_slat bench_row ticket snack bin hose camera signal bottles bottles2 extinguisher',
@@ -29,7 +30,7 @@ function paintShader(m) {
 }
 function dress(m, item) {
   m.userData.outdoor = true;   // MaterialBase: hands off
-  if (m.name === 'Paint') { paintShader(m); if (setOf[item] === 'cars') { m.roughness = 0.3; m.metalness = 0.15; m.envMapIntensity = 1.35; m.roughnessMap = m.metalnessMap = null; } }
+  if (m.name === 'Paint') { paintShader(m); if (setOf[item] === 'cars') { m.roughness = 0.3; m.metalness = 0.15; m.envMapIntensity = 1.35; m.roughnessMap = m.metalnessMap = null; coat(m); } }
   if (setOf[item] === 'cars' && m.name === 'Tex') m.color.setScalar(0.78);
   if (/^car_wagon/.test(item)) m.side = THREE.DoubleSide;   // rear bumper, lamps and grille were built inside out
   if (item === 'ubahn') { m.roughness = 0.3; m.metalness = 0.1; if (m.map) { m.map.magFilter = m.map.minFilter = THREE.NearestFilter; m.map.generateMipmaps = false; } }

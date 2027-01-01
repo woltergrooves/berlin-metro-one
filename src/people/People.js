@@ -63,12 +63,20 @@ function prepare(id, entry, scene) {
   handed([entry.tex], () => { for (const part of ['top', 'bottom', 'shoes', 'hair', 'head']) mean(entry, part); });   // the page lets go of the picture: what Wardrobe wants to know of it is read first
 }
 
+// ── Light on people (1 Jan 2027) ──
+// Skin lets light in: where it turns from light to shade, and in the shade itself, it goes red instead of grey. Hair and cloth take a thin bright line from a sun (or a lamp) behind them, with its shadow, so nobody glows in the dark.
+const FLESH = `#include <lights_fragment_end>
+        #if NUM_DIR_LIGHTS > 0
+        { float pNL = dot(geometryNormal, directLight.direction), pNV = clamp(dot(geometryNormal, geometryViewDir), 0., 1.);
+          if (skinK > 0.) { float edge = smoothstep(.0, .12, pNL) * smoothstep(.62, .12, pNL); reflectedLight.directDiffuse *= mix(vec3(1.), vec3(1.42, .98, .86), edge * skinK); reflectedLight.indirectDiffuse *= mix(vec3(1.), vec3(1.10, .985, .94), skinK); }
+          float back = smoothstep(.15, -.65, dot(geometryViewDir, directLight.direction)); reflectedLight.directDiffuse += directLight.color * max(pNL, 0.) * pow(1. - pNV, 2.5) * back * (.05 + .22 * diffuseColor.rgb); }
+        #endif`;
 // ── Material: one program for everybody, tints as uniforms ───────────────────────────────────────────────
 function material(id, entry, top, bottom, shoes = null) {
   const key = `${id}|${top}|${bottom}`;
   if (mats.has(key)) return mats.get(key);
   const T = manifest.tiles, a = entry.info.avg || {}, U = {
-    uTopTile: { value: new THREE.Vector4(...T.top) }, uBottomTile: { value: new THREE.Vector4(...T.bottom) },
+    uHeadTile: { value: new THREE.Vector4(...T.head) }, uHandTile: { value: new THREE.Vector4(...T.hands) }, uTopTile: { value: new THREE.Vector4(...T.top) }, uBottomTile: { value: new THREE.Vector4(...T.bottom) },
     uTop: { value: new THREE.Vector4(0, 0, 0, 0) }, uBottom: { value: new THREE.Vector4(0, 0, 0, 0) }, uAvg: { value: new THREE.Vector2(lin(a.top ?? 0.4), lin(a.bottom ?? 0.3)) },
   };
   if (top != null) { const c = new THREE.Color(top); U.uTop.value.set(c.r, c.g, c.b, 1); }
@@ -78,11 +86,11 @@ function material(id, entry, top, bottom, shoes = null) {
   m.userData.people = true;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
-    s.fragmentShader = 'uniform vec4 uTopTile,uBottomTile,uTop,uBottom; uniform vec2 uAvg;\nbool inTile(vec2 p, vec4 t){return p.x>t.x&&p.y>t.y&&p.x<t.x+t.z&&p.y<t.y+t.w;}\n' + s.fragmentShader
+    s.fragmentShader = 'float skinK = 0.; uniform vec4 uHeadTile,uHandTile,uTopTile,uBottomTile,uTop,uBottom; uniform vec2 uAvg;\nbool inTile(vec2 p, vec4 t){return p.x>t.x&&p.y>t.y&&p.x<t.x+t.z&&p.y<t.y+t.w;}\n' + s.fragmentShader
       .replace('#include <map_fragment>', `#include <map_fragment>
-        float pl = dot(diffuseColor.rgb, vec3(.2126,.7152,.0722));
+        float pl = dot(diffuseColor.rgb, vec3(.2126,.7152,.0722)); skinK = inTile(vMapUv, uHeadTile) || inTile(vMapUv, uHandTile) ? 1. : 0.;
         if (uTop.a > .5 && inTile(vMapUv, uTopTile)) diffuseColor.rgb = uTop.rgb * clamp(pl / uAvg.x, .12, 2.2);
-        else if (uBottom.a > .5 && inTile(vMapUv, uBottomTile)) diffuseColor.rgb = uBottom.rgb * clamp(pl / uAvg.y, .12, 2.2);`);
+        else if (uBottom.a > .5 && inTile(vMapUv, uBottomTile)) diffuseColor.rgb = uBottom.rgb * clamp(pl / uAvg.y, .12, 2.2);`).replace('#include <lights_fragment_end>', FLESH);
     if (shoes != null) s.fragmentShader = 'uniform vec4 uShoeTile; uniform vec3 uShoe;\n' + s.fragmentShader.replace('float pl = dot', 'if (inTile(vMapUv, uShoeTile)) diffuseColor.rgb = uShoe * (.5 + diffuseColor.g);\n        float pl = dot');
   };
   m.customProgramCacheKey = () => (shoes != null ? 'berlin-person-shoes' : 'berlin-person');
@@ -104,10 +112,10 @@ function ownMaterial(entry, look) {
   for (const [i, [k, part]] of [['top', 'top'], ['legs', 'bottom'], ['shoes', 'shoes'], ['hair', 'hair']].entries()) { const c = look[k] ? new THREE.Color(look[k]) : null, l = Math.max(0.003, lum(mean(entry, part))); if (i < 2) U.even.value.setComponent(i, 0.8 * Math.max(0, Math.min(1, (0.022 - l) / 0.012))); U['c' + k] = { value: c ? new THREE.Vector4(c.r, c.g, c.b, 1 / l) : new THREE.Vector4(0, 0, 0, 0) }; }
   const skin = look.skin ? new THREE.Color(look.skin) : null, a = mean(entry, 'head'); U.cskin = { value: skin ? new THREE.Vector3(skin.r / a[0], skin.g / a[1], skin.b / a[2]) : new THREE.Vector3(1, 1, 1) }; U.skin = { value: skin ? new THREE.Vector4(skin.r, skin.g, skin.b, 1 / lum(a)) : new THREE.Vector4(0, 0, 0, 0) };
   const m = new THREE.MeshStandardMaterial({ name: 'Person', map: entry.tex, roughness: 0.86, metalness: 0, alphaTest: 0.42, side: THREE.DoubleSide }); m.userData.people = true;
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.fragmentShader = 'uniform vec4 tTop,tLegs,tShoes,tHair,tBrow,tHead,tHand,ctop,clegs,cshoes,chair,even; uniform vec3 cskin; uniform vec4 skin;\nbool inTile(vec2 p, vec4 t){return p.x>t.x&&p.y>t.y&&p.x<t.x+t.z&&p.y<t.y+t.w;}\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.fragmentShader = 'float skinK = 0.; uniform vec4 tTop,tLegs,tShoes,tHair,tBrow,tHead,tHand,ctop,clegs,cshoes,chair,even; uniform vec3 cskin; uniform vec4 skin;\nbool inTile(vec2 p, vec4 t){return p.x>t.x&&p.y>t.y&&p.x<t.x+t.z&&p.y<t.y+t.w;}\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
         float pl = dot(diffuseColor.rgb, vec3(.2126,.7152,.0722)); vec2 pu = vMapUv;
         #define DYE(c, hi, ev) if (c.a > 0.) diffuseColor.rgb = c.rgb * mix(clamp(pl * c.a, .14, hi), 1., ev);
-        if (inTile(pu, tTop)) { DYE(ctop, 2.2, even.x) } else if (inTile(pu, tLegs)) { DYE(clegs, 2.2, even.y) } else if (inTile(pu, tShoes)) { DYE(cshoes, 1.9, 0.) } else if (inTile(pu, tHair) || inTile(pu, tBrow)) { DYE(chair, 2.4, 0.) } else if (inTile(pu, tHead) || inTile(pu, tHand)) { if (skin.a > 0.) diffuseColor.rgb = mix(min(vec3(1.), diffuseColor.rgb * cskin), skin.rgb * clamp(pl * skin.a, .2, 1.2), .65); }`); };
+        if (inTile(pu, tTop)) { DYE(ctop, 2.2, even.x) } else if (inTile(pu, tLegs)) { DYE(clegs, 2.2, even.y) } else if (inTile(pu, tShoes)) { DYE(cshoes, 1.9, 0.) } else if (inTile(pu, tHair) || inTile(pu, tBrow)) { DYE(chair, 2.4, 0.) } else if (inTile(pu, tHead) || inTile(pu, tHand)) { skinK = 1.; if (skin.a > 0.) diffuseColor.rgb = mix(min(vec3(1.), diffuseColor.rgb * cskin), skin.rgb * clamp(pl * skin.a, .2, 1.2), .65); }`).replace('#include <lights_fragment_end>', FLESH); };
   m.customProgramCacheKey = () => 'berlin-person-own'; return m;
 }
 const lin = v => Math.max(0.02, Math.pow(v, 2.2));

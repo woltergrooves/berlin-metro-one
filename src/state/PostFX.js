@@ -37,7 +37,17 @@ function make(r) {
           k2 *= mix(.2, 1., smoothstep(.004, .016, max(abs(zn + zs - 2. * z), abs(ze + zw - 2. * z)) / max(max(z, 1e-6), max(max(zn, zs), max(ze, zw))))); vec2 t2 = vec2(ls - ln, le - lw); t2 /= max(max(abs(t2.x), abs(t2.y)), .0001); vec3 q1 = at(u + t2 * px * .5) + at(u - t2 * px * .5), q2 = at(u + t2 * px * 1.5) + at(u - t2 * px * 1.5); vec3 sm = q1 * .3 + q2 * .2; sh = mix(sh, sm, k2 * .85); } }
       c = clamp(c + (sh - m), 0., 1.);
       vec2 q = u - .5; c *= 1. - dot(q, q) * .22; c += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 255.; gl_FragColor = vec4(c, 1.); }`);
-  return { main, ao, gl, aoM, blurM, downM, gaussM, endM };
+  return { main, ao, gl, aoM, blurM, downM, gaussM, endM, DEPTH };
+}
+/** A lens: only for a picture that you take yourself (photo). Sharp where the middle of the picture looks, softer nearer and further away, more so the closer the thing is. 40 samples in a disc; what is sharp does not bleed into what lies behind it. */
+function lens() {
+  return mat('PostLens', { t: S.main.texture, dT: S.main.depthTexture, nf: new THREE.Vector2(), px: new THREE.Vector2(), pr: new THREE.Vector2(), gp: new THREE.Vector4(0, 1, 0, 1.7), open: 30, far: 26 }, S.DEPTH + `uniform sampler2D t; uniform vec2 px, pr; uniform vec4 gp; uniform float open, far; varying vec2 u;
+    float D(vec2 p) { float d = lin(p), q = dot(vec3((p * 2. - 1.) * pr, -1.), gp.xyz); return q < -.0005 ? min(d, -gp.w / q) : d; }   // the ground has no depth of its own
+    float coc(float d, float f) { return min(abs(1. / f - 1. / d) * open, far); }
+    void main() { float f = 1e4; for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) f = min(f, D(vec2(.5) + vec2(i, j) * .012)); f = max(f, .6);
+      float d0 = D(u), c0 = coc(d0, f), R = max(c0, d0 > f ? 0. : c0); { float m = 0.; for (int i = 0; i < 8; i++) { float a = float(i) * .7854; vec2 q = u + vec2(cos(a), sin(a)) * px * far * .5; float d = D(q); if (d < d0) m = max(m, coc(d, f)); } R = max(R, m); }
+      vec3 s = texture2D(t, u).rgb; float w = 1.; if (R > .7) { float r0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); for (int i = 0; i < 40; i++) { float r = sqrt((float(i) + .5) / 40.) * R, a = (float(i) + r0) * 2.39996; vec2 q = u + vec2(cos(a), sin(a)) * r * px; float d = D(q), c = coc(d, f); if (d > d0) c = min(c, c0 + .5); float k = smoothstep(r - 1.5, r + .5, c); s += min(texture2D(t, q).rgb, vec3(8.)) * k; w += k; } }
+      gl_FragColor = vec4(s / w, 1.); }`);
 }
 function fit(w, h) { if (status.w === w && status.h === h) return; status.w = w; status.h = h; S.main.setSize(w, h); const a = [w >> 1, h >> 1], b = [w >> 2, h >> 2], c = [w >> 4, h >> 4]; for (const t of S.ao) t.setSize(...a); S.gl[0].setSize(...b); S.gl[1].setSize(...b); S.gl[2].setSize(...c); S.gl[3].setSize(...c); }
 export const PostFX = {
@@ -45,6 +55,9 @@ export const PostFX = {
   skip: null,
   get on() { return status.on; }, status: () => ({ ...status }),
   set(on) { status.on = !!on && !status.error; if (!on && S) { for (const t of [S.main, ...S.ao, ...S.gl]) t.dispose(); S.main.depthTexture?.dispose(); S = null; status.w = 0; } },
+  /** One picture as from a real camera, on every setting: corners, glow and the lens. draw() draws the game as always; when the city is not what is drawn (a room, a station) the picture stays as it was. */
+  photo(draw) { const was = status.on; if (status.error) return draw(); status.on = this.shot = true; try { return draw(); } finally { this.shot = false; status.on = was && !status.error; if (!was) { const on = status.on; this.set(false); status.on = on; } } },
+  shot: false,
   /** draw(scene, camera) draws the city as usual. */
   render(r, draw, world, camera) {
     try {
@@ -52,7 +65,7 @@ export const PostFX = {
       const t = Math.tan(camera.fov * Math.PI / 360), A = S.aoM.uniforms; A.nf.value.set(camera.near, camera.far); A.px.value.set(1 / size.x, 1 / size.y); A.pr.value.set(t * camera.aspect, t); { const c = camera.matrixWorld.elements, [sx, sz] = H.tilt(c[12], c[14]), l = Math.hypot(sx, 1, sz), n = _n.set(-sx / l, 1 / l, -sz / l).transformDirection(camera.matrixWorldInverse); A.gp.value.set(n.x, n.y, n.z, Math.max(0.3, (c[13] - H.world(c[12], c[14]) - H.floor - 0.06) / l)); } if (this.skip !== 'ao') { pass(S.aoM, S.ao[0]); S.blurM.uniforms.t.value = S.ao[0].texture; S.blurM.uniforms.px.value.set(2 / size.x, 2 / size.y); pass(S.blurM, S.ao[1]); }
       S.downM.uniforms.t.value = S.main.texture; S.downM.uniforms.px.value.set(1 / size.x, 1 / size.y); S.downM.uniforms.th.value = 0.75 + (1 - night) * 0.75; const G = S.gaussM.uniforms, blur = (a, b, w, h) => { G.t.value = a.texture; G.dir.value.set(1 / w, 0); pass(S.gaussM, b); };
       const B = S.gl[0], C = S.gl[2]; if (this.skip !== 'glow') { pass(S.downM, B); blur(B, S.gl[1], B.width, 1e9); G.t.value = S.gl[1].texture; G.dir.value.set(0, 1 / B.height); pass(S.gaussM, B); S.gaussM.uniforms.t.value = B.texture; blur(B, C, C.width, 1e9); G.t.value = C.texture; G.dir.value.set(0, 1 / C.height); pass(S.gaussM, S.gl[3]); }
-      const F = S.endM.uniforms; F.px.value.set(1 / size.x, 1 / size.y); F.g1.value = B.texture; F.g2.value = S.gl[3].texture; F.glow.value = 0.1 + night * 0.42; F.edge.value = SAMPLES || this.skip === 'edges' ? 0 : 1; pass(S.endM, old); r.shadowMap.autoUpdate = auto; Object.assign(r.info.render, calls); status.frames++; return true;
+      const F = S.endM.uniforms; F.t.value = S.main.texture; let L = null, back = null; if (this.shot) { L = lens(); const q = L.uniforms; for (const k of ['nf', 'pr', 'gp']) q[k].value.copy(A[k].value); q.px.value.copy(A.px.value); q.open.value = size.y * 0.03; q.far.value = size.y * 0.016; back = new THREE.WebGLRenderTarget(size.x, size.y, { type: S.main.texture.type, depthBuffer: false }); pass(L, back); F.t.value = back.texture; } F.px.value.set(1 / size.x, 1 / size.y); F.g1.value = B.texture; F.g2.value = S.gl[3].texture; F.glow.value = 0.1 + night * 0.42; F.edge.value = SAMPLES || this.skip === 'edges' ? 0 : 1; pass(S.endM, old); if (L) { back.dispose(); L.dispose(); F.t.value = S.main.texture; } r.shadowMap.autoUpdate = auto; Object.assign(r.info.render, calls); status.frames++; return true;
     } catch (e) { status.error = String(e); status.on = false; r.setRenderTarget(null); console.error('[PostFX]', e); return draw(world, camera); }
   },
 };

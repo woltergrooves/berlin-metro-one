@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 import { U } from '../city/CityMaterials.js';
 import { drawn } from '../state/Weight.js';
+import { edgesOf, wear } from '../state/Wear.js';
 
 const PI = Math.PI, NONE = [];
 const CUBE = (() => { const g = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(); return [g.attributes.position.array, g.attributes.normal.array]; })(), tints = new Map(), tint = c => { if (typeof c !== 'string') return new THREE.Color(c); let q = tints.get(c); if (!q) tints.set(c, q = new THREE.Color(c)); return q; };
@@ -19,15 +20,21 @@ function settle(P, N, x, y, z, ry, m) {
 }
 /** Triangles without an index: place and direction only (nothing here has a picture). */
 function loose(geo) { const I = geo.index.array, g = new THREE.BufferGeometry(); for (const k of ['position', 'normal']) { if (!geo.attributes[k]) continue; const a = geo.attributes[k].array, o = new Float32Array(I.length * 3); for (let i = 0, j = 0; i < I.length; i++) { const v = I[i] * 3; o[j++] = a[v]; o[j++] = a[v + 1]; o[j++] = a[v + 2]; } g.setAttribute(k, new THREE.BufferAttribute(o, 3)); } return g; }
+/** All pieces of one mesh as one shape. Small boxes get their edges (state/Wear.js, 4 bytes a corner; slim in state/Weight.js wins that back on the colours once a building is finished). */
+function joined(G, mat) {
+  const B = mat?.userData?.worn ? G.filter(g => g.userData.box && Math.max(...g.userData.box.slice(4)) < 400) : [], E = B.length ? edgesOf(B.map(g => g.userData.box)) : [], o = mergeGeometries(G); if (!o) return o;
+  if (E.some(Boolean)) { const a = new Int8Array(o.attributes.position.count * 4), at = new Map(B.map((g, i) => [g, E[i]])); let n = 0; for (const g of G) { const e = at.get(g); if (e) a.set(e, n * 4); n += g.attributes.position.count; } o.setAttribute('aE', new THREE.BufferAttribute(a, 4, true)); }
+  return o;
+}
 export class Build {
   constructor() { this.g = []; this.m = null; }
   /** Everything after this is turned and moved as a whole: k.at(x, y, z, yaw).box(…) … .at() goes back. */
   at(x, y = 0, z = 0, yaw = 0) { this.m = x === undefined ? null : new THREE.Matrix4().makeRotationY(yaw).setPosition(x, y, z); return this; }
-  add(geo, col, x = 0, y = 0, z = 0, ry = 0) { const g = geo.index ? loose(geo) : geo; settle(g.attributes.position.array, g.attributes.normal?.array || NONE, x, y, z, ry, this.m); g.deleteAttribute('uv'); const n = g.attributes.position.count, c = tint(col), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); this.g.push(g); return this; }
+  add(geo, col, x = 0, y = 0, z = 0, ry = 0) { const g = geo.index ? loose(geo) : geo; settle(g.attributes.position.array, g.attributes.normal?.array || NONE, x, y, z, ry, this.m); g.deleteAttribute('uv'); g.deleteAttribute('aE'); const n = g.attributes.position.count, c = tint(col), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); this.g.push(g); return this; }
   /** y = the bottom of the box. */
   box(col, w, h, d, x = 0, y = 0, z = 0, ry = 0) {   // nine out of ten things are boxes: written out at once, the same numbers as BoxGeometry
     const [P0, N0] = CUBE, P = new Float32Array(108), N = N0.slice(), A = new Float32Array(108), c = tint(col); for (let i = 0; i < 108; i += 3) { P[i] = P0[i] * w; P[i + 1] = P0[i + 1] * h; P[i + 2] = P0[i + 2] * d; A[i] = c.r; A[i + 1] = c.g; A[i + 2] = c.b; } settle(P, N, x, y + h / 2, z, ry, this.m);
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(A, 3)); this.g.push(g); return this;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(A, 3)); { const e = this.m?.elements, Y = y + h / 2; g.userData.box = e ? [e[0] * x + e[8] * z + e[12], Y + e[13], e[2] * x + e[10] * z + e[14], ry + Math.atan2(e[8], e[0]), w / 2, h / 2, d / 2] : [x, Y, z, ry, w / 2, h / 2, d / 2]; } this.g.push(g); return this;
   }
   cyl(col, r0, r1, h, x = 0, y = 0, z = 0, n = 20) { return this.add(new THREE.CylinderGeometry(r1, r0, h, n), col, x, y + h / 2, z); }
   ball(col, r, x, y, z, n = 14) { return this.add(new THREE.SphereGeometry(r, n, Math.max(6, n * 0.7 | 0)), col, x, y, z); }
@@ -53,7 +60,7 @@ export class Build {
   stairs(col, w, n, x, y, z, rise = 0.16, tread = 0.32) { for (let i = 0; i < n; i++) this.box(col, w, rise * (i + 1), tread, x, y, z - (i + 0.5) * tread); return this; }
   /** Round arch in a wall that looks to +z: wall w × h, opening ow wide, spring line at s. */
   arch(col, w, h, ow, s, d, x, y, z, ry = 0) { const r = ow / 2, q = new THREE.Shape(); q.moveTo(-w / 2, 0); q.lineTo(-r, 0); q.lineTo(-r, s); q.absarc(0, s, r, PI, 0, true); q.lineTo(r, 0); q.lineTo(w / 2, 0); q.lineTo(w / 2, h); q.lineTo(-w / 2, h); return this.add(new THREE.ExtrudeGeometry(q, { depth: d, bevelEnabled: false, curveSegments: 10 }), col, x, y, z, ry); }
-  mesh(mat, shadow = true) { if (!this.g.length) return new THREE.Group(); const m = new THREE.Mesh(mergeGeometries(this.g), mat); this.g.forEach(g => g.dispose()); this.g = []; m.castShadow = m.receiveShadow = shadow; return m; }
+  mesh(mat, shadow = true) { if (!this.g.length) return new THREE.Group(); const m = new THREE.Mesh(joined(this.g, mat), mat); this.g.forEach(g => g.dispose()); this.g = []; m.castShadow = m.receiveShadow = shadow; return m; }
   /** A front with real windows: wall w × h looking to +z at (x, y, z); nx × ny windows ww × wh, sill at y0, storeys sh apart. Panes go into the kit `glass`. */
   front(col, glass, { w, h, x = 0, y = 0, z = 0, ry = 0, nx, ny, ww = 1.2, wh = 1.9, y0 = 1, sh = 3.6, trim = col, pane = '#2a333a', deep = 0.22, cornice = 0.5, arched = false }) {
     const c = Math.cos(ry), s = Math.sin(ry), P = (u, v, q) => [x + u * c + q * s, y + v, z - u * s + q * c], b = w / nx, B = (kit, colr, W, H, D, u, v, q) => kit.box(colr, W, H, D, ...P(u, v, q), ry);
@@ -64,7 +71,7 @@ export class Build {
 }
 // ── Materials, shared by all districts ──
 const cache = {}, grain = (m, lit = false) => { m.onBeforeCompile = s => { s.uniforms.gndC = U.gndC; s.uniforms.night = U.night; s.vertexShader = 'varying vec3 kW, kN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nkN = mat3(modelMatrix) * normal; kW = (modelMatrix * vec4(position, 1.)).xyz;'); s.fragmentShader = 'precision highp sampler2DArray; uniform sampler2DArray gndC; uniform float night; varying vec3 kW, kN;\n' + (lit ? s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .80, .55) * night * (1. - abs(kN.y)) * mix(.75, .3, smoothstep(0., 24., kW.y));') : s.fragmentShader).replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 a = abs(kN); vec2 q = a.y > .6 ? kW.xz : a.x > a.z ? kW.zy : kW.xy; q = mod(q, 480.); float g = texture(gndC, vec3(q * .55, 1.)).g / .49, b = texture(gndC, vec3(q.yx * .06, 8.)).g / .36; diffuseColor.rgb *= mix(1., g, .45) * mix(1., b, .28);' + (lit ? '' : ' diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), .38 * night);') + ' }'); }; m.customProgramCacheKey = () => 'district-stone' + lit; return m; };
-const make = (k, o, f = m => m) => (cache[k] ||= (() => { const m = f(new THREE.MeshStandardMaterial({ name: 'District_' + k, vertexColors: true, ...o })); m.userData.outdoor = m.userData.shared = true; return m; })());
+const make = (k, o, f = m => m) => (cache[k] ||= (() => { const m = f(new THREE.MeshStandardMaterial({ name: 'District_' + k, vertexColors: true, ...o })); m.userData.outdoor = m.userData.shared = true; return k === 'glass' || k === 'clear' ? m : wear(m); })());
 export const M = {
   stone: () => make('stone', { roughness: 0.88 }, m => grain(m)), /** Stone with floodlights on it at night: only for sights that really are lit. */
   lit: () => make('lit', { roughness: 0.88 }, m => grain(m, true)), plain: () => make('plain', { roughness: 0.6 }), metal: () => make('metal', { roughness: 0.42, metalness: 0.55 }), gold: () => make('gold', { roughness: 0.24, metalness: 0.95 }),

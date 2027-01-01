@@ -8,6 +8,7 @@
 //   guard        what you defend yourself with (fists, spray, bat, baton, blank gun). The yellow button does it, life/Guard.js decides what follows
 //   spray        your own tag on a wall, low on the wall, not at a shop with a name. It stays (save section `sprays`); people who see it think less of you
 // The things stand in the game world just in front of the eyes (group with userData.outside: the open city draws it too), so light, fog and hills are right.
+import { PostFX } from '../state/PostFX.js';
 import * as THREE from 'three';
 import { Kit, goods, GOODS } from './RoomKit.js';
 import { paint } from './GraffitiArt.js';
@@ -117,7 +118,7 @@ export class HandHeld {
   }
   shoot() {
     if (this.busyShot) return; this.busyShot = true; setTimeout(() => { this.busyShot = false; }, 700); const { renderer: r, scene, camera } = this.game, src = r.domElement; const c = document.createElement('canvas'), k = Math.min(1, 1600 / Math.max(src.width, src.height)); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
-    try { r.render(scene, camera); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); } catch (e) { console.warn('[Hand] picture', e); return; }   // the picture has to be taken straight after drawing
+    try { PostFX.photo(() => r.render(scene, camera)); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); } catch (e) { console.warn('[Hand] picture', e); return; }   // the picture has to be taken straight after drawing
     noise(0.05, 2600, 0.12, 1.2); setTimeout(() => noise(0.05, 1500, 0.09, 1.2), 90); this.fl.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' }); W()?.press?.(/^(📸|📷 Take the picture)/);
     c.toBlob(b => { if (b) this.polaroid(b); }, 'image/jpeg', 0.92);
   }
