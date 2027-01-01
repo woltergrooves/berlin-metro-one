@@ -90,6 +90,8 @@ const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.i
 
 const inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > z !== p[j][1] > z && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 const boxed = P => P.map(p => ({ p, b: [Math.min(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[0])), Math.max(...p.map(q => q[1]))] })), GO = boxed([...GONE, ...ROOFED.map(([x, z]) => [[x - 4, z - 4], [x + 4, z - 4], [x + 4, z + 4], [x - 4, z + 4]])]), SO = boxed(SOLID), PL = boxed(PLAZA), NF = boxed(NOFENCE), OP = boxed(OPEN), hits = (L, x, z) => L.some(({ p, b }) => x > b[0] && x < b[2] && z > b[1] && z < b[3] && inside(p, x, z));
+/** Places of our own where the walls of the map would stand in the way: the climbing rock in Marzahn (districts/ahrensfelde). */
+const FREE = [[11858.2, -4706.3, 14]];
 /** Houses of CityHouses: which survey blocks go, what gets another look, what the ground is. */
 function modelled(X0, Z0, wn, wb, wv, away, nav, st2, tone, segs) {
   const near = q => q.b[0] < X0 + 330 && q.b[2] > X0 - 330 && q.b[1] < Z0 + 330 && q.b[3] > Z0 - 330; if (!GO.some(near) && !LOOK.some(l => Math.hypot(l[0] - X0, l[1] - Z0) < 420)) return false;
@@ -274,7 +276,7 @@ function build(T, detail, skip = [], D = null, halls = null, stairs = null) {
   // Nothing stands across a carriageway or on the stairs of a station: of every fence and wall only the pieces beside them stay (KeepClear.js)
   // Where the A100 goes under a street: no ground, no fence and nothing that stands there (DipMesh.js)
   let dip = null; if (Dips.has(T.m.i, T.m.j)) { const gv = T.get('gv'), E = []; let o = 0; (T.m.g || []).forEach(([cls, lanes], i) => { const n = T.m.gi[i].length; if (cls === 0) E.push([Math.max(2, lanes || 2), Array.from(gv.subarray(o * 2, (o + n) * 2))]); o += n; }); dip = dipTile(T.m.i, T.m.j, E); }
-  const clear = keepClear(nav, stairs, dip && dip.isIn); clear.specks();
+  const clear = keepClear(nav, stairs, dip && dip.isIn, FREE.map(q => [q[0] - X0, q[1] - Z0, q[2]]).filter(q => Math.abs(q[0]) < 290 && Math.abs(q[1]) < 290)); clear.specks();
   // What stands on the ground: pitches, playgrounds, garden houses, building sites … (PlaceMesh.js)
   let pl = null; if (D) { const fence = (a0, b0, a1, b1, h, C) => { for (const [x0, z0, x1, z1] of clear.pieces(a0, b0, a1, b1)) panel(x0, z0, x1, z1, h, C); }, panel = (x0, z0, x1, z1, h, C) => { const L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.3) return; low((x0 + x1) / 2, (z0 + z1) / 2, h); segs.push(x0, z0, x1, z1); const n = Math.ceil(L / 12), nx = -(z1 - z0) / L, nz = (x1 - x0) / L, B = FE[at((x0 + x1) / 2, (z0 + z1) / 2)]; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, p = (q, y, u, v) => B.v(x0 + (x1 - x0) * q, y, z0 + (z1 - z0) * q, nx, 0, nz, u, v, 17, 0, 2, 200, ...C), k = p(a, 0, 0, 0); p(b, 0, L / n / BAY, 0); p(b, h, L / n / BAY, 1); p(a, h, 0, 1); B.i.push(k, k + 1, k + 2, k, k + 2, k + 3); } }; try { pl = places(D, { S: (x, z) => S[at(x, z)], B: (x, z) => TH[at(x, z)], tall: (x, z) => TL[at(x, z)], fence, clear, nav, segs, X0, Z0, detail }); } catch (e) { console.error('[City] places', T.m.i, T.m.j, e); } }
   // Fences and garden walls

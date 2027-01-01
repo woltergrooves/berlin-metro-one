@@ -116,6 +116,17 @@ const LOAD = {
   gruenstrasse: () => import('./gruenstrasse/index.js'),
   berliner: () => import('./berliner/index.js'),
   stationhalls: () => import('./stationhalls/index.js'),
+  heinersdorf: () => import('./heinersdorf/index.js'),
+  lichtenrade: () => import('./lichtenrade/index.js'),
+  rudow: () => import('./rudow/index.js'),
+  bucherforst: () => import('./bucherforst/index.js'),
+  weiherkette: () => import('./weiherkette/index.js'),
+  staakenwest: () => import('./staakenwest/index.js'),
+  uhlenhorst: () => import('./uhlenhorst/index.js'),
+  ahrensfelde: () => import('./ahrensfelde/index.js'),
+  tegelforst: () => import('./tegelforst/index.js'),
+  erpetal: () => import('./erpetal/index.js'),
+  steinstuecken: () => import('./steinstuecken/index.js'),
 };
 const got = new Map(), asked = new Map(), hooks = [];
 /** The code of a district, or null while it is on its way (asking starts it). */

@@ -64,6 +64,8 @@ export const calm = (id, make) => ctx => {
     at(x, z) { o.x = x; o.z = z; for (const p of parts) { const a = p.at?.(x, z); if (a) return a; } for (const s of spots) { if (!near(x, z, s.p, s.r || 3.5) || s.when && !s.when(o)) continue; const q = typeof s.text === 'function' ? s.text(o) : s.text; if (q) return { text: q, fn: () => s.fn(o) }; } return null; },
     sleep() { dead = true; for (const q of timers) clearTimeout(q); for (const p of parts) p.sleep?.(); root.traverse(q => { if (q.isMesh && !q.userData.keep) q.geometry?.dispose(); }); root.removeFromParent(); },
     status: () => ({ parts: parts.length, spots: spots.length }),
+    /** For the tools: where the buttons are. */
+    list: () => [...spots, ...parts.filter(p => p.q?.p).map(p => p.q)],
   };
 };
 /** Takes away the trees of the city itself within r of (x, z) where test(x, z) says so. They go far out of sight, not only small: the branches of the nearest trees keep a size of their own. Call it now and then: a tile that comes back brings its trees along. */

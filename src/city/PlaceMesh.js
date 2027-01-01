@@ -88,7 +88,7 @@ const box4 = (x, z, yaw, a, b) => { const c = Math.cos(yaw), s = Math.sin(yaw), 
 /** Monuments a district has built itself: here no ball on a plinth in their place. */
 /** Graves and memorials that a made-up garden must not grow into: [x, z, radius]. */
 const BARE = [[8914, -5507, 26], [-8041, -15686, 12]];
-const BUILT = new Set(['Schildhorndenkmal', 'Oberst Wilhelm Staehle']);
+const OURS = [[-19370, 13903, 6]], BUILT = new Set(['Schildhorndenkmal', 'Oberst Wilhelm Staehle']), NOPITCH = [[11858.9, -4706.1]];   // the climbing rock in Marzahn is no ball court
 /** Everything of one tile. D = the file, o: { S(x,z) street buffer, B(x,z) things, F(x,z) fence buffer, tall(x,z), nav, segs, X0, Z0, at, detail } → { spots, more } */
 export function places(D, o) {
   GREEN = [];
@@ -112,7 +112,7 @@ export function places(D, o) {
     else if (kind === 'market') spots.push(['market', mx, mz, typeof x === 'string' ? x : '', c[2] - c[0], c[3] - c[1], r]);
   }
   // ── Pitches ──
-  for (const [s, g, x, z, yw, l, w, q] of D.f || []) pitch(s, g, x / 10, z / 10, yw / 1000, l / 10, w / 10, m(q));
+  for (const [s, g, x, z, yw, l, w, q] of D.f || []) if (!NOPITCH.some(c => Math.hypot(x / 10 + X0 - c[0], z / 10 + Z0 - c[1]) < 6)) pitch(s, g, x / 10, z / 10, yw / 1000, l / 10, w / 10, m(q));
   function pitch(s, g, x, z, yaw, L, W, r) {
     const h = H(x, z), c = Math.cos(yaw), n = Math.sin(yaw), P = (u, v) => [x + u * c + v * n, z - u * n + v * c], ln = (Q, w = 0.1, kind) => { const l = []; for (const [u, v] of Q) l.push(...P(u, v)); line(l, w, kind); }, rc = (u0, v0, u1, v1, w) => ln([[u0, v0], [u1, v0], [u1, v1], [u0, v1], [u0, v0]], w), arc = (u, v, R, a0, a1, w) => ln(Array.from({ length: 15 }, (_, i) => { const a = a0 + (a1 - a0) * i / 14; return [u + Math.cos(a) * R, v + Math.sin(a) * R]; }), w), a = L / 2, b = W / 2, K = (u, v, t = 0) => { const p = P(u, v); return k.set(p[0], p[1], yaw + t); }, wall = (u0, v0, u1, v1, H2) => fence(...P(u0, v0), ...P(u1, v1), H2, [62, 84, 66]);
     poly(r, 0.1, s === 'b' && g === 't' && h < 0.5 ? SURF.blue : GROUND[g] || SURF.grass);
@@ -137,7 +137,7 @@ export function places(D, o) {
   // ── Single things ──
   const taken = new Map(); for (const [n, x, z, yw, t] of D.n || []) {
     const X = x / 10, Z = z / 10; if (n === 'stolper') { const key = `${Math.round(X * 1.5)},${Math.round(Z * 1.5)}`, i = taken.get(key) || 0; taken.set(key, i + 1); const u = X + (i % 4) * 0.13, v = Z + Math.floor(i / 4) * 0.13; poly([u - 0.05, v - 0.05, u + 0.05, v - 0.05, u + 0.05, v + 0.05, u - 0.05, v + 0.05], 0.1, SURF.brass); if (t) spots.push(['stolper', u, v, t]); continue; }
-    if (!MAKE[n] || at(X, Z) === 1 || n === 'art' && t && BUILT.has(t.split('|')[0])) continue; thing(n, X, Z, yw / 100); if (t) spots.push([n, X, Z, t]);
+    if (!MAKE[n] || at(X, Z) === 1 || n === 'art' && (t && BUILT.has(t.split('|')[0]) || OURS.some(q => Math.hypot(X + X0 - q[0], Z + Z0 - q[1]) < q[2]))) continue; thing(n, X, Z, yw / 100); if (t) spots.push([n, X, Z, t]);
   }
   if (detail) decorate(D.k || '');
   // ── What fits the kind of block ──
