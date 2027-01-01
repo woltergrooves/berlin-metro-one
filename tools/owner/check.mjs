@@ -17,7 +17,7 @@ const { NAMES } = await import('./names.mjs'), { SECTIONS, KEYS } = await import
 
 // ── reading the code ──
 /** Settings of this device: never part of a save, never shared. */
-const DEVICE = /^(berlin-(voices|sharp|heights|easy-drive|car-view|engine|map-off2?|map-photo|speedtest|ambience|steps|announce|radio.*|shader-log|stationlight|season|first-look|loaded-once|walk3d|music.*|en-strings-v1)|berlinLife\.quality|berlin\.safe\.backup.*|berlin-room|berlin-save-slots-v1\.before-format-2)$/;
+const DEVICE = /^(berlin-(own-books|voices|sharp|heights|easy-drive|car-view|engine|map-off2?|map-photo|speedtest|ambience|steps|announce|radio.*|shader-log|stationlight|season|first-look|loaded-once|walk3d|music.*|en-strings-v1)|berlinLife\.quality|berlin\.safe\.backup.*|berlin-room|berlin-save-slots-v1\.before-format-2)$/;
 /** Luck in these files is only picture or sound. */
 const LOOK = /(lines\/LineWorld|metro\/Paint|CityFireworks|CityWeather|\/sounds?\.js|\/snd\.js|systems\/(Ambience|CitySound|StreetMusic|CarRadio)|orchestra|musik|friedrichshain\/music|PoliceVan|people\/People\.js)/;
 const TIME_OK = /^(state\/(City|Season|Store|Clock|SaveFormat|EnglishSaveMigration)|systems\/(SaveSlots|SafeSave|SpeedTest)|ui\/TitleScreen)\.js$/, LUCK_OK = /^state\/(Chance|City)\.js$/, SOUND = /getChannelData|createBufferSource|createOscillator/;

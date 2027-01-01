@@ -27,6 +27,8 @@ export const EXTRA = {
   },
   // the tower at the head of the bridge: upright ribs, a plain block on top
   w34: c => {
+    // railings on both sides of the Warschauer Brücke, over the tracks (along the edge of the pavement in the city data)
+    { const r = new Build(), G = '#3f4a46'; for (const L of [[[2792.4, 1400], [2782.4, 1425], [2779.6, 1430], [2741.4, 1525]], [[2812.4, 1415], [2784.2, 1484.5], [2780.5, 1490], [2766.4, 1525]]]) for (let i = 0; i + 1 < L.length; i++) { const a = c.at(...L[i]), b = c.at(...L[i + 1]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 2.5)), yaw = Math.atan2(-(b[1] - a[1]), b[0] - a[0]), at = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], [mx, mz] = at(0.5); for (const [y, h, d] of [[0.1, 0.05, 0.05], [1.1, 0.07, 0.1]]) r.box(G, l, h, d, mx, y, mz, yaw); for (let k = 0; k <= n; k++) { const [x, z] = at(k / n); r.box(G, 0.08, 1.15, 0.08, x, 0, z, yaw); } const m = Math.round(l / 0.24); for (let k = 0; k < m; k++) { const [x, z] = at((k + 0.5) / m); r.box(G, 0.025, 0.96, 0.025, x, 0.14, z, yaw); } } c.far.add(r.mesh(M.metal ? M.metal() : M.stone())); }
     const a = c.wall(2697, 1628), e = a.e, k = new Build(); for (let i = 0; i <= 5; i++) { const u = 0.35 + i * (e.l - 0.7) / 5; c.r.on(e, u - 0.3, u + 0.3, 24.5, 38.2, 0.5, '#d9d7cf'); } patch(c, e, 0.6, e.l - 0.6, 26, a.y1 - 0.4, '#6f7577', 'schlitz', { st: 3.6, bay: 2.16 }, 0.08);
     c.r.on(e, -0.3, e.l + 0.3, a.y1 - 0.2, a.y1 + 0.5, 0.6, '#d9d7cf'); const [X, Z] = P(e, e.l / 2, -5.5); k.at(X, 0, Z, a.yaw); for (const [x, z] of [[-3, -2], [0, -3], [3, -1.5]]) k.box('#b9bbb8', 1.6, 1.4, 1.4, x, 41.7, z); k.bar('#8d9296', [2, 41.7, 2], [2, 46, 2], 0.12).at(); c.far.add(k.mesh(M.stone()));
   },

@@ -3,7 +3,7 @@
 // Looked up on 1 Jan 2027: the examination under § 34a GewO: IHK Berlin, Fasanenstraße 85, €200, 120 minutes in writing and 15 minutes in talk, €100 for every part that you repeat (ihk.de/berlin).
 // The questions: our own words, answers from the law that stands behind them. The real examination is in German and much longer. A real one is never learned from a game.
 export const PLACES = {
-  food: { door: [-4120, -870.26, -0.02], name: 'Gesundheitsamt Mitte', sub: 'Belehrung · Lebensmittel', col: '#5a6470', sign: '#2f5f6a', ink: '#ffffff', title: 'Belehrung § 43 IfSG', board: ['Hände waschen', 'Krank = zu Hause', 'Dem Chef Bescheid sagen'], who: { kind: 'f_sweater', seed: 9701, name: 'Frau Lindqvist' }, crowd: 5 },
+  food: { door: [-4120, -870.26, -0.02], out: 0.4, name: 'Gesundheitsamt Mitte', sub: 'Belehrung · Lebensmittel', col: '#5a6470', sign: '#2f5f6a', ink: '#ffffff', title: 'Belehrung § 43 IfSG', board: ['Hände waschen', 'Krank = zu Hause', 'Dem Chef Bescheid sagen'], who: { kind: 'f_sweater', seed: 9701, name: 'Frau Lindqvist' }, crowd: 5 },
   door: { door: [-5492.04, 1324.85, 1.46], name: 'IHK Berlin', sub: 'Sachkundeprüfung', col: '#3a4650', sign: '#1f3f6f', ink: '#ffffff', title: 'Sachkunde § 34a', board: ['120 Minuten', 'Handys aus', 'Viel Glück'], who: { kind: 'm_suit', seed: 9702, name: 'Herr Kasischke' }, crowd: 7 },
 };
 export const PAPER = {

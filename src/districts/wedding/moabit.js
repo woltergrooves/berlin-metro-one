@@ -64,4 +64,10 @@ export const HK = { n: 'Heilandskirche', x: -4642.5, z: -847.8, yaw: -1.705, far
   const N = [[-8, -3.9], [8, -3.9], [8, -13], [12.6, -13], [12.6, -27], [8, -27], [8, -38], [4, -44], [-4, -44], [-8, -38], [-8, -27], [-12.6, -27], [-12.6, -13], [-8, -13]]; around(F, G, N, -1, 15, (i, L) => (i === 0 || L < 5 ? null : [bays(L, L > 12 ? 3 : L > 8 ? 2 : 1, 1.7, [[4.4, 8.4, 1]]), {}]), o); band(F, N, 14.4, 0.6, 0.35, S); band(F, N, -1, 2.4, 0.2, D); R.flat(N, 14.9, '#4a5652'); hip(R, T, 16, 40, 0, 15, -23.6, 11, 0.4); hip(R, T, 26, 14, 0, 15, -20, 11, 0.3); for (const s of [-1, 1]) k.prism(B, [[-7, 15], [7, 15], [0, 25.4]], 0.6, s * 12.3 - (s > 0 ? 0 : 0.0), 0, -20, PI / 2); k.spire(T, 1.3, 11, 0, 25, -20, 8);
   k.g.push(F.geo()); g.add(k.mesh(M.stone()), join(new Build(), G, M.glass()), join(new Build(), R, M.metal())); void many;
 } };
-export const MOABIT_MARKS = [RT, TH, KG, HK];
+// ── Neue Nazarethkirche on the Leopoldplatz (Max Spitta, 1893): the survey has the nave and the tower up to the gables. Here the belfry, four gables, the pinnacles and the tall spire. Height 78 m as far as known, shapes by eye ──
+export const NK = { n: 'Neue Nazarethkirche', x: -3098.3, z: -3313.5, yaw: PI / 4, far: 2600, near: 30, make(g) {
+  const k = new Build(), B = '#8c5240', D = '#6f3f31', T = '#4f5a58', W = '#2a2422', q = 3.75; k.box(B, q * 2, 13, q * 2, 0, 47.2, 0).box(D, q * 2 + 0.5, 0.5, q * 2 + 0.5, 0, 47.2, 0).box(D, q * 2 + 0.4, 0.4, q * 2 + 0.4, 0, 59.8, 0);
+  for (let i = 0; i < 4; i++) { k.at(0, 0, 0, i * PI / 2).prism(B, [[-q, 60.2], [q, 60.2], [0, 66.4]], 0.5, 0, 0, q - 0.45).prism(T, [[-q - 0.1, 60.2], [0, 66.6], [q + 0.1, 60.2], [0, 66.1]], q - 0.5, 0, 0, 0); for (const x of [-1.5, 1.5]) { k.box(W, 1.3, 7, 0.12, x, 49.6, q); k.prism(W, [[-0.65, 56.6], [0.65, 56.6], [0, 58]], 0.12, x, 0, q - 0.05); for (let j = 0; j < 7; j++) k.box('#57504a', 1.3, 0.12, 0.2, x, 50.4 + j * 0.9, q + 0.04); } k.box(D, 0.5, 9.4, 0.22, 0, 49, q + 0.05).box(W, 0.8, 2.2, 0.1, 0, 61.2, q + 0.06); }
+  k.at(); for (const a of [-1, 1]) for (const b of [-1, 1]) k.box(D, 1.2, 15.4, 1.2, a * q, 47, b * q).spire(T, 1, 4.6, a * q, 62.4, b * q, 8); k.spire(T, 4.1, 17.4, 0, 60.4, 0, 8).bar('#a58a3a', [0, 77.6, 0], [0, 79.4, 0], 0.1).bar('#a58a3a', [-0.5, 78.8, 0], [0.5, 78.8, 0], 0.1); g.add(k.mesh(M.stone()));
+} };
+export const MOABIT_MARKS = [RT, TH, KG, HK, NK];

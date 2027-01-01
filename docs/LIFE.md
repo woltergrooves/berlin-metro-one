@@ -404,3 +404,6 @@ Check: `node tools/street/near.mjs` (needs the city tiles). Remote Gatow is allo
 - Pay goes through `WORK.gig` in `economy.js`, about 30 euros an evening.
 
 Public bookcases and the case at home: `src/life/Library.js`, see `docs/BOOKS.md`. **Before every push:** `node tools/life/acts.mjs`.
+
+## Papers for work (roadmap 40, built 1 Jan 2027)
+The red card (`food`: Gesundheitsamt Mitte, Turmstraße 21, €30, about an hour) and the examination § 34a (`door`: IHK Berlin, Fasanenstraße 85, €200, €100 for every part again). Places, texts and questions: `src/data/permits.js` · what they do: `src/life/Permits.js` (section `permits`) · prices: `PERMITS` in `economy.js` · which step asks for one: `paper` in `data/careers.js`. Kitchen and service ask for the red card at the first step, the club for § 34a at the second; the boss says so, and the Work page tells you where to go. Whoever already has such a job in an old save keeps it: only the next step asks. Papers are never taken away. Checks: `tools/life/career.mjs`, `when.mjs`. Pictures of the rooms: `tools/life/room.mjs <folder> permit1 permit2`.

@@ -1,6 +1,6 @@
 # Books and the e-reader
 
-Real books, whole, to read in the game. Plan: `claude/PLAN-boeken.md` in the project. Done: steps 1 to 4 (30 Dec 2026): the reader, twenty books, the library, street bookcases and a case at home. Still to come: your own EPUBs.
+Real books, whole, to read in the game. Plan: `claude/PLAN-boeken.md` in the project. Done: steps 1 to 4 (30 Dec 2026): the reader, twenty books, the library, street bookcases and a case at home. Step 5 (1 Jan 2027): your own EPUBs, see the end.
 
 | What | Where |
 |---|---|
@@ -36,3 +36,6 @@ Real books, whole, to read in the game. Plan: `claude/PLAN-boeken.md` in the pro
 - Texts are made again with `python3 -I tools/books/build.py <folder with the source files>`.
 
 **After a change:** `node tools/books/check.mjs` (files, rights, saves, stops), before every push. After a change to the reader also `node tools/books/look.mjs <out>`: it reads the books of one chapter to the end, opens the others, and compares the bookmark: all on the iPhone, five on the other screens.
+
+## Your own EPUBs (1 Jan 2027, roadmap B5)
+`src/state/OwnBooks.js`: Books → "Add an EPUB from this device". The file is unpacked in the browser (own ZIP reader, `DecompressionStream`) and stays on this device, in IndexedDB `berlin-own-books`; it is never sent anywhere and is not part of a save. So on another device the book is missing and the bookmark waits. Refused: files with copy protection, more than 60 MB, no readable text. Only text: no pictures, no layout of the publisher. Check: `node tools/books/epub.mjs <folder>`.
