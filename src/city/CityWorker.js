@@ -17,6 +17,7 @@ import { settle, gardens, BUSH } from './TreeKinds.js';
 import { AMS, PALA, gableFront, named } from './Amsterdam.js';
 import { roofThings, skin } from './RoofThings.js';
 import { PAL, BAND } from './Palette.js';
+import { ROOFED } from '../data/stationRoofs.js';
 import { buildHouses, GONE, SOLID, LOOK, PLAZA, FOUNTAIN, SITE, NOFENCE, OPEN } from './CityHouses.js';
 
 const BAY = 3, LEVEL = 3.4;
@@ -88,7 +89,7 @@ class Flat {
 const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 
 const inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > z !== p[j][1] > z && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
-const boxed = P => P.map(p => ({ p, b: [Math.min(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[0])), Math.max(...p.map(q => q[1]))] })), GO = boxed(GONE), SO = boxed(SOLID), PL = boxed(PLAZA), NF = boxed(NOFENCE), OP = boxed(OPEN), hits = (L, x, z) => L.some(({ p, b }) => x > b[0] && x < b[2] && z > b[1] && z < b[3] && inside(p, x, z));
+const boxed = P => P.map(p => ({ p, b: [Math.min(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[0])), Math.max(...p.map(q => q[1]))] })), GO = boxed([...GONE, ...ROOFED.map(([x, z]) => [[x - 4, z - 4], [x + 4, z - 4], [x + 4, z + 4], [x - 4, z + 4]])]), SO = boxed(SOLID), PL = boxed(PLAZA), NF = boxed(NOFENCE), OP = boxed(OPEN), hits = (L, x, z) => L.some(({ p, b }) => x > b[0] && x < b[2] && z > b[1] && z < b[3] && inside(p, x, z));
 /** Houses of CityHouses: which survey blocks go, what gets another look, what the ground is. */
 function modelled(X0, Z0, wn, wb, wv, away, nav, st2, tone, segs) {
   const near = q => q.b[0] < X0 + 330 && q.b[2] > X0 - 330 && q.b[1] < Z0 + 330 && q.b[3] > Z0 - 330; if (!GO.some(near) && !LOOK.some(l => Math.hypot(l[0] - X0, l[1] - Z0) < 420)) return false;

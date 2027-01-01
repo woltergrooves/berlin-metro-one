@@ -1,0 +1,6 @@
+// Berlin Life — wild: animals that belong to nobody, in the numbers of people/Animals.js (what they mean: top of data/pets.js). Who comes where: city/CityBoar.js
+const snout = { na: 0.02, md: 0.34, mw: 0.8, mt: 0.56, ck: 1.15, nose: '#5a443a' };
+export const WILD = {
+  boar: { n: 'Wild boar', wild: 1, tusk: 0.045, S: 0.76, L: 0.82, C: 0.58, W: 0.37, T: 0.034, N: 0.17, nr: 0.235, nt: 1.2, H: 0.14, hw: 0.84, hl: 1.45, M: 0.25, ...snout, ear: { k: 'up', s: 0.86, w: 0.42, x: 0.66, y: 0.7, lean: 0.42, tip: 0.06, z: -0.5 }, tail: { k: 'low', l: 0.32, r: 0.013, fur: 0.4, end: 1 }, arch: 0.01, tuck: 0.14, fur: 0.012, ruff: 0.012, rough: 0.0075, shag: 52, coat: 'plain', c: { a: '#51453b', b: '#6a5b4d', w: '#352c26' }, inner: '#4a3a33', eyes: '#1a100a', eye: { r: 0.085, x: 0.5, y: 0.26 }, grain: 0.26 },
+  piglet: { n: 'Piglet', wild: 1, S: 0.29, L: 0.33, C: 0.19, W: 0.14, T: 0.0165, N: 0.06, nr: 0.082, nt: 1.15, H: 0.06, hw: 0.84, hl: 1.35, M: 0.075, ...snout, nose: '#7a5545', ear: { k: 'up', s: 0.8, w: 0.44, x: 0.66, y: 0.66, lean: 0.45, tip: 0.1, z: -0.4 }, tail: { k: 'low', l: 0.12, r: 0.006, fur: 0.5 }, arch: 0.03, tuck: 0.1, fur: 0.003, rough: 0.0022, shag: 110, coat: 'stripes', c: { a: '#96683c', b: '#e3c999', w: '#6b4a2e' }, inner: '#7a5540', eyes: '#1a100a', eye: { r: 0.12, x: 0.5, y: 0.24 }, grain: 0.16 },
+};

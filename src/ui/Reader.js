@@ -5,8 +5,8 @@
 //   the train  the line on top says the next stop. Tap it to choose where you get off (or it follows the way in the app BVG): it turns yellow one stop before, and again when you are there
 //   heights    of the line on top and the one below are fixed: when they change, every page in the book changes
 //   quiet      nobody starts a scene while you read (regie: quiet). Police, an inspector or somebody who talks to you closes the book
-import { book } from '../data/books.js';
-import { books } from '../state/Books.js';
+import { book, books } from '../state/Books.js';
+import { ownBooks } from '../state/OwnBooks.js';
 import { regie } from '../systems/Regie.js';
 import { Tick } from '../state/Tick.js';
 
@@ -39,7 +39,7 @@ function planned(a) {
 
 const store = new Map();   // chapters that were fetched
 async function fetchChapter(id, c) {
-  const k = `${id}/${c}`; if (store.has(k)) return store.get(k); const r = await fetch(new URL(`/assets/books/${k}.json`, location.href)); if (!r.ok) throw new Error(`${k}: ${r.status}`); const q = await r.json(); store.set(k, q); return q;
+  const k = `${id}/${c}`; if (ownBooks.find(id)) return ownBooks.chapter(id, c); if (store.has(k)) return store.get(k); const r = await fetch(new URL(`/assets/books/${k}.json`, location.href)); if (!r.ok) throw new Error(`${k}: ${r.status}`); const q = await r.json(); store.set(k, q); return q;
 }
 
 class Open {

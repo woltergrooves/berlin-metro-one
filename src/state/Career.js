@@ -34,6 +34,8 @@ export const career = {
   swap(id, day, how) { const c = S().c[id]; if (!c) return; for (const d in c.swaps) if (+d < clock.dayNumber - 1) delete c.swaps[d]; c.swaps[day] = how; career.store(); },
   /** Ready for the next step: enough shifts, and the last three were good. */
   ready(id) { const c = S().c[id]; return !!c && c.step < 4 && c.n >= NEED[c.step + 1] && c.q.length > 2 && c.q.slice(-3).reduce((a, b) => a + b, 0) / 3 >= GOOD; },
+  /** The paper that the next step asks for and that you have not got: 'food', 'door' or ''. */
+  lacks(id) { const p = CAREERS[id].paper, c = S().c[id]; return p && c && c.step + 1 === p[0] && !readSection('permits')?.[p[1]] ? p[1] : ''; },
   finish(id, q, trial = false, day = career.now(id)?.day ?? clock.dayNumber) {
     const c = S().c[id], was = c.step; c.n++; c.day = day; c.q.push(Math.round(q * 100) / 100); if (c.q.length > 6) c.q.shift(); c.bad = q < BAD ? c.bad + 1 : 0; let up = false, warn = false, out = false; if (trial && q >= 0.65) { c.step++; up = true; c.bad = c.warn = 0; }
     if (c.bad >= 3) { c.bad = 0; if (c.warn) { c.warn = 0; c.out = clock.livedDay + REST; c.step = Math.max(0, c.step - 1); out = true; } else { c.warn = 1; warn = true; } } else if (q >= GOOD && c.q.slice(-3).every(v => v >= GOOD)) c.warn = 0; career.store(); return { up, warn, out, was };

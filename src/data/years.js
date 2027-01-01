@@ -93,6 +93,8 @@ export const LINES = [
   { k: 'down', if: m => m.down > 0, w: () => 86, was: 'put on the kerb', t: [() => 'Sat on a kerb and saw the city from below. It needs sweeping.'] },
   { k: 'brave', if: m => m.brave > 0, w: () => 82, was: 'asked for money by two strangers', t: [() => 'Met two people at night who wanted something, and kept it.'] },
   { k: 'bang', if: m => m.bang > 0, w: () => 88, was: 'much too loud', t: [() => 'Made a very loud noise in a street with windows.'] },
+  { k: 'redcard', if: m => m.redcard > 0, w: () => 60, t: [() => 'Has it in writing now: hands are washed.'] },
+  { k: 'sachkunde', if: m => m.sachkunde > 0, w: () => 90, t: [() => 'Passed § 34a, and knows since then what one may not do at a door.'] },
   { k: 'kws', if: m => m.kws > 0, w: () => 66, t: [() => 'Got a licence for something and was told not to use it.'] },
   { k: 'bought', if: m => m.bought > 0, w: () => 96, was: 'bought a firm', t: [() => 'Bought a firm. Signed in four places, one of them the wrong one.'] },
   { k: 'soldfirm', if: m => m.soldfirm > 0, w: () => 92, t: [() => 'Sold a firm. The sign stayed up for another day.'] },

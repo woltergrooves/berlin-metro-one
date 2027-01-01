@@ -19,6 +19,7 @@ export const SECTIONS = {
   base: 'me',          // friends and the staff bus at your own door (life/Base.js)
   town: 'me',          // what you heard about tonight, how you got from one thing to the next (state/Town.js, roadmap 38)
   kiez: 'me',          // the shops that know you, minutes on foot in a neighbourhood, ten shops that come and go (state/Kiez.js, roadmap 39)
+  permits: 'me',       // the red card, the examination for the door (life/Permits.js, roadmap 40)
   careers: 'me',       // roster, step, colleagues and boss of your careers (state/Career.js, roadmap 40)
   goods: 'me',         // things of which no two are the same: records, and later what you collect and sell (state/Goods.js, roadmap 41)
   crew: 'me',          // your collective: name, poster, who is in it, how much people talk about it (state/Crew.js, roadmap 41)

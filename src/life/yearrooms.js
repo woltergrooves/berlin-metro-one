@@ -49,7 +49,7 @@ export class Gym extends TalkRoom {
 export class Class extends TalkRoom {
   /** o: { uni, title, lines: what stands on the board, crowd: how many others, spots } */
   constructor(o) {
-    const u = !!o.uni, W = u ? 12 : 9.4, D = u ? 14 : 10.5, H = u ? 5.2 : 3.5; super({ name: u ? 'Lecture hall' : 'Room 12', W, D, H, wall: u ? '#d8cbb0' : '#dfe3d6', floor: u ? '#7a5538' : '#a9764a', ceiling: '#efece2', door: u ? 4.6 : 3.4, where: u ? 'Humboldt-Universität' : 'Volkshochschule', src: 'learn' }); const F = -D / 2, seats = [];
+    const u = !!o.uni, W = u ? 12 : 9.4, D = u ? 14 : 10.5, H = u ? 5.2 : 3.5; super({ name: o.name || (u ? 'Lecture hall' : 'Room 12'), W, D, H, wall: u ? '#d8cbb0' : '#dfe3d6', floor: u ? '#7a5538' : '#a9764a', ceiling: '#efece2', door: u ? 4.6 : 3.4, where: o.where || (u ? 'Humboldt-Universität' : 'Volkshochschule'), src: 'learn' }); const F = -D / 2, seats = [];
     this.build((k, g) => {
       const wood = k.c(u ? '#6a4024' : '#c49a66', 0.55), leg = k.c('#4a5054', 0.4, 0.5), bw = u ? 6 : 3.8, bh = u ? 1.9 : 1.35; k.box(wood, bw + 0.16, bh + 0.16, 0.06, 0, 1.9, F + 0.05, g); k.box(wood, bw, 0.05, 0.14, 0, 1.9 - bh / 2 - 0.08, F + 0.12, g); for (const x of [-0.8, 0.1, 0.5]) k.box(k.c('#f6f4ea', 1), 0.08, 0.018, 0.018, x, 1.9 - bh / 2 - 0.045, F + 0.13, g); k.box(wood, 1.5, 0.05, 0.65, -1.9, 0.78, F + 1.5, g); k.box(wood, 1.4, 0.74, 0.05, -1.9, 0.4, F + 1.78, g);
       for (let i = 0; i < (u ? 4 : 3); i++) { const z = F + 3 + i * (D - 5) / (u ? 4 : 3); k.box(k.mat({ color: '#d9e6ee' }, true), 0.04, u ? 2.6 : 1.6, 1.3, -W / 2 + 0.03, u ? 2.5 : 1.85, z, g); for (const s of [-0.65, 0, 0.65]) k.box(k.c('#f4f0e4', 0.6), 0.09, u ? 2.7 : 1.7, 0.07, -W / 2 + 0.05, u ? 2.5 : 1.85, z + s, g); }

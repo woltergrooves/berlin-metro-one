@@ -33,7 +33,14 @@ export class CityPlatforms {
   constructor(o) { Object.assign(this, o); this.root3 = new THREE.Group(); this.root3.name = 'CityPlatforms'; o.root.add(this.root3); this.L = []; this.stats = { built: 0, people: 0 }; this.ready = DATA.ready.then(j => this.read(j)); }
   read(j) {
     for (const st of j) { const own = []; st.p.forEach((p, k) => { const q = { st, k, id: `${st.line}:${st.i}`, line: st.line, i: st.i, n: st.n, s: p.s, U: (p.s.length - 1) * STEP, t: p.t, stairs: p.st, side: p.t[0][2], island: false, g: null, own }; q.look = LOOK[q.id] || { t: 'canopy', steel: '#4b6356', roof: '#8d978a' }; const m = p.s[p.s.length >> 1]; q.x = m[0]; q.z = m[1]; q.island = !!p.two; own.push(q); this.L.push(q); }); }
-    for (const p of this.L) for (const [l, s, side] of p.t) this.rail.sides.set(`${l}|${s}`, side);
+    for (const p of this.L) { for (const [l, s, side] of p.t) this.rail.sides.set(`${l}|${s}`, side); this.outline(p); }
+  }
+  /** What you see of a station from far away: walls and a roof in its own shape and colours, a few dozen triangles. The real platform takes its place within 330 m. */
+  outline(p) {
+    const k = p.look, T = k.t; if (T === 'none') return; const B = new Batch(), cx = Math.round(p.x), cz = Math.round(p.z), P = (u, v, h) => { const q = this.sec(p, u); return [q.x + q.nx * v - cx, q.y + h, q.z + q.nz * v - cz]; }, gap = this.gap(p), H = T === 'hall' && gap !== null, n = Math.max(2, Math.round(p.U / 12)), K = p.island ? 6 : 3;
+    const line = u => { const q = this.sec(p, u); if (!H) return [[q.a - 0.15, 3.4], [q.b + 0.2, 3.4]]; const a = p.island ? -1.8 : -gap(u) / 2, b = q.b + (p.island ? 3.22 : 0.1), R = [...Array(K + 1)].map((_, i) => { const th = p.island ? Math.PI * (1 - i / K) : Math.PI / 2 * (1 - i / K); return [p.island ? (a + b) / 2 + (b - a) / 2 * Math.cos(th) : a + (b - a) * Math.cos(th), k.w + (k.r - k.w) * Math.sin(th)]; }); return [...(p.island ? [[a, -0.9]] : []), ...R, [b, -0.5]]; };
+    for (let i = 0; i < n; i++) { const a = p.U * i / n, b = p.U * (i + 1) / n, L = line(a), M = line(b), q = this.sec(p, a); for (let j = 0; j + 1 < L.length; j++) { const up = L[j][1] > 1 && L[j + 1][1] > 1, s = j ? 1 : -1; B.quad(P(a, ...L[j]), P(b, ...M[j]), P(b, ...M[j + 1]), P(a, ...L[j + 1]), C(up ? k.roof : k.wall), null, up ? UP : new THREE.Vector3(q.nx * s, 0, q.nz * s)); } if (!H) B.quad(P(a, this.sec(p, a).a, -0.5), P(b, this.sec(p, b).a, -0.5), P(b, this.sec(p, b).a, 0), P(a, this.sec(p, a).a, 0), C('#a09a8f'), null, new THREE.Vector3(-q.nx, 0, -q.nz)); }
+    p.o = B.mesh(twoSided(), 'City_PlatformOutline'); if (!p.o) return; p.o.position.set(cx, 0, cz); p.o.visible = false; this.root3.add(p.o);
   }
   // ── Geometry of one platform ──
   /** At u metres along: point on the track, floor height, direction to the platform, edges. */
@@ -120,7 +127,7 @@ export class CityPlatforms {
 
   // ── Every frame ──
   update(dt, eye, x, z) {
-    let make = null; for (const p of this.L) { const d = Math.hypot(p.x - x, p.z - z); p.d = d; if (!p.g && d < 330 && (!make || d < make.d) && this.stream.loaded(p.x, p.z, 60)) make = p; else if (p.g && d > 430) this.drop(p); } if (make) this.build(make);
+    let make = null; for (const p of this.L) { const d = Math.hypot(p.x - x, p.z - z); p.d = d; if (p.o) p.o.visible = !p.g && d < 1600; if (!p.g && d < 330 && (!make || d < make.d) && this.stream.loaded(p.x, p.z, 60)) make = p; else if (p.g && d > 430) this.drop(p); } if (make) this.build(make);
     const t = performance.now(); for (const p of this.L) { if (!p.g || p.d > 130) { if (p.people) { for (const w of p.people) w.w.drop(); p.people = null; } continue; } if (t - p.film.t > 1000) { p.film.t = t; this.board(p); } this.crowd(p, dt, eye); }
   }
   /** The next trains from here, soonest first. */

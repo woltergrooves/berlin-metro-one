@@ -33,6 +33,7 @@
 //   living    Living.js    how you lived on the last five days, nicknames, messages from home and of Edda, the hour that comes twice
 //   lives     Lives.js     the end of a life, who gets the key, and the one before you (roadmap 24f; state/Lives.js, data/lives.js, ui/LifeCard.js)
 //   guard     Guard.js     defending yourself, two people at night, bag checks, the small licence (roadmap 24b)
+//   permits   Permits.js   the red card and the examination § 34a, two papers that a career asks for (roadmap 40)
 //   base      Base.js      your own kiez: a friend round the corner of your door, the staff bus to work (30 Dec 2026; state/Near.js)
 //   road      Road.js      on the way: a call, a thumb at the kerb, a challenge at the lights (30 Dec 2026; data/road.js, ui/Caption.js)
 //   library   Library.js  bookcases in the street and your own at home, with real books in them (docs/BOOKS.md; data/boxes.js, state/Books.js)
@@ -60,6 +61,7 @@ import { Bar } from './Bar.js';
 import { Bvg } from './Bvg.js';
 import { Firms } from './Firms.js';
 import { Guard } from './Guard.js';
+import { Permits } from './Permits.js';
 import { Then } from './Then.js';
 import { Water } from './Water.js';
 import { Heist } from './Heist.js';
@@ -86,7 +88,7 @@ import { Acts } from './Acts.js';
 import { near } from '../state/Near.js';
 import { self } from '../state/Self.js';
 
-const PARTS = [['me', Me], ['first', First], ['cars', Cars], ['homes', Homes], ['amt', Amt], ['years', Years], ['pets', Pets], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino], ['bets', Bets], ['guard', Guard], ['firms', Firms], ['heist', Heist], ['coup', Coup], ['been', Been], ['bvg', Bvg], ['bar', Bar], ['then', Then], ['water', Water], ['habits', Habits], ['nights', Nights], ['town', Town], ['kiez', Kiez], ['trade', Trade], ['career', Career], ['night', Night], ['football', Football], ['shade', Shade], ['tales', Tales], ['house', House], ['funeral', Funeral], ['living', Living], ['paper', Paper], ['lives', Lives], ['base', Base], ['road', Road], ['library', Library], ['acts', Acts]];
+const PARTS = [['me', Me], ['first', First], ['cars', Cars], ['homes', Homes], ['amt', Amt], ['years', Years], ['pets', Pets], ['kutsche', Kutsche], ['chats', Chats], ['call', Call], ['jail', Jail], ['deal', Deal], ['casino', Casino], ['bets', Bets], ['guard', Guard], ['permits', Permits], ['firms', Firms], ['heist', Heist], ['coup', Coup], ['been', Been], ['bvg', Bvg], ['bar', Bar], ['then', Then], ['water', Water], ['habits', Habits], ['nights', Nights], ['town', Town], ['kiez', Kiez], ['trade', Trade], ['career', Career], ['night', Night], ['football', Football], ['shade', Shade], ['tales', Tales], ['house', House], ['funeral', Funeral], ['living', Living], ['paper', Paper], ['lives', Lives], ['base', Base], ['road', Road], ['library', Library], ['acts', Acts]];
 export class Life {
   /** o: { city, game, life2, points, drive, law, play, goInside, goOutside, inside, room, goTo, teleport, mount, busy, say } */
   constructor(o) {

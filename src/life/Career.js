@@ -18,6 +18,8 @@ import { town } from '../state/Town.js';
 import { years } from '../state/Years.js';
 import { regie } from '../systems/Regie.js';
 import { BOSS, CAREERS, CREW, SMALL } from '../data/careers.js';
+import { PAPER } from '../data/permits.js';
+import { permits } from './Permits.js';
 
 const BEATS = 6, of = (L, ...k) => L[Math.floor(chance(...k) * L.length) % L.length], hh = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${h % 1 ? '30' : '00'}`, cap = t => t[0].toUpperCase() + t.slice(1), key = m => 'job:' + m;
 /** Every career pays through here, so that economy.js can see who pays what. */
@@ -48,7 +50,8 @@ export class Career {
     if (can === 'late') return void await ask(BOSS.late, ['Next time']); if (can === 'done') return void await ask(BOSS.done, ['See you']); const now = career.now(id), on = now.on;
     const L = [[on ? 'Begin the shift' : 'I can step in', 'go'], ['Tell me something', 'talk']]; if (career.ready(id)) L.unshift([`On my own: ${C.steps[q.step + 1].n}`, 'trial']); const i = L[await ask(on ? `${B.hi} “${C.steps[q.step].n}, today. With ${r.mates.map(m => m.m.n).join(' and ')}.”` : `“${BOSS.jump}.”`, L.map(a => a[0]))][1];
     if (i === 'talk') { const t = (q.talk[B.id] = (q.talk[B.id] || 0) + 1); if (t === 1 || t % 3 === 0) bond(key(B.id), 1); career.store(); return void await ask(B.talk[(t - 1) % B.talk.length], ['Go on']); }
-    if (i === 'trial') { if (await ask(BOSS.trial.replace('{step}', C.steps[q.step + 1].n), BOSS.trialA)) { await ask(BOSS.no, ['Then as always']); return this.begin(r); } return this.begin(r, true); }
+    const paper = i === 'trial' && career.lacks(id); if (paper) { permits.want(paper); await ask(PAPER[paper].ask, ['I will get it']); note(`${PAPER[paper].icon} ${PAPER[paper].n}: the place is on your map`); return this.begin(r); }
+    if (i === 'trial') { const p = C.paper; if (p && q.step + 1 === p[0] && !q.shown) { q.shown = 1; career.store(); await ask(PAPER[p[1]].has, ['Here']); } if (await ask(BOSS.trial.replace('{step}', C.steps[q.step + 1].n), BOSS.trialA)) { await ask(BOSS.no, ['Then as always']); return this.begin(r); } return this.begin(r, true); }
     if (!on) bond(key(B.id), 1); this.begin(r);
   }
   async mate(c, r, w) {
@@ -92,7 +95,7 @@ export class Career {
     const { id } = this, C = CAREERS[id], S = this.shift, G = C.own ? goods.of(C.own[0]) : [], g = G.length ? of(G, id, 'own', clock.dayNumber) : null, q = Math.min(1, this.mean(S) + (g ? 0.04 : 0)), T = S.trial; this.shift = this.task = null; const boss = r.boss, pal = r.mates[0].m; this.pal = pal; r.play(async c => {
       const R = this.pay(S, q, 1), k = career.of(id), say = (t, a) => c.ask(this.words(t), a, boss, C.boss.n); for (const w of r.mates) bond(key(w.m.id), 1); years.mark('shift'); if (T) { if (R.up) { years.mark('promoted'); self.feel('mood', 6); bond(key(C.boss.id), 1); await say(BOSS.up, ['Thank you']); } else await say(BOSS.notyet, ['Next time']); } else await say(of(q > 0.78 ? BOSS.good : q >= 0.5 ? BOSS.fine : BOSS.bad, id, k.n), ['See you']);
       if (g && q > 0.5) await c.ask(this.words(C.own[1]).replace('{r}', `“${goods.type(g.t).n}”`), ['I did'], r.mates[0], pal.n);
-      if (R.warn) await say(BOSS.warn, BOSS.warnA); if (R.out) { years.mark('sacked'); await say(BOSS.out, ['I understand']); return; } if (career.ready(id) && !T) await say(`“Next time you do it on your own: ${C.steps[k.step + 1].n}. If you want to.”`, ['We will see']);
+      if (R.warn) await say(BOSS.warn, BOSS.warnA); if (R.out) { years.mark('sacked'); await say(BOSS.out, ['I understand']); return; } if (career.ready(id) && !T && !career.lacks(id)) await say(`“Next time you do it on your own: ${C.steps[k.step + 1].n}. If you want to.”`, ['We will see']);
       const f = this.o.life?.town, e = f && !f.mate && town.pick(...f.here || [C.door[0], C.door[1]], { soon: 4, name: id }), w = r.mates[1]; if (e && look() < 0.65) { if (!(await c.ask(town.fill(of(CREW.after, id, k.n).replace('{mate}', w.m.n), e), CREW.afterA, w, w.m.n))) { town.hear(e, w.m.n, key(w.m.id)); this.leaving = [{ id: key(w.m.id), k: w.m.k, seed: w.m.seed, name: w.m.n }, e]; note('Go out by the door. They are waiting outside'); } }
     }, boss);
   }

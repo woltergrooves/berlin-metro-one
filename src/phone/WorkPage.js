@@ -3,6 +3,7 @@
 import { screens, esc, euro, back, btn, pocket } from './ui.js';
 import { career } from '../state/Career.js';
 import { CAREERS, CREW, SMALL } from '../data/careers.js';
+import { PAPER, PLACES } from '../data/permits.js';
 import { WORK } from '../data/economy.js';
 import { JOBS } from '../data/jobs.js';
 import { COURSES } from '../data/years.js';
@@ -47,7 +48,7 @@ function roster() {
 /** Who is there: for a career the boss and three colleagues, for the other jobs the same in small. */
 function crew(id) {
   const C = CAREERS[id], q = career.of(id); if (!C) { const s = SMALL[id]; return s && work.times(id) ? `<div class="cd"><b>Who is there</b>${line('The boss', s.boss)}${s.mates.map(([n, t]) => line(n, t)).join('')}</div>` : ''; } if (!q?.met) return `<div class="cd"><b>Who is there</b>${line(C.boss.n, C.boss.like)}</div>`;
-  return `<div class="cd"><b>${esc(C.steps[q.step].n)}</b><p style="margin-top:4px">${esc(C.steps[q.step].what.replace('{boss}', C.boss.n))}</p>${q.step < 4 ? `<small>${career.ready(id) ? `${esc(C.boss.n)} thinks you are ready for more: ${esc(C.steps[q.step + 1].n)}` : `After that: ${esc(C.steps[q.step + 1].n)}. When you are ready, they will tell you.`}</small>` : q.end ? `<small>${esc(C.ends[q.end - 1][0])}</small>` : ''}${q.warn ? '<p class="am" style="margin:6px 0 0">You have had a warning. Three good shifts and it is forgotten</p>' : ''}</div><div class="cd"><b>Who is there</b>${line(C.boss.n, `${C.boss.like}. ${mood(C.boss.id)}`)}${C.mates.map(m => line(m.n, `${m.like}. ${mood(m.id)}`)).join('')}</div>
+  return `<div class="cd"><b>${esc(C.steps[q.step].n)}</b><p style="margin-top:4px">${esc(C.steps[q.step].what.replace('{boss}', C.boss.n))}</p>${q.step < 4 ? `<small>${career.ready(id) ? `${esc(C.boss.n)} thinks you are ready for more: ${esc(C.steps[q.step + 1].n)}` : `After that: ${esc(C.steps[q.step + 1].n)}. When you are ready, they will tell you.`}${C.paper && q.step + 1 === C.paper[0] && career.lacks(id) ? ` It needs a paper: ${esc(PAPER[C.paper[1]].n)}, ${esc(PLACES[C.paper[1]].name)}.` : ''}</small>` : q.end ? `<small>${esc(C.ends[q.end - 1][0])}</small>` : ''}${q.warn ? '<p class="am" style="margin:6px 0 0">You have had a warning. Three good shifts and it is forgotten</p>' : ''}</div><div class="cd"><b>Who is there</b>${line(C.boss.n, `${C.boss.like}. ${mood(C.boss.id)}`)}${C.mates.map(m => line(m.n, `${m.like}. ${mood(m.id)}`)).join('')}</div>
       <div class="cd"><b>The roster</b>${career.week(id, 8).map(r => line(career.when(r), r.on ? `with ${r.mates.map(m => career.mate(id, m).n).join(' and ')}` : 'free', r.on ? 'ok' : '')).join('')}<p style="margin:8px 0 0"><small>On a free day you can step in. Not coming is never held against you.</small></p></div>`;
 }
 const PAY = { now: 'Straight away', friday: 'On Friday', later: 'In two days' };

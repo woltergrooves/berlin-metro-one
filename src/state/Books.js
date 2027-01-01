@@ -5,16 +5,19 @@
 //   books.at(id) → [chapter, paragraph, character, part read 0…1]          books.mark(id, at)
 // A bookmark is a place in the text, never a page number: it stays right with other letters and on another screen. The character is there because one paragraph can be longer than a page.
 // Save section `books`: have { id: [from, day, due] }, mark { id: at }, done { id: day }, card day, last, set { size, night }. Never the text.
-import { BOOKS, book } from '../data/books.js';
+import { BOOKS, book as ours } from '../data/books.js';
+import { ownBooks } from './OwnBooks.js';
 import { clock } from './Clock.js';
 import { readSection, writeSection } from './Store.js';
 
+/** One of ours, or a file of your own (state/OwnBooks.js). */
+export const book = id => ours(id) || ownBooks.find(id);
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), whole = v => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 /** Read again every time: another save may have been chosen in the meantime. */
 const S = () => { const s = obj(readSection('books')); return { ...s, have: obj(s.have), mark: obj(s.mark), done: obj(s.done), set: obj(s.set) }; };
 export const books = {
-  has(id) { return book(id)?.from === 'phone' || !!book(id) && Object.hasOwn(S().have, id); },
-  list() { const s = S(); return BOOKS.filter(b => b.from === 'phone' || Object.hasOwn(s.have, b.id)).sort((a, b) => (b.id === s.last) - (a.id === s.last)); },
+  has(id) { const b = book(id); return b?.from === 'phone' || !!b?.own || !!b && Object.hasOwn(S().have, id); },
+  list() { const s = S(); return [...ownBooks.list, ...BOOKS.filter(b => b.from === 'phone' || Object.hasOwn(s.have, b.id))].sort((a, b) => (b.id === s.last) - (a.id === s.last)); },
   /** → { from, day, due } or null for what was on the telephone already. */
   how(id) { const q = S().have[id]; return Array.isArray(q) ? { from: q[0], day: q[1], due: q[2] ?? null } : null; },
   get(id, from, due) { if (!book(id)) return false; const s = S(); s.have[id] = due === undefined ? [from, clock.dayNumber] : [from, clock.dayNumber, due]; writeSection('books', s); return true; },

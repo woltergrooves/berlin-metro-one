@@ -9,7 +9,7 @@
 //   SOLID    outlines you cannot walk through (walls for CityStream, ground = house)
 //   LOOK     survey houses that only get another façade class or colour        PLAZA  paving of the square
 // Heights and outlines: LoD2 Berlin 2026; storeys, rhythm and colours looked up in free photos (docs/CREDITS-3D.md), nothing traced or copied from them.
-import { OUTLINE as O } from '../data/alexHouses.js';
+import { OUTLINE as O, FOLDS } from '../data/alexHouses.js';
 import { buildMitte, LOOK2 } from './MitteHouses.js';
 
 export const ORIGIN = [330, -270];
@@ -18,8 +18,9 @@ const POLICE = rot(340.7, -220.3, 8.6, 8.6, 38), KIOSK = [[318.4, -224.5], [322.
 const STOPS = [[[261.3, -225.4], [260.2, -224.4], [251.1, -234.4], [252.2, -235.4]], [[243.2, -227.2], [244.3, -228.2], [253.4, -218.2], [252.3, -217.2]], [[445.5, -296.1], [446.6, -295.2], [438.2, -284.6], [437, -285.6]]];
 /** Flat roofs on posts next to Haus des Lehrers. */
 const COVER = [[[531.9, -179.9], [543.9, -170.3], [540.7, -166.3], [528.7, -176]], [[540.7, -166.3], [545.7, -172.5], [554, -165.9], [549, -159.7]], [[564, -173.9], [553.6, -182.3], [571.6, -204.8], [582, -196.5]], [[589.8, -190.2], [586.8, -186.5], [579, -192.7], [582, -196.5]]];
-export const SOLID = [O.alexhaus, O.alexhausLow, O.berolina, O.galeria, O.base146, O.tower146, O.parkinn, O.mitte, O.lehrer, O.bcc, O.reisenLow, O.elektro, O.cubix, O.hotel, O.alea, O.stationLow, O.base030, POLICE, KIOSK, LIFT1, LIFT2];
-export const GONE = [...SOLID, ...STOPS, ...COVER, [[164.1, -343.5], [216.8, -395.8], [219.4, -395.8], [284.2, -330.5], [229, -275.7]]];
+export const SOLID = [O.alexhaus, O.alexhausLow, O.berolina, O.galeria, O.base146, O.tower146, O.parkinn, O.mitte, O.lehrer, O.bcc, O.reisenLow, O.elektro, O.cubix, O.hotel, O.alea, O.stationLow, O.base030, POLICE, KIOSK, LIFT1, LIFT2, O.innFront, O.innShops, O.innBack, O.innGlass, O.innLink, O.foldWest, O.foldSouth, O.foldEast, O.foldStairs, O.gallery0, O.gallery1, O.gallery2, O.gallery3,
+  ...FOLDS.map(([a, b, t, h]) => (h > 5 ? [a, b, t] : [t, ...[a, b].map(q => { const k = Math.min(1, (2.3 - h) / (10.4 - h)); return [t[0] + (q[0] - t[0]) * Math.max(0.02, k), t[1] + (q[1] - t[1]) * Math.max(0.02, k)]; })]))];   // you can walk under a point that comes down, until you hit your head
+export const GONE = [...SOLID, [[-10, -183], [36, -217], [121, -218], [150, -178], [129, -158], [125, -96], [79, -63], [23, -104], [10, -120]], ...STOPS, ...COVER, [[164.1, -343.5], [216.8, -395.8], [219.4, -395.8], [284.2, -330.5], [229, -275.7]]];
 export const FOUNTAIN = [311.5, -286.1, 14];
 /** Hoarding of the building site next to the Park Inn (open line). */
 export const SITE = [[334, -303], [394.5, -256.5], [406, -266.5]];
@@ -29,8 +30,7 @@ export const OPEN = [...STOPS, ...COVER];
 export const PLAZA = [[[229, -268], [296, -329], [322, -345], [350, -310], [404, -266], [428, -243], [448, -186], [437, -140], [424, -164], [356, -153], [340, -176], [318, -161], [300, -150], [279, -178], [240, -219], [222, -252]]];
 /** [x, z, radius, façade class, colour] */
 export const LOOK = [
-  [23.7, -168, 34, 5, [236, 236, 232]], [76, -103, 30, 5, [236, 236, 232]], [113, -178, 18, 5, [236, 236, 232]], [40, -128, 26, 4, [236, 236, 232]],                      // folded halls at the foot of the tower
-  [335, -367, 34, 5, [226, 228, 226]], [440, -42, 40, 5, [120, 110, 108]], [314, -98, 24, 8, [206, 160, 134]], ...LOOK2];
+  [440, -42, 40, 5, [120, 110, 108]], [314, -98, 24, 8, [206, 160, 134]], ...LOOK2];
 
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), GLASS = 20, STONE = 21, PANEL = 22, BRICK = 23, PLAIN = 16, ROOF = 15;
 const PANE = { behrens: 0, office: 1, shop: 2, hotel: 3, dark: 4, sixties: 5, hall: 6, solar: 7 };
@@ -111,6 +111,35 @@ export function buildHouses(earcut, Buf) {
 
   // ── Park Inn (1970, new skin 2005): 37 storeys of mirror glass in a white grid ──
   house('ParkInn', () => { const p = walls(O.parkinn, w => { w.rect(0, w.L, 0, 11, 0, PANEL, [190, 194, 194]); const k = Math.round(w.L / 1.25), n = 36, h = 107 / n; for (let f = 0; f < n; f++) w.glass(0, w.L, 11 + f * h, 11 + (f + 1) * h, 0, PANE.hotel, k / 2, [226, 230, 232], f); const q = Math.round(w.L / 2.45); for (let i = 0; i <= q; i++) w.box(Math.max(0, w.L * i / q - 0.07), Math.min(w.L, w.L * i / q + 0.07), 11, 118, 0, 0.16, PLAIN, [232, 234, 234], 'tb'); }), i = grow(p, -1.2), t = grow(p, -0.6); cap(p, 118, ROOF, [150, 150, 148]); walls(i, w => w.rect(0, w.L, 118, 119.6, 0, PLAIN, [60, 62, 64])); cap(t, 119.6, PLAIN, [150, 150, 148], -1, 120); block(t, 119.6, 125, PANEL, [228, 228, 224]); for (const [a, b] of [[0.3, 0.5], [0.72, 0.5]]) { const x = p[0][0] + (p[1][0] - p[0][0]) * a + (p[3][0] - p[0][0]) * b, z = p[0][1] + (p[1][1] - p[0][1]) * a + (p[3][1] - p[0][1]) * b; for (let k = 0; k < 5; k++) block(rot(x, z, 0.9 - k * 0.12, 0.9 - k * 0.12, 37), 125 + k * 4.9, 129.9 + k * 4.9, PLAIN, k % 2 ? [236, 234, 230] : [196, 52, 40]); } });
+
+  // ── The foot of the Park Inn: shops on the square under a long canopy, plates of pale metal above them, moss on the roof ──
+  house('ParkInnFoot', () => {
+    const W = [214, 216, 214], D = [74, 80, 84], MOSS = [112, 112, 88], front = walls(O.innFront, w => { w.rect(0, w.L, 0, 10.4, 0, PANEL, W); w.glass(0, w.L, 10.4, 12.9, -0.1, PANE.office, w.L / 1.9).box(0, w.L, 12.9, 13.8, -0.1, 0.15, PANEL, W, 's'); }); roof(front, 13.8, MOSS, W);
+    const low = walls(O.innShops, w => { if (w.L < 2) return void w.rect(0, w.L, 0, 9.9, 0, PANEL, W); shops(w, 5.2, 5.6, PANEL, D, { win: 3, pw: 0.45, head: 0.9, deep: 0.9 }); w.box(0, w.L, 4.3, 4.6, 0, 1.5, PANEL, W); storeys(w, { y0: 5.2, n: 1, h: 4, bay: 5.6, win: 3, row: PANE.office, sill: 1, head: 0.35, deep: 0.35, pier: [0.5, 0.05], kind: PANEL, c: W, frame: [206, 210, 210] }); w.box(0, w.L, 9.2, 9.9, -0.35, 0.12, PANEL, W, 's'); }); roof(low, 9.9, MOSS, W);
+    const back = walls(O.innBack, w => { w.rect(0, w.L, 0, 9.8, 0, PANEL, [188, 190, 186]); if (w.L < 9) return; const k = Math.floor(w.L / 6), b = w.L / k; for (let i = 0; i < k; i++) { w.glass(i * b + 1, (i + 1) * b - 1, 6, 8.6, 0.02, PANE.dark, 3, undefined, i); if (i % 2) w.box(i * b + 1, (i + 1) * b - 1, 0, 3.6, 0, 0.06, PANEL, D, 'b'); else w.glass(i * b + 1, (i + 1) * b - 1, 0.3, 3.6, 0.02, PANE.dark, 2, undefined, i); } }); roof(back, 9.8, MOSS, [176, 176, 170]);
+    const link = walls(O.innLink, w => { shops(w, 5, 5.4, PANEL, [150, 148, 140], { win: 2, pw: 0.9 }); w.rect(0, w.L, 5, 12.3, 0, PANEL, [204, 198, 182]); const k = Math.max(1, Math.round(w.L / 5.4)), b = w.L / k; for (let i = 0; i < k; i++) w.glass(i * b + 0.9, (i + 1) * b - 0.9, 7, 10.6, 0.02, PANE.dark, 3, undefined, i); }); roof(link, 12.3, [120, 118, 106], [196, 190, 176]);
+    // the hall of glass: a low gable, blue panes on one side, solar panels on the other
+    const [a, b, c, d] = O.innGlass, mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], r0 = mid(a, b), r1 = mid(c, d), E = 5.6, R = 8.1; walls(O.innGlass, w => { const k = Math.round(w.L / 1.6); w.glass(0, w.L, 0.3, E, -0.05, PANE.hall, k).box(0, w.L, 0, 0.3, -0.06, 0.05, PLAIN, D, 'sb').box(0, w.L, E - 0.25, E, -0.06, 0.12, PLAIN, W, 's'); for (let i = 0; i <= k; i += 2) w.box(Math.max(0, w.L * i / k - 0.06), Math.min(w.L, w.L * i / k + 0.06), 0, E, -0.05, 0.08, PLAIN, W, 'tb'); });
+    const L = Math.hypot(r1[0] - r0[0], r1[1] - r0[1]); for (const [p, q, row] of [[a, d, PANE.solar], [b, c, PANE.hall]]) { const o = mid(p, q), m = mid(r0, r1), l = Math.hypot(o[0] - m[0], o[1] - m[1]), n = [(o[0] - m[0]) * (R - E) / l, l, (o[1] - m[1]) * (R - E) / l], g = Math.hypot(...n), N = Math.round(L / 1.6); face([[p[0], E, p[1]], [q[0], E, q[1]], [r1[0], R, r1[1]], [r0[0], R, r0[1]]], n.map(v => v / g), [[0, row + 0.02], [N, row + 0.02], [N, row + 0.98], [0, row + 0.98]], GLASS, [150, 178, 196]); }
+    for (const [p, q, r] of [[a, b, r0], [c, d, r1]]) { const w = new Wall(p, q), s = w.n[0] * (r0[0] + r1[0] - 2 * r[0]) + w.n[2] * (r0[1] + r1[1] - 2 * r[1]) > 0 ? -1 : 1; face([[p[0], E, p[1]], [q[0], E, q[1]], [r[0], R, r[1]], [r[0], R, r[1]]], w.n.map(v => v * s), [[0, 0], [1, 0], [0.5, 0.4], [0.5, 0.4]], PANEL, W); }
+  });
+
+  // ── The folded halls at the foot of the Fernsehturm (Walter Herzog and others, 1973): glass on two floors, a thick white edge, and a roof whose points shoot up or come down to the paving ──
+  house('Fold', () => {
+    const W = [232, 232, 226], DARK = [74, 78, 80], E = 10.4, hall = (P, top) => { const p = walls(P, w => { if (w.L < 1.5) return void w.rect(0, w.L, 0, top, 0, PANEL, W); const k = Math.max(1, Math.round(w.L / 3.4)), b = w.L / k; w.box(0, w.L, 0, 0.35, -0.6, 0, STONE, [150, 148, 140], 'sb').glass(0, w.L, 0.35, 4.7, -0.6, PANE.shop, k * 2).box(0, w.L, 4.7, 5.5, -0.6, 0.25, PANEL, W, 's').glass(0, w.L, 5.5, 9.5, -0.35, PANE.dark, k * 2, undefined, 2); for (let i = 0; i <= k; i++) w.box(Math.max(0, i * b - 0.14), Math.min(w.L, i * b + 0.14), 0.35, 9.5, -0.6, -0.05, PANEL, W, 'tb'); w.box(0, w.L, 9.5, top, -0.6, 0.3, PANEL, W, 's'); }); roof(p, top, DARK, W); };
+    hall(O.foldWest, 11); hall(O.foldSouth, 11); hall(O.foldEast, 11.1);
+    // the wing with the stairs: glass from top to bottom, and a ridge of glass on the roof
+    const st = walls(O.foldStairs, w => { const k = Math.max(1, Math.round(w.L / 2.4)); w.glass(0, w.L, 0.2, 5, -0.1, PANE.hall, k).glass(0, w.L, 5, 10.1, -0.1, PANE.hall, k, undefined, 3).box(0, w.L, 4.8, 5.1, -0.1, 0.08, PANEL, W, 's').box(0, w.L, 10.1, 10.8, -0.1, 0.2, PANEL, W, 's'); }); roof(st, 10.8, [128, 134, 136], W);
+    for (const [a, b] of [[[46, -164], [49.4, -140]], [[56, -131.6], [79, -121.6]]]) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], r = 2.6, q = (p, s, y) => [p[0] + n[0] * r * s, y, p[1] + n[1] * r * s], k = Math.round(l / 1.5); for (const s of [1, -1]) { const m = [n[0] * s * 2.6, 2.6, n[1] * s * 2.6].map(v => v / 3.68); face([q(a, s, 10.4), q(b, s, 10.4), q(b, 0, 13.2), q(a, 0, 13.2)], m, [[0, PANE.hall + 0.02], [k, PANE.hall + 0.02], [k, PANE.hall + 0.98], [0, PANE.hall + 0.98]], GLASS, [170, 196, 208]); } for (const [p, g] of [[a, -1], [b, 1]]) face([q(p, 1, 10.4), q(p, -1, 10.4), q(p, 0, 13.2), q(p, 0, 13.2)], [(b[0] - a[0]) / l * g, 0, (b[1] - a[1]) / l * g], [[0, 0], [1, 0], [0.5, 0.5], [0.5, 0.5]], PANEL, W); }
+    for (const P of [O.gallery0, O.gallery1, O.gallery2, O.gallery3]) { const p = walls(P, w => { const k = Math.max(1, Math.round(w.L / 3)); w.glass(0, w.L, 0.3, 4.4, -0.15, PANE.dark, k).box(0, w.L, 0, 0.3, -0.16, 0.05, STONE, [150, 148, 140], 'sb').box(0, w.L, 4.4, 5.6, -0.16, 0.2, PANEL, W, 's'); for (let i = 0; i <= k; i++) w.box(Math.max(0, w.L * i / k - 0.1), Math.min(w.L, w.L * i / k + 0.1), 0, 4.4, -0.15, 0.03, PANEL, W, 'tb'); }); roof(p, 5.6, [176, 170, 152], W); }
+    // the points: a slab of white concrete, 0.9 m thick at the hall and 0.35 at the tip
+    const tri = (a, b, c, up, col, sh) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n), g = Math.sign(n[1] || 1) * up; n = n.map(q => q / l * g); const T = p => [(p[0] - a[0]) * 0.25, (p[2] - a[2]) * 0.25]; face([a, b, c, c], n, [T(a), T(b), T(c), T(c)], PANEL, col, sh); };
+    for (const [a, b, t, h] of FOLDS) {
+      const A = [a[0], E + 0.6, a[1]], B0 = [b[0], E + 0.6, b[1]], C = [t[0], h, t[1]], low = (p, d) => [p[0], Math.max(0, p[1] - d), p[2]], cx = (a[0] + b[0] + t[0]) / 3, cz = (a[1] + b[1] + t[1]) / 3, out = w => (w.n[0] * (w.a[0] - cx) + w.n[2] * (w.a[1] - cz) > 0 ? 1 : -1); tri(A, B0, C, 1, W); tri(low(A, 0.9), low(B0, 0.9), low(C, 0.35), -1, W, 150);
+      for (const p of [A, B0]) { const w = new Wall([p[0], p[2]], t), g = out(w), n = w.n.map(v => v * g); face([low(p, 0.9), low(C, 0.35), C, p], n, [[0, 0], [w.L, 0], [w.L, 0.35], [0, 0.9]], PANEL, W);
+        if (h > 5) { const k = Math.max(2, Math.round(w.L / 1.7)), y1 = p[1] - 0.9, y2 = h - 0.35, V = y => PANE.dark + 0.02 + 0.96 * Math.min(1, (y - 5.5) / Math.max(4, Math.max(y1, y2) - 5.5)); face([w.p(0, 0.35, 0), w.p(w.L, 0.35, 0), w.p(w.L, 5, 0), w.p(0, 5, 0)], n, [[0, PANE.shop + 0.02], [k, PANE.shop + 0.02], [k, PANE.shop + 0.98], [0, PANE.shop + 0.98]], GLASS, [214, 212, 206]); face([w.p(0, 5.5, 0), w.p(w.L, 5.5, 0), w.p(w.L, y2, 0), w.p(0, y1, 0)], n, [[0, V(5.5)], [k, V(5.5)], [k, V(y2)], [0, V(y1)]], GLASS, [214, 212, 206]); for (const [u, v, c] of [[0, 0.35, [150, 148, 140]], [5, 5.5, W]]) face([w.p(0, u, g * 0.06), w.p(w.L, u, g * 0.06), w.p(w.L, v, g * 0.06), w.p(0, v, g * 0.06)], n, [[0, u], [w.L, u], [w.L, v], [0, v]], PANEL, c); } }
+    }
+  });
 
   // ── 030BLN: nine storeys around a court, tower of 133 m; folded fins in pale colours with solar panels between them ──
   house('030BLN', () => {

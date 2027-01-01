@@ -122,6 +122,8 @@ export const PETS = { fee: { dog: 12000, cat: 6000 }, food: { dog: 650, cat: 550
 export const HEALTH = { pills: 500, day: 600, month: 2400, weeks: 4 };
 /** Learning: cents a lesson (less than nothing = they pay you), lessons, minutes of the clock, how many of five questions have to be right at the end. */
 export const LEARN = { aid: { cost: 3500, n: 1, min: 120, pass: 3 }, keeper: { cost: 2000, n: 4, min: 90, pass: 3 }, coach: { cost: 2500, n: 5, min: 90, pass: 3 }, medic: { cost: -1200, n: 8, min: 120, pass: 4 }, degree: { cost: 1500, n: 12, min: 90, pass: 4 } };
+/** PERMITS (roadmap 40): the red card (service.berlin.de 324295) and the examination § 34a (ihk.de/berlin): the fee, and once more. pass: so many of six have to be right before you may talk. */
+export const PERMITS = { food: 3000, door: 20000, resit: 10000, pass: 4 };
 /** GUARD (roadmap 24b): what Herr Wuttke asks, the small licence (service.berlin.de 330238; half of it comes back when you are refused), a fine for what you may not carry. */
 export const GUARD = { tierspray: 1290, schlaeger: 2900, stock: 3500, knall: 13900, runden: 690, licence: 9200, back: 4600, days: 3, fine: 9000 };
 /** What things cost that nobody writes a receipt for (data/drugs.js), once each: on the street, `club` = weed from the growers' club with a card for four weeks. Drinks stand with the bar and the Späti. fine = having some on you, by how hard the law is about it. */

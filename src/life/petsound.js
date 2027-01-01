@@ -5,3 +5,4 @@ function voice(type, f, len, vol, q, at = 0) { const c = ctx(); if (!c || off())
 export const bark = (size, vol = 0.3, n = 2) => { const f = 760 - Math.min(0.85, size) * 640; for (let i = 0; i < n; i++) { voice('sawtooth', [f * 0.8, f * 1.25, f * 0.55], 0.13, vol, f * 2.6, i * 0.24); voice('square', [f * 0.5, f * 0.35], 0.09, vol * 0.4, f * 1.4, i * 0.24); } };
 export const miaow = (size, vol = 0.2) => { const f = 720 - size * 900; voice('sawtooth', [f * 0.8, f * 1.35, f * 1.2, f * 0.7], 0.55, vol, f * 2.4); };
 export const purr = (vol = 0.12) => { for (let i = 0; i < 34; i++) voice('triangle', [i % 16 < 8 ? 52 : 46, 40], 0.05, vol, 130, i * 0.045); };
+export const grunt = (size, vol = 0.2) => { const f = 105 - size * 55; for (const t of [0, 0.17]) voice('sawtooth', [f, f * 0.72], 0.13, vol, f * 4.5, t); };
