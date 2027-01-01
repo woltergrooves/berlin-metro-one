@@ -5,7 +5,7 @@
 import { Cuts, DEEP } from './CityCuts.js';
 
 const N = 500;
-export function cutTile(ti, tj, nav, platforms, houses, road = null) {   // road(x, z): the sunken A100 beside it (Dips.js) = its depth, 0 where there is none
+export function cutTile(ti, tj, nav, platforms, houses, road = null) {   // road(x, z): the sunken A100 beside it (Dips.js) = its depth, 0 where there is none (below 0 where it goes up: nothing to do with the cutting)
   if (!Cuts.has(ti, tj)) return null; const X = ti * N, Z = tj * N, D = new Float32Array(N * N), open = new Uint8Array(N * N), plat = new Uint8Array(N * N); let any = 0;
   for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) { const d = Cuts.at(X + x + 0.5, Z + z + 0.5); D[z * N + x] = d; if (d < DEEP) any++; } if (any < 60) return null;
   for (const p of platforms || []) { if (p[0] || p[1]) continue; const q = []; for (let i = 3; i + 1 < p.length; i += 2) q.push([p[i] / 40 + 250, p[i + 1] / 40 + 250]); const x0 = Math.max(0, Math.floor(Math.min(...q.map(a => a[0]))) - 1), x1 = Math.min(N - 1, Math.ceil(Math.max(...q.map(a => a[0]))) + 1), z0 = Math.max(0, Math.floor(Math.min(...q.map(a => a[1]))) - 1), z1 = Math.min(N - 1, Math.ceil(Math.max(...q.map(a => a[1]))) + 1);
