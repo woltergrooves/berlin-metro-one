@@ -107,5 +107,6 @@ export class Trade {
   inside(dt, room, eye) { if (this.shop) this.close(); if (this.shelf?.room !== room) { this.shelf?.drop(); this.shelf = null; } if (!this.shelf && !this.no?.has(room)) { if (!Shelf.fits(room)) { (this.no ||= new WeakSet()).add(room); return; } if (rooms()) this.shelf = new Shelf(room, R.thing); } this.shelf?.update(dt, eye); }
   away() { this.close(); this.street?.abort(); }
   fresh() { this.close(); goods.reload(); trade.reload(); this.next = null; this.shelf?.drop(); this.shelf = null; }
+  onMap() { return [{ k: 'fun', name: 'Auction at Zenk', x: ZENK[0], z: ZENK[1], icon: 'bag', label: `Auction · ${AUCTION.open}`, shut: !this.eve }]; }
   at(x, z, hold) { const T = this.street?.at(); if (T) return T; if (hold || this.o.busy() || this.o.drive()?.kind) return null; if (this.eve && Math.hypot(ZENK[0] + Math.sin(ZENK[2]) * 1.1 - x, ZENK[1] + Math.cos(ZENK[2]) * 1.1 - z) < 1.9) return { text: 'Go in · the auction', fn: () => this.auction() }; return null; }
 }

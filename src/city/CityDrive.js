@@ -21,6 +21,7 @@ import { fresh, hurt, rolled, whole } from '../state/Damage.js';
 import { Wrecks } from './Wrecks.js';
 import { Smoke } from './Dents.js';
 import { Dips } from './Dips.js';
+import { Pace } from './Pace.js';
 const LEN = { car_hatch: 4.1, car_sedan: 4.7, car_wagon: 4.8, car_van: 5.1, car_old: 4.4, car_suv: 4.7 }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), PLAIN = { top: TOP, pull: 1, tone: 1, brake: 1, drag: 0 };
 for (const k in SIZE) LEN['my_' + k] = SIZE[k][0];
 /** A car of the street with something broken: slower, and it pulls to one side. */
@@ -32,6 +33,8 @@ const NONE = { set() {} }, UP = new THREE.Vector3(0, 1, 0), ACROSS = new THREE.V
 const ANGRY = ['“Hey! That is my car!”', '“Fine. The clutch sticks anyway.”', '“Seriously? I was nearly home.”', '“Take it. I never find a parking space with it.”', '“My shopping is in the back!”', '“You could have asked.”', '“Berlin. Every day something new.”', '“Mind the second gear, she does not like it.”'];
 export class CityDrive {
   constructor(city) { this.city = city; this.keys(); try { this.easy = localStorage.getItem('berlin-easy-drive') === '1'; } catch { this.easy = false; } this.hand = false; this.shake = this.y = 0; try { this.seat = localStorage.getItem('berlin-car-view') === 'seat'; } catch { this.seat = false; } this.kind = null; this.v = 0; this.a = 0; this.stats = { rides: 0, bumps: 0, metres: 0 }; }
+  /** Full throttle: the button, Shift, or because you are in a race (`hurry` is set by walk/World.js). */
+  get flat() { return this.gas || !!this.hurry?.(); }
   /** The free vehicle within reach: { kind, t, i, q } */
   find(x, z, yaw = null) {
     let b = null, bd = 1.9; if (yaw !== null) for (const [t, L] of this.city.life.lists) { if (t.d > 12) continue; for (const name of ['bike', 'bike_old', 'qbike', 'qbike_old']) (L[name] || []).forEach((q, i) => { if (q.tip) return; const dx = q[0] - x, dz = q[2] - z, d = Math.hypot(dx, dz); if (d < Math.min(bd, 1.45) && (d < 0.7 || (-dx * Math.sin(yaw) - dz * Math.cos(yaw)) / d > 0.55)) { bd = d; b = { kind: 'bike', name, t, i, q }; } }); }
@@ -87,7 +90,7 @@ export class CityDrive {
     if (this.kind !== 'car' || this.hired || !this.dmg) return; const n = JSON.stringify(this.dmg), k = this.name; const L = LEN[k] / 2, W = (SIZE[k.slice(3)]?.[1] || 1.78) / 2, out = hurt(this.dmg, { k, hl: L, hw: W }, u, w, d); if (up < 0.2) rolled(this.dmg, k); if (JSON.stringify(this.dmg) === n) return;
     if (this.mine) this.look = true; else this.wreck.new = true; this.shift(); const say = { eng1: '💨 It smokes. That is the radiator', eng2: '💨 The engine has had enough. It still rolls', pull: '🛞 It pulls to one side now' }, t = out.map(q => say[q]).find(Boolean); if (t) globalThis.__berlinMetroGame?.ui?.notify?.(this.mine ? `${t} · Kfz Nowack can help` : t);
   }
-  drop() { if (this.deck && this.mine) this.fleet2.keep(this); this.still = this.low = false; this.road = 0; this.deck = null; if (this.cab) this.cab.lie = 0; if (this.wreck) { this.wrecks?.done(this.wreck); this.wreck = null; } this.dmg = null; this.hired = null; if (this.mine) { this.mine.body?.see(true); this.fleet?.done(this.mine, this); this.mine = null; } this.gear = PLAIN; if (this.cab) this.cab.rear = false; this.phys?.leave(); this.hand = false; this.rot = null; this.y = this.shake = 0; this.pool?.set([]); this.cab?.hide(); if (this.hb2) this.hb2.visible = false; if (this.hb) this.hb.visible = false; if (this.blob) this.blob.visible = false; this.kind = null; this.v = 0; this.sound(false); this.aid(); }
+  drop() { if (this.deck && this.mine) this.fleet2.keep(this); this.still = this.low = false; this.road = 0; this.deck = null; if (this.cab) this.cab.lie = 0; if (this.wreck) { this.wrecks?.done(this.wreck); this.wreck = null; } this.dmg = null; this.hired = null; if (this.mine) { this.mine.body?.see(true); this.fleet?.done(this.mine, this); this.mine = null; } this.gear = PLAIN; if (this.cab) this.cab.rear = false; this.phys?.leave(); this.hand = this.gas = false; this.rot = null; this.y = this.shake = 0; this.pool?.set([]); this.cab?.hide(); if (this.hb2) this.hb2.visible = false; if (this.hb) this.hb.visible = false; if (this.blob) this.blob.visible = false; this.kind = null; this.v = 0; this.sound(false); this.aid(); }
   /** Is the radio on the dashboard in the picture, free to tap? Then the bar of the radio is not needed. */
   radioSeen() { return this.kind === 'car' && this.seat && !!this.cab?.radio?.seen(); }
   get speed() { return Math.abs(this.v); }
@@ -108,7 +111,7 @@ export class CityDrive {
   }
   // ── Bike ──
   keys() {
-    addEventListener('keydown', e => { if (this.kind !== 'car' || /^(input|textarea)$/i.test(e.target?.tagName) || e.metaKey || e.ctrlKey) return; if (e.code === 'Space') this.hand = true; else if (e.code === 'KeyH' && !e.repeat) this.toggle(); else if (e.code === 'KeyV' && !e.repeat) this.view(); }); addEventListener('keyup', e => { if (e.code === 'Space') this.hand = false; }); addEventListener('blur', () => { this.hand = false; });
+    addEventListener('keydown', e => { if (this.kind !== 'car' || /^(input|textarea)$/i.test(e.target?.tagName) || e.metaKey || e.ctrlKey) return; if (e.code === 'Space') this.hand = true; else if (e.key === 'Shift') this.gas = true; else if (e.code === 'KeyH' && !e.repeat) this.toggle(); else if (e.code === 'KeyV' && !e.repeat) this.view(); }); addEventListener('keyup', e => { if (e.code === 'Space') this.hand = false; else if (e.key === 'Shift') this.gas = false; }); addEventListener('blur', () => { this.hand = this.gas = false; });
     const no = e => this.kind !== 'bike' || /^(input|textarea)$/i.test(e.target?.tagName) || e.metaKey || e.ctrlKey; addEventListener('keydown', e => { if (no(e) || e.repeat) return; if (e.code === 'KeyB') this.ring(); });
   }
   hop() { if (!this.hopY && this.v > 0.5) this.hopV = 2.1; }   // called by Walk3D.hop
@@ -155,8 +158,8 @@ export class CityDrive {
     if (this.deck) return this.floors(p, dt);
     if (this.hired) return this.back(p, Math.min(dt, 0.1));
     if (this.out) { const o = this.out, k = Math.min(1, (o.t += Math.min(dt, 0.06)) / 1.5), e = k * k * (3 - 2 * k); this.x = o.from[0] + (o.to[0] - o.from[0]) * e; this.z = o.from[1] + (o.to[1] - o.from[1]) * e; this.a = o.from[2] + wrap(o.to[2] - o.from[2]) * e; if (k >= 1) this.out = null; this.show(p, dt); return [this.x, this.z]; }
-    const { life } = this.city, f = this.still ? 0 : p.input.moveY, s = clamp((this.still ? 0 : p.input.moveX) + self.body.wheel * Math.min(1, this.speed / 4), -1, 1), L = LEN[this.name], M = this.gear, dry = this.mine && !(this.mine.c.fuel > 0), top = dry ? 2.3 : Math.min(M.top, this.known(Math.cos(this.a), Math.sin(this.a))); let stop = false;   // an empty tank: walking pace, but never stuck
-    this.braking = f < -0.06 && this.v > 0.6 || this.hand; let want = f > 0.06 ? f * top : f < -0.06 ? (this.v > 0.6 ? 0 : f * 3.4) : 0, rate = f > 0.06 ? (this.v > want ? 5 : 4.3 * (dry ? 0.5 : M.pull)) : f < -0.06 ? (this.v > 0.6 ? 9 * M.brake : 3) : 1.5; const cx = Math.cos(this.a), cz = Math.sin(this.a);
+    const { life } = this.city, f = this.still ? 0 : this.gas && p.input.moveY > -0.06 ? 1 : Pace.gas(p.input.moveY, p.input.moveX), s = clamp((this.still ? 0 : p.input.moveX) + self.body.wheel * Math.min(1, this.speed / 4), -1, 1), L = LEN[this.name], M = this.gear, dry = this.mine && !(this.mine.c.fuel > 0), most = Math.min(M.top, this.known(Math.cos(this.a), Math.sin(this.a))), pace = (this.pace ||= new Pace()), free = pace.top(dt, this.x, this.z, this.a, this.low, most, this.flat), top = dry ? 2.3 : free; let stop = false;   // an empty tank: walking pace, but never stuck
+    this.braking = f < 0 && this.v > 0.6 || this.hand; let want = f > 0 ? f * top : f < 0 ? (this.v > 0.6 ? 0 : f * 3.4) : 0, rate = f > 0 ? (this.v > want ? Math.min(5, Pace.roll(this.v) + (this.v - want) * 0.5) : 4.3 * (dry ? 0.5 : M.pull)) : f < 0 ? (this.v > 0.6 ? (2.5 + 6.5 * -f) * M.brake : 3) : Pace.roll(this.v); const cx = Math.cos(this.a), cz = Math.sin(this.a);
     if (!this.low && (this.easy || !physicsReady())) { if (this.v > 0.3) for (const q of life.people) { const dx = q.w.pos.x - this.x, dz = q.w.pos.z - this.z, u = dx * cx + dz * cz - L / 2, w = Math.abs(-dx * cz + dz * cx); if (u > -1 && u < 1.6 + this.v * this.v / 13 && w < 1.5) { want = 0; rate = 11; stop = true; q.w.target = null; this.brake = performance.now(); } } if (this.v > 0.3) for (const q of life.riders.list) { const dx = q.x - this.x, dz = q.z - this.z, u = dx * cx + dz * cz - L / 2 - 0.9; if (u > -1 && u < 1.4 + this.v * this.v / 13 && Math.abs(-dx * cz + dz * cx) < 1.4) { want = Math.min(want, u < 1 ? 0 : q.v); rate = 9; } } }   // easy driving always stops for people; otherwise see CityBodies.js
     if (!this.easy && physicsReady()) return this.real(p, dt, want, rate, stop, s, f); if (this.phys?.me) { this.phys.leave(); this.rot = null; this.y = 0; }
     this.v += clamp(want - this.v, -rate * dt, rate * dt); this.steer += (s - this.steer) * Math.min(1, dt * 6); const wheel = this.steer * 0.62 / (1 + this.speed * 0.085) + (M.drag || 0) * 0.03 * Math.min(1, this.speed / 7), N = Math.max(1, Math.ceil(this.speed * dt / 0.25));
@@ -174,7 +177,7 @@ export class CityDrive {
   real(p, dt, want, rate, stop, s, f) {
     const P = this.phys ||= new CityPhysics(this.city, (d, snd, me, at, other) => this.blow(d, snd, me, at, other)); P.tune = this.mine ? this.gear : null; if (!P.me) { P.open(this.x, this.z, this.low); P.take(this.name, this.x, this.z, this.a, this.v); }
     P.level(this.low);
-    if (Math.abs(f) < 0.06 && this.speed < 0.6) rate = 5; if (this.hand) { want = 0; rate = 0.6; } this.steer += (s - this.steer) * Math.min(1, dt * 9); P.step(Math.min(dt, 0.1), { want, rate, stop, steer: this.steer, hand: this.hand, drag: (this.gear.drag || 0) * 0.03 });
+    if (!f && this.speed < 0.6) rate = 5; if (this.hand) { want = 0; rate = 0.6; } this.steer += (s - this.steer) * Math.min(1, dt * 9); P.step(Math.min(dt, 0.1), { want, rate, stop, steer: this.steer, hand: this.hand, drag: (this.gear.drag || 0) * 0.03 });
     const o = P.me; if (o.lost) { P.open(this.x, this.z, this.low); P.take(this.name, this.x, this.z, this.a); return [this.x, this.z]; } this.metres += Math.hypot(o.x - this.x, o.z - this.z); this.x = o.x; this.z = o.z; this.a = o.a; this.v = o.v; this.y = o.y; this.rot = o.rot; this.show(p, dt, o); return [o.x, o.z];
   }
   /** Every frame outside: what you ran down comes to rest after you have got out, and the holes in the fences are in the picture. */

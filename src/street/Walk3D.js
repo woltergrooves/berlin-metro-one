@@ -59,7 +59,7 @@ install().catch(e => { status.error = String(e); console.error('[City]', e); });
 globalThis.BerlinWalk3D = {
   setAt: (x, z) => setPos(x, z), finds: () => finds, hop, support, busy, at: () => (game?.player.__walk3d && city ? local() : null), inside: () => you.inside, bike: () => drive?.kind === 'bike', car: () => !!drive?.physical, wheel: () => drive?.kind === 'car' && !drive.hired,
   /** On a train, tram or bus: { line, next: the stops still to come }, else null. */
-  aboard: () => { const q = game?.player.__walk3d ? you.riding?.q && city.rail.ride && { l: city.rail.ride.l, s: you.riding.q.s, id: you.riding.q.id } : under?.riding && under; return q ? { line: q.l.ref, next: stopsAhead(q.l, q.s, q.id) } : null; }, meet: id => life2?.aboard.force(id), handBrake: on => { if (drive) drive.hand = !!on; },
+  aboard: () => { const q = game?.player.__walk3d ? you.riding?.q && city.rail.ride && { l: city.rail.ride.l, s: you.riding.q.s, id: you.riding.q.id } : under?.riding && under; return q ? { line: q.l.ref, next: stopsAhead(q.l, q.s, q.id) } : null; }, meet: id => life2?.aboard.force(id), handBrake: on => { if (drive) drive.hand = !!on; }, throttle: on => { if (drive) drive.gas = !!on && drive.kind === 'car'; },
   /** Press the yellow button, but only when its words fit. */
   press: re => { if (!actionFn || !re.test(actionText || '')) return false; actionFn(); return true; },
   surface, near3, riding: () => !!you.riding, open: (line, i, k) => { if (!hasOpen(line, i) || performance.now() - (onto.failed || -1e9) < 60000) return false; void onto(line, i, k); return true; },

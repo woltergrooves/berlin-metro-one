@@ -57,7 +57,7 @@ const GLYPH = {
   photo: { s: 'M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17', d: [[15.3, 9, 1.5]] },
 };
 /** One colour for each group: you see at once what kind of thing it is. */
-export const TONE = { food: '#e0702c', night: '#a8418f', shops: '#1f8a99', sights: '#e09a00', people: '#2b9a62', work: '#16191d', fun: '#0b83c9', homes: '#8a5a2b', finds: '#7c4dbd', yours: '#f0c419', closed: '#9ba1a8' };
+export const TONE = { food: '#e0702c', night: '#a8418f', shops: '#1f8a99', sights: '#e09a00', people: '#2b9a62', work: '#16191d', fun: '#0b83c9', homes: '#8a5a2b', car: '#47637d', finds: '#7c4dbd', yours: '#f0c419', closed: '#9ba1a8' };
 /** Shops and so on (kinds of Places.js): group and icon. What is not in the list does not come on the map. near = also on the small map. */
 export const SHOP = { spati: ['food', 'bottle', 1], super: ['food', 'cart', 1], bakery: ['food', 'bread', 1], cafe: ['food', 'cup', 1], imbiss: ['food', 'kebab', 1], restaurant: ['food', 'cutlery'], bar: ['night', 'beer', 1], club: ['night', 'note', 1], mall: ['shops', 'bag'], clothes: ['shops', 'shirt', 1], books: ['shops', 'book'], market: ['shops', 'stall', 1], fair: ['shops', 'stall', 1], culture: ['sights', 'columns'], sight: ['sights', 'camera'] };
 

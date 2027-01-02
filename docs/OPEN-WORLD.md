@@ -43,6 +43,14 @@ Pictures: `build_facades.py`, `build_ground_trees.py`, `build_sky.py`.
 - Pictures from the tiles themselves (`tools/city/build_map.py`): `m/a` 1 m, `m/b` 4 m, `m/r` walking (branch `city-tiles`), `map0.webp`,
   `map.json`, `map_names.json` in this branch. Run it after every new set of tiles.
 
+## The pace of the street, and the map (2 Jan 2027)
+- **`src/city/Pace.js` decides what the stick means.** The top of the stick is the speed limit of the street you are on and a little more (30 → 35, 50 → 55, motorway 80 → 88), not the top speed of the car. Half the stick is a bit less than half of that. The limits come from `nav/car.bin` (`es`); `cell` in `RouteWorker.js` gives them along as the fifth value of a street.
+- **Full throttle:** round button `#blGas` (`ItemWheel.js`, `BerlinWalk3D.throttle`) or Shift, as long as you hold it. Always on in a street race and a running time trial (`drive.hurry`, set in `walk/World.js`), not when the police are after you: a stolen car would otherwise never drive slowly.
+- Steering does not cost speed, letting go slows down by itself (50 to a crawl in 6 s), the brake follows the thumb.
+- The sign next to the small map shows the limit (`pace.sign`); nothing where there is none.
+- **Check after any change to driving:** `node tools/street/pace.mjs`. `own.mjs` and `ring.mjs` switch `hurry` on, because they want to see the top speed. In the running game: `tools/city/play-pace.mjs <url> <out>` (PHONE=1 = iPhone).
+- **Map:** group `car` (all 226 filling stations, all garages, car parks, dealers; the first two only when you own a car). Below 15% in the tank the small map points to the nearest pump. `hoods` = the 97 real borders, golden where you have been (`state/Been.js`). The auction is on the map.
+
 ## Driving, things to do, the way out (22 Dec 2026)
 - `src/city/CityDrive.js`: every parked car and every e-scooter that stands in the street can be used. Scooter: first person, 22 km/h.
   Car: camera behind it, 108 km/h (`TOP` in data/cars.js; your own 85 to 200), pulls out of the bay by itself (`lane`), stops for people, other traffic sees it (`asCar`).

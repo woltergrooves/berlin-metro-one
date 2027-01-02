@@ -28,6 +28,6 @@ export class Pumps {
   at(D, c) {
     if (!this.near(D.x, D.z)) return null; const p = cars.price(c), e = CARS[c.k].burns === 'power'; if (p < 100) return null; if ((globalThis.BerlinStreet?.balance() || 0) < p) { if (!this.poor) note(`⛽ ${euro(p)} a go here. You have less than that`); this.poor = true; return null; } this.poor = false; return { text: `${e ? 'Charge' : 'Fill up'} · ${euro(p)} · ${Math.round(cars.range(c))} of ${Math.round(cars.full(c.k))} km`, fn: () => { const n = cars.fill(c, 'Filling station'); if (!n) return void note('⛽ The card says no. The pump says nothing, very politely'); D.tick(0.5, 420, 0.08); note(`${e ? '🔌' : '⛽'} ${euro(n)} · good for ${Math.round(cars.range(c))} km`); } };
   }
-  /** The nearest ones, for the map. */
-  onMap(x, z) { return FUEL.map(([a, b]) => [Math.hypot(a - x, b - z), a, b]).sort((p, q) => p[0] - q[0]).slice(0, 8).map(([, a, b]) => ({ k: 'work', name: 'Filling station', x: a, z: b, icon: 'fuel', label: 'Petrol, diesel and power' })); }
+  /** All of them, for the map. */
+  onMap() { return (this.mL ||= FUEL.map(([x, z]) => ({ k: 'car', name: 'Filling station', x, z, icon: 'fuel', label: 'Petrol, diesel and power' }))); }
 }

@@ -83,8 +83,8 @@ export class CarFix {
     const T = this.o.talker; T.where = 'Breakdown service'; T.play(async q => { const f = this.offer(c); const A = f.m < CLOSE ? [] : [[`To the garage · ${euro(f.tow)}`, () => this.tow(c)]]; if (f.all) A.unshift([`${f.m < CLOSE ? 'Repair it here' : 'Garage and repair'} · ${euro((f.m < CLOSE ? 0 : f.tow) + f.all)}`, () => this.tow(c, true)]); A.push([`To my door · ${euro(MOTOR.tow)}`, () => this.o.tow(c)], ['Leave it', null]);
       const k = await q.think(`“Breakdown service. The nearest garage is in ${f.g.street}, ${far(f.m)} from you. Shall I come?”`, A.map(a => a[0])); if (A[k][1]) note(`🛻 ${A[k][1]()}`); });
   }
-  /** The nearest ones, for the map. */
-  onMap(x, z) { return G.map(g => [Math.hypot(g.x - x, g.z - z), g]).sort((p, q) => p[0] - q[0]).slice(0, 10).map(([, g]) => { const o = opens(g.w); return { k: 'work', name: g.name, x: g.x, z: g.z, icon: 'wrench', label: `Repairs, paint and tuning · ${o.text}`, shut: !o.open }; }); }
+  /** All of them, for the map. The words change with the hours, so they are made anew every quarter of an hour. */
+  onMap() { const k = `${clock.dayNumber}|${Math.floor(clock.minute / 15)}`; if (this.mk === k) return this.mL; this.mk = k; return (this.mL = G.map(g => { const o = opens(g.w); return { k: 'car', name: g.name, x: g.x, z: g.z, icon: 'wrench', label: `Repairs, paint and tuning · ${o.text}`, shut: !o.open }; })); }
   status() { return { live: this.live.size, here: this.g?.name || null }; }
 }
 export const garages = G;

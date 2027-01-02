@@ -4,14 +4,15 @@
 // A new kind = one line in KINDS and, when it does not come from map.extra(), one line in `from`.
 import { svg, TONE, SHOP } from './MapIcons.js';
 import { short } from './MapLines.js';
+import { been } from '../state/Been.js';
 
 const KINDS = {
   fun: ['Things to do', 'ticket', TONE.fun, 'To do'], sights: ['Sights', 'star', TONE.sights], hoods: ['Districts', 'blocks', '#5b6068'], spots: ['Seen from a roof', 'eye', TONE.finds],
   food: ['Food and drink', 'cutlery', TONE.food, 'Food'], night: ['Bars and clubs', 'beer', TONE.night, 'Bars'], shops: ['Shops and markets', 'bag', TONE.shops, 'Shops'],
   stations: ['Stations', 'U', '#1b4b9a'], stops: ['Tram and bus stops', 'H', '#17803f', 'Stops'],
-  work: ['Work and races', 'flag', TONE.work, 'Work'], yours: ['Yours', 'home', '#8a6200'], homes: ['Homes and cars', 'car', TONE.homes, 'Homes'], people: ['People you know', 'person', TONE.people, 'People'], finds: ['Already found', 'photo', TONE.finds],
+  work: ['Work and races', 'flag', TONE.work, 'Work'], yours: ['Yours', 'home', '#8a6200'], homes: ['Homes', 'home', TONE.homes, 'Homes'], car: ['For your car', 'fuel', TONE.car, 'Car'], people: ['People you know', 'person', TONE.people, 'People'], finds: ['Already found', 'photo', TONE.finds],
 };
-const GROUPS = [['See and do', ['fun', 'sights', 'hoods', 'spots']], ['Eat, drink, buy', ['food', 'night', 'shops']], ['Getting around', ['stations', 'stops']], ['Your Berlin', ['work', 'yours', 'homes', 'people', 'finds']]], CHIPS = ['fun', 'sights', 'food', 'night', 'shops', 'work', 'stations', 'homes', 'people'];
+const GROUPS = [['See and do', ['fun', 'sights', 'hoods', 'spots']], ['Eat, drink, buy', ['food', 'night', 'shops']], ['Getting around', ['stations', 'stops', 'car']], ['Your Berlin', ['work', 'yours', 'homes', 'people', 'finds']]], CHIPS = ['fun', 'sights', 'food', 'night', 'shops', 'work', 'stations', 'car', 'homes', 'people'];
 const MOST = 80, FONT = 'system-ui,-apple-system,Arial', esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), km = d => (d < 1000 ? `${Math.max(10, Math.round(d / 10) * 10)} m` : `${(d / 1000).toFixed(d < 9950 ? 1 : 0)} km`), num = n => n.toLocaleString('en-GB');
 export const CSS = `
 #cityMap .cats{display:flex;gap:6px;margin-top:8px;padding:1px 1px 6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#cityMap .cats::-webkit-scrollbar,#cityMap .lst .rows::-webkit-scrollbar{display:none}#cityMap.typing .cats,#cityMap.typing .lst{display:none}
@@ -54,7 +55,7 @@ export class MapList {
     if (k === 'food' || k === 'night' || k === 'shops') return M.places().filter(p => SHOP[p.kind]?.[0] === k).map(p => ({ name: p.name, x: p.x, z: p.z, icon: SHOP[p.kind][1], sub: p.label, shut: !M.openNow(p) }));
     if (k === 'stations') return M.stops.map(p => { const [x, z] = M.hub(p); return { name: p.n, x, z, icon: p.on ? 'train' : p.l.some(l => l[0][0] === 'U') ? 'U' : 'S', st: p, sub: '', s: 0.6 }; });
     if (k === 'stops') return M.halts().map(p => ({ name: p.name, x: p.x, z: p.z, icon: 'H', sub: p.label, s: 0.9 }));
-    if (k === 'hoods') return (M.m?.d || []).filter(q => q[2] <= 1).map(([x, z, r, n]) => ({ name: n, x, z, icon, sub: r ? 'Neighbourhood' : 'District', s: 0.14 }));
+    if (k === 'hoods') return (M.m?.d || []).filter(q => q[2] <= 1).map(([x, z, r, n]) => ({ name: n, x, z, icon, sub: `${r ? 'Neighbourhood' : 'District'}${M.town ? '' : ['', ' · you came through', ' · you walked here'][been.of(n)?.lvl || 0]}`, s: 0.14 }));
     if (k === 'yours') return M.marks().map(p => ({ name: p.name, x: p.x, z: p.z, icon: p.icon, sub: p.label || '' }));
     return M.extra().filter(p => p.k === k).map(p => ({ name: p.name, x: p.x, z: p.z, icon: p.icon, sub: p.label || '', shut: p.shut }));
   }

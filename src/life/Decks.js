@@ -87,7 +87,7 @@ export class Decks {
     const A = this.mine().filter(q => !q.dead && !q.fix); if (!A.length) return void await c.ask('“Put something of yours in here first. I do not work on what is not there. I tried it once, it was very quiet.”', ['Makes sense']);
     let q = A[0]; if (A.length > 1) { const i = await c.ask('“Which one?”', [...A.slice(0, 3).map(k => cars.name(k)), 'None']); if (i >= Math.min(3, A.length)) return; q = A[i]; } const C = this.o.cars(); await C.shop.elsewhere(c, { c: q, q: null, b: C.bodyOf(q) }, this.D.d.name);
   }
-  onMap() { return DECKS.map(d => { const n = cars.list.filter(c => c.in === 'p:' + d.id).length, g = [d.x - Math.cos(d.a) * (L / 2 + 3) - Math.sin(d.a) * GATE, d.z - Math.sin(d.a) * (L / 2 + 3) + Math.cos(d.a) * GATE]; return { k: 'homes', name: d.name, x: g[0], z: g[1], icon: 'car', label: n ? `${n === 1 ? 'One car' : `${n} cars`} of yours in here` : 'Four floors and a roof · always open' }; }); }
+  onMap() { return DECKS.map(d => { const n = cars.list.filter(c => c.in === 'p:' + d.id).length, g = [d.x - Math.cos(d.a) * (L / 2 + 3) - Math.sin(d.a) * GATE, d.z - Math.sin(d.a) * (L / 2 + 3) + Math.cos(d.a) * GATE]; return { k: 'car', name: d.name, x: g[0], z: g[1], icon: 'car', label: n ? `${n === 1 ? 'One car' : `${n} cars`} of yours in here` : 'Four floors and a roof · always open' }; }); }
   sleep() { if (this.D) this.drop(); }
   status() { return { deck: this.D?.d.id || null, y: this.y, on: !!this.on, cars: this.D?.cars.length || 0, men: this.men.length, show: this.show.length }; }
 }

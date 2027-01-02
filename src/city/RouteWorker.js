@@ -83,9 +83,9 @@ function turns(A, D, J) {
   const out = []; for (const m of M) { const p = out.at(-1); if (p && m.d && p.d && (m.i - p.i) < 6 && gap(A, D, J, p.i, m.i) < 32 && !/round|ramp/.test(p.k + m.k)) { const s = p.d + m.d, t = Math.abs(s), w = s > 0 ? 'right' : 'left'; if (Math.sign(m.d) === Math.sign(p.d)) { Object.assign(p, { d: s, n: m.n, k: t > 2.6 ? 'uturn' : t > 0.8 ? w : `slight-${w}` }); continue; } if (t < 0.45) { out.pop(); continue; } } out.push({ ...m }); } return out;
 }
 function gap(A, D, J, i, j) { let l = 0; for (let q = 1; q < D.length; q++) if (J[q - 1] >= i && J[q] <= j && J[q] > J[q - 1]) l += A.len[D[q - 1] >> 1]; return l; }
-/** What there is to draw in a square of 500 m: streets [class, name, points], water and parks. */
+/** What there is to draw in a square of 500 m: streets [class, name, points, number, speed limit], water and parks. */
 async function cell({ base, i, j }) {
-  const A = await loadNet(base), seen = new Set(), R = [], C = 500; for (const u of [0, 1]) for (const v of [0, 1]) for (const e of A.cells.get(key(i * 2 + u, j * 2 + v)) || []) { if (seen.has(e)) continue; seen.add(e); R.push([A.ek[e], A.names[A.em[e]], Float32Array.from(shape(A, e).flat()), e]); }
+  const A = await loadNet(base), seen = new Set(), R = [], C = 500; for (const u of [0, 1]) for (const v of [0, 1]) for (const e of A.cells.get(key(i * 2 + u, j * 2 + v)) || []) { if (seen.has(e)) continue; seen.add(e); R.push([A.ek[e], A.names[A.em[e]], Float32Array.from(shape(A, e).flat()), e, A.es[e]]); }
   if (!A.areas) { A.areas = []; let p = 0; for (let q = 0; q < A.wn.length; q++) { const n = A.wn[q], F = new Float32Array(n * 2); let x = 0, z = 0, B = [1e9, 1e9, -1e9, -1e9]; for (let k = 0; k < n; k++, p++) { x += A.wx[p]; z += A.wz[p]; F[k * 2] = x; F[k * 2 + 1] = z; B = [Math.min(B[0], x), Math.min(B[1], z), Math.max(B[2], x), Math.max(B[3], z)]; } A.areas.push([A.wk[q], F, B, q]); } }
   return { R, W: A.areas.filter(([, , B]) => B[0] < (i + 1) * C && B[2] > i * C && B[1] < (j + 1) * C && B[3] > j * C).map(([k, F, , q]) => [k, F, q]) };
 }
